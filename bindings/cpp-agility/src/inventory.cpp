@@ -17,14 +17,27 @@
 
 namespace kmipkit::agility {
 
-Inventory inventory(Client& client, std::uint32_t page_size) {
-    auto done = detail::run(
-        detail::sender_of(client), false, [&](std::uint32_t version, auto** out, auto** error) {
+namespace {
+
+template <typename By>
+auto inventory_by(const By& by, std::uint32_t page_size) {
+    return by(
+        false,
+        [&](std::uint32_t version, auto** out, auto** error) {
             return kmip_agility_inventory_start(page_size, version, out, error);
-        });
-    Inventory found = detail::inventory_of(detail::Json::read(done.json));
-    found.json = std::move(done.json);
-    return found;
+        },
+        detail::inventory_in);
+}
+
+} // namespace
+
+Inventory inventory(Client& client, std::uint32_t page_size) {
+    return inventory_by(detail::Now{client}, page_size);
+}
+
+std::future<Inventory> inventory_async(
+    AsyncPool& pool, std::uint32_t page_size, std::stop_token stop) {
+    return inventory_by(detail::Later{pool, std::move(stop)}, page_size);
 }
 
 std::string Inventory::cbom(const CertificateInventory& certificates) const {

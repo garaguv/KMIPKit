@@ -160,7 +160,7 @@ from .probe import (
     ProbeResult,
     ProbeStop,
 )
-from .serve import Connection, Handler, Listener, ListenerOptions, Refusal, respond
+from .serve import Connection, Handler, Incoming, Listener, ListenerOptions, Refusal, respond
 from .structures import (
     Certificate,
     CryptographicDomainParameters,
@@ -204,6 +204,7 @@ __all__ = [
     "Handler",
     "HttpError",
     "Id",
+    "Incoming",
     "Integrity",
     "InternalError",
     "InvalidArgument",

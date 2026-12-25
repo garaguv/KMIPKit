@@ -54,7 +54,9 @@ A batch is sent once, also if the sending fails: using it again throws
 does. The batch then keeps its requests.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
-`batch.send_async(stop_token)`, returning `std::future<BatchResults>`.
+`batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or
+`batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two
+functions ([when](concurrency.md)).
 
 ### Keeping an output on the server (Ephemeral)
 

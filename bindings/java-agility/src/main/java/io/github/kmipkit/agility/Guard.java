@@ -7,6 +7,7 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import io.github.kmipkit.Attributes;
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairRequest;
 import io.github.kmipkit.CreateKeyPairResponse;
@@ -19,6 +20,7 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
+import io.github.kmipkit.agility.Steps.Sender;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
@@ -28,7 +30,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -396,6 +398,25 @@ public final class Guard extends Owned {
             made(response.privateKeyUniqueIdentifier()), made(response.publicKeyUniqueIdentifier()));
     }
 
+    /**
+     * {@link #createKey} over the connections of {@code pool}: no thread
+     * waits.
+     *
+     * @param pool the asynchronous pool, whose hook this guard should be
+     * @param recipe the name of the recipe
+     * @param name the name of the new key
+     * @return the new key
+     */
+    public CompletableFuture<Created> createKeyAsync(AsyncPool pool, String recipe, String name) {
+        KeyRequest request = keyRequest(recipe, name, pool.version());
+        if (request instanceof KeyRequest.Key key) {
+            return pool.send(key.create())
+                .thenApply(response -> new Created(made(response.uniqueIdentifier()), null));
+        }
+        return pool.send(((KeyRequest.Pair) request).createKeyPair()).thenApply(response -> new Created(
+            made(response.privateKeyUniqueIdentifier()), made(response.publicKeyUniqueIdentifier())));
+    }
+
     /** The text {@code id} is, if a server assigned it; null for any other, a name or a reference too. */
     static String assigned(Id id) {
         return id != null && id.kind() == IdKind.TEXT && !id.text().isEmpty() ? id.text() : null;
@@ -426,7 +447,22 @@ public final class Guard extends Owned {
      *     {@link AgilityException#NOT_KNOWN} if the server did not look at the name
      */
     public String key(Client client, String name) {
-        return Steps.run(this, client, Steps.KEY, null, name, null).key();
+        return Steps.now(key(Sender.of(client), name));
+    }
+
+    /**
+     * {@link #key} over the connections of {@code pool}: no thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param name the key's name
+     * @return its <em>Unique Identifier</em>, or the failures of {@link #key}
+     */
+    public CompletableFuture<String> keyAsync(AsyncPool pool, String name) {
+        return key(Sender.of(pool), name);
+    }
+
+    private CompletableFuture<String> key(Sender sender, String name) {
+        return Steps.start(this, sender, Steps.KEY, null, name, null).thenApply(Steps.Done::key);
     }
 
     /**
@@ -467,7 +503,28 @@ public final class Guard extends Owned {
      *     {@link AgilityException#REFUSED} if no policy in force has the recipe
      */
     public Rotated rotate(Client client, String recipe, String name, Duration offset) {
-        return Rotated.of(Steps.run(this, client, Steps.ROTATE, recipe, name, offset(offset)).json());
+        return Steps.now(rotated(Sender.of(client), Steps.ROTATE, recipe, name, offset));
+    }
+
+    /**
+     * {@link #rotate(Client, String, String, Duration)} over the connections
+     * of {@code pool}: no thread waits. To cancel what it returns does not
+     * stop the rotation, which goes on to its end.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe the key was made by
+     * @param name the key's name
+     * @param offset as in {@code rotate}; null for at once
+     * @return what was done, or the failures of {@code rotate}
+     */
+    public CompletableFuture<Rotated> rotateAsync(AsyncPool pool, String recipe, String name, Duration offset) {
+        return rotated(Sender.of(pool), Steps.ROTATE, recipe, name, offset);
+    }
+
+    /** A task that replaces a key: what it did, or null if the key is as it should be. */
+    private CompletableFuture<Rotated> rotated(Sender sender, int kind, String recipe, String name, Duration offset) {
+        return Steps.start(this, sender, kind, recipe, name, offset(offset))
+            .thenApply(done -> done.json() == null ? null : Rotated.of(done.json()));
     }
 
     /**
@@ -496,8 +553,22 @@ public final class Guard extends Owned {
      *     no {@code rotate_every}
      */
     public Rotated rotateIfDue(Client client, String recipe, String name, Duration offset) {
-        Map<?, ?> json = Steps.run(this, client, Steps.ROTATE_IF_DUE, recipe, name, offset(offset)).json();
-        return json == null ? null : Rotated.of(json);
+        return Steps.now(rotated(Sender.of(client), Steps.ROTATE_IF_DUE, recipe, name, offset));
+    }
+
+    /**
+     * {@link #rotateIfDue(Client, String, String, Duration)} over the
+     * connections of {@code pool}: no thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe the key was made by
+     * @param name the key's name
+     * @param offset as in {@code rotate}; null for at once
+     * @return what was done; null if the key is not due, or its recipe has
+     *     no {@code rotate_every}
+     */
+    public CompletableFuture<Rotated> rotateIfDueAsync(AsyncPool pool, String recipe, String name, Duration offset) {
+        return rotated(Sender.of(pool), Steps.ROTATE_IF_DUE, recipe, name, offset);
     }
 
     /** What gives a task its <em>Offset</em>, in seconds as an unsigned number; null for null. */
@@ -539,9 +610,26 @@ public final class Guard extends Owned {
      * @return the keys
      */
     public Inventory inventory(Client client, int pageSize) {
+        return Steps.now(inventory(Sender.of(client), pageSize));
+    }
+
+    /**
+     * {@link #inventory(Client, int)} over the connections of {@code pool}:
+     * no thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param pageSize how many keys each <em>Locate</em> asks for; 0 for 500
+     * @return the keys
+     */
+    public CompletableFuture<Inventory> inventoryAsync(AsyncPool pool, int pageSize) {
+        return inventory(Sender.of(pool), pageSize);
+    }
+
+    private CompletableFuture<Inventory> inventory(Sender sender, int pageSize) {
         int size = (int) Native.count(pageSize, "pageSize");
-        return Inventory.of(Steps.run(this, client, Steps.INVENTORY, null, null, (arena, task) ->
-            task.set(JAVA_INT, Native.offset(Native.TASK, "page_size"), size)).jsonText());
+        return Steps.start(this, sender, Steps.INVENTORY, null, null, (arena, task) ->
+            task.set(JAVA_INT, Native.offset(Native.TASK, "page_size"), size))
+            .thenApply(done -> Inventory.of(done.jsonText()));
     }
 
     /**
@@ -569,8 +657,21 @@ public final class Guard extends Owned {
      *     ({@link AgilityException#unfinished()})
      */
     public Rotated migrate(Client client, String recipe, String name) {
-        Map<?, ?> json = Steps.run(this, client, Steps.MIGRATE, recipe, name, null).json();
-        return json == null ? null : Rotated.of(json);
+        return Steps.now(rotated(Sender.of(client), Steps.MIGRATE, recipe, name, null));
+    }
+
+    /**
+     * {@link #migrate} over the connections of {@code pool}: no thread waits.
+     * Cancelling what it returns does not stop the migration, which goes on to
+     * its end.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe, as it is now
+     * @param name the key's name
+     * @return what was done; null if the key is what the recipe says
+     */
+    public CompletableFuture<Rotated> migrateAsync(AsyncPool pool, String recipe, String name) {
+        return rotated(Sender.of(pool), Steps.MIGRATE, recipe, name, null);
     }
 
     /**
@@ -612,11 +713,32 @@ public final class Guard extends Owned {
      *     not the same data; or as {@link #rotate(Client, String, String)}
      */
     public Encrypted reencrypt(Client client, String recipe, String name, Encrypted data, ReencryptOptions options) {
-        return Steps.run(this, client, Steps.REENCRYPT, recipe, name, (arena, task) -> {
+        return Steps.now(reencrypt(Sender.of(client), recipe, name, data, options));
+    }
+
+    /**
+     * {@link #reencrypt(Client, String, String, Encrypted, ReencryptOptions)}
+     * over the connections of {@code pool}: no thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param recipe the recipe, as it is now
+     * @param name the name of the key in use
+     * @param data what an old key encrypted
+     * @param options the options
+     * @return what to store instead, or null if that key encrypted it already
+     */
+    public CompletableFuture<Encrypted> reencryptAsync(AsyncPool pool, String recipe, String name, Encrypted data,
+            ReencryptOptions options) {
+        return reencrypt(Sender.of(pool), recipe, name, data, options);
+    }
+
+    private CompletableFuture<Encrypted> reencrypt(Sender sender, String recipe, String name, Encrypted data,
+            ReencryptOptions options) {
+        return Steps.start(this, sender, Steps.REENCRYPT, recipe, name, (arena, task) -> {
             task.set(ADDRESS, Native.offset(Native.TASK, "encrypted"), Steps.c(arena, data));
             Steps.put(arena, task, Native.TASK, "cryptographic_parameters", options.cryptographicParameters());
             task.set(JAVA_INT, Native.offset(Native.TASK, "options"), options.throughTheClient() ? 1 : 0);
-        }).encrypted();
+        }).thenApply(Steps.Done::encrypted);
     }
 
     /**
@@ -632,10 +754,27 @@ public final class Guard extends Owned {
      *     of one kind; or as {@link #rotate(Client, String, String)}
      */
     public List<KeySignature> signDual(Client client, List<SignWith> keys, byte[] data) {
-        return Steps.run(this, client, Steps.SIGN_DUAL, null, null, (arena, task) -> {
+        return Steps.now(signDual(Sender.of(client), keys, data));
+    }
+
+    /**
+     * {@link #signDual} over the connections of {@code pool}: no thread
+     * waits.
+     *
+     * @param pool the asynchronous pool
+     * @param keys the two keys
+     * @param data what to sign: it may be empty, and not null
+     * @return the two signatures, in the order of {@code keys}
+     */
+    public CompletableFuture<List<KeySignature>> signDualAsync(AsyncPool pool, List<SignWith> keys, byte[] data) {
+        return signDual(Sender.of(pool), keys, data);
+    }
+
+    private CompletableFuture<List<KeySignature>> signDual(Sender sender, List<SignWith> keys, byte[] data) {
+        return Steps.start(this, sender, Steps.SIGN_DUAL, null, null, (arena, task) -> {
             Steps.put(arena, task, Native.TASK, "data", data);
             two(task, "keys", keys.stream().map(key -> Steps.c(arena, key)).toList());
-        }).signatures();
+        }).thenApply(Steps.Done::signatures);
     }
 
     /**
@@ -668,13 +807,33 @@ public final class Guard extends Owned {
      */
     public List<SignatureCheck> verifyDual(Client client, byte[] data, List<KeySignature> signatures,
             VerifyOptions options) {
+        return Steps.now(verifyDual(Sender.of(client), data, signatures, options));
+    }
+
+    /**
+     * {@link #verifyDual(Client, byte[], List, VerifyOptions)} over the
+     * connections of {@code pool}: no thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param data what was signed: it may be empty, and not null
+     * @param signatures the two signatures
+     * @param options the options
+     * @return what each is
+     */
+    public CompletableFuture<List<SignatureCheck>> verifyDualAsync(AsyncPool pool, byte[] data,
+            List<KeySignature> signatures, VerifyOptions options) {
+        return verifyDual(Sender.of(pool), data, signatures, options);
+    }
+
+    private CompletableFuture<List<SignatureCheck>> verifyDual(Sender sender, byte[] data,
+            List<KeySignature> signatures, VerifyOptions options) {
         int bits = (options.oneIsEnough() ? 2 : 0) | (options.acceptDenied() ? 4 : 0)
             | (options.withoutPrivateKey() ? 8 : 0);
-        return Steps.run(this, client, Steps.VERIFY_DUAL, null, null, (arena, task) -> {
+        return Steps.start(this, sender, Steps.VERIFY_DUAL, null, null, (arena, task) -> {
             Steps.put(arena, task, Native.TASK, "data", data);
             two(task, "signatures", signatures.stream().map(signature -> Steps.c(arena, signature)).toList());
             task.set(JAVA_INT, Native.offset(Native.TASK, "options"), bits);
-        }).checks();
+        }).thenApply(Steps.Done::checks);
     }
 
     /** Writes in a task the two pointers of its field {@code name}. */

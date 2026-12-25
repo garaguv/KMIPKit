@@ -164,6 +164,20 @@ void an_error_after_the_re_certify_loses_nothing() {
     KMIP_CHECK(again.problems.empty());
 }
 
+void the_same_over_an_asynchronous_pool() {
+    const auto given = options(certificates_port(), nullptr);
+    auto client = Client::connect(given);
+    auto pool = AsyncPool::open(given, 1);
+    const auto found = certificates_async(pool, kMonth).get();
+    KMIP_CHECK(found.complete);
+    KMIP_CHECK_EQ(found.certificates.size(), 3u);
+    const std::string old = named(client, "web").unique_identifier;
+    const Renewed renewed = renew_certificate_async(pool, old).get();
+    KMIP_CHECK(renewed.problems.empty());
+    KMIP_CHECK_EQ(renewed.replaced.unique_identifier, old);
+    KMIP_CHECK_EQ(renewed.created.unique_identifier, named(client, "web").unique_identifier);
+}
+
 } // namespace
 
 int main() {
@@ -173,6 +187,7 @@ int main() {
          {"the_cbom_has_them_and_needs_no_policy", the_cbom_has_them_and_needs_no_policy},
          {"the_same_key_and_a_new_one", the_same_key_and_a_new_one},
          {"what_cannot_be_renewed", what_cannot_be_renewed},
+         {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"an_error_after_the_re_certify_loses_nothing",
           an_error_after_the_re_certify_loses_nothing}});
 }

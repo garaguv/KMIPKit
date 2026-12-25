@@ -26,6 +26,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   group) for the connections of an asynchronous pool.
 - `vendor_tags` and `vendor_values`: every tag and enumeration value
   that a vendor's product adds to KMIP, each a `VendorEntry`.
+- `AsyncPool::send_raw_then` and `Batch::send_async_then` give the answer to a function
+  instead of a future.
 - `Error::values()`: what an error knows as values, an
   `ErrorValues`: the identifiers of an answer about another object, the
   attributes not read, the versions the server offered, the time waited for a
@@ -33,6 +35,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `Listener::incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
+  server holds no other; and `Listener::address()`, the whole address a listener is at
+  ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
+- `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ## [1.3.0] - 2026-12-24
 

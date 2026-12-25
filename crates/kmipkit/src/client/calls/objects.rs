@@ -9,14 +9,14 @@ use crate::protocol::operations::{
     CreateGroupRequest, CreateKeyPairRequest, CreateRequest, CreateSplitKeyRequest,
     CreateUserRequest, DeactivateRequest, DerivationParameters, DeriveKeyRequest, DestroyRequest,
     ExportRequest, GetRequest, GetUsageAllocationRequest, ImportRequest, JoinSplitKeyRequest,
-    KeyWrappingSpecification, LocateRequest, ObliterateRequest, ObtainLeaseRequest,
-    ReCertifyRequest, ReKeyKeyPairRequest, ReKeyRequest, ReProvisionRequest, RecoverRequest,
-    RegisterRequest, RevokeRequest, ValidateRequest,
+    KeyWrappingSpecification, LocateRequest, NotifyRequest, ObliterateRequest, ObtainLeaseRequest,
+    PutRequest, ReCertifyRequest, ReKeyKeyPairRequest, ReKeyRequest, ReProvisionRequest,
+    RecoverRequest, RegisterRequest, RevokeRequest, ValidateRequest,
 };
 use crate::protocol::{Enumerated, Identifier};
 use crate::spec::{
     CredentialType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod,
-    KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, SplitKeyMethod,
+    KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, PutFunction, SplitKeyMethod,
 };
 
 calls_on_one_object! {
@@ -176,6 +176,41 @@ for_both_clients! {
             unique_identifier: unique_identifier.into(),
             deactivation_reason: None,
             deactivation_date: None,
+        })
+    }
+
+    /// *Put*: gives an object to the other side, new to it. A server sends
+    /// it: this is for a program that acts as one. To replace an object,
+    /// change `put_function` and `replaced_unique_identifier` of the request
+    /// ([`with`](Call::with)). KMIP 2.0 and newer.
+    pub fn put(
+        &mut self,
+        unique_identifier: impl Into<Identifier>,
+        object: ManagedObject,
+    ) -> Call<'_, PutRequest, Self> {
+        Call::new(self, PutRequest {
+            unique_identifier: unique_identifier.into(),
+            put_function: PutFunction::New.into(),
+            replaced_unique_identifier: None,
+            object,
+            attributes: None,
+        })
+    }
+
+    /// *Notify*: tells the other side that `attributes` of an object have
+    /// these values now. A server sends it: this is for a program that acts
+    /// as one. Those that were deleted go in `deleted_attributes` of the
+    /// request ([`with`](Call::with)). KMIP 2.0 and newer.
+    pub fn notify(
+        &mut self,
+        unique_identifier: impl Into<Identifier>,
+        attributes: impl IntoIterator<Item = Attribute>,
+    ) -> Call<'_, NotifyRequest, Self> {
+        let attributes: Vec<_> = attributes.into_iter().collect();
+        Call::new(self, NotifyRequest {
+            unique_identifier: unique_identifier.into(),
+            attributes: (!attributes.is_empty()).then_some(attributes),
+            deleted_attributes: Vec::new(),
         })
     }
 

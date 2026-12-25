@@ -73,7 +73,9 @@ from .renewal import (
     InventoryCertificate,
     Renewed,
     certificates,
+    certificates_async,
     renew_certificate,
+    renew_certificate_async,
 )
 from .rotation import (
     Created,
@@ -87,6 +89,7 @@ from .rotation import (
     Rules,
     RulesToday,
     inventory,
+    inventory_async,
 )
 from .store import (
     Change,
@@ -175,13 +178,16 @@ __all__ = [
     "Unavailable",
     "Unfinished",
     "certificates",
+    "certificates_async",
     "check_with_server",
     "deprecate",
     "inventory",
+    "inventory_async",
     "load_library",
     "load_profile",
     "load_profile_text",
     "renew_certificate",
+    "renew_certificate_async",
     "restore",
     "validate",
 ]

@@ -1820,6 +1820,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ActivateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Activate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ActivateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -1933,6 +1949,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const AddAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::AddAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -2055,6 +2087,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const AdjustAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::AdjustAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const AdjustAttributeRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2170,6 +2218,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ArchiveRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Archive),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ArchiveRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2282,6 +2346,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const CancelRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Cancel),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -2403,6 +2483,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const CertifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Certify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const CertifyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2515,6 +2611,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const CheckRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Check),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -2631,6 +2743,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const CreateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Create),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -2751,6 +2879,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const CreateCredentialRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::CreateCredential),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const CreateCredentialRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2864,6 +3008,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const CreateGroupRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::CreateGroup),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -2994,6 +3154,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const CreateKeyPairRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::CreateKeyPair),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const CreateKeyPairRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3107,6 +3283,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const CreateSplitKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::CreateSplitKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -3226,6 +3418,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const CreateUserRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::CreateUser),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const CreateUserRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3341,6 +3549,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const DeactivateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Deactivate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -3463,6 +3687,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const DecapsulateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Decapsulate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -3590,6 +3830,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const DecryptRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Decrypt),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const DecryptRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3710,6 +3966,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const DelegatedLoginRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::DelegatedLogin),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -3834,6 +4106,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const DeleteAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::DeleteAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const DeleteAttributeRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3951,6 +4239,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const DeriveKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::DeriveKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const DeriveKeyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4063,6 +4367,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const DestroyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Destroy),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -4187,6 +4507,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const DiscoverVersionsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::DiscoverVersions),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const DiscoverVersionsRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4306,6 +4642,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const EncapsulateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Encapsulate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -4433,6 +4785,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const EncryptRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Encrypt),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const EncryptRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4550,6 +4918,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const ExportRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Export),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -4672,6 +5056,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const GetRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Get),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const GetRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4787,6 +5187,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const GetAttributeListRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::GetAttributeList),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -4909,6 +5325,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const GetAttributesRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::GetAttributes),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const GetAttributesRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5027,6 +5459,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const GetConstraintsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::GetConstraints),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const GetConstraintsRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5139,6 +5587,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const GetUsageAllocationRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::GetUsageAllocation),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -5264,6 +5728,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const HashRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Hash),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const HashRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5381,6 +5861,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ImportRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Import),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ImportRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5493,6 +5989,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const InteropRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Interop),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -5614,6 +6126,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const JoinSplitKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::JoinSplitKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const JoinSplitKeyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5730,6 +6258,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const LocateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Locate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const LocateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5842,6 +6386,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const LogRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Log),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -5967,6 +6527,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const LoginRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Login),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const LoginRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6080,6 +6656,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const LogoutRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Logout),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -6204,6 +6796,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const MACRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::MAC),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const MACRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6325,6 +6933,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const MACVerifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::MACVerify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const MACVerifyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6441,6 +7065,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const ModifyAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::ModifyAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -6565,6 +7205,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const NotifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Notify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const NotifyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6677,6 +7333,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const ObliterateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Obliterate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -6795,6 +7467,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ObtainLeaseRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::ObtainLease),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ObtainLeaseRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6907,6 +7595,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const PingRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Ping),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -7031,6 +7735,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const PKCS11Request& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::PKCS11),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const PKCS11Request& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7149,6 +7869,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const PollRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Poll),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const PollRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7261,6 +7997,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const ProcessRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Process),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -7380,6 +8132,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const PutRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Put),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -7525,6 +8293,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const QueryRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Query),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const QueryRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7649,6 +8433,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const QueryAsynchronousRequestsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::QueryAsynchronousRequests),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const QueryAsynchronousRequestsRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7767,6 +8567,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ReCertifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::ReCertify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ReCertifyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7882,6 +8698,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const ReKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::ReKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -8009,6 +8841,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ReKeyKeyPairRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::ReKeyKeyPair),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ReKeyKeyPairRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8130,6 +8978,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const ReProvisionRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::ReProvision),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const ReProvisionRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8242,6 +9106,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const RecoverRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Recover),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -8359,6 +9239,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const RegisterRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Register),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -8480,6 +9376,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const RevokeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Revoke),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const RevokeRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8593,6 +9505,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const RNGRetrieveRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::RNGRetrieve),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -8712,6 +9640,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const RNGSeedRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::RNGSeed),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const RNGSeedRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8825,6 +9769,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const SetAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::SetAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -8946,6 +9906,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const SetConstraintsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::SetConstraints),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const SetConstraintsRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9064,6 +10040,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const SetDefaultsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::SetDefaults),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const SetDefaultsRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9176,6 +10168,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const SetEndpointRoleRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::SetEndpointRole),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -9297,6 +10305,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const SignRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Sign),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>
@@ -9424,6 +10448,22 @@ std::future<Item> AsyncPool::send_raw(
 }
 
 template <>
+void AsyncPool::send_raw_then(
+    const SignatureVerifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::SignatureVerify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
+}
+
+template <>
 void AsyncPool::validate_request(const SignatureVerifyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9539,6 +10579,22 @@ std::future<Item> AsyncPool::send_raw(
         [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
         call,
         std::move(stop));
+}
+
+template <>
+void AsyncPool::send_raw_then(
+    const ValidateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    send_raw_then_c(
+        spec::to_raw(spec::Operation::Validate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        std::move(on_ok),
+        std::move(on_err));
 }
 
 template <>

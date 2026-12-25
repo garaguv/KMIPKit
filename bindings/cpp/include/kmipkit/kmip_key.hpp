@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "kmipkit/client.hpp"
+#include "kmipkit/secret.hpp"
 
 namespace kmipkit {
 
@@ -17,7 +18,7 @@ struct KmipKeyState;
 } // namespace detail
 
 /// A private key that stays in the KMS, for the libraries that sign with a callback of the program
-/// (`kmip_signing_key` in C): the signature as they want it.
+/// (`kmip_signing_key` in C): the signature as they want it. An RSA key also decrypts.
 ///
 /// OpenSSL takes no callback: docs/cpp/platform-keys.md says what to use with it. A key does not
 /// change, its copies are the same key, and it is used by many threads at once, each with a client
@@ -62,6 +63,16 @@ public:
     /// hash the digest again, and that throws here.
     [[nodiscard]] std::vector<std::uint8_t> sign_digest(Client& client, spec::HashingAlgorithm hash,
         std::optional<spec::PaddingMethod> padding, std::span<const std::uint8_t> digest) const;
+
+    /// What `ciphertext` has, with one *Decrypt*: RSA-OAEP, for whoever encrypted with the public
+    /// key. The private key must have *Decrypt* in its *Cryptographic Usage Mask*. From 1.4.0 on.
+    ///
+    /// `hash` is SHA-1, SHA-256, SHA-384 or SHA-512; `mask` is that of MGF1, one of the same, and
+    /// none for the same as `hash`. Another, and a key that is not RSA, throw an error of
+    /// `ErrorKind::Configuration`, and nothing is sent. There is no PKCS#1 v1.5, nor a label.
+    [[nodiscard]] Secret decrypt(Client& client, spec::HashingAlgorithm hash,
+        std::span<const std::uint8_t> ciphertext,
+        std::optional<spec::HashingAlgorithm> mask = std::nullopt) const;
 
 private:
     [[nodiscard]] std::vector<std::uint8_t> signature(Client& client,

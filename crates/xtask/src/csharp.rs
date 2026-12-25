@@ -2288,6 +2288,7 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
     for (prefix, class) in [
         ("listener_", "Listener"),
         ("connection_", "Connection"),
+        ("incoming_", "Incoming"),
         ("refusal_", "KmipRefusal"),
         ("profile_", "Profile"),
         ("probe_", "Probe"),

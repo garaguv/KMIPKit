@@ -6298,6 +6298,31 @@ mod docs_rust_platform_keys_2 {
     }
 }
 
+/// `docs/rust/platform-keys.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_platform_keys_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let ciphertext: Vec<u8> = todo!();
+        use kmipkit::Secret;
+        use kmipkit::signing::SigningKey;
+        use kmipkit::spec::HashingAlgorithm;
+
+        fn data_key(
+            client: &mut kmipkit::Client,
+            key: &SigningKey,
+            ciphertext: &[u8],
+        ) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
+            // None: the mask has the same hash. Some(hash), if whoever encrypted used another.
+            key.decrypt(client, HashingAlgorithm::Sha256, None, ciphertext)
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/post-quantum.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_post_quantum_1 {

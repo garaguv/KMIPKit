@@ -29,6 +29,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   others is still a `Credential::Other`. A program that matched `Credential::Other` for
   those two types gets the new variants.
 - `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
+- `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
+  program that acts as the server.
+- `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ## [1.3.0] - 2026-12-24
 

@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace KmipKit.Agility;
 
@@ -369,6 +371,28 @@ public sealed unsafe class Guard : NativeObject
         return new Created(Made(two.PrivateKeyUniqueIdentifier), Made(two.PublicKeyUniqueIdentifier));
     }
 
+    /// <summary>
+    /// <see cref="CreateKey"/> over the connections of <paramref name="pool"/>, whose hook this guard should be, without
+    /// blocking a thread. The token is looked at before the request, and not while its answer is waited for: it is the
+    /// identifier of the new key.
+    /// </summary>
+    public Task<Created> CreateKeyAsync(
+        AsyncPool pool, string recipe, string name, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pool);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromCanceled<Created>(cancellationToken);
+        }
+        return KeyRequest(recipe, name, pool.Version) switch
+        {
+            KeyRequest.Key key => pool.SendAsync(key.Create)
+                .Then(one => new Created(Made(one.UniqueIdentifier), null)),
+            var pair => pool.SendAsync(((KeyRequest.Pair)pair).CreateKeyPair)
+                .Then(two => new Created(Made(two.PrivateKeyUniqueIdentifier), Made(two.PublicKeyUniqueIdentifier))),
+        };
+    }
+
     /// <summary>The text <paramref name="id"/> is, if a server assigned it; null for any other, a name or a reference too.</summary>
     internal static string? Assigned(Id? id) => id is { Kind: IdKind.Text, Text.Length: > 0 } ? id.Text : null;
 
@@ -386,7 +410,17 @@ public sealed unsafe class Guard : NativeObject
     /// <see cref="AgilityStatus.NotFound"/> or <see cref="AgilityStatus.Several"/> if it is not one key;
     /// <see cref="AgilityStatus.NotKnown"/> if the server did not look at the name.
     /// </exception>
-    public string Key(Client client, string name) => Steps.Run(this, client, Steps.Key, null, name).Key!;
+    public string Key(Client client, string name) => Steps.Now(KeyWith(Steps.Sender.Of(client), name));
+
+    /// <summary>
+    /// <see cref="Key"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public Task<string> KeyAsync(
+        AsyncPool pool, string name, CancellationToken cancellationToken = default) =>
+        KeyWith(Steps.Sender.Of(pool, cancellationToken), name);
+
+    private Task<string> KeyWith(Steps.Sender sender, string name) =>
+        Steps.Start(this, sender, Steps.Key, null, name).Then(done => done.Key!);
 
     /// <summary>
     /// Gives the key named <paramref name="name"/>, made as the recipe <paramref name="recipe"/> says, new material with
@@ -406,14 +440,41 @@ public sealed unsafe class Guard : NativeObject
     /// no policy in force has the recipe.
     /// </exception>
     public Rotated Rotate(Client client, string recipe, string name, TimeSpan? offset = null) =>
-        Steps.Run(this, client, Steps.Rotate, recipe, name, Offset(offset)).Rotated!;
+        Steps.Now(RotatedWith(Steps.Sender.Of(client), Steps.Rotate, recipe, name, offset))!;
+
+    /// <summary>
+    /// <see cref="Rotate"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// <para>
+    /// A cancelled one stops before its next request, never in the middle of one that may make the new key: once it is
+    /// made this gives what was done, with the rest in <see cref="Rotated.Problems"/>.
+    /// </para>
+    /// </summary>
+    public Task<Rotated> RotateAsync(
+        AsyncPool pool, string recipe, string name, TimeSpan? offset = null, CancellationToken cancellationToken = default) =>
+        RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.Rotate, recipe, name, offset).Then(rotated => rotated!);
 
     /// <summary>
     /// <see cref="Rotate"/> if the key is older than the <c>rotate_every</c> of its recipe; null if it is not, or its
     /// recipe has none. Nothing calls it by itself: call it from one program, or one scheduled task.
     /// </summary>
     public Rotated? RotateIfDue(Client client, string recipe, string name, TimeSpan? offset = null) =>
-        Steps.Run(this, client, Steps.RotateIfDue, recipe, name, Offset(offset)).Rotated;
+        Steps.Now(RotatedWith(Steps.Sender.Of(client), Steps.RotateIfDue, recipe, name, offset));
+
+    /// <summary>
+    /// <see cref="RotateIfDue"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// <para>
+    /// A cancelled one stops before its next request, never in the middle of one that may make the new key: once it is
+    /// made this gives what was done, with the rest in <see cref="Rotated.Problems"/>.
+    /// </para>
+    /// </summary>
+    public Task<Rotated?> RotateIfDueAsync(
+        AsyncPool pool, string recipe, string name, TimeSpan? offset = null, CancellationToken cancellationToken = default) =>
+        RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.RotateIfDue, recipe, name, offset);
+
+    /// <summary>A task that replaces a key: what it did, or null if the key is as it should be.</summary>
+    private Task<Rotated?> RotatedWith(
+        Steps.Sender sender, uint kind, string recipe, string name, TimeSpan? offset = null) =>
+        Steps.Start(this, sender, kind, recipe, name, Offset(offset)).Then(done => done.Rotated);
 
     /// <summary>What gives a task its <i>Offset</i>; null for null.</summary>
     private static Steps.Fill? Offset(TimeSpan? offset) =>
@@ -440,10 +501,21 @@ public sealed unsafe class Guard : NativeObject
     /// <paramref name="pageSize"/> keys (0 for 500), then a request for each key. It fails only if the keys cannot be
     /// listed.
     /// </summary>
-    public Inventory Inventory(Client client, int pageSize = 0)
+    public Inventory Inventory(Client client, int pageSize = 0) =>
+        Steps.Now(InventoryWith(Steps.Sender.Of(client), pageSize));
+
+    /// <summary>
+    /// <see cref="Inventory(Client, int)"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public Task<Inventory> InventoryAsync(
+        AsyncPool pool, int pageSize = 0, CancellationToken cancellationToken = default) =>
+        InventoryWith(Steps.Sender.Of(pool, cancellationToken), pageSize);
+
+    private Task<Inventory> InventoryWith(Steps.Sender sender, int pageSize)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
-        return Steps.Run(this, client, Steps.Inventory, null, null, (_, task) => task->PageSize = (uint)pageSize).Inventory!;
+        return Steps.Start(this, sender, Steps.Inventory, null, null, (_, task) => task->PageSize = (uint)pageSize)
+            .Then(done => done.Inventory!);
     }
 
     /// <summary>
@@ -463,7 +535,18 @@ public sealed unsafe class Guard : NativeObject
     /// cannot go on with (<see cref="AgilityException.Unfinished"/>).
     /// </exception>
     public Rotated? Migrate(Client client, string recipe, string name) =>
-        Steps.Run(this, client, Steps.Migrate, recipe, name).Rotated;
+        Steps.Now(RotatedWith(Steps.Sender.Of(client), Steps.Migrate, recipe, name));
+
+    /// <summary>
+    /// <see cref="Migrate"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// <para>
+    /// A cancelled one stops before its next request, never in the middle of one that may make the new key: once it is
+    /// made this gives what was done, with the rest in <see cref="Rotated.Problems"/>.
+    /// </para>
+    /// </summary>
+    public Task<Rotated?> MigrateAsync(
+        AsyncPool pool, string recipe, string name, CancellationToken cancellationToken = default) =>
+        RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.Migrate, recipe, name);
 
     /// <summary>
     /// Encrypts <paramref name="data"/>, which an old key did, under the key in use named <paramref name="name"/>, which
@@ -482,15 +565,31 @@ public sealed unsafe class Guard : NativeObject
     /// not the same data; or as <see cref="Rotate"/>.
     /// </exception>
     public Encrypted? Reencrypt(
-        Client client, string recipe, string name, Encrypted data, ReencryptOptions? options = null)
+        Client client, string recipe, string name, Encrypted data, ReencryptOptions? options = null) =>
+        Steps.Now(ReencryptWith(Steps.Sender.Of(client), recipe, name, data, options));
+
+    /// <summary>
+    /// <see cref="Reencrypt"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public Task<Encrypted?> ReencryptAsync(
+        AsyncPool pool,
+        string recipe,
+        string name,
+        Encrypted data,
+        ReencryptOptions? options = null,
+        CancellationToken cancellationToken = default) =>
+        ReencryptWith(Steps.Sender.Of(pool, cancellationToken), recipe, name, data, options);
+
+    private Task<Encrypted?> ReencryptWith(
+        Steps.Sender sender, string recipe, string name, Encrypted data, ReencryptOptions? options)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return Steps.Run(this, client, Steps.Reencrypt, recipe, name, (arena, task) =>
+        return Steps.Start(this, sender, Steps.Reencrypt, recipe, name, (arena, task) =>
         {
             task->Encrypted = data.Write(arena);
             task->CryptographicParameters = Steps.Parameters(arena, options?.CryptographicParameters);
             task->Options = options?.ThroughTheClient == true ? 1u : 0;
-        }).Encrypted;
+        }).Then(done => done.Encrypted);
     }
 
     /// <summary>
@@ -501,16 +600,27 @@ public sealed unsafe class Guard : NativeObject
     /// <exception cref="AgilityException">
     /// <see cref="AgilityStatus.Refused"/> if the two are of one kind; or as <see cref="Rotate"/>.
     /// </exception>
-    public IReadOnlyList<KeySignature> SignDual(Client client, IReadOnlyList<SignWith> keys, byte[] data)
+    public IReadOnlyList<KeySignature> SignDual(Client client, IReadOnlyList<SignWith> keys, byte[] data) =>
+        Steps.Now(SignDualWith(Steps.Sender.Of(client), keys, data));
+
+    /// <summary>
+    /// <see cref="SignDual"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public Task<IReadOnlyList<KeySignature>> SignDualAsync(
+        AsyncPool pool, IReadOnlyList<SignWith> keys, byte[] data, CancellationToken cancellationToken = default) =>
+        SignDualWith(Steps.Sender.Of(pool, cancellationToken), keys, data);
+
+    private Task<IReadOnlyList<KeySignature>> SignDualWith(
+        Steps.Sender sender, IReadOnlyList<SignWith> keys, byte[] data)
     {
         ThrowIfNotTwo(keys);
         ArgumentNullException.ThrowIfNull(data);
-        return Steps.Run(this, client, Steps.SignDual, null, null, (arena, task) =>
+        return Steps.Start(this, sender, Steps.SignDual, null, null, (arena, task) =>
         {
             task->Data = arena.WriteBytes(data);
             task->Keys0 = keys[0].Write(arena);
             task->Keys1 = keys[1].Write(arena);
-        }).Signatures!;
+        }).Then(done => done.Signatures!);
     }
 
     /// <summary>
@@ -524,18 +634,33 @@ public sealed unsafe class Guard : NativeObject
     /// <see cref="AgilityStatus.NotVerified"/>, with what each is in <see cref="AgilityException.Checks"/>.
     /// </exception>
     public IReadOnlyList<SignatureCheck> VerifyDual(
-        Client client, byte[] data, IReadOnlyList<KeySignature> signatures, VerifyOptions? options = null)
+        Client client, byte[] data, IReadOnlyList<KeySignature> signatures, VerifyOptions? options = null) =>
+        Steps.Now(VerifyDualWith(Steps.Sender.Of(client), data, signatures, options));
+
+    /// <summary>
+    /// <see cref="VerifyDual"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public Task<IReadOnlyList<SignatureCheck>> VerifyDualAsync(
+        AsyncPool pool,
+        byte[] data,
+        IReadOnlyList<KeySignature> signatures,
+        VerifyOptions? options = null,
+        CancellationToken cancellationToken = default) =>
+        VerifyDualWith(Steps.Sender.Of(pool, cancellationToken), data, signatures, options);
+
+    private Task<IReadOnlyList<SignatureCheck>> VerifyDualWith(
+        Steps.Sender sender, byte[] data, IReadOnlyList<KeySignature> signatures, VerifyOptions? options)
     {
         ThrowIfNotTwo(signatures);
         ArgumentNullException.ThrowIfNull(data);
-        return Steps.Run(this, client, Steps.VerifyDual, null, null, (arena, task) =>
+        return Steps.Start(this, sender, Steps.VerifyDual, null, null, (arena, task) =>
         {
             task->Data = arena.WriteBytes(data);
             task->Signatures0 = signatures[0].Write(arena);
             task->Signatures1 = signatures[1].Write(arena);
             task->Options = (options?.OneIsEnough == true ? 2u : 0) | (options?.AcceptDenied == true ? 4u : 0)
                 | (options?.WithoutPrivateKey == true ? 8u : 0);
-        }).Checks;
+        }).Then(done => done.Checks);
     }
 
     private static void ThrowIfNotTwo<T>(IReadOnlyList<T> two)

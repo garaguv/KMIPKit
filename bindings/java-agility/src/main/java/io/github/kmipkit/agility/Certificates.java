@@ -4,11 +4,13 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The certificates of a server: which end soon, and their renewal
@@ -51,15 +53,32 @@ public final class Certificates {
      * @return the certificates
      */
     public static CertificateInventory list(Client client, Duration within, int pageSize) {
+        return Steps.now(list(Steps.Sender.of(client), within, pageSize));
+    }
+
+    /**
+     * {@link #list(Client, Duration, int)} over the connections of
+     * {@code pool}: no thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param within how soon is soon
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @return the certificates
+     */
+    public static CompletableFuture<CertificateInventory> listAsync(AsyncPool pool, Duration within, int pageSize) {
+        return list(Steps.Sender.of(pool), within, pageSize);
+    }
+
+    private static CompletableFuture<CertificateInventory> list(Steps.Sender sender, Duration within, int pageSize) {
         Native.requireCertificates();
         if (within.isNegative()) {
             throw new IllegalArgumentException("within is negative: " + within);
         }
         int size = (int) Native.count(pageSize, "pageSize");
-        int version = client.version().number();
-        return CertificateInventory.of(Steps.run(client, false, (arena, out) ->
+        return Steps.start(sender, false, (arena, out) ->
             Native.check(arena, error -> (int) Native.CERTIFICATES_START.invokeExact(
-                within.toSeconds(), size, version, out, error))).jsonText());
+                within.toSeconds(), size, sender.version(), out, error)))
+            .thenApply(done -> CertificateInventory.of(done.jsonText()));
     }
 
     /**
@@ -95,9 +114,26 @@ public final class Certificates {
      *     what is asked cannot be done
      */
     public static Renewed renew(Client client, String certificate, RenewOptions options) {
+        return Steps.now(renew(Steps.Sender.of(client), certificate, options));
+    }
+
+    /**
+     * {@link #renew(Client, String, RenewOptions)} over the connections of
+     * {@code pool}: no thread waits. Cancelling what it returns does not stop
+     * the renewal, which goes on to its end.
+     *
+     * @param pool the asynchronous pool
+     * @param certificate the identifier of the certificate
+     * @param options the options
+     * @return what was done
+     */
+    public static CompletableFuture<Renewed> renewAsync(AsyncPool pool, String certificate, RenewOptions options) {
+        return renew(Steps.Sender.of(pool), certificate, options);
+    }
+
+    private static CompletableFuture<Renewed> renew(Steps.Sender sender, String certificate, RenewOptions options) {
         Native.requireCertificates();
-        int version = client.version().number();
-        return Renewed.of(Steps.run(client, true, (arena, out) -> {
+        return Steps.start(sender, true, (arena, out) -> {
             MemorySegment renewal = arena.allocate(Native.RENEWAL);
             renewal.set(JAVA_LONG, 0, Native.RENEWAL.byteSize());
             renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "certificate"), Native.c(arena, certificate));
@@ -112,7 +148,8 @@ public final class Certificates {
                 Steps.put(arena, renewal, Native.RENEWAL, "attributes",
                     Item.structure(Tag.ATTRIBUTES, options.attributes()));
             }
-            Native.check(arena, error -> (int) Native.RENEWAL_START.invokeExact(renewal, version, out, error));
-        }).json());
+            Native.check(arena, error -> (int) Native.RENEWAL_START.invokeExact(
+                renewal, sender.version(), out, error));
+        }).thenApply(done -> Renewed.of(done.json()));
     }
 }

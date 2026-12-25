@@ -1963,6 +1963,8 @@ kmip_id.text	Id.text()
 kmip_import	Client.import_
 kmip_import_request	ImportRequest
 kmip_import_response	ImportResponse
+kmip_incoming_handshake	Incoming.handshake()
+kmip_incoming_peer	Incoming.peer()
 kmip_interop	Client.interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse
@@ -2005,8 +2007,10 @@ kmip_key_wrapping_specification	KeyWrappingSpecification
 kmip_library_version	Kmip.libraryVersion()
 kmip_link	Link
 kmip_listener_accept	Listener.accept()
+kmip_listener_address	Listener.address()
 kmip_listener_bind	Listener.bind
 kmip_listener_close	Listener.close()
+kmip_listener_incoming	Listener.incoming()
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.acceptTimeout
 kmip_listener_options.ca_file	ListenerOptions.caFile

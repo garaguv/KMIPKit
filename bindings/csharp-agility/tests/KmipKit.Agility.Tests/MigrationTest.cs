@@ -37,10 +37,10 @@ public sealed class MigrationTest
 
         """);
 
-    private static Connected On(int? port = null) => new(port ?? TestServer.Get().Pairs, Of(256, "Ed25519"));
+    internal static Connected On(int? port = null) => new(port ?? TestServer.Get().Pairs, Of(256, "Ed25519"));
 
     /// <summary>A key made before the policy changed, which it does then.</summary>
-    private static string Old(Connected on, string recipe, string name)
+    internal static string Old(Connected on, string recipe, string name)
     {
         on.Put(Of(128, "ECDSA"));
         string id = on.Make(recipe, name);
@@ -49,7 +49,7 @@ public sealed class MigrationTest
     }
 
     /// <summary>What the key of before encrypted, with the key migrated since.</summary>
-    private static Encrypted Kept(Connected on, string name)
+    internal static Encrypted Kept(Connected on, string name)
     {
         string old = Old(on, "dek", name);
         Encrypted kept = Encrypted.Of(on.Client.Send(new EncryptRequest
@@ -65,7 +65,7 @@ public sealed class MigrationTest
         return kept;
     }
 
-    private static void Reads(Connected on, Encrypted data) => Assert.Equal(Order, on.Client.Send(new DecryptRequest
+    internal static void Reads(Connected on, Encrypted data) => Assert.Equal(Order, on.Client.Send(new DecryptRequest
     {
         UniqueIdentifier = data.UniqueIdentifier,
         Data = data.Data,

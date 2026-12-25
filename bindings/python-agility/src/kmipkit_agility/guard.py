@@ -9,6 +9,7 @@ from enum import IntEnum
 from typing import Any
 
 from kmipkit import Client, Fill, Id, Item, Refuse, Send, Verdict
+from kmipkit.aio import AsyncPool
 from kmipkit.constants import Version
 from kmipkit.operations import CreateKeyPairRequest, CreateRequest
 
@@ -57,8 +58,11 @@ from .rotation import (
     Created,
     Done,
     Inventory,
+    Now,
     Rotated,
+    Sender,
     inventory_of,
+    now,
     rotated_of,
     run,
 )
@@ -309,10 +313,17 @@ class Guard(Owned):
         `PUBLIC_SUFFIX`), with `client`, whose hook this guard should be.
         `AgilityError` with `INTERNAL` if the server answered without the text
         of an identifier: it may have made the key."""
+        return now(self._create_key(Now(client), recipe, name))
+
+    async def create_key_async(self, pool: AsyncPool, recipe: str, name: str) -> Created:
+        """`create_key` over the connections of `pool`, without blocking the event loop."""
+        return await self._create_key(pool, recipe, name)
+
+    async def _create_key(self, client: Sender, recipe: str, name: str) -> Created:
         request = self.key_request(recipe, name, client.version)
         if isinstance(request, CreateRequest):
-            return Created(_id_text(client.send(request).unique_identifier))
-        response = client.send(request)
+            return Created(_id_text((await client.send(request)).unique_identifier))
+        response = await client.send(request)
         return Created(
             _id_text(response.private_key_unique_identifier),
             _id_text(response.public_key_unique_identifier),
@@ -325,7 +336,14 @@ class Guard(Owned):
         one key, and `NOT_KNOWN` if the server did not look at the name. It
         asks the server each time, so it follows a rotation. `client` sends
         each request, and its hook sees it, as in the methods that follow."""
-        return run(self, client, KEY, name=name).key or ""
+        return now(self._key(Now(client), name))
+
+    async def key_async(self, pool: AsyncPool, name: str) -> str:
+        """`key` over the connections of `pool`, without blocking the event loop."""
+        return await self._key(pool, name)
+
+    async def _key(self, client: Sender, name: str) -> str:
+        return (await run(self, client, KEY, name=name)).key or ""
 
     def rotate(self, client: Client, recipe: str, name: str, offset: int | None = None) -> Rotated:
         """Gives the key named `name`, made as the recipe `recipe` says, new
@@ -346,7 +364,22 @@ class Guard(Owned):
         the timeouts of the client, and nothing is sent after it. If the
         server had made the new key, its attribute `rotated` has what this
         would return."""
-        done = run(self, client, ROTATE, recipe=recipe, name=name, offset=offset)
+        return now(self._rotate(Now(client), recipe, name, offset))
+
+    async def rotate_async(
+        self, pool: AsyncPool, recipe: str, name: str, offset: int | None = None
+    ) -> Rotated:
+        """`rotate` over the connections of `pool`, without blocking the
+        event loop. A task cancelled meanwhile ends once the request under
+        way has its answer, and sends nothing after it: if the server had
+        made the new key, its `CancelledError` has the attribute `rotated`,
+        as what a signal raises in `rotate`."""
+        return await self._rotate(pool, recipe, name, offset)
+
+    async def _rotate(
+        self, client: Sender, recipe: str, name: str, offset: int | None = None
+    ) -> Rotated:
+        done = await run(self, client, ROTATE, recipe=recipe, name=name, offset=offset)
         return rotated_of(done.answer)
 
     def rotate_if_due(
@@ -355,7 +388,18 @@ class Guard(Owned):
         """`rotate` if the key is older than the `rotate_every` of its
         recipe; None if it is not, or the recipe has none. Nothing calls it
         by itself: call it from one program, or one scheduled task."""
-        done = run(self, client, ROTATE_IF_DUE, recipe=recipe, name=name, offset=offset)
+        return now(self._rotate_if_due(Now(client), recipe, name, offset))
+
+    async def rotate_if_due_async(
+        self, pool: AsyncPool, recipe: str, name: str, offset: int | None = None
+    ) -> Rotated | None:
+        """`rotate_if_due` over the connections of `pool`, without blocking the event loop."""
+        return await self._rotate_if_due(pool, recipe, name, offset)
+
+    async def _rotate_if_due(
+        self, client: Sender, recipe: str, name: str, offset: int | None = None
+    ) -> Rotated | None:
+        done = await run(self, client, ROTATE_IF_DUE, recipe=recipe, name=name, offset=offset)
         return None if done.answer is None else rotated_of(done.answer)
 
     def migrate(self, client: Client, recipe: str, name: str) -> Rotated | None:
@@ -377,7 +421,18 @@ class Guard(Owned):
         it and says so. What a signal raises is as in `rotate`: its attribute
         `rotated` has the new key, if it was made, and no key may have the
         name until this is called again."""
-        done = run(self, client, MIGRATE, recipe=recipe, name=name)
+        return now(self._migrate(Now(client), recipe, name))
+
+    async def migrate_async(self, pool: AsyncPool, recipe: str, name: str) -> Rotated | None:
+        """`migrate` over the connections of `pool`, without blocking the
+        event loop. A task cancelled meanwhile ends once the request under
+        way has its answer, and sends nothing after it: if the server had
+        made the new key, its `CancelledError` has the attribute `rotated`,
+        as what a signal raises in `migrate`."""
+        return await self._migrate(pool, recipe, name)
+
+    async def _migrate(self, client: Sender, recipe: str, name: str) -> Rotated | None:
+        done = await run(self, client, MIGRATE, recipe=recipe, name=name)
         return None if done.answer is None else rotated_of(done.answer)
 
     def reencrypt(
@@ -405,17 +460,60 @@ class Guard(Owned):
         `bytes` it was in, which stay until that memory is used again.
 
         `WRONG_DATA` if what the server encrypted is not the same data."""
+        return now(
+            self._reencrypt(
+                Now(client),
+                recipe,
+                name,
+                data,
+                cryptographic_parameters=cryptographic_parameters,
+                through_the_client=through_the_client,
+            )
+        )
+
+    async def reencrypt_async(
+        self,
+        pool: AsyncPool,
+        recipe: str,
+        name: str,
+        data: Encrypted,
+        *,
+        cryptographic_parameters: Item | None = None,
+        through_the_client: bool = False,
+    ) -> Encrypted | None:
+        """`reencrypt` over the connections of `pool`, without blocking the event loop."""
+        return await self._reencrypt(
+            pool,
+            recipe,
+            name,
+            data,
+            cryptographic_parameters=cryptographic_parameters,
+            through_the_client=through_the_client,
+        )
+
+    async def _reencrypt(
+        self,
+        client: Sender,
+        recipe: str,
+        name: str,
+        data: Encrypted,
+        *,
+        cryptographic_parameters: Item | None = None,
+        through_the_client: bool = False,
+    ) -> Encrypted | None:
         through = flag(through_the_client, "through_the_client")
         with keeping() as keep:
-            return run(
-                self,
-                client,
-                REENCRYPT,
-                recipe=recipe,
-                name=name,
-                encrypted=encrypted_to_c(data, keep),
-                cryptographic_parameters=parameters(cryptographic_parameters, keep),
-                options=THROUGH_THE_CLIENT if through else 0,
+            return (
+                await run(
+                    self,
+                    client,
+                    REENCRYPT,
+                    recipe=recipe,
+                    name=name,
+                    encrypted=encrypted_to_c(data, keep),
+                    cryptographic_parameters=parameters(cryptographic_parameters, keep),
+                    options=THROUGH_THE_CLIENT if through else 0,
+                )
             ).encrypted
 
     def sign_dual(
@@ -425,9 +523,20 @@ class Guard(Owned):
         kinds (algorithm or length): two signatures, in the order of `keys`,
         for the program to keep both. If either fails it fails, and gives
         none."""
+        return now(self._sign_dual(Now(client), keys, data))
+
+    async def sign_dual_async(
+        self, pool: AsyncPool, keys: tuple[SignWith, SignWith], data: bytes
+    ) -> tuple[KeySignature, KeySignature]:
+        """`sign_dual` over the connections of `pool`, without blocking the event loop."""
+        return await self._sign_dual(pool, keys, data)
+
+    async def _sign_dual(
+        self, client: Sender, keys: tuple[SignWith, SignWith], data: bytes
+    ) -> tuple[KeySignature, KeySignature]:
         with keeping() as keep:
             one, other = (sign_with_to_c(key, keep) for key in keys)
-            done = self._of_data(client, SIGN_DUAL, data, keys=(one, other))
+            done = await self._of_data(client, SIGN_DUAL, data, keys=(one, other))
         assert done.signatures is not None
         return done.signatures
 
@@ -455,6 +564,47 @@ class Guard(Owned):
 
         Whose the keys are is the program's to know: identifiers that came
         with the data from somebody else prove nothing."""
+        return now(
+            self._verify_dual(
+                Now(client),
+                data,
+                signatures,
+                one_is_enough=one_is_enough,
+                accept_denied=accept_denied,
+                without_private_key=without_private_key,
+            )
+        )
+
+    async def verify_dual_async(
+        self,
+        pool: AsyncPool,
+        data: bytes,
+        signatures: tuple[KeySignature, KeySignature],
+        *,
+        one_is_enough: bool = False,
+        accept_denied: bool = False,
+        without_private_key: bool = False,
+    ) -> tuple[SignatureCheck, SignatureCheck]:
+        """`verify_dual` over the connections of `pool`, without blocking the event loop."""
+        return await self._verify_dual(
+            pool,
+            data,
+            signatures,
+            one_is_enough=one_is_enough,
+            accept_denied=accept_denied,
+            without_private_key=without_private_key,
+        )
+
+    async def _verify_dual(
+        self,
+        client: Sender,
+        data: bytes,
+        signatures: tuple[KeySignature, KeySignature],
+        *,
+        one_is_enough: bool = False,
+        accept_denied: bool = False,
+        without_private_key: bool = False,
+    ) -> tuple[SignatureCheck, SignatureCheck]:
         options = (
             (ONE_IS_ENOUGH if flag(one_is_enough, "one_is_enough") else 0)
             | (ACCEPT_DENIED if flag(accept_denied, "accept_denied") else 0)
@@ -462,16 +612,17 @@ class Guard(Owned):
         )
         with keeping() as keep:
             one, other = (signature_to_c(signature, keep) for signature in signatures)
-            return self._of_data(
+            done = await self._of_data(
                 client, VERIFY_DUAL, data, signatures=(one, other), options=options
-            ).checks
+            )
+        return done.checks
 
-    def _of_data(self, client: Client, kind: int, data: bytes, **fields: Any) -> Done:
+    async def _of_data(self, client: Sender, kind: int, data: bytes, **fields: Any) -> Done:
         """A task with `data`, whose copy for C is wiped."""
         held, length = c_bytes(data)
         try:
             lent = _ffi.Bytes(addressof(held), length)
-            return run(self, client, kind, data=lent, **fields)
+            return await run(self, client, kind, data=lent, **fields)
         finally:
             wipe(held)
 
@@ -480,7 +631,14 @@ class Guard(Owned):
         under, whether the rules would allow it today and whether it is due
         to rotate. It only reads: `page_size` keys in each *Locate*, then a
         request for each key. It fails only if the keys cannot be listed."""
-        return inventory_of(run(self, client, INVENTORY, page_size=page_size).answer)
+        return now(self._inventory(Now(client), page_size))
+
+    async def inventory_async(self, pool: AsyncPool, page_size: int = 500) -> Inventory:
+        """`inventory` over the connections of `pool`, without blocking the event loop."""
+        return await self._inventory(pool, page_size)
+
+    async def _inventory(self, client: Sender, page_size: int = 500) -> Inventory:
+        return inventory_of((await run(self, client, INVENTORY, page_size=page_size)).answer)
 
     def close(self) -> None:
         """Frees it, once the calls in progress on it end; its listener is

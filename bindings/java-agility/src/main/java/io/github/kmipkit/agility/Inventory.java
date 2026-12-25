@@ -2,12 +2,14 @@ package io.github.kmipkit.agility;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The keys a client sees ({@link Guard#inventory(Client)}, or {@link #read(Client)} without policies).
@@ -66,11 +68,27 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      * @return the keys
      */
     public static Inventory read(Client client, int pageSize) {
+        return Steps.now(read(Steps.Sender.of(client), pageSize));
+    }
+
+    /**
+     * {@link #read(Client, int)} over the connections of {@code pool}: no
+     * thread waits.
+     *
+     * @param pool the asynchronous pool
+     * @param pageSize how many keys each <em>Locate</em> asks for; 0 for 500
+     * @return the keys
+     */
+    public static CompletableFuture<Inventory> readAsync(AsyncPool pool, int pageSize) {
+        return read(Steps.Sender.of(pool), pageSize);
+    }
+
+    private static CompletableFuture<Inventory> read(Steps.Sender sender, int pageSize) {
         Native.requireInventory();
         int size = (int) Native.count(pageSize, "pageSize");
-        int version = client.version().number();
-        return of(Steps.run(client, false, (arena, out) -> Native.check(arena, error ->
-            (int) Native.INVENTORY_START.invokeExact(size, version, out, error))).jsonText());
+        int version = sender.version();
+        return Steps.start(sender, false, (arena, out) -> Native.check(arena, error ->
+            (int) Native.INVENTORY_START.invokeExact(size, version, out, error))).thenApply(done -> of(done.jsonText()));
     }
 
     /** The inventory the library's JSON says. */

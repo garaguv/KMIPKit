@@ -93,6 +93,15 @@ std::future<Item> AsyncPool::send_raw_c(
     std::uint32_t, const ToC&, const CallOptions&, std::stop_token) const {
     throw_no_async();
 }
+void AsyncPool::send_raw_then_c(
+    std::uint32_t,
+    const ToC&,
+    const CallOptions&,
+    std::stop_token,
+    std::function<void(Item)>,
+    std::function<void(std::exception_ptr)>) const {
+    throw_no_async();
+}
 void AsyncPool::validate_request_c(std::uint32_t, const void*, const CallOptions&) const {
     throw_no_async();
 }
@@ -109,6 +118,10 @@ std::future<DestroyResponse> AsyncPool::retire(
 }
 Batch AsyncPool::batch() const { throw_no_async(); }
 std::future<BatchResults> Batch::send_async(std::stop_token) { throw_no_async(); }
+void Batch::send_async_then(
+    std::stop_token, std::function<void(BatchResults)>, std::function<void(std::exception_ptr)>) {
+    throw_no_async();
+}
 
 #else
 
@@ -278,6 +291,36 @@ std::future<Response> launch_future(
         },
         [promise](std::exception_ptr ex) { promise->set_exception(std::move(ex)); },
         start);
+    return future;
+}
+
+/// What gives `on_ok` what `parse` makes of a response, or `on_err` why it cannot be read.
+template <typename Response, typename Parse>
+std::function<void(const void*)> parsed(
+    Parse parse,
+    std::function<void(Response)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    return [parse = std::move(parse), on_ok = std::move(on_ok), on_err = std::move(on_err)](
+               const void* raw) {
+        std::optional<Response> response;
+        try {
+            response.emplace(parse(raw));
+        } catch (...) {
+            on_err(std::current_exception());
+            return;
+        }
+        on_ok(std::move(*response));
+    };
+}
+
+/// A future of what `send(on_ok, on_err)` gives one of them.
+template <typename Response, typename Send>
+std::future<Response> future_of(const Send& send) {
+    auto promise = std::make_shared<std::promise<Response>>();
+    auto future = promise->get_future();
+    send(
+        [promise](Response response) { promise->set_value(std::move(response)); },
+        [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
     return future;
 }
 
@@ -541,11 +584,27 @@ std::future<Item> AsyncPool::send_raw_c(
     const ToC& request,
     const CallOptions& call,
     std::stop_token stop) const {
+    return future_of<Item>([&](auto on_ok, auto on_err) {
+        send_raw_then_c(op, request, call, stop, std::move(on_ok), std::move(on_err));
+    });
+}
+
+void AsyncPool::send_raw_then_c(
+    std::uint32_t op,
+    const ToC& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) const {
     detail::Arena arena;
-    return launch_future<Item>(
+    launch(
         state_,
         stop,
-        [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
+        parsed<Item>(
+            [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
+            std::move(on_ok),
+            on_err),
+        on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
             return kmip_async_send_raw(
                 pool,
@@ -649,6 +708,15 @@ Batch AsyncPool::batch() const {
 }
 
 std::future<BatchResults> Batch::send_async(std::stop_token stop) {
+    return future_of<BatchResults>([&](auto on_ok, auto on_err) {
+        send_async_then(stop, std::move(on_ok), std::move(on_err));
+    });
+}
+
+void Batch::send_async_then(
+    std::stop_token stop,
+    std::function<void(BatchResults)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
     auto* batch = static_cast<kmip_batch*>(require_handle());
     if (async_pool_ == nullptr) {
         throw LibraryError(
@@ -656,10 +724,14 @@ std::future<BatchResults> Batch::send_async(std::stop_token stop) {
             "this Batch belongs to a synchronous Client; call send() instead");
     }
     const auto state = async_pool_;
-    return launch_future<BatchResults>(
+    launch(
         state,
         stop,
-        [extractors = extractors_](const void* raw) { return materialize_c(raw, extractors); },
+        parsed<BatchResults>(
+            [extractors = extractors_](const void* raw) { return materialize_c(raw, extractors); },
+            std::move(on_ok),
+            on_err),
+        on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
             const kmip_status st =
                 kmip_async_batch_send(pool, batch, &batch_completion_trampoline, user, err);

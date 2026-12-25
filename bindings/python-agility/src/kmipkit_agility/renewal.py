@@ -11,13 +11,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from kmipkit import Client, Item
+from kmipkit.aio import AsyncPool
 from kmipkit.constants import State, Tag
 
 from . import _ffi
 from ._ffi import lib
 from ._owned import c_text, made, whole
 from .migration import keeping, lent
-from .rotation import RotationProblem, problems_of, run_steps, state_of
+from .rotation import Now, RotationProblem, Sender, now, problems_of, run_steps, state_of
 
 #: What is added to the name of a certificate while `renew_certificate` has a
 #: *Certify* make the new one.
@@ -94,14 +95,26 @@ def certificates(client: Client, within: timedelta, page_size: int = 500) -> Cer
     itself. It fails only if they cannot be listed: one that cannot be read
     has its `error`, and an `expiring` of None, of which a program that warns
     has to warn too."""
+    return now(_certificates(Now(client), within, page_size))
+
+
+async def certificates_async(
+    pool: AsyncPool, within: timedelta, page_size: int = 500
+) -> CertificateInventory:
+    """`certificates` over the connections of `pool`, without blocking the event loop."""
+    return await _certificates(pool, within, page_size)
+
+
+async def _certificates(client: Sender, within: timedelta, page_size: int) -> CertificateInventory:
     _needs("kmip_agility_certificates_start")
     seconds = whole(within // timedelta(seconds=1), "within", 64)
     size = whole(page_size, "page_size")
-    answer = run_steps(
+    done = await run_steps(
         client,
         lambda _, version: made(lib().kmip_agility_certificates_start, seconds, size, version),
         None,
-    ).answer
+    )
+    answer = done.answer
     return CertificateInventory(
         [_certificate(one) for one in answer["certificates"]],
         answer["complete"],
@@ -139,6 +152,38 @@ def renew_certificate(
     again with the same options if it was interrupted or has problems: it goes
     on with the certificate made before. An order to stop, as Ctrl+C, that
     comes once it was made has the `Renewed` in its attribute `renewed`."""
+    return now(
+        _renew_certificate(
+            Now(client), certificate, offset, public_key, certificate_request, attributes
+        )
+    )
+
+
+async def renew_certificate_async(
+    pool: AsyncPool,
+    certificate: str,
+    *,
+    offset: int | None = None,
+    public_key: str | None = None,
+    certificate_request: bytes | None = None,
+    attributes: list[Item] | None = None,
+) -> Renewed:
+    """`renew_certificate` over the connections of `pool`, without blocking the
+    event loop. The order to stop is here the end of the asyncio task: its
+    `CancelledError` has the attribute `renewed`."""
+    return await _renew_certificate(
+        pool, certificate, offset, public_key, certificate_request, attributes
+    )
+
+
+async def _renew_certificate(  # noqa: PLR0917 - those of the two above
+    client: Sender,
+    certificate: str,
+    offset: int | None,
+    public_key: str | None,
+    certificate_request: bytes | None,
+    attributes: list[Item] | None,
+) -> Renewed:
     _needs("kmip_agility_renewal_start")
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
@@ -151,7 +196,7 @@ def renew_certificate(
             certificate_request=lent(certificate_request, keep),
             attributes=lent(wanted, keep),
         )
-        done = run_steps(
+        done = await run_steps(
             client,
             lambda _, version: made(lib().kmip_agility_renewal_start, byref(renewal), version),
             ("renewed", _renewed),

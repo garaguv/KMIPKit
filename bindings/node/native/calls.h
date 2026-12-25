@@ -2654,6 +2654,26 @@ static void call_kmip_listener_port(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint16_t (*)(const kmip_listener *))f)(a[0].p);
 }
+static void call_kmip_listener_address(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((char * (*)(const kmip_listener *))f)(a[0].p);
+}
+static void call_kmip_listener_incoming(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_listener *, kmip_incoming **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_incoming_peer(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((char * (*)(const kmip_incoming *))f)(a[0].p);
+}
+static void call_kmip_incoming_handshake(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_incoming *, kmip_connection **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_incoming_free(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(kmip_incoming *))f)(a[0].p);
+}
 static void call_kmip_listener_accept(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_listener *, kmip_connection **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -2931,6 +2951,10 @@ static void call_kmip_signing_key_public_key(void *f, const value *a, value *r) 
 static void call_kmip_signing_key_sign(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, bool, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (uint32_t)a[3].u, a[4].b, a[5].p, (size_t)a[6].u, a[7].p, a[8].p);
+}
+static void call_kmip_signing_key_decrypt(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (uint32_t)a[3].u, a[4].p, (size_t)a[5].u, a[6].p, a[7].p);
 }
 static void call_kmip_signing_key_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3915,6 +3939,11 @@ static const struct function FUNCTIONS[] = {
     {"kmip_respond", call_kmip_respond, "psppp", 'u'},
     {"kmip_listener_bind", call_kmip_listener_bind, "ppp", 'u'},
     {"kmip_listener_port", call_kmip_listener_port, "p", 'h'},
+    {"kmip_listener_address", call_kmip_listener_address, "p", 'p'},
+    {"kmip_listener_incoming", call_kmip_listener_incoming, "ppp", 'u'},
+    {"kmip_incoming_peer", call_kmip_incoming_peer, "p", 'p'},
+    {"kmip_incoming_handshake", call_kmip_incoming_handshake, "ppp", 'u'},
+    {"kmip_incoming_free", call_kmip_incoming_free, "p", 'v'},
     {"kmip_listener_accept", call_kmip_listener_accept, "ppp", 'u'},
     {"kmip_listener_close", call_kmip_listener_close, "p", 'v'},
     {"kmip_listener_free", call_kmip_listener_free, "p", 'v'},
@@ -3983,6 +4012,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_signing_key_private_key", call_kmip_signing_key_private_key, "p", 'p'},
     {"kmip_signing_key_public_key", call_kmip_signing_key_public_key, "pp", 'p'},
     {"kmip_signing_key_sign", call_kmip_signing_key_sign, "ppuubpzpp", 'u'},
+    {"kmip_signing_key_decrypt", call_kmip_signing_key_decrypt, "ppuupzpp", 'u'},
     {"kmip_signing_key_free", call_kmip_signing_key_free, "p", 'v'},
     {"kmip_byok_wrap", call_kmip_byok_wrap, "ppupzppp", 'u'},
     {"kmip_transfer", call_kmip_transfer, "ppppppp", 'u'},
