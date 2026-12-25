@@ -24,9 +24,6 @@ internal static class Certificate
             privId = pair.PrivateKeyUniqueIdentifier;
             pubId = pair.PublicKeyUniqueIdentifier;
 
-            // Certify the public key. The request names no authority, and KMIP
-            // leaves to the server which one signs then. Cosmian KMS 5.30.0
-            // signs with the private key of the same pair (self-signed).
             CertifyCall<CertifyResponse> certify = client.Certify(pubId!).WithName("kmipkit-csharp-cert");
             Profile? profile = Common.SelectedProfile();
             if (profile?.Vendor()?.Product == Cosmian.Product)

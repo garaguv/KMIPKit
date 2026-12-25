@@ -40,9 +40,9 @@ Console.WriteLine(mayEncrypt ? "the key may encrypt" : "the key may not encrypt"
 Finds a key by its name, checks that it may wrap, and reads it, all in one
 message. Each request acts on the object of the one before, the *ID
 Placeholder*. If the check says no, the server forgets that object and the
-*Get* fails, so the key is not returned. Not every server does that: some deny
-the use and answer the *Get* all the same, so look at the answer to the
-*Check* before using the key.
+*Get* fails, so the key is not returned. That is what KMIP asks of the
+server, and no verification here measures that one does it: look at the
+answer to the *Check* before using the key.
 
 ```csharp
 static Item? GetIfAllowed(Client client, string name)
