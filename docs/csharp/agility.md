@@ -16,9 +16,7 @@ rotation and the inventory, the store, and the central server with its
 commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -800,6 +798,29 @@ var connection = new ServerConnection("kms.example.com")
 };
 using var store = new Store(
     Source.Kmip(connection, ["payments"]), new StoreOptions { Every = TimeSpan.FromMinutes(1) });
+```
+
+`new ServerConnection(options)` takes the `ClientOptions` of the core, and
+nothing else beside it: the whole of a connection, over HTTPS, in JSON or
+XML, with a certificate from memory or in PKCS#12, credentials, a profile.
+The store reads the policies with it, and `Store.CheckWith` checks a KMS
+with it. A trace and a request hook are of a client, and are refused here. A
+profile is one that the crypto-agility library knows. A central server
+speaks TTLV over TLS only. From 1.4.0 on; it needs `kmipkit_agility_c`
+1.3.0.
+
+```csharp
+var kms = new ServerConnection(new ClientOptions
+{
+    Host = "kms.example.com",
+    Port = 9998,
+    Https = true,
+    Encoding = Encoding.Json,
+    CaFile = "ca.pem",
+    CertificateFile = "client.pem",
+    KeyFile = "client.key",
+});
+using var store = new Store(Source.Kmip(kms, ["payments"]));
 ```
 
 A folder, changed while the program runs
