@@ -3,6 +3,7 @@ package kmipkit
 /*
 #include <stdlib.h>
 #include "kmipkit.h"
+#include "shim.h"
 */
 import "C"
 
