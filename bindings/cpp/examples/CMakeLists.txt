@@ -26,6 +26,12 @@ set(KMIPKIT_CPP_EXAMPLES
     listener
 )
 
+if(KMIPKIT_CPP_BORINGSSL)
+    # BoringSSL calls its package OpenSSL.
+    find_package(OpenSSL CONFIG REQUIRED)
+    list(APPEND KMIPKIT_CPP_EXAMPLES tls_key)
+endif()
+
 foreach(example ${KMIPKIT_CPP_EXAMPLES})
     add_executable(example_${example} ${example}.cpp)
     target_link_libraries(example_${example} PRIVATE kmipkit::cpp)
@@ -37,3 +43,7 @@ foreach(example ${KMIPKIT_CPP_EXAMPLES})
         target_compile_options(example_${example} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
 endforeach()
+
+if(KMIPKIT_CPP_BORINGSSL)
+    target_link_libraries(example_tls_key PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+endif()

@@ -8,17 +8,17 @@ KMIP is there, and **each signature is one *Sign***.
 | Language | What you get | TLS with it |
 |---|---|---|
 | [Rust](rust/platform-keys.md) | `SigningKey`, and an example with the traits of rustls to copy | Yes: rustls |
-| [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | With GnuTLS, Mbed TLS, BoringSSL, AWS-LC or s2n; OpenSSL, with [PKCS#11](#openssl-and-what-uses-it) |
+| [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](#openssl-and-what-uses-it) |
 | [Java](java/platform-keys.md) | A `PrivateKey`, a JCA provider and a `KeyManager` | Yes: `SSLContext` |
-| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `SslStream` does not take these classes |
+| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key | Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](#openssl-and-what-uses-it) |
 | [C++](cpp/platform-keys.md) | `KmipKey`, as in C | As in C |
 | [Python](python/platform-keys.md) | The private keys of `cryptography`, with `kmipkit[cryptography]` | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `ssl` does not take these objects |
 | [Go](go/platform-keys.md) | A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter` | Yes: `crypto/tls` |
 | [Node.js](node/platform-keys.md) | `KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `node:tls` does not take it |
 
 In all of them certificates, certificate requests and revocation lists can be signed,
-if there is a library that makes them. The examples of Rust, Java and Go are a TLS
-server, and print this:
+if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called
+`tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:
 
 <!-- output: tls_key -->
 ```text

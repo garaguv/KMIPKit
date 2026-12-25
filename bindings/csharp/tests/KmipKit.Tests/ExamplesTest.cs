@@ -109,6 +109,27 @@ public sealed class ExamplesTest
         Assert.Equal(before, TestServer.Get().Ask("signing"));
     }
 
+    /// <summary>
+    /// A whole handshake between the TLS of Bouncy Castle, whose key is in the server of the test server whose
+    /// signatures are real, and the <c>SslStream</c> of this system.
+    /// </summary>
+    [Fact]
+    public void ATlsServerSignsItsHandshakeInTheKms()
+    {
+        string before = TestServer.Get().Ask("signing");
+        string page = File.ReadAllText(Path.Combine(TestServer.RepositoryRoot(), "docs", "platform-keys.md"));
+        Match shown = Regex.Match(page, @"<!-- output: tls_key -->\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
+        Assert.True(shown.Success, "the page shows what the example prints");
+        string printed = Run("TlsKeyExample", ("KMIP_PORT", before.Split(' ')[1])).Replace("\r\n", "\n", StringComparison.Ordinal);
+        // The SslStream of macOS has no TLS 1.3, and the page shows the line of the systems that have it.
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
+            printed = printed.Replace("TLSv1.2", "TLSv1.3", StringComparison.Ordinal);
+        }
+        Assert.Equal(shown.Groups[1].Value.Replace("\r\n", "\n", StringComparison.Ordinal), printed);
+        Assert.Equal(before, TestServer.Get().Ask("signing"));
+    }
+
     /// <summary>Against a server that wraps for real, with the public key of a cloud.</summary>
     [Fact]
     public void WrapsAKeyForAws()
