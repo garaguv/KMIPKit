@@ -1,0 +1,304 @@
+// The adapter for OpenTelemetry (kmipkit/telemetry.hpp), against the SDK of opentelemetry-cpp
+// with its exporters in memory. Built only where opentelemetry-cpp is found.
+#include "test_harness.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <future>
+#include <memory>
+#include <span>
+#include <stop_token>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <kmipkit/telemetry.hpp>
+
+#include <opentelemetry/exporters/memory/in_memory_metric_data.h>
+#include <opentelemetry/exporters/memory/in_memory_metric_exporter_factory.h>
+#include <opentelemetry/exporters/memory/in_memory_span_data.h>
+#include <opentelemetry/exporters/memory/in_memory_span_exporter_factory.h>
+#include <opentelemetry/sdk/metrics/export/periodic_exporting_metric_reader_factory.h>
+#include <opentelemetry/sdk/metrics/export/periodic_exporting_metric_reader_options.h>
+#include <opentelemetry/sdk/metrics/meter_provider.h>
+#include <opentelemetry/sdk/metrics/meter_provider_factory.h>
+#include <opentelemetry/sdk/trace/simple_processor_factory.h>
+#include <opentelemetry/sdk/trace/span_data.h>
+#include <opentelemetry/sdk/trace/tracer_provider.h>
+#include <opentelemetry/sdk/trace/tracer_provider_factory.h>
+#include <opentelemetry/trace/scope.h>
+
+using namespace kmipkit;
+using namespace kmipkit::test;
+
+namespace {
+
+namespace memory = opentelemetry::exporter::memory;
+namespace nostd = opentelemetry::nostd;
+namespace sdk = opentelemetry::sdk;
+namespace otel = opentelemetry::trace;
+
+/// One span of the library, as it was exported.
+struct Call {
+    std::string name;
+    otel::SpanId parent;
+    bool is_client;
+    bool failed;
+    std::string status;
+    std::string method;
+    std::string error;
+    std::string reason;
+};
+
+std::string text(const sdk::trace::SpanData& span, const std::string& name) {
+    const auto& all = span.GetAttributes();
+    const auto found = all.find(name);
+    return found == all.end() ? std::string() : nostd::get<std::string>(found->second);
+}
+
+/// The spans of the library that ended since the last time, oldest first.
+std::vector<Call> ended(memory::InMemorySpanData& data) {
+    std::vector<Call> calls;
+    for (const auto& span : data.GetSpans()) {
+        const std::string name(span->GetName().data(), span->GetName().size());
+        if (name.rfind("KMIP ", 0) != 0) {
+            continue;
+        }
+        calls.push_back(
+            {name,
+             span->GetParentSpanId(),
+             span->GetSpanKind() == otel::SpanKind::kClient,
+             span->GetStatus() == otel::StatusCode::kError,
+             std::string(span->GetDescription().data(), span->GetDescription().size()),
+             text(*span, "rpc.method"),
+             text(*span, "error.type"),
+             text(*span, "kmip.result_reason")});
+    }
+    return calls;
+}
+
+/// The one span called `name`.
+const Call& one(const std::vector<Call>& calls, const std::string& name) {
+    const auto is = [&](const Call& call) { return call.name == name; };
+    KMIP_CHECK_EQ(std::count_if(calls.begin(), calls.end(), is), std::ptrdiff_t{1});
+    return *std::find_if(calls.begin(), calls.end(), is);
+}
+
+/// A span of the program, active on this thread while it lives.
+struct Program {
+    explicit Program(otel::Tracer& tracer) : span(tracer.StartSpan("program")), scope(span) {}
+    ~Program() { span->End(); }
+    Program(const Program&) = delete;
+    Program& operator=(const Program&) = delete;
+
+    [[nodiscard]] otel::SpanId id() const { return span->GetContext().span_id(); }
+
+    nostd::shared_ptr<otel::Span> span;
+    otel::Scope scope;
+};
+
+/// What a `Kept` was asked, and how to answer it.
+using Asked = std::promise<std::pair<std::vector<std::uint8_t>, AsyncReply>>;
+
+/// A transport that keeps its request, and answers nothing.
+class Kept : public AsyncTransport {
+public:
+    explicit Kept(std::shared_ptr<Asked> asked) : asked_(std::move(asked)) {}
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        asked_->set_value({{request.begin(), request.end()}, std::move(reply)});
+    }
+    void close() noexcept override {}
+
+private:
+    std::shared_ptr<Asked> asked_;
+};
+
+/// How many measures the histogram `name` has, over all its attributes.
+std::uint64_t measures(memory::SimpleAggregateInMemoryMetricData& data, const std::string& name) {
+    std::uint64_t count = 0;
+    for (const auto& [attributes, point] : data.Get("kmipkit", name)) {
+        count += nostd::get<sdk::metrics::HistogramPointData>(point).count_;
+    }
+    return count;
+}
+
+/// The last value of `name` whose attributes have every one of `wanted`, or -1.
+std::int64_t value(
+    memory::SimpleAggregateInMemoryMetricData& data,
+    const std::string& name,
+    const std::vector<std::pair<std::string, std::string>>& wanted) {
+    for (const auto& [attributes, point] : data.Get("kmipkit", name)) {
+        const bool all = std::all_of(wanted.begin(), wanted.end(), [&](const auto& pair) {
+            const auto found = attributes.find(pair.first);
+            return found != attributes.end() &&
+                   nostd::get<std::string>(found->second) == pair.second;
+        });
+        if (all) {
+            return nostd::get<std::int64_t>(nostd::get<sdk::metrics::SumPointData>(point).value_);
+        }
+    }
+    return -1;
+}
+
+} // namespace
+
+int main() {
+    auto server = TestServer::start();
+
+    auto spans = std::make_shared<memory::InMemorySpanData>(256);
+    const std::shared_ptr<otel::TracerProvider> tracers = sdk::trace::TracerProviderFactory::Create(
+        sdk::trace::SimpleSpanProcessorFactory::Create(
+            memory::InMemorySpanExporterFactory::Create(spans)));
+    const auto metrics = std::make_shared<memory::SimpleAggregateInMemoryMetricData>();
+    sdk::metrics::PeriodicExportingMetricReaderOptions every;
+    every.export_interval_millis = std::chrono::hours(1);
+    every.export_timeout_millis = std::chrono::seconds(5);
+    const std::shared_ptr<sdk::metrics::MeterProvider> meters =
+        sdk::metrics::MeterProviderFactory::Create();
+    meters->AddMetricReader(sdk::metrics::PeriodicExportingMetricReaderFactory::Create(
+        memory::InMemoryMetricExporterFactory::Create(metrics), every));
+    const auto tracer = tracers->GetTracer("program");
+
+    const Telemetry telemetry(
+        nostd::shared_ptr<opentelemetry::metrics::MeterProvider>(meters),
+        nostd::shared_ptr<otel::TracerProvider>(tracers));
+
+    return run_suite("Telemetry", {
+        {"a_call_of_a_client_is_a_measure_and_a_span_under_that_of_the_program", [&] {
+            auto options = server.tls_options();
+            options.trace = telemetry.trace();
+            auto client = Client::connect(options);
+            (void)ended(*spans);
+            otel::SpanId program;
+            {
+                const Program active(*tracer);
+                program = active.id();
+                (void)client.query(query_operations()).send();
+                (void)error_of<ServerError>(
+                    [&] { (void)client.get("no-such-object").send(); }, ErrorKind::Server);
+                auto batch = client.batch();
+                (void)batch.add(client.locate().into_request());
+                (void)batch.send();
+            }
+            const auto calls = ended(*spans);
+            KMIP_CHECK_EQ(calls.size(), std::size_t{3});
+            const Call& query = one(calls, "KMIP Query");
+            KMIP_CHECK(query.parent == program);
+            KMIP_CHECK(query.is_client);
+            KMIP_CHECK(!query.failed);
+            KMIP_CHECK_EQ(query.method, std::string("Query"));
+            KMIP_CHECK_EQ(query.error, std::string());
+            const Call& missing = one(calls, "KMIP Get");
+            KMIP_CHECK(missing.parent == program);
+            KMIP_CHECK(missing.failed);
+            KMIP_CHECK_EQ(missing.error, std::string(to_string(ErrorKind::Server)));
+            KMIP_CHECK_EQ(missing.status, missing.error);
+            KMIP_CHECK(!missing.reason.empty());
+            KMIP_CHECK(one(calls, "KMIP Batch").parent == program);
+
+            meters->ForceFlush();
+            KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), std::uint64_t{3});
+        }},
+        {"a_request_of_an_asynchronous_pool_is_under_the_span_where_it_was_made", [&] {
+            auto options = server.tls_options();
+            options.trace = telemetry.trace();
+            auto pool = AsyncPool::open(options, 2);
+            (void)ended(*spans);
+            otel::SpanId first;
+            otel::SpanId second;
+            otel::SpanId third;
+            std::future<QueryResponse> query;
+            std::future<Item> locate;
+            std::future<BatchResults> batched;
+            // Two in flight, each made under its own span.
+            {
+                const Program active(*tracer);
+                first = active.id();
+                query = pool.query(query_operations());
+            }
+            {
+                const Program active(*tracer);
+                second = active.id();
+                locate = pool.send_raw(pool.locate().into_request());
+            }
+            (void)query.get();
+            (void)locate.get();
+            {
+                const Program active(*tracer);
+                third = active.id();
+                auto batch = pool.batch();
+                (void)batch.add(pool.create_aes_key(128).into_request());
+                batched = batch.send_async();
+            }
+            (void)batched.get();
+            // The trace is called before the answer is given: the spans are there.
+            auto calls = ended(*spans);
+            KMIP_CHECK(first != second);
+            KMIP_CHECK(one(calls, "KMIP Query").parent == first);
+            KMIP_CHECK(one(calls, "KMIP Locate").parent == second);
+            KMIP_CHECK(one(calls, "KMIP Batch").parent == third);
+
+            // Without the context of the program's tracing library, as before 1.4.0: no parent.
+            set_trace_context({});
+            {
+                const Program active(*tracer);
+                query = pool.query(query_operations());
+            }
+            (void)query.get();
+            set_trace_context(Telemetry::context());
+            calls = ended(*spans);
+            KMIP_CHECK(!one(calls, "KMIP Query").parent.IsValid());
+        }},
+        {"a_request_that_is_cancelled_is_a_span_with_its_error", [&] {
+            const auto asked = std::make_shared<Asked>();
+            auto pool = AsyncPool::over(std::make_unique<Kept>(asked));
+            pool.set_trace(telemetry.trace());
+            (void)ended(*spans);
+            std::stop_source stop;
+            otel::SpanId program;
+            std::future<QueryResponse> sent;
+            {
+                const Program active(*tracer);
+                program = active.id();
+                sent = pool.query(query_operations(), {}, stop.get_token());
+            }
+            auto [request, reply] = asked->get_future().get();
+            stop.request_stop();
+            (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
+            const auto calls = ended(*spans);
+            const Call& query = one(calls, "KMIP Query");
+            KMIP_CHECK(query.parent == program);
+            KMIP_CHECK(query.failed);
+            KMIP_CHECK_EQ(query.error, std::string("CANCELLED"));
+            pool.close();
+            reply.set(respond(Handler{}, request).response);
+        }},
+        {"the_connections_of_a_pool_are_reported_while_it_is_observed", [&] {
+            auto pool = Pool::open(server.tls_options(), 3);
+            auto observed = telemetry.observe_pool("kms", pool);
+            const std::vector<std::pair<std::string, std::string>> used{
+                {"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "used"}};
+            {
+                auto client = pool.get();
+                meters->ForceFlush();
+                KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 1);
+                KMIP_CHECK_EQ(
+                    value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "kms"}}), 3);
+            }
+            meters->ForceFlush();
+            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 0);
+            KMIP_CHECK_EQ(
+                value(
+                    *metrics,
+                    "kmip.client.connection.count",
+                    {{"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "idle"}}),
+                1);
+            // Stopped, the pool is not read any more, and may go.
+            observed.stop();
+            metrics->Clear();
+            meters->ForceFlush();
+            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), -1);
+        }},
+    });
+}

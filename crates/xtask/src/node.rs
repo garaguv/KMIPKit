@@ -274,7 +274,10 @@ impl Types {
                 None => (vec![field.name.clone()], 1),
             };
             let text = field.function.is_none()
-                && field.c_type.trim_start_matches("const ").starts_with("char")
+                && field
+                    .c_type
+                    .trim_start_matches("const ")
+                    .starts_with("char")
                 && field.c_type.contains('*');
             for (index, name) in names.into_iter().enumerate() {
                 if text {

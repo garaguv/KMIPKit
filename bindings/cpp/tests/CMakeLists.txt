@@ -33,6 +33,18 @@ target_include_directories(test_hints PRIVATE
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
+# The adapter for OpenTelemetry (kmipkit/telemetry.hpp), where opentelemetry-cpp is installed with
+# its SDK and its exporters in memory: asked for, because a test nobody builds says nothing.
+option(KMIPKIT_CPP_TEST_TELEMETRY "Test kmipkit/telemetry.hpp; needs opentelemetry-cpp" OFF)
+if(KMIPKIT_CPP_TEST_TELEMETRY)
+    find_package(opentelemetry-cpp CONFIG REQUIRED COMPONENTS exporters_in_memory)
+    add_kmipkit_cpp_test(test_telemetry test_telemetry.cpp)
+    target_link_libraries(test_telemetry PRIVATE
+        opentelemetry-cpp::api opentelemetry-cpp::sdk
+        opentelemetry-cpp::trace opentelemetry-cpp::metrics
+        opentelemetry-cpp::in_memory_span_exporter opentelemetry-cpp::in_memory_metric_exporter)
+endif()
+
 if(TARGET example_signing_key)
     add_kmipkit_cpp_test(test_kmip_key test_kmip_key.cpp "$<TARGET_FILE:example_signing_key>")
     add_dependencies(test_kmip_key example_signing_key)
