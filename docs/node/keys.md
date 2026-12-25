@@ -341,9 +341,10 @@ const { object } = await client.get(certified.uniqueIdentifier);
 const der = object?.child(Tag.CERTIFICATE_VALUE)?.getBytes(); // the certificate, in DER
 ```
 
-KMIP does not say who signs the certificate: the server decides. Cosmian KMS
-5.30.0 signs it with the private key of the pair (self-signed) when the
-request names no issuer. A request made elsewhere is given as `certificateRequestType` and
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why `certificate.ts` makes that key with
+*Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and
 `certificateRequestValue`, without the public key. Servers differ in how they
 read the subject: Cosmian KMS 5.30.0 reads a structure of its own
 ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)).
