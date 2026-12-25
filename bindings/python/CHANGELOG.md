@@ -23,6 +23,8 @@ of the package (docs/releases.md).
 - A setting of an `Envelope`, changed from one of its own streams or from another
   function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
   waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
 
 ### Added
 

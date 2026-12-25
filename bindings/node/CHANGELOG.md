@@ -40,6 +40,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 - The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is
   exported.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
 
 ## [1.3.0] - 2026-12-24
 

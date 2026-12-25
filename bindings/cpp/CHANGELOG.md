@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   function that its call calls (a trace), throws `LibraryError`, as a `Client` does: it
   waited for ever. And one of them that seals or opens with that envelope no longer
   takes its lock twice.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
 
 ### Added
 

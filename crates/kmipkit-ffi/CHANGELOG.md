@@ -19,6 +19,11 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Fixed
+
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+
 ### Added
 
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time

@@ -24,6 +24,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `close` and the settings of an `Envelope`, called from one of its own streams or from
   another function that its call calls (a trace), throw `IllegalStateException`, as
   those of a `Client` do: they waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
 
 ### Added
 

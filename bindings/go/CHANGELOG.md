@@ -25,6 +25,8 @@ its shared library: the notes of each release say which release of
   `StatusInvalidArgument`, as those of a `Client` are: they waited for ever. And a
   stream that seals or opens with its own envelope no longer waits for ever while
   another goroutine closes it.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
 
 ### Added
 
