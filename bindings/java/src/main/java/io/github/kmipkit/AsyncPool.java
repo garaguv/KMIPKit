@@ -366,6 +366,47 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     refused it
      */
     public CompletableFuture<Item> sendRaw(Request<?> request, Call call) {
+        return payload((pool, marshal, user, error) ->
+            Native.kmip_async_send_raw(pool, request.operation(), request.write(marshal),
+                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /**
+     * {@link #sendOperation(int, List, Call)} without a call.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @return the payload, when it arrives
+     */
+    public CompletableFuture<Item> sendOperation(int operation, List<Item> payload) {
+        return sendOperation(operation, payload, null);
+    }
+
+    /**
+     * {@link Client#sendOperation(int, List, Call)} without waiting: asks for
+     * an operation of a vendor and gives the payload of the response as the
+     * server sent it. From 1.4.0 on.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @param call what it is sent with, or null
+     * @return the payload, when it arrives; a future that failed with a
+     *     {@link KmipException} if the request could not be sent or the server
+     *     refused it
+     */
+    public CompletableFuture<Item> sendOperation(int operation, List<Item> payload, Call call) {
+        return payload((pool, marshal, user, error) ->
+            Native.kmip_async_send_operation(pool, operation, VendorRequest.payload(marshal, payload),
+                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /** Starts a request whose answer is its payload, as an item. */
+    @FunctionalInterface
+    private interface AskingPayload {
+        int start(MemorySegment pool, Marshal marshal, MemorySegment user, MemorySegment error);
+    }
+
+    private CompletableFuture<Item> payload(AskingPayload asking) {
         InFlight<Item> future = new InFlight<>();
         MemorySegment user = pending(future, (status, payload, error) -> {
             // The payload lives only during this call: read now, deliver later.
@@ -382,9 +423,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             }
             deliver(future, value, failure);
         });
-        start(future, user, (pool, marshal, error) ->
-            Native.kmip_async_send_raw(pool, request.operation(), request.write(marshal),
-                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+        start(future, user, (pool, marshal, error) -> asking.start(pool, marshal, user, error));
         return future;
     }
 

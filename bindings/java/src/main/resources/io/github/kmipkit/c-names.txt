@@ -1331,6 +1331,9 @@ KMIP_TAG_Y	Tag.Y
 KMIP_TEXT_READING_LENIENT	TextReading.LENIENT
 KMIP_TEXT_READING_STRICT	TextReading.STRICT
 KMIP_TICKET_TYPE_LOGIN	TicketType.LOGIN
+KMIP_TIME_STAMP_AT	TimeStamp.AT
+KMIP_TIME_STAMP_NOW	TimeStamp.NOW
+KMIP_TIME_STAMP_OMITTED	TimeStamp.OMITTED
 KMIP_TLS_1_2	TlsVersion.TLS_1_2
 KMIP_TLS_1_3	TlsVersion.TLS_1_3
 KMIP_TTLV_PROBLEM_INVALID_BOOLEAN	TtlvProblem.INVALID_BOOLEAN
@@ -1435,6 +1438,7 @@ exchange_timeout_ms	ClientOptions.exchangeTimeout
 extension_information	QueryResponse.extensionInformation()
 extension_names	ClientOptions.extensionNames
 final_indicator	finalIndicator
+header_fields	ClientOptions.headerFields
 https_path	ClientOptions.httpsPath
 identifier_check	ClientOptions.identifierCheck
 init_indicator	initIndicator
@@ -1548,6 +1552,7 @@ kmip_async_revoke	AsyncPool.revoke
 kmip_async_rng_retrieve	AsyncPool.rngRetrieve
 kmip_async_rng_seed	AsyncPool.rngSeed
 kmip_async_send	AsyncPool.send
+kmip_async_send_operation	AsyncPool.sendOperation
 kmip_async_send_raw	AsyncPool.sendRaw
 kmip_async_send_with	AsyncPool.send
 kmip_async_set_attribute	AsyncPool.setAttribute
@@ -1617,6 +1622,7 @@ kmip_batch_add_modify_attribute	Batch.add
 kmip_batch_add_notify	Batch.add
 kmip_batch_add_obliterate	Batch.add
 kmip_batch_add_obtain_lease	Batch.add
+kmip_batch_add_operation	Batch.addOperation
 kmip_batch_add_ping	Batch.add
 kmip_batch_add_pkcs11	Batch.add
 kmip_batch_add_poll	Batch.add
@@ -1716,6 +1722,7 @@ kmip_call.enumeration_names	Call.enumerationNames
 kmip_call.exchange_timeout_ms	Call.exchangeTimeout
 kmip_call.extension_names	Call.extensionNames
 kmip_call.extensions	Call.extension
+kmip_call.header_fields	Call.headerFields
 kmip_call.identifier_check	Call.identifierCheck
 kmip_call.json_date_times	Call.jsonDateTimes
 kmip_call.json_numbers	Call.jsonNumbers
@@ -1918,6 +1925,13 @@ kmip_handler.on_query	Handler.onQuery
 kmip_hash	Client.hash
 kmip_hash_request	HashRequest
 kmip_hash_response	HashResponse
+kmip_header_fields	HeaderFields
+kmip_header_fields.attestation_capable	HeaderFields.attestationCapable
+kmip_header_fields.attestation_types	HeaderFields.attestationType
+kmip_header_fields.maximum_response_size	HeaderFields.maximumResponseSize
+kmip_header_fields.server_correlation_value	HeaderFields.serverCorrelationValue
+kmip_header_fields.time_stamp	HeaderFields.timeStamp
+kmip_header_fields.time_stamp_at	HeaderFields.timeStampAt
 kmip_id	Id
 kmip_id.kind	Id.kind()
 kmip_id.number	Id.number()
@@ -2052,6 +2066,7 @@ kmip_options.enumeration_names	ClientOptions.enumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.exchangeTimeout
 kmip_options.extension_names	ClientOptions.extensionNames
 kmip_options.groups	ClientOptions.groups
+kmip_options.header_fields	ClientOptions.headerFields
 kmip_options.host	ClientOptions.host
 kmip_options.https	ClientOptions.https
 kmip_options.https_path	ClientOptions.httpsPath
@@ -2194,6 +2209,7 @@ kmip_rng_seed_response	RngSeedResponse
 kmip_sealed_info	SealedInfo
 kmip_sealed_info.plaintext_size	SealedInfo.plaintextSize()
 kmip_send	Client.send
+kmip_send_operation	Client.sendOperation
 kmip_send_raw	Client.sendRaw
 kmip_send_with	Client.send
 kmip_set_attribute	Client.setAttribute

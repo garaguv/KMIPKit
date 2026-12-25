@@ -222,6 +222,24 @@ final class Structs {
         Structs.KMIP_U32_LIST.withName("also"));
 
     /**
+     * Fields of the <em>Request Header</em> that only a program can say, for every
+     * request of a connection ({@code kmip_options.header_fields}) or for one call or
+     * batch ({@code kmip_call.header_fields}), whose fields come before the
+     * connection's one by one. The library writes none by itself, but the <em>Time</em>
+     * Stamp* of a <em>Put</em> or a <em>Notify</em>. The rest of the header is not the
+     * program's: the version, the credentials and the number of requests are the
+     * library's to write.
+     */
+    static final StructLayout KMIP_HEADER_FIELDS = Layouts.struct("kmip_header_fields",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("maximum_response_size"),
+        ADDRESS.withName("attestation_capable"),
+        Structs.KMIP_U32_LIST.withName("attestation_types"),
+        ADDRESS.withName("server_correlation_value"),
+        JAVA_INT.withName("time_stamp"),
+        JAVA_LONG.withName("time_stamp_at"));
+
+    /**
      * A product of a vendor the server is, so that its extensions have names.
      */
     static final StructLayout KMIP_VENDOR = Layouts.struct("kmip_vendor",
@@ -319,7 +337,8 @@ final class Structs {
         ADDRESS.withName("request_hook"),
         ADDRESS.withName("request_hook_user"),
         ADDRESS.withName("groups"),
-        Structs.KMIP_ITEM_LIST.withName("credentials"));
+        Structs.KMIP_ITEM_LIST.withName("credentials"),
+        ADDRESS.withName("header_fields"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -427,7 +446,8 @@ final class Structs {
         JAVA_LONG.withName("keep_unread_answer"),
         JAVA_INT.withName("identifier_check"),
         JAVA_LONG.withName("exchange_timeout_ms"),
-        ADDRESS.withName("client_correlation_value"));
+        ADDRESS.withName("client_correlation_value"),
+        ADDRESS.withName("header_fields"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool

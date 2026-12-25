@@ -4,6 +4,7 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
@@ -232,6 +233,51 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                 MemorySegment error = marshal.pointer();
                 int status = Native.kmip_send_raw(pointer(), request.operation(), request.write(marshal),
                     Call.write(marshal, call), out, error);
+                KmipException.check(status, error);
+                return Item.owned(out.get(ADDRESS, 0), "the payload");
+            }
+        });
+    }
+
+    /**
+     * {@link #sendOperation(int, List, Call)} without a call.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @return the payload
+     * @throws KmipException if it could not be sent, or the server refused it
+     */
+    public Item sendOperation(int operation, List<Item> payload) {
+        return sendOperation(operation, payload, null);
+    }
+
+    /**
+     * Asks for an operation of a vendor, one KMIP does not define, and gives
+     * the payload of the response as the server sent it: a <em>Response
+     * Payload</em> item with its fields.
+     *
+     * <p>It is a call as any other: the version, the credentials and the
+     * header of the connection, with what {@code call} says, its errors, its
+     * trace. The library cannot know what the operation does, so the request
+     * is only sent again ({@link ClientOptions#retry}) if nothing of it had
+     * been sent. An operation of KMIP is not asked for here but with its own
+     * request or {@link #sendRaw}: another number fails with
+     * {@link ErrorKind#INVALID_REQUEST}, and nothing is sent. From 1.4.0 on.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @param call what it is sent with, or null
+     * @return the payload
+     * @throws KmipException if it could not be sent, or the server refused it
+     * @throws UnsupportedOperationException if the native library is older
+     */
+    public Item sendOperation(int operation, List<Item> payload, Call call) {
+        return with(() -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment out = marshal.pointer();
+                MemorySegment error = marshal.pointer();
+                int status = Native.kmip_send_operation(pointer(), operation,
+                    VendorRequest.payload(marshal, payload), Call.write(marshal, call), out, error);
                 KmipException.check(status, error);
                 return Item.owned(out.get(ADDRESS, 0), "the payload");
             }
