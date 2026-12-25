@@ -8,7 +8,6 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using Org.BouncyCastle.Security;
@@ -138,7 +137,7 @@ internal static class TlsKeyExample
         using var tls = new SslStream(connection.GetStream(), false,
             (_, presented, _, _) => presented is not null && presented.GetRawCertData().AsSpan().SequenceEqual(trusted.RawData));
         tls.AuthenticateAsClient("localhost");
-        using var reader = new StreamReader(tls, Encoding.UTF8);
+        using var reader = new StreamReader(tls);
         string answer = reader.ReadToEnd();
         // TLS 1.2 where the SslStream of the system has no 1.3, as on macOS.
         return (tls.SslProtocol == SslProtocols.Tls13 ? "TLSv1.3" : "TLSv1.2", answer);
