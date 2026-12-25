@@ -23,8 +23,8 @@ Take the file of your platform from the
 | `windows-x86_64` | `kmipkit_pkcs11.dll` |
 
 It is one file, with OpenSSL inside. On Windows it also needs the Visual C++ runtime
-(`vcruntime140.dll`), which many programs bring: if the module does not load, install
-Microsoft's *Visual C++ Redistributable*. Put the file anywhere: `/usr/local/lib` in what
+(`vcruntime140.dll`): if the module does not load, install Microsoft's *Visual C++
+Redistributable*. Put the file anywhere: `/usr/local/lib` in what
 follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with
 the OpenSSL of the system, and `--features vendored-openssl` with it inside.
 
@@ -60,8 +60,8 @@ where the system has its authorities.
 
 ### The PIN
 
-A KMS usually knows a client by its certificate. Then the token asks for no PIN, and
-takes any from a program that always sends one.
+When the KMS knows the client by its certificate alone, the token asks for no PIN,
+and takes any from a program that always sends one.
 
 If the server has `username` and no `password-file`, the token needs a PIN: it is the
 password of that user, and it is checked with the KMS. Until then the token looks
@@ -105,7 +105,7 @@ kmipkit key create --name web --algorithm RSA --length 2048 --activate
 ```
 
 The private key is called `web`, and the public key `web-public`: in KMIP a name is of one
-object, and some servers hold to it.
+object, and Utimaco ESKM 8.54.9 holds to it.
 
 Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521.
 With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of

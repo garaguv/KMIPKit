@@ -8,8 +8,9 @@ KMIPKit helps in the editor in two ways, from 1.1.0 on:
   documentation of each key, and a mark on a key the format does not have.
 - **Plugins** for [VS Code](#vs-code) (and the editors that take its
   extensions) and for the [JetBrains IDEs](#jetbrains-ides): the schemas
-  applied by file name, snippets in Rust, C, C++, Java, C#, Python, Go,
-  YAML and (VS Code only) TypeScript and JavaScript, and the checks of the [command line `kmipkit`](cli.md) on a policy.
+  applied by file name, snippets in Rust, C, C++, Java, Python, Go, YAML
+  and (VS Code only) C#, TypeScript and JavaScript, and the checks of the
+  [command line `kmipkit`](cli.md) on a policy.
 
 The plugins are thin: what they check, the tool checks, and the tool is
 what decides ([decision 0046](decisions/0046-help-in-the-editor.md)).

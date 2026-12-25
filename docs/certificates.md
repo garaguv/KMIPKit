@@ -238,7 +238,7 @@ from outside then:
 
 1. Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit
    does not write one: with the key in the KMS, use the tool your authority gives
-   for it (many work through PKCS#11).
+   for it (one that works through PKCS#11 takes [the module](pkcs11.md)).
 2. *Register* the new certificate in the KMS, with the link to its public key
    and another name.
 3. Once it is installed, move the name and revoke the old one.
