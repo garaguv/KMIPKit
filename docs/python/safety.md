@@ -15,7 +15,7 @@ go. The same questions for the library itself are answered in
 
 ## Closing
 
-`Client`, `Pool`, `AsyncPool`, `Listener` and `Connection` hold a native
+`Client`, `Pool`, `AsyncPool`, `Listener`, `Incoming` and `Connection` hold a native
 object: a connection, its TLS state, a thread. So do an `Envelope` and a
 `BlindIndex`: the keys they keep, which `close()` erases. Each is a context
 manager and has `close()`:

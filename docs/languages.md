@@ -48,8 +48,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | *Query* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Cancel* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Poll* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| *Notify* [(1)](#notes) | 2.0, 2.1, 3.0 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| *Put* [(1)](#notes) | 2.0, 2.1, 3.0 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Notify* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Put* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Re-key Key Pair* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Discover Versions* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Encrypt* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -175,7 +175,7 @@ language have a type as objects.
 | Receiving *Put*, *Notify* and *Query* on the connection of the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A listener for them, over TLS or HTTPS, and the certificate of who calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading a *Message Extension* in them [(12)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Accepting a connection apart from its TLS handshake; the whole address of the listener [(13)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Errors, logs and telemetry
 
@@ -200,7 +200,7 @@ language have a type as objects.
 | Moving keys from a server to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Decrypting with it: RSA, OAEP [(18)](#notes) | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
+| Decrypting with it: RSA, OAEP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same for signing: Ed25519 [(19)](#notes) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | A TLS server whose key stays in the KMS, on Linux [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, on Windows and macOS [(21)](#notes) | ✅ | 🟡 | ✅ | ❌ | 🟡 | ❌ | ✅ | ❌ |
@@ -215,7 +215,7 @@ language have a type as objects.
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| These tasks without blocking a thread [(23)](#notes) | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ |
+| These tasks without blocking a thread | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -230,7 +230,6 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 
 A note keeps its number when another goes, so some are missing.
 
-- **(1)** Rust has the typed request and response, and sends it with `send`: there is no method with its name.
 - **(2)** Its fields come as a list of items, to be read by tag.
 - **(3)** No client sends them. In Rust, a message built by hand goes over the library's connection with `Transport::exchange`. In the others it needs a transport of the program's own, which opens the connection itself.
 - **(4)** Rust has all 122. C++ has 20 (*Name*, *State*, *Link*, *Activation Date*...) and the others two, *Name* and *Cryptographic Usage Mask*. Every other attribute is added and read by its tag.
@@ -239,16 +238,13 @@ A note keeps its number when another goes, so some are missing.
 - **(9)** The time limit of the exchange ends it. In no language is what the server did undone.
 - **(10)** Nothing instead.
 - **(12)** One that is not critical is ignored. With a critical one, the message is refused.
-- **(13)** The two are one call, with a time limit. The listener says its port.
 - **(15)** C and C++ have the events, and no adapter.
 - **(16)** In Go no span of a call has a parent. C and C++ have no adapter.
 - **(17)** The span has no parent; C and C++ have no adapter.
-- **(18)** Use *Decrypt* itself. The key of the library only signs.
 - **(19)** .NET has no class for such a key. *Sign*, or `JwsKey` for a JWT.
 - **(20)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
 - **(21)** In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js takes no such key there, or it has not been tried ([platform keys](platform-keys.md)).
 - **(22)** TTLV over TLS with PEM files only. A policy can also be read with a client of the program's own and given to the guard, without the refresh.
-- **(23)** The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
 
 ## How it is known
 

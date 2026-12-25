@@ -52,6 +52,25 @@ Give `true` in place of `false` if the library gives the digest. Free the signat
 `kmip_buffer_free`. Many threads use one `kmip_signing_key` at once, each with its own
 client; it is freed once, when nobody uses it.
 
+## Decrypting
+
+An RSA key also decrypts, from 1.4.0 on, with [OAEP only](../platform-keys.md#decrypting):
+
+```c
+static kmip_status data_key(kmip_client *client, const kmip_signing_key *key,
+                            const uint8_t *ciphertext, size_t length,
+                            kmip_buffer *plaintext, kmip_error **error)
+{
+    /* 0: the mask has the same hash. Another, if whoever encrypted used another. */
+    return kmip_signing_key_decrypt(key, client, KMIP_HASHING_ALGORITHM_SHA_256, 0, ciphertext,
+                                    length, plaintext, error);
+}
+```
+
+`kmip_buffer_free` erases the plaintext and frees it.
+
+## The example
+
 [`signing_key.c`](../../crates/kmipkit-ffi/examples/signing_key.c) has the callback with
 its pool, whole. It is not joined to any of those libraries: only OpenSSL is in the
 tests of the project, which verifies the signatures.

@@ -55,6 +55,7 @@ start-up check or a log line.
 | `*Pool` | connections, opened as needed | Closes the pool. Clients it lent keep working; the connections go when the last of them is given back. |
 | `*AsyncPool` | connections and a thread | Waits for every request in flight to be answered, then closes the connections and stops the thread. |
 | `*Listener` | a listening socket | Interrupts an `Accept` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |
+| `*Incoming` | a connection a server opened, before its TLS handshake | Closes the connection, if its handshake was not made. |
 | `*Connection` | a connection a server opened | Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](server-requests.md#stopping)). |
 | `*Envelope` | the settings, and the data keys it reuses or caches | Waits for the calls running, erases those keys and frees the envelope. |
 | `*BlindIndex` | the key of the fingerprints of a column | Waits for the calls running, erases the key and frees the index. |

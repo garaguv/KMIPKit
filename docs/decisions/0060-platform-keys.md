@@ -59,11 +59,11 @@ What each platform allows was looked at before deciding. It is not the same.
    signs and in which thread, and a client is for one at a time. The pool is of the
    program: the key does not close it. In Rust, C and C++ the call takes a client, since
    there is no interface that prevents it.
-9. **RSA decrypts with OAEP only**, where the interface has it (Go, C#, Python), with the
-   *Decrypt* that already exists. PKCS#1 v1.5 is refused: the KMS answers whether the padding
+9. **RSA decrypts with OAEP only**, with the *Decrypt* that already exists: first
+   where the interface has it (Go, C#, Python), and in every language from 1.4.0 on. PKCS#1 v1.5 is refused: the KMS answers whether the padding
    was right, which is Bleichenbacher's oracle. In Go it is a value apart, `Decrypter()`: `crypto/tls`
-   refuses, in TLS 1.2, an EC key that has that method. In Java it would need a `Cipher`, which
-   the JDK of Oracle takes only from a signed jar.
+   refuses, in TLS 1.2, an EC key that has that method. In Java it is a `Cipher`, which
+   the JDK of Oracle takes only from a signed jar, and so also a method of the key.
 10. **What cannot work is said, and points to the PKCS#11 module**: `SslStream`, because
     `CopyWithPrivateKey` exports the key; the module `ssl` of Python, which reads files; and
     whatever is over OpenSSL. An OpenSSL provider of our own is not made: there is one, over

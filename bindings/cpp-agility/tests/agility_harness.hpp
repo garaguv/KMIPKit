@@ -223,4 +223,17 @@ struct Connected {
     Client client;
 };
 
+/// An asynchronous pool to `port` whose hook runs `during`, if any, and then asks `guard`.
+inline AsyncPool pool_of(
+    const Guard& guard, std::uint16_t port, std::function<void(spec::Operation)> during = {}) {
+    return AsyncPool::open(
+        options(port, [during = std::move(during), hook = guard.hook()](Item message) {
+            if (during) {
+                during(operation_of(message));
+            }
+            return hook(std::move(message));
+        }),
+        2);
+}
+
 } // namespace kmipkit::agility::test

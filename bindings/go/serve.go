@@ -361,6 +361,106 @@ func (l *Listener) Port() uint16 {
 	return uint16(C.kmip_listener_port(l.listener))
 }
 
+// Address is the whole address it listens at ("127.0.0.1:5697"), with the
+// port the system chose if the options asked for port 0; "" if the listener
+// is closed or kmipkit_c is older than 1.4.0.
+func (l *Listener) Address() string {
+	l = original(l.self, l)
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	if l.listener == nil {
+		return ""
+	}
+	text := C.kmipkit_go_listener_address(l.listener)
+	if text == nil {
+		return ""
+	}
+	return takeText(text)
+}
+
+// Incoming waits for a server to connect, as Accept does, and gives it
+// before the TLS handshake: look at who connected (Incoming.Peer) and make
+// the handshake (Incoming.Handshake) in a goroutine of the connection's own,
+// so that a slow one holds no other. It needs kmipkit_c 1.4.0 or later.
+func (l *Listener) Incoming() (*Incoming, error) {
+	l = original(l.self, l)
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	if l.listener == nil {
+		return nil, errListenerClosed()
+	}
+	if C.kmipkit_go_listener_incoming_present() == 0 {
+		return nil, &Error{
+			Kind:           StatusConfiguration,
+			Message:        libraryPrefix + "the C library is older than Listener.Incoming: use kmipkit_c 1.4.0 or later",
+			NothingWasSent: true,
+		}
+	}
+	var incoming *C.kmip_incoming
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_listener_incoming(l.listener, &incoming, &failure); status != C.KMIP_STATUS_OK {
+		return nil, newError(status, failure)
+	}
+	i := &Incoming{incoming: incoming}
+	i.self = i
+	i.cleanup = runtime.AddCleanup(i, func(incoming *C.kmip_incoming) { C.kmipkit_go_incoming_free(incoming) }, incoming)
+	if text := C.kmipkit_go_incoming_peer(incoming); text != nil {
+		i.peer = takeText(text)
+	}
+	return i, nil
+}
+
+// Incoming is a server that connected to a Listener, before the TLS
+// handshake (Listener.Incoming). Any goroutine may make the handshake, not
+// only the one that accepted it.
+type Incoming struct {
+	self     *Incoming
+	mu       sync.Mutex
+	incoming *C.kmip_incoming
+	cleanup  runtime.Cleanup
+	peer     string
+}
+
+// Peer is the address of the server ("192.0.2.1:40312"), or "" if it cannot
+// be known. It answers also once this is closed.
+func (i *Incoming) Peer() string { return original(i.self, i).peer }
+
+// Handshake makes the TLS handshake, within ListenerOptions.HandshakeTimeout;
+// the listener may be closed meanwhile. This is closed from then on, whether
+// it fails or not. A server that is not accepted, or not in time, is an error
+// of kind StatusTLS.
+func (i *Incoming) Handshake() (*Connection, error) {
+	incoming := original(i.self, i).take()
+	if incoming == nil {
+		return nil, errClosed("incoming connection")
+	}
+	var connection *C.kmip_connection
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_incoming_handshake(incoming, &connection, &failure); status != C.KMIP_STATUS_OK {
+		return nil, newError(status, failure)
+	}
+	return newConnection(connection), nil
+}
+
+// Close closes the connection if its handshake was not made; it does nothing
+// otherwise.
+func (i *Incoming) Close() error {
+	if incoming := original(i.self, i).take(); incoming != nil {
+		C.kmipkit_go_incoming_free(incoming)
+	}
+	return nil
+}
+
+// take is the pointer, of whoever takes it from now on; nil if it was taken.
+func (i *Incoming) take() *C.kmip_incoming {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	taken := i.incoming
+	i.incoming = nil
+	i.cleanup.Stop()
+	return taken
+}
+
 // Accept waits for a server to connect and does the TLS handshake with it.
 // It waits for ListenerOptions.AcceptTimeout (5 minutes by default) and then
 // fails with an error of kind StatusTimeout, after which the listener is
@@ -379,6 +479,10 @@ func (l *Listener) Accept() (*Connection, error) {
 	if status := C.kmip_listener_accept(l.listener, &connection, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
+	return newConnection(connection), nil
+}
+
+func newConnection(connection *C.kmip_connection) *Connection {
 	c := &Connection{connection: connection}
 	c.self = c
 	c.cleanup = runtime.AddCleanup(c, func(connection *C.kmip_connection) { C.kmip_connection_free(connection) }, connection)
@@ -388,7 +492,7 @@ func (l *Listener) Accept() (*Connection, error) {
 	out := newBuffer()
 	C.kmip_connection_peer_certificate(connection, &out)
 	c.certificate = takeBuffer(&out)
-	return c, nil
+	return c
 }
 
 // Close stops listening: an Accept that waits, in any goroutine, is

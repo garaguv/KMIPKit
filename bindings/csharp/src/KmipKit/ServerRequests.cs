@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 
 namespace KmipKit;
 
@@ -333,11 +334,37 @@ public sealed class Listener : IDisposable
     public int Port => _lock.Use(h => (int)Native.kmip_listener_port(h));
 
     /// <summary>
+    /// The whole address it listens at (<c>"127.0.0.1:5697"</c>), with the port the system chose when binding to port 0,
+    /// or null if it cannot be known. From 1.4.0 on.
+    /// </summary>
+    public string? Address
+    {
+        get
+        {
+            Library.Require("kmip_listener_address", "kmipkit_c 1.4.0");
+            return _lock.Use(h => NativeRead.OwnedText(Native.kmip_listener_address(h)));
+        }
+    }
+
+    /// <summary>
     /// Waits for a KMIP server to connect and completes the TLS handshake.
     /// Throws <see cref="KmipException"/> with <see cref="ErrorKind.Timeout"/> on accept timeout
     /// and <see cref="ErrorKind.ListenerClosed"/> when closed.
     /// </summary>
-    public unsafe Connection Accept()
+    public Connection Accept() => Next(Native.kmip_listener_accept, handle => new Connection(handle));
+
+    /// <summary>
+    /// Waits for a KMIP server to connect, as <see cref="Accept"/> does, and gives it before the TLS handshake: look at
+    /// who connected (<see cref="Incoming.Peer"/>) and make the handshake (<see cref="Incoming.Handshake"/>) in a thread
+    /// of the connection's own, so that a slow one holds no other. From 1.4.0 on.
+    /// </summary>
+    public Incoming Incoming()
+    {
+        Library.Require("kmip_listener_incoming", "kmipkit_c 1.4.0");
+        return Next(Native.kmip_listener_incoming, handle => new Incoming(handle));
+    }
+
+    private unsafe T Next<T>(Func<nint, nint, nint, uint> accept, Func<nint, T> made)
     {
         if (IsClosed)
         {
@@ -353,8 +380,8 @@ public sealed class Listener : IDisposable
                 using var arena = new MarshalArena();
                 nint outPtr = arena.AllocPointer();
                 nint errPtr = arena.AllocPointer();
-                KmipException.Check(Native.kmip_listener_accept(h, outPtr, errPtr), errPtr);
-                return new Connection(*(nint*)outPtr);
+                KmipException.Check(accept(h, outPtr, errPtr), errPtr);
+                return made(*(nint*)outPtr);
             });
         }
         catch (ObjectDisposedException)
@@ -400,6 +427,52 @@ public sealed class Listener : IDisposable
         {
             return "Listener[closed]";
         }
+    }
+}
+
+/// <summary>
+/// A server that connected to a <see cref="Listener"/>, before the TLS handshake (<see cref="Listener.Incoming"/>;
+/// <c>kmip_incoming</c> in C). Any thread may make the handshake, not only the one that accepted it. From 1.4.0 on.
+/// </summary>
+public sealed class Incoming : IDisposable
+{
+    private nint _handle;
+
+    internal Incoming(nint handle)
+    {
+        _handle = handle;
+        Peer = NativeRead.OwnedText(Native.kmip_incoming_peer(handle));
+    }
+
+    ~Incoming() => Native.kmip_incoming_free(_handle);
+
+    /// <summary>
+    /// Peer socket address (e.g., <c>"127.0.0.1:40312"</c>), or null. It answers also once this is disposed.
+    /// </summary>
+    public string? Peer { get; }
+
+    /// <summary>
+    /// Makes the TLS handshake, within <see cref="ListenerOptions.HandshakeTimeout"/>; the listener may be closed
+    /// meanwhile. This is disposed from then on, whether it fails or not. Throws <see cref="KmipException"/> with
+    /// <see cref="ErrorKind.Tls"/> if the server is not accepted, or not in time.
+    /// </summary>
+    public unsafe Connection Handshake()
+    {
+        using var arena = new MarshalArena();
+        nint outPtr = arena.AllocPointer();
+        nint errPtr = arena.AllocPointer();
+        nint handle = Interlocked.Exchange(ref _handle, 0);
+        ObjectDisposedException.ThrowIf(handle == 0, this);
+        GC.SuppressFinalize(this);
+        KmipException.Check(Native.kmip_incoming_handshake(handle, outPtr, errPtr), errPtr);
+        return new Connection(*(nint*)outPtr);
+    }
+
+    /// <summary>Closes the connection if its handshake was not made; nothing otherwise.</summary>
+    public void Dispose()
+    {
+        Native.kmip_incoming_free(Interlocked.Exchange(ref _handle, 0));
+        GC.SuppressFinalize(this);
     }
 }
 

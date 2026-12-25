@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import dataclasses
 import gc
+import socket
 import threading
 import time
 from collections.abc import Iterator
@@ -527,6 +528,30 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
         timeout_ms=10_000,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
+
+
+def test_a_silent_server_holds_no_other(servers: Servers) -> None:
+    """The handshakes are apart: the first to connect says nothing."""
+    connected: list[Client] = []
+    with Listener(listening(servers)) as listener:
+        assert listener.address == f"127.0.0.1:{listener.port}"
+        with socket.create_connection(("127.0.0.1", listener.port)) as silent:
+            first = listener.incoming()
+            assert first.peer == "{}:{}".format(*silent.getsockname())
+            settings = options(servers, port=listener.port, versions=[Version.V2_1])
+            thread = threading.Thread(target=lambda: connected.append(Client(settings)))
+            thread.start()
+            with listener.incoming() as second, second.handshake() as connection:
+                thread.join(30)
+                assert connected and connection.peer == second.peer
+                connected[0].close()
+            first.close()
+        for used in first, second:
+            assert used.closed
+            with pytest.raises(ValueError, match="closed"):
+                used.handshake()
+    with pytest.raises(kmipkit.ListenerClosed):
+        listener.incoming()
 
 
 def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bool:

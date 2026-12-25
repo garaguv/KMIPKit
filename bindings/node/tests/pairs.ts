@@ -14,7 +14,9 @@ export async function activePair(
   const made = await client.send(
     new CreateKeyPairRequest({
       commonAttributes: common,
-      privateKeyAttributes: new Attributes().addUsage(CryptographicUsageMask.SIGN),
+      privateKeyAttributes: new Attributes().addUsage(
+        CryptographicUsageMask.SIGN | CryptographicUsageMask.DECRYPT,
+      ),
       publicKeyAttributes: new Attributes().addUsage(CryptographicUsageMask.VERIFY),
     }),
   );

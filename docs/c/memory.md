@@ -220,7 +220,7 @@ function:
 | What | Returned by | Freed with |
 |---|---|---|
 | `kmip_buffer` (bytes), started from `KMIP_BUFFER_INIT` (a `size` of 0 is refused) | `kmip_object_key_bytes`, `kmip_item_encode`, `kmip_item_encode_naming`, `kmip_respond`, `kmip_connection_peer_certificate`, `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`, `kmip_blind_index_new_key`, `kmip_jws_key_sign`, `kmip_signing_key_sign`, `kmip_byok_wrap` | `kmip_buffer_free` |
-| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_detail`, `kmip_connection_peer`, `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set` | `kmip_string_free` |
+| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_detail`, `kmip_connection_peer`, `kmip_incoming_peer`, `kmip_listener_address`, `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set` | `kmip_string_free` |
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#memory-buffer -->
 ```c
@@ -351,7 +351,8 @@ valid until the request has been answered
 | `kmip_batch` | `kmip_batch_new`, `kmip_async_batch_new` | `kmip_batch_free`, also after sending it | yes |
 | `kmip_batch_results` | `kmip_batch_send` | `kmip_batch_results_free` | yes |
 | `kmip_listener` | `kmip_listener_bind` | `kmip_listener_free`, which interrupts a `kmip_listener_accept` that waits and waits for it to return; no thread may start one after (`kmip_listener_close` first, to stop a thread that accepts) | yes |
-| `kmip_connection` | `kmip_listener_accept` | `kmip_connection_free` | yes |
+| `kmip_incoming` | `kmip_listener_incoming` | `kmip_incoming_free`, unless given to `kmip_incoming_handshake` | yes |
+| `kmip_connection` | `kmip_listener_accept`, `kmip_incoming_handshake` | `kmip_connection_free` | yes |
 | `kmip_detected` | `kmip_profile_detect`, `kmip_profile_identify` | `kmip_detected_free` | yes |
 | `kmip_envelope` | `kmip_envelope_new` | `kmip_envelope_free` | yes |
 | `kmip_rewrap_report` | `kmip_envelope_rewrap_files` | `kmip_rewrap_report_free` | yes |

@@ -50,6 +50,8 @@ NOT_WRAPPED = {
     "kmip_version_name": "str(Version) writes it",
     # The key keeps the identifier it was read by.
     "kmip_signing_key_private_key": "private_key_id of the key",
+    # The RSA key of cryptography.py sends the Decrypt itself.
+    "kmip_signing_key_decrypt": "decrypt of the RSA key read by kmipkit.cryptography",
     # C's shortcuts fill a request struct of C; the shortcut methods build the
     # same request as a dataclass (_shortcuts.py, with kmip_item_object_type and
     # the kmip_attributes_add_* the setters use), and test_shortcuts.py

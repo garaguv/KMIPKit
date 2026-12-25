@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace KmipKit.Agility;
 
@@ -549,20 +551,28 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on, with kmipkit_agility_c
     /// 1.3.0 or later: with an older one it throws <see cref="NotSupportedException"/>.
     /// </summary>
-    public static Inventory Read(Client client, int pageSize = 0)
+    public static Inventory Read(Client client, int pageSize = 0) =>
+        Steps.Now(ReadWith(Steps.Sender.Of(client), pageSize));
+
+    /// <summary>
+    /// <see cref="Read(Client, int)"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public static Task<Inventory> ReadAsync(
+        AsyncPool pool, int pageSize = 0, CancellationToken cancellationToken = default) =>
+        ReadWith(Steps.Sender.Of(pool, cancellationToken), pageSize);
+
+    private static Task<Inventory> ReadWith(Steps.Sender sender, int pageSize)
     {
         AgilityNative.RequireInventory();
-        ArgumentNullException.ThrowIfNull(client);
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
-        Steps.Done done = Steps.Run(client, makes: false, _ =>
+        return Steps.Start(sender, makes: false, _ =>
         {
             AgilityException.Check(
                 AgilityNative.kmip_agility_inventory_start(
-                    (uint)pageSize, (uint)client.Version, out nint steps, out nint error),
+                    (uint)pageSize, (uint)sender.Version, out nint steps, out nint error),
                 error);
             return steps;
-        });
-        return Agility.Json.Read(done.Json!, Of);
+        }).Then(done => Agility.Json.Read(done.Json!, Of));
     }
 
     internal static Inventory Of(JsonElement json) =>

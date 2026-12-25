@@ -163,7 +163,7 @@ pub fn ciphertext(blob: &[u8]) -> Vec<u8> {
     openssl::base64::decode_block(&format!("{standard}{padding}")).unwrap()
 }
 
-fn with_rsa(
+pub(super) fn with_rsa(
     public: &[u8],
     asked: &CryptographicParameters,
     plain: &[u8],

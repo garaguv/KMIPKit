@@ -271,7 +271,8 @@ usable either way, and the example goes on to the next connection.
 reads it) tell servers apart. From 1.3.0 on both answer in any goroutine,
 inside a function of the handler too, and once the connection is closed;
 before, they gave `""` and `nil` there. `listener.Port()` is the port it
-listens on, for an address given with port 0.
+listens on, for an address given with port 0, and `listener.Address()` the whole
+address (`"127.0.0.1:5697"`, from 1.4.0 on).
 
 ### More than one server at a time
 
@@ -306,6 +307,39 @@ func listenToMany(listener *kmipkit.Listener, handler *kmipkit.Handler) error {
 Each goroutine in `Serve` waits in C and holds an OS thread for as long as
 its connection lasts ([what blocks in C](concurrency.md#what-blocks-in-c)):
 as many threads as servers connected.
+
+### The handshake apart
+
+`Accept` does two things: it waits for a server to connect, and makes
+the TLS handshake with it. A server that connects and says nothing holds that
+call for as long as the handshake may take
+(`ListenerOptions.HandshakeTimeout`). From 1.4.0 on `Incoming` only waits, and
+gives an `*Incoming`: its `Peer()` is the address of the server, and its
+`Handshake()`, in a goroutine of its own, gives the `*Connection`:
+
+```go
+func serveNext(listener *kmipkit.Listener, handler *kmipkit.Handler) error {
+	incoming, err := listener.Incoming()
+	if err != nil {
+		return err
+	}
+	go func() {
+		connection, err := incoming.Handshake()
+		if err != nil {
+			log.Printf("%s: %v", incoming.Peer(), err)
+			return
+		}
+		defer connection.Close()
+		if _, err := connection.Serve(handler); err != nil {
+			log.Printf("%s: %v", connection.Peer(), err)
+		}
+	}()
+	return nil
+}
+```
+
+`Incoming` fails as `Accept` does, but for the handshake. `Close` of an
+`*Incoming` whose handshake was not made closes its connection.
 
 ### Stopping
 

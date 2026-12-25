@@ -159,7 +159,7 @@ Every option on `ListenerOptions` is listed in
 [settings](settings.md#a-listener). `connection.Peer` returns the peer's
 `host:port`, `connection.PeerCertificate()` returns the peer's DER certificate
 (or `null`), and `listener.Port` returns the bound port (useful when binding to
-port `0`). From 1.3.0 on the two of the peer answer in any thread, inside a function
+port `0`), and `listener.Address` the whole address (from 1.4.0 on). From 1.3.0 on the two of the peer answer in any thread, inside a function
 of the handler too, and once the connection is disposed.
 
 ### The forms of JSON and XML
@@ -212,6 +212,39 @@ static void ListenToMany(Listener listener, Handler handler)
     }
 }
 ```
+
+### The handshake apart
+
+`Accept()` does two things: it waits for a server to connect, and makes
+the TLS handshake with it. A server that connects and says nothing holds that
+call for as long as the handshake may take
+(`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an
+`Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a
+thread of its own, gives the `Connection`:
+
+```csharp
+using KmipKit;
+
+static void ServeNext(Listener listener, Handler handler)
+{
+    Incoming incoming = listener.Incoming();
+    new Thread(() =>
+    {
+        try
+        {
+            using Connection connection = incoming.Handshake();
+            connection.Serve(handler);
+        }
+        catch (KmipException e)
+        {
+            Console.Error.WriteLine($"{incoming.Peer}: {e.Message}");
+        }
+    }).Start();
+}
+```
+
+`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an
+`Incoming` whose handshake was not made closes its connection.
 
 ### Stopping
 

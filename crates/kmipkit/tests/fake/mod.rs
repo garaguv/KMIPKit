@@ -639,6 +639,7 @@ impl FakeServer {
             }
             Some(Operation::Sign) if self.signs_tokens => self.jose_sign(fields, version),
             Some(Operation::Decrypt) if self.signs_tokens => self.jose_decrypt(fields, version),
+            Some(Operation::Encrypt) if self.signs_tokens => self.jose_encrypt(fields, version),
             Some(Operation::CreateKeyPair) if self.post_quantum => {
                 self.pq_create_key_pair(fields, version)
             }

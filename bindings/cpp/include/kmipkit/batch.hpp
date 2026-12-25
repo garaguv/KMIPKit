@@ -142,6 +142,13 @@ public:
     /// Sends the batch asynchronously (for batches created from `AsyncPool::batch()`).
     [[nodiscard]] std::future<BatchResults> send_async(std::stop_token stop = {});
 
+    /// `send_async` for a program that waits for no future, as `AsyncPool::send_raw_then`. From
+    /// 1.4.0 on.
+    void send_async_then(
+        std::stop_token stop,
+        std::function<void(BatchResults)> on_ok,
+        std::function<void(std::exception_ptr)> on_err);
+
     /// Returns a placeholder `Id` referencing the previous operation's Unique Identifier.
     [[nodiscard]] static Id id_placeholder() noexcept { return Id::placeholder(); }
 

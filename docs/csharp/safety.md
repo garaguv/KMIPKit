@@ -34,6 +34,7 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 | `AsyncPool` (`Dispose` / `DisposeAsync`) | Stops accepting new requests, closes connections, stops native worker thread. | Every in-flight request and batch. |
 | `Batch` | Frees native batch handle. | Any active call on the batch. |
 | `Listener` | Signals `kmip_listener_close` so waiting `Accept()` throws `ErrorKind.ListenerClosed` promptly, then frees listener. | Any in-progress `Accept()`. Accepted `Connection`s are not touched. |
+| `Incoming` | Closes the inbound connection, if its handshake was not made. | Nothing. |
 | `Connection` | Ends an active `Serve(...)` (it fails with `ErrorKind.Connection`), then closes the accepted inbound connection. | That `Serve(...)`, which returns at once unless a handler's function is running. |
 | `Envelope` | Frees the envelope and erases the data keys it kept. | The calls running with it. |
 | `BlindIndex` | Frees the index and erases its key. | The calls running with it. |

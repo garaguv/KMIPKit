@@ -2,6 +2,8 @@
 // transport of the program.
 
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { connect } from 'node:net';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -156,6 +158,27 @@ test('a listener', async () => {
   await sendAsServer(client, puts);
   await client.close();
   assert.equal(await served, k.ServeEnd.CLOSED);
+});
+
+test('a silent server holds no other: the handshakes are apart', async () => {
+  const listener = closing(await Listener.bind(listening()));
+  assert.equal(listener.address, `127.0.0.1:${listener.port}`);
+  const silent = connect(listener.port, '127.0.0.1');
+  await once(silent, 'connect');
+  const first = await listener.incoming();
+  assert.equal(first.peer, `127.0.0.1:${silent.localPort}`);
+  const connecting = Client.connect(
+    server.options({ port: listener.port, versions: [Version.V2_1] }),
+  );
+  const second = await listener.incoming();
+  const connection = closing(await second.handshake());
+  closing(await connecting);
+  assert.equal(connection.peer, second.peer);
+  second.close();
+  await assert.rejects(second.handshake(), k.StateError);
+  first.close();
+  await assert.rejects(first.handshake(), k.StateError);
+  silent.destroy();
 });
 
 test('what a connection says of its server is read before it is served', async (t) => {

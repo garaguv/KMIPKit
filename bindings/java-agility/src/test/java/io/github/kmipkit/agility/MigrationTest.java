@@ -69,7 +69,7 @@ class MigrationTest {
     }
 
     /** A guard and a client of it, whose hook keeps the operation of each message. */
-    private static final class Connected implements AutoCloseable {
+    static final class Connected implements AutoCloseable {
         final Guard guard;
         final Client client;
         final List<Integer> sent = new ArrayList<>();
@@ -146,7 +146,7 @@ class MigrationTest {
         }
     }
 
-    private static Connected connected() {
+    static Connected connected() {
         return new Connected(TestServer.get().pairs);
     }
 

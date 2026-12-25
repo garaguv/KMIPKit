@@ -181,6 +181,28 @@ public sealed class LifetimeTest
         await Assert.ThrowsAsync<ObjectDisposedException>(() => asynchronous.SendAsync());
     }
 
+    /// <summary>A server that connects and says nothing holds no other: the handshakes are apart.</summary>
+    [Fact]
+    public async Task ASilentServerHoldsNoOther()
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server));
+        Assert.Equal($"127.0.0.1:{listener.Port}", listener.Address);
+        using var silent = new System.Net.Sockets.TcpClient("127.0.0.1", listener.Port);
+        var connecting = Task.Run(() => Client.Connect(
+            server.Options().WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+        Incoming first = listener.Incoming();
+        Assert.Equal($"127.0.0.1:{((System.Net.IPEndPoint)silent.Client.LocalEndPoint!).Port}", first.Peer);
+        Incoming second = listener.Incoming();
+        using Connection connection = second.Handshake();
+        using Client client = await connecting.WaitAsync(Limit);
+        Assert.Equal(second.Peer, connection.Peer);
+        second.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => second.Handshake());
+        first.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => first.Handshake());
+    }
+
     [Fact]
     public async Task AListenerDoesNotHoldItsConnections()
     {

@@ -293,8 +293,34 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `CreateKey`, take a `Client`, and wait. A client lent by
-a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
-program's, with a client of its own.
+a `Pool` is one.
+
+### Without blocking a thread
+
+From 1.4.0 on, each has its pair with the same name and `Async` at the end,
+which takes an `AsyncPool` where the other takes the client, and a
+`CancellationToken` at the end, which may be left out. Its `Task` gives, or
+throws, the same. The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.CreateKey`, `guard.Key` | `guard.CreateKeyAsync`, `guard.KeyAsync` |
+| `guard.Rotate`, `guard.RotateIfDue` | `guard.RotateAsync`, `guard.RotateIfDueAsync` |
+| `guard.Migrate`, `guard.Reencrypt` | `guard.MigrateAsync`, `guard.ReencryptAsync` |
+| `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualAsync`, `guard.VerifyDualAsync` |
+| `guard.Inventory`, [`Inventory.Read`](#what-is-in-the-kms-without-policies) | `guard.InventoryAsync`, `Inventory.ReadAsync` |
+| [`Certificates.List`, `Certificates.Renew`](#certificates-that-expire-and-their-renewal) | `Certificates.ListAsync`, `Certificates.RenewAsync` |
+
+A cancelled one sends nothing more and throws `OperationCanceledException`.
+Those that make a key or a certificate wait first for the request under way,
+within the [timeouts](settings.md#timeouts) of the pool: if the server had
+already made it they do not throw, and give it, with what was left to do in
+its `Problems`.
+
+```csharp
+Rotated rotated = await guard.RotateAsync(pool, "orders-dek", "orders", cancellationToken: cancelled);
+Console.WriteLine($"the new key is {rotated.Created.UniqueIdentifier}");
+```
 
 ## Certificates that expire, and their renewal
 
@@ -683,8 +709,9 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`CreateKey` takes a client and blocks, so with an `AsyncPool` the program asks
-the guard for the request (`KeyRequest`) and gives it to `SendAsync`. The hook
+[`CreateKeyAsync`](#without-blocking-a-thread) makes a key over an `AsyncPool`.
+To send the request itself, or with an older version, the program asks the
+guard for it (`KeyRequest`) and gives it to `SendAsync`. The hook
 is in the options of the pool: every connection asks the same guard, on the
 thread of the pool
 ([`PolicyAsyncExample.cs`](../../bindings/csharp-agility/examples/PolicyAsyncExample.cs)):

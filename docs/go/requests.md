@@ -19,7 +19,7 @@ which reaches every field of every operation.
 | `*Attributes` | A list of attributes. | nothing |
 | `*Item` | An item of a message: a value with its tag, or a structure of items. | nothing |
 | `*Batch`, `*BatchResults` | Several operations in one message, and their results ([batches](batches.md)). | nothing |
-| `*Listener`, `*Connection` | Where servers connect to, and one that did ([answering the server](server-requests.md)). | `Close` |
+| `*Listener`, `*Incoming`, `*Connection` | Where servers connect to, and one that did, before and after its TLS handshake ([answering the server](server-requests.md)). | `Close` |
 | `*Error` | The details of a failure ([errors](errors.md)). | nothing |
 
 Everything that is not a connection or a thread is Go memory: requests,
