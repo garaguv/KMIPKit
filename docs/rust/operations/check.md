@@ -44,8 +44,12 @@ value. `send` then returns the error.
 In a batch, *Check* protects the requests after it: the key is read only if it
 has at least 1000 units of its *Usage Limits* left and may encrypt. The
 requests after *Locate* use the key it found, so one message does all the work.
-A *Check* that denies empties the *ID Placeholder* (KMIP 2.1 §6.1.7), so the
-*Get* after it has no object and fails: the answer to the *Check* says why.
+The batch stops at the first failure, so a key that may not be used is not
+returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0
+refuse a *Check* of a use the key does not have. KMIP has another answer for
+a use that is denied, a success with the values denied and no identifier,
+after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the
+answer to the *Check* before using the key.
 
 ```rust
 use kmipkit::protocol::Identifier;

@@ -45,9 +45,11 @@ kmip_response_free(&checked);
 Finds a key by name, checks it and reads it, in one message. Each request
 works on the object of the one before it, the *ID Placeholder*, and the batch
 stops at the first failure: if the server refuses the *Check*, the key never
-reaches the program. A *Check* that denies without refusing empties the
-*ID Placeholder* (KMIP 2.1 §6.1.7), so the *Get* after it has no object and
-fails: the function says what was denied and does not read it.
+reaches the program. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday
+KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another
+answer for a use that is denied, a success with the values denied and no
+identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7):
+the function looks at the answer to the *Check* and does not read the key.
 
 ```c
 static kmip_status get_if_it_encrypts(kmip_client *client, const char *name, kmip_buffer *bytes,
