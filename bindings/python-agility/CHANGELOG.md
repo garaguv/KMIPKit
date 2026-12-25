@@ -36,7 +36,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `rotate_if_due_async`, `inventory_async`, `migrate_async`, `reencrypt_async`,
   `sign_dual_async` and `verify_dual_async`, and the functions `inventory_async`,
   `certificates_async` and `renew_certificate_async`. A cancelled one does not lose the
-  key it had made: `CancelledError` has it in `rotated` or `renewed`.
+  key it had made: `CancelledError` has it in `created`, `rotated` or `renewed`.
 
 ### Fixed
 

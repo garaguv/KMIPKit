@@ -125,7 +125,7 @@ public enum ErrorKind {
     INTERNAL(101),
 
     /**
-     * The program cancelled the request ({@code AsyncPool.cancel}): not
+     * The program cancelled the request ({@code CompletableFuture.cancel}): not
      * {@code ErrorKind.TIMEOUT}, for no time ran out. From 1.4.0 on.
      */
     CANCELLED(102);
