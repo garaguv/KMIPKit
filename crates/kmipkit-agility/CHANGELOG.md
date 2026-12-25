@@ -24,6 +24,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
 - A certificate whose *State* the server gives and cannot be read is not renewed:
   it may be *Compromised*, and it was renewed with the same key. The error is
   `KeyError::NotKnown`. Such a *State*, also of the certificate that replaces
