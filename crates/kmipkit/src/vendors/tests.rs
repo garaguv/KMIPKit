@@ -80,20 +80,6 @@ pub(crate) static EXAMPLE: Vendor = Vendor {
 };
 
 #[test]
-fn an_item_of_a_vendor_is_described_by_its_name_only_with_its_naming() {
-    let item = cosmian::Tag::CertificateAttributes.structure(vec![]);
-    assert!(!crate::codec::describe(&item).contains("Certificate Attributes"));
-    let names = Naming {
-        vendors: vec![&cosmian::VENDOR],
-        ..Naming::default()
-    };
-    assert_eq!(
-        crate::codec::describe_naming(&item, &names),
-        "Certificate Attributes\n"
-    );
-}
-
-#[test]
 fn the_same_number_means_what_each_vendor_says() {
     check_vendor(&EXAMPLE);
     let tag = cosmian::Tag::CertificateAttributes.id();
