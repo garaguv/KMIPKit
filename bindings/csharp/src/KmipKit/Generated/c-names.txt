@@ -1997,6 +1997,8 @@ kmip_id.text	Id.Text
 kmip_import	Client.Import
 kmip_import_request	ImportRequest
 kmip_import_response	ImportResponse
+kmip_incoming_handshake	Incoming.Handshake()
+kmip_incoming_peer	Incoming.Peer
 kmip_interop	Client.Interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse
@@ -2034,8 +2036,10 @@ kmip_join_split_key_request	JoinSplitKeyRequest
 kmip_join_split_key_response	JoinSplitKeyResponse
 kmip_library_version	Kmip.LibraryVersion
 kmip_listener_accept	Listener.Accept()
+kmip_listener_address	Listener.Address
 kmip_listener_bind	Listener.Bind()
 kmip_listener_close	Listener.Dispose()
+kmip_listener_incoming	Listener.Incoming()
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.AcceptTimeout
 kmip_listener_options.address	ListenerOptions.Address

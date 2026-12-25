@@ -30,7 +30,7 @@ import inspect
 import logging
 import os
 import weakref
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from ctypes import addressof, byref, c_uint32, c_void_p, memset, pointer, sizeof
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -493,6 +493,63 @@ class Connection(Uncopied):
         self.close()
 
 
+class Incoming(Uncopied):
+    """A server that connected to a `Listener`, before the TLS handshake
+    (`Listener.incoming`). Any thread may make the handshake, not only the one
+    that accepted it. From 1.4.0 on."""
+
+    peer: str | None
+    """The address of the server (`"192.0.2.1:40312"`), if it can be known. It
+    answers also once this is closed."""
+    _life: Life
+    _finalizer: weakref.finalize[..., Any]
+    _listener: Listener
+
+    def __init__(self) -> None:
+        raise TypeError("an Incoming is made with Listener.incoming()")
+
+    @classmethod
+    def _own(cls, handle: int, listener: Listener) -> Incoming:
+        incoming = cls.__new__(cls)
+        incoming._life = Life(handle, _lib().kmip_incoming_free, "incoming connection")
+        incoming._finalizer = weakref.finalize(incoming, incoming._life.finalize)
+        incoming._listener = listener
+        incoming.peer = _take_string(_lib().kmip_incoming_peer(handle))
+        return incoming
+
+    def handshake(self) -> Connection:
+        """Makes the TLS handshake, within `ListenerOptions.handshake_timeout_ms`;
+        the listener may be closed meanwhile. This is closed from then on,
+        whether it fails or not.
+
+        Raises `TlsError` if the server is not accepted, or not in time, and
+        `ValueError` if this is closed."""
+        error = c_void_p()
+        with received(_lib().kmip_connection_free) as connection:
+            handle = self._life.take()
+            if handle is None:
+                raise ValueError("the incoming connection is closed")
+            check(_lib().kmip_incoming_handshake(handle, byref(connection), byref(error)), error)
+            return Connection._own(taken(connection), self._listener)
+
+    @property
+    def closed(self) -> bool:
+        """Whether it was closed, or its handshake made."""
+        return self._life.closed
+
+    def close(self) -> None:
+        """Closes the connection if its handshake was not made; nothing
+        otherwise."""
+        self._life.close()
+        self._finalizer.detach()
+
+    def __enter__(self) -> Incoming:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+
 class Listener(Uncopied):
     """A port servers connect to. Several threads may use it at once.
 
@@ -534,6 +591,14 @@ class Listener(Uncopied):
             port: int = _lib().kmip_listener_port(handle)
         return port
 
+    @property
+    def address(self) -> str | None:
+        """The whole address it listens at (`"127.0.0.1:5697"`), with the port
+        the system chose if the options asked for port 0. From 1.4.0 on."""
+        lib = _library.lib_since("1.4.0")
+        with self._life.call() as handle:
+            return _take_string(lib.kmip_listener_address(handle))
+
     def accept(self) -> Connection:
         """Waits for a server to connect and does the TLS handshake with it.
 
@@ -542,16 +607,30 @@ class Listener(Uncopied):
         listener is still usable: accept again. Raises `ListenerClosed` once
         the listener is closed, before or while this waits: the end of
         accepting."""
+        with self._next(_lib().kmip_listener_accept, _lib().kmip_connection_free) as connection:
+            return Connection._own(taken(connection), self)
+
+    def incoming(self) -> Incoming:
+        """Waits for a server to connect, as `accept` does, and gives it
+        before the TLS handshake: look at who connected (`Incoming.peer`) and
+        make the handshake (`Incoming.handshake`) in a thread of the
+        connection's own, so that a slow one holds no other. From 1.4.0 on."""
+        lib = _library.lib_since("1.4.0")
+        with self._next(lib.kmip_listener_incoming, lib.kmip_incoming_free) as incoming:
+            return Incoming._own(taken(incoming), self)
+
+    @contextlib.contextmanager
+    def _next(self, accept: Any, free: Callable[[int], None]) -> Iterator[c_void_p]:
         error = c_void_p()
-        with received(_lib().kmip_connection_free) as connection:
+        with received(free) as out:
             try:
                 with self._life.call() as handle:
-                    status = _lib().kmip_listener_accept(handle, byref(connection), byref(error))
+                    status = accept(handle, byref(out), byref(error))
             except ValueError:
                 # The only ValueError here is the one of a closed listener.
                 raise _closed() from None
             check(status, error)
-            return Connection._own(taken(connection), self)
+            yield out
 
     @property
     def closed(self) -> bool:

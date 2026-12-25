@@ -31,7 +31,8 @@ class JwsKeyTest {
             common.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
         }
         CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest().commonAttributes(common)
-            .privateKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.SIGN))
+            .privateKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK,
+                CryptographicUsageMask.SIGN | CryptographicUsageMask.DECRYPT))
             .publicKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.VERIFY)));
         client.activate(pair.privateKeyUniqueIdentifier()).send();
         return new String[] {pair.privateKeyUniqueIdentifier().text(), pair.publicKeyUniqueIdentifier().text()};

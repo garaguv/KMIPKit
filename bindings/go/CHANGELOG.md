@@ -44,6 +44,9 @@ its shared library: the notes of each release say which release of
   wrapping of a key was doing, and where a profile is wrong.
 - `Options.WithC` gives the options, as `kmipkit.h` has them, to another C
   library of KMIPKit: `kmipkit-agility` uses it.
+- `Listener.Incoming`, which gives an `*Incoming` before the TLS handshake, and its `Handshake`: a slow
+  server holds no other; and `Listener.Address`, the whole address a listener is at
+  ([docs/go/server-requests.md](../../docs/go/server-requests.md)).
 
 ## [1.3.0] - 2026-12-24
 

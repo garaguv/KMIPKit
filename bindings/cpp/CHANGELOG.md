@@ -32,6 +32,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   wrapping of a key was doing, and where a profile is wrong.
 - `detail::with_c_options`, for `kmipkit-agility`, gives a `ClientOptions` to
   another C library of KMIPKit.
+- `Listener::incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
+  server holds no other; and `Listener::address()`, the whole address a listener is at
+  ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
+- `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ## [1.3.0] - 2026-12-24
 

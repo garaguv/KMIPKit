@@ -20,7 +20,7 @@ use kmipkit::{Client, Error, ErrorKind, Version};
 use openssl::hash::MessageDigest;
 
 use CryptographicAlgorithm as A;
-use HashingAlgorithm::{Sha256, Sha384, Sha512};
+use HashingAlgorithm::{Sha1, Sha256, Sha384, Sha512};
 use PaddingMethod::{Pkcs1V1_5, Pss};
 
 fn connected() -> (Client, Shared) {
@@ -35,7 +35,7 @@ fn pair(client: &mut Client, attributes: Vec<Attribute>) -> (String, String) {
         .send(&CreateKeyPairRequest {
             common_attributes: Some(attributes),
             private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
-                CryptographicUsageMask::SIGN,
+                CryptographicUsageMask::SIGN | CryptographicUsageMask::DECRYPT,
             )]),
             public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::VERIFY,
@@ -226,6 +226,59 @@ fn a_key_that_does_not_sign_is_refused_when_it_is_read() {
     refused(&mut client, &short, "an RSA key of 1024 bits");
     let (_, ed448) = pair(&mut client, of(A::Ed448, 448));
     refused(&mut client, &ed448, "it is not RSA, P-256");
+}
+
+/// What OpenSSL encrypts with the public key, with the same hash in the mask
+/// and with another.
+#[test]
+fn an_rsa_key_decrypts_with_oaep() {
+    let (mut client, shared) = connected();
+    let rsa = key(&mut client, A::Rsa, 2048, None);
+    let public = openssl::pkey::PKey::public_key_from_der(rsa.public_key_der()).unwrap();
+    let encrypted = |hash: MessageDigest, mask: MessageDigest| {
+        let mut encrypter = openssl::encrypt::Encrypter::new(&public).unwrap();
+        encrypter
+            .set_rsa_padding(openssl::rsa::Padding::PKCS1_OAEP)
+            .unwrap();
+        encrypter.set_rsa_oaep_md(hash).unwrap();
+        encrypter.set_rsa_mgf1_md(mask).unwrap();
+        let mut out = vec![0; encrypter.encrypt_len(b"a data key").unwrap()];
+        let size = encrypter.encrypt(b"a data key", &mut out).unwrap();
+        out.truncate(size);
+        out
+    };
+    for (hash, of_openssl) in [
+        (Sha1, MessageDigest::sha1()),
+        (Sha256, MessageDigest::sha256()),
+        (Sha384, MessageDigest::sha384()),
+        (Sha512, MessageDigest::sha512()),
+    ] {
+        let same = encrypted(of_openssl, of_openssl);
+        let plain = rsa.decrypt(&mut client, hash, None, &same).unwrap();
+        assert_eq!(*plain, b"a data key");
+        let other = encrypted(of_openssl, MessageDigest::sha1());
+        let plain = rsa.decrypt(&mut client, hash, Some(Sha1), &other).unwrap();
+        assert_eq!(*plain, b"a data key");
+    }
+    // The server says that the padding is not right.
+    let error = rsa
+        .decrypt(&mut client, Sha256, None, &[0; 256])
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Server, "{error}");
+
+    let p256 = key(&mut client, A::Ec, 0, Some(RecommendedCurve::P256));
+    let sent = shared.0.lock().unwrap().received.len();
+    let sha3 = HashingAlgorithm::Sha3_256;
+    for (key, hash, mask, why) in [
+        (&p256, Sha256, None, "only an RSA key"),
+        (&rsa, sha3, None, "not Sha3_256"),
+        (&rsa, Sha256, Some(sha3), "not Sha3_256"),
+    ] {
+        let error = key.decrypt(&mut client, hash, mask, &[0; 256]).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration);
+        assert!(error.to_string().contains(why), "{error}");
+    }
+    assert_eq!(shared.0.lock().unwrap().received.len(), sent);
 }
 
 /// A signature of RSA is as long as the key (RFC 8017 §8), also from a server

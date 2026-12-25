@@ -10,7 +10,7 @@ use kmipkit::Version;
 use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, ResultReason};
-use kmipkit::transport::listener::{Closer, Connection, Listener, ListenerConfig};
+use kmipkit::transport::listener::{Closer, Connection, Incoming, Listener, ListenerConfig};
 use kmipkit::transport::tls::TlsVersion;
 use kmipkit::ttlv::Limits;
 
@@ -22,7 +22,9 @@ use crate::generated::query::{kmip_query_request, kmip_query_response};
 use crate::item::{self, kmip_naming};
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_owner};
 use crate::operations::Structure;
-use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
+use crate::status::{
+    Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
+};
 
 /// Where a function of the handler says why it refuses a request.
 #[derive(Debug, Default)]
@@ -426,6 +428,23 @@ pub struct kmip_connection {
     closer: Closer,
 }
 
+impl kmip_connection {
+    fn new(accepted: Connection) -> kmip_connection {
+        kmip_connection {
+            closer: accepted.closer(),
+            peer: (accepted.peer_addr().ok())
+                .and_then(|address| CString::new(address.to_string()).ok()),
+            certificate: accepted.peer_certificate(),
+            connection: accepted,
+        }
+    }
+}
+
+/// A server that connected, before the TLS handshake
+/// (`kmip_listener_incoming`). Used by one thread at a time, which need not
+/// be the one that accepted it.
+pub struct kmip_incoming(Incoming);
+
 /// Starts listening.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_listener_bind(
@@ -578,6 +597,106 @@ pub unsafe extern "C" fn kmip_listener_port(listener_pointer: *const kmip_listen
     })
 }
 
+/// The whole address it listens at, `"127.0.0.1:5697"` (`"[::1]:5697"` for
+/// IPv6), with the port the system chose if the options asked for port 0. To
+/// free with `kmip_string_free`. Null if it cannot be known.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_listener_address(
+    listener_pointer: *const kmip_listener,
+) -> *mut c_char {
+    guard_pointer(|| {
+        let address = listening(listener_pointer)
+            .ok()?
+            .listener
+            .local_addr()
+            .ok()?;
+        CString::new(address.to_string())
+            .ok()
+            .map(CString::into_raw)
+    })
+}
+
+/// Waits for a server to connect, as `kmip_listener_accept` does (its time
+/// limit, its statuses, and how closing the listener ends it), and gives it
+/// before the TLS handshake: `incoming` receives it. A program that serves
+/// many can look at who connected (`kmip_incoming_peer`) and make the
+/// handshake (`kmip_incoming_handshake`) in a thread of the connection's
+/// own, so that a slow one holds no other.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_listener_incoming(
+    listener_pointer: *const kmip_listener,
+    incoming: *mut *mut kmip_incoming,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        if incoming.is_null() {
+            return Err(Failure::argument("incoming is required"));
+        }
+        let listening = listening(listener_pointer)?;
+        let came = {
+            // As in `kmip_listener_accept`.
+            let _accepting = Accepting::new(&listening);
+            listening.listener.incoming()
+        }?;
+        // SAFETY: the caller gave a place for one pointer.
+        unsafe { incoming.write(Box::into_raw(Box::new(kmip_incoming(came)))) };
+        Ok(())
+    })
+}
+
+/// The address the server connected from (`"192.0.2.1:40312"`), to free with
+/// `kmip_string_free`. Null if it cannot be known.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_incoming_peer(incoming: *const kmip_incoming) -> *mut c_char {
+    guard_pointer(|| {
+        // SAFETY: null or what this library returned (kmipkit.h).
+        let address = unsafe { incoming.as_ref() }?.0.peer_addr()?;
+        CString::new(address.to_string())
+            .ok()
+            .map(CString::into_raw)
+    })
+}
+
+/// Makes the TLS handshake with a server that connected, within the
+/// `handshake_timeout_ms` of the listener's options. `connection` receives
+/// the connection, to free with `kmip_connection_free`. It takes `incoming`,
+/// whether it fails or not: do not use it nor free it after. A server that
+/// is not accepted, or not in time, is `KMIP_STATUS_TLS`. The listener may be
+/// closed, or freed, meanwhile.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_incoming_handshake(
+    incoming: *mut kmip_incoming,
+    connection: *mut *mut kmip_connection,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        if incoming.is_null() {
+            return Err(Failure::argument("incoming is required"));
+        }
+        // SAFETY: one this library returned, given away here (kmipkit.h).
+        let incoming = unsafe { Box::from_raw(incoming) };
+        if connection.is_null() {
+            return Err(Failure::argument("connection is required"));
+        }
+        let accepted = kmip_connection::new(incoming.0.handshake()?);
+        // SAFETY: the caller gave a place for one pointer.
+        unsafe { connection.write(Box::into_raw(Box::new(accepted))) };
+        Ok(())
+    })
+}
+
+/// Closes the connection of a server whose handshake was not made. Null is
+/// accepted.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_incoming_free(incoming: *mut kmip_incoming) {
+    guard_void(|| {
+        if !incoming.is_null() {
+            // SAFETY: one this library returned, freed once (kmipkit.h).
+            drop(unsafe { Box::from_raw(incoming) });
+        }
+    })
+}
+
 /// Waits for a server to connect and does the TLS handshake with it.
 /// `connection` receives it, to free with `kmip_connection_free`.
 ///
@@ -608,14 +727,7 @@ pub unsafe extern "C" fn kmip_listener_accept(
             let _accepting = Accepting::new(&listening);
             listening.listener.accept()
         };
-        let accepted = accepted?;
-        let accepted = kmip_connection {
-            closer: accepted.closer(),
-            peer: (accepted.peer_addr().ok())
-                .and_then(|address| CString::new(address.to_string()).ok()),
-            certificate: accepted.peer_certificate(),
-            connection: accepted,
-        };
+        let accepted = kmip_connection::new(accepted?);
         // SAFETY: the caller gave a place for one pointer.
         unsafe { connection.write(Box::into_raw(Box::new(accepted))) };
         Ok(())

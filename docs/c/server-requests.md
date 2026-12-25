@@ -293,7 +293,12 @@ authority gets in**: what arrives here is key material to trust.
 |---|---|
 | `kmip_listener_bind` | Starts listening. |
 | `kmip_listener_port` | The port it listens at. |
+| `kmip_listener_address` | The whole address, `"127.0.0.1:5697"`, to free with `kmip_string_free`. From 1.4.0 on. |
 | `kmip_listener_accept` | Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`. |
+| `kmip_listener_incoming` | The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on. |
+| `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |
+| `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other. |
+| `kmip_incoming_free` | Closes the connection of a server whose handshake was not made. |
 | `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (since 1.3.0). |
 | `kmip_connection_peer_certificate` | The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. Any thread, as the one above. |
 | `kmip_connection_serve` | Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`. |

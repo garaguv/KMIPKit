@@ -83,6 +83,16 @@ public final class Listener implements AutoCloseable {
         return shared(listener -> Short.toUnsignedInt(Native.kmip_listener_port(listener)));
     }
 
+    /**
+     * The whole address it listens at ({@code "127.0.0.1:5697"}), with the
+     * port the system chose if the options asked for port 0. From 1.4.0 on.
+     *
+     * @return the address, or null if it cannot be known
+     */
+    public String address() {
+        return shared(listener -> Read.ownedText(Native.kmip_listener_address(listener)));
+    }
+
     private <T> T shared(Function<MemorySegment, T> body) {
         lock.readLock().lock();
         try {
@@ -106,6 +116,28 @@ public final class Listener implements AutoCloseable {
      *     closed, before or while this waits (the end of accepting)
      */
     public Connection accept() {
+        return next(Native::kmip_listener_accept, pointer -> new Connection(pointer, this));
+    }
+
+    /**
+     * Waits for a server to connect, as {@link #accept()} does, and gives it
+     * before the TLS handshake: look at who connected
+     * ({@link Incoming#peer()}) and make the handshake
+     * ({@link Incoming#handshake()}) in a thread of the connection's own, so
+     * that a slow one holds no other. From 1.4.0 on.
+     *
+     * @return the server that connected, to close if its handshake is not made
+     * @throws KmipException as {@link #accept()}, but for the handshake
+     */
+    public Incoming incoming() {
+        return next(Native::kmip_listener_incoming, pointer -> new Incoming(pointer, this));
+    }
+
+    private interface Accept {
+        int call(MemorySegment listener, MemorySegment out, MemorySegment error);
+    }
+
+    private <T> T next(Accept accept, Function<MemorySegment, T> made) {
         lock.readLock().lock();
         try {
             if (handle.isClosed()) {
@@ -114,8 +146,8 @@ public final class Listener implements AutoCloseable {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_listener_accept(handle.get("listener"), out, error), error);
-                return new Connection(out.get(ADDRESS, 0), this);
+                KmipException.check(accept.call(handle.get("listener"), out, error), error);
+                return made.apply(out.get(ADDRESS, 0));
             }
         } finally {
             lock.readLock().unlock();

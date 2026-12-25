@@ -223,7 +223,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `address` | required | Where to listen: `"0.0.0.0:5697"`, `"127.0.0.1:0"` (any free port; `listener.port` says which). |
+| `address` | required | Where to listen: `"0.0.0.0:5697"`, `"127.0.0.1:0"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on). |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | required | The certificate the listener presents, as for a client ([connecting](connecting.md#client-certificates-mutual-tls)). |
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
 | `ca_file` or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
@@ -316,6 +316,33 @@ def start(listener: Listener, handler: Handler, threads: int) -> list[threading.
         thread.start()
     return started
 ```
+
+`accept` does two things: it waits for a server to connect, and makes
+the TLS handshake with it. A server that connects and says nothing holds that
+call for as long as the handshake may take
+(`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only
+waits, and gives an `Incoming`: its `peer` is the address of the server, and
+its `handshake()`, in a thread of its own, gives the `Connection`:
+
+```python
+import threading
+
+from kmipkit import Handler, Incoming, KmipError, Listener
+
+
+def serve_next(listener: Listener, handler: Handler) -> None:
+    def serve(incoming: Incoming) -> None:
+        try:
+            with incoming.handshake() as connection:
+                connection.serve(handler)
+        except KmipError as error:
+            print(f"{incoming.peer}: {error}")
+
+    threading.Thread(target=serve, args=(listener.incoming(),), daemon=True).start()
+```
+
+`incoming` fails as `accept` does, but for the handshake. `close` of an
+`Incoming` whose handshake was not made closes its connection.
 
 **Stopping**: `listener.close()`, from any thread, interrupts an `accept`
 that waits within a few milliseconds (the library looks every 10 ms),

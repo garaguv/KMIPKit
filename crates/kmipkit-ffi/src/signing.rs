@@ -1,5 +1,5 @@
 //! A private key that stays in the KMS, for the libraries and the TLS stacks
-//! that sign with a key they are given (`kmipkit::signing`,
+//! that sign, or decrypt, with a key they are given (`kmipkit::signing`,
 //! docs/platform-keys.md): the signature as they want it.
 //!
 //! It is what a callback of a TLS library calls. OpenSSL takes no callback:
@@ -147,12 +147,7 @@ pub unsafe extern "C" fn kmip_signing_key_sign(
         let key = &known(key)
             .ok_or_else(|| Failure::argument("key is required"))?
             .key;
-        let hash = match hashing_algorithm {
-            0 => None,
-            value => Some(HashingAlgorithm::from_value(value).ok_or_else(|| {
-                Failure::argument("hashing_algorithm is not one of KMIP_HASHING_ALGORITHM_*")
-            })?),
-        };
+        let hash = hash_of(hashing_algorithm, "hashing_algorithm")?;
         let padding = match padding_method {
             0 => None,
             value => Some(PaddingMethod::from_value(value).ok_or_else(|| {
@@ -174,6 +169,64 @@ pub unsafe extern "C" fn kmip_signing_key_sign(
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(signature, made) }
     })
+}
+
+/// Decrypts with one *Decrypt* of `client`, with RSA-OAEP, what was encrypted
+/// with the public key. `plaintext` receives it: `kmip_buffer_free` erases it. The
+/// private key must have *Decrypt* in its *Cryptographic Usage Mask*.
+///
+/// `hashing_algorithm` is `KMIP_HASHING_ALGORITHM_SHA_1`, `..._SHA_256`,
+/// `..._SHA_384` or `..._SHA_512`; `mask_hashing_algorithm` is that of MGF1, one of
+/// the same, and 0 for the same as `hashing_algorithm`. Another value of KMIP, and
+/// a key that is not RSA, fail with `KMIP_STATUS_CONFIGURATION`, and a number that
+/// is none with `KMIP_STATUS_INVALID_ARGUMENT`; nothing is sent.
+///
+/// There is no PKCS#1 v1.5: who can see whether it failed can decrypt what others
+/// encrypted. Nor is there a label.
+///
+/// # Safety
+/// `key` and `client` are of this library; `ciphertext` null (with a length of
+/// 0) or as long as its length says; `plaintext` a buffer of the caller
+/// (`KMIP_BUFFER_INIT`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_signing_key_decrypt(
+    key: *const kmip_signing_key,
+    client: *mut kmip_client,
+    hashing_algorithm: u32,
+    mask_hashing_algorithm: u32,
+    ciphertext: *const u8,
+    ciphertext_len: usize,
+    plaintext: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: the caller's buffer, looked at before the server is asked.
+        unsafe { kmip_buffer::check(plaintext) }?;
+        let key = &known(key)
+            .ok_or_else(|| Failure::argument("key is required"))?
+            .key;
+        let hash = hash_of(hashing_algorithm, "hashing_algorithm")?
+            .ok_or_else(|| Failure::argument("hashing_algorithm is required"))?;
+        let mask = hash_of(mask_hashing_algorithm, "mask_hashing_algorithm")?;
+        // SAFETY: the caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        let ciphertext = unsafe { lent(ciphertext, ciphertext_len, "ciphertext") }?;
+        let plain = key.decrypt(client, hash, mask, ciphertext)?;
+        // SAFETY: the caller's buffer.
+        unsafe { kmip_buffer::give(plaintext, plain.to_vec()) }
+    })
+}
+
+/// A hash by its number; 0 is none.
+fn hash_of(value: u32, name: &str) -> Result<Option<HashingAlgorithm>, Failure> {
+    match value {
+        0 => Ok(None),
+        value => HashingAlgorithm::from_value(value)
+            .map(Some)
+            .ok_or_else(|| {
+                Failure::argument(format!("{name} is not one of KMIP_HASHING_ALGORITHM_*"))
+            }),
+    }
 }
 
 /// Frees a key. Null is accepted.

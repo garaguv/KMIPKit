@@ -61,6 +61,8 @@ from typing import Any
 
 # kmip_connection: an opaque handle, a c_void_p.
 
+# kmip_incoming: an opaque handle, a c_void_p.
+
 # kmip_detected: an opaque handle, a c_void_p.
 
 # kmip_envelope: an opaque handle, a c_void_p.
@@ -2360,6 +2362,11 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_respond": (c_uint32, (POINTER(kmip_handler), kmip_bytes, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
     "kmip_listener_bind": (c_uint32, (POINTER(kmip_listener_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_listener_port": (c_uint16, (c_void_p,)),
+    "kmip_listener_address": (c_void_p, (c_void_p,)),
+    "kmip_listener_incoming": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_incoming_peer": (c_void_p, (c_void_p,)),
+    "kmip_incoming_handshake": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_incoming_free": (None, (c_void_p,)),
     "kmip_listener_accept": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_listener_close": (None, (c_void_p,)),
     "kmip_listener_free": (None, (c_void_p,)),
@@ -2428,6 +2435,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_signing_key_private_key": (c_char_p, (c_void_p,)),
     "kmip_signing_key_public_key": (POINTER(c_uint8), (c_void_p, c_void_p)),
     "kmip_signing_key_sign": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_bool, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_signing_key_decrypt": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_signing_key_free": (None, (c_void_p,)),
     "kmip_byok_wrap": (c_uint32, (c_void_p, c_char_p, c_uint32, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_transfer": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, POINTER(kmip_transfer_options), POINTER(c_void_p), POINTER(c_void_p))),
@@ -2511,6 +2519,11 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_detect_profile": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",
+    "kmip_listener_address": "1.4.0",
+    "kmip_listener_incoming": "1.4.0",
+    "kmip_incoming_peer": "1.4.0",
+    "kmip_incoming_handshake": "1.4.0",
+    "kmip_incoming_free": "1.4.0",
     "kmip_connection_close": "1.2.0",
     "kmip_envelope_new": "1.1.0",
     "kmip_envelope_free": "1.1.0",
@@ -2554,6 +2567,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_signing_key_private_key": "1.3.0",
     "kmip_signing_key_public_key": "1.3.0",
     "kmip_signing_key_sign": "1.3.0",
+    "kmip_signing_key_decrypt": "1.4.0",
     "kmip_signing_key_free": "1.3.0",
     "kmip_byok_wrap": "1.3.0",
     "kmip_transfer": "1.3.0",

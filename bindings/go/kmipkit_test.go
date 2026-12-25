@@ -948,6 +948,69 @@ type panickingTransport struct{}
 
 func (panickingTransport) Exchange([]byte) ([]byte, error) { panic("no wire at all") }
 
+// A server that connects and says nothing holds no other: the handshakes are
+// apart.
+func TestIncoming(t *testing.T) {
+	s := needServer(t)
+	listener, err := kmipkit.Listen(&kmipkit.ListenerOptions{
+		Address:         "127.0.0.1:0",
+		CertificateFile: s.file("server.pem"),
+		KeyFile:         s.file("server.key"),
+		CAFile:          s.file("ca.pem"),
+		Timeout:         10 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	defer listener.Close()
+	expect(t, listener.Address() == fmt.Sprintf("127.0.0.1:%d", listener.Port()), "address: "+listener.Address())
+	silent, err := net.Dial("tcp", listener.Address())
+	if err != nil {
+		t.Fatalf("dial: %v", err)
+	}
+	defer silent.Close()
+	first, err := listener.Incoming()
+	if err != nil {
+		t.Fatalf("the first: %v", err)
+	}
+	expect(t, first.Peer() == silent.LocalAddr().String(), "peer: "+first.Peer())
+	type connecting struct {
+		server *kmipkit.Client
+		err    error
+	}
+	connected := make(chan connecting, 1)
+	go func() {
+		options := s.options()
+		options.Port = listener.Port()
+		options.Versions = []kmipkit.Version{kmipkit.Version21}
+		server, err := kmipkit.Connect(options)
+		connected <- connecting{server, err}
+	}()
+	second, err := listener.Incoming()
+	if err != nil {
+		t.Fatalf("the second: %v", err)
+	}
+	connection, err := second.Handshake()
+	if err != nil {
+		t.Fatalf("handshake: %v", err)
+	}
+	defer connection.Close()
+	expect(t, connection.Peer() == second.Peer(), "peer: "+connection.Peer())
+	client := <-connected
+	if client.err != nil {
+		t.Fatalf("connect: %v", client.err)
+	}
+	defer client.server.Close()
+	expect(t, first.Close() == nil && second.Close() == nil, "close")
+	for _, used := range []*kmipkit.Incoming{first, second} {
+		_, err = used.Handshake()
+		expect(t, err != nil, "a handshake after closing")
+	}
+	listener.Close()
+	_, err = listener.Incoming()
+	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && listener.Address() == "", fmt.Sprint("closed: ", err))
+}
+
 func TestListener(t *testing.T) {
 	s := needServer(t)
 	listener, err := kmipkit.Listen(&kmipkit.ListenerOptions{

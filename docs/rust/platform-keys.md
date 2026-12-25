@@ -39,6 +39,25 @@ A `SigningKey` is shared by reference among threads, each with a client of the
 [pool](concurrency.md). It is synchronous: with `kmipkit::aio`, call it in
 `spawn_blocking` with a `Client` of its own.
 
+## Decrypting
+
+An RSA key also decrypts, from 1.4.0 on, with [OAEP only](../platform-keys.md#decrypting):
+
+```rust
+use kmipkit::Secret;
+use kmipkit::signing::SigningKey;
+use kmipkit::spec::HashingAlgorithm;
+
+fn data_key(
+    client: &mut kmipkit::Client,
+    key: &SigningKey,
+    ciphertext: &[u8],
+) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
+    // None: the mask has the same hash. Some(hash), if whoever encrypted used another.
+    key.decrypt(client, HashingAlgorithm::Sha256, None, ciphertext)
+}
+```
+
 ## With rustls
 
 rustls signs through two traits, `SigningKey` and `Signer`.

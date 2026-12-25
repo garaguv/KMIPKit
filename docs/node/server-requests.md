@@ -72,6 +72,11 @@ for (;;) {
 
 - `accept()` does the TLS handshake and gives an `AcceptedConnection`, with
   `peer` (the address of the server) and `peerCertificate` (in DER).
+- `incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an
+  `Incoming`: its `peer` is the address of the server, and its
+  `handshake()` gives the `AcceptedConnection`. A loop that does not wait for
+  `handshake()` accepts the next server meanwhile, so that a slow one holds no
+  other. `close()` of one whose handshake was not made closes its connection.
 - `serve(handler)` gives a `ServeEnd`: the server closed the connection
   (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
 - `listener.close()` ends the `accept` that waits, and releases the port. The
@@ -111,7 +116,7 @@ to continue; one that asks to undo is refused whole.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `address` | required | Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which) |
+| `address` | required | Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on) |
 | `certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password` | required | The certificate the listener presents |
 | `keyPassphrase` | none | The passphrase of the private key |
 | `caFile` or `caPem` | required | The authorities whose servers are accepted |

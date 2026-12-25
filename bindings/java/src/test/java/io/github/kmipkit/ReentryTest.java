@@ -185,6 +185,30 @@ class ReentryTest {
         }
     }
 
+    /** A server that connects and says nothing holds no other: the handshakes are apart. */
+    @Test
+    void aSilentServerHoldsNoOther() throws Exception {
+        TestServer test = TestServer.get();
+        try (Listener listener = Listener.bind(listenerOptions(test));
+                java.net.Socket silent = new java.net.Socket("127.0.0.1", listener.port())) {
+            assertEquals("127.0.0.1:" + listener.port(), listener.address());
+            CompletableFuture<Client> connecting = CompletableFuture.supplyAsync(() -> Client.connect(
+                test.options().port(listener.port()).versions(KmipVersion.V2_1)));
+            Incoming first = listener.incoming();
+            assertEquals("127.0.0.1:" + silent.getLocalPort(), first.peer());
+            Incoming second = listener.incoming();
+            try (Connection connection = second.handshake();
+                    Client server = connecting.get(30, TimeUnit.SECONDS)) {
+                assertEquals(second.peer(), connection.peer());
+                assertEquals(KmipVersion.V2_1, server.version());
+            }
+            second.close();
+            assertThrows(IllegalStateException.class, second::handshake);
+            first.close();
+            assertThrows(IllegalStateException.class, first::handshake);
+        }
+    }
+
     @Test
     void aHandlerKnowsWhoAsksAndCannotCloseItsConnection() throws Exception {
         TestServer test = TestServer.get();

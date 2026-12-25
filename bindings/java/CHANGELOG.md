@@ -43,6 +43,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   wrapping of a key was doing, and where a profile is wrong.
 - The internal class that `kmipkit-agility` calls gives a `ClientOptions` to
   another C library of KMIPKit.
+- `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
+  server holds no other; and `Listener.address()`, the whole address a listener is at
+  ([docs/java/server-requests.md](../../docs/java/server-requests.md)).
+- An RSA `KmipKey` decrypts with OAEP: with a `Cipher` of the `KmipProvider`, and with
+  `KmipKey.decrypt` ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ## [1.3.0] - 2026-12-24
 

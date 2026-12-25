@@ -10,6 +10,7 @@ import java.lang.ref.Reference;
 import java.math.BigInteger;
 import java.net.Socket;
 import java.security.GeneralSecurityException;
+import java.security.InvalidAlgorithmParameterException;
 import java.security.KeyFactory;
 import java.security.Principal;
 import java.security.PrivateKey;
@@ -25,6 +26,7 @@ import java.security.spec.ECParameterSpec;
 import java.security.spec.NamedParameterSpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Objects;
+import javax.crypto.spec.OAEPParameterSpec;
 import javax.net.ssl.SSLEngine;
 import javax.net.ssl.X509ExtendedKeyManager;
 
@@ -44,7 +46,8 @@ import javax.net.ssl.X509ExtendedKeyManager;
  * <p>It signs with RSA (PKCS#1 v1.5, and PSS with a salt as long as the hash)
  * and with ECDSA (P-256, P-384 and P-521), both with SHA-256, SHA-384 or SHA-512,
  * and with Ed25519. Each signature is a <em>Sign</em> of the KMS with a client of
- * the pool, and is checked here with the public key before it is given.
+ * the pool, and is checked here with the public key before it is given. An RSA key
+ * also decrypts, with OAEP: a {@link javax.crypto.Cipher}, or {@link #decrypt}.
  * docs/platform-keys.md has what works with it and what does not.
  *
  * <p>A key does not change and is used by many threads at once. There is nothing
@@ -139,18 +142,51 @@ public final class KmipKey {
     }
 
     /**
+     * What {@code ciphertext} has, with one <em>Decrypt</em>: RSA-OAEP, for whoever encrypted with the public key.
+     * The private key must have <em>Decrypt</em> in its <em>Cryptographic Usage Mask</em>.
+     *
+     * <p>A {@code Cipher} of the {@link KmipProvider} does the same, for a library that wants one. This also works
+     * in the JDK of Oracle, which loads a {@code Cipher} only from a provider that they have signed.
+     *
+     * @param ciphertext what was encrypted
+     * @param parameters the hash and that of the mask, which is MGF1: each of SHA-1, SHA-256, SHA-384 or SHA-512; and
+     *     no label
+     * @return the plaintext
+     * @throws InvalidAlgorithmParameterException if the parameters are others
+     * @throws KmipException {@link ErrorKind#CONFIGURATION} if the key is not RSA
+     * @since 1.4.0
+     */
+    public byte[] decrypt(byte[] ciphertext, OAEPParameterSpec parameters) throws InvalidAlgorithmParameterException {
+        Objects.requireNonNull(ciphertext, "ciphertext");
+        Objects.requireNonNull(parameters, "parameters");
+        int hash = OaepCipher.hash(parameters);
+        int mask = OaepCipher.mask(parameters);
+        return ask((client, marshal, buffer, error) -> Native.kmip_signing_key_decrypt(handle.get("key"), client,
+            hash, mask, marshal.cBytes(ciphertext), ciphertext.length, buffer, error));
+    }
+
+    /**
      * The signature of a message, or of its digest if {@code digested}: {@code hash} and {@code padding} are of
      * KMIP, 0 for none.
      */
     byte[] sign(int hash, int padding, boolean digested, byte[] data) {
+        return ask((client, marshal, buffer, error) -> Native.kmip_signing_key_sign(handle.get("key"), client, hash,
+            padding, digested, marshal.cBytes(data), data.length, buffer, error));
+    }
+
+    /** A function of the library that fills a {@code kmip_buffer} with a client. */
+    private interface Asked {
+        int call(MemorySegment client, Marshal marshal, MemorySegment buffer, MemorySegment error);
+    }
+
+    private byte[] ask(Asked asked) {
         try (Client client = pool.get()) {
             return client.with(() -> {
                 try (Marshal marshal = new Marshal()) {
                     MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
                     MemorySegment error = marshal.pointer();
                     try {
-                        KmipException.check(Native.kmip_signing_key_sign(handle.get("key"), client.pointer(), hash,
-                            padding, digested, marshal.cBytes(data), data.length, buffer, error), error);
+                        KmipException.check(asked.call(client.pointer(), marshal, buffer, error), error);
                         return Read.buffer(buffer);
                     } finally {
                         Native.kmip_buffer_free(buffer);
