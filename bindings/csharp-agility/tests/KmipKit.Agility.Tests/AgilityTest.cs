@@ -136,6 +136,24 @@ public sealed class AgilityTest
             (int)CryptographicUsageMask.Verify,
             made.PublicKeyAttributes!.First(Tag.CryptographicUsageMask)!.IntegerValue);
         Assert.Null(policy.Recipe("other"));
+        Assert.Throws<ArgumentNullException>(() => policy.Recipe(null!));
+
+        // More time than a TimeSpan holds is the longest one.
+        using Policy slow = Policy.FromYaml("""
+            format: 1
+            name: slow
+            recipes:
+              dek:
+                object_type: Symmetric Key
+                attributes:
+                  Cryptographic Algorithm: AES
+                  Cryptographic Length: 256
+                rotate_every: 4000000000 days
+
+            """);
+        Assert.Equal(TimeSpan.MaxValue, slow.Recipe("dek")!.RotateEvery);
+        slow.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => slow.Recipe("other"));
     }
 
     /// <summary>A policy under another: its rules are applied to what is sent.</summary>

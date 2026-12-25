@@ -23,7 +23,7 @@ native side is KMIPKit's Rust library and the OpenSSL it links to.
 
 ## Closing
 
-Eight types own native handles and implement `IDisposable` (`AsyncPool` also
+Nine types own native handles and implement `IDisposable` (`AsyncPool` also
 implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 
 | `Dispose()` of | Does | Waits for |
@@ -56,9 +56,10 @@ How `HandleLock` guards every handle:
   native handle is freed. A `Batch` does not hold its `Client` or `AsyncPool`:
   sending it once they are closed throws `ObjectDisposedException`. A
   `Connection` does not need its `Listener`.
-- **Finalizer safety net:** all eight types define finalizers calling
-  `HandleLock.FreeFromFinalizer()` so leaked handles are still freed by GC,
-  a `Pool` after the clients it lent. They are freed on the `ThreadPool`, where
+- **Finalizer safety net:** all nine types define finalizers, so leaked handles
+  are still freed by GC, a `Pool` after the clients it lent. An `Incoming`, which
+  calls nothing of the program, is freed by its finalizer; the others
+  (`HandleLock.FreeFromFinalizer()`) are freed on the `ThreadPool`, where
   the `Dispose()` of a transport is then called: that never blocks the GC
   finalizer thread. A trace, a request hook or a transport that refers to its own
   `Client` or pool does not keep it alive. Always dispose explicitly rather than

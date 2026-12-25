@@ -17,6 +17,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- A function that a call of an `Envelope` calls (a stream it reads or writes, the
+  trace of the client) can use that envelope, and changing its settings from there
+  fails with `InvalidOperationException`, as the documentation says. Both failed
+  with `LockRecursionException`.
+- `KmipRsa.TryDecrypt` erases the copy of the plaintext it makes. It was the one of
+  `RSA`, which leaves that copy in memory.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed.

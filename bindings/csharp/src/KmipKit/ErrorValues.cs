@@ -103,7 +103,8 @@ public sealed record ErrorValues(
             v.ExpectedTag,
             v.ExpectedType,
             v.FoundType,
-            v.TtlvProblem == 0 ? null : (TtlvProblem)v.TtlvProblem,
+            // One a newer library knows is none here, as in the other languages.
+            Enum.IsDefined((TtlvProblem)v.TtlvProblem) ? (TtlvProblem)v.TtlvProblem : null,
             v.TtlvValue,
             v.TtlvOffset,
             NativeRead.Text(v.ItemPath),

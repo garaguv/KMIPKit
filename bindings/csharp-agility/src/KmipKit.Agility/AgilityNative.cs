@@ -75,6 +75,18 @@ internal static unsafe partial class AgilityNative
         }
     }
 
+    /// <summary>Fails if the library does not have <paramref name="function"/>, which came with 1.3.0.</summary>
+    internal static void RequireFrom130(string function) => RequireFrom130(Loaded.Value, function);
+
+    internal static void RequireFrom130(nint library, string function)
+    {
+        if (!NativeLibrary.TryGetExport(library, function, out _))
+        {
+            throw new NotSupportedException(
+                $"the kmipkit_agility_c library is older than 1.3.0 and has no function {function}: use 1.3.0 or later");
+        }
+    }
+
     /// <summary>Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with
     /// certificates.</summary>
     internal static void RequireInventory() => RequireInventory(Loaded.Value);

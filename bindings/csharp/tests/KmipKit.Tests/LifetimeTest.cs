@@ -194,12 +194,17 @@ public sealed class LifetimeTest
         Incoming first = listener.Incoming();
         Assert.Equal($"127.0.0.1:{((System.Net.IPEndPoint)silent.Client.LocalEndPoint!).Port}", first.Peer);
         Incoming second = listener.Incoming();
+        Assert.False(second.IsClosed);
         using Connection connection = second.Handshake();
+        // Its handshake closed it.
+        Assert.True(second.IsClosed);
         using Client client = await connecting.WaitAsync(Limit);
         Assert.Equal(second.Peer, connection.Peer);
         second.Dispose();
         Assert.Throws<ObjectDisposedException>(() => second.Handshake());
+        Assert.False(first.IsClosed);
         first.Dispose();
+        Assert.True(first.IsClosed);
         Assert.Throws<ObjectDisposedException>(() => first.Handshake());
     }
 
