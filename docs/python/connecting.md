@@ -566,8 +566,9 @@ with Client(options) as client:
 ```
 
 Every connection made with the options sends them: those of a `Pool` or an
-`AsyncPool`, and those opened again after a failure. `add_credential` is for
-a credential the program gets later, such as the ticket of a *Login*.
+`AsyncPool`, and those opened again after a failure. `credentials` is in
+the options from 1.4.0 on. `add_credential` is for a credential the program
+gets later, such as the ticket of a *Login*.
 
 `remove_credential` removes every credential equal to the one given, added
 this way or given in the options. A program does this with the ticket of a

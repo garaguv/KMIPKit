@@ -47,7 +47,7 @@ is the library's default. The options are read when a `Client`, `Pool` or
 | `serverName(String)` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `insecureSkipVerification(boolean)` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
 | `credential(String, String)` | none | A *Username and Password* credential sent with every request; the password may be null. |
-| `credential(Item)` | none | One more credential of any type, a *Credential* structure, sent with every request ([how](connecting.md#user-names-passwords-and-other-credentials)). |
+| `credential(Item)` | none | One more credential of any type, a *Credential* structure, sent with every request ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 
 How to use each: [Connecting](connecting.md).
 

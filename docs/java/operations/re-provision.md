@@ -33,14 +33,17 @@ ReProvisionResponse provisioned = client.reProvision(new ReProvisionRequest()
 System.out.println("new certificate " + provisioned.uniqueIdentifier().text());
 ```
 
-KMIP says that the old certificate stops being valid. Read the new one, with
-[Get](get.md), before closing this connection.
+KMIP makes the old certificate invalid once the server has answered. Read
+the new one, with [Get](get.md), over this same connection before closing
+it. If the server refuses that too, somebody else has to read it.
 
 ## Advanced example
 
 Changes the certificate of the program without stopping it. The new one is
-read and stored over the connection that is open. That connection is closed
-only when a new one, with the new certificate, has answered.
+read and stored over the connection that is open, and the program connects
+with it before it lets go of that connection: the old certificate stops
+working once the server has answered, so that connection is the only way
+back in until the new one works.
 
 ```java
 static Client renewCertificate(Client current, ClientOptions options,
