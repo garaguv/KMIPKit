@@ -156,7 +156,7 @@ risk, with the figures of the first:
 
 - It adds no behaviour. Each of its functions converts what C gives into
   the Rust types, calls the library and converts the answer back
-  ([decision 0019](../decisions/0019-the-c-abi.md)). About 16,400 lines
+  ([decision 0019](../decisions/0019-the-c-abi.md)). About 16,600 lines
   of code, blank lines, comments and tests left out; 6,600 of them, in
   `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`.
 - The contract is short and stated once, at the top of the header: who

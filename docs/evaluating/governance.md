@@ -21,10 +21,10 @@ your data. Stated as it is.
 ## Who maintains it
 
 One maintainer: the owner of the repository,
-[garaguv](https://github.com/garaguv) on GitHub. Every commit so
-far is his or Dependabot's (`git shortlog -sn` shows it). There is no second maintainer, no
-company, foundation or sponsor named behind the project, and no list of
-adopters.
+[garaguv](https://github.com/garaguv) on GitHub, who commits to `main` and
+reviews and merges every pull request. `git shortlog -sn` shows two authors:
+the maintainer and Dependabot. There is no second maintainer, no company,
+foundation or sponsor named behind the project, and no list of adopters.
 
 For a dependency in a product, that is the main risk of this project, and
 there is no way to write around it. What limits it:

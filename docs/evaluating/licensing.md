@@ -47,8 +47,8 @@ What a reviewer will notice, said here first:
   Dependabot's; CI checks the commits of each pull request the same way
   ([CONTRIBUTING](../../CONTRIBUTING.md#signing-off-commits-dco);
   [decision 0026](../decisions/0026-branches-and-contributions.md)). The
-  commits before it carry no sign-off; every one of them is the
-  maintainer's ([governance](governance.md#who-maintains-it)).
+  commits before it carry no sign-off; every one of them has the
+  maintainer as its author ([governance](governance.md#who-maintains-it)).
 
 ## The licences of the dependencies
 
