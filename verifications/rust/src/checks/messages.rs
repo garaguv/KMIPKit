@@ -1,10 +1,12 @@
 //! What a message can ask for beyond one operation: batches, the ID
-//! Placeholder, what to do when a request of a batch fails, and the
-//! Asynchronous Indicator.
+//! Placeholder, what to do when a request of a batch fails, the
+//! Asynchronous Indicator, and the most bytes of the answer.
 
+use kmipkit::client::HeaderFields;
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::{
-    AsynchronousIndicator, BatchErrorContinuationOption, QueryFunction, ResultStatus, State,
+    AsynchronousIndicator, BatchErrorContinuationOption, QueryFunction, ResultReason, ResultStatus,
+    State,
 };
 use kmipkit::{Error, Version, codec};
 
@@ -17,6 +19,7 @@ const AREA: Area = Area::Message;
 pub fn run(s: &mut Session) {
     batches(s);
     asynchronous(s);
+    maximum_response_size(s);
 }
 
 /// Whether the object exists, by asking for its attributes.
@@ -320,6 +323,33 @@ fn asynchronous(s: &mut Session) {
             },
         );
     }
+}
+
+/// Whether the server minds the most bytes the client says it can receive.
+fn maximum_response_size(s: &mut Session) {
+    s.check(
+        AREA,
+        "Maximum Response Size",
+        "on a Query",
+        "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: it must be refused with Response Too Large",
+        |s| {
+            let answer = s
+                .client()?
+                .query([QueryFunction::QueryOperations])
+                .header_fields(HeaderFields::new().maximum_response_size(64))
+                .send();
+            match answer {
+                Ok(_) => Err(Fail::wrong(
+                    "the server answered with more bytes than the Maximum Response Size of the request",
+                )),
+                Err(Error::Server {
+                    reason: Some(reason),
+                    ..
+                }) if reason == ResultReason::ResponseTooLarge => Ok(()),
+                Err(error) => Err(s_fail("Query", error)),
+            }
+        },
+    );
 }
 
 /// A failure of a step, classified as the harness does.

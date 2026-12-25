@@ -125,8 +125,8 @@ on).
 
 An operation KMIP does not define, whose number is `0x80000000` to
 `0x8FFFFFFF`, is asked for by its number and the fields of its *Request
-Payload*, with `Client.sendOperation` (or `AsyncPool.sendOperation`). What comes back is the
-*Response Payload* as the server sent it:
+Payload*, with `Client.sendOperation` (or `AsyncPool.sendOperation`). What
+comes back is the *Response Payload* as the server sent it:
 
 ```ts
 import { Item, Tag } from 'kmipkit';

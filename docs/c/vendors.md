@@ -373,8 +373,8 @@ INVALID_REQUEST: KMIPKit: the request cannot be sent: Cryptographic Algorithm ML
 
 An operation KMIP does not define, whose number is `0x80000000` to
 `0x8FFFFFFF`, is asked for by its number and the fields of its *Request
-Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What comes back is the
-*Response Payload* as the server sent it:
+Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What
+comes back is the *Response Payload* as the server sent it:
 
 ```c
 /* 0x80000001 stands for the number the vendor documents. */
@@ -392,12 +392,13 @@ kmip_item_free(answer);
 kmip_item_free(payload);
 ```
 
-It is a call as any other: the version, the credentials and the header of
-the connection, its errors and its trace. The library cannot know what the
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
-sent. Any other number is a `KMIP_STATUS_INVALID_REQUEST` and nothing is sent: an operation
-of KMIP has its own request. In a batch it is `kmip_batch_add_operation`, whose answer
-`kmip_batch_get_payload` gives. From 1.4.0 on.
+sent. Any other number is a `KMIP_STATUS_INVALID_REQUEST` and nothing is sent:
+an operation of KMIP has its own request. In a batch it is
+`kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From
+1.4.0 on.
 
 ## Limits
 

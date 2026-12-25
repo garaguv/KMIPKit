@@ -90,6 +90,7 @@ var messageRows = []string{
 	"Asynchronous Indicator: Prohibited",
 	"Asynchronous Indicator: Optional",
 	"Asynchronous Indicator: Mandatory",
+	"Maximum Response Size",
 }
 
 var connectionRows = []string{"TLS 1.2", "TLS 1.3", "TLS 1.3 with X25519MLKEM768", "IPv6"}

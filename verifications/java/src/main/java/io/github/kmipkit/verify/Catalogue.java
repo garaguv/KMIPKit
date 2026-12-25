@@ -104,7 +104,8 @@ public final class Catalogue {
         "Batch Error Continuation Option: Undo",
         "Asynchronous Indicator: Prohibited",
         "Asynchronous Indicator: Optional",
-        "Asynchronous Indicator: Mandatory");
+        "Asynchronous Indicator: Mandatory",
+        "Maximum Response Size");
 
     private static final List<String> OBJECT_TYPE_ROWS = List.of(
         "Certificate",

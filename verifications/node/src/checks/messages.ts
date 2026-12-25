@@ -30,6 +30,7 @@ import {
   QueryRequest,
   Receipt,
   type Response,
+  ResultReason,
   ResultStatus,
   State,
   Status,
@@ -512,6 +513,24 @@ async function batches(s: Session): Promise<void> {
   );
 }
 
+// ---- The size of the answer ------------------------------------------------------
+async function maximumResponseSize(s: Session): Promise<boolean> {
+  const client = await s.client();
+  if (client === null) return false;
+  const request = new QueryRequest({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] });
+  try {
+    await client.send(request, { headerFields: { maximumResponseSize: 64 } });
+  } catch (error) {
+    if (!(error instanceof KmipError)) throw error;
+    if (error.resultReason === ResultReason.RESPONSE_TOO_LARGE) return true;
+    if (error.isConnectionFailure) await s.reconnect();
+    return failAnswer(s, 'Query', error);
+  }
+  return s.failWrong(
+    'the server answered with more bytes than the Maximum Response Size of the request',
+  );
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 async function asynchronousCreate(s: Session, indicator: AsynchronousIndicator): Promise<boolean> {
   const client = await s.client();
@@ -585,4 +604,12 @@ async function asynchronous(s: Session): Promise<void> {
 export async function run(s: Session): Promise<void> {
   await batches(s);
   await asynchronous(s);
+  await s.check(
+    AREA,
+    'Maximum Response Size',
+    'on a Query',
+    'Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: ' +
+      'it must be refused with Response Too Large',
+    maximumResponseSize,
+  );
 }

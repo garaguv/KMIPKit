@@ -200,8 +200,8 @@ checked) (from 1.4.0 on).
 
 An operation KMIP does not define, whose number is `0x80000000` to
 `0x8FFFFFFF`, is asked for by its number and the fields of its *Request
-Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What comes back is the
-*Response Payload* as the server sent it:
+Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What
+comes back is the *Response Payload* as the server sent it:
 
 ```python
 from kmipkit import Item
@@ -213,12 +213,12 @@ for field in answer:
     print(hex(field.tag), field.value)
 ```
 
-It is a call as any other: the version, the credentials and the header of
-the connection, its errors and its trace. The library cannot know what the
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
 sent. Any other number is an `InvalidRequest` and nothing is sent: an operation
-of KMIP has its own request. In a batch it is `Batch.add_operation`, whose answer
-`BatchResults.get` gives. From 1.4.0 on.
+of KMIP has its own request. In a batch it is `Batch.add_operation`, whose
+answer `BatchResults.get` gives. From 1.4.0 on.
 
 ## Limits
 
