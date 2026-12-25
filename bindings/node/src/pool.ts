@@ -26,14 +26,7 @@ import {
   responseFromC,
   specificationOf,
 } from './convert.ts';
-import {
-  attempt,
-  attemptOff,
-  errorFrom,
-  PoolTimeout,
-  StateError,
-  waitedValues,
-} from './errors.ts';
+import { attempt, attemptOff, errorFrom, PoolTimeout, StateError, waitedValues } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell } from './life.ts';
