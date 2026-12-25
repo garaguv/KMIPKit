@@ -166,7 +166,7 @@ A secret that is not a key (a password, a seed) is a *Secret Data* object,
 stored with [*Register*](#importing-and-exporting-keys). Split keys are
 `client.create_split_key` and `client.join_split_key`. Which algorithms,
 lengths and curves a server has is the server's to say:
-[what was tested](../interop.md) lists them for the server this project
+[what was tested](../interop.md) lists them for the servers this project
 tests against.
 
 ## Attributes

@@ -154,8 +154,9 @@ DEBUG kms kmip: call Get took 1.608295ms: SERVER (Item Not Found)
 what the examples above write.
 
 - **What a trace never shows**: every Byte String and Big Integer (keys,
-  plaintext, ciphertext, IVs, signatures) and the secrets of credentials
-  are shown by their size only. Tags, enumeration values, numbers, dates,
+  plaintext, ciphertext, IVs, signatures) is shown by its size only, and a
+  secret of a credential that is a text or a number (a password) as
+  `(hidden)`. Tags, enumeration values, numbers, dates,
   names and identifiers are shown; if those are sensitive for the program,
   filter the events.
 - The function runs on the thread that made the call, or on the thread of
