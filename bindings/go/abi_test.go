@@ -80,6 +80,10 @@ var noWrapper = map[string]string{
 	// And these with 1.2.0.
 	"kmip_connection_close":           "called by shim.c through a reference that may be null",
 	"kmip_listener_address":           "called by shim.c through a reference that may be null",
+	"kmip_item_decode_with":           "called by shim.c through a reference that may be null",
+	"kmip_item_describe_naming":       "called by shim.c through a reference that may be null",
+	"kmip_listener_is_closed":         "Listener.Closed says whether Close was called",
+	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
 	"kmip_listener_incoming":          "called by shim.c through a reference that may be null",
 	"kmip_incoming_peer":              "called by shim.c through a reference that may be null",
 	"kmip_incoming_handshake":         "called by shim.c through a reference that may be null",

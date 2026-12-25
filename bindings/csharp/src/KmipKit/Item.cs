@@ -253,6 +253,29 @@ public sealed class Item : IEquatable<Item>
         }
     }
 
+    /// <summary>
+    /// <see cref="Describe()"/> with the items and values of the products in the vendors of <paramref name="naming"/>
+    /// by their names instead of their numbers; nothing else of it is looked at. From 1.4.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The library knows no product called as one of the vendors.</exception>
+    public string Describe(Naming naming)
+    {
+        ArgumentNullException.ThrowIfNull(naming);
+        Library.Require("kmip_item_describe_naming", "kmipkit_c 1.4.0");
+        using var arena = new MarshalArena();
+        nint names = arena.WriteNaming(naming);
+        nint ptr = ToNative();
+        try
+        {
+            return NativeRead.OwnedText(Native.kmip_item_describe_naming(ptr, names))
+                ?? throw new ArgumentException("Naming.Vendors: the library knows no product called so", nameof(naming));
+        }
+        finally
+        {
+            Native.kmip_item_free(ptr);
+        }
+    }
+
     /// <summary>Encodes this item into TTLV, JSON, or XML.</summary>
     public unsafe byte[] Encode(Encoding encoding, Naming? naming = null)
     {
@@ -282,17 +305,34 @@ public sealed class Item : IEquatable<Item>
         }
     }
 
-    /// <summary>Decodes an item from TTLV, JSON, or XML.</summary>
-    public static unsafe Item Decode(Encoding encoding, byte[] bytes, Naming? naming = null)
+    /// <summary>
+    /// Decodes an item from TTLV, JSON, or XML: TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels.
+    /// </summary>
+    public static Item Decode(Encoding encoding, byte[] bytes, Naming? naming = null) =>
+        Decode(encoding, bytes, naming, 0, 0);
+
+    /// <summary>
+    /// Decodes an item within limits, for bytes the program does not trust: <paramref name="maxMessageSize"/> is the
+    /// most bytes read, in the three encodings, and <paramref name="maxDepth"/> the deepest nesting (at most 128). 0 is
+    /// the default of each, 16 MiB and 64 levels. What is beyond a limit is <see cref="ErrorKind.InvalidArgument"/>, as
+    /// anything else that cannot be read. From 1.4.0 on.
+    /// </summary>
+    public static unsafe Item Decode(Encoding encoding, byte[] bytes, Naming? naming, nuint maxMessageSize, nuint maxDepth)
     {
         ArgumentNullException.ThrowIfNull(bytes);
+        bool limited = maxMessageSize != 0 || maxDepth != 0;
+        if (limited)
+        {
+            Library.Require("kmip_item_decode_with", "kmipkit_c 1.4.0");
+        }
         using var arena = new MarshalArena();
         var raw = arena.WriteBytes(bytes);
         nint outSlot = arena.AllocPointer();
         nint err = arena.AllocPointer();
-        uint status = naming is null
-            ? Native.kmip_item_decode((uint)encoding, raw.Data, raw.Len, outSlot, err)
-            : Native.kmip_item_decode_naming((uint)encoding, raw.Data, raw.Len, arena.WriteNaming(naming), outSlot, err);
+        nint names = arena.WriteNaming(naming);
+        uint status = limited
+            ? Native.kmip_item_decode_with((uint)encoding, raw.Data, raw.Len, names, maxMessageSize, maxDepth, outSlot, err)
+            : Native.kmip_item_decode_naming((uint)encoding, raw.Data, raw.Len, names, outSlot, err);
         KmipException.Check(status, err);
         nint ptr = *(nint*)outSlot;
         try

@@ -134,6 +134,27 @@ class NamesAndItemsTest {
             () -> theirs.encode(Encoding.JSON, new Naming().vendor("no such product")));
         assertEquals(ErrorKind.INVALID_ARGUMENT, unknown.kind());
 
+        // The text for a person names what is the vendor's only when told whose.
+        assertFalse(theirs.describe().contains("Certificate Attributes"));
+        assertTrue(theirs.describe(names).startsWith("Certificate Attributes\n"), theirs.describe(names));
+        assertEquals(theirs.describe(), theirs.describe(null));
+        assertThrows(IllegalArgumentException.class,
+            () -> theirs.describe(new Naming().vendor("no such product")));
+
+        // An item read within limits: its size in bytes, and how deep it nests.
+        for (Encoding encoding : Encoding.values()) {
+            byte[] whole = theirs.encode(encoding);
+            assertEquals(theirs, Item.decode(encoding, whole, null, whole.length, 2));
+            assertEquals(theirs, Item.decode(encoding, whole, null, 0, 0));
+            KmipException large = assertThrows(KmipException.class,
+                () -> Item.decode(encoding, whole, null, whole.length - 1, 0));
+            assertEquals(ErrorKind.INVALID_ARGUMENT, large.kind());
+            KmipException deep = assertThrows(KmipException.class,
+                () -> Item.decode(encoding, whole, null, 0, 1));
+            assertEquals(ErrorKind.INVALID_ARGUMENT, deep.kind());
+            assertThrows(IllegalArgumentException.class, () -> Item.decode(encoding, whole, null, -1, 0));
+        }
+
         // What is not KMIP is an error with a message, not a crash.
         KmipException garbage = assertThrows(KmipException.class,
             () -> Item.decode(Encoding.TTLV, new byte[] {1, 2, 3}));

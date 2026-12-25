@@ -325,6 +325,45 @@ func (i *Item) String() string {
 	return strings.TrimSuffix(takeText(C.kmip_item_describe(item)), "\n")
 }
 
+// DescribeNaming is String with the items and values of the products in
+// naming.Vendors by their names instead of their numbers; nothing else of
+// naming is looked at, and nil is String. It needs kmipkit_c 1.4.0 or later.
+// A product the library does not know is an error of kind
+// StatusInvalidArgument.
+func (i *Item) DescribeNaming(naming *Naming) (string, error) {
+	if i == nil {
+		return "", argumentError("no item to describe")
+	}
+	if naming == nil {
+		return i.String(), nil
+	}
+	if C.kmipkit_go_item_describe_naming_present() == 0 {
+		return "", olderThan140("Item.DescribeNaming")
+	}
+	a := newArena()
+	defer a.free()
+	item := a.item(i)
+	names := a.naming(naming)
+	if a.err != nil {
+		return "", a.err
+	}
+	text := C.kmipkit_go_item_describe_naming(item, names)
+	if text == nil {
+		return "", argumentError("Naming.Vendors: the library knows no product called so")
+	}
+	return strings.TrimSuffix(takeText(text), "\n"), nil
+}
+
+// olderThan140 is the error of what came with kmipkit_c 1.4.0, with an older
+// library.
+func olderThan140(what string) *Error {
+	return &Error{
+		Kind:           StatusConfiguration,
+		Message:        libraryPrefix + "the C library is older than " + what + ": use kmipkit_c 1.4.0 or later",
+		NothingWasSent: true,
+	}
+}
+
 // GoString is String, for %#v: the fields would show the bytes.
 func (i Item) GoString() string { return i.String() }
 
@@ -633,6 +672,35 @@ func DecodeNaming(encoding Encoding, data []byte, naming *Naming) (*Item, error)
 	var out *C.kmip_item
 	var failure *C.kmip_error
 	status := C.kmip_item_decode_naming(C.uint32_t(encoding), bytes.data, bytes.len, names, &out, &failure)
+	if status != C.KMIP_STATUS_OK {
+		return nil, newError(status, failure)
+	}
+	defer C.kmip_item_free(out)
+	return getItem(out), nil
+}
+
+// DecodeWith is DecodeNaming within limits, for data the program does not
+// trust: maxMessageSize is the most bytes read, in the three encodings, and
+// maxDepth the deepest nesting (at most 128). 0 is the default of each, 16
+// MiB and 64 levels: Decode reads TTLV of any size. What is beyond a limit
+// is an error of kind StatusInvalidArgument, as anything else that cannot be
+// read. It needs kmipkit_c 1.4.0 or later.
+func DecodeWith(encoding Encoding, data []byte, naming *Naming, maxMessageSize, maxDepth int) (*Item, error) {
+	if C.kmipkit_go_item_decode_with_present() == 0 {
+		return nil, olderThan140("DecodeWith")
+	}
+	a := newArena()
+	defer a.free()
+	bytes := a.bytes(nonNil(data))
+	names := a.naming(naming)
+	size := a.count("maxMessageSize", maxMessageSize)
+	depth := a.count("maxDepth", maxDepth)
+	if a.err != nil {
+		return nil, a.err
+	}
+	var out *C.kmip_item
+	var failure *C.kmip_error
+	status := C.kmipkit_go_item_decode_with(C.uint32_t(encoding), bytes.data, bytes.len, names, size, depth, &out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}

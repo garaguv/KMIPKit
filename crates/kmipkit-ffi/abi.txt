@@ -939,7 +939,9 @@ function kmip_item_date_time(uint32_t, int64_t) -> kmip_item *
 function kmip_item_date_time_extended(uint32_t, int64_t) -> kmip_item *
 function kmip_item_decode(uint32_t, const uint8_t *, size_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_item_decode_naming(uint32_t, const uint8_t *, size_t, const kmip_naming *, kmip_item **, kmip_error **) -> kmip_status
+function kmip_item_decode_with(uint32_t, const uint8_t *, size_t, const kmip_naming *, size_t, size_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_item_describe(const kmip_item *) -> char *
+function kmip_item_describe_naming(const kmip_item *, const kmip_naming *) -> char *
 function kmip_item_encode(const kmip_item *, uint32_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_item_encode_naming(const kmip_item *, uint32_t, const kmip_naming *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_item_enumeration(uint32_t, uint32_t) -> kmip_item *
@@ -1013,6 +1015,7 @@ function kmip_listener_bind(const kmip_listener_options *, kmip_listener **, kmi
 function kmip_listener_close(const kmip_listener *) -> void
 function kmip_listener_free(kmip_listener *) -> void
 function kmip_listener_incoming(const kmip_listener *, kmip_incoming **, kmip_error **) -> kmip_status
+function kmip_listener_is_closed(const kmip_listener *) -> bool
 struct-sized kmip_listener_options
     size_t size
     const char * address
@@ -1039,6 +1042,7 @@ struct-sized kmip_listener_options
     const char * cipher_suites
     uint32_t minimum_tls_version
     int64_t message_timeout_ms
+function kmip_listener_options_verifies_clients(const kmip_listener_options *) -> bool
 function kmip_listener_port(const kmip_listener *) -> uint16_t
 struct-sized kmip_locate_request
     size_t size
