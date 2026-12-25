@@ -321,6 +321,9 @@ class KmipKeyTest {
         Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPPadding", "KMIPKit");
         assertThrows(InvalidKeyException.class, () -> cipher.init(Cipher.ENCRYPT_MODE, rsa.privateKey()));
         assertThrows(InvalidKeyException.class, () -> cipher.init(Cipher.DECRYPT_MODE, rsa.publicKey()));
+        // What the JVM asks with a limited policy, before the key is looked at.
+        assertThrows(InvalidKeyException.class,
+            () -> new OaepCipher("SHA-256").engineGetKeySize(new SecretKeySpec(new byte[32], "AES")));
         for (OAEPParameterSpec refused : List.of(oaep("SHA-224", "SHA-1"), oaep("SHA-256", "MD5"),
             new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256,
                 new PSource.PSpecified(new byte[] {1})),

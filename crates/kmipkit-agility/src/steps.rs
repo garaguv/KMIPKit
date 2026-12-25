@@ -382,6 +382,10 @@ fn read<O: Operation>(
     version: Version,
 ) -> Result<O::Response, Failed> {
     let mut fields = answer.unwrap_or(Err(Error::NotPerformed.into()))?;
+    // shortcut: an answer is read in the version of the request, which is
+    // what KMIP asks of a server, and not in the one its header says (the
+    // clients do that); carry that version here if a real server answers in
+    // another.
     let unread = Attribute::take_unreadable(&mut fields, version);
     let mut response = O::Response::decode(&fields, version).map_err(Error::InvalidResponse)?;
     response.set_unread_attributes(unread);
