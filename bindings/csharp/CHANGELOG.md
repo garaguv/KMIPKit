@@ -41,6 +41,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   server holds no other; and `Listener.Address`, the whole address a listener is at
   ([docs/csharp/server-requests.md](../../docs/csharp/server-requests.md)).
 
+### Changed
+
+- A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
+  was not sent: its task is cancelled at once, and its connection closed.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

@@ -9,6 +9,8 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <stop_token>
 #include <string>
 #include <thread>
 #include <utility>
@@ -199,11 +201,52 @@ void let_go(detail::AsyncPoolState* state) noexcept {
     }
 }
 
+/// What a stop token does with a request that the library has. Until it is answered its pool lives.
+class InFlight {
+public:
+    void stop() {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        stopped_ = true;
+        cancel();
+    }
+
+    void given(const kmip_async_pool* pool, const void* user) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        pool_ = pool;
+        user_ = user;
+        if (stopped_) {
+            cancel();
+        }
+    }
+
+    void answered() {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        answered_ = true;
+    }
+
+private:
+    void cancel() {
+        const auto in_c = reinterpret_cast<decltype(&::kmip_async_pool_cancel)>(
+            detail::find("kmip_async_pool_cancel"));
+        if (pool_ != nullptr && !answered_ && in_c != nullptr) {
+            (void)in_c(pool_, user_);
+        }
+    }
+
+    std::mutex mutex_;
+    const kmip_async_pool* pool_ = nullptr;
+    const void* user_ = nullptr;
+    bool stopped_ = false;
+    bool answered_ = false;
+};
+
 struct Completion {
     std::function<void(const void*)> on_ok;
     std::function<void(std::exception_ptr)> on_err;
     /// What the request may call until it is answered.
-    detail::PoolFunctions functions{};
+    detail::PoolFunctions functions;
+    std::shared_ptr<InFlight> flight;
+    std::optional<std::stop_callback<std::function<void()>>> on_stop;
 };
 
 extern "C" void completion_trampoline(
@@ -213,6 +256,7 @@ extern "C" void completion_trampoline(
     const detail::Inside pool(&detail::kPoolCallback);
     const std::unique_ptr<Completion> completion(static_cast<Completion*>(user));
     completion->functions = {};
+    completion->flight->answered();
     if (status == KMIP_STATUS_OK) {
         completion->on_ok(response);
     } else {
@@ -234,8 +278,11 @@ void launch(
     std::function<void(const void*)> on_ok,
     std::function<void(std::exception_ptr)> on_err,
     const Start& start) {
-    auto completion =
-        std::make_unique<Completion>(Completion{std::move(on_ok), std::move(on_err), {}});
+    const auto flight = std::make_shared<InFlight>();
+    auto completion = std::make_unique<Completion>();
+    completion->on_ok = std::move(on_ok);
+    completion->on_err = std::move(on_err);
+    completion->flight = flight;
     try {
         if (stop.stop_requested()) {
             std::rethrow_exception(detail::cancelled_error());
@@ -245,16 +292,17 @@ void launch(
             detail::throw_closed("AsyncPool");
         }
         completion->functions = state->functions_now();
+        completion->on_stop.emplace(stop, [flight] { flight->stop(); });
         kmip_error* err = nullptr;
         const kmip_status st = start(pool.handle(), completion.get(), &err);
         if (st != KMIP_STATUS_OK) {
             detail::throw_error(st, err);
         }
+        // It is the library's now, and may be gone already: only its address is used.
+        flight->given(pool.handle(), completion.release());
     } catch (...) {
         completion->on_err(std::current_exception());
-        return;
     }
-    (void)completion.release();
 }
 
 /// `launch` for a promise of what `parse` makes of the response.

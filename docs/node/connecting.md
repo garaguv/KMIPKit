@@ -413,9 +413,9 @@ await client.close();
 ```
 
 `retry: { attempts: 0 }` never sends anything twice. How the waits add up is
-the same in every language: [connections.md](../connections.md). There is no
-`AbortSignal` for a call: the timeout is what bounds it
-([why](concurrency.md#a-call-cannot-be-interrupted)).
+the same in every language: [connections.md](../connections.md). A call of an
+`AsyncPool` takes an `AbortSignal` too
+([cancelling a request](concurrency.md#cancelling-a-request)).
 
 ## Closing
 

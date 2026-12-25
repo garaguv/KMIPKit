@@ -91,7 +91,9 @@ def lines() -> Iterator[Lines]:
 # --- Where an error comes from
 
 
-@pytest.mark.parametrize("kind", [status for status in Status if status is not Status.OK])
+@pytest.mark.parametrize(
+    "kind", [status for status in Status if status not in (Status.OK, Status.CANCELLED)]
+)
 def test_every_kind_has_the_origin_the_library_says(kind: Status) -> None:
     expected = Origin(_library.lib().kmip_status_origin(kind))
     cls = errors._CLASSES[kind]

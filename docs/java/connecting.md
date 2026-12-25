@@ -656,7 +656,8 @@ ClientOptions starting = new ClientOptions().host("kms.example.com")
 
 A thread waiting in a request is waiting in native code:
 `Thread.interrupt()` does not wake it. The timeouts are what bound the
-wait: `exchangeTimeout` a whole exchange, `timeout` each read and write
+wait: `exchangeTimeout` a whole exchange, `timeout` each read and write; a
+request of an `AsyncPool` is cancelled with its future
 ([threads](concurrency.md#a-request-cannot-be-interrupted)).
 
 ## Closing

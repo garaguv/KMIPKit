@@ -889,6 +889,7 @@ KMIP_STATE_DEACTIVATED	State.DEACTIVATED
 KMIP_STATE_DESTROYED	State.DESTROYED
 KMIP_STATE_DESTROYED_COMPROMISED	State.DESTROYED_COMPROMISED
 KMIP_STATE_PRE_ACTIVE	State.PRE_ACTIVE
+KMIP_STATUS_CANCELLED	ErrorKind.CANCELLED
 KMIP_STATUS_CONFIGURATION	ErrorKind.CONFIGURATION
 KMIP_STATUS_CONNECTION	ErrorKind.CONNECTION
 KMIP_STATUS_HTTP	ErrorKind.HTTP
@@ -1515,6 +1516,7 @@ kmip_async_pkcs11	AsyncPool.pkcs11
 kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
+kmip_async_pool_cancel	AsyncPool.cancel
 kmip_async_pool_copy_tls_detail	AsyncPool.tlsDetails()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()

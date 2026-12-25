@@ -205,7 +205,7 @@ public abstract class Shortcut<TRequest, TResult, TSelf>
     where TSelf : Shortcut<TRequest, TResult, TSelf>
 {
     internal sealed record Via(
-        Func<TRequest, Call?, TResult> Send,
+        Func<TRequest, Call?, CancellationToken, TResult> Send,
         Action<TRequest, Call?> Validate,
         Func<TRequest, Call?, string> Preview);
 
@@ -224,7 +224,9 @@ public abstract class Shortcut<TRequest, TResult, TSelf>
     internal abstract TSelf Self();
 
     /// <summary>Sends the request (returns the response on <see cref="Client"/> or a <see cref="Task{T}"/> on <see cref="AsyncPool"/>).</summary>
-    public TResult Send() => _via.Send(Request, _call);
+    public TResult Send() => Send(CancellationToken.None);
+
+    internal TResult Send(CancellationToken cancellationToken) => _via.Send(Request, _call, cancellationToken);
 
     /// <summary>Applies an arbitrary customization callback to <see cref="Request"/>.</summary>
     public TSelf With(Action<TRequest> configure)
@@ -697,12 +699,12 @@ public sealed class OperationCall<TRequest, TResult> : Shortcut<TRequest, TResul
 /// </summary>
 public sealed class RetireCall<TResult>
 {
-    private readonly Func<string, Item, uint, TResult> _sender;
+    private readonly Func<string, Item, uint, CancellationToken, TResult> _sender;
     private readonly string _id;
     private readonly Item _reason;
     private uint _state;
 
-    internal RetireCall(Func<string, Item, uint, TResult> sender, string id, Item reason)
+    internal RetireCall(Func<string, Item, uint, CancellationToken, TResult> sender, string id, Item reason)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(reason);
@@ -719,7 +721,9 @@ public sealed class RetireCall<TResult>
     }
 
     /// <summary>Executes the retire sequence and returns the Destroy response (or its Task).</summary>
-    public TResult Send() => _sender(_id, _reason, _state);
+    public TResult Send() => Send(CancellationToken.None);
+
+    internal TResult Send(CancellationToken cancellationToken) => _sender(_id, _reason, _state, cancellationToken);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("RetireCall", "Id", _id, "State", _state == 0 ? null : _state);
@@ -729,8 +733,8 @@ public sealed class RetireCall<TResult>
 public static class AsyncShortcutExtensions
 {
     /// <summary>
-    /// <c>Send()</c>, unless <paramref name="cancellationToken"/> is cancelled already: then the task is cancelled and
-    /// nothing is sent. Once sent, it is not looked at. From 1.3.0 on.
+    /// <c>Send()</c>, cancelled with <paramref name="cancellationToken"/> as
+    /// <see cref="AsyncPool.SendAsync{TResponse}(Request{TResponse}, CancellationToken)"/> is. From 1.3.0 on.
     /// </summary>
     public static Task<TResponse> Send<TRequest, TResponse, TSelf>(
         this Shortcut<TRequest, Task<TResponse>, TSelf> call, CancellationToken cancellationToken)
@@ -738,22 +742,19 @@ public static class AsyncShortcutExtensions
         where TSelf : Shortcut<TRequest, Task<TResponse>, TSelf>
     {
         ArgumentNullException.ThrowIfNull(call);
-        return cancellationToken.IsCancellationRequested
-            ? Task.FromCanceled<TResponse>(cancellationToken)
-            : call.Send();
+        return call.Send(cancellationToken);
     }
 
     /// <summary>
-    /// <see cref="RetireCall{TResult}.Send"/>, unless <paramref name="cancellationToken"/> is cancelled already: then
-    /// the task is cancelled and nothing is sent. Once started, all its requests are sent. From 1.3.0 on.
+    /// <see cref="RetireCall{TResult}.Send()"/>, cancelled with <paramref name="cancellationToken"/> as
+    /// <see cref="AsyncPool.SendAsync{TResponse}(Request{TResponse}, CancellationToken)"/> is: the requests it had not
+    /// sent yet are not sent. From 1.3.0 on.
     /// </summary>
     public static Task<DestroyResponse> Send(
         this RetireCall<Task<DestroyResponse>> call, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(call);
-        return cancellationToken.IsCancellationRequested
-            ? Task.FromCanceled<DestroyResponse>(cancellationToken)
-            : call.Send();
+        return call.Send(cancellationToken);
     }
 }
 
@@ -993,7 +994,7 @@ public sealed partial class Client
         where TRequest : Request<TResponse>
         where TResponse : Response
         where TSelf : Shortcut<TRequest, TResponse, TSelf> =>
-        new((req, call) => Send(req, call), (req, call) => ValidateRequest(req, call), (req, call) => PreviewRequest(req, call));
+        new((req, call, _) => Send(req, call), (req, call) => ValidateRequest(req, call), (req, call) => PreviewRequest(req, call));
 
     public CreateCall<CreateResponse> Create(uint objectType) =>
         new(ShortcutStarts.Create(objectType), SyncVia<CreateRequest, CreateResponse, CreateCall<CreateResponse>>());
@@ -1150,7 +1151,7 @@ public sealed partial class AsyncPool
         where TRequest : Request<TResponse>
         where TResponse : Response
         where TSelf : Shortcut<TRequest, Task<TResponse>, TSelf> =>
-        new((req, call) => SendAsync(req, call), (req, call) => ValidateRequest(req, call), (req, call) => PreviewRequest(req, call));
+        new((req, call, cancellationToken) => SendAsync(req, call, cancellationToken), (req, call) => ValidateRequest(req, call), (req, call) => PreviewRequest(req, call));
 
     public CreateCall<Task<CreateResponse>> Create(uint objectType) =>
         new(ShortcutStarts.Create(objectType), AsyncVia<CreateRequest, CreateResponse, CreateCall<Task<CreateResponse>>>());

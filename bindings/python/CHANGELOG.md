@@ -44,6 +44,11 @@ of the package (docs/releases.md).
   server holds no other; and `Listener.address`, the whole address a listener is at
   ([docs/python/server-requests.md](../../docs/python/server-requests.md)).
 
+### Changed
+
+- A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
+  connection is closed. It was sent and answered all the same.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

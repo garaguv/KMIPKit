@@ -3,8 +3,7 @@
 What the client does about the connection, so that programs do not have
 to: it opens it again when it is lost, sends again what is safe to send
 again and nothing else, and shares a few connections among many threads.
-It works the same in every language, but for cancelling a request that is
-under way, which only Rust can. The settings are named as in Rust,
+It works the same in every language. The settings are named as in Rust,
 as in [configuration.md](configuration.md); each language's connecting page
 shows them in its own code ([Rust](rust/connecting.md#timeouts-retries-and-reconnection),
 [C](c/connecting.md), [Java](java/connecting.md), [C#](csharp/connecting.md), [C++](cpp/connecting.md), [Python](python/connecting.md),
@@ -244,8 +243,12 @@ asynchronous pool, behind the C ABI: one thread of the library drives
 their connections. Each can be changed while it is used (its credentials,
 vendors, settings, trace and request hook) and can run over a transport of the program
 ([decision 0041](decisions/0041-the-asynchronous-pool-changes-and-takes-a-transport.md)).
-What cancelling a call does, and on which thread a
-program's functions run, is in each language's page.
+Cancelling a request under way, with what each language has for it, closes
+its connection, as [in Rust](rust/concurrency.md#cancelling-a-call): the
+server may have done it, or be doing it, and nothing of it is undone. One that
+was still waiting for a connection is not sent. A blocking client has no way
+to: its timeouts bound it. How it is written, and on which thread a program's
+functions run, is in each language's page.
 
 ## Tests
 

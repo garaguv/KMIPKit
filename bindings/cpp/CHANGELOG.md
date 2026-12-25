@@ -34,6 +34,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
+### Changed
+
+- The `std::stop_token` of a call of an `AsyncPool` cancels it while it is under way, not only
+  before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

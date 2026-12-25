@@ -37,7 +37,8 @@ inside native code. `Dispose()` from another thread waits for the active call to
 finish rather than aborting the socket. Bound waits with `ClientOptions.Timeout`
 (30 s per read/write by default) and `ClientOptions.ExchangeTimeout` (120 s per
 exchange by default) ([settings](settings.md#timeouts)). Do not configure
-infinite timeouts in services that need bounded shutdown.
+infinite timeouts in services that need bounded shutdown. A request of an
+`AsyncPool` is cancelled with a `CancellationToken`.
 
 ## Several threads: a pool
 
@@ -129,15 +130,18 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   directly. If you observe a task synchronously with `.Wait()` or `.Result`, use
   `KmipException.From(ex)` to unwrap single-inner `AggregateException`s. Calling
   a disposed pool faults the task with `ObjectDisposedException`.
-- **`CancellationToken` behavior.** Passing an already-cancelled
-  `CancellationToken` to `SendAsync`, `SendRawAsync`, `DetectProfileAsync`, or
-  any `*Async` operation method returns a cancelled task immediately without
-  sending anything. So do, from 1.3.0 on, `Send(cancellationToken)` of a shortcut
-  and of `Retire`, and `Batch.SendAsync(cancellationToken)`, whose batch keeps its
-  requests. Once a request has been handed to the native worker thread,
-  KMIP has no wire-level request cancellation; `Timeout` and `ExchangeTimeout`
-  bound how long it can run. To stop waiting for it, while it goes on, use
-  `task.WaitAsync(cancellationToken)`.
+- **`CancellationToken` behavior.** `SendAsync`, `SendRawAsync`,
+  `DetectProfileAsync`, every `*Async` operation method, `Send(cancellationToken)`
+  of a shortcut and of `Retire`, and `Batch.SendAsync(cancellationToken)` take
+  one. When it is cancelled the task is cancelled at once, and the request is
+  abandoned: one that was waiting for a connection is not sent; the connection
+  of one already sent is closed, and the next request opens another. **The server
+  may have done it all the same**: nothing is undone there. To find
+  out, *Locate* what it made by the name it was given, or read the state of what
+  it changed, before you send it again
+  ([was anything sent](errors.md#was-anything-sent)). With a token cancelled
+  before the call nothing is sent, and a batch keeps its requests. With a
+  `kmipkit_c` older than 1.4.0 the token is looked at only before sending.
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
   `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
 - **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, and `pool.InFlight`.

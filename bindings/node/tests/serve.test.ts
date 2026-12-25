@@ -135,6 +135,56 @@ test('a transport that fails, or answers something else', async () => {
   }
 });
 
+test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async () => {
+  let closed = 0;
+  let asked = 0;
+  const aborted = Promise.withResolvers<void>();
+  const sent = Promise.withResolvers<void>();
+  const pool = closing(
+    await k.AsyncPool.over(
+      {
+        exchange: (_, signal) => {
+          asked += 1;
+          sent.resolve();
+          signal.addEventListener('abort', () => aborted.resolve());
+          return new Promise(() => {});
+        },
+        close: () => void (closed += 1),
+      },
+      Version.V2_1,
+    ),
+  );
+  const [underWay, waiting] = [new AbortController(), new AbortController()];
+  const first = pool.discoverVersions({ call: { signal: underWay.signal } });
+  await sent.promise;
+  const others = [
+    pool.locate({ call: { signal: waiting.signal } }),
+    pool.detectProfile({ signal: waiting.signal }),
+    pool.sendBatch(batchOfOne(), { signal: waiting.signal }),
+    pool.retire('a-key', k.revocationReason(k.RevocationReasonCode.CESSATION_OF_OPERATION), null, {
+      signal: waiting.signal,
+    }),
+  ];
+  waiting.abort(new Error('not needed'));
+  for (const other of others) await assert.rejects(other, /not needed/);
+  assert.equal(closed, 0);
+  underWay.abort();
+  await assert.rejects(first, { name: 'AbortError' });
+  await aborted.promise;
+  while (closed === 0) await sleep(5);
+  assert.equal(asked, 1);
+  // Aborted before, it is not given to the pool; and a client has nothing to stop.
+  await assert.rejects(pool.locate({ call: { signal: underWay.signal } }), { name: 'AbortError' });
+  const client = closing(await Client.connect(server.options()));
+  await assert.rejects(client.locate({ call: { signal: waiting.signal } }), /exchangeTimeoutMs/);
+});
+
+const batchOfOne = () => {
+  const batch = new k.Batch();
+  batch.add(new k.LocateRequest());
+  return batch;
+};
+
 const listening = (more: Partial<k.ListenerOptions> = {}): k.ListenerOptions => ({
   address: '127.0.0.1:0',
   certificateFile: server.file('server.pem'),

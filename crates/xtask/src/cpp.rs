@@ -1307,6 +1307,8 @@ fn generate_c_names_cpp(
         ("kmip_verdict_fill", "Verdict::fill"),
         ("KMIP_STATUS_REFUSED", "ErrorKind::Refused"),
         ("KMIP_STATUS_INTEGRITY", "ErrorKind::Integrity"),
+        ("KMIP_STATUS_CANCELLED", "CancelledError"),
+        ("kmip_async_pool_cancel", "std::stop_token"),
         ("kmip_blind_index", "BlindIndex"),
         ("kmip_blind_index_new_key", "BlindIndex::new_key"),
         ("kmip_blind_index_open", "BlindIndex::BlindIndex"),

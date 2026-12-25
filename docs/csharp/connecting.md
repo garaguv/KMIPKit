@@ -491,7 +491,8 @@ var starting = new ClientOptions("kms.example.com")
 ```
 
 A synchronous request blocks inside native code and cannot be cancelled
-mid-flight; `Timeout` and `ExchangeTimeout` bound the wait
+mid-flight; `Timeout` and `ExchangeTimeout` bound the wait. One of an
+`AsyncPool` takes a `CancellationToken`
 ([threads](concurrency.md#a-request-cannot-be-interrupted)).
 
 ## Closing

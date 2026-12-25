@@ -173,7 +173,7 @@ public:
     [[nodiscard]] Request into_request() { return std::move(request_); }
 
     /// Sends the request and returns the response (or `std::future<Response>` on `AsyncPool`).
-    /// `stop` is looked at before the request is sent: a request already sent is not cancelled.
+    /// `stop` cancels it on an `AsyncPool`; a `Client` looks at it only before sending.
     Result send(std::stop_token stop = {}) {
         return send_fn_(request_, call_, std::move(stop));
     }

@@ -1018,6 +1018,10 @@ static void call_kmip_async_pool_in_flight(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_async_pool *))f)(a[0].p);
 }
+static void call_kmip_async_pool_cancel(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(const kmip_async_pool *, const void *))f)(a[0].p, a[1].p);
+}
 static void call_kmip_async_pool_size(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_async_pool *))f)(a[0].p);
@@ -3413,6 +3417,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_pool_new", call_kmip_async_pool_new, "pzpp", 'u'},
     {"kmip_async_pool_version", call_kmip_async_pool_version, "p", 'u'},
     {"kmip_async_pool_in_flight", call_kmip_async_pool_in_flight, "p", 'z'},
+    {"kmip_async_pool_cancel", call_kmip_async_pool_cancel, "pp", 'z'},
     {"kmip_async_pool_size", call_kmip_async_pool_size, "p", 'z'},
     {"kmip_async_pool_idle", call_kmip_async_pool_idle, "p", 'z'},
     {"kmip_async_pool_copy_tls_detail", call_kmip_async_pool_copy_tls_detail, "pu", 'p'},

@@ -201,6 +201,9 @@ class Status(IntEnum):
     #: nothing is known about what was sent; or the system refused it a thread,
     #: and nothing was sent (`kmip_error_nothing_was_sent`).
     INTERNAL = 0x65
+    #: The program cancelled the request (`kmip_async_pool_cancel`): not
+    #: `KMIP_STATUS_TIMEOUT`, for no time ran out. From 1.4.0 on.
+    CANCELLED = 0x66
 
 class Origin(IntEnum):
     """Where an error comes from (`KmipError.origin`): the library, with no KMIP answer

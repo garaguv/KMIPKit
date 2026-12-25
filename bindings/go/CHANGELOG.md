@@ -45,6 +45,13 @@ its shared library: the notes of each release say which release of
 - `Listener.Incoming`, which gives an `*Incoming` before the TLS handshake, and its `Handshake`: a slow
   server holds no other; and `Listener.Address`, the whole address a listener is at
   ([docs/go/server-requests.md](../../docs/go/server-requests.md)).
+- `Pending.Cancel`, and `StatusCancelled`: a request given with `Go`, `GoRaw` or `GoBatch` can be
+  abandoned.
+
+### Changed
+
+- A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
+  closed. It went on, and only its answer was dropped.
 
 ## [1.3.0] - 2026-12-24
 
