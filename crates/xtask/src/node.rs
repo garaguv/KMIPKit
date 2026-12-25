@@ -725,6 +725,13 @@ fn node_name(c: &str, python: &str) -> String {
         .strip_prefix("kmipkit.vendors.")
         .or_else(|| python.strip_prefix("kmipkit."))
         .unwrap_or(python);
+    // A structure of KMIP: the pair of functions, or a field of its interface.
+    if let Some(structure) = python.strip_prefix("structures.") {
+        return match structure.split_once('.') {
+            Some((class, field)) => format!("types.{class}.{}", camel(field.trim_end_matches('_'))),
+            None => format!("types.{}", first_lower(structure)),
+        };
+    }
     let (class, member) = match python.split_once('.') {
         Some((class, member)) => (class, Some(member.trim_end_matches('_'))),
         None => (python, None),

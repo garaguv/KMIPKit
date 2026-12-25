@@ -91,7 +91,7 @@ test('the check finds what it looks for', () => {
 
 /** The members of the interfaces and classes of the package that are not in `k`: types. */
 const TYPES = new Map(
-  ['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors']
+  ['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors', 'types']
     .map((name) => readFileSync(join(import.meta.dirname, `../src/${name}.ts`), 'utf8'))
     .flatMap((source) =>
       [...source.matchAll(/^export (?:interface|class) (\w+)[^]*?\n\}/gm)].map(([body, name]) => [
@@ -108,7 +108,11 @@ test('every name of the table exists', () => {
   TYPES.set('AbortController', new Set(['abort']));
   const missing = Object.entries(NAMES).filter(([, name]) => {
     // `DataKind.*` is any member of `DataKind`.
-    const [owner, member] = name.replace('.*', '').split('.') as [string, string | undefined];
+    const [owner, member] = name
+      .replace('.*', '')
+      .replace(/^types\./, '')
+      .split('.') as [string, string | undefined];
+    if (name.startsWith('types.') && member === undefined) return !(owner in k.types);
     if (TYPES.has(owner) && (member === undefined || TYPES.get(owner)!.has(member))) return false;
     if (member === undefined) return !(owner in k);
     return !(owner in k || TYPES.has(owner)) || !has(owner, member);
