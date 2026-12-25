@@ -2,6 +2,7 @@
 // after the *Re-key* loses the new key.
 
 import assert from 'node:assert/strict';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { after, before, test } from 'node:test';
 
 import type { Client, Request, Response } from 'kmipkit';
@@ -9,6 +10,7 @@ import {
   CryptographicAlgorithm,
   DecryptRequest,
   EncryptRequest,
+  EventKind,
   Item,
   KmipError,
   LocateRequest,
@@ -406,4 +408,17 @@ test('a request this package does not know is refused, not sent in part', async 
   const last = step(Operation.LOCATE, payload());
   const error = await exchange(none, 0n, step(Operation.LOCATE, payload(), last.address));
   assert.ok(error instanceof AgilityError && error.status === AgilityStatus.INTERNAL);
+});
+
+test('every request of a task is told in the context the task was started in', async () => {
+  const { guard, client } = await connected(server, POLICY);
+  await make(guard, client, 'dek', 'node-traced');
+  const task = new AsyncLocalStorage<string>();
+  const calls: (string | undefined)[] = [];
+  await client.setTrace((event) => {
+    if (event.kind === EventKind.CALL) calls.push(task.getStore());
+  });
+  await task.run('task', () => guard.rotate(client, 'dek', 'node-traced'));
+  assert.ok(calls.length > 1);
+  assert.deepEqual([...new Set(calls)], ['task']);
 });

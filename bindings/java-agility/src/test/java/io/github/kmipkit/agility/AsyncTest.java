@@ -11,13 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.Event;
+import io.github.kmipkit.EventKind;
+import io.github.kmipkit.TraceContext;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -142,6 +147,49 @@ class AsyncTest {
             assertEquals(List.of(), renewed.problems());
             assertEquals(old, renewed.replaced().uniqueIdentifier());
             assertTrue(renewed.created().names().contains("web"));
+        }
+    }
+
+    /** A trace that keeps a text of the thread, as one of OpenTelemetry keeps its context. */
+    private static final class Kept implements Consumer<Event>, TraceContext {
+        final ThreadLocal<String> now = new ThreadLocal<>();
+        final List<String> calls = new CopyOnWriteArrayList<>();
+
+        @Override
+        public void accept(Event event) {
+            if (event.kind() == EventKind.CALL) {
+                calls.add(String.valueOf(now.get()));
+            }
+        }
+
+        @Override
+        public Object current() {
+            return String.valueOf(now.get());
+        }
+
+        @Override
+        public Scope enter(Object made) {
+            String before = now.get();
+            now.set((String) made);
+            return () -> now.set(before);
+        }
+    }
+
+    /** Every request of a task, those after the first too, is told as where the task was started. */
+    @Test
+    void everyRequestOfATaskIsOfWhereItWasStarted() throws Exception {
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            on.make("dek", "java-async-traced");
+            Kept kept = new Kept();
+            try (AsyncPool pool = pool(on.guard, TestServer.get().port)) {
+                pool.setTrace(kept);
+                kept.now.set("task");
+                CompletableFuture<Rotated> rotation = on.guard.rotateAsync(pool, "dek", "java-async-traced", null);
+                kept.now.remove();
+                assertEquals(List.of(), given(rotation).problems());
+            }
+            assertTrue(kept.calls.size() > 1, kept.calls.toString());
+            assertEquals(List.of("task"), kept.calls.stream().distinct().toList());
         }
     }
 }

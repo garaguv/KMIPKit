@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -153,5 +154,29 @@ public sealed class AsyncTest
         at = Operation.GetAttributes;
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => on.Guard.InventoryAsync(pool, cancellationToken: cancelled.Token));
+    }
+
+    /// <summary>Every request of a task, those after the first too, is told as where the task was started.</summary>
+    [Fact]
+    public async Task EveryRequestOfATaskIsOfWhereItWasStarted()
+    {
+        using Connected on = RotationTest.On();
+        on.Make("dek", "csharp-async-traced");
+        await using AsyncPool pool = await Pool(on, TestServer.Get().Port);
+        var now = new AsyncLocal<string>();
+        var calls = new ConcurrentQueue<string?>();
+        pool.SetTrace(e =>
+        {
+            if (e.Kind == EventKind.Call)
+            {
+                calls.Enqueue(now.Value);
+            }
+        });
+        now.Value = "task";
+        Task<Rotated> rotation = on.Guard.RotateAsync(pool, "dek", "csharp-async-traced");
+        now.Value = "after";
+        Assert.Empty((await rotation).Problems);
+        Assert.True(calls.Count > 1);
+        Assert.All(calls, value => Assert.Equal("task", value));
     }
 }

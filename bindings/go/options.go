@@ -7,6 +7,7 @@ package kmipkit
 import "C"
 
 import (
+	"context"
 	"runtime/cgo"
 	"strconv"
 	"strings"
@@ -312,6 +313,10 @@ type Event struct {
 	// ResultReason is the server's Result Reason as KMIP names it ("Item
 	// Not Found"), or empty (EventCall). From 1.2.0 on.
 	ResultReason string
+	// Context is the context of the call the event is of: the one the call
+	// was given, or that of WithContext; nil if it was given none. For a
+	// request of an AsyncPool it needs a kmipkit_c 1.4.0. From 1.4.0 on.
+	Context context.Context
 }
 
 // Options is everything that can be said of a connection. Only Host is

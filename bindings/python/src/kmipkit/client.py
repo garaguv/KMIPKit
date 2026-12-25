@@ -14,7 +14,9 @@ same time. `aio.AsyncPool` sends without blocking, with `asyncio`.
 
 from __future__ import annotations
 
+import contextvars
 import dataclasses
+import functools
 import os
 import threading
 import weakref
@@ -866,9 +868,12 @@ def _event_text(text: str) -> str:
     )
 
 
-def _trace_function(trace: Trace | None) -> Any:
+def _trace_function(
+    trace: Trace | None, made_in: Callable[[int], contextvars.Context | None] | None = None
+) -> Any:
     """The C function of a trace, or a null one; to keep alive as long as
-    the client it is given to."""
+    the client it is given to. `made_in` gives the context to run it in for the
+    request of an asynchronous pool with the number it is given."""
     if trace is None:
         return _ffi.kmip_trace_function()
 
@@ -893,9 +898,13 @@ def _trace_function(trace: Trace | None) -> Any:
             failed = Status(error_kind) if error_kind else None
         except ValueError:  # a kind of a newer library
             failed = Status.INTERNAL
+        # A library older than 1.4.0 does not say which request it is of.
+        last = _ffi.kmip_event.call_user
+        request = e.call_user if e.size >= last.offset + last.size else None
+        context = made_in(request) if made_in and request else None
         # An exception is reported by ctypes (sys.unraisablehook) and goes
         # no further: the client carries on.
-        trace(
+        (trace if context is None else functools.partial(context.run, trace))(
             Event(
                 kind=kind,  # type: ignore[arg-type]
                 text=_event_text(text(e.text) or ""),
