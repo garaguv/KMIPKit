@@ -1948,6 +1948,7 @@ fn in_python_names(text: &str, names: &BTreeMap<String, String>) -> String {
         match name {
             "kmip_error" => Some("KmipError".to_string()),
             "kmip_error_correlation_value" => Some("KmipError.correlation_value".to_string()),
+            "kmip_async_pool_cancel" => Some("asyncio.Task.cancel".to_string()),
             _ => names.get(name).cloned(),
         }
     };
