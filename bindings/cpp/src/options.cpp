@@ -218,6 +218,16 @@ kmip_options Arena::build_options(
     return c;
 }
 
+void with_c_options(
+    const ClientOptions& options, const std::function<void(const kmip_options*)>& use) {
+    if (options.trace || options.request_hook) {
+        throw_argument("a trace or a request hook is of a client: nobody would call it here");
+    }
+    Arena arena;
+    const kmip_options given = arena.build_options(options, {}, {});
+    use(&given);
+}
+
 kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts) {
     if ((opts.message_timeout || opts.minimum_tls_version || opts.cipher_list || opts.cipher_suites) &&
         older_than_1_2()) {

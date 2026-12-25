@@ -17,9 +17,7 @@ with their rotation and the inventory, the store, and the central server with
 its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -830,6 +828,27 @@ const agility::Store store(
         {"payments"}),
     {.every = 60s, .when_unavailable = agility::StoreOptions::Unavailable::Refuse});
 client.set_request_hook(store.guard(agility::Mode::Enforce).hook());
+```
+
+`Connection::options` takes the `ClientOptions` of the core, and nothing
+else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
+a certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `Store::check_with` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```cpp
+agility::Connection kms;
+kms.options.emplace();
+kms.options->host = "kms.example.com";
+kms.options->port = 9998;
+kms.options->https = true;
+kms.options->encoding = Encoding::Json;
+kms.options->ca_file = "ca.pem";
+kms.options->certificate_file = "client.pem";
+kms.options->key_file = "client.key";
+const agility::Store store(agility::Source::kmip(kms, {"payments"}));
 ```
 
 A folder, changed while the program runs
