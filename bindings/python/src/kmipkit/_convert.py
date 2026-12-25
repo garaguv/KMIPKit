@@ -32,10 +32,10 @@ from ctypes import (
 from typing import Any, TypeVar
 
 from . import _ffi
-from ._core import CALL_SETTINGS, Call, DataSource, Id, Request, Response
+from ._core import CALL_SETTINGS, Call, DataSource, HeaderFields, Id, Request, Response
 from ._values import buffer, flag, number, set_field, text, wipe
 from .attributes import Attributes
-from .constants import DataKind, IdKind
+from .constants import DataKind, IdKind, Tag
 from .item import Item
 
 _NUMBERS: dict[str, Any] = {
@@ -213,6 +213,20 @@ def check_request(request: object) -> None:
         raise TypeError(f"expected a request of an operation, not {type(request).__name__}")
 
 
+def vendor_payload(payload: Any) -> tuple[Item, ...]:
+    """The fields of the payload of an operation of a vendor, checked."""
+    fields = tuple(_sequence(payload, "payload"))
+    for field in fields:
+        if not isinstance(field, Item):
+            raise TypeError(f"payload is of Item, not {type(field).__name__}")
+    return fields
+
+
+def vendor_payload_to_c(payload: tuple[Item, ...], keep: Keep) -> int:
+    """The *Request Payload* item with those fields."""
+    return keep.item(Item.structure(Tag.REQUEST_PAYLOAD, *payload))
+
+
 def request_to_c(request: Request[Any], keep: Keep) -> Any:
     """The C structure of a request, which points into `keep`."""
     check_request(request)
@@ -243,6 +257,28 @@ def fields_to_c(response: Response, c: Any, names: tuple[str, ...], keep: Keep) 
             to_c_field(c, name, kind, getattr(response, name), keep, what=f"{owner}.{name}")
 
 
+_HEADER_FIELDS = (
+    ("maximum_response_size", "value:int32_t"),
+    ("attestation_capable", "optional:bool"),
+    ("attestation_types", "enumerations"),
+    ("server_correlation_value", "optional_text"),
+    ("time_stamp", "enumeration"),
+    ("time_stamp_at", "value:int64_t"),
+)
+
+
+def header_fields_to_c(fields: HeaderFields, keep: Keep, what: str) -> Any:
+    """A pointer to a `kmip_header_fields`, kept alive by `keep`."""
+    if not isinstance(fields, HeaderFields):
+        raise TypeError(f"{what} is a HeaderFields, not {type(fields).__name__}")
+    c = _ffi.kmip_header_fields()
+    c.size = sizeof(_ffi.kmip_header_fields)
+    for name, kind in _HEADER_FIELDS:
+        to_c_field(c, name, kind, getattr(fields, name), keep, what=f"HeaderFields.{name}")
+    keep.alive.append(c)
+    return pointer(c)
+
+
 def call_to_c(call: Call | None, keep: Keep) -> Any:
     """A `kmip_call`, or None."""
     if call is None:
@@ -260,6 +296,8 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
         c.client_correlation_value = keep.text(
             call.client_correlation_value, "Call.client_correlation_value"
         )
+    if call.header_fields is not None:
+        c.header_fields = header_fields_to_c(call.header_fields, keep, "Call.header_fields")
     _extensions_to_c(call, c, keep)
     keep.alive.append(c)
     return byref(c)

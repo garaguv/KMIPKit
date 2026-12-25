@@ -11,6 +11,7 @@ import socket
 import threading
 import time
 from collections.abc import Iterator
+from typing import Any, cast
 
 import pytest
 
@@ -23,6 +24,7 @@ from kmipkit import (
     Client,
     Event,
     Handler,
+    HeaderFields,
     Id,
     Item,
     Listener,
@@ -34,6 +36,7 @@ from kmipkit import (
 )
 from kmipkit.constants import (
     AsynchronousIndicator,
+    AttestationType,
     BatchErrorContinuationOption,
     CryptographicAlgorithm,
     Encoding,
@@ -41,6 +44,7 @@ from kmipkit.constants import (
     ItemType,
     KeyFormatType,
     ObjectType,
+    Operation,
     PutFunction,
     QueryFunction,
     ResultReason,
@@ -48,6 +52,7 @@ from kmipkit.constants import (
     State,
     Status,
     Tag,
+    TimeStamp,
     TlsVersion,
     UnreadableAttributes,
     Version,
@@ -761,6 +766,111 @@ def test_the_client_correlation_value_arrives() -> None:
     assert b"order-" not in sent[0]
     assert b"order-1234" in sent[1]
     assert b"order-5678" in sent[2]
+
+
+def value_of(structure: Item, tag: int) -> object:
+    child = structure.child(tag)
+    return None if child is None else child.value
+
+
+def test_the_fields_of_the_header_a_program_says_arrive() -> None:
+    sent: list[Item] = []
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            header = Item.decode(request).child(Tag.REQUEST_HEADER)
+            assert header is not None
+            sent.append(header)
+            return super().exchange(request)
+
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    fields = HeaderFields(
+        maximum_response_size=4096,
+        attestation_capable=False,
+        attestation_types=[AttestationType.TPM_QUOTE, AttestationType.SAML_ASSERTION],
+        server_correlation_value="answer-1",
+        time_stamp=TimeStamp.AT,
+        time_stamp_at=7,
+    )
+    batch = Batch(header_fields=fields, any_order=True)
+    batch.add(query)
+    with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        client.send(query)
+        client.send(query, call=Call(header_fields=fields))
+        client.send_batch(batch)
+    for tag in (Tag.MAXIMUM_RESPONSE_SIZE, Tag.TIME_STAMP, Tag.BATCH_ORDER_OPTION):
+        assert sent[0].child(tag) is None
+    for header in sent[1:]:
+        assert value_of(header, Tag.MAXIMUM_RESPONSE_SIZE) == 4096
+        assert value_of(header, Tag.ATTESTATION_CAPABLE_INDICATOR) is False
+        types = [each.value for each in header if each.tag == Tag.ATTESTATION_TYPE]
+        assert types == [AttestationType.TPM_QUOTE, AttestationType.SAML_ASSERTION]
+        assert value_of(header, Tag.SERVER_CORRELATION_VALUE) == "answer-1"
+        time_stamp = header.child(Tag.TIME_STAMP)
+        assert time_stamp is not None
+        assert time_stamp.type == ItemType.DATE_TIME
+    assert sent[1].child(Tag.BATCH_ORDER_OPTION) is None
+    assert value_of(sent[2], Tag.BATCH_ORDER_OPTION) is False
+
+    with Client.over(LoopBack(Handler()), Version.V3_0) as client:
+        with pytest.raises(kmipkit.InvalidRequest):
+            client.send_batch(batch)  # 3.0 has no Batch Order Option
+        with pytest.raises(kmipkit.KmipError, match="Maximum Response Size"):
+            client.send(query, call=Call(header_fields=HeaderFields(maximum_response_size=-1)))
+        with pytest.raises(TypeError, match=r"Call\.header_fields"):
+            client.send(query, call=Call(header_fields=cast(Any, {"time_stamp": 1})))
+
+
+VENDOR_OPERATION = 0x8000_0001
+"""The one of a vendor the server of the tests has: it answers its payload."""
+
+
+def test_an_operation_of_a_vendor(servers: Servers) -> None:
+    hello = Item.text(Tag.COMMENT, "hello")
+    small = HeaderFields(maximum_response_size=64)
+    with Client(options(servers)) as client:
+        answer = client.send_operation(VENDOR_OPERATION, [hello])
+        assert answer.tag == Tag.RESPONSE_PAYLOAD
+        assert value_of(answer, Tag.COMMENT) == "hello"
+        assert len(client.send_operation(VENDOR_OPERATION)) == 0
+        with pytest.raises(kmipkit.InvalidRequest):
+            client.send_operation(Operation.GET)
+        with pytest.raises(TypeError, match="payload"):
+            client.send_operation(VENDOR_OPERATION, cast(Any, ["hello"]))
+        with pytest.raises(kmipkit.ServerError) as refused:
+            client.send_operation(0x8000_0002)
+        assert refused.value.result_reason == ResultReason.OPERATION_NOT_SUPPORTED
+        with pytest.raises(kmipkit.ServerError) as refused:
+            client.send_operation(VENDOR_OPERATION, [hello], Call(header_fields=small))
+        assert refused.value.result_reason == ResultReason.RESPONSE_TOO_LARGE
+
+        batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
+        first = batch.add_operation(VENDOR_OPERATION, [hello])
+        unknown = batch.add_operation(0x8000_0002)
+        found = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+        results = client.send_batch(batch)
+        assert value_of(results.get(first), Tag.COMMENT) == "hello"
+        assert isinstance(results.error(unknown), kmipkit.ServerError)
+        assert results.get(found).operations
+
+    # What the connection says, a call says over it.
+    large = Call(header_fields=HeaderFields(maximum_response_size=100_000))
+    with Client(options(servers, header_fields=small)) as client:
+        with pytest.raises(kmipkit.ServerError):
+            client.send_operation(VENDOR_OPERATION, [hello])
+        client.send_operation(VENDOR_OPERATION, [hello], large)
+
+    async def run() -> None:
+        async with await AsyncPool.connect(options(servers), 2) as pool:
+            answer = await pool.send_operation(VENDOR_OPERATION, [hello])
+            assert value_of(answer, Tag.COMMENT) == "hello"
+            with pytest.raises(kmipkit.InvalidRequest):
+                await pool.send_operation(Operation.GET)
+            batch = Batch()
+            asked = batch.add_operation(VENDOR_OPERATION, [hello])
+            assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"
+
+    asyncio.run(run())
 
 
 def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers) -> None:
