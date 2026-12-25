@@ -63,8 +63,10 @@ public final class Certificate {
         client.activate(publicKey).send();
         String commonName = Common.uniqueName("certificate");
 
-        // Certify the public key. Without an issuer, the certificate is
-        // signed with the private key of the same pair: self-signed.
+        // Certify the public key. The request names no authority, and KMIP
+        // leaves to the server which one signs then: it may be the private
+        // key of the same pair (self-signed), which is why that key was
+        // made with Certificate Sign.
         CertifyCall<CertifyResponse> certify = client.certify(publicKey);
         if (forCosmian()) {
             // A vendor's attribute is added as the item it is.
