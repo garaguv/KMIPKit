@@ -12,6 +12,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- The connection of a store and of the reading of a server takes
+  `kmip_options.header_fields` (kmipkit_c 1.4.0): the fields of the request
+  header a program says.
 - `kmip_agility_inventory_cbom` writes the CBOM of an inventory with the certificates that
   `kmip_agility_certificates` gave, each with its subject, issuer, dates, the algorithm
   of its signature and its public key (docs/agility.md, "The certificates in the CBOM").
