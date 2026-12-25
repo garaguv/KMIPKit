@@ -347,18 +347,28 @@ fn pem_of_uri(kms: &Kms, uri: &str, name: &str) {
 
 #[test]
 fn nginx() {
+    nginx_with("nginx", |kms| Some(openssl_with_provider(kms)?.1));
+}
+
+/// The same file of the key, read by the provider that the module itself is.
+#[test]
+fn nginx_without_another_provider() {
+    nginx_with("nginx-own", |kms| Some(common::provider_config(kms)));
+}
+
+fn nginx_with(name: &str, config: impl Fn(&Kms) -> Option<PathBuf>) {
     let Some(nginx) = program("nginx") else {
         return;
     };
-    let kms = with_certificate("nginx", rsa());
+    let kms = with_certificate(name, rsa());
     let settings = kms.settings(kms.server.port);
     kms.config(&format!("servers:\n  default:\n{settings}    timeout: 3\n"));
-    let Some((_, openssl)) = openssl_with_provider(&kms) else {
+    let Some(openssl) = config(&kms) else {
         return;
     };
     let port = free_port();
     let directory = kms.directory.display();
-    let config = kms.directory.join("nginx.conf");
+    let file = kms.directory.join("nginx.conf");
     // `env` lets the workers have the two variables. The key is a file that
     // says where the key is, which only OpenSSL's provider reads.
     pem_of_uri(
@@ -397,7 +407,7 @@ http {{
 }}
 "
     );
-    fs::write(&config, text).unwrap();
+    fs::write(&file, text).unwrap();
     let _server = start(
         &kms,
         Command::new(nginx)
@@ -405,7 +415,7 @@ http {{
             .arg("-e")
             .arg("stderr")
             .arg("-c")
-            .arg(&config),
+            .arg(&file),
         port,
     );
     for _ in 0..10 {
