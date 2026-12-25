@@ -6,7 +6,11 @@ the one whose headers it is built with, or a newer one.
 
 ## Prerequisites
 
-- **C++20 compiler**: GCC 11+, Clang 15+, Apple Clang 15+, or MSVC 19.30+ (Visual Studio 2022).
+- **A C++20 compiler with its standard library**: the headers use
+  `std::span` and `std::stop_token`. It is built and tested with the GCC of
+  `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of
+  `windows-latest` ([below](#where-it-is-tested)); no older compiler is
+  tested.
 - **CMake 3.21** or later.
 - **`kmipkit_c` (ABI 1)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`).
 
@@ -132,11 +136,13 @@ Because `kmipkit::cpp` links against `kmipkit_c`:
 
 ## Where it is tested
 
-Every pull request and push to `main` builds and runs the full C++20 CTest
-suite and `cmake --install` on:
+Every pull request and every push to `main` builds the binding, runs its
+CTest suites and `cmake --install` on:
 
 - `ubuntu-latest` (Linux x86-64, GCC)
 - `macos-latest` (macOS arm64, Apple Clang)
 - `windows-latest` (Windows x86-64, MSVC)
 
-plus the verification battery `verifications/cpp` on Linux.
+and builds the verification battery `verifications/cpp` on Linux. The
+battery runs against Cosmian KMS 5.30.0 every night, with those of the
+other languages ([interop](../interop.md)).

@@ -3773,8 +3773,8 @@ type LocateRequest struct {
 	// Nil if absent.
 	OffsetItems *int32
 
-	// *Storage Status Mask*: search online objects, archived ones or both
-	// (online only, if absent).
+	// *Storage Status Mask*: search online objects, archived ones,
+	// destroyed ones or any combination (online only, if absent).
 	// Nil if absent.
 	StorageStatusMask *StorageStatusMask
 
@@ -5012,12 +5012,12 @@ type PKCS11Request struct {
 	// Nil if absent.
 	Interface *string
 
-	// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-	// profile.
+	// *PKCS#11 Function*: the function, by its place in the list of
+	// functions of PKCS#11 3.0, from 1.
 	Function uint32
 
-	// *Correlation Value*: ties together the calls of one PKCS#11
-	// session; the server gives it in its first response.
+	// *Correlation Value*: the one an earlier response had, if any; it
+	// must be sent back.
 	// Nil if absent.
 	CorrelationValue []byte
 
@@ -5074,12 +5074,12 @@ type PKCS11Response struct {
 	// Nil if absent.
 	Interface *string
 
-	// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-	// profile.
+	// *PKCS#11 Function*: the function, by its place in the list of
+	// functions of PKCS#11 3.0, from 1.
 	Function uint32
 
-	// *Correlation Value*: ties together the calls of one PKCS#11
-	// session; the server gives it in its first response.
+	// *Correlation Value*: a value of the server's, which the next
+	// request must send back.
 	// Nil if absent.
 	CorrelationValue []byte
 
@@ -6912,7 +6912,7 @@ func (o operations) SetConstraints(ctx context.Context, request *SetConstraintsR
 // SetDefaultsRequest is the request payload of *Set Defaults*.
 type SetDefaultsRequest struct {
 	// *Defaults Information*: the new defaults. If absent, the server
-	// returns to its own.
+	// removes every default it had.
 	// An item with tag TagDefaultsInformation; nil if absent.
 	DefaultsInformation *Item
 }

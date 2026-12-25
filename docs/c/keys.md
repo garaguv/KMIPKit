@@ -115,13 +115,20 @@ client's identity; *Export* (`kmip_export`) gives the key
 
 **Retire.** KMIP destroys an object only in the Pre-Active or Deactivated
 state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed
-Compromised (the state model, §4.57), so an Active key is revoked first,
+Compromised (the state model, §4.57). So an Active key is revoked first,
 and revoking says why. The library does not check the state; the server
-does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)), and it also refuses to revoke a
-key that is still Pre-Active. A key that has been re-keyed is no
-longer active: Cosmian's Re-Key leaves the old key Deactivated, and it can
-be destroyed without revoking it. The *Revocation Reason* is an
+does, and a server may not enforce the rule. Cosmian KMS 5.30.0:
+
+- enforces it: it refuses with *Wrong Key Lifecycle State*
+  ([verification](../interop/README.md));
+- refuses to revoke a key that is still Pre-Active, unless the reason is a
+  compromise: the only *Revoke* the state model has for that state;
+- leaves the old key Deactivated after a *Re-key*
+  ([what was tested](../interop.md#servers-tested)), so it is destroyed
+  without revoking it. KMIP itself says nothing that changes the state of
+  the old key (KMIP 2.1 §6.1.46).
+
+The *Revocation Reason* is an
 [item](messages.md#items-any-structure-of-kmip) that
 `kmip_item_revocation_reason` makes from its code and message
 ([structures from named fields](messages.md#structures-from-named-fields)).
@@ -326,7 +333,7 @@ id, version))`.
 | Operation | Function | Fields |
 |---|---|---|
 | *Add Attribute*: one more value | `kmip_add_attribute` | `new_attribute` |
-| *Set Attribute*: replace the value of an attribute that has one | `kmip_set_attribute` | `new_attribute` |
+| *Set Attribute*: the one value of an attribute, whether or not it had one | `kmip_set_attribute` | `new_attribute` |
 | *Modify Attribute*: change one value of an attribute that has several | `kmip_modify_attribute` | `current_attribute` (which value), `new_attribute` |
 | *Delete Attribute* | `kmip_delete_attribute` | `current_attribute` (that value), or `attribute_reference` (every value) |
 | *Adjust Attribute*: change a number or a mask relative to what it is | `kmip_adjust_attribute` | See the header |
@@ -378,6 +385,11 @@ kmip_attributes_free(wanted);
 No object found is not an error: the list is empty. `maximum_items` and
 `offset_items` page through many results
 ([an optional number is a pointer](messages.md#the-fields)).
+
+A server may ignore an attribute it does not search by, and then *Locate*
+finds more objects than were asked for, not fewer (the three
+[servers tested](../interop.md#servers-tested) do): check what was found
+before destroying it.
 
 ## Importing and exporting keys
 
@@ -494,8 +506,9 @@ and attributes it had in another server.
 The whole program is
 [`certificate.c`](../../crates/kmipkit-ffi/examples/certificate.c).
 *Certify* has the server issue an X.509 certificate for a public key it
-holds. Without an issuer, the certificate is signed with the private key
-of the same pair.
+holds. The request names no authority, and KMIP leaves to the server which
+one signs then. Cosmian KMS 5.30.0 signs with the private key of the same
+pair (self-signed), which is why that key was made with *Certificate Sign*.
 
 ```c
 kmip_attributes *subject = kmip_attributes_new();

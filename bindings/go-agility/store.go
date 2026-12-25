@@ -12,8 +12,8 @@ import (
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
-// Connection is how a store reaches a KMS or a central server: always
-// mutual TLS, in TTLV.
+// Connection is how a store reaches a KMS or a central server: Options, or
+// the fields before it, which are those of TTLV over mutual TLS.
 type Connection struct {
 	// Host is the server. Port is its port; 0: 5696.
 	Host string
@@ -22,7 +22,7 @@ type Connection struct {
 	// system's.
 	CAFile string
 	// CertificateFile and KeyFile are the program's certificate and key:
-	// both required.
+	// both required, without Options.
 	CertificateFile string
 	KeyFile         string
 	// Version is the KMIP version; 0: the library's default.
@@ -34,6 +34,44 @@ type Connection struct {
 	ProfileVersion string
 	// Timeout is how long a request may take; 0: 30 seconds.
 	Timeout time.Duration
+	// Options are the whole options of a client of the core, in place of
+	// every other field: HTTPS, JSON, XML, a certificate from memory or in
+	// PKCS #12, a user name and a password, and the rest. They have neither a
+	// Trace nor a RequestHook, which are of a client. Their Profile is one
+	// built in, or loaded with LoadProfileFile.
+	Options *kmipkit.Options
+}
+
+// withC calls use with c as the library takes it, which lives until use
+// returns.
+func (c *Connection) withC(texts *cstrings, use func(*C.kmip_agility_connection) error) error {
+	if c.Options == nil {
+		connection, err := c.toC(texts)
+		if err != nil {
+			return err
+		}
+		return use(&connection)
+	}
+	if *c != (Connection{Options: c.Options}) {
+		return argument("a Connection with Options takes everything from them")
+	}
+	// The credentials are items of the other library: this one takes them in TTLV.
+	given := *c.Options
+	given.Credentials = nil
+	var credentials C.kmip_bytes
+	if len(c.Options.Credentials) > 0 {
+		credentials = texts.item(kmipkit.Structure(kmipkit.TagAuthentication, c.Options.Credentials...))
+	}
+	if texts.err != nil {
+		return texts.err
+	}
+	return given.WithC(func(options unsafe.Pointer) error {
+		return use(&C.kmip_agility_connection{
+			size:        C.size_t(unsafe.Sizeof(C.kmip_agility_connection{})),
+			options:     (*C.kmip_options)(options),
+			credentials: credentials,
+		})
+	})
 }
 
 func (c *Connection) toC(texts *cstrings) (C.kmip_agility_connection, error) {
@@ -120,10 +158,6 @@ func SourceFolder(path string) (*Source, error) {
 func SourceKMIP(connection Connection, names []string) (*Source, error) {
 	var texts cstrings
 	defer texts.free()
-	c, err := connection.toC(&texts)
-	if err != nil {
-		return nil, err
-	}
 	list := make([]*C.char, len(names))
 	for index, name := range names {
 		list[index] = texts.of(name)
@@ -134,8 +168,10 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 	array, free := pointers(list)
 	defer free()
 	var out *C.kmip_agility_source
-	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_source_kmip(&c, array, C.size_t(len(names)), &out, e)
+	if err := connection.withC(&texts, func(c *C.kmip_agility_connection) error {
+		return call(func(e **C.kmip_agility_error) C.kmip_status {
+			return C.kmip_agility_source_kmip(c, array, C.size_t(len(names)), &out, e)
+		})
 	}); err != nil {
 		return nil, err
 	}
@@ -147,13 +183,11 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 func SourceCentral(connection Connection) (*Source, error) {
 	var texts cstrings
 	defer texts.free()
-	c, err := connection.toC(&texts)
-	if err != nil {
-		return nil, err
-	}
 	var out *C.kmip_agility_source
-	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_source_central(&c, &out, e)
+	if err := connection.withC(&texts, func(c *C.kmip_agility_connection) error {
+		return call(func(e **C.kmip_agility_error) C.kmip_status {
+			return C.kmip_agility_source_central(c, &out, e)
+		})
 	}); err != nil {
 		return nil, err
 	}

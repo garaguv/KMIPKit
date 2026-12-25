@@ -90,7 +90,6 @@ static Id importOrReplace(Client target, ExportResponse exported, boolean replac
 
 - **The object already exists**: *Replace Existing* was not given, or the server does not allow it.
 - **The state comes with it**: an object exported Active is Active here at once. One exported Destroyed has no key.
-- **Not allowed to everybody**: an import can write any attribute, so servers often want a special permission.
 
 ## Related
 

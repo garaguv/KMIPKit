@@ -103,7 +103,8 @@ certificates, and for nothing else.
 
 ## Client certificates: mutual TLS
 
-Most KMIP servers identify the user by the certificate the client presents.
+A KMIP server identifies the user by the certificate the client presents:
+the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it.
 The certificate and its private key are given in one of three forms:
 
 ```go
@@ -319,7 +320,7 @@ func createEverywhere(ctx context.Context) error {
 		return err
 	}
 	servers := []*kmipkit.Options{
-		// Cosmian KMS takes JSON over HTTPS only, on its port 9998.
+		// Cosmian KMS takes JSON only over HTTPS, on its port 9998.
 		{Host: "kms-a.example.com", Port: 9998, HTTPS: true, Encoding: kmipkit.EncodingJSON, CAFile: "ca.pem", Profile: cosmian},
 		{Host: "kms-b.example.com", HTTPS: true, Encoding: kmipkit.EncodingJSON, CAFile: "ca.pem"}, // the standard
 	}
@@ -685,7 +686,7 @@ func withPassword(password string) *kmipkit.Options {
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
 password, ticket) are built as the *Credential* structure they are, and given
-in `Credentials`:
+in `Credentials` (from 1.4.0 on):
 
 ```go
 func asDevice(serial string) *kmipkit.Options {
@@ -810,8 +811,8 @@ func starting() *kmipkit.Options {
 }
 ```
 
-A goroutine waiting in a request is waiting in C: cancelling its context
-does not wake it. The timeouts are what bound the wait: `Timeout` each
+A goroutine waiting in a request of a `Client` is waiting in C: cancelling its
+context does not wake it, as it does with an `AsyncPool`. The timeouts are what bound the wait: `Timeout` each
 read and write, `ExchangeTimeout` a whole exchange
 ([what a context does](concurrency.md#what-a-context-does)).
 

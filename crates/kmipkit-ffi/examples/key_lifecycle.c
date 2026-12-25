@@ -134,8 +134,9 @@ static kmip_status example(kmip_client *client, kmip_error **error)
 
     /*
      * 5. Retire both. KMIP does not let an Active key be destroyed: it is
-     *    taken out of use first, saying why. The old key is Deactivated by
-     *    the Re-key and the new one may not be Active yet, so kmip_retire
+     *    taken out of use first, saying why. Some servers leave the old key
+     *    Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and the new
+     *    one may not be Active yet, so kmip_retire
      *    reads the state (Get Attributes), revokes the key only if it is
      *    Active (in KMIP 3.0, Deactivate), and then destroys it (Destroy).
      */

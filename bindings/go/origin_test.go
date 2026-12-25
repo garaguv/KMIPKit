@@ -31,7 +31,7 @@ func TestTheOriginOfEveryKind(t *testing.T) {
 		kmipkit.StatusInvalidRequest, kmipkit.StatusInvalidResponse, kmipkit.StatusServer,
 		kmipkit.StatusPending, kmipkit.StatusNotPerformed, kmipkit.StatusPoolTimeout,
 		kmipkit.StatusNoCommonVersion, kmipkit.StatusHTTP, kmipkit.StatusListenerClosed,
-		kmipkit.StatusInvalidArgument, kmipkit.StatusInternal,
+		kmipkit.StatusInvalidArgument, kmipkit.StatusInternal, kmipkit.StatusCancelled,
 	} {
 		want, prefix := kmipkit.OriginLibrary, "KMIPKit: "
 		if server[kind] {

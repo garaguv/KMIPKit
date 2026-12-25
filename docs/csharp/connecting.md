@@ -386,7 +386,7 @@ var withPassword = new ClientOptions("kms.example.com")
 
 Other KMIP credential types (device, attestation, one-time password, hashed
 password, ticket) are built as `Item` structures and given to the options too,
-one call for each:
+one call for each (from 1.4.0 on):
 
 ```csharp
 var asDevice = new ClientOptions("kms.example.com")
@@ -491,7 +491,8 @@ var starting = new ClientOptions("kms.example.com")
 ```
 
 A synchronous request blocks inside native code and cannot be cancelled
-mid-flight; `Timeout` and `ExchangeTimeout` bound the wait
+mid-flight; `Timeout` and `ExchangeTimeout` bound the wait. One of an
+`AsyncPool` takes a `CancellationToken`
 ([threads](concurrency.md#a-request-cannot-be-interrupted)).
 
 ## Closing

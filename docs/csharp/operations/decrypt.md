@@ -70,8 +70,9 @@ static byte[]? Open(Client client, string key, string customer,
 }
 ```
 
-Servers do not all give the same *Result Reason* for a wrong tag. See which
-one yours gives before relying on it. To encrypt with additional data, use
+KMIP does not say which *Result Reason* a wrong tag gets, of those it gives
+*Decrypt* (*Cryptographic Failure* is one). See which one your server gives
+before relying on it. To encrypt with additional data, use
 `.WithAdditionalData(...)` there too.
 
 <!-- generated: reference -->

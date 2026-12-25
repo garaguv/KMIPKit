@@ -74,8 +74,9 @@ async function renewNextWeek(
 }
 ```
 
-Only the newest certificate can be renewed, which is why `newest` is called
-first. Until the *Offset* passes, go on presenting the old one.
+KMIP says to renew a certificate only once, because its *Name* goes to the
+new one: that is why `newest` is called first. Until the *Offset* passes, go
+on presenting the old one.
 
 <!-- generated: reference -->
 

@@ -54,8 +54,9 @@ fn example(client: &mut Client) -> Result<(), Error> {
     println!("rotated: {key} is replaced by {rotated}");
 
     // 5. Retire both. KMIP does not let an Active key be destroyed: it is
-    //    revoked first (in 3.0, deactivated), saying why. The old key is Deactivated by
-    //    the Re-key and the new one may not be Active yet, so `retire` reads
+    //    revoked first (in 3.0, deactivated), saying why. Some servers leave
+    //    the old key Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and
+    //    the new one may not be Active yet, so `retire` reads
     //    the state (Get Attributes), does that only if the key is Active,
     //    and then destroys it (Destroy).
     for id in [&key, &rotated] {

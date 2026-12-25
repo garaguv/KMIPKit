@@ -26,7 +26,7 @@ cmake -S verifications/cpp -B verifications/cpp/build -DKMIPKIT_VERIFY_SANITIZE=
 cmake --build verifications/cpp/build
 ```
 
-It needs a C++20 compiler with `std::format` (GCC 13, Clang 17 or later), a C11
+It needs a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), a C11
 compiler, CMake 3.21+, the KMIPKit C libraries (`kmipkit_c` and
 `kmipkit_agility_c`), and OpenSSL 3
 (`libcrypto` and headers) for local cryptographic cross-checking.

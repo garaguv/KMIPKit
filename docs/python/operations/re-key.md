@@ -64,7 +64,9 @@ print(key, "will be replaced by", replacement_of(key))
 
 *Offset* counts from the moment the new key is made (its *Initial Date*).
 Until the week passes the new key is Pre-Active, and the old one is the one
-to encrypt with.
+to encrypt with. Some servers leave the old key Deactivated after the
+Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is
+Active until the *Offset* passes.
 
 <!-- generated: reference -->
 

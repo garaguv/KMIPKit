@@ -87,8 +87,10 @@ static kmip_status example(kmip_client *client, const char *private_key, const c
     common_unique_name(common_name, sizeof common_name, "certificate");
 
     /*
-     * Certify the public key. Without an issuer, the certificate is signed
-     * with the private key of the same pair: self-signed.
+     * Certify the public key. The request names no authority, and KMIP
+     * leaves to the server which one signs then. Cosmian KMS 5.30.0 signs
+     * with the private key of the same pair (self-signed), which is why that
+     * key was made with Certificate Sign.
      */
     kmip_attributes *attributes = kmip_attributes_new();
     bool added = true;

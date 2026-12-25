@@ -94,8 +94,8 @@ func createP256Pair(
 
 ## What can go wrong
 
-- **A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*. Some servers refuse *Sign* on a public key.
-- **An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*; not every server takes it from the length.
+- **A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*: one mask for both asks each key for what the other does.
+- **An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve.
 - **Neither key can be used yet**: both are made Pre-Active, and each is activated on its own.
 
 ## Related

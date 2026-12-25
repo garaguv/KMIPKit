@@ -48,8 +48,8 @@ public final class Source extends Owned {
             for (int index = 0; index < policies.size(); index++) {
                 array.setAtIndex(ADDRESS, index, Native.c(arena, policies.get(index)));
             }
-            Native.check(arena, error -> (int) Native.SOURCE_KMIP.invokeExact(
-                connection.toNative(arena), array, (long) policies.size(), out, error));
+            connection.with(arena, server -> Native.check(arena, error -> (int) Native.SOURCE_KMIP.invokeExact(
+                server, array, (long) policies.size(), out, error)));
             return new Source(out.get(ADDRESS, 0));
         }
     }
@@ -65,8 +65,8 @@ public final class Source extends Owned {
     public static Source central(Connection connection) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(ADDRESS);
-            Native.check(arena, error -> (int) Native.SOURCE_CENTRAL.invokeExact(
-                connection.toNative(arena), out, error));
+            connection.with(arena, server -> Native.check(arena, error -> (int) Native.SOURCE_CENTRAL.invokeExact(
+                server, out, error)));
             return new Source(out.get(ADDRESS, 0));
         }
     }

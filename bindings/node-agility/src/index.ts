@@ -69,5 +69,5 @@ export type {
   RulesToday,
 } from './rotation.ts';
 export { Inventory, inventory } from './rotation.ts';
-export type { Change, Connection, Stored, StoreOptions } from './store.ts';
+export type { Change, Connection, OptionsConnection, Stored, StoreOptions } from './store.ts';
 export { ChangeKind, loadProfile, loadProfileText, Source, Store, Unavailable } from './store.ts';

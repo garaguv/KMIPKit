@@ -11,14 +11,13 @@ import type {
 import { Encoding, Status } from './constants.ts';
 import type { Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import type { Keep } from './convert.ts';
-import { loose, settingsToC } from './convert.ts';
+import { Keep, loose, settingsToC } from './convert.ts';
 import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
 import { reasonOf, tell } from './life.ts';
-import type { Callback, Pointer } from './native.ts';
+import type { Arena, Callback, Pointer } from './native.ts';
 import { callback, lib, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
 import { Profile } from './profiles.ts';
@@ -278,7 +277,7 @@ export function scalarsToC(
   c: ReturnType<typeof loose>,
   given: object,
   known: Scalars,
-  keep: Keep,
+  keep: Arena,
   owner: string,
 ): void {
   const of = given as Record<string, unknown>;
@@ -314,7 +313,7 @@ export function scalarsToC(
 const VENDOR: ReadonlySet<string> = new Set(['product', 'version']);
 
 /** Fills a `kmip_vendor`. */
-export function vendorToC(vendor: Vendor | string, c: Struct<typeof ffi.kmip_vendor>, keep: Keep) {
+export function vendorToC(vendor: Vendor | string, c: Struct<typeof ffi.kmip_vendor>, keep: Arena) {
   const given = fields(
     typeof vendor === 'string' ? { product: vendor } : vendor,
     VENDOR,
@@ -338,7 +337,7 @@ const RETRY: ReadonlySet<string> = new Set([
   'also',
 ]);
 
-function retryToC(given: Retry, keep: Keep, what: string): Pointer {
+function retryToC(given: Retry, keep: Arena, what: string): Pointer {
   const of = fields(given, RETRY, what);
   const c = keep.struct(ffi.kmip_retry);
   scalarsToC(
@@ -366,7 +365,7 @@ function retryToC(given: Retry, keep: Keep, what: string): Pointer {
 export function numbersToC(
   c: ReturnType<typeof loose>,
   given: readonly number[] | null | undefined,
-  keep: Keep,
+  keep: Arena,
   what: string,
 ): void {
   if (given === undefined || given === null) return;
@@ -386,7 +385,7 @@ export function credentialOf(credential: unknown): Item {
  * are released when what is made with them is freed. `life` is for `hookCallback`. */
 export function optionsToC(
   options: Options,
-  keep: Keep,
+  keep: Arena,
   life?: { current?: Life },
 ): { address: Pointer; callbacks: Callback[] } {
   const given = fields(options, OPTIONS, 'Options');
@@ -413,6 +412,7 @@ export function optionsToC(
     c.set('profile_version', keep.text(text(profile.version, 'Profile.version')));
   }
   if (given.credentials !== undefined) {
+    if (!(keep instanceof Keep)) throw new TypeError('Options.credentials need a Keep');
     const credentials = list(given.credentials, 'Options.credentials').map((each) =>
       keep.item(credentialOf(each)),
     );

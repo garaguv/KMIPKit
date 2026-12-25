@@ -102,9 +102,9 @@ not come for the server and the key is Pre-Active for that time.
 ## What can go wrong
 
 - **The key cannot be used**: it is still Pre-Active. Send *Activate*, or give an *Activation Date* when making it.
-- **An operation with the key is refused**: its *Cryptographic Usage Mask* does not allow it. The mask is given when the key is made, and many servers do not let it be changed.
+- **An operation with the key is refused**: its *Cryptographic Usage Mask* does not allow it. The mask is given when the key is made: KMIP does not let a client change it.
 - **The server refuses the algorithm or the length.** Ask it what it supports with *Query*.
-- **The name is taken**: many servers want each *Name* to be of one object.
+- **The name is taken**: KMIP wants each *Name* to be of one object in a server.
 
 ## Related
 

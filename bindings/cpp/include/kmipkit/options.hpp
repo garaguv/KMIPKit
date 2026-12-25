@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -15,6 +16,8 @@
 #include "kmipkit/request_hook.hpp"
 #include "kmipkit/secret.hpp"
 #include "kmipkit/types.hpp"
+
+struct kmip_options;
 
 namespace kmipkit {
 
@@ -187,5 +190,13 @@ struct ListenerOptions {
         if (pkcs12_password) pkcs12_password->wipe();
     }
 };
+
+namespace detail {
+/// Calls `use` with the `kmip_options` of `options`, which live until it returns: another library of
+/// KMIPKit (`kmipkit::agility`) makes its own connection of them. Not for programs. Throws
+/// `ErrorKind::InvalidArgument` if they have a trace or a request hook, which are of a client.
+void with_c_options(
+    const ClientOptions& options, const std::function<void(const kmip_options*)>& use);
+} // namespace detail
 
 } // namespace kmipkit

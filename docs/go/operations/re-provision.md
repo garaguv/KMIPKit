@@ -41,8 +41,9 @@ func reProvision(ctx context.Context, client *kmipkit.Client, csr []byte) (kmipk
 ## Advanced example
 
 The whole change. The new certificate is stored in a file of its own, and
-the program connects with it before it lets go of the old connection. If
-anything fails, it goes on with the old one.
+the program connects with it before it lets go of the old connection: the
+old certificate stops working once the server has answered, so that
+connection is the only way back in until the new one works.
 
 ```go
 // changeCertificate returns a client connected with the new certificate.
@@ -106,8 +107,8 @@ func changeCertificate(
 ## What can go wrong
 
 - **The old certificate stops working**: the new one, with its key, has to be stored before closing the connection.
-- **It is too late**: servers refuse it when the current certificate has expired or was revoked.
-- **Few servers have it.**
+- **It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired.
+- **None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it.
 
 ## Related
 

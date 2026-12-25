@@ -99,7 +99,7 @@ A PEM file has the same bytes in Base64: convert it to DER first.
 
 - **The object and its attributes disagree**: the algorithm and the length are in the object and in the attributes, and they have to be the same.
 - **The key crosses the network**, protected by TLS alone. To protect it further, register it wrapped by a key both ends have.
-- **The type is refused**: not every server stores every object type, or every *Key Format Type*. *Query* says which types it has.
+- **The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has.
 
 ## Related
 

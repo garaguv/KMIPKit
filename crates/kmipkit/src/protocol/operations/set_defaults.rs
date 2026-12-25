@@ -12,7 +12,7 @@ payload! {
     #[derive(Default)]
     pub struct SetDefaultsRequest in RequestPayload {
         /// *Defaults Information*: the new defaults. If absent, the server
-        /// returns to its own.
+        /// removes every default it had.
         pub defaults_information: Option<DefaultsInformation> = Optional<Typed<DefaultsInformation>>[DefaultsInformation],
     }
 }

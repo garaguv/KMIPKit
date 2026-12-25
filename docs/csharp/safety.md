@@ -126,8 +126,14 @@ Safety guarantees on every upcall:
   generation, zero runtime marshalling stubs).
 - All native callbacks use `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]`
   static function pointers (`delegate* unmanaged[Cdecl]<...>`).
-- No runtime reflection or dynamic code generation is used anywhere in the
-  library (not even for `ToString()`, `Equals()`, or `CNames` translation).
+- No code is generated at run time, and no member is looked up by reflection:
+  `ToString()` and `Equals()` are written out for each type. What the library
+  asks of reflection is the name of a type (`GetType().Name`, in the
+  `ToString()` of an exception and of a shortcut), the version of its assembly
+  and the resource `c-names.txt` embedded in it.
+- The analyzers of trimming and of NativeAOT run in every build, where a
+  warning is an error. No job of CI publishes a program with
+  `<PublishAot>true</PublishAot>` ([install](install.md)).
 
 ## When native code fails
 

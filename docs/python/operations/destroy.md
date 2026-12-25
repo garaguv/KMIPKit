@@ -44,7 +44,7 @@ it is Active (*Revoke*, or *Deactivate* in KMIP 3.0) and sends *Destroy*.
 from kmipkit import RevocationReason, ServerError
 from kmipkit.constants import ResultReason, RevocationReasonCode
 
-# What the two versions of the specification call an object that is not there.
+# The two reasons KMIP has for an object that is not there: a server gives one or the other.
 NOT_THERE = (ResultReason.ITEM_NOT_FOUND, ResultReason.OBJECT_NOT_FOUND)
 
 reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION, "the service was closed")
@@ -55,7 +55,7 @@ for identifier in (private_key, public_key):
     except ServerError as refused:
         if refused.result_reason not in NOT_THERE:
             raise
-        # Some servers destroy both keys of a pair with the first one.
+        # Not there any more: another program destroyed it, or the server did.
         print(identifier, "was already gone")
 ```
 
@@ -81,7 +81,7 @@ state, `state=State.ACTIVE` saves the first message.
 
 - **It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0).
 - **It cannot be undone**: what only that key could decrypt is lost.
-- **A pair is two objects**: some servers destroy both keys with one, and others do not.
+- **A pair is two objects**: each key is destroyed with a request of its own.
 - **The name may stay taken** by the record of the destroyed object.
 
 ## Related

@@ -30,7 +30,8 @@ std::cout << "New key: " << rotated.unique_identifier.text << '\n';
 
 ## Advanced example
 
-Rotate a symmetric key with a 1-hour activation offset and updated name using `ReKeyRequest`:
+Rotate a symmetric key with a 1-hour activation offset and one more name using `ReKeyRequest`.
+The new key takes the names of the old one, which is left without them (KMIP 2.1 §6.1.46):
 
 ```cpp
 kmipkit::ReKeyRequest req{};
@@ -39,6 +40,10 @@ req.offset = 3600;
 req.attributes = kmipkit::Attributes{}.name("backups-v2");
 auto rotated = client.re_key(req);
 ```
+
+Some servers leave the old key Deactivated after the Re-key, also with an
+*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* passes.
 
 <!-- generated: reference -->
 

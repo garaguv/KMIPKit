@@ -35,7 +35,7 @@ arguments do not say. They are the same in every language.
 | `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
 | `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
-| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, and a server that lets a name be of one object only, as KMIP says, refuses it (Utimaco ESKM 8.54.9 does). There, give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
+| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, though KMIP has a name be of one object only, and Utimaco ESKM 8.54.9 holds to it ([`NOT_UNIQUE`](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). Give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |
@@ -86,7 +86,8 @@ state: KMIP destroys an object only in the Pre-Active or Deactivated state
 (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised
 (the state model, §4.57), so an Active object is revoked first; and a server
 may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0
-refuses it for a Pre-Active one). So every language has *retire*, a
+refuses it for a Pre-Active one, unless the reason is a compromise). So
+every language has *retire*, a
 convenience of this library over standard operations, not an operation of
 KMIP. It sends, each in a message of its own:
 

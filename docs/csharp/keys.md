@@ -20,10 +20,14 @@ object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and 
 *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so
 an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0):
 that works with every server.
-The library does not check the state; the server does. A server may enforce the
-rule strictly (Cosmian KMS 5.30.0 refuses with *Wrong Key Lifecycle State*, and
-also refuses to revoke a Pre-Active key). `client.Retire(id, reason)` does the
-right thing in every state (below).
+The library does not check the state; the server does. A server may not
+enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key
+Lifecycle State*, in the [verification](../interop/README.md)). KMIP does not
+say that *Re-key* changes the state of the old key: some servers leave it
+Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be
+destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key
+that is still Pre-Active, unless the reason is a compromise.
+`client.Retire(id, reason)` does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
 reason (§6.1.51). To end the use of a key that is not compromised there is
@@ -89,8 +93,8 @@ leave nothing behind on the server.
 ## Other key types
 
 A key pair creates two objects. Each gets its own usage mask and its own name (a
-name is of one object only: `.WithName(...)` gives the same to both, which some
-servers refuse); shared attributes go in *Common Attributes*:
+name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
+`.WithName(...)` gives the same to both); shared attributes go in *Common Attributes*:
 
 ```csharp
 // Algorithm and length go in Common Attributes; WithUsage takes the
@@ -345,6 +349,10 @@ if (fetched.ObjectType == ObjectType.Certificate)
 ```
 
 The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed.
+
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed).
 
 - `client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the
   server to validate a certificate chain.

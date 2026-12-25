@@ -79,10 +79,6 @@ func renewCurrent(ctx context.Context, client *kmipkit.Client, certificate strin
 }
 ```
 
-Some servers give an error, not an empty answer, when the object has no
-such attribute. There, read the result reason *Attribute Not Found* as "not
-replaced".
-
 <!-- generated: reference -->
 
 ## The request

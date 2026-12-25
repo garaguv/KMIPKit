@@ -96,7 +96,9 @@ print(decrypt_row(7, stored))  # ES91 0000
 print(decrypt_row(8, stored))  # None
 ```
 
-Not every server gives *Cryptographic Failure* for a wrong tag. Whatever the
+KMIP does not say which *Result Reason* a wrong tag gets, of those it gives
+*Decrypt* (*Cryptographic Failure* is one). See which one your server gives
+before relying on it: with another, `decrypt_row` raises. Whatever the
 reason, an error means that there is no data: never use a part of it.
 
 <!-- generated: reference -->

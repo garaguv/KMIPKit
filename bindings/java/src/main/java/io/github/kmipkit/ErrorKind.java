@@ -122,7 +122,13 @@ public enum ErrorKind {
      * nothing is known about what was sent; or the system refused it a thread,
      * and nothing was sent ({@code KmipException.nothingWasSent()}).
      */
-    INTERNAL(101);
+    INTERNAL(101),
+
+    /**
+     * The program cancelled the request ({@code CompletableFuture.cancel}): not
+     * {@code ErrorKind.TIMEOUT}, for no time ran out. From 1.4.0 on.
+     */
+    CANCELLED(102);
 
     private final int number;
 

@@ -11,12 +11,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   function that its call calls (a trace), throws `LibraryError`, as a `Client` does: it
   waited for ever. And one of them that seals or opens with that envelope no longer
   takes its lock twice.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one. With `kmipkit_c` 1.4.0.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both. With `kmipkit_c` 1.4.0.
 
 ### Added
 
+What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
+([the list](../../docs/cpp/stability.md)).
+
 - `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or
-  an `AsyncPool` included.
+  an `AsyncPool` included. They need `kmipkit_c` 1.4.0: an older one is
+  refused, never used without them.
 - `AsyncPool::tls_details`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `vendor_tags` and `vendor_values`: every tag and enumeration value
@@ -30,11 +40,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `detail::with_c_options`, for `kmipkit-agility`, gives a `ClientOptions` to
+  another C library of KMIPKit.
 - `Listener::incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
   server holds no other; and `Listener::address()`, the whole address a listener is at
   ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+
+### Changed
+
+- The `std::stop_token` of a call of an `AsyncPool` cancels it while it is under way, not only
+  before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was.
 
 ## [1.3.0] - 2026-12-24
 

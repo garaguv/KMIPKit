@@ -113,7 +113,8 @@ and [Node.js](docs/node.md) is at the top of each guide.
 
 The repository has the small server its own tests use. It answers *Create*,
 *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*,
-*Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Encrypt*
+*Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key
+Pair*, *Encrypt*
 and *Decrypt* (a XOR with the key, not cryptography), *Discover Versions*
 and *Query*
 ([how](docs/testing.md#the-fake-server)), and keeps its keys in memory:
@@ -179,7 +180,7 @@ From there:
 | Look for one operation | Its page, with a basic and an advanced example, in [Rust](docs/rust/operations.md), [C](docs/c/operations.md), [Java](docs/java/operations.md), [C#](docs/csharp/operations.md), [C++](docs/cpp/operations.md), [Python](docs/python/operations.md), [Go](docs/go/operations.md) or [Node.js](docs/node/operations.md) |
 | Have never used KMIP | [What KMIP is](docs/kmip.md) and the [glossary](docs/glossary.md) |
 | Have to approve it as a dependency (security, legal, architecture, risk) | [docs/evaluating/](docs/evaluating/README.md): each question answered in a few lines, with the evidence |
-| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.30.0](docs/interop/README.md) |
+| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.30.0](docs/interop/cosmian-kms-5.30.0.md) |
 | Use it in Spring Boot or ASP.NET Core | [The starter](docs/java/spring-boot.md): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key |
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Give pods keys and secrets of a KMS, or declare its keys in a cluster | [Kubernetes](docs/kubernetes.md): an operator, and a provider for the Secrets Store CSI Driver |

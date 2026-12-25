@@ -52,7 +52,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `encoding` | `Encoding.TTLV` | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML` |
 | `versions` | the one the server prefers | The KMIP versions to accept. One: that one, without asking. |
 | `username`, `password` | none | A credential sent with every request |
-| `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)) |
+| `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`) |
 
 ### Timeouts
@@ -182,7 +182,8 @@ to load one and how to ask the server. What a `Profile` has:
 ## Settings as one value
 
 `Settings` is what a connection, a call and a profile have in common: the
-fields from `tagNames` to `identifierCheck`. `withSettings(given, settings)`
+fields from `enumerationNames` to `identifierCheck` of
+[the table above](#server-compatibility). `withSettings(given, settings)`
 gives a copy of some `Options`, a `Call` or other settings with what
 `settings` says over it:
 
@@ -204,6 +205,7 @@ What one request is sent with, in the field `call` of any operation:
 | `extensions` | none | Items with a vendor's tag, sent after the request's fields |
 | `valuesAsGiven` | `false` | Send enumeration values without checking that the version has them |
 | `exchangeTimeoutMs` | the connection's | The longest its exchange may take. When it passes, the connection is closed, and the server may still do what was asked. Over `Client.over` the call is refused before anything is sent: such a transport cannot limit one exchange. `AsyncPool.over` does. |
+| `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | A text of the program that a server may write in its logs |
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 

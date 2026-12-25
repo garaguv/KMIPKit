@@ -82,7 +82,7 @@ runs, the pages move and it may miss one.
 |---|---|---|
 | `MaximumItems` | `int?` | *Maximum Items*: return at most this many identifiers. |
 | `OffsetItems` | `int?` | *Offset Items*: skip this many matches first. |
-| `StorageStatusMask` | `uint?` | *Storage Status Mask*: search online objects, archived ones or both (online only, if absent). |
+| `StorageStatusMask` | `uint?` | *Storage Status Mask*: search online objects, archived ones, destroyed ones or any combination (online only, if absent). |
 | `ObjectGroupMember` | `uint` | *Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`; 0 if absent. |
 | `ObjectClassMask` | `uint?` | *Object Class Mask*: which classes of object to search (user objects only, if absent). KMIP 3.0. |
 | `Attributes` | `Attributes?` | *Attributes* an object must have to match; all objects match if empty. |

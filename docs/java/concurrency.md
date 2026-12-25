@@ -42,7 +42,8 @@ the wait are the timeouts of the options: `timeout`, 30 seconds for each
 read and write unless said otherwise, and `exchangeTimeout`, 120 seconds
 for a whole exchange unless said otherwise, which a server that answers a few bytes at a time cannot stretch
 ([settings](settings.md#timeouts)). Choose them with that in mind; do not set it to wait forever in a service that must shut
-down in bounded time.
+down in bounded time. A request of an [`AsyncPool`](#without-blocking-the-asynchronous-pool)
+can be cancelled.
 
 ## Several threads: a pool
 
@@ -225,10 +226,16 @@ static void createMany(ClientOptions options, CreateRequest request) {
   library's own thread: what is chained must then never block. If the
   executor throws instead of taking a completion (it is full, or shut down),
   the common pool completes that future.
-- **Cancelling a future does not cancel the request.** `future.cancel(...)`
-  only completes the Java future; the request goes on and its answer is
-  dropped. There is no timeout on a future other than the options'
-  `timeout` and `exchangeTimeout`; `orTimeout` on the future stops the waiting, not the request.
+- **Cancelling a future cancels its request.** After `future.cancel(true)`
+  one that was waiting for a connection is not sent; the connection of one
+  already sent is closed, and the next request opens another. **The server may
+  have done it all the same**: nothing is undone there. To find
+  out, *Locate* what it made by the name it was given, or read the state of what
+  it changed, before you send it again
+  ([was anything sent](errors.md#was-anything-sent)). Cancel the future that the
+  pool returned: `thenApply` and its like give another, whose `cancel` does not
+  reach the request, and `orTimeout` stops the waiting, not the request. With a
+  `kmipkit_c` older than 1.4.0 the request goes on and its answer is dropped.
 - **A call's settings.** `pool.send(request, call)` sends one request with
   a `Call`, as `client.send` does; the pool's own settings
   [can be changed](#changing-the-asynchronous-pool) too.
@@ -296,7 +303,7 @@ static AsyncPool over(Function<byte[], CompletableFuture<byte[]>> tunnel) {
   that comes later is dropped.
 - The array `exchange` is given is filled with zeros when the stage ends, or
   when the transport is closed.
-- `close()` is called once: when an exchange fails or runs out of time,
+- `close()` is called once: when an exchange fails, runs out of time or is cancelled,
   before the future of its request completes, or when the pool is closed.
 - The pool cannot open the transport again: after a failure every request
   fails with the kind `CONNECTION` without sending anything. Make a new pool

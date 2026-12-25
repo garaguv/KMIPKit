@@ -4,8 +4,9 @@
 
 Part of the [Java guide](../../java.md): [every operation](../operations.md).
 
-For the interoperability tests of OASIS: the server puts itself in a
-known state before each case. A server in production must not have it.
+For the interoperability tests of OASIS: the client says that a test
+case begins or has ended, and *Reset* takes the server back to the state
+it had when the tests began. A server in production must not have it.
 
 | | |
 |---|---|
@@ -28,8 +29,6 @@ System.out.println("the case made " + created.text());
 client.interop(new InteropRequest()
     .interopFunction(InteropFunction.END).interopIdentifier("TC-CREATE-1"));
 ```
-
-Only a server made for tests has this operation.
 
 ## Advanced example
 

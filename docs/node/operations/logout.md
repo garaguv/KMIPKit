@@ -78,7 +78,7 @@ No fields.
 
 ## What can go wrong
 
-- **The ticket already expired**: servers may refuse it, and there is nothing to do.
+- **The ticket already expired**: there is nothing left to end, and a refusal needs no action.
 
 ## Related
 

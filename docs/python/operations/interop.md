@@ -4,8 +4,9 @@
 
 Part of the [Python guide](../../python.md): [every operation](../operations.md).
 
-For the interoperability tests of OASIS: the server puts itself in a
-known state before each case. A server in production must not have it.
+For the interoperability tests of OASIS: the client says that a test
+case begins or has ended, and *Reset* takes the server back to the state
+it had when the tests began. A server in production must not have it.
 
 | | |
 |---|---|
@@ -18,8 +19,7 @@ known state before each case. A server in production must not have it.
 
 ## Basic example
 
-Marks the start and the end of a test case. The server of a test session
-writes down what comes between them.
+Tells the server under test that a test case begins, and that it ends.
 
 ```python
 from kmipkit.constants import InteropFunction
@@ -30,8 +30,6 @@ created = client.create_aes_key(256)
 client.interop(interop_function=InteropFunction.END, interop_identifier=case)
 print(case, "done with", created.unique_identifier)
 ```
-
-A server in production does not have this operation.
 
 ## Advanced example
 
@@ -75,6 +73,10 @@ def create_and_destroy(server: Client) -> None:
 for name, result in run(client, {"SKLC-M-1-21": create_and_destroy}).items():
     print(name, result)
 ```
+
+*Reset* puts the server as it was at the start of the test session, so it
+may delete what the server has. Never send it to a server that is used for
+anything but tests.
 
 <!-- generated: reference -->
 

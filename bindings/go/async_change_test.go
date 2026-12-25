@@ -184,6 +184,32 @@ func (h *heldTransport) Exchange(request []byte) ([]byte, error) {
 	return h.loopBack.Exchange(request)
 }
 
+// A context that ends abandons a request the server does not answer, and
+// Cancel one that waits for the connection.
+func TestARequestInFlightIsCancelled(t *testing.T) {
+	transport := newHeld()
+	pool := overAsync(t, transport, kmipkit.Version21)
+	ctx, cancel := context.WithCancel(context.Background())
+	underWay := make(chan error, 1)
+	go func() { underWay <- pool.Send(ctx, serverQuery, nil) }()
+	<-transport.asked
+	waiting, err := pool.Go(serverQuery, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, waiting.Cancel(), "in flight")
+	var failure *kmipkit.Error
+	expect(t, errors.As((<-waiting.Done).Err, &failure) && failure.Kind == kmipkit.StatusCancelled && failure.NothingWasSent,
+		fmt.Sprint("waiting: ", waiting.Err))
+	expect(t, !waiting.Cancel(), "answered")
+
+	cancel()
+	expect(t, errors.Is(<-underWay, context.Canceled), "under way")
+	// The answer is not waited for: the pool has nothing in flight without it.
+	waitFor(t, "nothing in flight", func() bool { return pool.InFlight() == 0 })
+	close(transport.answer)
+}
+
 func TestARequestInFlightKeepsTheTraceItHad(t *testing.T) {
 	transport := newHeld()
 	pool := overAsync(t, transport, kmipkit.Version21)

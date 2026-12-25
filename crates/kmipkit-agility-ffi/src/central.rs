@@ -15,7 +15,7 @@ use zeroize::Zeroizing;
 use crate::steps::kmip_bytes;
 use crate::store::optional;
 use crate::{
-    Failure, bytes_at, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
+    Failure, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
     kmip_agility_trusted_key, kmip_status, required, sized, str_at, text, trusted,
 };
 
@@ -304,19 +304,12 @@ unsafe fn identity(options: &kmip_agility_central_options) -> Result<ListenerCon
             optional(options.ca_file, "options.ca_file")?,
         )
     };
-    let given = |bytes: kmip_bytes, what: &str| -> Result<Option<Vec<u8>>, Failure> {
-        if bytes.data.is_null() && bytes.len == 0 {
-            return Ok(None);
-        }
-        // SAFETY: the header's contract for the bytes of each field.
-        Ok(Some(
-            unsafe { bytes_at(bytes.data, bytes.len, what) }?.to_vec(),
-        ))
-    };
-    let certificate_pem = given(options.certificate_pem, "options.certificate_pem")?;
-    let key_pem = given(options.key_pem, "options.key_pem")?.map(Zeroizing::new);
-    let archive = given(options.pkcs12, "options.pkcs12")?.map(Zeroizing::new);
-    let ca_pem = given(options.ca_pem, "options.ca_pem")?;
+    // SAFETY: the header's contract for the bytes of each field.
+    let given = |bytes, field| unsafe { crate::options::bytes(bytes, field) };
+    let certificate_pem = given(options.certificate_pem, "certificate_pem")?;
+    let key_pem = given(options.key_pem, "key_pem")?.map(Zeroizing::new);
+    let archive = given(options.pkcs12, "pkcs12")?.map(Zeroizing::new);
+    let ca_pem = given(options.ca_pem, "ca_pem")?;
 
     let listener = ListenerConfig::new();
     let mut listener = match (

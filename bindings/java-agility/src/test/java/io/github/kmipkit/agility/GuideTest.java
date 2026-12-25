@@ -91,6 +91,7 @@ class GuideTest {
         StringBuilder guide = new StringBuilder("""
             import io.github.kmipkit.*;
             import io.github.kmipkit.agility.*;
+            import io.github.kmipkit.agility.Connection;
             import java.nio.file.Path;
             import java.time.Duration;
             import java.util.List;

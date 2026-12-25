@@ -2,7 +2,7 @@
 
 A KMS that keeps certificates does not say when one is about to end: KMIP has no
 attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the
-object is another thing, which many servers leave empty. KMIPKit reads each certificate
+object is another thing, which a server may leave empty. KMIPKit reads each certificate
 and says it, and has one issued again when it is time:
 
 - **the list**: every certificate the client sees, with its subject, its dates
@@ -119,10 +119,11 @@ Three ways, and what you give says which:
 For a new key, make the pair first (*Create Key Pair*, or
 [by recipe](agility.md#keys-by-name-rotation-and-the-inventory)) and give its public
 key. The renewal does not call *Re-key Key Pair* itself: that moves the names of
-the pair, and on some servers deactivates the old key, before there is a
-certificate for the new one.
+the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0
+does), before there is a certificate for the new one.
 
-KMIP has no attribute for the *Subject Alternative Names*. If the old certificate
+KMIP has no attribute to ask for *Subject Alternative Names* with: the one that
+has them, *X.509 Certificate Subject*, is set by the server. If the old certificate
 has them, which any for a web server does, one for a new public key is refused
 before anything is sent: give a PKCS#10 request, which has them, or the
 attributes your server reads for it. With *Re-certify* the server
@@ -215,8 +216,9 @@ an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. 
 
 ## A server that cannot renew
 
-A KMIP server only certifies if it has a certificate authority behind it, and few
-do. What the reports of [`docs/interop/`](interop/README.md) say:
+A KMIP server only certifies if it has a certificate authority behind it, and not
+every one has: of the three below, PQCToday has none, and that of Utimaco ESKM is
+off until its administrator turns it on. What the reports of [`docs/interop/`](interop/README.md) say:
 
 | Server | The list | *Re-certify* | *Certify* for a new public key |
 |---|---|---|---|
@@ -236,7 +238,7 @@ from outside then:
 
 1. Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit
    does not write one: with the key in the KMS, use the tool your authority gives
-   for it (many work through PKCS#11).
+   for it (one that works through PKCS#11 takes [the module](pkcs11.md)).
 2. *Register* the new certificate in the KMS, with the link to its public key
    and another name.
 3. Once it is installed, move the name and revoke the old one.

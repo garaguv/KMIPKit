@@ -80,7 +80,7 @@ func defaultSecretUsage(ctx context.Context, client *kmipkit.Client) error {
 
 | Field | Type | What it is |
 |---|---|---|
-| `DefaultsInformation` | `*Item` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `TagDefaultsInformation`. |
+| `DefaultsInformation` | `*Item` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`. |
 
 ## The response
 

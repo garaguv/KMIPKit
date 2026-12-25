@@ -24,7 +24,8 @@ wins over what is common.
 ## Basic example
 
 Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its
-own: `.name(...)` gives the same to both, which some servers refuse.
+own: `.name(...)` gives the same to both, and in KMIP a name is of one object
+only.
 
 ```cpp
 auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
@@ -78,8 +79,8 @@ auto pair = client.create_key_pair(req);
 
 ## What can go wrong
 
-- **A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*. Some servers refuse *Sign* on a public key.
-- **An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*; not every server takes it from the length.
+- **A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*: one mask for both asks each key for what the other does.
+- **An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve.
 - **Neither key can be used yet**: both are made Pre-Active, and each is activated on its own.
 
 ## Related

@@ -291,10 +291,15 @@ async def through(host: str, port: int) -> AsyncPool:
 ## Cancelling
 
 A coroutine of the pool that is cancelled (`task.cancel()`,
-`asyncio.wait_for` running out, a `TaskGroup` that fails) does not cancel
-its request: the request was handed to the pool and is sent and answered
-all the same; only the answer is dropped. What it did on the server, it
-did:
+`asyncio.wait_for` running out, a `TaskGroup` that fails) abandons its
+request: one that was waiting for a connection of the pool is not sent; the
+connection of one already sent is closed, and the next request opens another.
+**The server may have done it all the same**: nothing is undone there. To find
+out, *Locate* what it made by the name it was given, or read the state of what
+it changed, before you send it again
+([was anything sent](errors.md#was-anything-sent)).
+(With a kmipkit_c older than 1.4.0 the request is
+sent and answered all the same, and only the answer is dropped.)
 
 ```python
 import asyncio
@@ -319,8 +324,8 @@ the exception.
 
 A request in flight keeps its pool alive, cancelled or not: a program that
 cancels its coroutines and drops its last reference to the pool does not
-free the pool under its requests. The pool is collected when the last
-answer has come; see [an `AsyncPool` nobody closed](#an-asyncpool-nobody-closed).
+free the pool under its requests. The pool is collected when the last of them
+has ended; see [an `AsyncPool` nobody closed](#an-asyncpool-nobody-closed).
 
 ## An `AsyncPool` nobody closed
 

@@ -29,6 +29,8 @@ structures; `register.rs` shows a payload written by hand.
        pub struct RevokeRequest in RequestPayload {
            /// *Unique Identifier* of the object to revoke.
            pub unique_identifier: Option<Identifier> = Target[UniqueIdentifier],
+           /// *Revocation Reason*. Required in KMIP 2.x.
+           pub revocation_reason: Option<RevocationReason> = Reason[RevocationReason],
            /// *Compromise Occurrence Date*.
            pub compromise_occurrence_date: Option<i64> = Optional<DateTime>[CompromiseOccurrenceDate],
        }

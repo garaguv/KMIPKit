@@ -70,7 +70,7 @@ settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
 | `server_name` | `host`, an IPv6 address without its zone | `TlsConfig::server_name` |
 | `insecure_skip_verification` | `false`: verify | `TlsConfig::insecure_skip_verification` |
 | `username` and `password` | No credential | `.credential`, for a user name and password |
-| `credentials` | None | `.credential`, for any other: *Credential* items, sent after that of `username` ([how](connecting.md#user-names-passwords-and-other-credentials)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT` |
+| `credentials` | None | `.credential`, for any other: *Credential* items, sent after that of `username`; from 1.4.0 on ([how](connecting.md#user-names-passwords-and-other-credentials)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT` |
 
 Guide: [connecting](connecting.md).
 

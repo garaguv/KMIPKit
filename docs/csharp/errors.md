@@ -201,6 +201,7 @@ to its specification name.
 | `Integrity` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `InvalidArgument` | 100 | Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML. | No. |
 | `Internal` | 101 | Library panic caught at C boundary (a bug to report) or OS thread spawn failure. | Unknown (`NothingWasSent` clarifies). |
+| `Cancelled` | 102 | The request was cancelled. No exception has it: a cancelled token ends the task with an `OperationCanceledException` ([cancelling](concurrency.md)), and `Timeout` is only for a time that ran out. From 1.4.0 on. | |
 
 ## Exceptions that are not `KmipException`
 
@@ -211,7 +212,7 @@ to its specification name.
 | `ArgumentNullException` | Passing `null` for a required argument. |
 | `ArgumentOutOfRangeException` | `TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `0..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason. |
 | `ArgumentException` | Passing a non-text `Id` to `Retire`, or passing a `Receipt` from another batch to `BatchResults.Get` or `Batch.Ephemeral`. |
-| `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. Using, with an older `kmipkit_c` of your own, what came after it: in 1.1.0, `Kmip.OpenSslVersion` and `Envelope`; in 1.2.0, `InUse` of a pool, `Envelope.RewrapFiles`, and `MessageTimeout`, `MinimumTlsVersion`, `CipherList` and `CipherSuites` of `ListenerOptions` (from `Listener.Bind`); in 1.3.0, `WithReuseDataKeyBytes` and `ClearDataKeys` of an `Envelope`, `BlindIndex`, `Byok`, `Transfer`, `JwsKey`, `KmipRsa` and `KmipECDsa`. With any library, `ImportParameters` of the last two and `KmipECDsa.GenerateKey`. |
+| `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. Using, with an older `kmipkit_c` of your own, what came after it: in 1.1.0, `Kmip.OpenSslVersion` and `Envelope`; in 1.2.0, `InUse` of a pool, `Envelope.RewrapFiles`, and `MessageTimeout`, `MinimumTlsVersion`, `CipherList` and `CipherSuites` of `ListenerOptions` (from `Listener.Bind`); in 1.3.0, `WithReuseDataKeyBytes` and `ClearDataKeys` of an `Envelope`, `BlindIndex`, `Byok`, `Transfer`, `JwsKey`, `KmipRsa` and `KmipECDsa`; in 1.4.0, `Kmip.VendorTags`, `Kmip.VendorValues` and `TlsDetails` of an `AsyncPool`. With any library, `ImportParameters` of `KmipRsa` and of `KmipECDsa`, and `KmipECDsa.GenerateKey`. |
 | `EntryPointNotFoundException` | Up to 1.3.0 of the package, using `Envelope` with a `kmipkit_c` 1.0.0 of your own, instead of `NotSupportedException`. |
 | `DllNotFoundException` | `kmipkit_c` could not be found or loaded ([troubleshooting](troubleshooting.md#dllnotfoundexception-the-library-is-not-found)). |
 

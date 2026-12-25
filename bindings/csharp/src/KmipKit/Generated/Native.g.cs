@@ -594,6 +594,9 @@ internal static unsafe partial class Native
     internal static partial nuint kmip_async_pool_in_flight(nint poolPointer);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_async_pool_cancel(nint poolPointer, nint user);
+
+    [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_size(nint poolPointer);
 
     [LibraryImport(LibraryName)]
@@ -1223,6 +1226,7 @@ internal static unsafe partial class Native
         "kmip_async_pool_new",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
+        "kmip_async_pool_cancel",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
         "kmip_async_pool_copy_tls_detail",
@@ -1377,6 +1381,7 @@ internal static unsafe partial class Native
         ("kmip_async_pool_new", "async"),
         ("kmip_async_pool_version", "async"),
         ("kmip_async_pool_in_flight", "async"),
+        ("kmip_async_pool_cancel", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
         ("kmip_async_pool_copy_tls_detail", "async"),

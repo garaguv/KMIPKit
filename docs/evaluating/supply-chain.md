@@ -3,7 +3,7 @@
 What comes into your build when you depend on KMIPKit, why each piece is
 there, and how to check it yourself. Every number on this page comes from a
 command you can run in a clone; the numbers are those of `Cargo.lock` at
-the time of writing. `cargo xtask check`, in CI, fails when the first tree
+the time of writing. `cargo xtask check`, in CI, fails when a tree shown
 below, a version this page names or its count of the packages of
 `Cargo.lock` no longer agrees with `Cargo.lock`.
 
@@ -12,7 +12,7 @@ below, a version this page names or its count of the packages of
 | Question | Answer |
 |---|---|
 | How many crates does the Rust library bring? | 20 on Linux: 5 chosen, 15 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
-| And the native library every other language loads? | Those 26, and the 5 of [profile files](#with-profile-files): 31, and nothing else. |
+| And the native library every other language loads? | Those 26, the 5 of [profile files](#with-profile-files) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else. |
 | What does each binding add? | Nothing beyond its language's standard library. |
 | What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |
 | Where do dependencies come from? | crates.io only. A git or other registry source fails the build of the policy. |
@@ -163,11 +163,79 @@ asynchronous client and profile files, and on `tokio` and `zeroize`, which
 are already there, and on `log`, which is too: 31 crates, the 26 of the
 asynchronous client and the 5 of profile files. It also depends on
 `kmipkit-probe`, the [profile probe](../probe.md), which is of this
-repository and brings no other crate: what it uses is there already, and the
-handling of signals is only in its program.
+repository and, on Linux and macOS, brings one crate more: `nix`, with only
+its `user` part, to know whose process it is before it reads the ledger of
+a run; what `nix` needs is there already. That makes 32. The handling of
+signals is only in the probe's program. The tree of Linux, which is also
+that of macOS (`--target` gives it on any system):
 
 ```bash
-cargo tree -p kmipkit-ffi -e normal --locked
+cargo tree -p kmipkit-ffi -e normal --locked --target x86_64-unknown-linux-gnu
+```
+
+```text
+kmipkit-ffi v1.3.0
+├── kmipkit v1.3.0
+│   ├── log v0.4.35
+│   ├── openssl v0.10.82
+│   │   ├── bitflags v2.13.2
+│   │   ├── cfg-if v1.0.5
+│   │   ├── foreign-types v0.3.2
+│   │   │   └── foreign-types-shared v0.1.1
+│   │   ├── libc v0.2.191
+│   │   ├── openssl-macros v0.1.1 (proc-macro)
+│   │   │   ├── proc-macro2 v1.0.107
+│   │   │   │   └── unicode-ident v1.0.27
+│   │   │   ├── quote v1.0.47
+│   │   │   │   └── proc-macro2 v1.0.107 (*)
+│   │   │   └── syn v2.0.119
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── unicode-ident v1.0.27
+│   │   └── openssl-sys v0.9.118
+│   │       └── libc v0.2.191
+│   ├── roxmltree v0.21.3
+│   │   └── memchr v2.8.4
+│   ├── saphyr-parser v0.4.1
+│   │   ├── arraydeque v0.5.1
+│   │   └── thiserror v2.0.21
+│   │       └── thiserror-impl v2.0.21 (proc-macro)
+│   │           ├── proc-macro2 v1.0.107 (*)
+│   │           ├── quote v1.0.47 (*)
+│   │           └── syn v3.0.10
+│   │               ├── proc-macro2 v1.0.107 (*)
+│   │               ├── quote v1.0.47 (*)
+│   │               └── unicode-ident v1.0.27
+│   ├── serde_json v1.0.157
+│   │   ├── itoa v1.0.19
+│   │   ├── memchr v2.8.4
+│   │   ├── serde_core v1.0.230
+│   │   └── zmij v1.0.23
+│   ├── tokio v1.54.2
+│   │   ├── bytes v1.12.2
+│   │   ├── libc v0.2.191
+│   │   ├── mio v1.2.5
+│   │   │   └── libc v0.2.191
+│   │   ├── pin-project-lite v0.2.19
+│   │   └── socket2 v0.6.5
+│   │       └── libc v0.2.191
+│   ├── tokio-openssl v0.6.5
+│   │   ├── openssl v0.10.82 (*)
+│   │   ├── openssl-sys v0.9.118 (*)
+│   │   └── tokio v1.54.2 (*)
+│   └── zeroize v1.9.2
+├── kmipkit-probe v1.1.0
+│   ├── kmipkit v1.3.0
+│   ├── log v0.4.35
+│   ├── nix v0.32.0
+│   │   ├── bitflags v2.13.2
+│   │   ├── cfg-if v1.0.5
+│   │   └── libc v0.2.191
+│   ├── openssl v0.10.82 (*)
+│   └── serde_json v1.0.157 (*)
+├── log v0.4.35
+├── tokio v1.54.2 (*)
+└── zeroize v1.9.2
 ```
 
 Built without its `async` feature

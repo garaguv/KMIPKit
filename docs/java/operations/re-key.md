@@ -65,6 +65,9 @@ static Optional<String> replacement(Client client, String oldKey) {
 The name moves to the new key at once, not when it becomes active. Until
 then, a program that looks for the key by its name has to ask for the one
 whose *State* is *Active* and, if there is none, follow with the old key.
+Some servers leave the old key Deactivated after the Re-key, also with an
+*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* passes.
 
 <!-- generated: reference -->
 

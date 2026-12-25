@@ -90,7 +90,7 @@ from its constructor or `default()` and changed field by field:
 | `Version`, `transport::{TlsVersion, Encoding}` | A KMIP version, a TLS version, an encoding. |
 | The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}` | A form a server needs; a way a server names itself; what a detection finds. |
 | `client::Connection` | A transport. |
-| `transport::tls::TlsDetails`, `transport::listener::{Incoming, Connection}` | Something more of a connection. |
+| `transport::tls::TlsDetails` | Something more of a connection. |
 | `envelope::{Info, RewrapReport}` | Something more of sealed data, or of a run. |
 | `byok::Cloud` | A cloud. |
 | `transfer::{TransferOutcome, TransferWay, TransferMaterial, TransferredObject, TransferReport}` | An outcome, a way, a field of the report. |
@@ -114,7 +114,7 @@ destructures them and what they hold is fixed:
 | Type | Why |
 |---|---|
 | The request and response payload structs of `kmipkit::protocol` | Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. Supporting another version is a MINOR release when the payloads stay as they are ([releases](../releases.md#what-a-version-number-says)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway. |
-| `protocol::{KeyValue, AttributeReference}`, `spec::Enumerated<T>` | A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways. |
+| `protocol::{KeyValue, AttributeReference, Enumerated<T>}` | A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways. |
 | `transport::Received`, `ttlv::Ttlv` | A tag, a type and a value: the TTLV item itself, which has no more parts. |
 | The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`) | Rows of generated tables, written as literals by the generator. |
 

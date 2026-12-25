@@ -27,6 +27,8 @@ auto pool = Pool::open(opts, /*size=*/8);
 ```
 
 Inspect capacity and idle connections with `pool.size()` and `pool.idle()`,
+how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is
+open with `pool.is_open()` (from 1.3.0 on),
 and close the pool early with `pool.close()`: it waits for the calls in
 progress, and closes the clients still borrowed. `pool_wait` is how long
 `get()` waits for a free connection; zero is one
@@ -142,7 +144,7 @@ auto pool = kmipkit::AsyncPool::over(std::make_unique<Tunnel>(
   of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later,
   even after the pool was closed, is dropped. With no limit (a negative one), an
   answer that never comes holds up `pool.close()` for ever.
-- `close` is called once: when an exchange fails or runs out of time, before its
+- `close` is called once: when an exchange fails, runs out of time or is cancelled, before its
   future is ready, or else when the pool is closed. The pool cannot open the
   transport again: after a failed exchange every request fails with a
   `ConnectionError`, without sending anything. Make a new pool over a new one.
@@ -152,12 +154,23 @@ auto pool = kmipkit::AsyncPool::over(std::make_unique<Tunnel>(
 ### Cancellation
 
 Pass a C++20 `std::stop_token` (from `std::stop_source`) to any `AsyncPool`
-operation, or to the `send` of a [shortcut](shortcuts.md) of either client. It is looked at once, before sending: if it was stopped, the future
-throws `TimeoutError` and nothing is sent. A call already sent is not
-cancelled; bound it with an exchange timeout.
+operation, or to the `send` of a [shortcut](shortcuts.md). When it is stopped
+the future throws a `CancelledError` (a `TimeoutError`: catch it before that one),
+unless its answer arrived first:
 
 ```cpp
 std::stop_source stop;
-stop.request_stop();
 auto fut = async_pool.send(req, kmipkit::CallOptions{}, stop.get_token());
+stop.request_stop();
 ```
+
+- One that was waiting for a connection is not sent, and `nothing_was_sent()` of
+  the error says so. The connection of one already sent is closed, and the next
+  request opens another. **The server may have done it all the same**: nothing is
+  undone there. To find
+  out, *Locate* what it made by the name it was given, or read the state of what
+  it changed, before you send it again
+  ([was anything sent](errors.md#was-anything-sent)).
+- With a kmipkit_c older than 1.4.0, and in the `send` of a shortcut of a
+  `Client` or of a client of a `Pool`, which nothing interrupts, the token is
+  looked at once, before sending. Bound those with an exchange timeout.

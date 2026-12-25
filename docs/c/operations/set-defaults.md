@@ -80,8 +80,8 @@ static kmip_status add_defaults(kmip_client *client, const kmip_item *added, kmi
 }
 ```
 
-A request without `defaults_information` returns the server to its own
-defaults.
+It replaces all the defaults there were. A request without
+`defaults_information` removes them.
 
 <!-- generated: reference -->
 
@@ -89,7 +89,7 @@ defaults.
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaults_information` | `const kmip_item *` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`. |
+| `defaults_information` | `const kmip_item *` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`. |
 
 ## The response
 

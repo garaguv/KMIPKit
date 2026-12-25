@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystems;
@@ -15,6 +16,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiConsumer;
 
 /**
  * The C libraries the jars carry, from 1.1.0 on: the one that suits this
@@ -57,6 +59,28 @@ public final class NativeLibraries {
     private static Path directory;
 
     private NativeLibraries() {}
+
+    /**
+     * Calls {@code use} with the {@code kmip_options} of {@code options},
+     * which are erased and freed when it returns: another library of KMIPKit
+     * makes its own connection of them. It cannot read the items of this one:
+     * their credentials come apart, in a {@code kmip_bytes}.
+     *
+     * @param options the options, with neither a trace nor a request hook
+     * @param use what takes the pointer to them, and the {@code kmip_bytes}: an
+     *     <em>Authentication</em> structure in TTLV, or no bytes
+     * @throws KmipException {@code INVALID_ARGUMENT} if they cannot be used
+     */
+    public static void withOptions(ClientOptions options, BiConsumer<MemorySegment, MemorySegment> use) {
+        if (options.trace() != null || options.requestHook() != null) {
+            throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
+                "a trace or a request hook is of a client: nobody would call it here");
+        }
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment given = options.write(marshal, MemorySegment.NULL);
+            use.accept(given, options.credentialsApart(marshal, given));
+        }
+    }
 
     /** The platform as a release names it, or null where the jars carry no library. */
     static String platform(String os, String arch) {
