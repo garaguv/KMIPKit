@@ -206,7 +206,7 @@ tags by hand:
 | *Attribute Reference* | `Structures.AttributeReference(attributeTag)` |
 | *Cryptographic Domain Parameters* | `Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`) |
 | *Key Block* and managed objects for *Register* | `Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](keys.md#importing-and-exporting-keys)) |
-| *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions* |
+| *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one |
 | Cosmian KMS *Certificate Attributes* | `KmipKit.Vendors.CosmianCertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
 
 ```csharp
@@ -219,6 +219,67 @@ Item reason = Structures.RevocationReason(RevocationReasonCode.KeyCompromise, "l
 
 Every builder returns a standard `Item` that can be inspected, extended with
 `.With(...)`, or passed anywhere an `Item` is accepted.
+
+### Every structure as a class
+
+Each structure of KMIP the Rust API has as a type is a class of
+`KmipKit.Types`, with the same fields as properties: `UsageLimits`,
+`KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock`
+and the rest. `ToItem()` makes the item that a request, a list of attributes
+or another item takes, and `Of(item)` reads the one of a response. One inside
+another is given as it is, with no item in between:
+
+```csharp
+using KmipKit.Types;
+
+// Ask for a key wrapped with AES Key Wrap by the key `wrappingKey`.
+var wrapping = new KeyWrappingSpecification
+{
+    WrappingMethod = WrappingMethod.Encrypt,
+    EncryptionKeyInformation = new KeyInformation
+    {
+        UniqueIdentifier = wrappingKey,
+        CryptographicParameters = new CryptographicParameters()
+            .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap),
+    },
+};
+GetResponse got = client.Get(new GetRequest()
+    .WithUniqueIdentifier(key)
+    .WithKeyWrappingSpecification(wrapping.ToItem()));
+SymmetricKey wrapped = SymmetricKey.Of(got.Object!);
+Console.WriteLine($"{wrapped.KeyBlock.WrappedKeyValue?.Length} bytes of wrapped key");
+```
+
+What to know of them
+([decision 0064](../decisions/0064-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the class has no place for, a required
+  one that is absent or one repeated where it cannot be is a `KmipException`
+  (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag.
+- **The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of
+  most formats; `KeyMaterialStructure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket` or
+  `CredentialUsernameAndPassword`: its item goes in `ClientOptions.WithCredential`
+  or `client.AddCredential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
+  `HashedPasswordCredential`.
+- **Secrets are not shown.** `ToString()` says how many bytes there are and
+  that there is a password, not what they are ([secrets](safety.md#secrets)).
+- `Equals` compares the properties. Bytes and lists are kept as they are given,
+  not copied.
+- **`using KmipKit.Types;`** goes only where they are used: some have a name of
+  .NET too (`CertificateRequest` of `X509Certificates`).
+- C# has no member with the name of its class, so the only list of `Operations`,
+  `ObjectTypes`, `Constraints` and `Rights` is called `Values`.
 
 ## More than the fields: a `Call`
 

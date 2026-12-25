@@ -270,19 +270,24 @@ the .NET heap until garbage collected ([secrets](safety.md#secrets)).
 so it never travels in the clear:
 
 ```csharp
-Item specification = Item.Structure(Tag.KeyWrappingSpecification,
-    Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
-    Item.Structure(Tag.EncryptionKeyInformation,
-        client.UniqueIdentifier(Tag.UniqueIdentifier, wrappingKey),
-        new CryptographicParameters()
-            .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap) // RFC 3394
-            .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
-            .ToItem()),
-    Item.Enumeration(Tag.EncodingOption, EncodingOption.NoEncoding));
+using KmipKit.Types;
 
-Item wrapped = client.Get(key).WithWrappedWith(specification).Send().Object!;
-Item value = wrapped.Child(Tag.KeyBlock)!.Child(Tag.KeyValue)!;
-Console.WriteLine($"{value.BytesValue!.Length} bytes, wrapped");
+var specification = new KeyWrappingSpecification
+{
+    WrappingMethod = WrappingMethod.Encrypt,
+    EncryptionKeyInformation = new KeyInformation
+    {
+        UniqueIdentifier = wrappingKey,
+        CryptographicParameters = new CryptographicParameters()
+            .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap) // RFC 3394
+            .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes),
+    },
+    EncodingOption = EncodingOption.NoEncoding,
+};
+
+Item wrapped = client.Get(key).WithWrappedWith(specification.ToItem()).Send().Object!;
+byte[]? value = SymmetricKey.Of(wrapped).KeyBlock.WrappedKeyValue; // null if it is not wrapped
+Console.WriteLine($"{value?.Length} bytes, wrapped");
 ```
 
 The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`.

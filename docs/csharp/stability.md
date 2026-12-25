@@ -21,6 +21,7 @@ policies are in [releases](../releases.md) and
 |---|---|
 | `ErrorKind` numeric values (`error.Kind.Number()`) | Never changed or reused; new kinds take the next available number ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). |
 | Error origin (`Origin.Server` vs `Origin.Library`, `KmipServerException` vs `KmipLibraryException`) | Part of the stable contract ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). |
+| `KmipKit.Types.*` classes | Generated from the types of the Rust API for the structures of KMIP. |
 | `KmipKit.Spec.*` constants | Generated directly from the OASIS KMIP specification tables (`spec/`). |
 | Standard-first defaults | Standard KMIP is always the default; server-specific workarounds are opt-in settings or profiles ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
 | .NET 8 LTS target | Targets `net8.0` with `IsAotCompatible=true` and zero external NuGet runtime dependencies. |

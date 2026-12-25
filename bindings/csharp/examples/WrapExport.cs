@@ -3,6 +3,7 @@
 using System;
 using KmipKit;
 using KmipKit.Spec;
+using KmipKit.Types;
 
 namespace KmipKit.Examples;
 
@@ -26,18 +27,20 @@ internal static class WrapExport
                 .WithAttribute(Item.Bool(Tag.Extractable, true))
                 .Send().UniqueIdentifier;
 
-            Item wrapSpec = Item.Structure(
-                Tag.KeyWrappingSpecification,
-                Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
-                Item.Structure(
-                    Tag.EncryptionKeyInformation,
-                    client.UniqueIdentifier(Tag.UniqueIdentifier, kek!.Text!),
-                    new CryptographicParameters()
-                        .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
-                        .ToItem()));
+            var wrapSpec = new KeyWrappingSpecification
+            {
+                WrappingMethod = WrappingMethod.Encrypt,
+                EncryptionKeyInformation = new KeyInformation
+                {
+                    UniqueIdentifier = kek!,
+                    CryptographicParameters = new CryptographicParameters()
+                        .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap),
+                },
+            };
 
-            GetResponse wrapped = client.Get(target!).WithWrappedWith(wrapSpec).Send();
-            Console.WriteLine("exported wrapped object: " + wrapped.Object?.Tag);
+            GetResponse wrapped = client.Get(target!).WithWrappedWith(wrapSpec.ToItem()).Send();
+            byte[]? key = SymmetricKey.Of(wrapped.Object!).KeyBlock.WrappedKeyValue;
+            Console.WriteLine(key is null ? "the key came in the clear" : $"wrapped key: {key.Length} bytes");
         }
         finally
         {
