@@ -134,7 +134,7 @@ Nothing listens at that port:
 <!-- node-output: guide#refused -->
 ```text
 ConnectionFailure: KMIPKit: could not connect to localhost:1 (connection refused)
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 TTLV over TLS sent to a port that expects HTTPS: both ends wait, until the

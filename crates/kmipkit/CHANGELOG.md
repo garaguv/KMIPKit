@@ -19,6 +19,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
   be read: it took the key for an *Active* one. The report says it of an object that
   was not moved too, and of the *State* in the target.
+- The hint of a connection that is refused said that HTTPS usually has another
+  port than 5696. The KMIP Profiles ask for 5696 for HTTPS too, so it says that
+  HTTPS may be on another.
 
 ### Added
 
