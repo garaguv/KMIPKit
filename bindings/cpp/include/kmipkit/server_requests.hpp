@@ -13,6 +13,8 @@
 #include "kmipkit/generated/operations.hpp"
 #include "kmipkit/options.hpp"
 
+struct kmip_incoming;
+
 namespace kmipkit {
 
 namespace detail {
@@ -91,10 +93,36 @@ public:
     void close();
 
 private:
+    friend class Incoming;
     friend class Listener;
     explicit Connection(std::shared_ptr<detail::ConnectionState> state) noexcept;
 
     std::shared_ptr<detail::ConnectionState> state_;
+};
+
+/// A server that connected to a `Listener`, before the TLS handshake (`Listener::incoming`). Any
+/// thread may make the handshake, not only the one that accepted it. Destroying it closes the
+/// connection, if its handshake was not made. From 1.4.0 on.
+class Incoming {
+public:
+    /// The address of the server (host:port), or empty if it cannot be known. It answers also
+    /// after the handshake.
+    [[nodiscard]] const std::string& peer() const noexcept { return peer_; }
+
+    /// Makes the TLS handshake, within `ListenerOptions::handshake_timeout`; the listener may be
+    /// closed meanwhile. It can be made once, whether it fails or not: again, it throws
+    /// `LibraryError`. Throws `TlsError` if the server is not accepted, or not in time.
+    [[nodiscard]] Connection handshake();
+
+private:
+    friend class Listener;
+    struct Free {
+        void operator()(::kmip_incoming* incoming) const noexcept;
+    };
+    explicit Incoming(::kmip_incoming* incoming);
+
+    std::unique_ptr<::kmip_incoming, Free> handle_;
+    std::string peer_;
 };
 
 /// Listening TLS/HTTPS socket accepting server-initiated KMIP connections.
@@ -115,8 +143,17 @@ public:
     /// Returns the local TCP port bound by this listener.
     [[nodiscard]] std::uint16_t port() const noexcept;
 
+    /// The whole address it listens at ("127.0.0.1:5697"), with the port the system chose if the
+    /// options asked for port 0; empty if it is closed. From 1.4.0 on.
+    [[nodiscard]] std::string address() const;
+
     /// Accepts the next incoming connection (or throws `TimeoutError` / `ListenerClosedError`).
     [[nodiscard]] Connection accept() const;
+
+    /// Waits for a server to connect, as `accept` does, and gives it before the TLS handshake:
+    /// look at who connected (`Incoming::peer`) and make the handshake (`Incoming::handshake`)
+    /// in a thread of the connection's own, so that a slow one holds no other. From 1.4.0 on.
+    [[nodiscard]] Incoming incoming() const;
 
     /// Interrupts any blocked `accept()`, waits for it to return (it throws
     /// `ListenerClosedError`) and releases the port. Every `accept()` after it throws the

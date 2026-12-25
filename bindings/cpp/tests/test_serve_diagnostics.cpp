@@ -436,6 +436,41 @@ int main() {
             listener.close();
             KMIP_CHECK(!listener.is_open());
         }},
+        // The first to connect says nothing: it holds no other, because the handshakes are apart.
+        {"a_handshake_holds_no_other_connection", [&] {
+            ListenerOptions opts{};
+            opts.address = "127.0.0.1:0";
+            opts.certificate_file = (server.dir / "server.pem").string();
+            opts.key_file = (server.dir / "server.key").string();
+            opts.ca_file = (server.dir / "ca.pem").string();
+            auto listener = Listener::bind(opts);
+            KMIP_CHECK(listener.address() == "127.0.0.1:" + std::to_string(listener.port()));
+            auto options = server.tls_options(listener.port());
+            options.versions = {Version::V2_1};
+            options.retry = RetryPolicy{.attempts = 0};
+            auto silent = std::async(std::launch::async, [&] { return Client::connect(options); });
+            auto first = std::make_unique<Incoming>(listener.incoming());
+            auto connecting = std::async(std::launch::async, [&] { return Client::connect(options); });
+            auto second = listener.incoming();
+            KMIP_CHECK(first->peer().rfind("127.0.0.1:", 0) == 0 && first->peer() != second.peer());
+            auto connection = second.handshake();
+            auto peer = connecting.get();
+            KMIP_CHECK(connection.is_open() && connection.peer() == second.peer());
+            (void)error_of<LibraryError>([&] { (void)second.handshake(); }, ErrorKind::InvalidArgument);
+            // Its handshake is never made: closing it ends the wait of the one that connected.
+            first.reset();
+            bool refused = false;
+            try {
+                (void)silent.get();
+            } catch (const Error&) {
+                refused = true;
+            }
+            KMIP_CHECK(refused);
+            listener.close();
+            KMIP_CHECK(listener.address().empty());
+            (void)error_of<ListenerClosedError>(
+                [&] { (void)listener.incoming(); }, ErrorKind::ListenerClosed);
+        }},
         {"the_client_correlation_value_arrives", [&] {
             struct Keeping : CustomTransport {
                 explicit Keeping(std::string& last) : sent(last) {}

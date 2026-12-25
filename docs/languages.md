@@ -175,7 +175,7 @@ language have a type as objects.
 | Receiving *Put*, *Notify* and *Query* on the connection of the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A listener for them, over TLS or HTTPS, and the certificate of who calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading a *Message Extension* in them [(12)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Accepting a connection apart from its TLS handshake; the whole address of the listener [(13)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Errors, logs and telemetry
 
@@ -239,7 +239,6 @@ A note keeps its number when another goes, so some are missing.
 - **(9)** The time limit of the exchange ends it. In no language is what the server did undone.
 - **(10)** Nothing instead.
 - **(12)** One that is not critical is ignored. With a critical one, the message is refused.
-- **(13)** The two are one call, with a time limit. The listener says its port.
 - **(15)** C and C++ have the events, and no adapter.
 - **(16)** In Go no span of a call has a parent. C and C++ have no adapter.
 - **(17)** The span has no parent; C and C++ have no adapter.

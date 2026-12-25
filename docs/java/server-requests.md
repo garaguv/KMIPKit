@@ -184,7 +184,8 @@ not accepted: KMIPKit: the TLS handshake failed: peer did not return a certifica
 both answer in any thread, inside a function of the handler too, and once the
 connection is closed.
 `listener.port()` is the port it listens on, for an address given with port
-0.
+0, and `listener.address()` the whole address (`"127.0.0.1:5697"`, from 1.4.0
+on).
 
 ### The forms of JSON and XML
 
@@ -239,6 +240,39 @@ static void listenToMany(Listener listener, Handler handler, Executor threads) {
 Use platform threads for this: `serve` waits in native code, which pins a
 virtual thread to its carrier
 ([virtual threads](concurrency.md#virtual-threads)).
+
+### The handshake apart
+
+`accept()` does two things: it waits for a server to connect, and makes
+the TLS handshake with it. A server that connects and says nothing holds that
+call for as long as the handshake may take
+(`handshakeTimeout`). From 1.4.0 on `incoming()` only
+waits, and gives an `Incoming`: its `peer()` is the address of the server, and
+its `handshake()`, in a thread of its own, gives the `Connection`:
+
+```java
+import io.github.kmipkit.Connection;
+import io.github.kmipkit.Handler;
+import io.github.kmipkit.Incoming;
+import io.github.kmipkit.KmipException;
+import io.github.kmipkit.Listener;
+
+class HandshakeApart {
+    static void serveNext(Listener listener, Handler handler) {
+        Incoming incoming = listener.incoming();
+        Thread.startVirtualThread(() -> {
+            try (incoming; Connection connection = incoming.handshake()) {
+                connection.serve(handler);
+            } catch (KmipException e) {
+                System.err.println(incoming.peer() + ": " + e.getMessage());
+            }
+        });
+    }
+}
+```
+
+`incoming()` fails as `accept()` does, but for the handshake. Closing an
+`Incoming` whose handshake was not made closes its connection.
 
 ### Stopping
 

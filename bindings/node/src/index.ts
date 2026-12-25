@@ -98,7 +98,7 @@ export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, Refusal, respond } from './serve.ts';
-export type { AcceptedConnection, Handler, ListenerOptions } from './serve.ts';
+export type { AcceptedConnection, Handler, Incoming, ListenerOptions } from './serve.ts';
 export { KmipKey } from './signing.ts';
 export type { SignOptions } from './signing.ts';
 export * from './structures.ts';

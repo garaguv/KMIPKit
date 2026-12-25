@@ -40,6 +40,9 @@ of the package (docs/releases.md).
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
+  server holds no other; and `Listener.address`, the whole address a listener is at
+  ([docs/python/server-requests.md](../../docs/python/server-requests.md)).
 
 ## [1.3.0] - 2026-12-24
 

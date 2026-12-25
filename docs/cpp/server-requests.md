@@ -94,7 +94,8 @@ auto end = conn.serve(handler);
 unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The
 listener is still usable: a loop that serves calls `accept()` again.
 
-`conn.peer()` is the address of the server that connected, as text, and
+`listener.address()` is the whole address it listens at (`"127.0.0.1:5697"`, from
+1.4.0 on). `conn.peer()` is the address of the server that connected, as text, and
 `conn.peer_certificate()` its certificate in DER (empty if it gave none). From
 1.3.0 on both answer in any thread, inside a function of the handler too, and once
 the connection is closed.
@@ -105,6 +106,25 @@ reads and writes are spread: past it, the handshake fails and the connection is
 closed, so that whoever sends a byte now and then cannot hold it. Unset, it is
 `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and
 write; zero is refused.
+
+From 1.4.0 on `listener.incoming()` only waits for a server to connect, and
+gives an `Incoming`: its `peer()` is the address of the server, and its
+`handshake()`, in a thread of its own, gives the `Connection`, so that a slow
+server holds no other. It fails as `accept()` does, but for the handshake.
+Destroying an `Incoming` whose handshake was not made closes its connection:
+
+```cpp
+std::thread serving([&handler, incoming = listener.incoming()]() mutable {
+    try {
+        auto apart = incoming.handshake();
+        (void)apart.serve(handler);
+    } catch (const kmipkit::Error& error) {
+        std::cerr << incoming.peer() << ": " << error.what() << '\n';
+    }
+});
+// ...accept the next ones meanwhile...
+serving.join();
+```
 
 `lopts.message_timeout` does the same for each whole message after it, received
 or sent: 120 seconds unless set. Past it `serve()` throws
