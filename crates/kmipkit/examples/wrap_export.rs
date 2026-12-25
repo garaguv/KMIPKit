@@ -73,26 +73,32 @@ fn example(
     };
 
     let wrapped = client.get(data_key).wrapped_with(specification).send()?;
-    let block = wrapped.object.key_block().expect("a key has a key block");
+    let block = wrapped
+        .object
+        .key_block()
+        .ok_or_else(|| common::missing("a key block"))?;
     match &block.key_value {
         Some(KeyValue::Wrapped(bytes)) => {
             // 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
             println!("the key, wrapped: {} bytes", bytes.len());
         }
-        other => panic!("the server returned the key unwrapped: {other:?}"),
+        _ => return Err(common::missing("the key wrapped")),
     }
     // The key block says how it was wrapped, for whoever unwraps it.
     let how = block
         .key_wrapping_data
         .as_ref()
-        .expect("a wrapped key says how");
+        .ok_or_else(|| common::missing("how it was wrapped"))?;
     println!("wrapping method: {}", how.wrapping_method);
 
     // For comparison, the same key in the clear. A server lets a key out
     // like this only if it is extractable and not sensitive; many keys
     // should be neither.
     let plain = client.get(data_key).send()?;
-    let bytes = plain.object.key_bytes().expect("the key in the clear");
+    let bytes = plain
+        .object
+        .key_bytes()
+        .ok_or_else(|| common::missing("the key in the clear"))?;
     println!("the key, in the clear: {} bytes", bytes.len());
     Ok(())
 }

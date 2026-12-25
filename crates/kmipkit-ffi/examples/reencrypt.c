@@ -99,10 +99,11 @@ static kmip_status example(kmip_client *client, const char *old_key, const char 
         if (opened.data.len != plaintext_len ||
             memcmp(opened.data.data, plaintext, plaintext_len) != 0) {
             fprintf(stderr, "the new key did not open it\n");
-            exit(EXIT_FAILURE);
+            status = KMIP_STATUS_INVALID_RESPONSE;
+        } else {
+            printf("the new key opens it: %.*s\n", (int)opened.data.len,
+                   (const char *)opened.data.data);
         }
-        printf("the new key opens it: %.*s\n", (int)opened.data.len,
-               (const char *)opened.data.data);
     }
     kmip_response_free(&opened);
     kmip_response_free(&rewrapped);

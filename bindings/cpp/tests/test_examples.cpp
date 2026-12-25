@@ -48,11 +48,11 @@ int main(int argc, char** argv) {
         prints("batch", server.port,
             {"returned its 32 bytes", "destroy: done", "after destroy: refused ("}),
         prints("pool", server.port,
-            {"80 messages encrypted by 8 workers over 3 connections in "}),
+            {"80 messages encrypted by 8 threads over 3 connections in "}),
         prints("async_pool", server.port,
             {"80 messages encrypted by 8 tasks over 3 connections in "}),
         prints("diagnostics", server.port,
-            {"--- what would be sent ---", "--- not valid in KMIP ", "the server refused; code: "}),
+            {"--- what would be sent ---", "--- not valid in KMIP ", "the server refused; kind: "}),
         {"profiles", [&] {
             name_server(server, std::to_string(server.port));
             set_variable("KMIP_PROFILE", "");
