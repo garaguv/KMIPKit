@@ -244,7 +244,7 @@ examples: [all operations](cpp/operations.md), including
 | See calls, latency, failures and the pool's connections in a metrics backend | [Metrics and traces](cpp/telemetry.md) | [`telemetry.cpp`](../bindings/cpp/examples/telemetry.cpp) |
 | Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](cpp/post-quantum.md) | [`post_quantum.cpp`](../bindings/cpp/examples/post_quantum.cpp) |
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](cpp/jwt.md) | [`jwt.cpp`](../bindings/cpp/examples/jwt.cpp) |
-| Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](cpp/platform-keys.md) | [`signing_key.cpp`](../bindings/cpp/examples/signing_key.cpp) |
+| Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](cpp/platform-keys.md) | [`signing_key.cpp`](../bindings/cpp/examples/signing_key.cpp), [`tls_key.cpp`](../bindings/cpp/examples/tls_key.cpp) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](cpp/byok.md) | [`byok.cpp`](../bindings/cpp/examples/byok.cpp) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](cpp/transfer.md) | [`transfer.cpp`](../bindings/cpp/examples/transfer.cpp) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on) | [Certificates that expire, and their renewal](cpp/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry.cpp`](../bindings/cpp-agility/examples/certificate_expiry.cpp) |

@@ -57,41 +57,6 @@ static void print_base64(const uint8_t *bytes, size_t size)
     putchar('\n');
 }
 
-/* A new P-256 pair, whose private key is Active. A real program has the
- * identifiers of its key in its settings. */
-static kmip_status new_pair(kmip_client *client, char *ids[2], kmip_error **error)
-{
-    kmip_attributes *common = kmip_attributes_new();
-    kmip_attributes *of_private = kmip_attributes_new();
-    kmip_attributes *of_public = kmip_attributes_new();
-    kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
-    kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
-    kmip_status status = kmip_create_key_pair_request_set_algorithm(
-        &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, error);
-    if (status == KMIP_STATUS_OK) {
-        if (!kmip_attributes_add_item(common, kmip_item_cryptographic_domain_parameters(
-                                              KMIP_RECOMMENDED_CURVE_P_256, 0)) ||
-            !kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN) ||
-            !kmip_attributes_add_usage(of_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY)) {
-            fprintf(stderr, "could not build the attributes of the keys\n");
-            exit(EXIT_FAILURE);
-        }
-        request.private_key_attributes = of_private;
-        request.public_key_attributes = of_public;
-        status = kmip_create_key_pair(client, &request, &pair, error);
-    }
-    if (status == KMIP_STATUS_OK) {
-        ids[0] = common_copy(pair.private_key_unique_identifier.text);
-        ids[1] = common_copy(pair.public_key_unique_identifier.text);
-        status = common_activate(client, ids[0], error);
-    }
-    kmip_response_free(&pair);
-    kmip_attributes_free(of_public);
-    kmip_attributes_free(of_private);
-    kmip_attributes_free(common);
-    return status;
-}
-
 static kmip_status example(kmip_client *client, kmip_error **error)
 {
     static const char message[] = "hello";
@@ -99,7 +64,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     char *ids[2] = {0};
     kmip_buffer signature = KMIP_BUFFER_INIT;
     const kmip_options options = common_options();
-    kmip_status status = new_pair(client, ids, error);
+    kmip_status status = common_new_signing_pair(client, ids, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_signing_key_read(client, ids[0], ids[1], &kms.key, error);
     }
