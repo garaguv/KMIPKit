@@ -14,6 +14,13 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 - The snippet that encrypts asks the server to make the IV (*Random IV*): some
   servers refuse a request that neither gives an IV nor asks for one.
+- The snippets that encrypt in Rust, C++ and C# are as the examples are now: an answer
+  that leaves out the data, the IV or the tag is an error and not a crash.
+
+### Fixed
+
+- The C++ snippet that encrypts did not give the tag back to decrypt, and a server
+  refuses GCM without it.
 
 ## [1.2.0] - 2026-12-24
 
