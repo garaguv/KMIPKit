@@ -11,7 +11,7 @@ product, Cosmian KMS. This page is how Java spells it.
 |---|---|
 | `io.github.kmipkit.vendors.Cosmian` | The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's. |
 | `Vendor.of(Cosmian.PRODUCT)`, `Vendor.of(Cosmian.PRODUCT, 5, 30, 0)` | "The server is this product", in any version or in that one. |
-| `ClientOptions.vendor(vendor)`, `client.addVendor(vendor)` | Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are written and read as it does. |
+| `ClientOptions.vendor(vendor)`, `client.addVendor(vendor)` | Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](#json-and-xml)). |
 | `io.github.kmipkit.vendors.CosmianCertificateAttributes` | Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
 | `Attributes.addItem(item)` | A vendor's attribute, sent among the others. |
 | `getAttributes(id).attribute(reference)`, `deleteAttribute(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |

@@ -283,19 +283,13 @@ library not found, and lines that start with `WARNING: A restricted method`
 are a missing `--enable-native-access`. These and the others that come up
 first are in [troubleshooting](java/troubleshooting.md).
 
-**In a project of your own**, the dependency is the one `mvn install` put in
-the local Maven repository:
-
-```xml
-<dependency>
-  <groupId>io.github.kmipkit</groupId>
-  <artifactId>kmipkit</artifactId>
-  <version>1.3.0</version>
-</dependency>
-```
-
-and the program is started with the same two flags. Gradle, the module path
-and where to put the native library in a deployment are in
+**In a project of your own**, add the dependency of
+[Installation](#installation) and start the JVM with
+`--enable-native-access`. The jar of Maven Central needs nothing else. A jar
+built from the clone has no native library inside: it is the one `mvn install`
+put in the local Maven repository, and the JVM is also given
+`-Dkmipkit.library.path`, as above. Gradle, the module path and where to put
+the native library in a deployment are in
 [Installing and running](java/install.md).
 
 ## How calls work
