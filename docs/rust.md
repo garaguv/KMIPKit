@@ -177,7 +177,7 @@ server of this repository answers.
 answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what
 this program needs, and *Register*, *Get Attributes*, *Locate*,
 *Activate*, *Revoke*, *Deactivate*, the four attribute operations,
-*Re-key*, *Query*, *Encrypt* and
+*Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and
 *Decrypt* (a XOR with the key, not cryptography), keeping its objects in
 memory ([how](testing.md#the-fake-server)). In a clone of the repository:
 

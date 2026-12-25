@@ -354,7 +354,7 @@ it has, or the same page again and again. A key others destroy between two
 pages may hide another: on a server that does not say how many keys it has,
 that is not seen. Archived keys are not listed. A large server takes one
 request for each key. More than 1,048,576 objects of one type are an error
-(from 1.3.0 on), since a server that gives others with each page would never end.
+(from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end.
 
 From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in
 two formats, for a spreadsheet or for tools that read a bill of materials:
@@ -564,9 +564,11 @@ the key in use. The library does not know where the data is: the program
 goes through it, and the inventory says which keys are old.
 
 **The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go
-in one message, and the server gives only the second answer. Some servers
-cannot, and Cosmian KMS 5.30.0 says it did and encrypts something else
-([D27](interop/cosmian-kms-5.30.0.md)). So each call first tries it with
+in one message, and the server gives only the second answer. A server may
+not do it: PQCToday KMIP 0.17.0 does not
+([P32](interop/pqctoday-kmip-0.17.0.md#p32-ephemeral-is-not-followed)), and
+Cosmian KMS 5.30.0 says it did and encrypts something else
+([D27](interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)). So each call first tries it with
 random data and reads that back. If it is not the same, the call fails with
 an error of its own kind, and the program's data was not sent. The message of
 the program's data has the random data once more, in case another server
