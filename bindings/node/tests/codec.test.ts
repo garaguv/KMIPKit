@@ -137,6 +137,34 @@ for (const [name, encoding] of Object.entries(Encoding)) {
   });
 }
 
+for (const [name, encoding] of Object.entries(Encoding)) {
+  test(`an item is read within limits in ${name}`, () => {
+    const item = Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256));
+    const whole = item.encode(encoding);
+    const within = { maxMessageSize: whole.length, maxDepth: 2 };
+    assert.ok(Item.decode(whole, encoding, undefined, within).equals(item));
+    assert.ok(Item.decode(whole, encoding, undefined, {}).equals(item));
+    assert.throws(
+      () => Item.decode(whole, encoding, undefined, { maxMessageSize: whole.length - 1 }),
+      k.InvalidArgument,
+    );
+    assert.throws(() => Item.decode(whole, encoding, undefined, { maxDepth: 1 }), k.InvalidArgument);
+    assert.throws(() => Item.decode(whole, encoding, undefined, { maxDepth: -1 }), RangeError);
+  });
+}
+
+test('an item is described with the names of a vendor', () => {
+  const item = Item.structure(k.Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
+  assert.ok(!item.describe().includes('Certificate Attributes'));
+  assert.equal(item.describe({ vendors: [k.Cosmian.PRODUCT] }), 'Certificate Attributes\n');
+  assert.throws(() => item.describe({ vendors: ['no such product'] }), TypeError);
+});
+
+test('the options of a listener say whether they verify who connects', () => {
+  assert.ok(k.verifiesClients({ address: '127.0.0.1:0' }));
+  assert.ok(!k.verifiesClients({ address: '127.0.0.1:0', insecureAcceptAnyone: true }));
+});
+
 test('an item disposed of by the getters of a naming is not written', () => {
   const item = Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 1);
   const naming = {

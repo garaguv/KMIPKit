@@ -152,7 +152,9 @@ For a transport built by hand, `TlsTransport::with_naming` and
 which of the forms the Profiles allow KMIP's own items are written in:
 [profiles.md](../profiles.md#how-json-and-xml-are-written));
 `Settings::naming` makes one from the settings of a client. The codec
-functions are `json::encode_naming` / `decode_naming` and the same in `xml`.
+functions are `json::encode_naming` / `decode_naming` and the same in `xml`;
+`codec::describe_naming` writes an item as text for a person with what is
+of its vendors by name.
 
 ## Defining your own vendor
 
