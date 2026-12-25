@@ -104,7 +104,8 @@ notices: AES-GCM, as the example does, or a MAC.
 **ML-KEM does not say who sent it.** Anyone with the public key can
 encapsulate. If it matters, sign the bytes, with ML-DSA for instance.
 
-The examples derive with HMAC (SHA-256), which more servers take than HKDF.
+The examples derive with HMAC (SHA-256), which the three servers of
+[the reports](interop/README.md) take; HKDF, only Cosmian KMS 5.30.0.
 
 ## Running the example
 

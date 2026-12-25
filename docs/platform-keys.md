@@ -47,7 +47,7 @@ refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For th
 
 **The KMS, whenever the library gives the message**: TLS in every language above (in Go,
 from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than
-1 MiB is hashed in the program, because servers limit the size of a request.
+1 MiB is hashed in the program: a server may limit the size of a request.
 
 **The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA`
 and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*,

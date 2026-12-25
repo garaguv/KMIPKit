@@ -102,7 +102,7 @@ rest of KMIPKit: `profile = "Cosmian KMS 5.30.0"` ([profiles](profiles.md)), or
 only its names, `vendors = ["Cosmian KMS 5.30.0"]`.
 
 `activate = true`, the default, leaves the object *Active*, ready to use. With
-`false` it stays as the server makes it, *Pre-Active* in most, for who activates
+`false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates
 it another way.
 
 The names, the custom attributes and the activation change in place. KMIP lets
@@ -129,8 +129,8 @@ may still have to be opened: `terraform apply -replace=ADDRESS` replaces it.
 If the server gives a *State* that cannot be read, `state` is null and a warning
 says it: the object may have been revoked.
 
-What a server does not say (some do not say the usage, none says the type of a
-secret) stays as it was.
+What a server does not say stays as it was: the usage, if it leaves it out, and
+the type of a secret, which KMIP has no attribute for.
 
 ## Adopt keys that exist
 

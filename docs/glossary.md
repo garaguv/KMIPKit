@@ -13,7 +13,7 @@ exactly as the specification writes them. For the ideas behind them, read
 | **Batch** | Several operations in one message. The server performs them in order and answers each; it can be told to stop or to continue after a failure. |
 | **Batch item** | One operation inside a request or response message. Every message has at least one. |
 | **Client-to-server (C2S)** | An operation the client requests and the server performs. Almost all of them. |
-| **Credential** | Who the client says it is, inside the message: a user name and password, a device, a ticket... In addition to the TLS client certificate, which most servers use to identify the client. |
+| **Credential** | Who the client says it is, inside the message: a user name and password, a device, a ticket... In addition to the TLS client certificate, which says who the client is when the message has no credential. |
 | ***Cryptographic Usage Mask*** | The attribute that says what a key may be used for: *Encrypt*, *Decrypt*, *Sign*, *Verify*, *Wrap Key*... One bit each. A server refuses an operation the mask does not allow. |
 | ***Discover Versions*** | The operation that asks which KMIP versions the other end speaks. A client sends it first, to agree on one. |
 | **Encoding** | How a message is written: TTLV, JSON or XML. The message is the same; only its spelling changes. |
@@ -29,7 +29,7 @@ exactly as the specification writes them. For the ideas behind them, read
 | **Managed object** | What a KMIP server stores: a *Symmetric Key*, *Public Key*, *Private Key*, *Split Key*, *Certificate*, *Certificate Request*, *Secret Data*, *Opaque Object* or *PGP Key*. KMIP 3.0 adds users, groups and credentials. |
 | **Mask** | A field whose value is a set of bits, each with a name: the *Cryptographic Usage Mask*, the *Storage Status Mask*. |
 | **Message** | What travels: a request or a response, with a header (the protocol version, credentials, options) and one or more batch items. |
-| **Mutual TLS** | TLS in which the client also presents a certificate. It is how most KMIP servers know who is asking. |
+| **Mutual TLS** | TLS in which the client also presents a certificate. It is how a KMIP server knows who is asking: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. |
 | **OASIS** | The standards organisation that publishes KMIP: <https://docs.oasis-open.org/kmip/>. |
 | **Operation** | A request the protocol defines: *Create*, *Get*, *Locate*, *Encrypt*, *Destroy*... KMIP 2.0 to 3.0 define 66 between them. |
 | **Profile** | A named subset of KMIP, with the test cases a server or client must pass to claim it. The *Profiles* document also defines the JSON and XML encodings and the HTTPS transport. |

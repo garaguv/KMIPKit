@@ -94,8 +94,8 @@ console.log('private key', ec.privateKeyUniqueIdentifier);
 ```
 
 `privateKeyAttributes` and `publicKeyAttributes` are for one key only: a name
-goes there, since KMIP gives a name to one object only, and `name` gives the
-same to both, which Utimaco ESKM 8.54.9 refuses;
+goes there, since KMIP gives a name to one object only (Utimaco ESKM 8.54.9
+holds to it, `NOT_UNIQUE`), and `name` gives the same to both;
 `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another
 is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
 Key](operations/create-split-key.md)*. A secret that is not a key (a
@@ -341,9 +341,10 @@ const { object } = await client.get(certified.uniqueIdentifier);
 const der = object?.child(Tag.CERTIFICATE_VALUE)?.getBytes(); // the certificate, in DER
 ```
 
-KMIP does not say who signs the certificate: the server decides. Cosmian KMS
-5.30.0 signs it with the private key of the pair (self-signed) when the
-request names no issuer. A request made elsewhere is given as `certificateRequestType` and
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why `certificate.ts` makes that key with
+*Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and
 `certificateRequestValue`, without the public key. Servers differ in how they
 read the subject: Cosmian KMS 5.30.0 reads a structure of its own
 ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)).

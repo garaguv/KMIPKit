@@ -69,6 +69,9 @@ func rotateIn(
 
 Until that date, look the old key up by its identifier: its *Name* is
 already the new key's.
+Some servers leave the old key Deactivated after the Re-key, also with an
+*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* passes.
 
 <!-- generated: reference -->
 
