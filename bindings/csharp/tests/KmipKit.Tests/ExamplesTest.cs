@@ -22,7 +22,8 @@ public sealed class ExamplesTest
     [InlineData("Connect", "connected to localhost, speaking KMIP ", "TLS: TLSv1.3, ")]
     [InlineData("KeyLifecycle", "found by name: ", "state: Active", "rotated: ")]
     [InlineData("BatchExample", "returned its 32 bytes", "destroy: done", "after destroy: refused (")]
-    [InlineData("PoolExample", "80 messages encrypted by 8 threads over 3 connections in ")]
+    // As many connections as were needed: a thread may end before the next one begins.
+    [InlineData("PoolExample", "80 messages encrypted by 8 threads over ")]
     [InlineData("AsyncPoolExample", "80 messages encrypted by 8 tasks over 3 connections in ")]
     [InlineData("Diagnostics", "--- what would be sent ---", "--- not valid in KMIP ", "the server refused; kind: ")]
     [InlineData("TelemetryExample")]
