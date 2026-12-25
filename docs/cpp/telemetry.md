@@ -126,7 +126,8 @@ int main() {
   your own.
 - `observe_pool` and `observe_async_pool` report the connections of a pool until
   what they return is destroyed. Destroy it before the pool, and do not move the
-  pool meanwhile.
+  pool meanwhile. The SDK of opentelemetry-cpp goes on exporting the last numbers
+  of a pool that is not observed any more.
 - opentelemetry-cpp has no way for a library to ask for the buckets of a
   histogram, and its own are for milliseconds. Give the two histograms buckets
   in seconds with a view, as the example does.

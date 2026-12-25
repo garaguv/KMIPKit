@@ -336,10 +336,12 @@ int main() {
                     "kmip.client.connection.count",
                     {{"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "idle"}}),
                 1);
-            // Stopped, the pool is not read any more, and may go.
+            // Stopped, the pool is not read any more, and may go. What the SDK goes on exporting is
+            // the last it was told.
             observed.stop();
+            const auto client = pool.get();
             export_to(*metrics, *meters);
-            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), -1);
+            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 0);
         }},
         {"in_c_a_call_is_a_measure_and_a_span_where_it_was_made", [&] {
             opentelemetry::metrics::Provider::SetMeterProvider(

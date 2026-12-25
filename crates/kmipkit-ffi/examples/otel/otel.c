@@ -58,17 +58,20 @@ static void ask_twice(void *user)
         return;
     }
 
+    /* [async] */
     /* A request of an asynchronous pool: kmip_otel_call takes the active span along. */
     void *call = kmip_otel_call(on_answer, work->answer);
     work->status = kmip_async_query(work->pool, &query, kmip_otel_completion, call, &work->error);
     if (work->status != KMIP_STATUS_OK) {
         kmip_otel_call_drop(call); /* on_answer is not called */
     }
+    /* [/async] */
 }
 
 int main(void)
 {
     sdk_start();
+    /* [trace] */
     kmip_otel *telemetry = kmip_otel_new(); /* after the SDK is installed */
     if (telemetry == NULL) {
         return EXIT_FAILURE;
@@ -76,6 +79,7 @@ int main(void)
     kmip_options options = common_options();
     options.trace = kmip_otel_trace;
     options.trace_user = telemetry;
+    /* [/trace] */
 
     struct answer answer = {.arrived = 0};
     pthread_mutex_init(&answer.lock, NULL);

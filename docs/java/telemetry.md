@@ -53,13 +53,9 @@ parent. A request that is cancelled is measured too, with `error.type`
 `CANCELLED`.
 
 A trace of your own that calls `telemetry.accept(event)` hides this from the
-pool. For an `AsyncPool`, write it so:
-
-```java
-options.trace(telemetry.andThen(event -> log(event)));
-```
-
-What `andThen` returns keeps the context, and `log` runs in it too. For
+pool. For an `AsyncPool`, give `options.trace` what
+`telemetry.andThen(event -> log(event))` returns: it keeps the context, and
+`log` runs in it too. For
 something else than OpenTelemetry (the MDC of a log, for one), a trace that
 also implements `TraceContext` says what is kept of the thread that makes a
 request, and puts it back.

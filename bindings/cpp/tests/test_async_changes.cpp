@@ -482,7 +482,7 @@ int main() {
             // does the request it makes there.
             current = 33;
             std::promise<void> ended;
-            const auto request = pool.locate().into_request();
+            const auto request = query_operations();
             pool.send_raw_then(
                 request, {}, {},
                 [&](const Item&) {

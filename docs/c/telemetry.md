@@ -51,8 +51,13 @@ A program in C includes the header as any other, and has one file of C++
 
 Then, in C:
 
+<!-- c-example: crates/kmipkit-ffi/examples/otel/otel.c#trace -->
 ```c
 kmip_otel *telemetry = kmip_otel_new(); /* after the SDK is installed */
+if (telemetry == NULL) {
+    return EXIT_FAILURE;
+}
+kmip_options options = common_options();
 options.trace = kmip_otel_trace;
 options.trace_user = telemetry;
 ```
@@ -63,7 +68,9 @@ options.trace_user = telemetry;
   trace function of your own.
 - `kmip_otel_observe_pool` and `kmip_otel_observe_async_pool` report the
   connections of a pool until what they return is freed with
-  `kmip_otel_observation_free`. Free it before the pool.
+  `kmip_otel_observation_free`. Free it before the pool. The SDK of
+  opentelemetry-cpp goes on exporting the last numbers of a pool that is not
+  observed any more.
 - opentelemetry-cpp has no way for a library to ask for the buckets of a
   histogram, and its own are for milliseconds. Give the two histograms buckets
   in seconds with a view, as [`sdk.cpp`](../../crates/kmipkit-ffi/examples/otel/sdk.cpp)
@@ -78,15 +85,17 @@ A request of an asynchronous pool is told in the thread of the pool. For its
 span to have a parent, send it with `kmip_otel_call`, which takes the active
 context along (needs `kmipkit_c` 1.4.0 or later):
 
+<!-- c-example: crates/kmipkit-ffi/examples/otel/otel.c#async -->
 ```c
-void *call = kmip_otel_call(on_answer, mine);
-status = kmip_async_query(pool, &query, kmip_otel_completion, call, &error);
-if (status != KMIP_STATUS_OK) {
+/* A request of an asynchronous pool: kmip_otel_call takes the active span along. */
+void *call = kmip_otel_call(on_answer, work->answer);
+work->status = kmip_async_query(work->pool, &query, kmip_otel_completion, call, &work->error);
+if (work->status != KMIP_STATUS_OK) {
     kmip_otel_call_drop(call); /* on_answer is not called */
 }
 ```
 
-`on_answer` is called with `mine` as the library would call it, with that
+`on_answer` is called with `work->answer` as the library would call it, with that
 context active, so a request made there has the same parent. For a batch, use
 `kmip_otel_batch_call` and `kmip_otel_batch_completion`. What `kmip_otel_call`
 returns is also the `user` for `kmip_async_pool_cancel`. A request cancelled
