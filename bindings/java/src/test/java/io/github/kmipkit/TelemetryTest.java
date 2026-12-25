@@ -34,6 +34,7 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
 /** The events of a call and the OpenTelemetry adapter (docs/telemetry.md). */
+@SuppressWarnings("try") // A Scope is only closed.
 class TelemetryTest {
     private static MetricData metric(Collection<MetricData> metrics, String name) {
         return metrics.stream().filter(m -> m.getName().equals(name)).findFirst().orElseThrow();

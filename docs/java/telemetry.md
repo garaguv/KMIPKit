@@ -146,7 +146,7 @@ public final class TelemetryExample {
             // AsyncPool, which tells it in a thread of its own.
             Span task = sdk.getTracer("example").spanBuilder("task").startSpan();
             try (AsyncPool pool = AsyncPool.open(Common.options().trace(telemetry), 2);
-                    Scope current = task.makeCurrent()) {
+                    Scope _ = task.makeCurrent()) {
                 pool.query(new QueryRequest()).join();
             }
             task.end();
