@@ -52,8 +52,9 @@ import java.util.Map;
  * mask has SHA-1, as in the JDK. The JDK of Oracle loads a {@code Cipher} only from a provider they
  * have signed: there, {@link KmipKey#decrypt}.
  *
- * <p>It does not verify nor encrypt, which are of the public key and need no KMS. An error of the KMS is the {@link KmipException} that is the cause of the
- * {@link SignatureException}, or of the {@code BadPaddingException}. Since 1.3.0.
+ * <p>It does not verify nor encrypt, which are of the public key and need no KMS. An error of the KMS
+ * is the {@link KmipException} that is the cause of the {@link SignatureException}, or of the
+ * {@code BadPaddingException}. Since 1.3.0.
  */
 public final class KmipProvider extends Provider {
     @Serial
