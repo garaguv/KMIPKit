@@ -7,18 +7,74 @@ import json
 import os
 from collections.abc import Sequence
 from ctypes import addressof, byref, c_size_t, c_void_p, sizeof
+from dataclasses import dataclass
 from datetime import timedelta
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
 from . import _ffi
-from ._ffi import lib
+from ._ffi import lib, needs_130
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from .checks import CheckAnswer, answers_of, asked, wait_ms
 from .errors import check
 from .policy import SigningKey, TrustedKey, keys_array
 from .store import _ms
+
+
+class DeliveryAnswer(Enum):
+    """What a program answered when it was sent a version of a policy."""
+
+    #: It is in force there.
+    APPLIED = "applied"
+    #: It refused it: invalid, not signed, older than the version in force,
+    #: or below its floor.
+    REFUSED = "refused"
+    #: It could not be sent, or the answer read: the connection ended.
+    FAILED = "failed"
+    #: The policy is no longer given to it, and it keeps it: signatures, or
+    #: another policy needs it.
+    KEPT = "kept"
+    #: An answer of a newer library that this package does not know.
+    OTHER = "other"
+
+    @classmethod
+    def _missing_(cls, value: object) -> DeliveryAnswer:
+        del value
+        return cls.OTHER
+
+
+@dataclass(frozen=True)
+class Delivery:
+    """The last version of the policy `policy` that a central server sent to
+    a program: its *Unique Identifier* (`object`, the `version` of that
+    policy in `CentralServer.status`), the `answer`, and `why`, None if it
+    is `APPLIED`."""
+
+    policy: str
+    object: str
+    answer: DeliveryAnswer
+    why: str | None
+
+
+@dataclass(frozen=True)
+class ClientReport:
+    """What a central server knows of a connection: its `number`, from 1, in
+    the order they were accepted; `identity`, the subject of the client's
+    certificate; the `address` it connected from, `host:port` (None if it is
+    not known); whether it is open (`connected`) and new versions are pushed
+    on it (`listening`); the `policies` clients.yaml gives it (None if no
+    line matches it: it is refused); and the last version of each policy
+    sent, `deliveries`."""
+
+    number: int
+    identity: str
+    address: str | None
+    connected: bool
+    listening: bool
+    policies: list[str] | None
+    deliveries: list[Delivery]
 
 
 class CentralServer(Owned):
@@ -168,6 +224,32 @@ class CentralServer(Owned):
             check(lambda error: lib().kmip_agility_central_status(handle, byref(out), error))
         result: dict[str, Any] = json.loads(owned_text(out))
         return result
+
+    def clients(self) -> list[ClientReport]:
+        """What it knows of each connection, those open and the last 256 that
+        ended: from where each program connects, whether it listens, and the
+        version of each policy it was sent. From 1.4.0 on, with
+        kmipkit_agility_c 1.3.0 or later."""
+        needs_130("kmip_agility_central_clients")
+        with self._use() as handle:
+            clients = asked(lib().kmip_agility_central_clients, handle)
+        return [
+            ClientReport(
+                client["number"],
+                client["identity"],
+                client["address"],
+                client["connected"],
+                client["listening"],
+                client["policies"],
+                [
+                    Delivery(
+                        sent["policy"], sent["object"], DeliveryAnswer(sent["answer"]), sent["why"]
+                    )
+                    for sent in client["deliveries"]
+                ],
+            )
+            for client in clients
+        ]
 
     def check(self, policy: str, cn: str, wait: timedelta) -> list[CheckAnswer]:
         """Asks the programs that listen, and whose Common Name matches `cn`

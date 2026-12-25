@@ -24,14 +24,14 @@ struct CentralState {
     Handle<kmip_agility_central> handle;
 };
 
-namespace {
-
-std::shared_ptr<kmip_agility_central> pointer(const std::shared_ptr<CentralState>& state) {
+std::shared_ptr<kmip_agility_central> central_pointer(const std::shared_ptr<CentralState>& state) {
     if (state == nullptr) {
         fail(Status::InvalidArgument, "the central server was moved from");
     }
     return state->handle.get();
 }
+
+namespace {
 
 /// The bytes of a field, which lives through the call; none is absent.
 kmip_bytes lent(const std::vector<std::uint8_t>& bytes) noexcept {
@@ -143,22 +143,22 @@ void CentralServer::close() noexcept {
 }
 
 std::string CentralServer::address() const {
-    return detail::text(kmip_agility_central_address(detail::pointer(state_).get()));
+    return detail::text(kmip_agility_central_address(detail::central_pointer(state_).get()));
 }
 
 std::uint16_t CentralServer::port() const {
-    return kmip_agility_central_port(detail::pointer(state_).get());
+    return kmip_agility_central_port(detail::central_pointer(state_).get());
 }
 
 std::vector<std::string> CentralServer::refresh() const {
-    const auto central = detail::pointer(state_);
+    const auto central = detail::central_pointer(state_);
     kmip_agility_strings* names = nullptr;
     call_c([&](auto error) { return kmip_agility_central_refresh(central.get(), &names, error); });
     return detail::owned_texts(names);
 }
 
 std::string CentralServer::status() const {
-    const auto central = detail::pointer(state_);
+    const auto central = detail::central_pointer(state_);
     char* json = nullptr;
     call_c([&](auto error) { return kmip_agility_central_status(central.get(), &json, error); });
     return detail::owned_text(json);
@@ -166,7 +166,7 @@ std::string CentralServer::status() const {
 
 std::vector<CheckAnswer> CentralServer::check(
     std::string_view policy, std::string_view cn, std::chrono::milliseconds wait) const {
-    const auto central = detail::pointer(state_);
+    const auto central = detail::central_pointer(state_);
     const std::string yaml = c_text(policy);
     const std::string names = c_text(cn);
     const std::uint64_t millis = detail::c_millis(wait, "the wait");

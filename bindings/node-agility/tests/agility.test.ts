@@ -34,7 +34,7 @@ import { Arena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
 import { identifierOf, verdictOf } from '../src/guard.ts';
-import type { CentralOptions, Change, Finding, KeySignature } from '../src/index.ts';
+import type { CentralOptions, Change, ClientReport, Finding, KeySignature } from '../src/index.ts';
 import * as agility from '../src/index.ts';
 import {
   AgilityError,
@@ -539,6 +539,17 @@ test('the central server gives its policies to a store', async () => {
   assert.notDeepEqual(await agility.validate(join(where, 'no')), []);
   assert.equal(central.address, `127.0.0.1:${String(central.port)}`);
   assert.equal(serial(guard), 1);
+  // Once there is one: a store listens on a thread of its own.
+  const clientOf = async (which: (client: ClientReport) => boolean): Promise<ClientReport> => {
+    let found: ClientReport | undefined;
+    await until(async () => (found = (await central.clients()).find(which)) !== undefined);
+    return found!;
+  };
+  const listening = await clientOf((client) => client.listening);
+  assert.match(listening.identity, /client/);
+  assert.match(listening.address!, /^127\.0\.0\.1:/);
+  assert.ok(listening.connected && listening.number > 0);
+  assert.deepEqual(listening.policies, ['payments']);
 
   // Deprecated: no longer applied.
   assert.equal(await agility.deprecate(where, 'payments'), join(where, 'payments.yaml'));
@@ -551,6 +562,16 @@ test('the central server gives its policies to a store', async () => {
   assert.deepEqual(await central.refresh(), ['payments']);
   await store.refresh();
   assert.equal(serial(guard), 3);
+  // The answer to the version in force, which may come after the store has it.
+  const [published] = (await central.status())['policies'] as { version: string }[];
+  const object = published!.version;
+  const reported = await clientOf((client) => client.deliveries[0]?.object === object);
+  assert.deepEqual(reported.deliveries[0], {
+    policy: 'payments',
+    object,
+    answer: 'applied',
+    why: null,
+  });
 
   await failed(() => agility.deprecate(where, 'nothing'), AgilityStatus.FAILED);
   // A serial is exact, however large.

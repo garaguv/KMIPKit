@@ -290,7 +290,7 @@ where, whether it is open, whether it listens, the policies its line of
 `clients.yaml` gives it (none, if no line matches: it was refused), and,
 for each policy, the version last sent and the answer: in force, refused
 and why, kept, or not delivered because the connection ended. `clients()` gives
-all of it, in Rust only. `status` and `status.json`, in every language, have the
+all of it, in every language. `status` and `status.json` have the
 programs that listen or were refused: who each is, whether it is connected and
 since when, the line of `clients.yaml` that decides for it, and where it stands
 with each policy; not from where it connects. The last 256 connections that

@@ -77,6 +77,7 @@ function kmip_agility_abi_version() -> uint32_t
 opaque kmip_agility_central
 function kmip_agility_central_address(const kmip_agility_central *) -> const char *
 function kmip_agility_central_check(const kmip_agility_central *, const char *, const char *, uint64_t, char **, kmip_agility_error **) -> kmip_status
+function kmip_agility_central_clients(const kmip_agility_central *, char **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_free(kmip_agility_central *) -> void
 struct-sized kmip_agility_central_options
     size_t size

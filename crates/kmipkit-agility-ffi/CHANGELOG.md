@@ -28,6 +28,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
   archive, an encrypted key with its passphrase, and the authorities of the clients from
   memory (`kmip_agility_central_options`: `certificate_pem`, `key_pem`, `pkcs12`,
   `pkcs12_password`, `key_passphrase` and `ca_pem`).
+- `kmip_agility_central_clients` gives what a central server knows of each connection: from
+  where it connected, whether it listens, and the *Unique Identifier* of the version of each
+  policy it was sent, with its answer.
 
 ### Fixed
 

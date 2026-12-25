@@ -88,6 +88,55 @@ struct CentralOptions {
     std::vector<std::uint8_t> ca_pem{};
 };
 
+/// The last version of a policy that a central server sent to a program, and its answer.
+struct Delivery {
+    /// What a program answered when it was sent a version of a policy.
+    enum class Answer {
+        /// It is in force there.
+        Applied,
+        /// It refused it: invalid, not signed, older than the version in force, or below its floor.
+        Refused,
+        /// It could not be sent, or the answer read: the connection ended.
+        Failed,
+        /// The policy is no longer given to it, and it keeps it: signatures, or another policy
+        /// needs it.
+        Kept,
+        /// An answer of a newer library that this package does not know.
+        Other,
+    };
+
+    /// The name of the policy.
+    std::string policy{};
+    /// The *Unique Identifier* of the version sent, the `version` of that policy in
+    /// `CentralServer::status`.
+    std::string object{};
+    Answer answer{Answer::Other};
+    /// Why; none if it is `Answer::Applied`.
+    std::optional<std::string> why{};
+
+    bool operator==(const Delivery&) const = default;
+};
+
+/// What a central server knows of a connection (`CentralServer::clients`).
+struct ClientReport {
+    /// Its number, from 1, in the order they were accepted.
+    std::uint64_t number{0};
+    /// The subject of the client's certificate (`CN=payments, O=Example`).
+    std::string identity{};
+    /// From where it connected, host and port; none if it is not known.
+    std::optional<std::string> address{};
+    /// Whether the connection is open.
+    bool connected{false};
+    /// Whether new versions are pushed on it.
+    bool listening{false};
+    /// The policies `clients.yaml` gives it; none if no line matches it: it is refused.
+    std::optional<std::vector<std::string>> policies{};
+    /// The last version of each policy sent, and the answer.
+    std::vector<Delivery> deliveries{};
+
+    bool operator==(const ClientReport&) const = default;
+};
+
 /// A central server of policies (docs/agility/central-server.md): it serves the policies of its
 /// folder to the programs `clients.yaml` names, by the Common Name of their certificates, and
 /// pushes each new version. It serves on threads of its own until it is closed or destroyed.
@@ -119,6 +168,11 @@ public:
     /// What it knows now, in the JSON of its `status.json`: the policies and their state, each
     /// program and the state of each of its policies there.
     [[nodiscard]] std::string status() const;
+
+    /// What it knows of each connection, those open and the last 256 that ended, in the order they
+    /// were accepted: from where each program connects, whether it listens, and the version of
+    /// each policy it was sent. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    [[nodiscard]] std::vector<ClientReport> clients() const;
 
     /// Asks the programs that listen, and whose Common Name matches `cn` (`*` stands for any
     /// text), whether the KMSs they registered (`Store::check_with`) can make the keys of

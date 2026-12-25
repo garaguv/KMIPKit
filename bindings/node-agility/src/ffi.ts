@@ -323,6 +323,7 @@ export interface Functions {
   kmip_agility_central_port(central: Memory): number;
   kmip_agility_central_refresh(central: Memory, names: Memory, error: Memory): number;
   kmip_agility_central_status(central: Memory, json: Memory, error: Memory): number;
+  kmip_agility_central_clients(central: Memory, json: Memory, error: Memory): number;
   kmip_agility_central_check(central: Memory, policy: Memory, cn: Memory, waitMs: bigint, json: Memory, error: Memory): number;
   kmip_agility_check_with_server(stateFolder: Memory, policy: Memory, cn: Memory, waitMs: bigint, json: Memory, error: Memory): number;
   kmip_agility_central_free(central: Memory): undefined;
@@ -339,6 +340,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_agility_renewal_start: '1.2.0',
   kmip_agility_inventory_export: '1.1.0',
   kmip_agility_inventory_cbom: '1.3.0',
+  kmip_agility_central_clients: '1.3.0',
 };
 
 export const KMIP_AGILITY_ABI_VERSION = 1;
