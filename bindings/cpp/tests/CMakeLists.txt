@@ -33,6 +33,12 @@ target_include_directories(test_hints PRIVATE
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
+if(TARGET example_quickstart)
+    add_kmipkit_cpp_test(test_examples test_examples.cpp "$<TARGET_FILE:example_quickstart>")
+    foreach(example quickstart connect key_lifecycle encrypt batch pool async_pool diagnostics profiles probe)
+        add_dependencies(test_examples example_${example})
+    endforeach()
+endif()
 if(TARGET example_signing_key)
     add_kmipkit_cpp_test(test_kmip_key test_kmip_key.cpp "$<TARGET_FILE:example_signing_key>")
     add_dependencies(test_kmip_key example_signing_key)

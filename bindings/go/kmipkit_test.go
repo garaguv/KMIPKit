@@ -182,6 +182,35 @@ func TestItems(t *testing.T) {
 	_, err = kmipkit.EncodeNaming(theirs, kmipkit.EncodingJSON, &kmipkit.Naming{Vendors: []string{"no such product"}})
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "unknown product")
 
+	// The text for a person names what is the vendor's only when told whose.
+	expect(t, !strings.Contains(theirs.String(), "Certificate Attributes"), "described plainly")
+	described, err := theirs.DescribeNaming(names)
+	expect(t, err == nil && strings.HasPrefix(described, "Certificate Attributes\n"), "described by name: "+described)
+	described, err = theirs.DescribeNaming(nil)
+	expect(t, err == nil && described == theirs.String(), "described with no names")
+	_, err = theirs.DescribeNaming(&kmipkit.Naming{Vendors: []string{"no such product"}})
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "described with an unknown product")
+
+	// An item read within limits: its size in bytes, and how deep it nests.
+	for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingTTLV, kmipkit.EncodingJSON, kmipkit.EncodingXML} {
+		whole, err := kmipkit.Encode(theirs, encoding)
+		expect(t, err == nil, "encoded "+encoding.String())
+		back, err := kmipkit.DecodeWith(encoding, whole, nil, len(whole), 2)
+		expect(t, err == nil && back.Tag == theirs.Tag && len(back.Items) == 1, "within limits "+encoding.String())
+		_, err = kmipkit.DecodeWith(encoding, whole, nil, 0, 0)
+		expect(t, err == nil, "default limits "+encoding.String())
+		_, err = kmipkit.DecodeWith(encoding, whole, nil, len(whole)-1, 0)
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "too large "+encoding.String())
+		_, err = kmipkit.DecodeWith(encoding, whole, nil, 0, 1)
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "too deep "+encoding.String())
+		_, err = kmipkit.DecodeWith(encoding, whole, nil, -1, 0)
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "negative "+encoding.String())
+	}
+
+	// Whether the options of a listener ask who connects for a certificate.
+	expect(t, (&kmipkit.ListenerOptions{}).VerifiesClients(), "verifies by default")
+	expect(t, !(&kmipkit.ListenerOptions{InsecureAcceptAnyone: true}).VerifiesClients(), "accepts anyone")
+
 	// What is not KMIP is an error with a message, not a crash.
 	_, err = kmipkit.Decode(kmipkit.EncodingTTLV, []byte{1, 2, 3})
 	var failure *kmipkit.Error
@@ -1197,6 +1226,7 @@ func TestListenerCloseInterruptsAccept(t *testing.T) {
 			result <- accepted{err, time.Now()}
 		}()
 		time.Sleep(100 * time.Millisecond)
+		expect(t, !listener.Closed(), "not closed yet")
 		closing := time.Now()
 		expect(t, listener.Close() == nil, "close")
 		var end accepted

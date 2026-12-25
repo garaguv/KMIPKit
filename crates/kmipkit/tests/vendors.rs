@@ -380,3 +380,15 @@ fn a_preview_names_the_items_of_the_vendors_of_the_client() {
     assert!(!preview.contains("0x540001"), "{preview}");
     assert!(sent.lock().unwrap().is_empty(), "nothing was sent");
 }
+
+#[test]
+fn an_item_of_a_vendor_is_described_by_its_name_only_with_its_naming() {
+    let item = cosmian::Tag::CertificateAttributes.structure(vec![]);
+    assert!(!kmipkit::codec::describe(&item).contains("Certificate Attributes"));
+    let mut names = Naming::default();
+    names.vendors = vec![&cosmian::VENDOR];
+    assert_eq!(
+        kmipkit::codec::describe_naming(&item, &names),
+        "Certificate Attributes\n"
+    );
+}

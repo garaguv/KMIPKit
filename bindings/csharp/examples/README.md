@@ -61,6 +61,7 @@ Run without arguments to list all available examples.
 | `KMIP_HTTPS_PORT` | HTTPS port of the server, for `ProbeExample` | `9998` |
 | `KMIP_PROBE_READ_ONLY` | Set to any non-empty value for `ProbeExample` to send only requests that change nothing | off |
 | `KMIP_PROBE_VENDOR` | Vendor table for `ProbeExample` to try (`cosmian`) | none |
+| `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` | What the server is, for the profile `ProbeExample` writes | what the server says |
 | `KMIP_LOG_TO_CSHARP` | Set to any non-empty value for `Diagnostics` to receive the library's logs in a `LogSink` | off |
 | `WRAPPING_KEY` | File with the public key the cloud gave, for `ByokExample` | none: required |
 | `KMIP_WRAPPING_KEY`, `KMIP_TARGET_WRAPPING_KEY` | The AES key both servers have, by its identifier in the source and in the target, for `TransferExample` | none: required |

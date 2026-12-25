@@ -96,6 +96,12 @@ pub fn run(example: impl FnOnce(&mut Client) -> Result<(), Error>) -> ExitCode {
     }
 }
 
+/// The error of an answer that says "success" and leaves out what was asked.
+/// It is returned, and not a panic: the example then still removes its keys.
+pub fn missing(what: &str) -> Error {
+    Error::UnexpectedResponse(format!("the server did not return {what}"))
+}
+
 /// Removes an object from the server whatever state it is in, so that an
 /// example leaves nothing behind: `Client::retire` revokes it if it is
 /// Active, then destroys it. `key_lifecycle.rs` shows the steps one by one.

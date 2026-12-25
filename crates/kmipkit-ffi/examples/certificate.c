@@ -133,9 +133,10 @@ static kmip_status example(kmip_client *client, const char *private_key, const c
     }
     if (got.object_type != KMIP_OBJECT_TYPE_CERTIFICATE) {
         fprintf(stderr, "%s is not a certificate\n", *certificate);
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+    } else {
+        print_pem(kmip_item_get_bytes(kmip_item_child(got.object, KMIP_TAG_CERTIFICATE_VALUE)));
     }
-    print_pem(kmip_item_get_bytes(kmip_item_child(got.object, KMIP_TAG_CERTIFICATE_VALUE)));
     kmip_response_free(&got);
     return status;
 }

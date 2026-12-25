@@ -51,11 +51,15 @@ fn example(client: &mut Client, key: &kmipkit::protocol::Identifier) -> Result<(
         .send()?;
     // Three things come back, and all three are needed to decrypt: store
     // them together. None of them is secret.
-    let ciphertext = encrypted.data.expect("the server returns the ciphertext");
-    let iv = encrypted.iv_counter_nonce.expect("the server chose an IV");
+    let ciphertext = encrypted
+        .data
+        .ok_or_else(|| common::missing("the ciphertext"))?;
+    let iv = encrypted
+        .iv_counter_nonce
+        .ok_or_else(|| common::missing("an IV"))?;
     let tag = encrypted
         .authenticated_encryption_tag
-        .expect("GCM gives an authentication tag");
+        .ok_or_else(|| common::missing("a tag"))?;
     println!(
         "{} bytes encrypted to {} (IV {} bytes, tag {} bytes)",
         plaintext.len(),
@@ -73,8 +77,12 @@ fn example(client: &mut Client, key: &kmipkit::protocol::Identifier) -> Result<(
         .send()?;
     // The plaintext is a `Secret`: erased from memory when dropped, and
     // never printed by `{:?}`.
-    let data = decrypted.data.expect("the server returns the plaintext");
-    assert_eq!(&data[..], plaintext);
+    let data = decrypted
+        .data
+        .ok_or_else(|| common::missing("the plaintext"))?;
+    if data[..] != plaintext[..] {
+        return Err(common::missing("the same plaintext"));
+    }
     println!("decrypted: {}", String::from_utf8_lossy(&data));
 
     // With another context the server refuses: the data was tampered with.
@@ -86,8 +94,10 @@ fn example(client: &mut Client, key: &kmipkit::protocol::Identifier) -> Result<(
         .additional_data(&b"customer 43"[..])
         .send();
     println!("with another context: {}", outcome(&tampered));
-    assert!(tampered.is_err());
-    Ok(())
+    match tampered {
+        Ok(_) => Err(common::missing("a refusal")),
+        Err(_) => Ok(()),
+    }
 }
 
 fn outcome<T>(result: &Result<T, Error>) -> String {

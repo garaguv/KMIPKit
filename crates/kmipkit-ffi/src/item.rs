@@ -782,6 +782,78 @@ pub unsafe extern "C" fn kmip_item_decode_naming(
     })
 }
 
+/// `kmip_item_decode_naming` within limits: the bytes are refused if they
+/// are more than `max_message_size` (0: the default, 16 MiB; TTLV too,
+/// which `kmip_item_decode` reads whatever its size) or if structures are
+/// nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
+/// more is taken as 128). For bytes that come from somewhere the program
+/// does not trust. `names` may be null.
+///
+/// # Safety
+/// As `kmip_item_decode_naming`.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)] // the bytes, how they are read and where the item goes
+pub unsafe extern "C" fn kmip_item_decode_with(
+    encoding_number: u32,
+    data: *const u8,
+    len: usize,
+    names: *const kmip_naming,
+    max_message_size: usize,
+    max_depth: usize,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: the caller's promises.
+        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
+        let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
+        let text = || std::str::from_utf8(bytes).map_err(codec_failure);
+        let mut limits = ttlv::Limits::default();
+        if max_message_size != 0 {
+            limits.max_message_size = max_message_size;
+        }
+        if max_depth != 0 {
+            limits.max_depth = max_depth;
+        }
+        let item = match encoding(encoding_number)? {
+            Encoding::Ttlv => ttlv::decode_with(bytes, &limits).map_err(codec_failure)?,
+            Encoding::Json => {
+                json::decode_naming(text()?, &limits, &names).map_err(codec_failure)?
+            }
+            Encoding::Xml => xml::decode_naming(text()?, &limits, &names).map_err(codec_failure)?,
+            _ => return Err(unknown_encoding()),
+        };
+        if out.is_null() {
+            return Err(Failure::argument("out is required"));
+        }
+        // SAFETY: the caller gave a place for a pointer.
+        unsafe { out.write(Box::into_raw(Box::new(item))) };
+        Ok(())
+    })
+}
+
+/// `kmip_item_describe` with the items and values of the products in
+/// `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
+/// caller to free with `kmip_string_free`. Null if `names` has a product
+/// the library does not know.
+///
+/// # Safety
+/// `item` is null or an item; `names` is null or a `kmip_naming`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_describe_naming(
+    item: *const kmip_item,
+    names: *const kmip_naming,
+) -> *mut c_char {
+    guard_pointer(|| {
+        // SAFETY: the caller's promise.
+        let names = unsafe { naming(names) }.ok()?;
+        Some(memory::owned_text(&codec::describe_naming(
+            borrowed(item)?,
+            &names,
+        )))
+    })
+}
+
 /// The bits of a mask by the names the specification gives them, joined
 /// with `" | "` (`"Encrypt | Decrypt"`); a bit the standard does not define
 /// is written as its number, and no bit at all as `"0"`. `tag` says which

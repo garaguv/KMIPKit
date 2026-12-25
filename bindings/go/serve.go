@@ -292,6 +292,14 @@ type Listener struct {
 	cleanup  runtime.Cleanup
 }
 
+// VerifiesClients is whether a listener with these options asks whoever
+// connects for a certificate that its authorities sign: true unless
+// InsecureAcceptAnyone is set. For a program that takes its options from
+// elsewhere and must not start open to anyone. From 1.4.0 on.
+func (o *ListenerOptions) VerifiesClients() bool {
+	return o == nil || !o.InsecureAcceptAnyone
+}
+
 // Listen starts listening.
 func Listen(options *ListenerOptions) (*Listener, error) {
 	if options == nil {
@@ -390,11 +398,7 @@ func (l *Listener) Incoming() (*Incoming, error) {
 		return nil, errListenerClosed()
 	}
 	if C.kmipkit_go_listener_incoming_present() == 0 {
-		return nil, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library is older than Listener.Incoming: use kmipkit_c 1.4.0 or later",
-			NothingWasSent: true,
-		}
+		return nil, olderThan140("Listener.Incoming")
 	}
 	var incoming *C.kmip_incoming
 	var failure *C.kmip_error
