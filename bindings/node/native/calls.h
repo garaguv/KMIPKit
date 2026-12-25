@@ -3006,7 +3006,7 @@ static void call_kmip_agility_inventory_cbom(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
-_Static_assert(sizeof(kmip_agility_connection) == 80, "kmip_agility_connection");
+_Static_assert(sizeof(kmip_agility_connection) == 104, "kmip_agility_connection");
 _Static_assert(offsetof(kmip_agility_connection, size) == 0, "kmip_agility_connection.size");
 _Static_assert(offsetof(kmip_agility_connection, host) == 8, "kmip_agility_connection.host");
 _Static_assert(offsetof(kmip_agility_connection, port) == 16, "kmip_agility_connection.port");
@@ -3017,6 +3017,8 @@ _Static_assert(offsetof(kmip_agility_connection, version) == 48, "kmip_agility_c
 _Static_assert(offsetof(kmip_agility_connection, profile_product) == 56, "kmip_agility_connection.profile_product");
 _Static_assert(offsetof(kmip_agility_connection, profile_version) == 64, "kmip_agility_connection.profile_version");
 _Static_assert(offsetof(kmip_agility_connection, timeout_ms) == 72, "kmip_agility_connection.timeout_ms");
+_Static_assert(offsetof(kmip_agility_connection, options) == 80, "kmip_agility_connection.options");
+_Static_assert(offsetof(kmip_agility_connection, credentials) == 88, "kmip_agility_connection.credentials");
 static void call_kmip_agility_profile_load_file(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);

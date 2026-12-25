@@ -19,9 +19,6 @@ guard, keys by recipe, keys by name with their rotation and the inventory,
 migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make
 the keys.
 
-A store connects to its server with TTLV over mutual TLS, with a certificate and
-a key in PEM files (`kmip_agility_connection`; in Rust, with any client).
-
 What crypto-agility does not do, in any language (it reads no calendar,
 rotates nothing by itself, destroys no key):
 [what it is not](../agility.md#what-it-is-not).
@@ -853,6 +850,32 @@ puts each new version in force in the guards it gives
 | `kmip_agility_store_on_change(store, listener, user, &error)` | Calls `listener` with each `kmip_agility_change`: the policy, `KMIP_AGILITY_CHANGE_APPLIED`, `_INVALID`, `_UNAVAILABLE`, `_AVAILABLE`, `_DEPRECATED`, `_WITHDRAWN` or `_KEPT`, and a message. On the thread that read the policy (the store's, the program's, or the connection to a central server), maybe two at once. Once `on_change` with null, or `kmip_agility_store_free`, returns, it is called no more: `user` may be freed. A listener may use its store (a refresh tells its changes on the same thread), but not free it, nor change any listener (`KMIP_STATUS_INVALID_ARGUMENT`), nor may two listeners each free the other's guard or store. |
 | `kmip_agility_store_policies(store, &stored, &error)` | Every policy it holds, with its fingerprint (`kmip_agility_stored_count`, `_policy`, `_fingerprint`). A policy is lent for as long as the list; `kmip_agility_policy_clone` keeps a copy. |
 | `kmip_agility_store_free(store)` | Stops its thread; its guards keep the policies they have. |
+
+`kmip_agility_connection.options` takes the `kmip_options` of
+`kmip_connect`, and nothing else beside it: the whole of a connection, over
+HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12,
+credentials, a profile. The store reads the policies with it, and
+`kmip_agility_store_check_with` checks a KMS with it. A trace and a request
+hook are of a client, and are refused here. A profile is one that the
+crypto-agility library knows. A central server speaks TTLV over TLS only.
+From 1.3.0 on.
+
+```c
+kmip_options kms = KMIP_OPTIONS_INIT;
+kms.host = "kms.example.com";
+kms.port = 9998;
+kms.https = true;
+kms.encoding = KMIP_ENCODING_JSON;
+kms.pkcs12.data = archive;
+kms.pkcs12.len = archive_len;
+kms.pkcs12_password = "the password";
+kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+connection.options = &kms; /* copied by the call that takes the connection */
+```
+
+A credential other than a user name (`kmip_options.credentials`) is an item of
+the other library: it goes in `connection.credentials`, an *Authentication*
+structure in TTLV with a *Credential* for each, as `kmip_item_encode` writes it.
 
 A policy kept in a folder and changed while the program runs
 ([`store.c`](../../crates/kmipkit-agility-ffi/examples/store.c)). The store

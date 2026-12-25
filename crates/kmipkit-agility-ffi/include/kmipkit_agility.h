@@ -2170,11 +2170,15 @@ static inline kmip_status kmip_agility_verify_dual(
 
 /* ---- the store ---- */
 
-/** How a store connects to a KMIP server or a central server. */
+/**
+ * How a store connects to a KMIP server or a central server: `options`, or
+ * the fields before it, which are those of TTLV over mutual TLS with the
+ * certificate in files.
+ */
 typedef struct kmip_agility_connection {
     /** sizeof(kmip_agility_connection): set by its _INIT macro. */
     size_t size;
-    /** The host name of the server. Required. */
+    /** The host name of the server. Required, without `options`. */
     const char *host;
     /** Its port; 0 is 5696. */
     uint16_t port;
@@ -2196,6 +2200,23 @@ typedef struct kmip_agility_connection {
     const char *profile_version;
     /** How long a request may take, in milliseconds; 0 for 30 seconds. */
     uint64_t timeout_ms;
+    /**
+     * The whole options of a connection, those of kmip_connect (kmipkit.h),
+     * in place of every other field: HTTPS, JSON, XML, a certificate from
+     * memory or in PKCS #12, a user name and a password, and the rest. They
+     * are copied during the call. Its profile is one of this library (see
+     * `profile_product`), and it has no `trace` nor `request_hook`:
+     * KMIP_STATUS_INVALID_ARGUMENT. Nor its `credentials`, which are items of
+     * the other library: they go in the next field. A library older than 1.3.0
+     * does not know this field, and refuses it.
+     */
+    const kmip_options *options;
+    /**
+     * More credentials for `options`, after its user name: an Authentication
+     * structure with a Credential for each, in TTLV (kmip_item_encode). Null
+     * for none.
+     */
+    kmip_bytes credentials;
 } kmip_agility_connection;
 
 /** A kmip_agility_connection ready to be filled. */

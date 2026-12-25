@@ -16,6 +16,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   from memory or in PKCS#12, and an encrypted key.
 - The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
   central server.
+- The addon has the options of a connection of `kmipkit_agility_c` 1.3.0.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
