@@ -1,6 +1,7 @@
 // The store: policies kept outside the program, read again while it runs.
 
-import type { Version } from 'kmipkit';
+import type { Options, Version } from 'kmipkit';
+import { Item, Tag } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
 import {
   fields,
@@ -8,6 +9,7 @@ import {
   list,
   long,
   number,
+  optionsToC,
   Owned,
   present,
   readSized,
@@ -22,6 +24,7 @@ import * as ffi from './ffi.ts';
 import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
 import { expect, made, madeOff, optional, several } from './held.ts';
 import { lib, off } from './library.ts';
+import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, Policy } from './policy.ts';
 
@@ -30,7 +33,16 @@ export function duration(value: number | null | undefined, what: string): bigint
   return value === undefined || value === null ? 0n : long(value, 'uint64_t', what);
 }
 
-/** How a store reaches a KMS or a central server: always mutual TLS, in TTLV. */
+/** Any other connection than a `Connection`: the whole options of a client of the core, with HTTPS,
+ * JSON, XML, a certificate from memory or in PKCS #12, a user name and a password, and the rest. They
+ * have neither a trace nor a request hook, which are of a client. Their profile is one built in, or
+ * loaded with `loadProfile`. */
+export interface OptionsConnection {
+  readonly options: Options;
+}
+
+/** How a store reaches a KMS or a central server: mutual TLS, in TTLV. See `OptionsConnection` for any
+ * other. */
 export interface Connection {
   readonly host: string;
   /** 5696 if it is not given. */
@@ -59,7 +71,26 @@ const CONNECTION: ReadonlySet<string> = new Set([
   'timeoutMs',
 ]);
 
-function connectionToC(connection: Connection, arena: Arena): Pointer {
+function connectionToC(connection: Connection | OptionsConnection, arena: Arena): Pointer {
+  if (typeof connection === 'object' && connection !== null && 'options' in connection) {
+    const { options } = connection;
+    fields(connection, new Set(['options']), 'a Connection with options');
+    if (present(options?.trace) || present(options?.requestHook)) {
+      throw new TypeError('a trace or a request hook is of a client: nobody would call it here');
+    }
+    const struct = arena.struct(ffi.kmip_agility_connection);
+    // The credentials are items of the other library: this one takes them in TTLV.
+    const { credentials, ...rest } = options ?? {};
+    if (present(credentials) && credentials.length > 0) {
+      const encoded = Item.structure(Tag.AUTHENTICATION, ...credentials).encode();
+      try {
+        lendBytes(encoded, struct.get('credentials'), arena, 'credentials');
+      } finally {
+        encoded.fill(0);
+      }
+    }
+    return struct.set('options', optionsToC(rest as Options, arena).address).address;
+  }
   const given = fields(connection, CONNECTION, 'a Connection');
   for (const name of ['certificateFile', 'keyFile'] as const) {
     if (given[name] === undefined || given[name] === null) {
@@ -120,7 +151,7 @@ export class Source {
   }
 
   /** The policies `names`, kept as Opaque Objects of that name in a KMS. */
-  static kmip(connection: Connection, names: readonly string[]): Source {
+  static kmip(connection: Connection | OptionsConnection, names: readonly string[]): Source {
     const given = list(names, 'the names of the policies');
     return new Source(
       made((arena, out, error) => {
@@ -134,7 +165,7 @@ export class Source {
 
   /** The policies a central server gives this program's certificate, pushed to it as they change
    * (docs/agility/central-server.md). */
-  static central(connection: Connection): Source {
+  static central(connection: Connection | OptionsConnection): Source {
     return new Source(
       made((arena, out, error) =>
         lib().kmip_agility_source_central(connectionToC(connection, arena), out, error),
@@ -341,7 +372,7 @@ export class Store {
    * (`CentralServer.check`). The store opens the connection for each check; the server is told
    * `name`, what the KMS says it is and what it can do. The same name again replaces it. Only a store
    * of `Source.central` is ever asked. */
-  async checkWith(name: string, connection: Connection): Promise<void> {
+  async checkWith(name: string, connection: Connection | OptionsConnection): Promise<void> {
     await withArenaOff(async (arena) => {
       const given = arena.text(text(name, 'the name of a connection'));
       const c = connectionToC(connection, arena);
