@@ -56,7 +56,7 @@ made, and one `Options` can make several.
 | `InsecureSkipVerification` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
 | `Username` | none | A *Username and Password* credential sent with every request. |
 | `Password` | none | Its password: a `SecretText`. |
-| `Credentials` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
+| `Credentials` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 
 How to use each: [Connecting](connecting.md).
 

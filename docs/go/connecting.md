@@ -685,7 +685,7 @@ func withPassword(password string) *kmipkit.Options {
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
 password, ticket) are built as the *Credential* structure they are, and given
-in `Credentials`:
+in `Credentials` (from 1.4.0 on):
 
 ```go
 func asDevice(serial string) *kmipkit.Options {

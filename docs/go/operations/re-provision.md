@@ -41,8 +41,9 @@ func reProvision(ctx context.Context, client *kmipkit.Client, csr []byte) (kmipk
 ## Advanced example
 
 The whole change. The new certificate is stored in a file of its own, and
-the program connects with it before it lets go of the old connection. If
-anything fails, it goes on with the old one.
+the program connects with it before it lets go of the old connection: the
+old certificate stops working once the server has answered, so that
+connection is the only way back in until the new one works.
 
 ```go
 // changeCertificate returns a client connected with the new certificate.
