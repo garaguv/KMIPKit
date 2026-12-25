@@ -27,6 +27,8 @@ final class TestServer {
     private static String unavailable;
 
     final int port;
+    /** The port of another one, over HTTPS. */
+    final int https;
     /** The port of another one, which makes key pairs, signs, and authenticates what it encrypts. */
     final int pairs;
     /**
@@ -38,8 +40,9 @@ final class TestServer {
     private final BufferedReader out;
     private final Writer in;
 
-    private TestServer(int port, int pairs, int forgets, Path directory, BufferedReader out, Writer in) {
+    private TestServer(int port, int https, int pairs, int forgets, Path directory, BufferedReader out, Writer in) {
         this.port = port;
+        this.https = https;
         this.pairs = pairs;
         this.forgets = forgets;
         this.directory = directory;
@@ -106,7 +109,8 @@ final class TestServer {
         }));
         int pairs = Integer.parseInt(out.readLine().substring("identity ".length()));
         int forgets = Integer.parseInt(out.readLine().substring("forgets-output ".length()));
-        return new TestServer(Integer.parseInt(ready.split(" ")[1]), pairs, forgets, directory, out,
+        String[] ports = ready.split(" ");
+        return new TestServer(Integer.parseInt(ports[1]), Integer.parseInt(ports[2]), pairs, forgets, directory, out,
             process.outputWriter(StandardCharsets.UTF_8));
     }
 

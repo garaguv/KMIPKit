@@ -303,8 +303,8 @@ public final class Store extends Owned {
     public void checkWith(String name, Connection connection) {
         Objects.requireNonNull(name, "name");
         try (Arena arena = Arena.ofConfined()) {
-            Native.check(arena, error -> (int) Native.STORE_CHECK_WITH.invokeExact(
-                pointer(), Native.c(arena, name), connection.toNative(arena), error), this);
+            connection.with(arena, kms -> Native.check(arena, error -> (int) Native.STORE_CHECK_WITH.invokeExact(
+                pointer(), Native.c(arena, name), kms, error), this));
         }
     }
 

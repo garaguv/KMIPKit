@@ -16,9 +16,7 @@ rotation and the inventory, the store, and the central server with its
 commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -778,6 +776,23 @@ store's own; without it, the program calls `refresh()`), `floor(policy)`,
 `whenUnavailable(KEEP_LAST | REFUSE)`. A `Connection` is the store's own,
 apart from the program's clients: host, port, `caFile`, `identityFiles`
 (required: mutual TLS), `version`, `profile`, `timeout`.
+
+`new Connection(options)` takes the `ClientOptions` of the core, and nothing
+else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
+a certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `store.checkWith` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```java
+ClientOptions kms = new ClientOptions().host("kms.example.com").port(9998)
+    .https(true).encoding(Encoding.JSON).caFile(Path.of("ca.pem"))
+    .certificateFile(Path.of("client.pem")).keyFile(Path.of("client.key"));
+try (Store store = Store.of(Source.kmip(new Connection(kms), List.of("payments")))) {
+    System.out.println(store.guard(Mode.ENFORCE).policies());
+}
+```
 
 A folder, changed while the program runs
 ([`StoreExample.java`](../../bindings/java-agility/examples/StoreExample.java)):
