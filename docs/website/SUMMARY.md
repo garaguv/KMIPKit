@@ -1147,3 +1147,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0062. Moving the keys of a server to another: a transfer, in one function of the core](../decisions/0062-moving-keys-between-servers.md)
   - [0063. The Node.js binding: an addon in C that loads the C library, and promises](../decisions/0063-the-node-binding.md)
   - [0064. The PKCS#11 module is also a provider of OpenSSL](../decisions/0064-openssl-provider.md)
+  - [0065. A type for every structure of KMIP, generated, in every language](../decisions/0065-a-type-for-every-structure.md)
