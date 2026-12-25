@@ -26,6 +26,7 @@ library's attack surface, and what they do not, is in
 | `stream` | Where a TTLV, JSON or XML message ends on a connection without HTTP. |
 | `profiles` | Any text as a server profile file, as a program loads one (feature `profile-files`). |
 | `envelope` | Any bytes as sealed data of envelope encryption: its header read, and opened and rewrapped with a KMS that cannot be reached. Starts from the test vectors. |
+| `address` | Any bytes as the PEM file with the address of a key, which the PKCS#11 module reads as a provider of OpenSSL. |
 
 ## Running them
 
