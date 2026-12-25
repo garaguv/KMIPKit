@@ -280,16 +280,16 @@ std::vector<ClientReport> clients_of(const Json& json) {
             }
         }
         for (const Json& sent : said["deliveries"].array()) {
-            using Answer = Delivery::Answer;
+            using Said = Delivery::Answer; // MSVC: `Answer` would hide another
             const std::string& answer = sent["answer"].text();
             client.deliveries.push_back({
                 .policy = sent["policy"].text(),
                 .object = sent["object"].text(),
-                .answer = answer == "applied" ? Answer::Applied
-                    : answer == "refused"     ? Answer::Refused
-                    : answer == "failed"      ? Answer::Failed
-                    : answer == "kept"        ? Answer::Kept
-                                              : Answer::Other,
+                .answer = answer == "applied" ? Said::Applied
+                    : answer == "refused"     ? Said::Refused
+                    : answer == "failed"      ? Said::Failed
+                    : answer == "kept"        ? Said::Kept
+                                              : Said::Other,
                 .why = sent["why"].optional_text(),
             });
         }
