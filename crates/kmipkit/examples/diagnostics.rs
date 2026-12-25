@@ -93,13 +93,19 @@ fn example(client: &mut Client) -> Result<(), Error> {
         match error.origin() {
             Origin::Server => {
                 // Errors are data, too: a program can tell them apart.
-                if let Error::Server { reason, .. } = &error {
-                    println!("the server refused; result reason: {reason:?}");
+                if let Error::Server {
+                    reason: Some(reason),
+                    ..
+                } = &error
+                {
+                    println!(
+                        "the server refused; kind: {}, result reason: {reason}",
+                        error.kind()
+                    );
                 }
             }
-            _ => println!("the library's error, of kind {}", error.kind()),
+            _ => println!("the library's error; kind: {}", error.kind()),
         }
-        println!("connection failure: {}", error.is_connection_failure());
     }
 
     // 4. A response keeps the message it was read from, exactly as it

@@ -144,6 +144,12 @@ internal static class Common
         {
             return Report(ex);
         }
+        catch (InvalidOperationException ex)
+        {
+            // The server answered, and not with what the example asked.
+            Console.Error.WriteLine($"error: {ex.Message}");
+            return 1;
+        }
     }
 
     /// <summary>A name no other run of the examples uses.</summary>

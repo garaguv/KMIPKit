@@ -222,6 +222,14 @@ language have a type as objects.
 | All its reports: address of each client, whether it listens, the object of each delivery | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
+## Examples
+
+The programs in the folder `examples` of each language, one for each thing.
+
+| Examples | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| The same examples, doing the same: the first request, connecting, the life of a key, encrypting, signing, a wrapped key, a certificate, the two pools, a batch, diagnostics, profiles, the probe and the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
 What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 [secrets of a configuration](config-secrets.md).

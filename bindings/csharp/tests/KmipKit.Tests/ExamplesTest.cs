@@ -16,15 +16,43 @@ namespace KmipKit.Tests;
 [Collection("signing server")]
 public sealed class ExamplesTest
 {
+    /// <summary>What each prints, as in the other languages.</summary>
     [Theory]
-    [InlineData("Quickstart")]
-    [InlineData("Connect")]
-    [InlineData("BatchExample")]
-    [InlineData("PoolExample")]
-    [InlineData("AsyncPoolExample")]
-    [InlineData("Diagnostics")]
+    [InlineData("Quickstart", "connected, speaking KMIP ", "read it back: 32 bytes of key")]
+    [InlineData("Connect", "connected to localhost, speaking KMIP ", "TLS: TLSv1.3, ")]
+    [InlineData("KeyLifecycle", "found by name: ", "state: Active", "rotated: ")]
+    [InlineData("BatchExample", "returned its 32 bytes", "destroy: done", "after destroy: refused (")]
+    [InlineData("PoolExample", "80 messages encrypted by 8 workers over 3 connections in ")]
+    [InlineData("AsyncPoolExample", "80 messages encrypted by 8 tasks over 3 connections in ")]
+    [InlineData("Diagnostics", "--- what would be sent ---", "--- not valid in KMIP ", "the server refused; code: ")]
     [InlineData("TelemetryExample")]
-    public void RunsExampleAgainstTestServer(string exampleName) => Run(exampleName);
+    public void RunsExampleAgainstTestServer(string exampleName, params string[] wanted)
+    {
+        // The test server adds an attribute that is not as KMIP defines it, as Cosmian KMS does.
+        string printed = Run(exampleName, ("KMIP_PROFILE", exampleName == "KeyLifecycle" ? "Cosmian KMS 5.30.0" : ""));
+        Assert.All(wanted, line => Assert.Contains(line, printed, StringComparison.Ordinal));
+    }
+
+    /// <summary>With the server that authenticates its Encrypt, as AES-GCM does.</summary>
+    [Fact]
+    public void RunsTheEncryptExample()
+    {
+        var server = TestServer.Get();
+        int port = server.IdentityPorts[System.Linq.Enumerable.ToList(TestServer.Identities).IndexOf("acme|Acme KMS|1.0.0")];
+        string printed = Run("Encrypt", ("KMIP_PORT", port.ToString(CultureInfo.InvariantCulture)));
+        Assert.Contains("decrypted: the invoice of March", printed, StringComparison.Ordinal);
+        Assert.Contains("refused (", printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>The same code with two servers: the second, of HTTPS and JSON, with a profile.</summary>
+    [Fact]
+    public void RunsTheProfilesExample()
+    {
+        string https = TestServer.Get().HttpsPort.ToString(CultureInfo.InvariantCulture);
+        string printed = Run("Profiles", ("KMIP_PROFILE_PORT", https), ("KMIP_PROFILE_HTTPS", "1"));
+        Assert.StartsWith("the standard:", printed, StringComparison.Ordinal);
+        Assert.Contains("\nCosmian KMS 5.30.0", printed, StringComparison.Ordinal);
+    }
 
     /// <summary>What the guide shows after the marker <c>output: Name</c> is what the example prints.</summary>
     [Theory]
@@ -131,6 +159,9 @@ public sealed class ExamplesTest
     {
         string[] ports = TestServer.Get().Ask("probe cosmian").Split(' ');
         Run("ProbeExample", ("KMIP_PORT", ports[1]), ("KMIP_HTTPS_PORT", ports[2]), ("KMIP_TRACE", "1"));
+        // It writes its report where it runs, and removes the ledger when nothing is left.
+        Assert.True(File.Exists(TestServer.Get().FilePath("profile.yaml")));
+        Assert.False(File.Exists(TestServer.Get().FilePath("kmipkit-probe.ledger")));
     }
 
     private static string Run(string exampleName, params (string Name, string Value)[] more)
@@ -144,6 +175,7 @@ public sealed class ExamplesTest
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(server.FilePath("ca.pem"))!,
         };
         psi.ArgumentList.Add(examplesDll);
         psi.ArgumentList.Add(exampleName);

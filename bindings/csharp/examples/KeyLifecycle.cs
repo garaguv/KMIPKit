@@ -27,7 +27,7 @@ internal static class KeyLifecycle
         Attributes? read = client.GetAttributes(key).WithAttribute(Tag.State).Send().Attributes;
         if (read?.First(Tag.State) is { } state)
         {
-            Console.WriteLine("state: " + Common.NameOf(Tag.State, state.EnumerationValue));
+            Console.WriteLine("state: " + Common.NameOf(Tag.State, state.EnumerationValue!.Value));
         }
     }
 

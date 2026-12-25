@@ -67,12 +67,12 @@ internal static class WrapExport
             throw new InvalidOperationException("the server returned the key unwrapped");
         }
         // 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
-        Console.WriteLine($"the key, wrapped: {value.BytesValue.Length} bytes");
+        Console.WriteLine($"the key, wrapped: {value.BytesValue!.Length} bytes");
 
         // The key block says how it was wrapped, for whoever unwraps it.
         Item method = block!.Child(Tag.KeyWrappingData)?.Child(Tag.WrappingMethod)
             ?? throw new InvalidOperationException("the wrapped key does not say how it was wrapped");
-        Console.WriteLine("wrapping method: " + Common.NameOf(Tag.WrappingMethod, method.EnumerationValue));
+        Console.WriteLine("wrapping method: " + Common.NameOf(Tag.WrappingMethod, method.EnumerationValue!.Value));
 
         // For comparison, the same key in the clear. A server lets a key out like this only if it is extractable and not
         // sensitive; many keys should be neither.
