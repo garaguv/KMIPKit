@@ -821,6 +821,14 @@ static void told(Change change) {
 }
 ```
 
+A `Change` has the `policy()` (its name; empty for a file of the folder that
+does not say it), the `kind()` and a `message()`. The kind is a
+`Change.Kind`: `APPLIED`, `INVALID` (the version in force stays),
+`UNAVAILABLE`, `AVAILABLE` (it can be had again, unchanged), `DEPRECATED`,
+`WITHDRAWN` (the source no longer gives it, and it is no longer applied) or
+`KEPT` (the source no longer gives it, and it stays in force). A `Stored`
+has the `policy()` and the `fingerprint()` of the text it was read from.
+
 The listener of `onChange` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
 connection to a central server, maybe two at once. It may use its store
@@ -1013,14 +1021,19 @@ version. `CentralServer.builder(folder, certificate, key, caFile)` sets
 the folder or `clients.yaml` cannot be published. It has `address()`,
 `port()`, `refresh()` (the names of the policies with a new version) and
 `status()` (the JSON of its `status.json`). `Admin.validate`,
-`Admin.deprecate` and `Admin.restore` are its commands.
+`Admin.deprecate` and `Admin.restore` are its commands, and need no server:
+`Admin.validate(folder, clients, keys, state)` gives a line for each mistake
+of the folder, none if it can be published (`clients` and `state` may be
+null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the
+file they wrote, signed again with `signing` if the policy is signed (null
+if it is not).
 
 `central.clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `number()`, `identity()` (the subject of its
 certificate), `address()` (from where it connected), `connected()`, `listening()`,
 `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
 `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
-*Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`) and `why()`.
+*Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`.
 From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:

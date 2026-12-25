@@ -846,6 +846,14 @@ private static void Told(Change change) => Console.WriteLine(change.Kind == Chan
     : $"the store says of {change.Policy}: {change.Message}");
 ```
 
+A `Change` has the `Policy` (its name; empty for a file of the folder that
+does not say it), the `Kind` and a `Message`. The kind is a `ChangeKind`:
+`Applied`, `Invalid` (the version in force stays), `Unavailable`,
+`Available` (it can be had again, unchanged), `Deprecated`, `Withdrawn` (the
+source no longer gives it, and it is no longer applied) or `Kept` (the source
+no longer gives it, and it stays in force). A `Stored` has the `Policy` and
+the `Fingerprint` of the text it was read from.
+
 The listener of `OnChange` is called on the thread that read the policy:
 the store's, the program's (`Refresh`, the first `Guard`), or the
 connection to a central server, maybe two at once. It may use its store
@@ -1046,14 +1054,18 @@ key and the authority of the clients' certificates, and may set `Address`,
 `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server
 has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
-`Admin.Deprecate` and `Admin.Restore` are its commands.
+`Admin.Deprecate` and `Admin.Restore` are its commands, and need no server:
+`Admin.Validate(folder, clients, keys, state)` gives a line for each mistake
+of the folder, none if it can be published (all but the folder may be left
+out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the
+file they wrote, signed again with `signing` if the policy is signed.
 
 `central.Clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its
 certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
-*Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`) and `Why`.
+*Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`.
 From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:

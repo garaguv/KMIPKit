@@ -36,8 +36,8 @@ from kmipkit.constants import (
 
 def trace(event: Event) -> None:
     """1. A trace: every message, as it is exchanged. The text has no
-    secrets in it (keys, data and passwords are shown as their size), so it
-    can go to a log. The function is called by the thread that uses the
+    secrets in it (keys and data are shown as their size, a password as
+    "(hidden)"), so it can go to a log. The function is called by the thread that uses the
     client."""
     print(event.text + "\n", file=sys.stderr)
 

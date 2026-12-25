@@ -1182,9 +1182,10 @@ class _Changeable(Uncopied):
     def add_vendor(self, vendor: Vendor | str) -> None:
         """Tells the library one more product the server is, so that a
         request using something its version does not have fails without
-        being sent. From now on every exchange also writes and reads the
-        product's names in JSON and XML, as a vendor of `Options.vendors`
-        does from the start."""
+        being sent. From now on every exchange also reads the product's
+        names in JSON and XML, and writes them with
+        `ExtensionNames.BY_NAME`, as with a vendor of `Options.vendors`
+        from the start."""
         keep = _convert.Keep()
         self._change("add_vendor", byref(_vendor(vendor, keep)))
 
