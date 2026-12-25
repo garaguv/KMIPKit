@@ -572,6 +572,13 @@ impl From<protocol::Error> for Failure {
     }
 }
 
+/// A conversion that cannot fail, where one that can is expected.
+impl From<std::convert::Infallible> for Failure {
+    fn from(never: std::convert::Infallible) -> Failure {
+        match never {}
+    }
+}
+
 impl kmip_error {
     /// An error of the ABI itself, whose message is said here: it starts
     /// with `KMIPKit: `, as every error of the library does.

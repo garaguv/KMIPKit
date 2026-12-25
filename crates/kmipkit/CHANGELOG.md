@@ -23,6 +23,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 ### Added
 
 - `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+- `Credential::Password` and `Credential::Certificate`: the two types of credential of
+  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
+  have the fields of the *Password Credential* and *Certificate* objects, and one with
+  others is still a `Credential::Other`.
+- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
 
 ## [1.3.0] - 2026-12-24
 

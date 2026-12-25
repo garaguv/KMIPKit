@@ -53,22 +53,20 @@ static kmip_status move_wrapped(kmip_client *source, kmip_client *target, const 
 {
     kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
-    kmip_item *information = kmip_item_structure(KMIP_TAG_ENCRYPTION_KEY_INFORMATION);
-    bool built = kmip_item_add(
-        information, kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, wrapping_key,
-                                                 kmip_client_version(source)));
-    built &= kmip_item_add(information, kmip_item_cryptographic_parameters(&key_wrap));
-    kmip_item *wrapping = kmip_item_structure(KMIP_TAG_KEY_WRAPPING_SPECIFICATION);
-    built &= kmip_item_add(wrapping, kmip_item_enumeration(KMIP_TAG_WRAPPING_METHOD,
-                                                           KMIP_WRAPPING_METHOD_ENCRYPT));
-    built &= kmip_item_add(wrapping, information);
+    kmip_key_information with = KMIP_KEY_INFORMATION_INIT;
+    with.unique_identifier.text = wrapping_key;
+    with.cryptographic_parameters = &key_wrap;
+    kmip_key_wrapping_specification specification = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+    specification.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+    specification.encryption_key_information = &with;
+    kmip_item *wrapping = NULL;
+    kmip_status status = kmip_key_wrapping_specification_to_item(&specification, &wrapping, error);
 
     kmip_export_request export = KMIP_EXPORT_REQUEST_INIT;
     export.unique_identifier.text = key;
     export.key_wrapping_specification = wrapping;
     kmip_export_response exported = KMIP_EXPORT_RESPONSE_INIT;
-    kmip_status status = KMIP_STATUS_INVALID_ARGUMENT;
-    if (built) {
+    if (status == KMIP_STATUS_OK) {
         status = kmip_export(source, &export, &exported, error);
     }
 

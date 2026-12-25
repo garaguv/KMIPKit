@@ -8,6 +8,7 @@
 use kmipkit::spec;
 
 use crate::operations::{Structure, Visitor};
+use crate::types::TypeVisitor;
 
 pub mod activate {
     use std::ffi::c_char;
@@ -7569,4 +7570,3854 @@ spec::Operation::Validate => visitor.visit::<validate::kmip_validate_request, va
 #[allow(unreachable_patterns)]
 _ => return None,
 })
+}
+
+/// The structures of KMIP a program builds and reads on their own.
+pub mod types {
+    use std::ffi::c_char;
+
+    use crate::attributes::kmip_attributes;
+    use crate::convert::{Context, get, kmip_id, put};
+    use crate::item::kmip_item;
+    use crate::memory::{kmip_bytes, kmip_list, kmip_owner};
+    use crate::operations::Structure;
+    use crate::status::Failure;
+    use crate::structures::kmip_cryptographic_parameters;
+    use crate::types::Typed;
+
+    /// A *Protocol Version*: any version of KMIP, including those this
+    /// library does not support (a server may list KMIP 1.x).
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_protocol_version {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub major: i32,
+        pub minor: i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_protocol_version {
+        type Rust = kmipkit::protocol::operations::ProtocolVersion;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ProtocolVersion {
+                major: get::value(&self.major, context).map_err(|failure| failure.at("major"))?,
+                minor: get::value(&self.minor, context).map_err(|failure| failure.at("minor"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.major = put::value(&rust.major, owner, context)?;
+            self.minor = put::value(&rust.minor, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_protocol_version {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ProtocolVersion];
+        const OWNER: usize = std::mem::offset_of!(kmip_protocol_version, owner);
+    }
+
+    /// *Name*: a name people use for an object.
+    ///
+    /// KMIP 2.0 and 2.1 write it as a structure of *Name Value* and *Name Type*;
+    /// KMIP 3.0 writes it as a Text String, without a type. In 3.0 the type is
+    /// therefore always *Uninterpreted Text String*, and any other is rejected.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_name {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub value: *const c_char,
+        pub name_type: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_name {
+        type Rust = kmipkit::protocol::attributes::Name;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::Name {
+                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
+                name_type: get::enumeration(&self.name_type, context)
+                    .map_err(|failure| failure.at("name_type"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.value = put::whole_text(&rust.value, owner, context)?;
+            self.name_type = put::enumeration(&rust.name_type, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_name {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Name];
+        const OWNER: usize = std::mem::offset_of!(kmip_name, owner);
+    }
+
+    /// *Rotate Name*: the name shared by the successive keys of a rotation
+    /// (KMIP 2.1 and 3.0).
+    ///
+    /// Like [`Name`], a structure in 2.1 and a Text String in 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_rotate_name {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub value: *const c_char,
+        pub name_type: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_rotate_name {
+        type Rust = kmipkit::protocol::attributes::RotateName;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::RotateName {
+                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
+                name_type: get::enumeration(&self.name_type, context)
+                    .map_err(|failure| failure.at("name_type"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.value = put::whole_text(&rust.value, owner, context)?;
+            self.name_type = put::enumeration(&rust.name_type, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_rotate_name {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::RotateName];
+        const OWNER: usize = std::mem::offset_of!(kmip_rotate_name, owner);
+    }
+
+    /// *Alternative Name*: another way to identify an object (a URI, an e-mail
+    /// address, a DNS name, ...).
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_alternative_name {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub value: *const c_char,
+        pub name_type: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_alternative_name {
+        type Rust = kmipkit::protocol::attributes::AlternativeName;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::AlternativeName {
+                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
+                name_type: get::enumeration(&self.name_type, context)
+                    .map_err(|failure| failure.at("name_type"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.value = put::whole_text(&rust.value, owner, context)?;
+            self.name_type = put::enumeration(&rust.name_type, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_alternative_name {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::AlternativeName];
+        const OWNER: usize = std::mem::offset_of!(kmip_alternative_name, owner);
+    }
+
+    /// *Application Specific Information*: data an application attaches to an
+    /// object, under its own namespace.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_application_specific_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub namespace_: *const c_char,
+        pub data: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_application_specific_information {
+        type Rust = kmipkit::protocol::attributes::ApplicationSpecificInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(
+                kmipkit::protocol::attributes::ApplicationSpecificInformation {
+                    namespace: get::text(&self.namespace_, context)
+                        .map_err(|failure| failure.at("namespace"))?,
+                    data: get::optional_text(&self.data, context)
+                        .map_err(|failure| failure.at("data"))?,
+                },
+            )
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.namespace_ = put::whole_text(&rust.namespace, owner, context)?;
+            self.data = put::optional_whole_text(&rust.data, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_application_specific_information {
+        const TAGS: &'static [kmipkit::spec::Tag] =
+            &[kmipkit::spec::Tag::ApplicationSpecificInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_application_specific_information, owner);
+    }
+
+    /// *Cryptographic Domain Parameters*: parameters for generating an asymmetric
+    /// key pair.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_cryptographic_domain_parameters {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub qlength: *const i32,
+        pub recommended_curve: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_cryptographic_domain_parameters {
+        type Rust = kmipkit::protocol::attributes::CryptographicDomainParameters;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(
+                kmipkit::protocol::attributes::CryptographicDomainParameters {
+                    qlength: get::optional(&self.qlength, context)
+                        .map_err(|failure| failure.at("qlength"))?,
+                    recommended_curve: get::optional_enumeration(&self.recommended_curve, context)
+                        .map_err(|failure| failure.at("recommended_curve"))?,
+                },
+            )
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.qlength = put::optional(&rust.qlength, owner, context)?;
+            self.recommended_curve =
+                put::optional_enumeration(&rust.recommended_curve, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_cryptographic_domain_parameters {
+        const TAGS: &'static [kmipkit::spec::Tag] =
+            &[kmipkit::spec::Tag::CryptographicDomainParameters];
+        const OWNER: usize = std::mem::offset_of!(kmip_cryptographic_domain_parameters, owner);
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_cryptographic_parameters {
+        type Rust = kmipkit::protocol::attributes::CryptographicParameters;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::CryptographicParameters {
+                block_cipher_mode: get::optional_enumeration(&self.block_cipher_mode, context)
+                    .map_err(|failure| failure.at("block_cipher_mode"))?,
+                padding_method: get::optional_enumeration(&self.padding_method, context)
+                    .map_err(|failure| failure.at("padding_method"))?,
+                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
+                    .map_err(|failure| failure.at("hashing_algorithm"))?,
+                key_role_type: get::optional_enumeration(&self.key_role_type, context)
+                    .map_err(|failure| failure.at("key_role_type"))?,
+                digital_signature_algorithm: get::optional_enumeration(
+                    &self.digital_signature_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("digital_signature_algorithm"))?,
+                cryptographic_algorithm: get::optional_enumeration(
+                    &self.cryptographic_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("cryptographic_algorithm"))?,
+                random_iv: get::optional(&self.random_iv, context)
+                    .map_err(|failure| failure.at("random_iv"))?,
+                iv_length: get::optional(&self.iv_length, context)
+                    .map_err(|failure| failure.at("iv_length"))?,
+                tag_length: get::optional(&self.tag_length, context)
+                    .map_err(|failure| failure.at("tag_length"))?,
+                fixed_field_length: get::optional(&self.fixed_field_length, context)
+                    .map_err(|failure| failure.at("fixed_field_length"))?,
+                invocation_field_length: get::optional(&self.invocation_field_length, context)
+                    .map_err(|failure| failure.at("invocation_field_length"))?,
+                counter_length: get::optional(&self.counter_length, context)
+                    .map_err(|failure| failure.at("counter_length"))?,
+                initial_counter_value: get::optional(&self.initial_counter_value, context)
+                    .map_err(|failure| failure.at("initial_counter_value"))?,
+                salt_length: get::optional(&self.salt_length, context)
+                    .map_err(|failure| failure.at("salt_length"))?,
+                mask_generator: get::optional_enumeration(&self.mask_generator, context)
+                    .map_err(|failure| failure.at("mask_generator"))?,
+                mask_generator_hashing_algorithm: get::optional_enumeration(
+                    &self.mask_generator_hashing_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("mask_generator_hashing_algorithm"))?,
+                p_source: get::optional_bytes(&self.p_source, context)
+                    .map_err(|failure| failure.at("p_source"))?,
+                trailer_field: get::optional(&self.trailer_field, context)
+                    .map_err(|failure| failure.at("trailer_field"))?,
+                kem_algorithm: get::optional_enumeration(&self.kem_algorithm, context)
+                    .map_err(|failure| failure.at("kem_algorithm"))?,
+                deterministic: get::optional(&self.deterministic, context)
+                    .map_err(|failure| failure.at("deterministic"))?,
+                context_string: get::optional_bytes(&self.context_string, context)
+                    .map_err(|failure| failure.at("context_string"))?,
+                input_key_material: get::optional_secret(&self.input_key_material, context)
+                    .map_err(|failure| failure.at("input_key_material"))?,
+                internal: get::optional(&self.internal, context)
+                    .map_err(|failure| failure.at("internal"))?,
+                external_mu: get::optional(&self.external_mu, context)
+                    .map_err(|failure| failure.at("external_mu"))?,
+                random: get::optional_secret(&self.random, context)
+                    .map_err(|failure| failure.at("random"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.block_cipher_mode =
+                put::optional_enumeration(&rust.block_cipher_mode, owner, context)?;
+            self.padding_method = put::optional_enumeration(&rust.padding_method, owner, context)?;
+            self.hashing_algorithm =
+                put::optional_enumeration(&rust.hashing_algorithm, owner, context)?;
+            self.key_role_type = put::optional_enumeration(&rust.key_role_type, owner, context)?;
+            self.digital_signature_algorithm =
+                put::optional_enumeration(&rust.digital_signature_algorithm, owner, context)?;
+            self.cryptographic_algorithm =
+                put::optional_enumeration(&rust.cryptographic_algorithm, owner, context)?;
+            self.random_iv = put::optional(&rust.random_iv, owner, context)?;
+            self.iv_length = put::optional(&rust.iv_length, owner, context)?;
+            self.tag_length = put::optional(&rust.tag_length, owner, context)?;
+            self.fixed_field_length = put::optional(&rust.fixed_field_length, owner, context)?;
+            self.invocation_field_length =
+                put::optional(&rust.invocation_field_length, owner, context)?;
+            self.counter_length = put::optional(&rust.counter_length, owner, context)?;
+            self.initial_counter_value =
+                put::optional(&rust.initial_counter_value, owner, context)?;
+            self.salt_length = put::optional(&rust.salt_length, owner, context)?;
+            self.mask_generator = put::optional_enumeration(&rust.mask_generator, owner, context)?;
+            self.mask_generator_hashing_algorithm =
+                put::optional_enumeration(&rust.mask_generator_hashing_algorithm, owner, context)?;
+            self.p_source = put::optional_bytes(&rust.p_source, owner, context)?;
+            self.trailer_field = put::optional(&rust.trailer_field, owner, context)?;
+            self.kem_algorithm = put::optional_enumeration(&rust.kem_algorithm, owner, context)?;
+            self.deterministic = put::optional(&rust.deterministic, owner, context)?;
+            self.context_string = put::optional_bytes(&rust.context_string, owner, context)?;
+            self.input_key_material =
+                put::optional_secret(&rust.input_key_material, owner, context)?;
+            self.internal = put::optional(&rust.internal, owner, context)?;
+            self.external_mu = put::optional(&rust.external_mu, owner, context)?;
+            self.random = put::optional_secret(&rust.random, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_cryptographic_parameters {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::CryptographicParameters];
+        const OWNER: usize = std::mem::offset_of!(kmip_cryptographic_parameters, owner);
+    }
+
+    /// *Digest*: a hash of the object's key material or content.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_digest {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub hashing_algorithm: u32,
+        pub digest_value: kmip_bytes,
+        pub key_format_type: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_digest {
+        type Rust = kmipkit::protocol::attributes::Digest;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::Digest {
+                hashing_algorithm: get::enumeration(&self.hashing_algorithm, context)
+                    .map_err(|failure| failure.at("hashing_algorithm"))?,
+                digest_value: get::optional_bytes(&self.digest_value, context)
+                    .map_err(|failure| failure.at("digest_value"))?,
+                key_format_type: get::optional_enumeration(&self.key_format_type, context)
+                    .map_err(|failure| failure.at("key_format_type"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.hashing_algorithm = put::enumeration(&rust.hashing_algorithm, owner, context)?;
+            self.digest_value = put::optional_bytes(&rust.digest_value, owner, context)?;
+            self.key_format_type =
+                put::optional_enumeration(&rust.key_format_type, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_digest {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Digest];
+        const OWNER: usize = std::mem::offset_of!(kmip_digest, owner);
+    }
+
+    /// *Key Value Location*: where the key material is, when the server does not
+    /// hold it.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_key_value_location {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub value: *const c_char,
+        pub location_type: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_key_value_location {
+        type Rust = kmipkit::protocol::attributes::KeyValueLocation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::KeyValueLocation {
+                value: get::text(&self.value, context).map_err(|failure| failure.at("value"))?,
+                location_type: get::enumeration(&self.location_type, context)
+                    .map_err(|failure| failure.at("location_type"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.value = put::whole_text(&rust.value, owner, context)?;
+            self.location_type = put::enumeration(&rust.location_type, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_key_value_location {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyValueLocation];
+        const OWNER: usize = std::mem::offset_of!(kmip_key_value_location, owner);
+    }
+
+    /// *Link* (KMIP 2.0 and 2.1): a typed link from one object to another.
+    ///
+    /// KMIP 3.0 replaces it with one attribute per kind of link (*Public Key
+    /// Link*, *Parent Link*, ...).
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_link {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub link_type: u32,
+        pub linked_object: kmip_id,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_link {
+        type Rust = kmipkit::protocol::attributes::Link;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::Link {
+                link_type: get::enumeration(&self.link_type, context)
+                    .map_err(|failure| failure.at("link_type"))?,
+                linked_object: get::id(&self.linked_object, context)
+                    .map_err(|failure| failure.at("linked_object"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.link_type = put::enumeration(&rust.link_type, owner, context)?;
+            self.linked_object = put::id(&rust.linked_object, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_link {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Link];
+        const OWNER: usize = std::mem::offset_of!(kmip_link, owner);
+    }
+
+    /// *RNG Parameters*: a random number generator. It is the value of the
+    /// *Random Number Generator* attribute.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_rng_parameters {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub rng_algorithm: u32,
+        pub cryptographic_algorithm: u32,
+        pub cryptographic_length: *const i32,
+        pub hashing_algorithm: u32,
+        pub drbg_algorithm: u32,
+        pub recommended_curve: u32,
+        pub fips186_variation: u32,
+        pub prediction_resistance: *const bool,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_rng_parameters {
+        type Rust = kmipkit::protocol::attributes::RngParameters;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::RngParameters {
+                rng_algorithm: get::enumeration(&self.rng_algorithm, context)
+                    .map_err(|failure| failure.at("rng_algorithm"))?,
+                cryptographic_algorithm: get::optional_enumeration(
+                    &self.cryptographic_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("cryptographic_algorithm"))?,
+                cryptographic_length: get::optional(&self.cryptographic_length, context)
+                    .map_err(|failure| failure.at("cryptographic_length"))?,
+                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
+                    .map_err(|failure| failure.at("hashing_algorithm"))?,
+                drbg_algorithm: get::optional_enumeration(&self.drbg_algorithm, context)
+                    .map_err(|failure| failure.at("drbg_algorithm"))?,
+                recommended_curve: get::optional_enumeration(&self.recommended_curve, context)
+                    .map_err(|failure| failure.at("recommended_curve"))?,
+                fips186_variation: get::optional_enumeration(&self.fips186_variation, context)
+                    .map_err(|failure| failure.at("fips186_variation"))?,
+                prediction_resistance: get::optional(&self.prediction_resistance, context)
+                    .map_err(|failure| failure.at("prediction_resistance"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.rng_algorithm = put::enumeration(&rust.rng_algorithm, owner, context)?;
+            self.cryptographic_algorithm =
+                put::optional_enumeration(&rust.cryptographic_algorithm, owner, context)?;
+            self.cryptographic_length = put::optional(&rust.cryptographic_length, owner, context)?;
+            self.hashing_algorithm =
+                put::optional_enumeration(&rust.hashing_algorithm, owner, context)?;
+            self.drbg_algorithm = put::optional_enumeration(&rust.drbg_algorithm, owner, context)?;
+            self.recommended_curve =
+                put::optional_enumeration(&rust.recommended_curve, owner, context)?;
+            self.fips186_variation =
+                put::optional_enumeration(&rust.fips186_variation, owner, context)?;
+            self.prediction_resistance =
+                put::optional(&rust.prediction_resistance, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_rng_parameters {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::RngParameters];
+        const OWNER: usize = std::mem::offset_of!(kmip_rng_parameters, owner);
+    }
+
+    /// *Revocation Reason*: why an object was revoked.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_revocation_reason {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub code: u32,
+        pub message: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_revocation_reason {
+        type Rust = kmipkit::protocol::attributes::RevocationReason;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::RevocationReason {
+                code: get::enumeration(&self.code, context)
+                    .map_err(|failure| failure.at("code"))?,
+                message: get::optional_text(&self.message, context)
+                    .map_err(|failure| failure.at("message"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.code = put::enumeration(&rust.code, owner, context)?;
+            self.message = put::optional_whole_text(&rust.message, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_revocation_reason {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::RevocationReason];
+        const OWNER: usize = std::mem::offset_of!(kmip_revocation_reason, owner);
+    }
+
+    /// *Deactivation Reason*: why an object was deactivated. KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_deactivation_reason {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub code: u32,
+        pub message: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_deactivation_reason {
+        type Rust = kmipkit::protocol::attributes::DeactivationReason;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::DeactivationReason {
+                code: get::enumeration(&self.code, context)
+                    .map_err(|failure| failure.at("code"))?,
+                message: get::optional_text(&self.message, context)
+                    .map_err(|failure| failure.at("message"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.code = put::enumeration(&rust.code, owner, context)?;
+            self.message = put::optional_whole_text(&rust.message, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_deactivation_reason {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::DeactivationReason];
+        const OWNER: usize = std::mem::offset_of!(kmip_deactivation_reason, owner);
+    }
+
+    /// *Usage Limits*: how much data or how many objects a key may still protect.
+    ///
+    /// Specification: *Usage Limits* in *Object Attributes* and in *Object Data
+    /// Structures*. The structure table marks *Usage Limits Count* as required,
+    /// but the attribute rules let a client set only the total and the unit, and
+    /// the OASIS test cases do so; the count is therefore optional here.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_usage_limits {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub total: i64,
+        pub count: *const i64,
+        pub unit: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_usage_limits {
+        type Rust = kmipkit::protocol::attributes::UsageLimits;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::UsageLimits {
+                total: get::value(&self.total, context).map_err(|failure| failure.at("total"))?,
+                count: get::optional(&self.count, context)
+                    .map_err(|failure| failure.at("count"))?,
+                unit: get::enumeration(&self.unit, context)
+                    .map_err(|failure| failure.at("unit"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.total = put::value(&rust.total, owner, context)?;
+            self.count = put::optional(&rust.count, owner, context)?;
+            self.unit = put::enumeration(&rust.unit, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_usage_limits {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::UsageLimits];
+        const OWNER: usize = std::mem::offset_of!(kmip_usage_limits, owner);
+    }
+
+    /// *X.509 Certificate Identifier*: the issuer and serial number of a
+    /// certificate, DER-encoded.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_x509_certificate_identifier {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub issuer_distinguished_name: kmip_bytes,
+        pub certificate_serial_number: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_x509_certificate_identifier {
+        type Rust = kmipkit::protocol::attributes::X509CertificateIdentifier;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::X509CertificateIdentifier {
+                issuer_distinguished_name: get::bytes(&self.issuer_distinguished_name, context)
+                    .map_err(|failure| failure.at("issuer_distinguished_name"))?,
+                certificate_serial_number: get::bytes(&self.certificate_serial_number, context)
+                    .map_err(|failure| failure.at("certificate_serial_number"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.issuer_distinguished_name =
+                put::bytes(&rust.issuer_distinguished_name, owner, context)?;
+            self.certificate_serial_number =
+                put::bytes(&rust.certificate_serial_number, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_x509_certificate_identifier {
+        const TAGS: &'static [kmipkit::spec::Tag] =
+            &[kmipkit::spec::Tag::X509CertificateIdentifier];
+        const OWNER: usize = std::mem::offset_of!(kmip_x509_certificate_identifier, owner);
+    }
+
+    /// *X.509 Certificate Issuer*, DER-encoded.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_x509_certificate_issuer {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub issuer_distinguished_name: kmip_bytes,
+        pub issuer_alternative_names: kmip_list<kmip_bytes>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_x509_certificate_issuer {
+        type Rust = kmipkit::protocol::attributes::X509CertificateIssuer;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::X509CertificateIssuer {
+                issuer_distinguished_name: get::bytes(&self.issuer_distinguished_name, context)
+                    .map_err(|failure| failure.at("issuer_distinguished_name"))?,
+                issuer_alternative_names: get::bytes_list(&self.issuer_alternative_names, context)
+                    .map_err(|failure| failure.at("issuer_alternative_names"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.issuer_distinguished_name =
+                put::bytes(&rust.issuer_distinguished_name, owner, context)?;
+            self.issuer_alternative_names =
+                put::bytes_list(&rust.issuer_alternative_names, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_x509_certificate_issuer {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::X509CertificateIssuer];
+        const OWNER: usize = std::mem::offset_of!(kmip_x509_certificate_issuer, owner);
+    }
+
+    /// *X.509 Certificate Subject*, DER-encoded.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_x509_certificate_subject {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub subject_distinguished_name: kmip_bytes,
+        pub subject_alternative_names: kmip_list<kmip_bytes>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_x509_certificate_subject {
+        type Rust = kmipkit::protocol::attributes::X509CertificateSubject;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::attributes::X509CertificateSubject {
+                subject_distinguished_name: get::bytes(&self.subject_distinguished_name, context)
+                    .map_err(|failure| {
+                    failure.at("subject_distinguished_name")
+                })?,
+                subject_alternative_names: get::bytes_list(
+                    &self.subject_alternative_names,
+                    context,
+                )
+                .map_err(|failure| failure.at("subject_alternative_names"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.subject_distinguished_name =
+                put::bytes(&rust.subject_distinguished_name, owner, context)?;
+            self.subject_alternative_names =
+                put::bytes_list(&rust.subject_alternative_names, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_x509_certificate_subject {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::X509CertificateSubject];
+        const OWNER: usize = std::mem::offset_of!(kmip_x509_certificate_subject, owner);
+    }
+
+    /// An attribute of a vendor: its value is an item, whose type is that of
+    /// the value.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_vendor_attribute {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub vendor_identification: *const c_char,
+        pub attribute_name: *const c_char,
+        pub attribute_value: *const kmip_item,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_vendor_attribute {
+        type Rust = crate::mirror::VendorAttribute;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::VendorAttribute {
+                vendor_identification: get::text(&self.vendor_identification, context)
+                    .map_err(|failure| failure.at("vendor_identification"))?,
+                attribute_name: get::text(&self.attribute_name, context)
+                    .map_err(|failure| failure.at("attribute_name"))?,
+                attribute_value: get::optional_item(&self.attribute_value, context)
+                    .map_err(|failure| failure.at("attribute_value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.vendor_identification =
+                put::whole_text(&rust.vendor_identification, owner, context)?;
+            self.attribute_name = put::whole_text(&rust.attribute_name, owner, context)?;
+            self.attribute_value = put::optional_item(&rust.attribute_value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_vendor_attribute {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Attribute];
+        const OWNER: usize = std::mem::offset_of!(kmip_vendor_attribute, owner);
+    }
+
+    /// *Encryption Key Information* and *MAC/Signature Key Information*: a key
+    /// and the parameters to use it with.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_key_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub unique_identifier: kmip_id,
+        pub cryptographic_parameters: *const kmip_cryptographic_parameters,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_key_information {
+        type Rust = kmipkit::protocol::objects::KeyInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::KeyInformation {
+                unique_identifier: get::id(&self.unique_identifier, context)
+                    .map_err(|failure| failure.at("unique_identifier"))?,
+                cryptographic_parameters: get::optional_nested(
+                    &self.cryptographic_parameters,
+                    context,
+                )
+                .map_err(|failure| failure.at("cryptographic_parameters"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.unique_identifier = put::id(&rust.unique_identifier, owner, context)?;
+            self.cryptographic_parameters =
+                put::optional_nested(&rust.cryptographic_parameters, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_key_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[
+            kmipkit::spec::Tag::EncryptionKeyInformation,
+            kmipkit::spec::Tag::MacSignatureKeyInformation,
+        ];
+        const OWNER: usize = std::mem::offset_of!(kmip_key_information, owner);
+    }
+
+    /// *Key Wrapping Data*: how a wrapped key value was wrapped.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_key_wrapping_data {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub wrapping_method: u32,
+        pub encryption_key_information: *const kmip_key_information,
+        pub mac_signature_key_information: *const kmip_key_information,
+        pub mac_signature: kmip_bytes,
+        pub iv_counter_nonce: kmip_bytes,
+        pub encoding_option: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_key_wrapping_data {
+        type Rust = kmipkit::protocol::objects::KeyWrappingData;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::KeyWrappingData {
+                wrapping_method: get::enumeration(&self.wrapping_method, context)
+                    .map_err(|failure| failure.at("wrapping_method"))?,
+                encryption_key_information: get::optional_nested(
+                    &self.encryption_key_information,
+                    context,
+                )
+                .map_err(|failure| failure.at("encryption_key_information"))?,
+                mac_signature_key_information: get::optional_nested(
+                    &self.mac_signature_key_information,
+                    context,
+                )
+                .map_err(|failure| failure.at("mac_signature_key_information"))?,
+                mac_signature: get::optional_bytes(&self.mac_signature, context)
+                    .map_err(|failure| failure.at("mac_signature"))?,
+                iv_counter_nonce: get::optional_bytes(&self.iv_counter_nonce, context)
+                    .map_err(|failure| failure.at("iv_counter_nonce"))?,
+                encoding_option: get::optional_enumeration(&self.encoding_option, context)
+                    .map_err(|failure| failure.at("encoding_option"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.wrapping_method = put::enumeration(&rust.wrapping_method, owner, context)?;
+            self.encryption_key_information =
+                put::optional_nested(&rust.encryption_key_information, owner, context)?;
+            self.mac_signature_key_information =
+                put::optional_nested(&rust.mac_signature_key_information, owner, context)?;
+            self.mac_signature = put::optional_bytes(&rust.mac_signature, owner, context)?;
+            self.iv_counter_nonce = put::optional_bytes(&rust.iv_counter_nonce, owner, context)?;
+            self.encoding_option =
+                put::optional_enumeration(&rust.encoding_option, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_key_wrapping_data {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyWrappingData];
+        const OWNER: usize = std::mem::offset_of!(kmip_key_wrapping_data, owner);
+    }
+
+    /// *Key Wrapping Specification*: how the server must wrap a key it returns.
+    ///
+    /// The names of the attributes to wrap with the key are *Attribute Name*
+    /// fields in 2.x and *Attribute Reference* fields in 3.0, Text Strings in
+    /// both.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_key_wrapping_specification {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub wrapping_method: u32,
+        pub encryption_key_information: *const kmip_key_information,
+        pub mac_signature_key_information: *const kmip_key_information,
+        pub attribute_names: kmip_list<*const c_char>,
+        pub encoding_option: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_key_wrapping_specification {
+        type Rust = kmipkit::protocol::operations::KeyWrappingSpecification;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::KeyWrappingSpecification {
+                wrapping_method: get::enumeration(&self.wrapping_method, context)
+                    .map_err(|failure| failure.at("wrapping_method"))?,
+                encryption_key_information: get::optional_nested(
+                    &self.encryption_key_information,
+                    context,
+                )
+                .map_err(|failure| failure.at("encryption_key_information"))?,
+                mac_signature_key_information: get::optional_nested(
+                    &self.mac_signature_key_information,
+                    context,
+                )
+                .map_err(|failure| failure.at("mac_signature_key_information"))?,
+                attribute_names: get::texts(&self.attribute_names, context)
+                    .map_err(|failure| failure.at("attribute_names"))?,
+                encoding_option: get::optional_enumeration(&self.encoding_option, context)
+                    .map_err(|failure| failure.at("encoding_option"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.wrapping_method = put::enumeration(&rust.wrapping_method, owner, context)?;
+            self.encryption_key_information =
+                put::optional_nested(&rust.encryption_key_information, owner, context)?;
+            self.mac_signature_key_information =
+                put::optional_nested(&rust.mac_signature_key_information, owner, context)?;
+            self.attribute_names = put::whole_texts(&rust.attribute_names, owner, context)?;
+            self.encoding_option =
+                put::optional_enumeration(&rust.encoding_option, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_key_wrapping_specification {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyWrappingSpecification];
+        const OWNER: usize = std::mem::offset_of!(kmip_key_wrapping_specification, owner);
+    }
+
+    /// *Transparent Symmetric Key*, a *Key Material*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_symmetric_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub key: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_symmetric_key {
+        type Rust = crate::mirror::TransparentSymmetricKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentSymmetricKey {
+                key: get::secret(&self.key, context).map_err(|failure| failure.at("key"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.key = put::secret(&rust.key, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_symmetric_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_symmetric_key, owner);
+    }
+
+    /// *Transparent DSA Private Key*, a *Key Material*. Its numbers are
+    /// big-endian bytes in two's complement.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_dsa_private_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub p: kmip_bytes,
+        pub q: kmip_bytes,
+        pub g: kmip_bytes,
+        pub x: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_dsa_private_key {
+        type Rust = crate::mirror::TransparentDsaPrivateKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentDsaPrivateKey {
+                p: get::bytes(&self.p, context).map_err(|failure| failure.at("p"))?,
+                q: get::bytes(&self.q, context).map_err(|failure| failure.at("q"))?,
+                g: get::bytes(&self.g, context).map_err(|failure| failure.at("g"))?,
+                x: get::secret(&self.x, context).map_err(|failure| failure.at("x"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.p = put::bytes(&rust.p, owner, context)?;
+            self.q = put::bytes(&rust.q, owner, context)?;
+            self.g = put::bytes(&rust.g, owner, context)?;
+            self.x = put::secret(&rust.x, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_dsa_private_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_dsa_private_key, owner);
+    }
+
+    /// *Transparent DSA Public Key*, a *Key Material*. Its numbers are
+    /// big-endian bytes in two's complement.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_dsa_public_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub p: kmip_bytes,
+        pub q: kmip_bytes,
+        pub g: kmip_bytes,
+        pub y: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_dsa_public_key {
+        type Rust = crate::mirror::TransparentDsaPublicKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentDsaPublicKey {
+                p: get::bytes(&self.p, context).map_err(|failure| failure.at("p"))?,
+                q: get::bytes(&self.q, context).map_err(|failure| failure.at("q"))?,
+                g: get::bytes(&self.g, context).map_err(|failure| failure.at("g"))?,
+                y: get::bytes(&self.y, context).map_err(|failure| failure.at("y"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.p = put::bytes(&rust.p, owner, context)?;
+            self.q = put::bytes(&rust.q, owner, context)?;
+            self.g = put::bytes(&rust.g, owner, context)?;
+            self.y = put::bytes(&rust.y, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_dsa_public_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_dsa_public_key, owner);
+    }
+
+    /// *Transparent RSA Private Key*, a *Key Material*. Its numbers are
+    /// big-endian bytes in two's complement.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_rsa_private_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub modulus: kmip_bytes,
+        pub private_exponent: kmip_bytes,
+        pub public_exponent: kmip_bytes,
+        pub p: kmip_bytes,
+        pub q: kmip_bytes,
+        pub prime_exponent_p: kmip_bytes,
+        pub prime_exponent_q: kmip_bytes,
+        pub crt_coefficient: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_rsa_private_key {
+        type Rust = crate::mirror::TransparentRsaPrivateKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentRsaPrivateKey {
+                modulus: get::bytes(&self.modulus, context)
+                    .map_err(|failure| failure.at("modulus"))?,
+                private_exponent: get::optional_secret(&self.private_exponent, context)
+                    .map_err(|failure| failure.at("private_exponent"))?,
+                public_exponent: get::optional_bytes(&self.public_exponent, context)
+                    .map_err(|failure| failure.at("public_exponent"))?,
+                p: get::optional_secret(&self.p, context).map_err(|failure| failure.at("p"))?,
+                q: get::optional_secret(&self.q, context).map_err(|failure| failure.at("q"))?,
+                prime_exponent_p: get::optional_secret(&self.prime_exponent_p, context)
+                    .map_err(|failure| failure.at("prime_exponent_p"))?,
+                prime_exponent_q: get::optional_secret(&self.prime_exponent_q, context)
+                    .map_err(|failure| failure.at("prime_exponent_q"))?,
+                crt_coefficient: get::optional_secret(&self.crt_coefficient, context)
+                    .map_err(|failure| failure.at("crt_coefficient"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.modulus = put::bytes(&rust.modulus, owner, context)?;
+            self.private_exponent = put::optional_secret(&rust.private_exponent, owner, context)?;
+            self.public_exponent = put::optional_bytes(&rust.public_exponent, owner, context)?;
+            self.p = put::optional_secret(&rust.p, owner, context)?;
+            self.q = put::optional_secret(&rust.q, owner, context)?;
+            self.prime_exponent_p = put::optional_secret(&rust.prime_exponent_p, owner, context)?;
+            self.prime_exponent_q = put::optional_secret(&rust.prime_exponent_q, owner, context)?;
+            self.crt_coefficient = put::optional_secret(&rust.crt_coefficient, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_rsa_private_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_rsa_private_key, owner);
+    }
+
+    /// *Transparent RSA Public Key*, a *Key Material*. Its numbers are
+    /// big-endian bytes in two's complement.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_rsa_public_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub modulus: kmip_bytes,
+        pub public_exponent: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_rsa_public_key {
+        type Rust = crate::mirror::TransparentRsaPublicKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentRsaPublicKey {
+                modulus: get::bytes(&self.modulus, context)
+                    .map_err(|failure| failure.at("modulus"))?,
+                public_exponent: get::bytes(&self.public_exponent, context)
+                    .map_err(|failure| failure.at("public_exponent"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.modulus = put::bytes(&rust.modulus, owner, context)?;
+            self.public_exponent = put::bytes(&rust.public_exponent, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_rsa_public_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_rsa_public_key, owner);
+    }
+
+    /// *Transparent DH Private Key*, a *Key Material*. Its numbers are
+    /// big-endian bytes in two's complement.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_dh_private_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub p: kmip_bytes,
+        pub q: kmip_bytes,
+        pub g: kmip_bytes,
+        pub j: kmip_bytes,
+        pub x: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_dh_private_key {
+        type Rust = crate::mirror::TransparentDhPrivateKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentDhPrivateKey {
+                p: get::bytes(&self.p, context).map_err(|failure| failure.at("p"))?,
+                q: get::optional_bytes(&self.q, context).map_err(|failure| failure.at("q"))?,
+                g: get::bytes(&self.g, context).map_err(|failure| failure.at("g"))?,
+                j: get::optional_bytes(&self.j, context).map_err(|failure| failure.at("j"))?,
+                x: get::secret(&self.x, context).map_err(|failure| failure.at("x"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.p = put::bytes(&rust.p, owner, context)?;
+            self.q = put::optional_bytes(&rust.q, owner, context)?;
+            self.g = put::bytes(&rust.g, owner, context)?;
+            self.j = put::optional_bytes(&rust.j, owner, context)?;
+            self.x = put::secret(&rust.x, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_dh_private_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_dh_private_key, owner);
+    }
+
+    /// *Transparent DH Public Key*, a *Key Material*. Its numbers are
+    /// big-endian bytes in two's complement.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_dh_public_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub p: kmip_bytes,
+        pub q: kmip_bytes,
+        pub g: kmip_bytes,
+        pub j: kmip_bytes,
+        pub y: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_dh_public_key {
+        type Rust = crate::mirror::TransparentDhPublicKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentDhPublicKey {
+                p: get::bytes(&self.p, context).map_err(|failure| failure.at("p"))?,
+                q: get::optional_bytes(&self.q, context).map_err(|failure| failure.at("q"))?,
+                g: get::bytes(&self.g, context).map_err(|failure| failure.at("g"))?,
+                j: get::optional_bytes(&self.j, context).map_err(|failure| failure.at("j"))?,
+                y: get::bytes(&self.y, context).map_err(|failure| failure.at("y"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.p = put::bytes(&rust.p, owner, context)?;
+            self.q = put::optional_bytes(&rust.q, owner, context)?;
+            self.g = put::bytes(&rust.g, owner, context)?;
+            self.j = put::optional_bytes(&rust.j, owner, context)?;
+            self.y = put::bytes(&rust.y, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_dh_public_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_dh_public_key, owner);
+    }
+
+    /// *Transparent EC Private Key*, a *Key Material*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_ec_private_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub recommended_curve: u32,
+        pub d: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_ec_private_key {
+        type Rust = crate::mirror::TransparentEcPrivateKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentEcPrivateKey {
+                recommended_curve: get::enumeration(&self.recommended_curve, context)
+                    .map_err(|failure| failure.at("recommended_curve"))?,
+                d: get::secret(&self.d, context).map_err(|failure| failure.at("d"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.recommended_curve = put::enumeration(&rust.recommended_curve, owner, context)?;
+            self.d = put::secret(&rust.d, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_ec_private_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_ec_private_key, owner);
+    }
+
+    /// *Transparent EC Public Key*, a *Key Material*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_transparent_ec_public_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub recommended_curve: u32,
+        pub q_string: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_transparent_ec_public_key {
+        type Rust = crate::mirror::TransparentEcPublicKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::TransparentEcPublicKey {
+                recommended_curve: get::enumeration(&self.recommended_curve, context)
+                    .map_err(|failure| failure.at("recommended_curve"))?,
+                q_string: get::bytes(&self.q_string, context)
+                    .map_err(|failure| failure.at("q_string"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.recommended_curve = put::enumeration(&rust.recommended_curve, owner, context)?;
+            self.q_string = put::bytes(&rust.q_string, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_transparent_ec_public_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_transparent_ec_public_key, owner);
+    }
+
+    /// *Seed Private Key*, a *Key Material*: the seed a private key is
+    /// derived from, the expanded key, or both. KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_seed_private_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub seed: kmip_bytes,
+        pub key: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_seed_private_key {
+        type Rust = crate::mirror::SeedPrivateKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::SeedPrivateKey {
+                seed: get::optional_secret(&self.seed, context)
+                    .map_err(|failure| failure.at("seed"))?,
+                key: get::optional_secret(&self.key, context)
+                    .map_err(|failure| failure.at("key"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.seed = put::optional_secret(&rust.seed, owner, context)?;
+            self.key = put::optional_secret(&rust.key, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_seed_private_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyMaterial];
+        const OWNER: usize = std::mem::offset_of!(kmip_seed_private_key, owner);
+    }
+
+    /// *Key Block*: a key with what is needed to use it. The key is one of
+    /// three: `key_material` (bytes: Raw, Opaque, PKCS#1, PKCS#8, X.509...),
+    /// `key_material_structure` (the *Transparent* formats, *Seed Private Key*
+    /// and those of a vendor that are a structure) or `wrapped_key_value`.
+    /// None of them: a server that returns only the description of a key.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_key_block {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub key_format_type: u32,
+        pub key_compression_type: u32,
+        pub key_material: kmip_bytes,
+        pub key_material_structure: *const kmip_item,
+        pub attributes: *const kmip_attributes,
+        pub wrapped_key_value: kmip_bytes,
+        pub cryptographic_algorithm: u32,
+        pub cryptographic_length: *const i32,
+        pub key_wrapping_data: *const kmip_key_wrapping_data,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_key_block {
+        type Rust = crate::mirror::KeyBlock;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::KeyBlock {
+                key_format_type: get::enumeration(&self.key_format_type, context)
+                    .map_err(|failure| failure.at("key_format_type"))?,
+                key_compression_type: get::optional_enumeration(
+                    &self.key_compression_type,
+                    context,
+                )
+                .map_err(|failure| failure.at("key_compression_type"))?,
+                key_material: get::optional_secret(&self.key_material, context)
+                    .map_err(|failure| failure.at("key_material"))?,
+                key_material_structure: get::optional_item(&self.key_material_structure, context)
+                    .map_err(|failure| failure.at("key_material_structure"))?,
+                attributes: get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?,
+                wrapped_key_value: get::optional_secret(&self.wrapped_key_value, context)
+                    .map_err(|failure| failure.at("wrapped_key_value"))?,
+                cryptographic_algorithm: get::optional_enumeration(
+                    &self.cryptographic_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("cryptographic_algorithm"))?,
+                cryptographic_length: get::optional(&self.cryptographic_length, context)
+                    .map_err(|failure| failure.at("cryptographic_length"))?,
+                key_wrapping_data: get::optional_nested(&self.key_wrapping_data, context)
+                    .map_err(|failure| failure.at("key_wrapping_data"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.key_format_type = put::enumeration(&rust.key_format_type, owner, context)?;
+            self.key_compression_type =
+                put::optional_enumeration(&rust.key_compression_type, owner, context)?;
+            self.key_material = put::optional_secret(&rust.key_material, owner, context)?;
+            self.key_material_structure =
+                put::optional_item(&rust.key_material_structure, owner, context)?;
+            self.attributes = put::attributes(&rust.attributes, owner, context)?;
+            self.wrapped_key_value = put::optional_secret(&rust.wrapped_key_value, owner, context)?;
+            self.cryptographic_algorithm =
+                put::optional_enumeration(&rust.cryptographic_algorithm, owner, context)?;
+            self.cryptographic_length = put::optional(&rust.cryptographic_length, owner, context)?;
+            self.key_wrapping_data = put::optional_nested(&rust.key_wrapping_data, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_key_block {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::KeyBlock];
+        const OWNER: usize = std::mem::offset_of!(kmip_key_block, owner);
+    }
+
+    /// *Certificate*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_certificate {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub certificate_type: u32,
+        pub certificate_value: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_certificate {
+        type Rust = kmipkit::protocol::objects::Certificate;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::Certificate {
+                certificate_type: get::enumeration(&self.certificate_type, context)
+                    .map_err(|failure| failure.at("certificate_type"))?,
+                certificate_value: get::bytes(&self.certificate_value, context)
+                    .map_err(|failure| failure.at("certificate_value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.certificate_type = put::enumeration(&rust.certificate_type, owner, context)?;
+            self.certificate_value = put::bytes(&rust.certificate_value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_certificate {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Certificate];
+        const OWNER: usize = std::mem::offset_of!(kmip_certificate, owner);
+    }
+
+    /// *Certificate Request*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_certificate_request {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub certificate_request_type: u32,
+        pub certificate_request_value: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_certificate_request {
+        type Rust = kmipkit::protocol::objects::CertificateRequest;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::CertificateRequest {
+                certificate_request_type: get::enumeration(&self.certificate_request_type, context)
+                    .map_err(|failure| failure.at("certificate_request_type"))?,
+                certificate_request_value: get::bytes(&self.certificate_request_value, context)
+                    .map_err(|failure| failure.at("certificate_request_value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.certificate_request_type =
+                put::enumeration(&rust.certificate_request_type, owner, context)?;
+            self.certificate_request_value =
+                put::bytes(&rust.certificate_request_value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_certificate_request {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::CertificateRequest];
+        const OWNER: usize = std::mem::offset_of!(kmip_certificate_request, owner);
+    }
+
+    /// *Opaque Object*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_opaque_object {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub opaque_data_type: u32,
+        pub opaque_data_value: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_opaque_object {
+        type Rust = kmipkit::protocol::objects::OpaqueObject;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::OpaqueObject {
+                opaque_data_type: get::value(&self.opaque_data_type, context)
+                    .map_err(|failure| failure.at("opaque_data_type"))?,
+                opaque_data_value: get::secret(&self.opaque_data_value, context)
+                    .map_err(|failure| failure.at("opaque_data_value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.opaque_data_type = put::value(&rust.opaque_data_type, owner, context)?;
+            self.opaque_data_value = put::secret(&rust.opaque_data_value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_opaque_object {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::OpaqueObject];
+        const OWNER: usize = std::mem::offset_of!(kmip_opaque_object, owner);
+    }
+
+    /// *PGP Key*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_pgp_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub pgp_key_version: i32,
+        pub key_block: *const kmip_key_block,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_pgp_key {
+        type Rust = kmipkit::protocol::objects::PgpKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::PgpKey {
+                pgp_key_version: get::value(&self.pgp_key_version, context)
+                    .map_err(|failure| failure.at("pgp_key_version"))?,
+                key_block: get::nested(&self.key_block, context)
+                    .map_err(|failure| failure.at("key_block"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.pgp_key_version = put::value(&rust.pgp_key_version, owner, context)?;
+            self.key_block = put::nested(&rust.key_block, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_pgp_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::PgpKey];
+        const OWNER: usize = std::mem::offset_of!(kmip_pgp_key, owner);
+    }
+
+    /// *Private Key*: the private half of an asymmetric key pair.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_private_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub key_block: *const kmip_key_block,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_private_key {
+        type Rust = crate::mirror::PrivateKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::PrivateKey {
+                key_block: get::nested(&self.key_block, context)
+                    .map_err(|failure| failure.at("key_block"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.key_block = put::nested(&rust.key_block, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_private_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::PrivateKey];
+        const OWNER: usize = std::mem::offset_of!(kmip_private_key, owner);
+    }
+
+    /// *Public Key*: the public half of an asymmetric key pair.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_public_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub key_block: *const kmip_key_block,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_public_key {
+        type Rust = crate::mirror::PublicKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::PublicKey {
+                key_block: get::nested(&self.key_block, context)
+                    .map_err(|failure| failure.at("key_block"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.key_block = put::nested(&rust.key_block, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_public_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::PublicKey];
+        const OWNER: usize = std::mem::offset_of!(kmip_public_key, owner);
+    }
+
+    /// *Secret Data*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_secret_data {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub secret_data_type: u32,
+        pub key_block: *const kmip_key_block,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_secret_data {
+        type Rust = kmipkit::protocol::objects::SecretData;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::SecretData {
+                secret_data_type: get::enumeration(&self.secret_data_type, context)
+                    .map_err(|failure| failure.at("secret_data_type"))?,
+                key_block: get::nested(&self.key_block, context)
+                    .map_err(|failure| failure.at("key_block"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.secret_data_type = put::enumeration(&rust.secret_data_type, owner, context)?;
+            self.key_block = put::nested(&rust.key_block, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_secret_data {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::SecretData];
+        const OWNER: usize = std::mem::offset_of!(kmip_secret_data, owner);
+    }
+
+    /// *Split Key*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_split_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub split_key_parts: i32,
+        pub key_part_identifier: i32,
+        pub split_key_threshold: i32,
+        pub split_key_method: u32,
+        pub prime_field_size: kmip_bytes,
+        pub key_block: *const kmip_key_block,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_split_key {
+        type Rust = kmipkit::protocol::objects::SplitKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::SplitKey {
+                split_key_parts: get::value(&self.split_key_parts, context)
+                    .map_err(|failure| failure.at("split_key_parts"))?,
+                key_part_identifier: get::value(&self.key_part_identifier, context)
+                    .map_err(|failure| failure.at("key_part_identifier"))?,
+                split_key_threshold: get::value(&self.split_key_threshold, context)
+                    .map_err(|failure| failure.at("split_key_threshold"))?,
+                split_key_method: get::enumeration(&self.split_key_method, context)
+                    .map_err(|failure| failure.at("split_key_method"))?,
+                prime_field_size: get::optional_bytes(&self.prime_field_size, context)
+                    .map_err(|failure| failure.at("prime_field_size"))?,
+                key_block: get::nested(&self.key_block, context)
+                    .map_err(|failure| failure.at("key_block"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.split_key_parts = put::value(&rust.split_key_parts, owner, context)?;
+            self.key_part_identifier = put::value(&rust.key_part_identifier, owner, context)?;
+            self.split_key_threshold = put::value(&rust.split_key_threshold, owner, context)?;
+            self.split_key_method = put::enumeration(&rust.split_key_method, owner, context)?;
+            self.prime_field_size = put::optional_bytes(&rust.prime_field_size, owner, context)?;
+            self.key_block = put::nested(&rust.key_block, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_split_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::SplitKey];
+        const OWNER: usize = std::mem::offset_of!(kmip_split_key, owner);
+    }
+
+    /// *Symmetric Key*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_symmetric_key {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub key_block: *const kmip_key_block,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_symmetric_key {
+        type Rust = crate::mirror::SymmetricKey;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::SymmetricKey {
+                key_block: get::nested(&self.key_block, context)
+                    .map_err(|failure| failure.at("key_block"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.key_block = put::nested(&rust.key_block, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_symmetric_key {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::SymmetricKey];
+        const OWNER: usize = std::mem::offset_of!(kmip_symmetric_key, owner);
+    }
+
+    /// *Password Credential*: a password a server stores for a user, in the clear
+    /// or salted and hashed. KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_password_credential {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub password: *const c_char,
+        pub password_salt: kmip_bytes,
+        pub password_salt_algorithm: u32,
+        pub salted_password: kmip_bytes,
+        pub iteration_count: *const i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_password_credential {
+        type Rust = kmipkit::protocol::objects::PasswordCredential;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::PasswordCredential {
+                password: get::optional_secret_text(&self.password, context)
+                    .map_err(|failure| failure.at("password"))?,
+                password_salt: get::optional_bytes(&self.password_salt, context)
+                    .map_err(|failure| failure.at("password_salt"))?,
+                password_salt_algorithm: get::optional_enumeration(
+                    &self.password_salt_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("password_salt_algorithm"))?,
+                salted_password: get::optional_secret(&self.salted_password, context)
+                    .map_err(|failure| failure.at("salted_password"))?,
+                iteration_count: get::optional(&self.iteration_count, context)
+                    .map_err(|failure| failure.at("iteration_count"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.password = put::optional_secret_text(&rust.password, owner, context)?;
+            self.password_salt = put::optional_bytes(&rust.password_salt, owner, context)?;
+            self.password_salt_algorithm =
+                put::optional_enumeration(&rust.password_salt_algorithm, owner, context)?;
+            self.salted_password = put::optional_secret(&rust.salted_password, owner, context)?;
+            self.iteration_count = put::optional(&rust.iteration_count, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_password_credential {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::PasswordCredential];
+        const OWNER: usize = std::mem::offset_of!(kmip_password_credential, owner);
+    }
+
+    /// *Device Credential*: what identifies a device. KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_device_credential {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub device_serial_number: *const c_char,
+        pub device_identifier: *const c_char,
+        pub network_identifier: *const c_char,
+        pub machine_identifier: *const c_char,
+        pub media_identifier: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_device_credential {
+        type Rust = kmipkit::protocol::objects::DeviceCredential;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::DeviceCredential {
+                device_serial_number: get::optional_text(&self.device_serial_number, context)
+                    .map_err(|failure| failure.at("device_serial_number"))?,
+                device_identifier: get::optional_text(&self.device_identifier, context)
+                    .map_err(|failure| failure.at("device_identifier"))?,
+                network_identifier: get::optional_text(&self.network_identifier, context)
+                    .map_err(|failure| failure.at("network_identifier"))?,
+                machine_identifier: get::optional_text(&self.machine_identifier, context)
+                    .map_err(|failure| failure.at("machine_identifier"))?,
+                media_identifier: get::optional_text(&self.media_identifier, context)
+                    .map_err(|failure| failure.at("media_identifier"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.device_serial_number =
+                put::optional_whole_text(&rust.device_serial_number, owner, context)?;
+            self.device_identifier =
+                put::optional_whole_text(&rust.device_identifier, owner, context)?;
+            self.network_identifier =
+                put::optional_whole_text(&rust.network_identifier, owner, context)?;
+            self.machine_identifier =
+                put::optional_whole_text(&rust.machine_identifier, owner, context)?;
+            self.media_identifier =
+                put::optional_whole_text(&rust.media_identifier, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_device_credential {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::DeviceCredential];
+        const OWNER: usize = std::mem::offset_of!(kmip_device_credential, owner);
+    }
+
+    /// *One Time Password Credential*: the parameters of a one-time password
+    /// generator. KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_otp_credential {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub otp_algorithm: u32,
+        pub otp_digest: u32,
+        pub otp_serial: *const c_char,
+        pub otp_seed: kmip_bytes,
+        pub otp_interval: *const u32,
+        pub otp_digits: *const i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_otp_credential {
+        type Rust = kmipkit::protocol::objects::OtpCredential;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::OtpCredential {
+                otp_algorithm: get::enumeration(&self.otp_algorithm, context)
+                    .map_err(|failure| failure.at("otp_algorithm"))?,
+                otp_digest: get::optional_enumeration(&self.otp_digest, context)
+                    .map_err(|failure| failure.at("otp_digest"))?,
+                otp_serial: get::optional_text(&self.otp_serial, context)
+                    .map_err(|failure| failure.at("otp_serial"))?,
+                otp_seed: get::optional_secret(&self.otp_seed, context)
+                    .map_err(|failure| failure.at("otp_seed"))?,
+                otp_interval: get::optional(&self.otp_interval, context)
+                    .map_err(|failure| failure.at("otp_interval"))?,
+                otp_digits: get::optional(&self.otp_digits, context)
+                    .map_err(|failure| failure.at("otp_digits"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.otp_algorithm = put::enumeration(&rust.otp_algorithm, owner, context)?;
+            self.otp_digest = put::optional_enumeration(&rust.otp_digest, owner, context)?;
+            self.otp_serial = put::optional_whole_text(&rust.otp_serial, owner, context)?;
+            self.otp_seed = put::optional_secret(&rust.otp_seed, owner, context)?;
+            self.otp_interval = put::optional(&rust.otp_interval, owner, context)?;
+            self.otp_digits = put::optional(&rust.otp_digits, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_otp_credential {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::OtpCredential];
+        const OWNER: usize = std::mem::offset_of!(kmip_otp_credential, owner);
+    }
+
+    /// *Hashed Password Credential*: the two hashes a server compares a hashed
+    /// password credential against. KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_hashed_password_credential {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub hashing_algorithm: u32,
+        pub hashed_username_password: kmip_bytes,
+        pub hashed_password_username: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_hashed_password_credential {
+        type Rust = kmipkit::protocol::objects::HashedPasswordCredential;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::objects::HashedPasswordCredential {
+                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
+                    .map_err(|failure| failure.at("hashing_algorithm"))?,
+                hashed_username_password: get::secret(&self.hashed_username_password, context)
+                    .map_err(|failure| failure.at("hashed_username_password"))?,
+                hashed_password_username: get::secret(&self.hashed_password_username, context)
+                    .map_err(|failure| failure.at("hashed_password_username"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.hashing_algorithm =
+                put::optional_enumeration(&rust.hashing_algorithm, owner, context)?;
+            self.hashed_username_password =
+                put::secret(&rust.hashed_username_password, owner, context)?;
+            self.hashed_password_username =
+                put::secret(&rust.hashed_password_username, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_hashed_password_credential {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::HashedPasswordCredential];
+        const OWNER: usize = std::mem::offset_of!(kmip_hashed_password_credential, owner);
+    }
+
+    /// A *Nonce*: issued by the server in a response header and returned by the
+    /// client in an attestation credential.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_nonce {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub id: kmip_bytes,
+        pub value: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_nonce {
+        type Rust = kmipkit::protocol::credential::Nonce;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::credential::Nonce {
+                id: get::bytes(&self.id, context).map_err(|failure| failure.at("id"))?,
+                value: get::bytes(&self.value, context).map_err(|failure| failure.at("value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.id = put::bytes(&rust.id, owner, context)?;
+            self.value = put::bytes(&rust.value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_nonce {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Nonce];
+        const OWNER: usize = std::mem::offset_of!(kmip_nonce, owner);
+    }
+
+    /// A *Ticket*, returned by the *Login* operation.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_ticket {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub ticket_type: u32,
+        pub ticket_value: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_ticket {
+        type Rust = kmipkit::protocol::credential::Ticket;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::credential::Ticket {
+                ticket_type: get::enumeration(&self.ticket_type, context)
+                    .map_err(|failure| failure.at("ticket_type"))?,
+                ticket_value: get::secret(&self.ticket_value, context)
+                    .map_err(|failure| failure.at("ticket_value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.ticket_type = put::enumeration(&rust.ticket_type, owner, context)?;
+            self.ticket_value = put::secret(&rust.ticket_value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_ticket {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Ticket];
+        const OWNER: usize = std::mem::offset_of!(kmip_ticket, owner);
+    }
+
+    /// A *Credential* of type *Username and Password*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_username_and_password {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub username: *const c_char,
+        pub password: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_username_and_password {
+        type Rust = crate::mirror::CredentialUsernameAndPassword;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialUsernameAndPassword {
+                username: get::text(&self.username, context)
+                    .map_err(|failure| failure.at("username"))?,
+                password: get::optional_secret_text(&self.password, context)
+                    .map_err(|failure| failure.at("password"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.username = put::whole_text(&rust.username, owner, context)?;
+            self.password = put::optional_secret_text(&rust.password, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_username_and_password {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_username_and_password, owner);
+    }
+
+    /// A *Credential* of type *Device*: identifies a device rather than a
+    /// person.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_device {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub device_serial_number: *const c_char,
+        pub password: *const c_char,
+        pub device_identifier: *const c_char,
+        pub network_identifier: *const c_char,
+        pub machine_identifier: *const c_char,
+        pub media_identifier: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_device {
+        type Rust = crate::mirror::CredentialDevice;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialDevice {
+                device_serial_number: get::optional_text(&self.device_serial_number, context)
+                    .map_err(|failure| failure.at("device_serial_number"))?,
+                password: get::optional_secret_text(&self.password, context)
+                    .map_err(|failure| failure.at("password"))?,
+                device_identifier: get::optional_text(&self.device_identifier, context)
+                    .map_err(|failure| failure.at("device_identifier"))?,
+                network_identifier: get::optional_text(&self.network_identifier, context)
+                    .map_err(|failure| failure.at("network_identifier"))?,
+                machine_identifier: get::optional_text(&self.machine_identifier, context)
+                    .map_err(|failure| failure.at("machine_identifier"))?,
+                media_identifier: get::optional_text(&self.media_identifier, context)
+                    .map_err(|failure| failure.at("media_identifier"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.device_serial_number =
+                put::optional_whole_text(&rust.device_serial_number, owner, context)?;
+            self.password = put::optional_secret_text(&rust.password, owner, context)?;
+            self.device_identifier =
+                put::optional_whole_text(&rust.device_identifier, owner, context)?;
+            self.network_identifier =
+                put::optional_whole_text(&rust.network_identifier, owner, context)?;
+            self.machine_identifier =
+                put::optional_whole_text(&rust.machine_identifier, owner, context)?;
+            self.media_identifier =
+                put::optional_whole_text(&rust.media_identifier, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_device {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_device, owner);
+    }
+
+    /// A *Credential* of type *Attestation*: proof of the state of the
+    /// client's platform.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_attestation {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub nonce: *const kmip_nonce,
+        pub attestation_type: u32,
+        pub attestation_measurement: kmip_bytes,
+        pub attestation_assertion: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_attestation {
+        type Rust = crate::mirror::CredentialAttestation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialAttestation {
+                nonce: get::nested(&self.nonce, context).map_err(|failure| failure.at("nonce"))?,
+                attestation_type: get::enumeration(&self.attestation_type, context)
+                    .map_err(|failure| failure.at("attestation_type"))?,
+                attestation_measurement: get::optional_bytes(
+                    &self.attestation_measurement,
+                    context,
+                )
+                .map_err(|failure| failure.at("attestation_measurement"))?,
+                attestation_assertion: get::optional_bytes(&self.attestation_assertion, context)
+                    .map_err(|failure| failure.at("attestation_assertion"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.nonce = put::nested(&rust.nonce, owner, context)?;
+            self.attestation_type = put::enumeration(&rust.attestation_type, owner, context)?;
+            self.attestation_measurement =
+                put::optional_bytes(&rust.attestation_measurement, owner, context)?;
+            self.attestation_assertion =
+                put::optional_bytes(&rust.attestation_assertion, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_attestation {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_attestation, owner);
+    }
+
+    /// A *Credential* of type *One Time Password*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_one_time_password {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub username: *const c_char,
+        pub password: *const c_char,
+        pub one_time_password: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_one_time_password {
+        type Rust = crate::mirror::CredentialOneTimePassword;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialOneTimePassword {
+                username: get::text(&self.username, context)
+                    .map_err(|failure| failure.at("username"))?,
+                password: get::optional_secret_text(&self.password, context)
+                    .map_err(|failure| failure.at("password"))?,
+                one_time_password: get::secret_text(&self.one_time_password, context)
+                    .map_err(|failure| failure.at("one_time_password"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.username = put::whole_text(&rust.username, owner, context)?;
+            self.password = put::optional_secret_text(&rust.password, owner, context)?;
+            self.one_time_password = put::secret_text(&rust.one_time_password, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_one_time_password {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_one_time_password, owner);
+    }
+
+    /// A *Credential* of type *Hashed Password*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_hashed_password {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub username: *const c_char,
+        pub timestamp: i64,
+        pub hashing_algorithm: u32,
+        pub hashed_password: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_hashed_password {
+        type Rust = crate::mirror::CredentialHashedPassword;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialHashedPassword {
+                username: get::text(&self.username, context)
+                    .map_err(|failure| failure.at("username"))?,
+                timestamp: get::value(&self.timestamp, context)
+                    .map_err(|failure| failure.at("timestamp"))?,
+                hashing_algorithm: get::optional_enumeration(&self.hashing_algorithm, context)
+                    .map_err(|failure| failure.at("hashing_algorithm"))?,
+                hashed_password: get::secret(&self.hashed_password, context)
+                    .map_err(|failure| failure.at("hashed_password"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.username = put::whole_text(&rust.username, owner, context)?;
+            self.timestamp = put::value(&rust.timestamp, owner, context)?;
+            self.hashing_algorithm =
+                put::optional_enumeration(&rust.hashing_algorithm, owner, context)?;
+            self.hashed_password = put::secret(&rust.hashed_password, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_hashed_password {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_hashed_password, owner);
+    }
+
+    /// A *Credential* of type *Ticket*: a ticket obtained from a previous
+    /// *Login*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_ticket {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub ticket: *const kmip_ticket,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_ticket {
+        type Rust = crate::mirror::CredentialTicket;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialTicket {
+                ticket: get::nested(&self.ticket, context)
+                    .map_err(|failure| failure.at("ticket"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.ticket = put::nested(&rust.ticket, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_ticket {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_ticket, owner);
+    }
+
+    /// A *Credential* of type *Password*: a password alone, in the clear or
+    /// salted; one of the two is required. KMIP 3.0, which names the type and
+    /// gives its value no layout: these are the fields of the *Password
+    /// Credential* object.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_password {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub password: *const c_char,
+        pub password_salt: kmip_bytes,
+        pub password_salt_algorithm: u32,
+        pub salted_password: kmip_bytes,
+        pub iteration_count: *const i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_password {
+        type Rust = crate::mirror::CredentialPassword;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialPassword {
+                password: get::optional_secret_text(&self.password, context)
+                    .map_err(|failure| failure.at("password"))?,
+                password_salt: get::optional_bytes(&self.password_salt, context)
+                    .map_err(|failure| failure.at("password_salt"))?,
+                password_salt_algorithm: get::optional_enumeration(
+                    &self.password_salt_algorithm,
+                    context,
+                )
+                .map_err(|failure| failure.at("password_salt_algorithm"))?,
+                salted_password: get::optional_secret(&self.salted_password, context)
+                    .map_err(|failure| failure.at("salted_password"))?,
+                iteration_count: get::optional(&self.iteration_count, context)
+                    .map_err(|failure| failure.at("iteration_count"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.password = put::optional_secret_text(&rust.password, owner, context)?;
+            self.password_salt = put::optional_bytes(&rust.password_salt, owner, context)?;
+            self.password_salt_algorithm =
+                put::optional_enumeration(&rust.password_salt_algorithm, owner, context)?;
+            self.salted_password = put::optional_secret(&rust.salted_password, owner, context)?;
+            self.iteration_count = put::optional(&rust.iteration_count, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_password {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_password, owner);
+    }
+
+    /// A *Credential* of type *Certificate*: the certificate of who sends the
+    /// request. KMIP 3.0, which names the type and gives its value no layout:
+    /// these are the fields of the *Certificate* object.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_certificate {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub certificate_type: u32,
+        pub certificate_value: kmip_bytes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_certificate {
+        type Rust = crate::mirror::CredentialCertificate;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(crate::mirror::CredentialCertificate {
+                certificate_type: get::enumeration(&self.certificate_type, context)
+                    .map_err(|failure| failure.at("certificate_type"))?,
+                certificate_value: get::bytes(&self.certificate_value, context)
+                    .map_err(|failure| failure.at("certificate_value"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.certificate_type = put::enumeration(&rust.certificate_type, owner, context)?;
+            self.certificate_value = put::bytes(&rust.certificate_value, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_certificate {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Credential];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_certificate, owner);
+    }
+
+    /// *Derivation Parameters*: the inputs of a key derivation besides the
+    /// key.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_derivation_parameters {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub cryptographic_parameters: *const kmip_cryptographic_parameters,
+        pub initialization_vector: kmip_bytes,
+        pub derivation_data: kmip_list<kmip_bytes>,
+        pub salt: kmip_bytes,
+        pub iteration_count: *const i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_derivation_parameters {
+        type Rust = kmipkit::protocol::operations::DerivationParameters;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::DerivationParameters {
+                cryptographic_parameters: get::optional_nested(
+                    &self.cryptographic_parameters,
+                    context,
+                )
+                .map_err(|failure| failure.at("cryptographic_parameters"))?,
+                initialization_vector: get::optional_bytes(&self.initialization_vector, context)
+                    .map_err(|failure| failure.at("initialization_vector"))?,
+                derivation_data: get::secrets(&self.derivation_data, context)
+                    .map_err(|failure| failure.at("derivation_data"))?,
+                salt: get::optional_bytes(&self.salt, context)
+                    .map_err(|failure| failure.at("salt"))?,
+                iteration_count: get::optional(&self.iteration_count, context)
+                    .map_err(|failure| failure.at("iteration_count"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.cryptographic_parameters =
+                put::optional_nested(&rust.cryptographic_parameters, owner, context)?;
+            self.initialization_vector =
+                put::optional_bytes(&rust.initialization_vector, owner, context)?;
+            self.derivation_data = put::secrets(&rust.derivation_data, owner, context)?;
+            self.salt = put::optional_bytes(&rust.salt, owner, context)?;
+            self.iteration_count = put::optional(&rust.iteration_count, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_derivation_parameters {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::DerivationParameters];
+        const OWNER: usize = std::mem::offset_of!(kmip_derivation_parameters, owner);
+    }
+
+    /// *Operations*: a list of operations.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_operations {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub operations: kmip_list<u32>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_operations {
+        type Rust = kmipkit::protocol::operations::Operations;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::Operations {
+                operations: get::enumerations(&self.operations, context)
+                    .map_err(|failure| failure.at("operations"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.operations = put::enumerations(&rust.operations, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_operations {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Operations];
+        const OWNER: usize = std::mem::offset_of!(kmip_operations, owner);
+    }
+
+    /// *Object Types*: a list of object types.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_object_types {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub object_types: kmip_list<u32>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_object_types {
+        type Rust = kmipkit::protocol::operations::ObjectTypes;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ObjectTypes {
+                object_types: get::enumerations(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.object_types = put::enumerations(&rust.object_types, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_object_types {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ObjectTypes];
+        const OWNER: usize = std::mem::offset_of!(kmip_object_types, owner);
+    }
+
+    /// *Object Groups*: a list of object groups.
+    ///
+    /// KMIP 2.x names each group with an *Object Group* Text String
+    /// ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
+    /// Link*, a Reference or a Name Reference ([`Identifier::Reference`],
+    /// [`Identifier::Name`]).
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_object_groups {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub groups: kmip_list<kmip_id>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_object_groups {
+        type Rust = kmipkit::protocol::operations::ObjectGroups;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ObjectGroups {
+                groups: get::ids(&self.groups, context).map_err(|failure| failure.at("groups"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.groups = put::ids(&rust.groups, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_object_groups {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ObjectGroups];
+        const OWNER: usize = std::mem::offset_of!(kmip_object_groups, owner);
+    }
+
+    /// *Object Defaults*: the attributes the server gives to new objects of
+    /// some types when the client does not.
+    ///
+    /// The specification's table has one *Object Type*; its test cases use
+    /// either that or an *Object Types* list, so both are accepted and at
+    /// least one is expected.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_object_defaults {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub object_type: u32,
+        pub object_types: *const kmip_object_types,
+        pub attributes: *const kmip_attributes,
+        pub object_groups: *const kmip_object_groups,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_object_defaults {
+        type Rust = kmipkit::protocol::operations::ObjectDefaults;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ObjectDefaults {
+                object_type: get::optional_enumeration(&self.object_type, context)
+                    .map_err(|failure| failure.at("object_type"))?,
+                object_types: get::optional_nested(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?,
+                attributes: get::attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?,
+                object_groups: get::optional_nested(&self.object_groups, context)
+                    .map_err(|failure| failure.at("object_groups"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.object_type = put::optional_enumeration(&rust.object_type, owner, context)?;
+            self.object_types = put::optional_nested(&rust.object_types, owner, context)?;
+            self.attributes = put::attributes(&rust.attributes, owner, context)?;
+            self.object_groups = put::optional_nested(&rust.object_groups, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_object_defaults {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ObjectDefaults];
+        const OWNER: usize = std::mem::offset_of!(kmip_object_defaults, owner);
+    }
+
+    /// *Defaults Information*: the defaults of the server.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_defaults_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub object_defaults: kmip_list<*const kmip_object_defaults>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_defaults_information {
+        type Rust = kmipkit::protocol::operations::DefaultsInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::DefaultsInformation {
+                object_defaults: get::nested_list(&self.object_defaults, context)
+                    .map_err(|failure| failure.at("object_defaults"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.object_defaults = put::nested_list(&rust.object_defaults, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_defaults_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::DefaultsInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_defaults_information, owner);
+    }
+
+    /// *Constraint*: attribute values the server requires of some objects.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_constraint {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub object_types: *const kmip_object_types,
+        pub object_groups: *const kmip_object_groups,
+        pub attributes: *const kmip_attributes,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_constraint {
+        type Rust = kmipkit::protocol::operations::Constraint;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::Constraint {
+                object_types: get::optional_nested(&self.object_types, context)
+                    .map_err(|failure| failure.at("object_types"))?,
+                object_groups: get::optional_nested(&self.object_groups, context)
+                    .map_err(|failure| failure.at("object_groups"))?,
+                attributes: get::optional_attributes(&self.attributes, context)
+                    .map_err(|failure| failure.at("attributes"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.object_types = put::optional_nested(&rust.object_types, owner, context)?;
+            self.object_groups = put::optional_nested(&rust.object_groups, owner, context)?;
+            self.attributes = put::optional_attributes(&rust.attributes, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_constraint {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Constraint];
+        const OWNER: usize = std::mem::offset_of!(kmip_constraint, owner);
+    }
+
+    /// *Constraints*: the constraints the server applies.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_constraints {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub constraints: kmip_list<*const kmip_constraint>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_constraints {
+        type Rust = kmipkit::protocol::operations::Constraints;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::Constraints {
+                constraints: get::nested_list(&self.constraints, context)
+                    .map_err(|failure| failure.at("constraints"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.constraints = put::nested_list(&rust.constraints, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_constraints {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Constraints];
+        const OWNER: usize = std::mem::offset_of!(kmip_constraints, owner);
+    }
+
+    /// *Objects*: a list of managed objects.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_objects {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub unique_identifiers: kmip_list<kmip_id>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_objects {
+        type Rust = kmipkit::protocol::operations::Objects;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::Objects {
+                unique_identifiers: get::ids(&self.unique_identifiers, context)
+                    .map_err(|failure| failure.at("unique_identifiers"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.unique_identifiers = put::ids(&rust.unique_identifiers, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_objects {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Objects];
+        const OWNER: usize = std::mem::offset_of!(kmip_objects, owner);
+    }
+
+    /// *Right*: something the holder of a ticket may do.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_right {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub usage_limits: *const kmip_usage_limits,
+        pub operations: *const kmip_operations,
+        pub objects: *const kmip_objects,
+        pub object_groups: *const kmip_object_groups,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_right {
+        type Rust = kmipkit::protocol::operations::Right;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::Right {
+                usage_limits: get::optional_nested(&self.usage_limits, context)
+                    .map_err(|failure| failure.at("usage_limits"))?,
+                operations: get::optional_nested(&self.operations, context)
+                    .map_err(|failure| failure.at("operations"))?,
+                objects: get::optional_nested(&self.objects, context)
+                    .map_err(|failure| failure.at("objects"))?,
+                object_groups: get::optional_nested(&self.object_groups, context)
+                    .map_err(|failure| failure.at("object_groups"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.usage_limits = put::optional_nested(&rust.usage_limits, owner, context)?;
+            self.operations = put::optional_nested(&rust.operations, owner, context)?;
+            self.objects = put::optional_nested(&rust.objects, owner, context)?;
+            self.object_groups = put::optional_nested(&rust.object_groups, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_right {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Right];
+        const OWNER: usize = std::mem::offset_of!(kmip_right, owner);
+    }
+
+    /// *Rights*: what the holder of a ticket may do.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_rights {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub rights: kmip_list<*const kmip_right>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_rights {
+        type Rust = kmipkit::protocol::operations::Rights;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::Rights {
+                rights: get::nested_list(&self.rights, context)
+                    .map_err(|failure| failure.at("rights"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.rights = put::nested_list(&rust.rights, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_rights {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::Rights];
+        const OWNER: usize = std::mem::offset_of!(kmip_rights, owner);
+    }
+
+    /// *Server Information*: what a server says about itself. All of it is for
+    /// people to read; none of it has a format.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_server_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub server_name: *const c_char,
+        pub server_serial_number: *const c_char,
+        pub server_version: *const c_char,
+        pub server_load: *const c_char,
+        pub product_name: *const c_char,
+        pub build_level: *const c_char,
+        pub build_date: *const c_char,
+        pub cluster_info: *const c_char,
+        pub alternate_failover_endpoints: kmip_list<*const c_char>,
+        pub vendor_specific: kmip_list<*const kmip_item>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_server_information {
+        type Rust = kmipkit::protocol::operations::ServerInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ServerInformation {
+                server_name: get::optional_text(&self.server_name, context)
+                    .map_err(|failure| failure.at("server_name"))?,
+                server_serial_number: get::optional_text(&self.server_serial_number, context)
+                    .map_err(|failure| failure.at("server_serial_number"))?,
+                server_version: get::optional_text(&self.server_version, context)
+                    .map_err(|failure| failure.at("server_version"))?,
+                server_load: get::optional_text(&self.server_load, context)
+                    .map_err(|failure| failure.at("server_load"))?,
+                product_name: get::optional_text(&self.product_name, context)
+                    .map_err(|failure| failure.at("product_name"))?,
+                build_level: get::optional_text(&self.build_level, context)
+                    .map_err(|failure| failure.at("build_level"))?,
+                build_date: get::optional_text(&self.build_date, context)
+                    .map_err(|failure| failure.at("build_date"))?,
+                cluster_info: get::optional_text(&self.cluster_info, context)
+                    .map_err(|failure| failure.at("cluster_info"))?,
+                alternate_failover_endpoints: get::texts(
+                    &self.alternate_failover_endpoints,
+                    context,
+                )
+                .map_err(|failure| failure.at("alternate_failover_endpoints"))?,
+                vendor_specific: get::items(&self.vendor_specific, context)
+                    .map_err(|failure| failure.at("vendor_specific"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.server_name = put::optional_whole_text(&rust.server_name, owner, context)?;
+            self.server_serial_number =
+                put::optional_whole_text(&rust.server_serial_number, owner, context)?;
+            self.server_version = put::optional_whole_text(&rust.server_version, owner, context)?;
+            self.server_load = put::optional_whole_text(&rust.server_load, owner, context)?;
+            self.product_name = put::optional_whole_text(&rust.product_name, owner, context)?;
+            self.build_level = put::optional_whole_text(&rust.build_level, owner, context)?;
+            self.build_date = put::optional_whole_text(&rust.build_date, owner, context)?;
+            self.cluster_info = put::optional_whole_text(&rust.cluster_info, owner, context)?;
+            self.alternate_failover_endpoints =
+                put::whole_texts(&rust.alternate_failover_endpoints, owner, context)?;
+            self.vendor_specific = put::items(&rust.vendor_specific, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_server_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ServerInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_server_information, owner);
+    }
+
+    /// *Extension Information*: an item a vendor added to the protocol.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_extension_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub extension_name: *const c_char,
+        pub extension_tag: *const i32,
+        pub extension_type: u32,
+        pub extension_enumeration: *const i32,
+        pub extension_attribute: *const bool,
+        pub extension_parent_structure_tag: *const i32,
+        pub extension_description: *const c_char,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_extension_information {
+        type Rust = kmipkit::protocol::operations::ExtensionInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ExtensionInformation {
+                extension_name: get::text(&self.extension_name, context)
+                    .map_err(|failure| failure.at("extension_name"))?,
+                extension_tag: get::optional(&self.extension_tag, context)
+                    .map_err(|failure| failure.at("extension_tag"))?,
+                extension_type: get::optional_enumeration(&self.extension_type, context)
+                    .map_err(|failure| failure.at("extension_type"))?,
+                extension_enumeration: get::optional(&self.extension_enumeration, context)
+                    .map_err(|failure| failure.at("extension_enumeration"))?,
+                extension_attribute: get::optional(&self.extension_attribute, context)
+                    .map_err(|failure| failure.at("extension_attribute"))?,
+                extension_parent_structure_tag: get::optional(
+                    &self.extension_parent_structure_tag,
+                    context,
+                )
+                .map_err(|failure| failure.at("extension_parent_structure_tag"))?,
+                extension_description: get::optional_text(&self.extension_description, context)
+                    .map_err(|failure| failure.at("extension_description"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.extension_name = put::whole_text(&rust.extension_name, owner, context)?;
+            self.extension_tag = put::optional(&rust.extension_tag, owner, context)?;
+            self.extension_type = put::optional_enumeration(&rust.extension_type, owner, context)?;
+            self.extension_enumeration =
+                put::optional(&rust.extension_enumeration, owner, context)?;
+            self.extension_attribute = put::optional(&rust.extension_attribute, owner, context)?;
+            self.extension_parent_structure_tag =
+                put::optional(&rust.extension_parent_structure_tag, owner, context)?;
+            self.extension_description =
+                put::optional_whole_text(&rust.extension_description, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_extension_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ExtensionInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_extension_information, owner);
+    }
+
+    /// *Profile Version*.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_profile_version_number {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub major: i32,
+        pub minor: i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_profile_version_number {
+        type Rust = kmipkit::protocol::operations::ProfileVersion;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ProfileVersion {
+                major: get::value(&self.major, context).map_err(|failure| failure.at("major"))?,
+                minor: get::value(&self.minor, context).map_err(|failure| failure.at("minor"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.major = put::value(&rust.major, owner, context)?;
+            self.minor = put::value(&rust.minor, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_profile_version_number {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ProfileVersion];
+        const OWNER: usize = std::mem::offset_of!(kmip_profile_version_number, owner);
+    }
+
+    /// *Profile Information*: a profile the server conforms to.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_profile_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub profile_name: u32,
+        pub profile_version: *const kmip_profile_version_number,
+        pub server_uri: *const c_char,
+        pub server_port: *const i32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_profile_information {
+        type Rust = kmipkit::protocol::operations::ProfileInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ProfileInformation {
+                profile_name: get::enumeration(&self.profile_name, context)
+                    .map_err(|failure| failure.at("profile_name"))?,
+                profile_version: get::optional_nested(&self.profile_version, context)
+                    .map_err(|failure| failure.at("profile_version"))?,
+                server_uri: get::optional_text(&self.server_uri, context)
+                    .map_err(|failure| failure.at("server_uri"))?,
+                server_port: get::optional(&self.server_port, context)
+                    .map_err(|failure| failure.at("server_port"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.profile_name = put::enumeration(&rust.profile_name, owner, context)?;
+            self.profile_version = put::optional_nested(&rust.profile_version, owner, context)?;
+            self.server_uri = put::optional_whole_text(&rust.server_uri, owner, context)?;
+            self.server_port = put::optional(&rust.server_port, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_profile_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ProfileInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_profile_information, owner);
+    }
+
+    /// *Validation Information*: a formal validation of the server, such as
+    /// one of FIPS 140 or Common Criteria.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_validation_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub validation_authority_type: u32,
+        pub validation_authority_country: *const c_char,
+        pub validation_authority_uri: *const c_char,
+        pub validation_version_major: i32,
+        pub validation_version_minor: *const i32,
+        pub validation_type: u32,
+        pub validation_level: i32,
+        pub validation_certificate_identifier: *const c_char,
+        pub validation_certificate_uri: *const c_char,
+        pub validation_vendor_uri: *const c_char,
+        pub validation_profiles: kmip_list<*const c_char>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_validation_information {
+        type Rust = kmipkit::protocol::operations::ValidationInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::ValidationInformation {
+                validation_authority_type: get::enumeration(
+                    &self.validation_authority_type,
+                    context,
+                )
+                .map_err(|failure| failure.at("validation_authority_type"))?,
+                validation_authority_country: get::optional_text(
+                    &self.validation_authority_country,
+                    context,
+                )
+                .map_err(|failure| failure.at("validation_authority_country"))?,
+                validation_authority_uri: get::optional_text(
+                    &self.validation_authority_uri,
+                    context,
+                )
+                .map_err(|failure| failure.at("validation_authority_uri"))?,
+                validation_version_major: get::value(&self.validation_version_major, context)
+                    .map_err(|failure| failure.at("validation_version_major"))?,
+                validation_version_minor: get::optional(&self.validation_version_minor, context)
+                    .map_err(|failure| failure.at("validation_version_minor"))?,
+                validation_type: get::enumeration(&self.validation_type, context)
+                    .map_err(|failure| failure.at("validation_type"))?,
+                validation_level: get::value(&self.validation_level, context)
+                    .map_err(|failure| failure.at("validation_level"))?,
+                validation_certificate_identifier: get::optional_text(
+                    &self.validation_certificate_identifier,
+                    context,
+                )
+                .map_err(|failure| failure.at("validation_certificate_identifier"))?,
+                validation_certificate_uri: get::optional_text(
+                    &self.validation_certificate_uri,
+                    context,
+                )
+                .map_err(|failure| failure.at("validation_certificate_uri"))?,
+                validation_vendor_uri: get::optional_text(&self.validation_vendor_uri, context)
+                    .map_err(|failure| failure.at("validation_vendor_uri"))?,
+                validation_profiles: get::texts(&self.validation_profiles, context)
+                    .map_err(|failure| failure.at("validation_profiles"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.validation_authority_type =
+                put::enumeration(&rust.validation_authority_type, owner, context)?;
+            self.validation_authority_country =
+                put::optional_whole_text(&rust.validation_authority_country, owner, context)?;
+            self.validation_authority_uri =
+                put::optional_whole_text(&rust.validation_authority_uri, owner, context)?;
+            self.validation_version_major =
+                put::value(&rust.validation_version_major, owner, context)?;
+            self.validation_version_minor =
+                put::optional(&rust.validation_version_minor, owner, context)?;
+            self.validation_type = put::enumeration(&rust.validation_type, owner, context)?;
+            self.validation_level = put::value(&rust.validation_level, owner, context)?;
+            self.validation_certificate_identifier =
+                put::optional_whole_text(&rust.validation_certificate_identifier, owner, context)?;
+            self.validation_certificate_uri =
+                put::optional_whole_text(&rust.validation_certificate_uri, owner, context)?;
+            self.validation_vendor_uri =
+                put::optional_whole_text(&rust.validation_vendor_uri, owner, context)?;
+            self.validation_profiles = put::whole_texts(&rust.validation_profiles, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_validation_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::ValidationInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_validation_information, owner);
+    }
+
+    /// *Capability Information*: optional behaviour the server has.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_capability_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub streaming_capability: *const bool,
+        pub asynchronous_capability: *const bool,
+        pub attestation_capability: *const bool,
+        pub batch_undo_capability: *const bool,
+        pub batch_continue_capability: *const bool,
+        pub unwrap_mode: u32,
+        pub destroy_action: u32,
+        pub shredding_algorithm: u32,
+        pub rng_mode: u32,
+        pub quantum_safe_capability: *const bool,
+        pub performs_crl_checks: *const bool,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_capability_information {
+        type Rust = kmipkit::protocol::operations::CapabilityInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::CapabilityInformation {
+                streaming_capability: get::optional(&self.streaming_capability, context)
+                    .map_err(|failure| failure.at("streaming_capability"))?,
+                asynchronous_capability: get::optional(&self.asynchronous_capability, context)
+                    .map_err(|failure| failure.at("asynchronous_capability"))?,
+                attestation_capability: get::optional(&self.attestation_capability, context)
+                    .map_err(|failure| failure.at("attestation_capability"))?,
+                batch_undo_capability: get::optional(&self.batch_undo_capability, context)
+                    .map_err(|failure| failure.at("batch_undo_capability"))?,
+                batch_continue_capability: get::optional(&self.batch_continue_capability, context)
+                    .map_err(|failure| failure.at("batch_continue_capability"))?,
+                unwrap_mode: get::optional_enumeration(&self.unwrap_mode, context)
+                    .map_err(|failure| failure.at("unwrap_mode"))?,
+                destroy_action: get::optional_enumeration(&self.destroy_action, context)
+                    .map_err(|failure| failure.at("destroy_action"))?,
+                shredding_algorithm: get::optional_enumeration(&self.shredding_algorithm, context)
+                    .map_err(|failure| failure.at("shredding_algorithm"))?,
+                rng_mode: get::optional_enumeration(&self.rng_mode, context)
+                    .map_err(|failure| failure.at("rng_mode"))?,
+                quantum_safe_capability: get::optional(&self.quantum_safe_capability, context)
+                    .map_err(|failure| failure.at("quantum_safe_capability"))?,
+                performs_crl_checks: get::optional(&self.performs_crl_checks, context)
+                    .map_err(|failure| failure.at("performs_crl_checks"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.streaming_capability = put::optional(&rust.streaming_capability, owner, context)?;
+            self.asynchronous_capability =
+                put::optional(&rust.asynchronous_capability, owner, context)?;
+            self.attestation_capability =
+                put::optional(&rust.attestation_capability, owner, context)?;
+            self.batch_undo_capability =
+                put::optional(&rust.batch_undo_capability, owner, context)?;
+            self.batch_continue_capability =
+                put::optional(&rust.batch_continue_capability, owner, context)?;
+            self.unwrap_mode = put::optional_enumeration(&rust.unwrap_mode, owner, context)?;
+            self.destroy_action = put::optional_enumeration(&rust.destroy_action, owner, context)?;
+            self.shredding_algorithm =
+                put::optional_enumeration(&rust.shredding_algorithm, owner, context)?;
+            self.rng_mode = put::optional_enumeration(&rust.rng_mode, owner, context)?;
+            self.quantum_safe_capability =
+                put::optional(&rust.quantum_safe_capability, owner, context)?;
+            self.performs_crl_checks = put::optional(&rust.performs_crl_checks, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_capability_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::CapabilityInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_capability_information, owner);
+    }
+
+    /// *Credential Information*: the credentials the server accepts.
+    /// KMIP 3.0.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_credential_information {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub credential_types: kmip_list<u32>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_credential_information {
+        type Rust = kmipkit::protocol::operations::CredentialInformation;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::CredentialInformation {
+                credential_types: get::enumerations(&self.credential_types, context)
+                    .map_err(|failure| failure.at("credential_types"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.credential_types = put::enumerations(&rust.credential_types, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_credential_information {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::CredentialInformation];
+        const OWNER: usize = std::mem::offset_of!(kmip_credential_information, owner);
+    }
+
+    /// *Asynchronous Correlation Values*: a list of them.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_asynchronous_correlation_values {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub values: kmip_list<kmip_bytes>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_asynchronous_correlation_values {
+        type Rust = kmipkit::protocol::operations::AsynchronousCorrelationValues;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(
+                kmipkit::protocol::operations::AsynchronousCorrelationValues {
+                    values: get::bytes_list(&self.values, context)
+                        .map_err(|failure| failure.at("values"))?,
+                },
+            )
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.values = put::bytes_list(&rust.values, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_asynchronous_correlation_values {
+        const TAGS: &'static [kmipkit::spec::Tag] =
+            &[kmipkit::spec::Tag::AsynchronousCorrelationValues];
+        const OWNER: usize = std::mem::offset_of!(kmip_asynchronous_correlation_values, owner);
+    }
+
+    /// *Asynchronous Request*: the state of a request the server is
+    /// performing asynchronously.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_asynchronous_request {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub asynchronous_correlation_value: kmip_bytes,
+        pub operation: u32,
+        pub submission_date: i64,
+        pub processing_stage: u32,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_asynchronous_request {
+        type Rust = kmipkit::protocol::operations::AsynchronousRequest;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::operations::AsynchronousRequest {
+                asynchronous_correlation_value: get::bytes(
+                    &self.asynchronous_correlation_value,
+                    context,
+                )
+                .map_err(|failure| failure.at("asynchronous_correlation_value"))?,
+                operation: get::enumeration(&self.operation, context)
+                    .map_err(|failure| failure.at("operation"))?,
+                submission_date: get::value(&self.submission_date, context)
+                    .map_err(|failure| failure.at("submission_date"))?,
+                processing_stage: get::enumeration(&self.processing_stage, context)
+                    .map_err(|failure| failure.at("processing_stage"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.asynchronous_correlation_value =
+                put::bytes(&rust.asynchronous_correlation_value, owner, context)?;
+            self.operation = put::enumeration(&rust.operation, owner, context)?;
+            self.submission_date = put::value(&rust.submission_date, owner, context)?;
+            self.processing_stage = put::enumeration(&rust.processing_stage, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_asynchronous_request {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::AsynchronousRequest];
+        const OWNER: usize = std::mem::offset_of!(kmip_asynchronous_request, owner);
+    }
+
+    /// A *Message Extension*: vendor-specific data attached to a batch item.
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct kmip_message_extension {
+        pub size: usize,
+        pub owner: *mut kmip_owner,
+        pub vendor_identification: *const c_char,
+        pub criticality_indicator: bool,
+        pub vendor_extension: kmip_list<*const kmip_item>,
+    }
+
+    // SAFETY: integers, booleans and pointers: all valid when zero.
+    unsafe impl Structure for kmip_message_extension {
+        type Rust = kmipkit::protocol::message::MessageExtension;
+
+        fn read(&self, context: Context) -> Result<Self::Rust, Failure> {
+            Ok(kmipkit::protocol::message::MessageExtension {
+                vendor_identification: get::text(&self.vendor_identification, context)
+                    .map_err(|failure| failure.at("vendor_identification"))?,
+                criticality_indicator: get::value(&self.criticality_indicator, context)
+                    .map_err(|failure| failure.at("criticality_indicator"))?,
+                vendor_extension: get::items(&self.vendor_extension, context)
+                    .map_err(|failure| failure.at("vendor_extension"))?,
+            })
+        }
+
+        fn write(
+            &mut self,
+            rust: &Self::Rust,
+            owner: &mut kmip_owner,
+            context: Context,
+        ) -> Result<(), Failure> {
+            self.vendor_identification =
+                put::whole_text(&rust.vendor_identification, owner, context)?;
+            self.criticality_indicator = put::value(&rust.criticality_indicator, owner, context)?;
+            self.vendor_extension = put::items(&rust.vendor_extension, owner, context)?;
+            self.size = size_of::<Self>();
+            Ok(())
+        }
+    }
+
+    impl Typed for kmip_message_extension {
+        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::MessageExtension];
+        const OWNER: usize = std::mem::offset_of!(kmip_message_extension, owner);
+    }
+}
+
+/// Calls `visitor` with the C structure of a type; `None` if the number
+/// is of none.
+pub(crate) fn dispatch_type<V: TypeVisitor>(number: u32, visitor: V) -> Option<V::Output> {
+    Some(match number {
+        1 => visitor.visit::<types::kmip_protocol_version>(),
+        2 => visitor.visit::<types::kmip_name>(),
+        3 => visitor.visit::<types::kmip_rotate_name>(),
+        4 => visitor.visit::<types::kmip_alternative_name>(),
+        5 => visitor.visit::<types::kmip_application_specific_information>(),
+        6 => visitor.visit::<types::kmip_cryptographic_domain_parameters>(),
+        7 => visitor.visit::<crate::structures::kmip_cryptographic_parameters>(),
+        8 => visitor.visit::<types::kmip_digest>(),
+        9 => visitor.visit::<types::kmip_key_value_location>(),
+        10 => visitor.visit::<types::kmip_link>(),
+        11 => visitor.visit::<types::kmip_rng_parameters>(),
+        12 => visitor.visit::<types::kmip_revocation_reason>(),
+        13 => visitor.visit::<types::kmip_deactivation_reason>(),
+        14 => visitor.visit::<types::kmip_usage_limits>(),
+        15 => visitor.visit::<types::kmip_x509_certificate_identifier>(),
+        16 => visitor.visit::<types::kmip_x509_certificate_issuer>(),
+        17 => visitor.visit::<types::kmip_x509_certificate_subject>(),
+        18 => visitor.visit::<types::kmip_vendor_attribute>(),
+        19 => visitor.visit::<types::kmip_key_information>(),
+        20 => visitor.visit::<types::kmip_key_wrapping_data>(),
+        21 => visitor.visit::<types::kmip_key_wrapping_specification>(),
+        22 => visitor.visit::<types::kmip_transparent_symmetric_key>(),
+        23 => visitor.visit::<types::kmip_transparent_dsa_private_key>(),
+        24 => visitor.visit::<types::kmip_transparent_dsa_public_key>(),
+        25 => visitor.visit::<types::kmip_transparent_rsa_private_key>(),
+        26 => visitor.visit::<types::kmip_transparent_rsa_public_key>(),
+        27 => visitor.visit::<types::kmip_transparent_dh_private_key>(),
+        28 => visitor.visit::<types::kmip_transparent_dh_public_key>(),
+        29 => visitor.visit::<types::kmip_transparent_ec_private_key>(),
+        30 => visitor.visit::<types::kmip_transparent_ec_public_key>(),
+        31 => visitor.visit::<types::kmip_seed_private_key>(),
+        32 => visitor.visit::<types::kmip_key_block>(),
+        33 => visitor.visit::<types::kmip_certificate>(),
+        34 => visitor.visit::<types::kmip_certificate_request>(),
+        35 => visitor.visit::<types::kmip_opaque_object>(),
+        36 => visitor.visit::<types::kmip_pgp_key>(),
+        37 => visitor.visit::<types::kmip_private_key>(),
+        38 => visitor.visit::<types::kmip_public_key>(),
+        39 => visitor.visit::<types::kmip_secret_data>(),
+        40 => visitor.visit::<types::kmip_split_key>(),
+        41 => visitor.visit::<types::kmip_symmetric_key>(),
+        42 => visitor.visit::<types::kmip_password_credential>(),
+        43 => visitor.visit::<types::kmip_device_credential>(),
+        44 => visitor.visit::<types::kmip_otp_credential>(),
+        45 => visitor.visit::<types::kmip_hashed_password_credential>(),
+        46 => visitor.visit::<types::kmip_nonce>(),
+        47 => visitor.visit::<types::kmip_ticket>(),
+        48 => visitor.visit::<types::kmip_credential_username_and_password>(),
+        49 => visitor.visit::<types::kmip_credential_device>(),
+        50 => visitor.visit::<types::kmip_credential_attestation>(),
+        51 => visitor.visit::<types::kmip_credential_one_time_password>(),
+        52 => visitor.visit::<types::kmip_credential_hashed_password>(),
+        53 => visitor.visit::<types::kmip_credential_ticket>(),
+        54 => visitor.visit::<types::kmip_credential_password>(),
+        55 => visitor.visit::<types::kmip_credential_certificate>(),
+        56 => visitor.visit::<types::kmip_derivation_parameters>(),
+        57 => visitor.visit::<types::kmip_operations>(),
+        58 => visitor.visit::<types::kmip_object_types>(),
+        59 => visitor.visit::<types::kmip_object_groups>(),
+        60 => visitor.visit::<types::kmip_object_defaults>(),
+        61 => visitor.visit::<types::kmip_defaults_information>(),
+        62 => visitor.visit::<types::kmip_constraint>(),
+        63 => visitor.visit::<types::kmip_constraints>(),
+        64 => visitor.visit::<types::kmip_objects>(),
+        65 => visitor.visit::<types::kmip_right>(),
+        66 => visitor.visit::<types::kmip_rights>(),
+        67 => visitor.visit::<types::kmip_server_information>(),
+        68 => visitor.visit::<types::kmip_extension_information>(),
+        69 => visitor.visit::<types::kmip_profile_version_number>(),
+        70 => visitor.visit::<types::kmip_profile_information>(),
+        71 => visitor.visit::<types::kmip_validation_information>(),
+        72 => visitor.visit::<types::kmip_capability_information>(),
+        73 => visitor.visit::<types::kmip_credential_information>(),
+        74 => visitor.visit::<types::kmip_asynchronous_correlation_values>(),
+        75 => visitor.visit::<types::kmip_asynchronous_request>(),
+        76 => visitor.visit::<types::kmip_message_extension>(),
+        _ => return None,
+    })
 }
