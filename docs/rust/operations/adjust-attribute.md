@@ -6,8 +6,9 @@ Part of the [Rust guide](../../rust.md): [every operation](../operations.md).
 
 The server does the sum, so two programs that count on the same object
 do not overwrite each other, as they would reading and then setting.
-Numbers and intervals are incremented and decremented; a Boolean is
-negated. One the object does not have counts as zero, or false.
+Numbers, intervals and dates are incremented and decremented; a number
+or a Boolean is negated. One the object does not have counts as zero, or
+false.
 
 | | |
 |---|---|
@@ -89,7 +90,7 @@ amount.
 ## What can go wrong
 
 - **The attribute has several values**: the server refuses.
-- **The attribute is not a number or a Boolean**, or is read-only.
+- **The attribute is not a number, an interval, a date or a Boolean**, or is read-only.
 - **Few servers have it.** *Query* says so.
 
 ## Related

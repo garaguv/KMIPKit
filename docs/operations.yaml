@@ -366,11 +366,12 @@ Attributes:
     about: |
       The server does the sum, so two programs that count on the same object
       do not overwrite each other, as they would reading and then setting.
-      Numbers and intervals are incremented and decremented; a Boolean is
-      negated. One the object does not have counts as zero, or false.
+      Numbers, intervals and dates are incremented and decremented; a number
+      or a Boolean is negated. One the object does not have counts as zero, or
+      false.
     wrong:
       - "**The attribute has several values**: the server refuses."
-      - "**The attribute is not a number or a Boolean**, or is read-only."
+      - "**The attribute is not a number, an interval, a date or a Boolean**, or is read-only."
       - "**Few servers have it.** *Query* says so."
     related: [set_attribute, modify_attribute, get_attributes]
 
@@ -670,14 +671,15 @@ The server and the session:
       not read them.
     wrong:
       - "**The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`."
-      - "**The correlation value has to be sent back**: it is the session of PKCS#11."
+      - "**The correlation value has to be sent back**: the one an answer brings goes in the next request."
       - "**Few servers have it.**"
     related: [query]
   interop:
     short: Tells a server under test where a test case begins and ends.
     about: |
-      For the interoperability tests of OASIS: the server puts itself in a
-      known state before each case. A server in production must not have it.
+      For the interoperability tests of OASIS: the client says that a test
+      case begins or has ended, and *Reset* takes the server back to the state
+      it had when the tests began. A server in production must not have it.
     wrong:
       - "**The server refuses it**: that is how it should be outside a test."
       - "***Reset* may empty the server**: never send it to one with keys that matter."
@@ -694,7 +696,7 @@ Requests answered later:
     wrong:
       - "**Asking without a pause**: wait between one and the next."
       - "**A limit looked at between requests**: one on its way can take as long as the timeout of the connection."
-      - "**The value is of no use twice**: once the result is given, the server forgets it."
+      - "**The value may be of no use twice**: once the result is given, the server may forget it."
       - "**The server did it at once**: one that is asked to answer later may not, and the first answer is the result."
     related: [cancel, process, query_asynchronous_requests]
   cancel:

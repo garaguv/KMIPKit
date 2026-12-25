@@ -44,9 +44,9 @@ counted from 1: the `PKCS11Function` constants have them all.
 
 ## Advanced example
 
-A whole session: every call sends the *Correlation Value* of the first
-answer. The module is finalized at the end, also when a call in between
-fails.
+Several calls in a row: each sends the *Correlation Value* the server last
+gave, which is how the server knows that they belong together. The module
+is finalized at the end, also when a call in between fails.
 
 ```go
 type pkcs11Session struct {
@@ -113,7 +113,7 @@ func cryptokiVersion(ctx context.Context, client *kmipkit.Client) (version strin
 ## What can go wrong
 
 - **The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`.
-- **The correlation value has to be sent back**: it is the session of PKCS#11.
+- **The correlation value has to be sent back**: the one an answer brings goes in the next request.
 - **Few servers have it.**
 
 ## Related

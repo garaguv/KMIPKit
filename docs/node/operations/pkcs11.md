@@ -114,7 +114,7 @@ KMIP.
 ## What can go wrong
 
 - **The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`.
-- **The correlation value has to be sent back**: it is the session of PKCS#11.
+- **The correlation value has to be sent back**: the one an answer brings goes in the next request.
 - **Few servers have it.**
 
 ## Related
