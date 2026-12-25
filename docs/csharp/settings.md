@@ -54,7 +54,7 @@ called.
 | `ServerName` / `WithServerName(string?)` | `Host` (IPv6 without zone) | TLS SNI and certificate hostname when different from `Host`. |
 | `InsecureSkipVerification` / `WithInsecureSkipVerification(bool)` | `false` | Disables server certificate verification. For tests only. |
 | `Username`, `Password` / `WithCredential(string?, string?)` | `null` | KMIP *Username and Password* credential sent with every request. |
-| `Credentials` / `WithCredential(Item)` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
+| `Credentials` / `WithCredential(Item)` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 
 See [Connecting](connecting.md) for usage examples.
 

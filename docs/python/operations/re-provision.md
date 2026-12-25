@@ -44,9 +44,11 @@ below.
 ## Advanced example
 
 Changes the certificate of a client for one that an authority of yours has
-already issued. The program has the new file before it starts, so it cannot
-be left outside, and it closes the old connection only when another one
-works with the new certificate.
+already issued. The program has the new file before it starts, so it does
+not have to read it from the server, and it closes the old connection only
+when another one works with the new certificate: the old certificate stops
+working once the server has answered, so that connection is the only way
+back in until the new one works.
 
 ```python
 import dataclasses

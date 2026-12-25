@@ -37,35 +37,46 @@ A function that fails is not an exception: read the *Return Code*.
 
 ## Advanced example
 
-A session of three calls: start, ask what the server is, and end. The first
-answer has a *Correlation Value*, and the other calls give it back so that
-the server knows they go together.
+Three calls in a row: start, ask who made the module, and end. Each sends
+the *Correlation Value* the server last gave, which is how the server knows
+that they belong together. The module is finalized at the end, also when the
+call in between fails.
 
 ```java
 static String cryptokiLibrary(Client client) {
-    Pkcs11Response start = checked("C_Initialize", client.pkcs11(new Pkcs11Request()
-        .function(Pkcs11Function.C_INITIALIZE)
-        .inputParameters(new byte[] {1})));
-    byte[] session = start.correlationValue();
+    Pkcs11Calls calls = new Pkcs11Calls(client);
+    calls.call("C_Initialize", Pkcs11Function.C_INITIALIZE, new byte[] {1});
     try {
-        byte[] info = checked("C_GetInfo", client.pkcs11(new Pkcs11Request()
-            .function(Pkcs11Function.C_GETINFO)
-            .correlationValue(session))).outputParameters();
+        byte[] info = calls.call("C_GetInfo", Pkcs11Function.C_GETINFO, null);
         // CK_INFO: the version in 2 bytes, then the maker in 32, with spaces.
         return "PKCS#11 " + info[0] + "." + info[1] + ", "
             + new String(info, 2, 32, StandardCharsets.UTF_8).strip();
     } finally {
-        checked("C_Finalize", client.pkcs11(new Pkcs11Request()
-            .function(Pkcs11Function.C_FINALIZE)
-            .correlationValue(session)));
+        calls.call("C_Finalize", Pkcs11Function.C_FINALIZE, null);
     }
 }
 
-static Pkcs11Response checked(String function, Pkcs11Response answer) {
-    if (answer.returnCode() != 0) {
-        throw new IllegalStateException(String.format("%s: 0x%08X", function, answer.returnCode()));
+static final class Pkcs11Calls {
+    private final Client client;
+    private byte[] correlation;                   // what the server last gave
+
+    Pkcs11Calls(Client client) {
+        this.client = client;
     }
-    return answer;
+
+    byte[] call(String name, int function, byte[] input) {
+        Pkcs11Response answer = client.pkcs11(new Pkcs11Request()
+            .function(function)
+            .correlationValue(correlation)
+            .inputParameters(input));
+        if (answer.correlationValue() != null) {
+            correlation = answer.correlationValue();
+        }
+        if (answer.returnCode() != 0) {
+            throw new IllegalStateException(String.format("%s: 0x%08X", name, answer.returnCode()));
+        }
+        return answer.outputParameters();
+    }
 }
 ```
 

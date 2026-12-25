@@ -140,7 +140,8 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   `task.WaitAsync(cancellationToken)`.
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
   `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
-- **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, and `pool.InFlight`.
+- **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse` (from 1.2.0
+  on), and `pool.InFlight`, the requests and batches not answered yet.
 - **Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` waits for all
   in-flight operations to finish, closes every connection, and stops the native
   worker thread. Use `await using` (`DisposeAsync()`) in async methods so

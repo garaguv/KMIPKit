@@ -69,11 +69,11 @@ public final class KeyLifecycle {
             System.out.println("rotated: " + key + " is replaced by " + rotated);
 
             // 5. Retire both. KMIP does not let an Active key be destroyed:
-            //    it is taken out of use first, saying why. The old key is
-            //    Deactivated by the Re-key and the new one may not be Active
-            //    yet, so retire reads the state (Get Attributes), revokes or
-            //    deactivates the key only if it is Active, and then destroys
-            //    it.
+            //    it is taken out of use first, saying why. Some servers leave
+            //    the old key Deactivated after the Re-key (Cosmian KMS 5.30.0
+            //    does), and the new one may not be Active yet, so retire reads
+            //    the state (Get Attributes), revokes or deactivates the key
+            //    only if it is Active, and then destroys it.
             for (String identifier : List.of(key, rotated)) {
                 client.retire(identifier, Common.revocationReason("the example is over")).send();
                 System.out.println("destroyed " + identifier);

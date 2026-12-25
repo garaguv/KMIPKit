@@ -46,9 +46,10 @@ print("may encrypt" if allowed else "may not encrypt")
 
 What *Check* was made for: find a key by its name, check it and read it, in
 one message. Each request works on the object of the one before
-(`Id.placeholder()`). If the check fails, the key is not sent. Not every server does that: some deny
-the use and answer the *Get* all the same, so look at the answer to the
-*Check* before using the key.
+(`Id.placeholder()`). If the check says no, the server forgets that object
+and the *Get* fails, so the key is not sent. That is what KMIP asks of the
+server, and no verification here measures that one does it: look at the
+answer to the *Check* before using the key.
 
 ```python
 from kmipkit import Batch, Id

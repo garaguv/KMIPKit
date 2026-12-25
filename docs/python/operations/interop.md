@@ -31,8 +31,6 @@ client.interop(interop_function=InteropFunction.END, interop_identifier=case)
 print(case, "done with", created.unique_identifier)
 ```
 
-A server in production does not have this operation.
-
 ## Advanced example
 
 A small program that runs several cases. Before each one it puts the server

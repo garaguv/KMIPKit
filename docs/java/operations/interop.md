@@ -29,8 +29,6 @@ client.interop(new InteropRequest()
     .interopFunction(InteropFunction.END).interopIdentifier("TC-CREATE-1"));
 ```
 
-Only a server made for tests has this operation.
-
 ## Advanced example
 
 Runs a list of test cases. Before each one the server goes back to a known

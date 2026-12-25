@@ -119,8 +119,10 @@ The Maven dependency and the Gradle file were tried by hand against the test
 server of the repository (Maven 3.9, Gradle 9, Java 25), before the first
 release, with the jar taken from the local Maven repository (`mavenLocal()`
 in Gradle) where `mvn install` had put it; the Surefire lines are those of
-the binding's own `pom.xml`. No job of the continuous integration builds a
-project that depends on the jar.
+the binding's own `pom.xml`. In the continuous integration, the two other
+packages of the project (`kmipkit-agility` and the Spring Boot starter) take
+the jar as a Maven dependency; no job builds a Gradle project that depends on
+it.
 
 To use a version of the binding that is not released (a commit of `main`),
 build it from source: `mvn install` puts it in the local Maven repository
@@ -204,9 +206,9 @@ cargo build -p kmipkit-ffi --release                     # target/release/libkmi
 mvn -q -f bindings/java/pom.xml install -DskipTests
 ```
 
-`--release` is the build to deploy: about 11 MB on Linux, against nearly
-100 MB for the debug build that `cargo build -p kmipkit-ffi` leaves in
-`target/debug/`. Both behave the same.
+`--release` is the build to deploy: about a tenth of the size of the debug
+build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is
+over 100 MB on Linux. Both behave the same.
 
 `mvn install` compiles the classes, makes three jars in
 `bindings/java/target/` and copies them to the local Maven repository
