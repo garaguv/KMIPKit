@@ -38,6 +38,7 @@ from ctypes import (
     c_char_p,
     c_int32,
     c_int64,
+    c_size_t,
     c_uint8,
     c_uint16,
     c_uint32,
@@ -417,13 +418,31 @@ class Item:
         data: builtins.bytes | bytearray | memoryview,
         encoding: int = Encoding.TTLV,
         naming: Naming | None = None,
+        *,
+        max_message_size: int = 0,
+        max_depth: int = 0,
     ) -> Item:
-        """Reads an item from TTLV, or from the text of JSON or XML."""
+        """Reads an item from TTLV, or from the text of JSON or XML.
+
+        For data the program does not trust, `max_message_size` is the most
+        bytes read, in the three encodings, and `max_depth` the deepest
+        nesting (at most 128): what is beyond either raises `KmipError`, as
+        anything else that cannot be read. 0, the default of both: TTLV of
+        any size and JSON and XML up to 16 MiB, nested up to 64 levels; with
+        only one of them set, the other is 16 MiB or 64 levels. Both are from
+        1.4.0 on: with an older kmipkit_c, setting one raises
+        `NotImplementedError`."""
         encoding = number(encoding, c_uint32, "the encoding")
+        limits = (
+            number(max_message_size, c_size_t, "max_message_size"),
+            number(max_depth, c_size_t, "max_depth"),
+        )
         keep: list[Any] = []
         names = None if naming is None else naming._c(keep)
         item: Item = _call_with_bytes(
-            data, "the data", lambda given, length: decode_memory(given, length, encoding, names)
+            data,
+            "the data",
+            lambda given, length: decode_memory(given, length, encoding, names, limits),
         )
         return item
 
@@ -589,14 +608,30 @@ class Item:
                 return value
         return None
 
-    def describe(self) -> str:
+    def describe(self, naming: Naming | None = None) -> str:
         """The item as text for a person: names instead of numbers, one item
         per line (a line break in a text is written `\\n`). What may be a
         secret is hidden: every Byte String and Big Integer, what a
         credential holds but for who it is for, and the texts and numbers
-        that stand where a secret goes."""
+        that stand where a secret goes.
+
+        With `naming`, the items and values of the products in its `vendors`
+        are written by their names instead of their numbers; nothing else of
+        it is looked at. From 1.4.0 on: with an older kmipkit_c it raises
+        `NotImplementedError`. A product the library does not know raises
+        `ValueError`."""
+        if naming is None:
+            with self._lock:
+                return _take_string(_lib().kmip_item_describe(self._handle)) or ""
+        keep: list[Any] = []
+        names = naming._c(keep)
         with self._lock:
-            return _take_string(_lib().kmip_item_describe(self._handle)) or ""
+            described = _take_string(
+                _library.lib_since("1.4.0").kmip_item_describe_naming(self._handle, byref(names))
+            )
+        if described is None:
+            raise ValueError("Naming.vendors: the library knows no product called so")
+        return described
 
     def encode(self, encoding: int = Encoding.TTLV, naming: Naming | None = None) -> builtins.bytes:
         """The item in TTLV, or the UTF-8 text of JSON or XML."""
@@ -920,12 +955,28 @@ __all__ = [
 
 
 def decode_memory(
-    given: Any, length: int, encoding: int = Encoding.TTLV, names: Any = None
+    given: Any,
+    length: int,
+    encoding: int = Encoding.TTLV,
+    names: Any = None,
+    limits: tuple[int, int] = (0, 0),
 ) -> Item:
-    """Reads an item from memory of C, which is not copied into Python."""
+    """Reads an item from memory of C, which is not copied into Python.
+    `limits` are the most bytes and the deepest nesting, 0 for the default."""
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
-        if names is None:
+        if limits != (0, 0):
+            status = _library.lib_since("1.4.0").kmip_item_decode_with(
+                encoding,
+                given,
+                length,
+                None if names is None else byref(names),
+                limits[0],
+                limits[1],
+                byref(out),
+                byref(error),
+            )
+        elif names is None:
             status = _lib().kmip_item_decode(encoding, given, length, byref(out), byref(error))
         else:
             status = _lib().kmip_item_decode_naming(

@@ -146,6 +146,9 @@ struct ListenerOptions {
     std::optional<std::string> ca_file{};
     std::vector<std::uint8_t> ca_pem{};
     bool insecure_accept_anyone{false};
+    /// Whether a listener with these options asks whoever connects for a certificate that its
+    /// authorities sign: true unless `insecure_accept_anyone` is set. From 1.4.0 on.
+    [[nodiscard]] bool verifies_clients() const noexcept { return !insecure_accept_anyone; }
     Encoding encoding{Encoding::Ttlv};
     bool https{false};
     std::optional<std::string> https_path{};

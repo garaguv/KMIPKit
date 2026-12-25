@@ -125,6 +125,12 @@ public:
     /// Human-readable description of the item tree (safe for logs; masks key material).
     [[nodiscard]] std::string describe() const;
 
+    /// `describe()` with the items and values of the products in `naming.vendors` by their
+    /// names instead of their numbers; nothing else of it is looked at. Throws `LibraryError`
+    /// of kind `InvalidArgument` if the library knows no product called as one of them. From
+    /// 1.4.0 on.
+    [[nodiscard]] std::string describe(const Naming& naming) const;
+
     /// Encodes this item into TTLV, JSON, or XML bytes.
     [[nodiscard]] std::vector<std::uint8_t> encode(
         Encoding encoding, const Naming* naming = nullptr) const;
@@ -139,6 +145,18 @@ public:
     /// Decodes JSON or XML text into an `Item`.
     [[nodiscard]] static Item decode(
         Encoding encoding, std::string_view text, const Naming* naming = nullptr);
+
+    /// Decodes within limits, for bytes the program does not trust: `max_message_size` is the
+    /// most bytes read, in the three encodings, and `max_depth` the deepest nesting (at most
+    /// 128). 0 is the default of each, 16 MiB and 64 levels. What is beyond a limit throws
+    /// `LibraryError` of kind `InvalidArgument`, as anything else that cannot be read. From
+    /// 1.4.0 on.
+    [[nodiscard]] static Item decode_with(
+        Encoding encoding,
+        std::span<const std::uint8_t> bytes,
+        std::size_t max_message_size,
+        std::size_t max_depth,
+        const Naming* naming = nullptr);
 
     /// Overwrites sensitive byte/text contents recursively with zeros.
     void wipe() noexcept;
