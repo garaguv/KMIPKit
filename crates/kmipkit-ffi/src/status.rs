@@ -168,11 +168,6 @@ pub const KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN: u32 = 10;
 /// The message does not start with a structure.
 pub const KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE: u32 = 11;
 
-const NO_TEXTS: kmip_list<*const c_char> = kmip_list {
-    items: ptr::null(),
-    count: 0,
-};
-
 /// A `kmip_error_values` and what its pointers point to. What a vector holds
 /// is apart from it, so the pointers stay good when it moves or grows.
 pub(crate) struct Fields {
@@ -202,17 +197,14 @@ impl Fields {
                 size: size_of::<kmip_error_values>(),
                 requested_identifier: ptr::null(),
                 answered_identifier: ptr::null(),
-                unreadable_attributes: kmip_list {
-                    items: ptr::null(),
-                    count: 0,
-                },
-                server_versions: NO_TEXTS,
+                unreadable_attributes: kmip_list::NONE,
+                server_versions: kmip_list::NONE,
                 waited_ms: -1,
                 item_name: ptr::null(),
                 kmip_version: ptr::null(),
                 product: ptr::null(),
                 product_version: ptr::null(),
-                product_versions: NO_TEXTS,
+                product_versions: kmip_list::NONE,
                 tag: 0,
                 parent_tag: 0,
                 expected_tag: 0,
@@ -236,11 +228,11 @@ impl Fields {
         error.fill(&mut fields).then(|| Arc::new(fields))
     }
 
+    /// The pointer is taken once the text is in its place: to move a
+    /// `CString` invalidates those taken before.
     fn text(&mut self, text: &str) -> *const c_char {
-        let text = memory::c_string(text);
-        let pointer = text.as_ptr();
-        self.texts.push(text);
-        pointer
+        self.texts.push(memory::c_string(text));
+        self.texts[self.texts.len() - 1].as_ptr()
     }
 
     /// Null for a text that is not there.
@@ -254,10 +246,7 @@ impl Fields {
 
     fn text_list(&mut self, texts: impl Iterator<Item = String>) -> kmip_list<*const c_char> {
         let list: Vec<_> = texts.map(|text| self.text(&text)).collect();
-        let c = kmip_list {
-            items: list.as_ptr(),
-            count: list.len(),
-        };
+        let c = kmip_list::of(&list);
         self.lists.push(list);
         c
     }
@@ -295,10 +284,7 @@ impl Details for Error {
             Error::UnreadableAttributes { attributes, error } => {
                 error.fill(fields);
                 fields.tags = attributes.iter().map(|tag| tag.raw()).collect();
-                fields.c.unreadable_attributes = kmip_list {
-                    items: fields.tags.as_ptr(),
-                    count: fields.tags.len(),
-                };
+                fields.c.unreadable_attributes = kmip_list::of(&fields.tags);
             }
             Error::NoCommonVersion { server } => {
                 fields.c.server_versions = fields.text_list(
@@ -1357,6 +1343,9 @@ mod tests {
     /// nothing of C or Rust is left. When a hint changes, this test fails
     /// until the file is written again:
     /// `KMIPKIT_WRITE_HINTS=1 cargo test -p kmipkit-ffi --lib hints`.
+    /// Under Miri (`cargo +nightly miri test -p kmipkit-ffi --lib
+    /// details_as_values`), also that no text moved after its pointer was
+    /// taken.
     #[test]
     fn an_error_has_its_details_as_values() {
         let fields = |error: Error| kmip_error::of(&error).fields.expect("it has fields");
@@ -1372,6 +1361,10 @@ mod tests {
         // SAFETY: the list has two.
         let second = unsafe { *offered.c.server_versions.items.add(1) };
         assert_eq!(text(second).as_c_str(), c"1.2");
+        // A list with nothing in it is null, and not Rust's pointer for an
+        // empty one, an address nothing lives at.
+        let none = fields(Error::NoCommonVersion { server: Vec::new() });
+        assert!(none.c.server_versions.items.is_null());
         let tag = kmipkit::spec::Tag::ShortUniqueIdentifier;
         let unread = fields(Error::UnreadableAttributes {
             attributes: vec![tag.into()],

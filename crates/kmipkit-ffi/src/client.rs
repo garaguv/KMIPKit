@@ -2520,10 +2520,7 @@ fn entries_of(vendor: &vendors::Vendor) -> VendorEntries {
         let tags: &'static [u32] = Vec::leak(value.tags.iter().map(|tag| tag.value()).collect());
         kmip_vendor_entry {
             enumeration: memory::static_text(value.enumeration),
-            tags: kmip_list {
-                items: tags.as_ptr(),
-                count: tags.len(),
-            },
+            tags: kmip_list::of(tags),
             ..entry(value.value, value.name, value.wire_name, value.life)
         }
     });

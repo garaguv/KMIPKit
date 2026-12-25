@@ -300,6 +300,19 @@ impl<T> kmip_list<T> {
         count: 0,
     };
 
+    /// `values` where they are, which must outlive the use of the result.
+    /// No values are a null pointer: Rust's own pointer for an empty slice is
+    /// an address nothing lives at (see [`kmip_bytes::EMPTY`]).
+    pub(crate) fn of(values: &[T]) -> kmip_list<T> {
+        if values.is_empty() {
+            return kmip_list::NONE;
+        }
+        kmip_list {
+            items: values.as_ptr(),
+            count: values.len(),
+        }
+    }
+
     /// Whether the pointer is null.
     pub(crate) fn is_none(&self) -> bool {
         self.items.is_null()
