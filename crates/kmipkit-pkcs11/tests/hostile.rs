@@ -836,10 +836,10 @@ fn a_child_starts_again() {
     assert_eq!(sign(ours, curve), CKR_OK);
 }
 
-/// Nothing but the one function that programs look for.
+/// Nothing but the function that programs look for, and that of OpenSSL.
 #[test]
 #[cfg(target_os = "linux")]
-fn it_exports_one_function() {
+fn it_exports_two_functions() {
     let output = std::process::Command::new("nm")
         .args(["--dynamic", "--defined-only", "--format=posix"])
         .arg(common::module())
@@ -849,9 +849,10 @@ fn it_exports_one_function() {
         return;
     };
     let symbols = String::from_utf8(output.stdout).unwrap();
-    let names: Vec<_> = symbols
+    let mut names: Vec<_> = symbols
         .lines()
         .filter_map(|line| line.split(' ').next())
         .collect();
-    assert_eq!(names, ["C_GetFunctionList"]);
+    names.sort_unstable();
+    assert_eq!(names, ["C_GetFunctionList", "OSSL_provider_init"]);
 }

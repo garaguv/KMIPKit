@@ -10,6 +10,9 @@ A program of yours that can call a library does not need this: it needs
 [the library](README.md), which has all of KMIP. Why the module is as it is:
 [decision 0055](decisions/0055-pkcs11-module.md).
 
+The same file is also a [provider of OpenSSL](#as-a-provider-of-openssl), from 1.4.0 on: a TLS
+server in Python or Node.js has its key in the KMS with it, on Windows and macOS too.
+
 ## Install
 
 Take the file of your platform from the
@@ -191,9 +194,76 @@ The module does not read `OPENSSL_CONF`: its own OpenSSL would look for the key 
 its connection in itself. A module built with the OpenSSL of the system does read
 it, and so is not for this use.
 
+### As a provider of OpenSSL
+
+From 1.4.0 on. OpenSSL 3 and 4 can load the module itself, with nothing between them. It is for a
+program that reads the key of its TLS from a file: that file has then the address of the key.
+
+```ini
+# /etc/kmipkit/openssl.cnf
+openssl_conf = openssl_init
+nodejs_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+kmipkit = kmipkit_sect
+
+[default_sect]
+activate = 1
+
+[kmipkit_sect]
+module = /usr/local/lib/libkmipkit_pkcs11.so
+activate = 1
+```
+
+- **`default` goes first.** OpenSSL takes the first provider that has what it looks for, and
+  this one only signs with keys of the KMS.
+- `nodejs_conf` is the name that Node.js looks for, and the others look for `openssl_conf`.
+- On Windows, write the path with `/`: `C:/kmipkit/kmipkit_pkcs11.dll`.
+- On macOS, a file that a browser downloaded is not loaded until you say so:
+  `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`.
+
+The program needs two variables, `KMIP_CONFIG` and `OPENSSL_CONF`, with the paths of the two
+files. The file of the key is that of [nginx](#nginx). This makes it without `openssl`:
+
+```python
+# Writes web.key, the file with the address.
+import base64
+
+uri = b"pkcs11:token=default;object=web;type=private"
+name = b"PKCS#11 Provider URI v1.0"
+inside = bytes([0x1A, len(name)]) + name + bytes([0x0C, len(uri)]) + uri
+body = base64.encodebytes(bytes([0x30, len(inside)]) + inside).decode()
+with open("web.key", "w") as file:
+    file.write(f"-----BEGIN PKCS#11 PROVIDER URI-----\n{body}-----END PKCS#11 PROVIDER URI-----\n")
+```
+
+It is for an address of up to 98 characters. The address has `token` (without it, the server
+called `default`), `object` or `id`, and `type=private`, and nothing else. It has to be of one key
+alone. If the KMS wants a PIN, it goes in the configuration, as `password-file`.
+
+It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing.
+
+#### Which provider
+
+| Program | The module itself | [`pkcs11-provider`](https://github.com/latchset/pkcs11-provider) and the module |
+|---|---|---|
+| Python, module `ssl` | Yes, on Linux, macOS and Windows | On Linux |
+| Node.js | Yes, on Linux, macOS and Windows | On Linux |
+| nginx | Yes | Yes |
+| The command `openssl`, with a `pkcs11:` address | No | Yes |
+| .NET (`OpenKeyFromProvider`) | No | Yes |
+
+The command `openssl` does not read the file with the address through the module either (`-key web.key`).
+
+One is enough: do not put both in the same `openssl.cnf`, since both read the same file.
+
 ### nginx
 
-nginx takes the key of a file. The provider of OpenSSL reads one that has an
+nginx takes the key of a file. The provider of OpenSSL, [either](#which-provider), reads one that has an
 address instead of a key. Make it once, with the configuration of
 [OpenSSL](#openssl):
 
@@ -249,8 +319,8 @@ by default, for each handshake. Give the server of the KMS a short one:
 
 ### Python, Node.js and .NET
 
-Their TLS is OpenSSL, on Linux, so it takes a key of the KMS as nginx does. What each needs is in its
-guide: [Python](python/platform-keys.md#tls), [Node.js](node/platform-keys.md#tls),
+The TLS of Python and Node.js is OpenSSL, on any system, and that of .NET on Linux. So they take a key
+of the KMS as nginx does. What each needs is in its guide: [Python](python/platform-keys.md#tls), [Node.js](node/platform-keys.md#tls),
 [.NET 9 or later](csharp/platform-keys.md#tls-on-linux).
 
 ### SSH
@@ -319,7 +389,7 @@ jarsigner -keystore NONE -storetype PKCS11 -storepass none \
 ## Functions and mechanisms
 
 PKCS#11 2.40, which programs of version 3 use too. The module exports
-`C_GetFunctionList`, and the list has:
+`C_GetFunctionList` (and `OSSL_provider_init`, for [OpenSSL](#as-a-provider-of-openssl)), and the list has:
 
 | | |
 |---|---|
@@ -386,6 +456,13 @@ kept until the last one, and comes out then.
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
 | `CKR_FUNCTION_FAILED` | The answer of the KMS, in the log. A server with habits of its own may need its [profile](profiles.md) |
 
+The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:
+
+| It says | Look at |
+|---|---|
+| `DECODER routines::unsupported`, or `PEM lib` in Python | The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js |
+| `KMS key failed` | What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why |
+
 ## What it does not have
 
 Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC,
@@ -401,7 +478,8 @@ cargo test -p kmipkit-pkcs11
 
 Against the fake KMIP server of the repository, which signs and encrypts: every
 mechanism, wrong and hostile arguments, threads and `fork`, through the functions
-that a program in C calls. `tests/programs.rs` runs the programs of this page with
+that a program in C calls. `tests/provider.rs` makes handshakes with the module as a provider, in the
+Python, the Node.js and the OpenSSL that are there. `tests/programs.rs` runs the programs of this page with
 these configurations; one that is not installed is skipped, and says so.
 [`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml) builds the files as they
 are released and tries them, on Linux with every program of this page, from the

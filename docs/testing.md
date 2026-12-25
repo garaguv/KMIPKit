@@ -339,14 +339,15 @@ server:
 
 ## Fuzzing
 
-`fuzz/` has eleven fuzzers ([cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz))
+`fuzz/` has twelve fuzzers ([cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz))
 for everything the library reads from the other end: the three encodings,
 messages, the payload of every operation in every version, the whole
 client against a server that answers anything, the client answering a
 server, HTTP and the framing of messages on a stream; and the server
 profile files a program loads (`profiles`), which start from the profiles
-of the repository; and sealed data of envelope encryption (`envelope`), from
-its test vectors. Whatever arrives, a
+of the repository; sealed data of envelope encryption (`envelope`), from
+its test vectors; and the file with the address of a key that the PKCS#11 module
+reads (`address`). Whatever arrives, a
 call ends in a response or in an error, never in a panic: that is what
 lets other languages call the library through C.
 [`fuzz/README.md`](../fuzz/README.md) has the list and how to run them.
@@ -530,7 +531,8 @@ is released (`kubernetes-build.yml`, the same way) and tried in a cluster made w
 kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 [PKCS#11 module](pkcs11.md#how-it-is-tested): its file for each platform, built as it
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
-OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux.
+OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; and, as a provider of
+OpenSSL, in Python and Node.js on Linux, macOS and Windows.
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above

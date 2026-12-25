@@ -35,10 +35,10 @@ zeroize = "1"
 # Whether the program runs with more rights than who started it.
 libc = "0.2"
 
-# The workspace forbids `unsafe`. Here it is in four files, each of which says
+# The workspace forbids `unsafe`. Here it is in five files, each of which says
 # so at its top: the functions of PKCS#11 (lib.rs), what a caller's pointers
-# lead to (memory.rs), the module of the process (process.rs), and the stack of
-# Windows, which is kmipkit-ffi's.
+# lead to (memory.rs), the module of the process (process.rs), the interface of
+# OpenSSL (provider/mod.rs), and the stack of Windows, which is kmipkit-ffi's.
 [lints.rust]
 unsafe_code = "deny"
 missing_docs = "warn"
