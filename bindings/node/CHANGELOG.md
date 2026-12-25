@@ -9,14 +9,15 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
-- `Client.sendOperation`, `AsyncPool.sendOperation` and `Batch.addOperation`: an operation of a vendor
-  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+- `Client.sendOperation`, `AsyncPool.sendOperation` and `Batch.addOperation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
   ([vendors](../../docs/node/vendors.md#operations-of-a-vendor)).
-- `headerFields`, in `Options`, `Call` and `BatchOptions`: the fields of the request
-  header only the program knows, such as the *Maximum Response Size*
+- `headerFields`, in `Options`, `Call` and `BatchOptions`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
   ([settings](../../docs/node/settings.md#the-fields-of-the-request-header)).
-- `BatchOptions.anyOrder`: lets the server perform the requests of a batch in any
-  order (KMIP 2.0 and 2.1).
+- `BatchOptions.anyOrder`: lets the server perform the requests of a batch in
+  any order (KMIP 2.0 and 2.1).
 - The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
   calls: the inventory without policies, the CBOM with certificates, what a recipe says, a
   policy under another and another digest to sign one with.

@@ -34,12 +34,12 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
-- `Client.SendOperation`, `AsyncPool.SendOperation`, `AsyncPool.GoOperation` and
-  `Batch.AddOperation`: an operation of a vendor
-  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+- `Client.SendOperation`, `AsyncPool.SendOperation`, `AsyncPool.GoOperation`
+  and `Batch.AddOperation`: an operation of a vendor (`0x80000000` to
+  `0x8FFFFFFF`) by its number and the fields of its payload
   ([vendors](../../docs/go/vendors.md#operations-of-a-vendor)).
-- `HeaderFields`, in `Options`, `CallOptions` and `Batch`: the fields of the request
-  header only the program knows, such as the *Maximum Response Size*
+- `HeaderFields`, in `Options`, `CallOptions` and `Batch`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
   ([settings](../../docs/go/settings.md#the-fields-of-the-request-header)).
 - `Batch.AnyOrder`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).

@@ -29,11 +29,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
-- `Client.SendOperation`, `AsyncPool.SendOperationAsync` and `Batch.AddOperation`: an operation of a vendor
-  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+- `Client.SendOperation`, `AsyncPool.SendOperationAsync` and
+  `Batch.AddOperation`: an operation of a vendor (`0x80000000` to `0x8FFFFFFF`)
+  by its number and the fields of its payload
   ([vendors](../../docs/csharp/vendors.md#operations-of-a-vendor)).
-- `HeaderFields`, in `ClientOptions`, `Call` and `Batch`: the fields of the request
-  header only the program knows, such as the *Maximum Response Size*
+- `HeaderFields`, in `ClientOptions`, `Call` and `Batch`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
   ([settings](../../docs/csharp/settings.md#the-fields-of-the-request-header)).
 - `Batch.WithAnyOrder`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).

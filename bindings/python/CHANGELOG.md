@@ -32,14 +32,15 @@ of the package (docs/releases.md).
 
 ### Added
 
-- `Client.send_operation`, `AsyncPool.send_operation` and `Batch.add_operation`: an operation of a vendor
-  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+- `Client.send_operation`, `AsyncPool.send_operation` and
+  `Batch.add_operation`: an operation of a vendor (`0x80000000` to
+  `0x8FFFFFFF`) by its number and the fields of its payload
   ([vendors](../../docs/python/vendors.md#operations-of-a-vendor)).
 - `HeaderFields`, in `Options`, `Call` and `Batch`: the fields of the request
   header only the program knows, such as the *Maximum Response Size*
   ([settings](../../docs/python/settings.md#the-fields-of-the-request-header)).
-- `Batch(any_order=True)`: lets the server perform the requests of a batch in any
-  order (KMIP 2.0 and 2.1).
+- `Batch(any_order=True)`: lets the server perform the requests of a batch in
+  any order (KMIP 2.0 and 2.1).
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
