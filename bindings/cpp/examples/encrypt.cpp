@@ -1,44 +1,91 @@
+// Encrypt and decrypt with a key that never leaves the server.
+//
+// The program sends the data and gets the ciphertext back; it never sees the key. This is what a KMS
+// is for: nothing that runs the program can leak the key, and the server decides who may use it.
+//
+//     example_encrypt
+//
+// common.hpp says which variables name the server.
 #include "common.hpp"
 
 #include <iostream>
-#include <vector>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 
-int main() {
-    using namespace kmipkit;
-    auto client = Client::connect(examples::options_from_env());
+namespace {
 
-    auto created = client.create_aes_key(256)
-        .name("encrypt-demo")
-        .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
-        .send();
-    const std::string key_id = created.unique_identifier.text;
-    client.activate(key_id).send();
+using namespace kmipkit;
+using examples::bytes;
+using Mask = spec::CryptographicUsageMask;
 
-    CryptographicParameters gcm{};
-    gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-    gcm.random_iv = true;
-    gcm.iv_length = 96;   // bits
-    gcm.tag_length = 16;  // bytes
-
-    const std::vector<std::uint8_t> plain = {'s', 'e', 'c', 'r', 'e', 't'};
-    const std::vector<std::uint8_t> aad = {'h', 'd', 'r'};
-
-    auto enc = client.encrypt(key_id, plain)
-        .cryptographic_parameters(gcm)
-        .authenticated_encryption_additional_data(aad)
-        .send();
-
-    auto dec_call = client.decrypt(key_id, enc.data.value().span())
-        .cryptographic_parameters(gcm)
-        .authenticated_encryption_additional_data(aad);
-    if (enc.iv_counter_nonce) dec_call.iv(*enc.iv_counter_nonce);
-    if (enc.authenticated_encryption_tag) {
-        dec_call.authenticated_encryption_tag(*enc.authenticated_encryption_tag);
-    }
-    auto dec = dec_call.send();
-    const bool same = dec.data.value().constant_time_equals(plain);
-    std::cout << (same ? "Decrypted what was encrypted\n" : "Decrypted something else\n");
-
-    client.retire(key_id);
-    return same ? 0 : 1;
+/// How to encrypt: AES in GCM mode, which also authenticates the data.
+CryptographicParameters gcm() {
+    CryptographicParameters parameters{};
+    parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
+    parameters.random_iv = true; // the server makes the IV
+    return parameters;
 }
+
+void example(Client& client) {
+    const examples::Made key(
+        client,
+        examples::create_aes_key(
+            client, examples::unique_name("encrypt"), Mask::Encrypt | Mask::Decrypt));
+    client.activate(key.id()).send();
+
+    const auto parameters = gcm();
+    const std::string_view plaintext = "the invoice of March";
+    // Data that is authenticated but not encrypted: decrypting with other additional data fails.
+    const std::string_view context = "customer 42";
+
+    const auto encrypted = client.encrypt(key.id(), bytes(plaintext))
+                               .cryptographic_parameters(parameters)
+                               .authenticated_encryption_additional_data(bytes(context))
+                               .send();
+    // Three things come back, and all three are needed to decrypt: store them together. None of them
+    // is secret.
+    if (!encrypted.data || !encrypted.iv_counter_nonce || !encrypted.authenticated_encryption_tag) {
+        throw std::runtime_error("the server did not return the ciphertext, an IV and a tag");
+    }
+    const auto ciphertext = encrypted.data->span();
+    const auto& iv = *encrypted.iv_counter_nonce;
+    const auto& tag = *encrypted.authenticated_encryption_tag;
+    std::cout << plaintext.size() << " bytes encrypted to " << ciphertext.size() << " (IV "
+              << iv.size() << " bytes, tag " << tag.size() << " bytes)\n";
+
+    const auto decrypted = client.decrypt(key.id(), ciphertext)
+                               .cryptographic_parameters(parameters)
+                               .iv(iv)
+                               .authenticated_encryption_tag(tag)
+                               .authenticated_encryption_additional_data(bytes(context))
+                               .send();
+    // The plaintext is a Secret, which erases itself.
+    if (!decrypted.data || !decrypted.data->constant_time_equals(bytes(plaintext))) {
+        throw std::runtime_error("the server did not return the plaintext");
+    }
+    std::cout << "decrypted: "
+              << std::string_view(
+                     reinterpret_cast<const char*>(decrypted.data->data()), decrypted.data->size())
+              << '\n';
+
+    // With another context the server refuses: the data was tampered with.
+    try {
+        (void)client.decrypt(key.id(), ciphertext)
+            .cryptographic_parameters(parameters)
+            .iv(iv)
+            .authenticated_encryption_tag(tag)
+            .authenticated_encryption_additional_data(bytes("customer 43"))
+            .send();
+    } catch (const Error& refusal) {
+        std::cout << "with another context: refused (" << refusal.message() << ")\n";
+        return;
+    }
+    throw std::runtime_error("with another context: accepted");
+}
+
+} // namespace
+
+int main() { return examples::run(example); }
