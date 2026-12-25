@@ -120,3 +120,10 @@ by field.
   classes of Python...) is kept and does the same. Those classes of Python are
   generated now, with the order of their arguments, their errors and what an
   absent field reads as they were.
+- What it weighs, measured before and after on Linux x86-64: the C library, 7.7 %
+  more (10.1 MB to 10.9 MB stripped; 6.3 % compressed). The packages of Java, C#, Python and
+  Node.js are mostly that library, and grow as it does. The part that is
+  only their code grows more: Java 12 % (802 KB to 897 KB), C# 13 % (343 KB
+  to 388 KB), Node.js 10 % (235 KB to 259 KB) and Python 8 % (191 KB to
+  207 KB). The packages of source, which have no library, are 13 % bigger:
+  Go, 208 KB to 234 KB, and C++, 182 KB to 205 KB.
