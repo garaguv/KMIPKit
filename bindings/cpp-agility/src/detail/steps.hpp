@@ -58,6 +58,12 @@ struct AsyncSender {
     std::stop_token stop;
 };
 
+/// `stop` if it asks already, or none: a token given with a request abandons it, and the answer to
+/// this one may name a new key.
+inline std::stop_token before(const std::stop_token& stop) {
+    return stop.stop_requested() ? stop : std::stop_token();
+}
+
 AsyncSender sender_of(AsyncPool& pool, std::stop_token stop);
 
 /// What a task gave: each field, of the tasks that have it.
