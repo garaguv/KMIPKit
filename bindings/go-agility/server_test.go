@@ -26,6 +26,8 @@ var repository, _ = filepath.Abs(filepath.Join("..", ".."))
 
 type testServer struct {
 	port uint16
+	// https is the port of another one, over HTTPS.
+	https uint16
 	// pairs is the port of another one, which makes key pairs, signs, and
 	// authenticates what it encrypts.
 	pairs uint16
@@ -125,11 +127,12 @@ func startServer() (started *testServer, why string) {
 		return nil, fmt.Sprintf("the fake server did not start: %q %v", line, err)
 	}
 	port, _ := strconv.Atoi(fields[1])
+	https, _ := strconv.Atoi(fields[2])
 	line, _ = lines.ReadString('\n')
 	pairs, _ := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "identity ")))
 	line, _ = lines.ReadString('\n')
 	forgets, _ := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "forgets-output ")))
-	return &testServer{port: uint16(port), pairs: uint16(pairs), forgets: uint16(forgets), dir: dir, in: in, out: lines, cmd: cmd}, ""
+	return &testServer{port: uint16(port), https: uint16(https), pairs: uint16(pairs), forgets: uint16(forgets), dir: dir, in: in, out: lines, cmd: cmd}, ""
 }
 
 // certificates is the port of a server that is an authority, a new one each

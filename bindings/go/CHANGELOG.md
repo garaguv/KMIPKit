@@ -42,6 +42,8 @@ its shared library: the notes of each release say which release of
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `Options.WithC` gives the options, as `kmipkit.h` has them, to another C
+  library of KMIPKit: `kmipkit-agility` uses it.
 
 ## [1.3.0] - 2026-12-24
 

@@ -557,6 +557,24 @@ func (a *arena) vendor(vendor Vendor) C.kmip_vendor {
 	}
 }
 
+// WithC calls use with the options as the library takes them, a
+// *C.kmip_options that is erased and freed when use returns: the other
+// modules of KMIPKit make a connection of their own of them. It is not for
+// programs. An error of StatusInvalidArgument if there is a Trace or a
+// RequestHook, which are of a client.
+func (o *Options) WithC(use func(options unsafe.Pointer) error) error {
+	if o != nil && (o.Trace != nil || o.RequestHook != nil) {
+		return argumentError("a Trace or a RequestHook is of a client: nobody would call it here")
+	}
+	a := newArena()
+	defer a.free()
+	c, _ := a.options(o)
+	if a.err != nil {
+		return a.err
+	}
+	return use(unsafe.Pointer(c))
+}
+
 // options writes the options into C memory. trace is the handle of the
 // trace function, made here if there is one: the caller keeps it as long as
 // what is made with the options lives, and deletes it then.
