@@ -83,7 +83,7 @@ std::vector<Call> ended(memory::InMemorySpanData& data) {
 }
 
 /// The one span called `name`.
-const Call& one(const std::vector<Call>& calls, const std::string& name) {
+Call one(const std::vector<Call>& calls, const std::string& name) {
     const auto is = [&](const Call& call) { return call.name == name; };
     KMIP_CHECK_EQ(std::count_if(calls.begin(), calls.end(), is), std::ptrdiff_t{1});
     return *std::find_if(calls.begin(), calls.end(), is);
@@ -195,9 +195,9 @@ int main() {
         memory::InMemoryMetricExporterFactory::Create(metrics), every));
     const auto tracer = tracers->GetTracer("program");
 
-    const Telemetry telemetry(
+    Telemetry telemetry{
         nostd::shared_ptr<opentelemetry::metrics::MeterProvider>(meters),
-        nostd::shared_ptr<otel::TracerProvider>(tracers));
+        nostd::shared_ptr<otel::TracerProvider>(tracers)};
 
     return run_suite("Telemetry", {
         {"a_call_of_a_client_is_a_measure_and_a_span_under_that_of_the_program", [&] {
@@ -209,7 +209,7 @@ int main() {
             {
                 const Program active(*tracer);
                 program = active.id();
-                (void)client.query(query_operations()).send();
+                (void)client.query(query_operations());
                 (void)error_of<ServerError>(
                     [&] { (void)client.get("no-such-object").send(); }, ErrorKind::Server);
                 auto batch = client.batch();
@@ -218,13 +218,13 @@ int main() {
             }
             const auto calls = ended(*spans);
             KMIP_CHECK_EQ(calls.size(), std::size_t{3});
-            const Call& query = one(calls, "KMIP Query");
+            const Call query = one(calls, "KMIP Query");
             KMIP_CHECK(query.parent == program);
             KMIP_CHECK(query.is_client);
             KMIP_CHECK(!query.failed);
             KMIP_CHECK_EQ(query.method, std::string("Query"));
             KMIP_CHECK_EQ(query.error, std::string());
-            const Call& missing = one(calls, "KMIP Get");
+            const Call missing = one(calls, "KMIP Get");
             KMIP_CHECK(missing.parent == program);
             KMIP_CHECK(missing.failed);
             KMIP_CHECK_EQ(missing.error, std::string(to_string(ErrorKind::Server)));
@@ -302,7 +302,7 @@ int main() {
             stop.request_stop();
             (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
             const auto calls = ended(*spans);
-            const Call& query = one(calls, "KMIP Query");
+            const Call query = one(calls, "KMIP Query");
             KMIP_CHECK(query.parent == program);
             KMIP_CHECK(query.failed);
             KMIP_CHECK_EQ(query.error, std::string("CANCELLED"));
@@ -359,7 +359,7 @@ int main() {
             }
             kmip_client_free(client);
             auto calls = ended(*spans);
-            const Call& missing = one(calls, "KMIP Get");
+            const Call missing = one(calls, "KMIP Get");
             KMIP_CHECK(missing.parent == program);
             KMIP_CHECK(missing.is_client && missing.failed);
             KMIP_CHECK_EQ(missing.error, std::string("SERVER"));

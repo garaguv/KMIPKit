@@ -65,6 +65,7 @@ It installs:
 | File | What |
 |---|---|
 | `include/kmipkit.h`, `kmipkit_operations.h`, `kmipkit_constants.h` | The headers. |
+| `include/kmipkit_otel.h` | The optional [adapter for OpenTelemetry](telemetry.md#opentelemetry), with its source. From 1.4.0 on. |
 | `lib/libkmipkit_c.so.1` | The shared library, named for its ABI (`KMIP_ABI_VERSION`, `1`), not its version. It is also its soname: what programs look for when they run. On macOS, `libkmipkit_c.1.dylib`, whose install name is `$(LIBDIR)/libkmipkit_c.1.dylib`. |
 | `lib/libkmipkit_c.so` | A link to it, which the linker looks for. On macOS, `libkmipkit_c.dylib`. |
 | `lib/libkmipkit_c.a` | The static library. |

@@ -55,9 +55,9 @@ int main() {
         metrics::PeriodicExportingMetricReaderOptions()));
 
     // A program that installs its providers (`Provider::SetTracerProvider`) needs no arguments.
-    kmipkit::Telemetry telemetry(
+    kmipkit::Telemetry telemetry{
         shared_ptr<opentelemetry::metrics::MeterProvider>(meters),
-        shared_ptr<otel::TracerProvider>(tracers));
+        shared_ptr<otel::TracerProvider>(tracers)};
     try {
         auto options = kmipkit::examples::options_from_env();
         options.trace = telemetry.trace();

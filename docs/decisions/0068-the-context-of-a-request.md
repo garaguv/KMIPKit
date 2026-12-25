@@ -1,4 +1,4 @@
-# 0066. The span of a call is under the span of the program, in every language
+# 0068. The span of a call is under the span of the program, in every language
 
 **Status:** Accepted · 2026-12-25. Changes
 [0047](0047-metrics-and-traces.md): C and C++ have an adapter for
