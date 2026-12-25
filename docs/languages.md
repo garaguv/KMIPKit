@@ -48,8 +48,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | *Query* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Cancel* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Poll* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| *Notify* [(1)](#notes) | 2.0, 2.1, 3.0 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| *Put* [(1)](#notes) | 2.0, 2.1, 3.0 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Notify* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Put* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Re-key Key Pair* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Discover Versions* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Encrypt* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -230,7 +230,6 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 
 A note keeps its number when another goes, so some are missing.
 
-- **(1)** Rust has the typed request and response, and sends it with `send`: there is no method with its name.
 - **(2)** Its fields come as a list of items, to be read by tag.
 - **(3)** No client sends them. In Rust, a message built by hand goes over the library's connection with `Transport::exchange`. In the others it needs a transport of the program's own, which opens the connection itself.
 - **(4)** Rust has all 122. C++ has 20 (*Name*, *State*, *Link*, *Activation Date*...) and the others two, *Name* and *Cryptographic Usage Mask*. Every other attribute is added and read by its tag.
