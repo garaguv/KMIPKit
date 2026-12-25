@@ -435,7 +435,7 @@ of it is needed to start.
 | See calls, latency, failures and the pool's connections in a metrics backend | [Metrics and traces](c/telemetry.md) | [`telemetry.c`](../crates/kmipkit-ffi/examples/telemetry.c) |
 | Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](c/post-quantum.md) | [`post_quantum.c`](../crates/kmipkit-ffi/examples/post_quantum.c) |
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](c/jwt.md) | [`jwt.c`](../crates/kmipkit-ffi/examples/jwt.c) |
-| Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](c/platform-keys.md) | [`signing_key.c`](../crates/kmipkit-ffi/examples/signing_key.c) |
+| Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](c/platform-keys.md) | [`signing_key.c`](../crates/kmipkit-ffi/examples/signing_key.c), [`tls_key.c`](../crates/kmipkit-ffi/examples/tls_key.c) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](c/byok.md) | [`byok.c`](../crates/kmipkit-ffi/examples/byok.c) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](c/transfer.md) | [`transfer.c`](../crates/kmipkit-ffi/examples/transfer.c) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit_agility_c` on) | [Certificates that expire, and their renewal](c/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry.c`](../crates/kmipkit-agility-ffi/examples/certificate_expiry.c) |

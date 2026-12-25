@@ -69,7 +69,7 @@ if (planned < shortest) {
 ```
 
 This takes the length of a rule as the minimum. KMIP does not say if it is
-the minimum or the only length allowed: the documentation of the server does.
+the minimum or the only length allowed: see what your server does.
 
 <!-- generated: reference -->
 

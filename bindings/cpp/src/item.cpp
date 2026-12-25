@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -306,6 +307,20 @@ std::string Item::describe() const {
     return detail::take_text(kmip_item_describe(native.get()));
 }
 
+std::string Item::describe(const Naming& naming) const {
+    if (empty_) {
+        return {};
+    }
+    detail::Arena arena;
+    const kmip_naming* names = arena.naming(naming);
+    const detail::ItemPtr native = detail::to_c_item(*this);
+    char* described = KMIPKIT_C(kmip_item_describe_naming)(native.get(), names);
+    if (described == nullptr) {
+        detail::throw_argument("Naming::vendors: the library knows no product called so");
+    }
+    return detail::take_text(described);
+}
+
 std::vector<std::uint8_t> Item::encode(Encoding encoding, const Naming* naming) const {
     if (empty_) {
         throw LibraryError(ErrorKind::InvalidArgument, "cannot encode an empty Item");
@@ -342,6 +357,31 @@ Item Item::decode(Encoding encoding, std::span<const std::uint8_t> bytes, const 
               bytes.size(),
               &out_item,
               &err);
+    const detail::ItemPtr owned(out_item);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+    return detail::get_item(out_item);
+}
+
+Item Item::decode_with(
+    Encoding encoding,
+    std::span<const std::uint8_t> bytes,
+    std::size_t max_message_size,
+    std::size_t max_depth,
+    const Naming* naming) {
+    detail::Arena arena;
+    kmip_item* out_item = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = KMIPKIT_C(kmip_item_decode_with)(
+        static_cast<std::uint32_t>(encoding),
+        detail::address(bytes),
+        bytes.size(),
+        naming != nullptr ? arena.naming(*naming) : nullptr,
+        max_message_size,
+        max_depth,
+        &out_item,
+        &err);
     const detail::ItemPtr owned(out_item);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);

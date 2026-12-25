@@ -19,9 +19,9 @@ import (
 )
 
 // trace is 1. A trace: every message, as it is exchanged. The text has no
-// secrets in it (keys, data and passwords are shown as their size), so it
-// can go to a log. The function is called by the goroutine that uses the
-// client.
+// secrets in it (keys and data are shown as their size, a password as
+// "(hidden)"), so it can go to a log. The function is called by the
+// goroutine that uses the client.
 func trace(event kmipkit.Event) {
 	fmt.Fprintf(os.Stderr, "%s\n\n", event.Text)
 }
@@ -81,14 +81,13 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 		if refusal.Detail() != "" {
 			fmt.Printf("detail: %s\n", refusal.Detail())
 		}
-		fmt.Printf("kind: %s\n", refusal.Kind.String())
 		// The first question: did the server answer, or was there nothing
 		// to act on? errors.Is compares the kind too (kmipkit.StatusServer).
 		switch {
 		case errors.Is(err, kmipkit.ErrServer):
-			fmt.Printf("the server refused; result reason: %s\n", refusal.ResultReason)
+			fmt.Printf("the server refused; kind: %s, result reason: %s\n", refusal.Kind, refusal.ResultReason)
 		case errors.Is(err, kmipkit.ErrLibrary):
-			fmt.Println("the library's error")
+			fmt.Printf("the library's error; kind: %s\n", refusal.Kind)
 		}
 	}
 

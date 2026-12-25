@@ -356,6 +356,14 @@ class ListenerOptions:
     naming: Naming | None = None
     message_timeout_ms: int = 0
 
+    @property
+    def verifies_clients(self) -> bool:
+        """Whether a listener with these options asks whoever connects for a
+        certificate that its authorities sign: true unless
+        `insecure_accept_anyone` is set. For a program that takes its options
+        from elsewhere and must not start open to anyone. From 1.4.0 on."""
+        return not self.insecure_accept_anyone
+
 
 def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     from .client import _path

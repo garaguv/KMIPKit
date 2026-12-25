@@ -127,7 +127,7 @@ public enum ErrorKind : uint
     Internal = 101u,
 
     /// <summary>
-    /// The program cancelled the request (<c>AsyncPool.CancelAsync()</c>): not
+    /// The program cancelled the request (<c>CancellationToken</c>): not
     /// <c>ErrorKind.Timeout</c>, for no time ran out. From 1.4.0 on.
     /// </summary>
     Cancelled = 102u,

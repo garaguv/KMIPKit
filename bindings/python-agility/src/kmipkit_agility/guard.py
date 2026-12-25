@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from contextlib import AbstractContextManager, nullcontext
 from ctypes import addressof, byref, c_void_p, sizeof, string_at
 from dataclasses import dataclass
 from enum import IntEnum
@@ -67,7 +66,7 @@ from .rotation import (
     now,
     rotated_of,
     run,
-    stops_held,
+    stopping,
 )
 
 #: The namespace of the mark in an *Application Specific Information*.
@@ -324,38 +323,29 @@ class Guard(Owned):
         return now(self._create_key(Now(client), recipe, name))
 
     async def create_key_async(self, pool: AsyncPool, recipe: str, name: str) -> Created:
-        """`create_key` over the connections of `pool`, without blocking the event loop."""
+        """`create_key` over the connections of `pool`, without blocking the
+        event loop. A task cancelled meanwhile ends once the server has
+        answered, and its `CancelledError` has the key in `created`."""
         return await self._create_key(pool, recipe, name)
 
     async def _create_key(self, client: Sender, recipe: str, name: str) -> Created:
+        return await stopping(
+            client,
+            lambda stops: self._made(client, recipe, name, stops),
+            lambda created: ("created", created),
+        )
+
+    async def _made(
+        self, client: Sender, recipe: str, name: str, stops: list[BaseException]
+    ) -> Created:
         request = self.key_request(recipe, name, client.version)
-        created: Created | None = None
-        ended: Exception | None = None
-        # As in `run_steps`: an order to stop waits for the answer, which names the key.
-        holding: AbstractContextManager[list[BaseException]]
-        holding = stops_held() if isinstance(client, Now) else nullcontext([])
-        with holding as stops:
-            try:
-                response = await answered(client, "", request, stops)
-                if isinstance(request, CreateRequest):
-                    created = Created(_id_text(response.unique_identifier))
-                else:
-                    created = Created(
-                        _id_text(response.private_key_unique_identifier),
-                        _id_text(response.public_key_unique_identifier),
-                    )
-            except Exception as why:  # noqa: BLE001 - raised below, or the cause of a stop
-                ended = why
-        if stops:
-            stop = stops[0]
-            if created is not None:
-                stop.created = created  # type: ignore[attr-defined]
-            stop.__cause__ = ended
-            raise stop
-        if ended is not None:
-            raise ended
-        assert created is not None
-        return created
+        response = await answered(client, "", request, stops)
+        if isinstance(request, CreateRequest):
+            return Created(_id_text(response.unique_identifier))
+        return Created(
+            _id_text(response.private_key_unique_identifier),
+            _id_text(response.public_key_unique_identifier),
+        )
 
     def key(self, client: Client, name: str) -> str:
         """The *Unique Identifier* of the *Active* key named `name`; of a

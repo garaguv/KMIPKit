@@ -1394,6 +1394,32 @@ kmip_status kmip_item_decode_naming(
     kmip_error **error);
 
 /**
+ * `kmip_item_decode_naming` within limits: the bytes are refused if they
+ * are more than `max_message_size` (0: the default, 16 MiB; TTLV too,
+ * which `kmip_item_decode` reads whatever its size) or if structures are
+ * nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
+ * more is taken as 128). For bytes that come from somewhere the program
+ * does not trust. `names` may be null.
+ */
+kmip_status kmip_item_decode_with(
+    uint32_t encoding_number,
+    const uint8_t *data,
+    size_t len,
+    const kmip_naming *names,
+    size_t max_message_size,
+    size_t max_depth,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * `kmip_item_describe` with the items and values of the products in
+ * `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
+ * caller to free with `kmip_string_free`. Null if `names` has a product
+ * the library does not know.
+ */
+char *kmip_item_describe_naming(const kmip_item *item, const kmip_naming *names);
+
+/**
  * The bits of a mask by the names the specification gives them, joined
  * with `" | "` (`"Encrypt | Decrypt"`); a bit the standard does not define
  * is written as its number, and no bit at all as `"0"`. `tag` says which
@@ -3851,12 +3877,12 @@ size_t kmip_async_pool_in_flight(const kmip_async_pool *pool_pointer);
  * `kmip_async_retire`...), and returns how many. From 1.4.0 on.
  *
  * Each still has its completion function called, once and on the thread of
- * the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer arrived first. If it was still
- * waiting for a connection nothing was sent
+ * the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer
+ * arrived first. If it was still waiting for a connection nothing was sent
  * (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
- * connection is closed, and the next request opens another. **Nothing is
- * undone in the server**, which may have done the request, or be doing it.
- * Over a `kmip_async_transport` it is closed, and the pool sends no more.
+ * connection is closed, and the next request opens another.
+ * **Nothing is undone in the server**, which may have done the request, or
+ * be doing it. Over a `kmip_async_transport` it is closed, and the pool sends no more.
  *
  * It does not wait, and may be called from any thread, a completion function
  * included, and while `kmip_async_pool_free` waits, if a request with this
@@ -4525,6 +4551,21 @@ uint16_t kmip_listener_port(const kmip_listener *listener_pointer);
  * free with `kmip_string_free`. Null if it cannot be known.
  */
 char *kmip_listener_address(const kmip_listener *listener_pointer);
+
+/**
+ * Whether the listener was closed (`kmip_listener_close`): no
+ * `kmip_listener_accept` nor `kmip_listener_incoming` gives a server any
+ * more. Any thread may ask. True for null, with which none does either.
+ */
+bool kmip_listener_is_closed(const kmip_listener *listener_pointer);
+
+/**
+ * Whether a listener with these options asks whoever connects for a
+ * certificate that its authorities sign: true unless
+ * `insecure_accept_anyone` is set. True for null, and for options that are
+ * not a `kmip_listener_options` (`kmip_listener_bind` refuses those).
+ */
+bool kmip_listener_options_verifies_clients(const kmip_listener_options *options);
 
 /**
  * Waits for a server to connect, as `kmip_listener_accept` does (its time

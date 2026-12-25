@@ -65,6 +65,13 @@ says so, and the heading of the release gives the new number.
   ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
 - `kmip_signing_key_decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `kmip_item_decode_with`: an item read from TTLV, JSON or XML within limits of the
+  program's own, the most bytes and the deepest nesting; and
+  `kmip_item_describe_naming`, the text of an item with what is a vendor's by its name
+  ([docs/c/messages.md](../../docs/c/messages.md)).
+- `kmip_listener_is_closed`, whether a listener was closed, and
+  `kmip_listener_options_verifies_clients`, whether its options ask whoever connects for
+  a certificate ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.

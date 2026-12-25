@@ -53,6 +53,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `ClientOptions.Credentials` and `WithCredential(Item)`: credentials of any type (device,
   attestation, one-time password, ticket...) sent by every connection made with the options,
   those of a `Pool` or an `AsyncPool` included.
+- `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)`: an item read within
+  limits of the program's own, the most bytes and the deepest nesting;
+  `Item.Describe(Naming)`: the text of an item with what is a vendor's by its name; and
+  `ListenerOptions.VerifiesClients`, whether the options ask whoever connects for a
+  certificate.
 - `AsyncPool.TlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `Kmip.VendorTags` and `Kmip.VendorValues`: every tag and enumeration value

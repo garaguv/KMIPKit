@@ -1516,7 +1516,7 @@ kmip_async_pkcs11	AsyncPool.pkcs11
 kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
-kmip_async_pool_cancel	AsyncPool.cancel
+kmip_async_pool_cancel	CompletableFuture.cancel
 kmip_async_pool_copy_tls_detail	AsyncPool.tlsDetails()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
@@ -1940,7 +1940,9 @@ kmip_item_date_time	Item.dateTime
 kmip_item_date_time_extended	Item.dateTimeExtended
 kmip_item_decode	Item.decode
 kmip_item_decode_naming	Item.decode
-kmip_item_describe	Item.describe()
+kmip_item_decode_with	Item.decode
+kmip_item_describe	Item.describe
+kmip_item_describe_naming	Item.describe
 kmip_item_encode	Item.encode
 kmip_item_encode_naming	Item.encode
 kmip_item_enumeration	Item.enumeration
@@ -1967,6 +1969,7 @@ kmip_listener_address	Listener.address()
 kmip_listener_bind	Listener.bind
 kmip_listener_close	Listener.close()
 kmip_listener_incoming	Listener.incoming()
+kmip_listener_is_closed	Listener.isClosed()
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.acceptTimeout
 kmip_listener_options.ca_file	ListenerOptions.caFile

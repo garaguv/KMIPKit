@@ -43,6 +43,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
+- `Item::decode_with`: an item read within limits of the program's own, the most bytes and
+  the deepest nesting; `Item::describe(const Naming&)`: the text of an item with what is a
+  vendor's by its name; and `ListenerOptions::verifies_clients()`, whether the options ask
+  whoever connects for a certificate.
 - `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or
   an `AsyncPool` included. They need `kmipkit_c` 1.4.0: an older one is

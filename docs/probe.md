@@ -128,7 +128,7 @@ first answer leaves out is asked again in every other version and channel
 the server has.
 
 **What nobody says, you have to say.** KMIP requires none of it but the
-vendor, and some servers give only that. If one of the three is missing, or
+vendor, and some servers give only that (Utimaco ESKM 8.54.9 does). If one of the three is missing, or
 the version is not `major.minor.patch`, the probe measures nothing, makes
 nothing on the server, and ends with code 1 and what to give:
 

@@ -77,10 +77,16 @@ static kmip_status data_key(kmip_client *client, const kmip_signing_key *key,
 ## The example
 
 [`signing_key.c`](../../crates/kmipkit-ffi/examples/signing_key.c) has the callback with
-its pool, whole. It is not joined to any of those libraries: only OpenSSL is in the
-tests of the project, which verifies the signatures.
+its pool, whole, and joined to no library: it prints a signature.
 
 ```sh
 cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples && crates/kmipkit-ffi/examples/signing_key
 ```
+
+[`tls_key.c`](../../crates/kmipkit-ffi/examples/tls_key.c), from 1.4.0 on, is a TLS 1.3 and
+1.2 server on it, with the `SSL_PRIVATE_KEY_METHOD` of BoringSSL and AWS-LC, for an EC or an
+RSA key. It prints the line of [the page for every language](../platform-keys.md), and it is
+run with BoringSSL on Windows and macOS in every change. The others of the table are not in
+the tests of the project. How to build it is in the
+[README of the examples](../../crates/kmipkit-ffi/examples/README.md#the-tls-server).

@@ -233,7 +233,8 @@ the authority that signed the certificates of the servers it accepts;
 without either, `Listen` fails with `StatusConfiguration`. **Only a server
 with a certificate of that authority gets in**: what arrives here is key
 material to trust. `InsecureAcceptAnyone` accepts whoever connects, for
-tests.
+tests; `options.VerifiesClients()` says whether a listener with the options
+asks for that certificate: true unless it is set (from 1.4.0 on).
 
 Every field of `ListenerOptions` and its default is in
 [settings](settings.md#a-listener); TLS is OpenSSL's, as for a client, with
@@ -348,7 +349,8 @@ says whether the handshake can no longer be made.
 `Accept` that waits is interrupted within a few milliseconds (the library
 looks every 10 ms), whatever the `AcceptTimeout`, and fails with
 `StatusListenerClosed`; so does every `Accept` after it. `Close` waits for
-that `Accept` to return, then releases the port. The connections already
+that `Accept` to return, then releases the port, and `listener.Closed()` is
+true from then on. The connections already
 accepted are not touched: `connection.Close()`, from another goroutine, ends
 its `Serve`, which fails with `StatusConnection` at once (or when the
 function of the handler it is in returns), and waits for that. With a

@@ -253,7 +253,8 @@ Calling `listener.Dispose()` from another thread signals `kmip_listener_close`
 immediately: any waiting `listener.Accept()` wakes within milliseconds and
 throws `KmipLibraryException` with `ErrorKind.ListenerClosed`, and every
 subsequent `Accept()` throws the same. `Dispose()` waits for `Accept()` to
-return and releases the listening socket. Already-accepted `Connection`s are
+return and releases the listening socket; `listener.IsClosed` is true from
+then on. Already-accepted `Connection`s are
 unaffected; `ListenerOptions.Timeout` (30 s default) bounds how long
 `connection.Serve` waits for the next request, and
 `ListenerOptions.MessageTimeout` (120 s) a whole message, however its bytes are

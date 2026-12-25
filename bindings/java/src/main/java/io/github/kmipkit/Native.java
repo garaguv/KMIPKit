@@ -1055,6 +1055,42 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ITEM_DECODE_WITH =
+        Library.function("kmip_item_decode_with", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_item_decode_naming} within limits: the bytes are refused if they
+     * are more than {@code max_message_size} (0: the default, 16 MiB; TTLV too,
+     * which {@code kmip_item_decode} reads whatever its size) or if structures are
+     * nested deeper than {@code max_depth} (0: the default, 64 levels; at most 128,
+     * more is taken as 128). For bytes that come from somewhere the program
+     * does not trust. {@code names} may be null.
+     */
+    static int kmip_item_decode_with(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_ITEM_DECODE_WITH.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_DESCRIBE_NAMING =
+        Library.function("kmip_item_describe_naming", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_item_describe} with the items and values of the products in
+     * {@code names} (its {@code vendors}) by their names instead of their numbers. Null {@code names} is {@code kmip_item_describe}. For the
+     * caller to free with {@code kmip_string_free}. Null if {@code names} has a product
+     * the library does not know.
+     */
+    static MemorySegment kmip_item_describe_naming(MemorySegment item, MemorySegment names) {
+        try {
+            return (MemorySegment) KMIP_ITEM_DESCRIBE_NAMING.invokeExact(item, names);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_MASK_DESCRIBE =
         Library.function("kmip_mask_describe", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT));
 
@@ -3036,12 +3072,12 @@ final class Native {
      * {@code kmip_async_retire}...), and returns how many. From 1.4.0 on.
      *
      * Each still has its completion function called, once and on the thread of
-     * the pool, soon after: with {@code KMIP_STATUS_CANCELLED}, unless its answer arrived first. If it was still
-     * waiting for a connection nothing was sent
+     * the pool, soon after: with {@code KMIP_STATUS_CANCELLED}, unless its answer
+     * arrived first. If it was still waiting for a connection nothing was sent
      * ({@code kmip_error_nothing_was_sent}). If not, the exchange is abandoned: its
-     * connection is closed, and the next request opens another. <strong>Nothing is</strong>
-     * undone in the server**, which may have done the request, or be doing it.
-     * Over a {@code kmip_async_transport} it is closed, and the pool sends no more.
+     * connection is closed, and the next request opens another.
+     * <strong>Nothing is undone in the server</strong>, which may have done the request, or
+     * be doing it. Over a {@code kmip_async_transport} it is closed, and the pool sends no more.
      *
      * It does not wait, and may be called from any thread, a completion function
      * included, and while {@code kmip_async_pool_free} waits, if a request with this
@@ -3679,6 +3715,39 @@ final class Native {
     static MemorySegment kmip_listener_address(MemorySegment listenerPointer) {
         try {
             return (MemorySegment) KMIP_LISTENER_ADDRESS.invokeExact(listenerPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_LISTENER_IS_CLOSED =
+        Library.function("kmip_listener_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the listener was closed ({@code kmip_listener_close}): no
+     * {@code kmip_listener_accept} nor {@code kmip_listener_incoming} gives a server any
+     * more. Any thread may ask. True for null, with which none does either.
+     */
+    static boolean kmip_listener_is_closed(MemorySegment listenerPointer) {
+        try {
+            return (boolean) KMIP_LISTENER_IS_CLOSED.invokeExact(listenerPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_LISTENER_OPTIONS_VERIFIES_CLIENTS =
+        Library.function("kmip_listener_options_verifies_clients", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether a listener with these options asks whoever connects for a
+     * certificate that its authorities sign: true unless
+     * {@code insecure_accept_anyone} is set. True for null, and for options that are
+     * not a {@code kmip_listener_options} ({@code kmip_listener_bind} refuses those).
+     */
+    static boolean kmip_listener_options_verifies_clients(MemorySegment options) {
+        try {
+            return (boolean) KMIP_LISTENER_OPTIONS_VERIFIES_CLIENTS.invokeExact(options);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5983,6 +6052,8 @@ final class Native {
         "kmip_item_decode",
         "kmip_item_encode_naming",
         "kmip_item_decode_naming",
+        "kmip_item_decode_with",
+        "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
         "kmip_tag_in_version",
@@ -6133,6 +6204,8 @@ final class Native {
         "kmip_listener_bind",
         "kmip_listener_port",
         "kmip_listener_address",
+        "kmip_listener_is_closed",
+        "kmip_listener_options_verifies_clients",
         "kmip_listener_incoming",
         "kmip_incoming_peer",
         "kmip_incoming_handshake",

@@ -119,8 +119,8 @@ Three ways, and what you give says which:
 For a new key, make the pair first (*Create Key Pair*, or
 [by recipe](agility.md#keys-by-name-rotation-and-the-inventory)) and give its public
 key. The renewal does not call *Re-key Key Pair* itself: that moves the names of
-the pair, and on some servers deactivates the old key, before there is a
-certificate for the new one.
+the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0
+does), before there is a certificate for the new one.
 
 KMIP has no attribute to ask for *Subject Alternative Names* with: the one that
 has them, *X.509 Certificate Subject*, is set by the server. If the old certificate

@@ -86,7 +86,7 @@ export {
   vendorValue,
   versionName,
 } from './item.ts';
-export type { ItemValue, Naming, VendorEntry } from './item.ts';
+export type { DecodeLimits, ItemValue, Naming, VendorEntry } from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';
@@ -97,7 +97,7 @@ export { AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
-export { Listener, Refusal, respond } from './serve.ts';
+export { Listener, Refusal, respond, verifiesClients } from './serve.ts';
 export type { AcceptedConnection, Handler, Incoming, ListenerOptions } from './serve.ts';
 export { KmipKey } from './signing.ts';
 export type { OaepOptions, SignOptions } from './signing.ts';

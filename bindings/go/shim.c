@@ -349,6 +349,8 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
 #pragma weak kmip_listener_address
+#pragma weak kmip_item_decode_with
+#pragma weak kmip_item_describe_naming
 #pragma weak kmip_listener_incoming
 #pragma weak kmip_incoming_peer
 #pragma weak kmip_incoming_handshake
@@ -717,6 +719,29 @@ char *kmipkit_go_listener_address(const kmip_listener *listener)
 {
     __typeof__(&kmip_listener_address) address = KMIPKIT_GO_C(kmip_listener_address);
     return address != NULL ? address(listener) : NULL;
+}
+
+int kmipkit_go_item_decode_with_present(void)
+{
+    return KMIPKIT_GO_C(kmip_item_decode_with) != NULL;
+}
+
+kmip_status kmipkit_go_item_decode_with(uint32_t encoding, const uint8_t *data, size_t len,
+                                        const kmip_naming *names, size_t max_message_size,
+                                        size_t max_depth, kmip_item **out, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_item_decode_with)(encoding, data, len, names, max_message_size,
+                                               max_depth, out, error);
+}
+
+int kmipkit_go_item_describe_naming_present(void)
+{
+    return KMIPKIT_GO_C(kmip_item_describe_naming) != NULL;
+}
+
+char *kmipkit_go_item_describe_naming(const kmip_item *item, const kmip_naming *names)
+{
+    return KMIPKIT_GO_C(kmip_item_describe_naming)(item, names);
 }
 
 int kmipkit_go_listener_incoming_present(void)

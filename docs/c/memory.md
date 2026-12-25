@@ -255,7 +255,7 @@ one:
 **A `char *` is text.** It is freed with `kmip_string_free`. These functions
 return one:
 
-- `kmip_item_describe`, `kmip_item_copy_text`,
+- `kmip_item_describe`, `kmip_item_describe_naming`, `kmip_item_copy_text`,
   `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`,
   `kmip_mask_describe`
 - `kmip_request_preview`, `kmip_async_request_preview`
@@ -385,7 +385,7 @@ Every function that frees accepts null.
 | `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
 | `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set` or `kmip_async_reply_fail`, also when the pool is gone |
 | `kmip_attributes` | `kmip_attributes_new` | `kmip_attributes_free` |
-| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_send_raw` | `kmip_item_free`, unless it was added to a structure or a list |
+| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw` | `kmip_item_free`, unless it was added to a structure or a list |
 | A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get` | `kmip_response_free` |
 | `kmip_error` | A call that fails; `kmip_error_clone` | `kmip_error_free` |
 | `kmip_batch` | `kmip_batch_new`, `kmip_async_batch_new` | `kmip_batch_free`, also after sending it |

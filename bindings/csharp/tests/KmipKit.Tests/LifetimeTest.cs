@@ -217,6 +217,7 @@ public sealed class LifetimeTest
             server.Options().WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
         using Connection connection = listener.Accept();
         using Client client = await connecting.WaitAsync(Limit);
+        Assert.False(listener.IsClosed);
         await InTime(listener.Dispose);
         Assert.True(listener.IsClosed);
         Assert.False(connection.IsClosed);

@@ -395,30 +395,50 @@ async def run_steps(
 ) -> Done:
     """Does the task `start` begins, given the pointer of `guard` (0 without
     one) and the version. `keeps`, of a task that makes an object: the
-    attribute of an order to stop that says what was made, and what reads it.
-    The order is what a signal raises, or the end of the asyncio task."""
-    done: Done | None = None
+    attribute of an order to stop that says what was made, and what reads it."""
+
+    def read(done: Done | None) -> tuple[str, Any] | None:
+        if done is None or done.answer is None or keeps is None:
+            return None
+        return keeps[0], keeps[1](done.answer)
+
+    done = await stopping(
+        client, lambda stops: _run(client, start, keeps is not None, guard, stops), read
+    )
+    assert done is not None
+    return done
+
+
+async def stopping(
+    client: Sender,
+    work: Callable[[list[BaseException]], Coroutine[Any, Any, _T]],
+    keeps: Callable[[_T], tuple[str, Any] | None],
+) -> _T:
+    """What `work` gives. An order to stop, which is what a signal raises, or
+    the end of the asyncio task, does not interrupt a request: `work` finds it
+    in its list, and it is raised at the end, with the attribute `keeps` says
+    of what was made."""
+    done: list[_T] = []
     ended: Exception | None = None
     # The signals are those of the event loop with a pool, and come where it waits.
     holding: AbstractContextManager[list[BaseException]]
     holding = stops_held() if isinstance(client, Now) else nullcontext([])
     with holding as stops:
         try:
-            done = await _run(client, start, keeps is not None, guard, stops)
+            done.append(await work(stops))
         except Exception as why:  # noqa: BLE001 - raised below, or the cause of a stop
             ended = why
     if stops:
         stop = stops[0]
-        if done is not None and done.answer is not None and keeps is not None:
-            attribute, read = keeps
-            setattr(stop, attribute, read(done.answer))
+        kept = keeps(done[0]) if done else None
+        if kept is not None:
+            setattr(stop, *kept)
         if ended is not stop:
             stop.__cause__ = ended
         raise stop
     if ended is not None:
         raise ended
-    assert done is not None
-    return done
+    return done[0]
 
 
 @contextmanager

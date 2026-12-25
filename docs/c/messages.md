@@ -443,6 +443,7 @@ read with:
 | `kmip_item_get_text`, `kmip_item_get_bytes` | The text or the bytes inside the item, as a `kmip_bytes` (no zero byte at the end of a text); `.data` null if the item has none |
 | `kmip_item_copy_text` | The text as C text, to free with `kmip_string_free`; null if it has a zero byte, which C text cannot hold |
 | `kmip_item_describe` | The whole item as text for a person, with what may be secret hidden; to free with `kmip_string_free` |
+| `kmip_item_describe_naming(item, names)` | The same, with the items and values of the products in the `vendors` of a `kmip_naming` by their names instead of their numbers ([vendors](vendors.md#json-and-xml)). From 1.4.0 on |
 
 Every one of them accepts a null item, so a path can be followed without
 checking each step:
@@ -489,6 +490,27 @@ kmip_item_free(item);
 `KMIP_ENCODING_TTLV`, `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML` are
 the three. `kmip_item_encode_naming` and `kmip_item_decode_naming` are the
 same with a vendor's names ([vendors](vendors.md#json-and-xml)).
+
+`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB,
+nested up to 64 levels. For bytes the program does not trust,
+`kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes,
+in the three encodings, and the deepest nesting. 0 is the default of each,
+16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is
+`KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read.
+
+```c
+kmip_item *written = kmip_item_text(KMIP_TAG_OBJECT_GROUP, "payments");
+kmip_buffer ttlv = KMIP_BUFFER_INIT;
+kmip_item *read = NULL;
+/* At most 64 KiB, nested 8 levels at most; no names of a vendor. */
+if (kmip_item_encode(written, KMIP_ENCODING_TTLV, &ttlv, &error) == KMIP_STATUS_OK &&
+    kmip_item_decode_with(KMIP_ENCODING_TTLV, ttlv.data, ttlv.len, NULL, 64 * 1024, 8, &read,
+                          &error) == KMIP_STATUS_OK) {
+    kmip_item_free(read);
+}
+kmip_buffer_free(&ttlv);
+kmip_item_free(written);
+```
 
 ## More than the fields of a request
 

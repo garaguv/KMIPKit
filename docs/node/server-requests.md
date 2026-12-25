@@ -82,6 +82,7 @@ for (;;) {
   (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
 - `listener.close()` ends the `accept` that waits, and releases the port. The
   connections accepted before go on: `connection.close()` ends each.
+  `listener.closed` and `connection.closed` say whether `close` was called.
 
 ## What a handler does
 
@@ -121,7 +122,7 @@ to continue; one that asks to undo is refused whole.
 | `certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password` | required | The certificate the listener presents |
 | `keyPassphrase` | none | The passphrase of the private key |
 | `caFile` or `caPem` | required | The authorities whose servers are accepted |
-| `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. |
+| `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on). |
 | `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak |
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
 | `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again |

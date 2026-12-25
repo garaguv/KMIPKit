@@ -19,8 +19,7 @@ it had when the tests began. A server in production must not have it.
 
 ## Basic example
 
-Marks the start and the end of a test case. The server of a test session
-writes down what comes between them.
+Tells the server under test that a test case begins, and that it ends.
 
 ```ts
 import { InteropFunction } from 'kmipkit';
@@ -78,6 +77,10 @@ const results = await run(client, {
 });
 for (const [name, result] of Object.entries(results)) console.log(name, result);
 ```
+
+*Reset* puts the server as it was at the start of the test session, so it
+may delete what the server has. Never send it to a server that is used for
+anything but tests.
 
 <!-- generated: reference -->
 
