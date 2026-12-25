@@ -66,6 +66,10 @@ class AsyncTest {
                 assertEquals(ids(guard.inventory(on.client)), ids(inventory));
                 assertEquals(ids(Inventory.read(on.client)), ids(given(Inventory.readAsync(pool, 0))));
                 fails(AgilityException.NOT_FOUND, guard.rotateAsync(pool, "dek", "java-async-nobody", null));
+                // A recipe the policies do not have fails what is returned: nothing is thrown here.
+                CompletableFuture<?> unknown = guard.createKeyAsync(pool, "no-such-recipe", "java-async-none");
+                assertInstanceOf(AgilityException.class,
+                    assertThrows(ExecutionException.class, () -> given(unknown)).getCause());
             }
             // At once, as every call of a closed pool.
             assertThrows(IllegalStateException.class, () -> guard.keyAsync(pool, "java-async"));

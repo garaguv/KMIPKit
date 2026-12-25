@@ -273,7 +273,8 @@ class HandshakeApart {
 ```
 
 `incoming()` fails as `accept()` does, but for the handshake. Closing an
-`Incoming` whose handshake was not made closes its connection.
+`Incoming` whose handshake was not made closes its connection, and
+`isClosed()` says whether the handshake can no longer be made.
 
 ### Stopping
 

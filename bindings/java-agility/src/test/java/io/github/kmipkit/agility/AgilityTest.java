@@ -152,6 +152,10 @@ class AgilityTest {
                 made.publicKeyAttributes().first(Tag.CRYPTOGRAPHIC_USAGE_MASK).integerValue());
             assertNull(policy.recipe("other"));
         }
+        // Closed, it does not say it has none.
+        Policy closed = Policy.fromYaml(text);
+        closed.close();
+        assertThrows(IllegalStateException.class, () -> closed.recipe("other"));
     }
 
     /** A policy under another: its rules are applied to what is sent. */
