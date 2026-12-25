@@ -98,7 +98,7 @@ kmipkit::EncryptResponse reencrypt(
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
-(AES-GCM, the usual default, has both), and the new ciphertext is kept with its
+(AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens.
 
 - **`batch.ephemeral(receipt)`** marks a request already added. A receipt beyond

@@ -40,6 +40,10 @@ req.attributes = kmipkit::Attributes{}.name("backups-v2");
 auto rotated = client.re_key(req);
 ```
 
+Some servers leave the old key Deactivated after the Re-key, also with an
+*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* passes.
+
 <!-- generated: reference -->
 
 ## The request

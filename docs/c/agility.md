@@ -101,11 +101,11 @@ of a release archive, on Linux and macOS.
 | `kmip_agility_guard_set_policy`, `_set_mode`, `_mode`, `_policy_count`, `_policy` | Another policy, another mode, for the requests from now on; the policies in force. |
 | `kmip_agility_guard_policies(guard, &stored, &error)` | The policies in force taken at once, in a list that does not change (`kmip_agility_stored_count`, `_policy`, freed with `kmip_agility_stored_free`; no fingerprint). With a store, or another thread that sets the policy, they may change between `_policy_count` and `_policy`. |
 | `kmip_agility_guard_on_finding(guard, listener, user, &error)` | Calls `listener` with each `kmip_agility_finding`: the policy, the rule, `KMIP_AGILITY_FINDING_REFUSED`, `_WARNED`, `_FILLED`, `_UNAVAILABLE` or `_NOT_MARKED` (the program wrote the attribute the mark goes in: sent unmarked), the operation (`KMIP_OPERATION_*`), a message, and whether it was applied; 0 is a kind of a later library. On the thread that sends the request, maybe several at once; it must be quick and safe to call from several threads. Once `on_finding` with null, or `kmip_agility_guard_free`, returns, it is called no more: `user` may be freed. The listener may use its guard (a request of its own is decided, and told, on the same thread), but not free it, nor change any listener, its own or another's (`KMIP_STATUS_INVALID_ARGUMENT`). Two listeners must not each free the other's guard or store: they would wait for each other for ever. |
-| `kmip_agility_guard_set_tag(guard, tag, &error)`, `_tag` | Where the guard writes which policies each object was made under: `KMIP_AGILITY_TAG_APPLICATION_SPECIFIC_INFORMATION` (the default), `_VENDOR_ATTRIBUTE`, `_DESCRIPTION` or `_OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
+| `kmip_agility_guard_set_tag(guard, tag, &error)`, `_tag` | Where the guard writes which policies each object was made under: `KMIP_AGILITY_TAG_APPLICATION_SPECIFIC_INFORMATION` (the default), `_VENDOR_ATTRIBUTE` (of the vendor `KMIP_AGILITY_TAG_VENDOR`, named `KMIP_AGILITY_TAG_ATTRIBUTE`), `_DESCRIPTION` or `_OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `kmip_agility_create_key(client, guard, recipe, name, &created, &agility_error, &error)` | Makes the key the recipe says, named `name` (a pair: the private key `name`, the public key `name` + `KMIP_AGILITY_PUBLIC_SUFFIX`), and gives its identifiers in a `kmip_agility_created`, freed with `kmip_agility_created_free`. On failure `agility_error` is set if the guard refused before anything was sent (no such recipe, or its policy deprecated: `KMIP_STATUS_REFUSED`), `error` if sending failed. |
-| `kmip_agility_guard_key_request(guard, recipe, name, version, &request, &error)` | The request `kmip_agility_create_key` sends, with the mark: each list of attributes in TTLV, for a batch or a pool. Freed with `kmip_agility_key_request_free`. |
+| `kmip_agility_guard_key_request(guard, recipe, name, version, &request, &error)` | The request `kmip_agility_create_key` sends, with the mark: its `kind`, `KMIP_AGILITY_KEY_OBJECT` (a *Create*) or `KMIP_AGILITY_KEY_PAIR`, and each list of attributes in TTLV, for a batch or a pool. Freed with `kmip_agility_key_request_free`. |
 | `kmip_agility_guard_decide(guard, message, len, &decision, &error)` | What the policies say of a request message, however large: what the hook answers. For a binding that writes its own hook. `decision` is emptied first, without freeing what it pointed to; a verdict the library does not know is `KMIP_AGILITY_VERDICT_REFUSE`, and the hook sends a message only on `KMIP_AGILITY_VERDICT_SEND` or `_FILL`. `kmip_agility_decision_free` wipes the message to send, which may hold a key. |
-| `kmip_agility_signing_key_from_pem`, `kmip_agility_signing_key_sign` | Signs a policy: its text with the signature as the last line ([signed policies](../agility/policy-format.md#signed-policies)), with SHA-256 if its key signs a digest. |
+| `kmip_agility_signing_key_from_pem`, `kmip_agility_signing_key_sign` | Signs a policy: its text with the signature as the last line ([signed policies](../agility/policy-format.md#signed-policies)), with SHA-256 if its key signs a digest. `KMIP_AGILITY_STATUS_SIGNATURE` if a key cannot be read, or the signature made. |
 | `kmip_agility_signing_key_sign_with(key, text, digest, &signed_text, &error)` | The same with another digest, `"sha384"` for example ([which ones](../agility/policy-format.md#signed-policies)); null for a key that signs the text itself. From 1.3.0 on. |
 | `kmip_agility_trusted_key_from_pem`, `kmip_agility_policy_from_signed_yaml(text, keys, count, ...)` | Reads a policy that must be signed by one of `keys`. |
 
@@ -252,7 +252,7 @@ by name ([why](../agility.md#rotating-a-key)).
 Once the server has made the new key, a rotation succeeds whatever fails
 afterwards, and `problems` says it, a bit for each kind:
 `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED`, `_NOT_ACTIVE`, `_DATES`,
-`_REPLACED_NOT_ACTIVE`, `_NOT_MARKED`, `_UNREAD`
+`_REPLACED_NOT_ACTIVE`, `_NOT_MARKED`, `_UNREAD`, `_NOT_AS_RECIPE`
 ([what to do with each](../agility.md#rotating-a-key)). Any other bit is a
 kind of a later library. The same in words is in the JSON:
 
@@ -381,13 +381,16 @@ the CBOM is CycloneDX 1.6: yes
 These functions, and those of the next section, use one client, and wait.
 With an asynchronous pool, or a client of your own, drive the procedure
 yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start`
-begins a `kmip_agility_task`, `kmip_agility_steps_next` gives a request, and
+begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a
+`KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and
 `kmip_agility_steps_answer` takes its answer, or why there is none, until the
 `operation` of a step is 0. If a step has `next`, it and those after it go in
 one message (a batch), with *Ephemeral* on the ones that say so, and each has
 its answer. The `fields` of a request may have a plaintext: do not log them.
 Give it every failure: once the server made a key it does not end the
-procedure, and the identifier of the new key is not lost.
+procedure, and the identifier of the new key is not lost. Before that, a
+request with no answer ends it: `kmip_agility_steps_next` fails with
+`KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has.
 
 ## Certificates that expire, and their renewal
 

@@ -1974,8 +1974,10 @@ mod docs_rust_keys_14 {
         use kmipkit::protocol::objects::ManagedObject;
         use kmipkit::spec::CertificateType;
 
-        // Without an issuer, the certificate is signed with the private key of the
-        // same pair: self-signed. The subject is one attribute per field.
+        // The request names no authority, and KMIP leaves to the server which one
+        // signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+        // (self-signed), which is why that key was made with Certificate Sign.
+        // The subject is one attribute per field.
         let certificate = client
             .certify(&public_key)
             .attribute(Attribute::CertificateType(CertificateType::X509.into()))

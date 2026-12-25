@@ -89,6 +89,10 @@ static kmip_status print_replacement(kmip_client *client, const char *key, kmip_
 }
 ```
 
+Some servers leave the old key Deactivated after the Re-key, also with an
+*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* passes.
+
 <!-- generated: reference -->
 
 ## The request

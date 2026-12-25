@@ -18,7 +18,7 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `host` | `std::string` | none: required | A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise). |
-| `port` | `std::uint16_t` | `5696` | The port of KMIP over TLS; a server's HTTPS port is usually another. |
+| `port` | `std::uint16_t` | `5696` | The port of KMIP over TLS; a server's HTTPS port may be another. |
 | `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. |
 | `certificate_file` and `key_file` | `std::optional<std::string>` | no client certificate | The client's certificate and its private key, as PEM files. The two go together. |
 | `certificate_pem` and `key_pem` | `std::vector<std::uint8_t>` / `Secret` | | The same two, in memory. |

@@ -386,6 +386,11 @@ No object found is not an error: the list is empty. `maximum_items` and
 `offset_items` page through many results
 ([an optional number is a pointer](messages.md#the-fields)).
 
+A server may ignore an attribute it does not search by, and then *Locate*
+finds more objects than were asked for, not fewer (the three
+[servers tested](../interop.md#servers-tested) do): check what was found
+before destroying it.
+
 ## Importing and exporting keys
 
 The whole program for this section is
@@ -501,8 +506,9 @@ and attributes it had in another server.
 The whole program is
 [`certificate.c`](../../crates/kmipkit-ffi/examples/certificate.c).
 *Certify* has the server issue an X.509 certificate for a public key it
-holds. Without an issuer, the certificate is signed with the private key
-of the same pair.
+holds. The request names no authority, and KMIP leaves to the server which
+one signs then. Cosmian KMS 5.30.0 signs with the private key of the same
+pair (self-signed), which is why that key was made with *Certificate Sign*.
 
 ```c
 kmip_attributes *subject = kmip_attributes_new();

@@ -421,7 +421,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `created` | The new key, as `create_key` gives it: `unique_identifier` and, for a pair, `public_key`. |
 | `state`, `public_state` | Its state, and that of its public key, read afterwards; `None` if it could not be read. |
 | `replaced`, `replaced_state`, `replaced_public_state` | The same of the old key. |
-| `problems` | What is not as it should be; empty if nothing is. Each is a `RotationProblem`: its `kind`, a `RotationProblemKind` (`NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`), and its `message`. [What to do with each](../agility.md#rotating-a-key). |
+| `problems` | What is not as it should be; empty if nothing is. Each is a `RotationProblem`: its `kind`, a `RotationProblemKind` (`NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe`), and its `message`. [What to do with each](../agility.md#rotating-a-key). |
 
 `key`, `rotate` and `rotate_if_due` fail with a `KeyError`, which says why:
 

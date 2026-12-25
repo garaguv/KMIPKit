@@ -65,6 +65,10 @@ println!("by name: {by_name:?}");
 
 The *Offset* counts from the *Initial Date* of the new key.
 
+Some servers leave the old key Deactivated after the Re-key, also with an
+*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* passes.
+
 <!-- generated: reference -->
 
 ## The request
