@@ -880,10 +880,13 @@ def test_an_async_pool_collected_on_its_own_thread(servers: Servers) -> None:
                 print("freed on", threading.current_thread().name,
                       threading.current_thread().daemon, flush=True)
             aio._free_holding = spy
+            dropped = threading.Event()
             # What reads the answer, or that it was cancelled.
             for module, name in ((_convert, "payload_from_c"), (aio, "error_from")):
                 def collecting(*given, real=getattr(module, name)):
-                    # On the pool's thread, after the request let go of its pool.
+                    # On the pool's thread, after the request let go of its pool
+                    # and the program too: nothing collects it later.
+                    dropped.wait(20)
                     gc.collect()
                     return real(*given)
                 setattr(module, name, collecting)
@@ -896,6 +899,7 @@ def test_an_async_pool_collected_on_its_own_thread(servers: Servers) -> None:
                 await asyncio.gather(task, return_exceptions=True)
                 gone = weakref.ref(pool)
                 del pool, task
+                dropped.set()
                 return gone
             gone = asyncio.run(main())
             # Both are waited for, as their order depends on the version of
