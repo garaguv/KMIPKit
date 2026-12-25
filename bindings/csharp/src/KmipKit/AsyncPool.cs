@@ -330,6 +330,27 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             errPtr), cancellationToken);
     }
 
+    /// <summary>
+    /// <see cref="Client.SendOperation"/> without waiting: asks for an operation of a vendor, 0x80000000 to 0x8FFFFFFF,
+    /// and gives the payload of the response as the server sent it. From 1.4.0 on.
+    /// </summary>
+    public Task<Item> SendOperationAsync(
+        uint operation,
+        IReadOnlyList<Item> payload,
+        Call? call = null,
+        CancellationToken cancellationToken = default)
+    {
+        Library.Require("kmip_async_send_operation", "kmipkit_c 1.4.0");
+        return Start(Item.FromNative, (h, arena, user, errPtr) => Native.kmip_async_send_operation(
+            h,
+            operation,
+            arena.WriteVendorPayload(payload),
+            arena.WriteCall(call),
+            Upcalls.CompletionPtr,
+            user,
+            errPtr), cancellationToken);
+    }
+
     /// <summary>Revokes the object if Active, then destroys it, asynchronously on a pooled connection.</summary>
     public RetireCall<Task<DestroyResponse>> Retire(string id, Item reason) =>
         new(SendRetireAsync, id, reason);

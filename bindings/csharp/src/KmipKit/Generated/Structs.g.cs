@@ -193,6 +193,18 @@ internal unsafe struct KmipRetry
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipHeaderFields
+{
+    public nuint Size;
+    public int MaximumResponseSize;
+    public nint AttestationCapable;
+    public KmipU32List AttestationTypes;
+    public nint ServerCorrelationValue;
+    public uint TimeStamp;
+    public long TimeStampAt;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipVendor
 {
     public nuint Size;
@@ -288,6 +300,7 @@ internal unsafe struct KmipOptions
     public nint RequestHookUser;
     public nint Groups;
     public KmipItemList Credentials;
+    public nint HeaderFields;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -379,6 +392,7 @@ internal unsafe struct KmipCall
     public uint IdentifierCheck;
     public long ExchangeTimeoutMs;
     public nint ClientCorrelationValue;
+    public nint HeaderFields;
 }
 
 [StructLayout(LayoutKind.Sequential)]

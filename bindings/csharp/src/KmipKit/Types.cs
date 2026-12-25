@@ -299,6 +299,42 @@ public sealed class Retry
     }
 }
 
+/// <summary>
+/// Fields of the <em>Request Header</em> that only the program can say, for every request of a connection
+/// (<see cref="ClientOptions.HeaderFields"/>), for a call (<see cref="Call.HeaderFields"/>) or for a batch
+/// (<see cref="Batch.WithHeaderFields"/>). The nearest that says a field is heard, field by field. The library writes
+/// none by itself, but the <em>Time Stamp</em> of a <em>Put</em> or a <em>Notify</em>. The rest of the header is not
+/// the program's: the version, the credentials and the number of requests are the library's to write. From 1.4.0 on;
+/// an older kmipkit_c refuses the call.
+/// </summary>
+public sealed class HeaderFields
+{
+    /// <summary>
+    /// <em>Maximum Response Size</em>: the most bytes of TTLV the program is able to receive in the response. A server
+    /// that would answer with more refuses instead, with <em>Response Too Large</em>. It is never said from
+    /// <see cref="ClientOptions.MaxMessageSize"/>, which is what the library reads and not what the server writes.
+    /// </summary>
+    public int? MaximumResponseSize { get; set; }
+
+    /// <summary><em>Attestation Capable Indicator</em>: whether the client is able to produce an attestation, should the server ask for one.</summary>
+    public bool? AttestationCapable { get; set; }
+
+    /// <summary><em>Attestation Type</em> (<see cref="Spec.AttestationType"/>): the kinds of attestation the client supports.</summary>
+    public IReadOnlyList<uint>? AttestationTypes { get; set; }
+
+    /// <summary><em>Server Correlation Value</em>: the text a server gave for its logs, in a request that goes with an earlier answer of it.</summary>
+    public string? ServerCorrelationValue { get; set; }
+
+    /// <summary>
+    /// Whether the header has a <em>Time Stamp</em>. Null, the default: none but in a <em>Put</em> or a <em>Notify</em>,
+    /// where KMIP requires it.
+    /// </summary>
+    public TimeStamp? TimeStamp { get; set; }
+
+    /// <summary>The time of <see cref="KmipKit.TimeStamp.At"/>, to the second.</summary>
+    public DateTimeOffset TimeStampAt { get; set; } = DateTimeOffset.UnixEpoch;
+}
+
 /// <summary>Wire compatibility and decoding settings for a connection or profile.</summary>
 public sealed class Settings
 {
@@ -482,6 +518,12 @@ public sealed class Call
     /// </summary>
     public string? ClientCorrelationValue { get; set; }
 
+    /// <summary>
+    /// Other fields of the request header, before those of <see cref="ClientOptions.HeaderFields"/>, field by field.
+    /// Null, the default: those of the connection. From 1.4.0 on; an older kmipkit_c refuses them.
+    /// </summary>
+    public HeaderFields? HeaderFields { get; set; }
+
     internal long KeepUnreadAnswerValue =>
         _keepUnreadAnswerDisabled ? -1 : (_keepUnreadAnswer ?? 0);
 
@@ -502,6 +544,7 @@ public sealed class Call
     public Call WithUnreadableAttributes(UnreadableAttributes v) { UnreadableAttributes = v; return this; }
     public Call WithIdentifierCheck(IdentifierCheck v) { IdentifierCheck = v; return this; }
     public Call WithClientCorrelationValue(string? v) { ClientCorrelationValue = v; return this; }
+    public Call WithHeaderFields(HeaderFields? v) { HeaderFields = v; return this; }
 
     public Call WithKeepUnreadAnswer(int? bytes)
     {

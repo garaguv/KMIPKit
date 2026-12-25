@@ -201,6 +201,13 @@ public sealed class ClientOptions
     /// <summary>Retry policy when establishing the initial connection.</summary>
     public Retry? ConnectRetry { get; set; }
 
+    /// <summary>
+    /// Fields of the header of every request, such as the <em>Maximum Response Size</em>, but of those that agree on
+    /// the version. A call or a batch may say others. Null, the default: none. From 1.4.0 on; an older kmipkit_c
+    /// refuses them.
+    /// </summary>
+    public HeaderFields? HeaderFields { get; set; }
+
     /// <summary>Connection lifecycle mode (persistent or per-request).</summary>
     public ConnectionMode? Connection { get; set; }
 
@@ -448,6 +455,9 @@ public sealed class ClientOptions
     /// <summary>Sets <see cref="ConnectRetry"/>.</summary>
     public ClientOptions WithConnectRetry(Retry? retry) { ConnectRetry = retry; return this; }
 
+    /// <summary>Sets <see cref="HeaderFields"/>.</summary>
+    public ClientOptions WithHeaderFields(HeaderFields? fields) { HeaderFields = fields; return this; }
+
     /// <summary>Sets <see cref="Connection"/>.</summary>
     public ClientOptions WithConnection(ConnectionMode? connection) { Connection = connection; return this; }
 
@@ -563,6 +573,7 @@ public sealed class ClientOptions
         }
         o->Retry = arena.WriteRetry(Retry);
         o->ConnectRetry = arena.WriteRetry(ConnectRetry);
+        o->HeaderFields = arena.WriteHeaderFields(HeaderFields);
         o->Connection = (uint)(Connection ?? 0);
         if (Trace is not null && traceUser != 0)
         {
@@ -627,5 +638,6 @@ public sealed class ClientOptions
         "Negotiation", Negotiation,
         "Retry", Retry,
         "ConnectRetry", ConnectRetry,
+        "HeaderFields", HeaderFields,
         "Connection", Connection);
 }

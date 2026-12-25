@@ -195,6 +195,17 @@ public enum IdentifierCheck : uint
     Off = Abi.IdentifierCheckOff,
 }
 
+/// <summary>Whether the header of a request has a <em>Time Stamp</em> (<see cref="HeaderFields.TimeStamp"/>). From 1.4.0 on.</summary>
+public enum TimeStamp : uint
+{
+    /// <summary>The header has none.</summary>
+    Omitted = Abi.TimeStampOmitted,
+    /// <summary>The time of this machine when the message is made.</summary>
+    Now = Abi.TimeStampNow,
+    /// <summary>The time of <see cref="HeaderFields.TimeStampAt"/>.</summary>
+    At = Abi.TimeStampAt,
+}
+
 /// <summary>How version negotiation handles unreadable responses.</summary>
 public enum Negotiation : uint
 {

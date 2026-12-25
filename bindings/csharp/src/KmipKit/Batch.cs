@@ -68,6 +68,39 @@ public sealed class Receipt<TResponse> : Receipt where TResponse : Response
     }
 }
 
+/// <summary>The receipt of an operation of a vendor in a batch (<see cref="Batch.AddOperation"/>): its answer is read with <see cref="BatchResults.Payload"/>.</summary>
+public sealed class OperationReceipt : Receipt
+{
+    internal OperationReceipt(nuint number, uint operation)
+        : base(number, operation)
+    {
+    }
+
+    internal override unsafe object ReadOutcome(nint resultsPtr)
+    {
+        try
+        {
+            using var arena = new MarshalArena();
+            nint outPtr = arena.AllocPointer();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(Native.kmip_batch_get_payload(resultsPtr, Number, outPtr, errPtr), errPtr);
+            nint itemPtr = *(nint*)outPtr;
+            try
+            {
+                return Item.FromNative(itemPtr);
+            }
+            finally
+            {
+                Native.kmip_item_free(itemPtr);
+            }
+        }
+        catch (KmipException failure)
+        {
+            return failure;
+        }
+    }
+}
+
 /// <summary>
 /// Several KMIP operations sent in a single message (<c>kmip_batch</c> in C).
 /// Each <see cref="Add{TResponse}"/> returns a <see cref="Receipt{TResponse}"/> used to retrieve
@@ -170,6 +203,31 @@ public sealed class Batch : IDisposable
         return ApplyCall(new Call().WithClientCorrelationValue(value));
     }
 
+    /// <summary>Other fields of the header of the batch (<see cref="Call.HeaderFields"/>). From 1.4.0 on.</summary>
+    public Batch WithHeaderFields(HeaderFields fields)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        return ApplyCall(new Call().WithHeaderFields(fields));
+    }
+
+    /// <summary>
+    /// Lets the server perform the requests in any order, and not in the one they were added in (the <em>Batch Order
+    /// Option</em>, false): for requests that do not depend on one another. None of them may name the object of another
+    /// by an ID placeholder. KMIP 2.0 and 2.1 only: in 3.0, where the field does not exist, sending the batch fails
+    /// with <see cref="ErrorKind.InvalidRequest"/> and nothing is sent. From 1.4.0 on.
+    /// </summary>
+    public Batch WithAnyOrder()
+    {
+        Library.Require("kmip_batch_set_any_order", "kmipkit_c 1.4.0");
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(Native.kmip_batch_set_any_order(h, true, errPtr), errPtr);
+        });
+        return this;
+    }
+
     /// <summary>Applies all non-null settings from <paramref name="settings"/> to this batch message.</summary>
     public Batch WithSettings(Settings settings) => ApplyCall(new Call().WithSettings(settings));
 
@@ -186,6 +244,28 @@ public sealed class Batch : IDisposable
                 Native.kmip_batch_add(h, request.Operation, request.Write(arena), receiptPtr, errPtr),
                 errPtr);
             var added = new Receipt<TResponse>(*(nuint*)receiptPtr, request);
+            _waiting.Add(added);
+            return added;
+        });
+    }
+
+    /// <summary>
+    /// Adds a request of an operation of a vendor, 0x80000000 to 0x8FFFFFFF, with the fields of its payload, as
+    /// <see cref="Client.SendOperation"/> takes it. Its answer is read with <see cref="BatchResults.Payload"/>. From
+    /// 1.4.0 on.
+    /// </summary>
+    public unsafe OperationReceipt AddOperation(uint operation, IReadOnlyList<Item> payload)
+    {
+        Library.Require("kmip_batch_add_operation", "kmipkit_c 1.4.0");
+        return _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint receiptPtr = arena.Alloc((nuint)sizeof(nuint));
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(
+                Native.kmip_batch_add_operation(h, operation, arena.WriteVendorPayload(payload), receiptPtr, errPtr),
+                errPtr);
+            var added = new OperationReceipt(*(nuint*)receiptPtr, operation);
             _waiting.Add(added);
             return added;
         });
@@ -323,6 +403,18 @@ public sealed class BatchResults
     /// <summary>Retrieves the response for <paramref name="receipt"/>, or throws its <see cref="KmipException"/>.</summary>
     public TResponse Get<TResponse>(Receipt<TResponse> receipt) where TResponse : Response
     {
+        return (TResponse)Outcome(receipt);
+    }
+
+    /// <summary>
+    /// The payload of the response to an operation of a vendor, as the server sent it: a <em>Response Payload</em> item
+    /// with its fields. Throws the <see cref="KmipException"/> that request failed with, as <see cref="Get"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is of another batch.</exception>
+    public Item Payload(OperationReceipt receipt) => (Item)Outcome(receipt);
+
+    private object Outcome(Receipt receipt)
+    {
         ArgumentNullException.ThrowIfNull(receipt);
         if (!_outcomes.TryGetValue(receipt, out object? outcome))
         {
@@ -332,12 +424,12 @@ public sealed class BatchResults
         {
             throw failure;
         }
-        return (TResponse)outcome;
+        return outcome;
     }
 
     /// <summary>Whether the operation for <paramref name="receipt"/> succeeded.</summary>
     public bool Succeeded(Receipt receipt) =>
-        receipt is not null && _outcomes.TryGetValue(receipt, out object? outcome) && outcome is Response;
+        receipt is not null && _outcomes.TryGetValue(receipt, out object? outcome) && outcome is not KmipException;
 
     /// <summary>The raw response message in TTLV, or null.</summary>
     public byte[]? RawTtlv => Raw(Encoding.Ttlv);
