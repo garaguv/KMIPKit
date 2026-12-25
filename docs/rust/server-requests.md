@@ -166,6 +166,8 @@ A server that is not accepted makes `listener.accept()` return
 `transport::Error::Handshake`; the listener is still usable, and the
 example goes on to the next connection. `connection.peer_addr()` and
 `connection.peer_certificate()` (DER) tell servers apart.
+`listener.local_addr()` is the address the listener is bound to: after
+binding to port 0, the port the system chose.
 
 ### More than one server at a time
 

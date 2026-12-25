@@ -210,5 +210,5 @@ With the correlation value: `client.poll(value)` asks for the result,
 `client.process(value)` asks it to start without waiting and
 `client.query_asynchronous_requests()` lists what is pending.
 
-`error.kind()` of a pending request is `ErrorKind::Pending`: the one kind
-that is not a failure.
+`error.kind()` of a pending request is `ErrorKind::Pending`. It is not a
+failure: the answer comes later.
