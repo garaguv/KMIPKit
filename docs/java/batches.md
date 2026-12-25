@@ -146,7 +146,8 @@ static BatchResults createTwoWithNumbers(Client client, CreateRequest first, Cre
 
 Each setter adds to what was said before, and what a batch was told stays
 when it is filled and sent again. Over TTLV only `unreadableAttributes`,
-`keepUnreadAnswer` and `identifierCheck` change anything.
+`keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout` and
+`clientCorrelationValue` change anything.
 
 ### Keeping an output on the server (Ephemeral)
 
