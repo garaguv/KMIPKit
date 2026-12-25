@@ -84,7 +84,8 @@ NativeAOT compatibility, what to ship, and the systems tested.
 
 A whole program: connect, have the server make a key, read it back, destroy it.
 It is what [`examples/Quickstart.cs`](../bindings/csharp/examples/Quickstart.cs)
-does, written here as the `Program.cs` of a new project.
+does, written here as the `Program.cs` of a new project; the example also takes the
+server's profile from `KMIP_PROFILE`.
 
 ```csharp
 using System;
@@ -111,22 +112,26 @@ if (!string.IsNullOrEmpty(cert) && !string.IsNullOrEmpty(key))
 try
 {
     using var client = Client.Connect(opts);
-    Console.WriteLine($"connected (KMIP {client.Version.Label()})");
+    Console.WriteLine($"connected, speaking KMIP {client.Version.Label()}");
 
     CreateResponse created = client.CreateAesKey(256)
-        .WithName("kmipkit-csharp-quickstart")
         .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .Send();
     Id id = created.UniqueIdentifier!;
     Console.WriteLine($"created {id}");
 
-    GetResponse got = client.Get(id).Send();
-    byte[] keyBytes = client.KeyBytes(got.Object!);
-    Console.WriteLine($"read key ({keyBytes.Length * 8} bits)");
-    CryptographicOperations.ZeroMemory(keyBytes);
-
-    client.Destroy(id).Send();
-    Console.WriteLine($"destroyed {id}");
+    try
+    {
+        GetResponse got = client.Get(id).Send();
+        byte[] keyBytes = client.KeyBytes(got.Object!);
+        Console.WriteLine($"read it back: {keyBytes.Length} bytes of key");
+        CryptographicOperations.ZeroMemory(keyBytes);
+    }
+    finally
+    {
+        client.Destroy(id).Send();
+        Console.WriteLine($"destroyed {id}");
+    }
 }
 catch (KmipException ex)
 {
@@ -165,9 +170,9 @@ dotnet run --project bindings/csharp/examples -- Quickstart
 ```
 
 ```text
-connected (KMIP 2.1)
+connected, speaking KMIP 2.1
 created fake-1
-read key (256 bits)
+read it back: 32 bytes of key
 destroyed fake-1
 ```
 

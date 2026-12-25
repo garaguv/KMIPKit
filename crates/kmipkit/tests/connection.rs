@@ -726,3 +726,16 @@ fn a_client_reads_its_certificate_files_once_and_a_new_builder_again() {
     assert!(refused.is_err(), "the file is no longer an authority");
     std::fs::remove_dir_all(&directory).unwrap();
 }
+
+/// The server says "success" and gives no IV and no tag: the example stops,
+/// and its key does not stay in the server.
+#[test]
+fn an_example_that_stops_leaves_no_key() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let output = servers::example_output("encrypt", &certificates, server.port, &[]);
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(error.contains("did not return an IV"), "{error}");
+    assert_eq!(output.status.code(), Some(1), "{error}");
+    assert_eq!(server.state.lock().unwrap().stored(), 0);
+}
