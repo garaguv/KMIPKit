@@ -583,6 +583,94 @@ test('requests of another version are refused before they are sent', async () =>
   assert.equal(raw.tag, Tag.RESPONSE_PAYLOAD);
 });
 
+test('an operation of a vendor, alone, in a batch and through a pool', async () => {
+  // The one the server of the tests has: it answers its payload.
+  const ECHO = 0x80000001;
+  const UNKNOWN = 0x80000002;
+  const hello = [Item.text(Tag.COMMENT, 'hello')];
+  const said = (answer: k.Item) => {
+    assert.equal(answer.tag, Tag.RESPONSE_PAYLOAD);
+    assert.equal(answer.child(Tag.COMMENT)!.value, 'hello');
+  };
+  const refused = (reason: k.ResultReason) => (error: unknown) =>
+    error instanceof k.ServerError && error.resultReason === reason;
+  const headerFields = { maximumResponseSize: 64 };
+  said(await client.sendOperation(ECHO, hello));
+  assert.equal((await client.sendOperation(ECHO)).length, 0);
+  await assert.rejects(client.sendOperation(k.Operation.GET), k.InvalidRequest);
+  await assert.rejects(client.sendOperation(ECHO, ['hello'] as never), TypeError);
+  const unsupported = refused(k.ResultReason.OPERATION_NOT_SUPPORTED);
+  await assert.rejects(client.sendOperation(UNKNOWN), unsupported);
+  const tooLarge = refused(k.ResultReason.RESPONSE_TOO_LARGE);
+  await assert.rejects(client.sendOperation(ECHO, hello, { headerFields }), tooLarge);
+
+  const batch = new Batch({ errorContinuation: k.BatchErrorContinuationOption.CONTINUE });
+  const first = batch.addOperation(ECHO, hello);
+  const unknown = batch.addOperation(UNKNOWN);
+  const query = batch.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const results = await client.sendBatch(batch);
+  said(results.get(first));
+  assert.ok(unsupported(results.error(unknown)));
+  assert.ok(results.get(query).operations!.length > 0);
+
+  // What the connection says, a call says over it.
+  const careful = await Client.connect(server.options({ headerFields }));
+  await assert.rejects(careful.sendOperation(ECHO, hello), tooLarge);
+  const large = { headerFields: { maximumResponseSize: 100_000 } };
+  said(await careful.sendOperation(ECHO, hello, large));
+  await careful.close();
+
+  const pool = await AsyncPool.connect(server.options(), 2);
+  said(await pool.sendOperation(ECHO, hello));
+  await assert.rejects(pool.sendOperation(UNKNOWN), unsupported);
+  said((await pool.sendBatch(batch)).get(first));
+  await pool.close();
+});
+
+test('the fields of the header a program says arrive', async () => {
+  const sent: k.Item[] = [];
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request).child(Tag.REQUEST_HEADER)!);
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const headerFields: k.HeaderFields = {
+    maximumResponseSize: 4096,
+    attestationCapable: false,
+    attestationTypes: [k.AttestationType.TPM_QUOTE],
+    serverCorrelationValue: 'answer-1',
+    timeStamp: k.TimeStamp.AT,
+    timeStampAt: 7,
+  };
+  const older = await Client.over(transport, Version.V2_1);
+  await older.send(query);
+  await older.send(query, { headerFields });
+  const batch = new Batch({ headerFields, anyOrder: true });
+  batch.add(query);
+  await older.sendBatch(batch);
+  await older.close();
+  assert.equal(sent[0]!.child(Tag.MAXIMUM_RESPONSE_SIZE), null);
+  assert.equal(sent[0]!.child(Tag.TIME_STAMP), null);
+  for (const header of sent.slice(1)) {
+    assert.equal(header.child(Tag.MAXIMUM_RESPONSE_SIZE)!.value, 4096);
+    assert.equal(header.child(Tag.ATTESTATION_CAPABLE_INDICATOR)!.value, false);
+    assert.equal(header.child(Tag.ATTESTATION_TYPE)!.value, k.AttestationType.TPM_QUOTE);
+    assert.equal(header.child(Tag.SERVER_CORRELATION_VALUE)!.value, 'answer-1');
+    assert.ok(header.child(Tag.TIME_STAMP));
+  }
+  assert.equal(sent[1]!.child(Tag.BATCH_ORDER_OPTION), null);
+  assert.equal(sent[2]!.child(Tag.BATCH_ORDER_OPTION)!.value, false);
+
+  // KMIP 3.0 has no Batch Order Option.
+  const newer = await Client.over(transport, Version.V3_0);
+  await assert.rejects(newer.sendBatch(batch), k.InvalidRequest);
+  await assert.rejects(newer.send(query, { headerFields: { nothing: 1 } as never }), TypeError);
+  assert.equal(sent.length, 3);
+  await newer.close();
+});
+
 test('the calls that wait for a client of a pool wait without a thread, in their order', async () => {
   const waited: number[] = [];
   const trace = (event: k.Event) => {

@@ -9,9 +9,9 @@ import type {
   Version,
 } from './constants.ts';
 import { Encoding, Status } from './constants.ts';
-import type { Settings } from './core.ts';
+import type { HeaderFields, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import { Keep, loose, settingsToC } from './convert.ts';
+import { headerFieldsToC, Keep, loose, settingsToC } from './convert.ts';
 import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
@@ -208,6 +208,9 @@ export interface Options extends Settings {
    * version is agreed. `also` means nothing here. Not given: one attempt, and its failure is the
    * error. */
   connectRetry?: Retry | null | undefined;
+  /** Fields of the header of every request, such as the *Maximum Response Size*, but of those that
+   * agree on the version. A call or a batch may say others. They need kmipkit_c 1.4.0. */
+  headerFields?: HeaderFields | null | undefined;
   /** One connection kept open, or one per request. */
   connection?: ConnectionMode | undefined;
   /** A function told what the client does. */
@@ -260,6 +263,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'profile',
   'retry',
   'connectRetry',
+  'headerFields',
   'trace',
   'requestHook',
 ]);
@@ -432,6 +436,9 @@ export function optionsToC(
   if (present(given.retry)) c.set('retry', retryToC(given.retry, keep, 'Options.retry'));
   if (present(given.connectRetry)) {
     c.set('connect_retry', retryToC(given.connectRetry, keep, 'Options.connectRetry'));
+  }
+  if (present(given.headerFields)) {
+    c.set('header_fields', headerFieldsToC(given.headerFields, keep, 'Options.headerFields'));
   }
   const trace = present(given.trace) ? callable(given.trace, 'Options.trace') : null;
   const hook = present(given.requestHook)

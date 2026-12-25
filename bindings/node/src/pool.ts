@@ -25,6 +25,8 @@ import {
   requestToC,
   responseFromC,
   specificationOf,
+  vendorPayload,
+  vendorPayloadToC,
 } from './convert.ts';
 import { attempt, attemptOff, errorFrom, PoolTimeout, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
@@ -709,6 +711,30 @@ export class AsyncPool extends Operations<'client'> {
       },
       // The payload is lent for this call: copied.
       (payload) => Item.copyOf(payload)!,
+      call?.signal,
+    );
+  }
+
+  /** `Client.sendOperation` through a connection of the pool: asks for an operation of a vendor,
+   * 0x80000000 to 0x8FFFFFFF, and gives the payload of the response as the server wrote it. It needs
+   * kmipkit_c 1.4.0. */
+  async sendOperation(
+    operation: number,
+    payload: readonly Item[] = [],
+    call?: Call | null,
+  ): Promise<Item> {
+    needs('1.4.0', 'AsyncPool.sendOperation');
+    const code = number(operation, 'uint32_t', 'operation');
+    const fields = vendorPayload(payload);
+    return await this.#submit(
+      'kmip_completion',
+      (pool, completion, user, error, keep) => {
+        const c = vendorPayloadToC(fields, keep);
+        const given = callToC(withoutSignal(call), keep);
+        return lib().kmip_async_send_operation(pool, code, c, given, completion, user, error);
+      },
+      // The payload is lent for this call: copied.
+      (answer) => Item.copyOf(answer)!,
       call?.signal,
     );
   }

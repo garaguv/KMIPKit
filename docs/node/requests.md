@@ -355,6 +355,7 @@ try {
 | `exchangeTimeoutMs` | the connection's | The longest the exchange of this request may take, in milliseconds |
 | `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | The *Client Correlation Value* of the header: a text a server may write in its logs |
+| `headerFields` | the connection's | Other fields of the header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)) |
 | the fields of `Settings` | the connection's | How this request is written and read ([settings](settings.md#call)) |
 
 ## Without a server
