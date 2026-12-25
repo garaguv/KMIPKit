@@ -104,7 +104,7 @@ match results.get(&checked) {
 ## What can go wrong
 
 - **A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it.
-- **Servers differ**: some refuse the operation instead of answering with the values.
+- **A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values.
 - **It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves.
 
 ## Related

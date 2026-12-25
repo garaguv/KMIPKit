@@ -104,7 +104,7 @@ work.
 ## What can go wrong
 
 - **The threshold and the method do not agree**: with XOR every part is needed, so the threshold is the number of parts.
-- **The method is not supported**: many servers have XOR alone.
+- **The method is not supported**: Cosmian KMS 5.30.0 has XOR alone.
 - **The original key is still there**: splitting a key does not destroy it.
 
 ## Related

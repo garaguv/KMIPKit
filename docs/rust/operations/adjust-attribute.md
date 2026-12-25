@@ -91,7 +91,7 @@ amount.
 
 - **The attribute has several values**: the server refuses.
 - **The attribute is not a number, an interval, a date or a Boolean**, or is read-only.
-- **Few servers have it.** *Query* says so.
+- **None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it.
 
 ## Related
 

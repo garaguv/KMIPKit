@@ -111,7 +111,7 @@ match worker.get(&key).send() {
 
 - **A right that says too much**: one without objects is a right over every object.
 - **The ticket is a credential**: send it by a safe way.
-- **Few servers have it.**
+- **None of the servers tested carried it out**: Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it.
 
 ## Related
 

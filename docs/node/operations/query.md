@@ -133,7 +133,7 @@ of the operation as what counts.
 ## What can go wrong
 
 - **A part is missing**: the server has nothing to say of that function, or does not know it. It is not an error.
-- **What it lists and what it does are not always the same**: a server may list an operation and refuse it to this client, or for this type of key.
+- **What it lists and what it does are not always the same**: Utimaco ESKM 8.54.9 lists *Adjust Attribute* and *Set Endpoint Role*, and denies both.
 
 ## Related
 

@@ -73,7 +73,6 @@ println!("{} random bytes", random.len());
 ## What can go wrong
 
 - **Zero bytes used**: the server does not take seeds from clients.
-- **Few servers allow it.**
 
 ## Related
 

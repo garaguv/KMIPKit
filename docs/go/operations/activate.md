@@ -83,7 +83,7 @@ A key pair is two objects: send one *Activate* for each key.
 
 ## What can go wrong
 
-- **It is not Pre-Active**: an object is activated once. One that is already Active is refused by most servers.
+- **It is not Pre-Active**: an object is activated once, and KMIP allows it only in that state.
 - **A pair is two objects**: the private and the public key are activated each on its own.
 
 ## Related

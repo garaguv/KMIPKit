@@ -4,9 +4,8 @@
 
 Part of the [Java guide](../../java.md): [every operation](../operations.md).
 
-Random data from the server's generator, usually that of its
-cryptographic module. To make a key, use *Create*: it does not leave
-the server.
+Random data from the server's generator. To make a key, use *Create*:
+it does not leave the server.
 
 | | |
 |---|---|
@@ -66,7 +65,7 @@ static byte[] randomBytes(Client client, int wanted) {
 
 ## What can go wrong
 
-- **Too many at once**: servers limit how many bytes they return. Ask several times.
+- **The length is in bytes**, not in bits.
 
 ## Related
 
