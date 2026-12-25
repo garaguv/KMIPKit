@@ -76,8 +76,8 @@ static Pkcs11Response checked(String function, Pkcs11Response answer) {
 | Field | Type | What it is |
 |---|---|---|
 | `interface_` | `String` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `int` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlationValue` | `byte[]` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `int` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlationValue` | `byte[]` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `inputParameters` | `byte[]` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -85,8 +85,8 @@ static Pkcs11Response checked(String function, Pkcs11Response answer) {
 | Field | Type | What it is |
 |---|---|---|
 | `interface_` | `String` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `int` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlationValue` | `byte[]` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `int` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlationValue` | `byte[]` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `outputParameters` | `byte[]` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `returnCode` | `int` | *PKCS#11 Return Code*: a `CK_RV` value. |
 

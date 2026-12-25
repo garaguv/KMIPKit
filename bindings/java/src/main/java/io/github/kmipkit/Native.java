@@ -3893,8 +3893,8 @@ final class Native {
      * 6.1.15), and a Compromised one becomes Destroyed Compromised (the state
      * model, section 4.57), so an Active object must be revoked first; and a
      * server may refuse to revoke an object that is not Active (Cosmian KMS
-     * 5.30.0 refuses it for a Pre-Active one). So it sends, in this order,
-     * each in a message of its own:
+     * 5.30.0 refuses it for a Pre-Active one, unless the reason is a
+     * compromise). So it sends, in this order, each in a message of its own:
      *
      * 1. <em>Get Attributes</em> of the object's <em>State</em>, unless {@code state} gives it
      *    ({@code KMIP_STATE_*}; 0: read it). Only the state is read: an attribute

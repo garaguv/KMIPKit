@@ -119,9 +119,11 @@ Compromised (the state model, §4.57), so an Active key is revoked first,
 and revoking says why. The library does not check the state; the server
 does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
 [verification](../interop/README.md)), and it also refuses to revoke a
-key that is still Pre-Active. A key that has been re-keyed is no
-longer active: Cosmian's Re-Key leaves the old key Deactivated, and it can
-be destroyed without revoking it. The *Revocation Reason* is an
+key that is still Pre-Active, unless the reason is a compromise: the only
+*Revoke* the state model has for that state. *Re-key* does not change the
+state of the old key (KMIP 2.1 §6.1.46), but a server may: Cosmian KMS 5.30.0
+leaves it Deactivated ([what was tested](../interop.md#servers-tested)), and
+then it is destroyed without revoking it. The *Revocation Reason* is an
 [item](messages.md#items-any-structure-of-kmip) that
 `kmip_item_revocation_reason` makes from its code and message
 ([structures from named fields](messages.md#structures-from-named-fields)).

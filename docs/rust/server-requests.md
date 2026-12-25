@@ -143,7 +143,7 @@ of that authority gets in**: what arrives here is key material to trust.
 | `.cipher_list(list)`, `.cipher_suites(suites)` | Mozilla's "intermediate" list; the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`. |
 | `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed. The depth is at most `Limits::DEEPEST` (128). |
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
-| `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
+| `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called. |
 
 Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's
 "intermediate" recommendation for servers (version 5), as the `openssl`
@@ -209,7 +209,8 @@ listener looks every 10 ms), and every `accept` after it returns that at
 once. It is the end of accepting, not a failure and not a timeout. A
 handshake already under way is finished first, and the connections already
 accepted are not touched; the port is released when the listener is
-dropped. Share the listener in an `Arc` to close it from another thread:
+dropped. `listener.is_closed()` says whether `close` was called. Share the
+listener in an `Arc` to close it from another thread:
 
 ```rust
 use std::sync::Arc;

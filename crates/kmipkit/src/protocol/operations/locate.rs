@@ -18,8 +18,8 @@ payload! {
         pub maximum_items: Option<i32> = Optional<Integer>[MaximumItems],
         /// *Offset Items*: skip this many matches first.
         pub offset_items: Option<i32> = Optional<Integer>[OffsetItems],
-        /// *Storage Status Mask*: search online objects, archived ones or both
-        /// (online only, if absent).
+        /// *Storage Status Mask*: search online objects, archived ones,
+        /// destroyed ones or any combination (online only, if absent).
         pub storage_status_mask: Option<StorageStatusMask> = Optional<BitMask<StorageStatusMask>>[StorageStatusMask],
         /// *Object Group Member*: which members of an object group to return.
         /// KMIP 2.x.

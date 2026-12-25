@@ -65,8 +65,8 @@ public final class Pkcs11Request extends Request<Pkcs11Response> {
     }
 
     /**
-     * <em>PKCS#11 Function</em>: the function, numbered as in the PKCS#11
-     * profile.
+     * <em>PKCS#11 Function</em>: the function, by its place in the list of
+     * functions of PKCS#11 3.0, from 1.
      *
      * @return the value, as set
      */
@@ -75,8 +75,8 @@ public final class Pkcs11Request extends Request<Pkcs11Response> {
     }
 
     /**
-     * <em>PKCS#11 Function</em>: the function, numbered as in the PKCS#11
-     * profile.
+     * <em>PKCS#11 Function</em>: the function, by its place in the list of
+     * functions of PKCS#11 3.0, from 1.
      *
      * @param value the value
      * @return this request
@@ -87,8 +87,8 @@ public final class Pkcs11Request extends Request<Pkcs11Response> {
     }
 
     /**
-     * <em>Correlation Value</em>: ties together the calls of one PKCS#11
-     * session; the server gives it in its first response.
+     * <em>Correlation Value</em>: the one an earlier response had, if any; it
+     * must be sent back.
      * Null if absent.
      *
      * @return the value, as set
@@ -98,8 +98,8 @@ public final class Pkcs11Request extends Request<Pkcs11Response> {
     }
 
     /**
-     * <em>Correlation Value</em>: ties together the calls of one PKCS#11
-     * session; the server gives it in its first response.
+     * <em>Correlation Value</em>: the one an earlier response had, if any; it
+     * must be sent back.
      * Null if absent.
      *
      * @param value the value

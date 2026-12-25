@@ -90,8 +90,8 @@ KMIP.
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `str \| None` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `int` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `Bytes \| None` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `int` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `Bytes \| None` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `input_parameters` | `Bytes \| None` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -99,8 +99,8 @@ KMIP.
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `str \| None` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `int` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `bytes \| None` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `int` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `bytes \| None` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `output_parameters` | `bytes \| None` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `return_code` | `int` | *PKCS#11 Return Code*: a `CK_RV` value. |
 

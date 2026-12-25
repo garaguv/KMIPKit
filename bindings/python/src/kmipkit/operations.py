@@ -1541,8 +1541,8 @@ class LocateRequest(Request["LocateResponse"]):
     Attributes:
         maximum_items: *Maximum Items*: return at most this many identifiers.
         offset_items: *Offset Items*: skip this many matches first.
-        storage_status_mask: *Storage Status Mask*: search online objects, archived ones or both
-            (online only, if absent).
+        storage_status_mask: *Storage Status Mask*: search online objects, archived ones,
+            destroyed ones or any combination (online only, if absent).
         object_group_member: *Object Group Member*: which members of an object group to return.
             KMIP 2.x.
             Values of `ObjectGroupMember`.
@@ -1979,10 +1979,10 @@ class Pkcs11Request(Request["Pkcs11Response"]):
     Attributes:
         interface: *PKCS#11 Interface*: the name of the interface (the default one of
             PKCS#11 3.0, if absent).
-        function: *PKCS#11 Function*: the function, numbered as in the PKCS#11
-            profile.
-        correlation_value: *Correlation Value*: ties together the calls of one PKCS#11
-            session; the server gives it in its first response.
+        function: *PKCS#11 Function*: the function, by its place in the list of
+            functions of PKCS#11 3.0, from 1.
+        correlation_value: *Correlation Value*: the one an earlier response had, if any; it
+            must be sent back.
         input_parameters: *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says.
     """
 
@@ -2008,10 +2008,10 @@ class Pkcs11Response(Response):
     Attributes:
         interface: *PKCS#11 Interface*: the name of the interface (the default one of
             PKCS#11 3.0, if absent).
-        function: *PKCS#11 Function*: the function, numbered as in the PKCS#11
-            profile.
-        correlation_value: *Correlation Value*: ties together the calls of one PKCS#11
-            session; the server gives it in its first response.
+        function: *PKCS#11 Function*: the function, by its place in the list of
+            functions of PKCS#11 3.0, from 1.
+        correlation_value: *Correlation Value*: a value of the server's, which the next
+            request must send back.
         output_parameters: *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says.
         return_code: *PKCS#11 Return Code*: a `CK_RV` value.
     """
@@ -2730,7 +2730,7 @@ class SetDefaultsRequest(Request["SetDefaultsResponse"]):
 
     Attributes:
         defaults_information: *Defaults Information*: the new defaults. If absent, the server
-            returns to its own.
+            removes every default it had.
             An item with tag `DefaultsInformation`.
     """
 

@@ -16,11 +16,11 @@ payload! {
         /// *PKCS#11 Interface*: the name of the interface (the default one of
         /// PKCS#11 3.0, if absent).
         pub interface: Option<String> = Optional<TextString>[Pkcs11Interface],
-        /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-        /// profile.
+        /// *PKCS#11 Function*: the function, by its place in the list of
+        /// functions of PKCS#11 3.0, from 1.
         pub function: u32 = Required<ExtensionEnumeration>[Pkcs11Function],
-        /// *Correlation Value*: ties together the calls of one PKCS#11
-        /// session; the server gives it in its first response.
+        /// *Correlation Value*: the one an earlier response had, if any; it
+        /// must be sent back.
         pub correlation_value: Option<Vec<u8>> = Optional<ByteString>[CorrelationValue],
         /// *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says.
         pub input_parameters: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[Pkcs11InputParameters],
@@ -35,11 +35,11 @@ payload! {
         /// *PKCS#11 Interface*: the name of the interface (the default one of
         /// PKCS#11 3.0, if absent).
         pub interface: Option<String> = Optional<TextString>[Pkcs11Interface],
-        /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-        /// profile.
+        /// *PKCS#11 Function*: the function, by its place in the list of
+        /// functions of PKCS#11 3.0, from 1.
         pub function: u32 = Required<ExtensionEnumeration>[Pkcs11Function],
-        /// *Correlation Value*: ties together the calls of one PKCS#11
-        /// session; the server gives it in its first response.
+        /// *Correlation Value*: a value of the server's, which the next
+        /// request must send back.
         pub correlation_value: Option<Vec<u8>> = Optional<ByteString>[CorrelationValue],
         /// *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says.
         pub output_parameters: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[Pkcs11OutputParameters],
