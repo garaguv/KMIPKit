@@ -101,6 +101,11 @@ written by hand anywhere in the binding.
   the C ABI; the binding rewrites them into Go's with the table of
   `hints_gen.go` before they reach the program.
 
+`Options.WithC` lends those options to another C library, as an
+`unsafe.Pointer` that lives only during the call. It is for the module
+`go-agility`, whose store makes a connection of its own; a program has no use
+for it. From 1.4.0 on.
+
 ## How it is tested
 
 ```bash

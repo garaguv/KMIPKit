@@ -615,6 +615,7 @@ def report(finding: Finding) -> None:
     applied = "" if finding.enforced else " (only reported)"
     print(f"{finding.policy}/{finding.rule}: {finding.message}{applied}", file=sys.stderr)
 
+
 guard.on_finding(report)
 guard.mode = Mode.WARN
 ```
@@ -851,6 +852,7 @@ def publish(admin: Client, name: str, text: str) -> str:
         Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
     )
     return str(admin.register(policy, name=name).unique_identifier)
+
 
 def retire_policy(admin: Client, identifier: str, name: str) -> None:
     """Removes the object, once its Get Attributes says it is named `name`:
