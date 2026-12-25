@@ -34,8 +34,10 @@ from kmipkit import (
     TlsError,
 )
 from kmipkit.constants import (
+    CredentialType,
     CryptographicAlgorithm,
     CryptographicUsageMask,
+    Encoding,
     ObjectType,
     Operation,
     Tag,
@@ -1281,24 +1283,55 @@ recipes:
 
 def test_a_policy_kept_in_a_kms(server: Server) -> None:
     text = version(5, "DES").replace("name: payments", "name: kept-in-the-kms")
-    with Client(options(server)) as client:
-        client.send(
-            RegisterRequest(
-                object_type=ObjectType.OPAQUE_OBJECT,
-                attributes=Attributes().add_name("kept-in-the-kms"),
-                object=Item.structure(
-                    Tag.OPAQUE_OBJECT,
-                    Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
-                    Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
+    # Any other connection: here JSON over HTTPS, with the certificate from memory.
+    https = Options(
+        host="localhost",
+        port=server.https,
+        https=True,
+        encoding=Encoding.JSON,
+        ca_file=server.file("ca.pem"),
+        certificate_pem=server.file("client.pem").read_bytes(),
+        key_pem=server.file("client.key").read_bytes(),
+        username="alice",
+        password="secret",
+        credentials=[
+            Item.structure(
+                Tag.CREDENTIAL,
+                Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+                Item.structure(
+                    Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042")
                 ),
             )
-        )
+        ],
+        versions=[Version.V2_1],
+    )
     kms = dataclasses.replace(
         connection(server, server.port), version=Version.V2_1, timeout=timedelta(seconds=10)
     )
-    with Store(Source.kmip(kms, ["kept-in-the-kms"])) as store, store.guard() as guard:
-        assert [held.name for held in guard.policies()] == ["kept-in-the-kms"]
-        assert serial(guard) == 5
+    for admin, reached in ((options(server), kms), (https, https)):
+        with Client(admin) as client:
+            client.send(
+                RegisterRequest(
+                    object_type=ObjectType.OPAQUE_OBJECT,
+                    attributes=Attributes().add_name("kept-in-the-kms"),
+                    object=Item.structure(
+                        Tag.OPAQUE_OBJECT,
+                        Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+                        Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
+                    ),
+                )
+            )
+        with Store(Source.kmip(reached, ["kept-in-the-kms"])) as store, store.guard() as guard:
+            assert [held.name for held in guard.policies()] == ["kept-in-the-kms"]
+            assert serial(guard) == 5
+    with pytest.raises(ValueError, match="trace"):
+        Source.central(dataclasses.replace(https, trace=lambda event: None))
+    wrong = [Item.text(Tag.USERNAME, "not a credential")]
+    with pytest.raises(AgilityError, match=r"connection\.credentials"):
+        Source.central(dataclasses.replace(https, credentials=wrong))
+    nobody: Any = "kms.example.com"
+    with pytest.raises(TypeError, match="Options"):
+        Source.central(nobody)
 
 
 def test_each_change_of_a_folder_and_what_a_floor_refuses(tmp_path: Path, server: Server) -> None:

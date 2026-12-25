@@ -37,6 +37,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `sign_dual_async` and `verify_dual_async`, and the functions `inventory_async`,
   `certificates_async` and `renew_certificate_async`. A cancelled one does not lose the
   key it had made: `CancelledError` has it in `rotated` or `renewed`.
+- `Source.kmip`, `Source.central` and `Store.check_with` take the whole
+  `Options` of `kmipkit`: a store reads its policies from a KMS, and checks
+  one, over any connection (HTTPS, JSON, XML, a certificate from memory or in
+  PKCS#12, credentials, a profile). It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

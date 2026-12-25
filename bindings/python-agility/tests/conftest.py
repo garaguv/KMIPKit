@@ -57,6 +57,8 @@ class Server:
     #: its message, as Cosmian KMS.
     forgets: int
     process: subprocess.Popen[str]
+    #: The port of another one, over HTTPS.
+    https: int
 
     def file(self, name: str) -> Path:
         """One of its files: ca.pem, client.pem, client.key, server.pem, server.key."""
@@ -95,12 +97,12 @@ def server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Server]:
         text=True,
     )
     assert process.stdout is not None
-    ready, tls, _https = process.stdout.readline().split()
+    ready, tls, https = process.stdout.readline().split()
     assert ready == "ready"
     pairs = int(process.stdout.readline().removeprefix("identity "))
     forgets = int(process.stdout.readline().removeprefix("forgets-output "))
     try:
-        yield Server(int(tls), folder, pairs, forgets, process)
+        yield Server(int(tls), folder, pairs, forgets, process, int(https))
     finally:
         assert process.stdin is not None
         process.stdin.close()
