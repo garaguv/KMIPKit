@@ -3025,6 +3025,38 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ASYNC_POOL_CANCEL =
+        Library.function("kmip_async_pool_cancel", FunctionDescriptor.of(JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Cancels the requests in flight that were given with this {@code user}, whatever
+     * function gave them ({@code kmip_async_send_with}, {@code kmip_async_batch_send},
+     * {@code kmip_async_retire}...), and returns how many. From 1.4.0 on.
+     *
+     * Each still has its completion function called, once and on the thread of
+     * the pool, soon after: with {@code KMIP_STATUS_CANCELLED}, unless its answer
+     * arrived first. If it was still waiting for a connection nothing was sent
+     * ({@code kmip_error_nothing_was_sent}). If not, the exchange is abandoned: its
+     * connection is closed, and the next request opens another.
+     * <strong>Nothing is undone in the server</strong>, which may have done the request, or
+     * be doing it. Over a {@code kmip_async_transport} it is closed, and the pool sends no more.
+     *
+     * It does not wait, and may be called from any thread, a completion function
+     * included, and while {@code kmip_async_pool_free} waits, if a request with this
+     * {@code user} is known to be in flight. Do not give the {@code user} of a request whose
+     * function has returned: another may have the same address by then. 0 if
+     * {@code pool} is null.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static long kmip_async_pool_cancel(MemorySegment poolPointer, MemorySegment user) {
+        try {
+            return (long) KMIP_ASYNC_POOL_CANCEL.invokeExact(poolPointer, user);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ASYNC_POOL_SIZE =
         Library.function("kmip_async_pool_size", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
@@ -3276,6 +3308,7 @@ final class Native {
      * returned, closes the connections and stops the thread. Not to be called
      * on the thread of the pool: from a completion function, a trace function,
      * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
+     * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for.
      *
      * A request a {@code kmip_async_transport} never answers fails when its time is
      * over (120 seconds, or {@code kmip_call.exchange_timeout_ms}), so this does not
@@ -5835,8 +5868,8 @@ final class Native {
 
     /**
      * Called once, when the pool will give the transport no more requests:
-     * when an exchange fails or its time runs out (before the completion
-     * function of that request), since a late answer must not be read as
+     * when an exchange fails, its time runs out or it is cancelled (before the
+     * completion function of that request), since a late answer must not be read as
      * the answer to the next request; when the pool is freed (before
      * {@code kmip_async_pool_free} returns); or by {@code kmip_async_pool_over} itself
      * when it fails after taking the transport. An answer that cannot be
@@ -6066,6 +6099,7 @@ final class Native {
         "kmip_async_pool_new",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
+        "kmip_async_pool_cancel",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
         "kmip_async_pool_copy_tls_detail",

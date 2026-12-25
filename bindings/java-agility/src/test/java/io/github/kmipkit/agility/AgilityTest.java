@@ -30,11 +30,14 @@ import io.github.kmipkit.Retry;
 import io.github.kmipkit.TlsVersion;
 import io.github.kmipkit.UnreadableAttributes;
 import io.github.kmipkit.Verdict;
+import io.github.kmipkit.spec.CredentialType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.Tag;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -49,6 +52,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CompletableFuture;
@@ -1107,22 +1111,49 @@ class AgilityTest {
     }
 
     @Test
-    void aPolicyKeptInAKms() {
+    void aPolicyKeptInAKms() throws Exception {
         TestServer server = TestServer.get();
         String name = "kept-in-the-kms";
         byte[] text = version(5, "DES").replace("payments", name).getBytes(StandardCharsets.UTF_8);
-        try (Client client = Client.connect(server.options())) {
-            client.send(new RegisterRequest().objectType(ObjectType.OPAQUE_OBJECT)
-                .attributes(new Attributes().addName(name))
-                .object(Item.structure(Tag.OPAQUE_OBJECT,
-                    Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001), Item.bytes(Tag.OPAQUE_DATA_VALUE, text))));
-        }
-        Connection kms = server.connection(server.port).version(KmipVersion.V2_1).timeout(Duration.ofSeconds(10));
-        try (Store store = Store.of(Source.kmip(kms, List.of(name))); Guard guard = store.guard(Mode.ENFORCE)) {
-            List<Policy> held = guard.policies();
-            assertEquals(List.of(name), held.stream().map(Policy::name).toList());
-            held.forEach(Policy::close);
-            assertEquals(5, serial(guard));
+        // Any other connection: here JSON over HTTPS, with the certificate from memory.
+        Supplier<ClientOptions> https = () -> new ClientOptions().host("localhost").port(server.https).https(true)
+            .encoding(Encoding.JSON).versions(KmipVersion.V2_1).caFile(server.file("ca.pem"))
+            .certificatePem(read(server.file("client.pem"))).keyPem(read(server.file("client.key")))
+            .credential("alice", "secret").credential(Item.structure(Tag.CREDENTIAL,
+                Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+                Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042"))));
+        Map<ClientOptions, Connection> connections = Map.of(
+            server.options(),
+            server.connection(server.port).version(KmipVersion.V2_1).timeout(Duration.ofSeconds(10)),
+            https.get(), new Connection(https.get()));
+        connections.forEach((admin, kms) -> {
+            try (Client client = Client.connect(admin)) {
+                client.send(new RegisterRequest().objectType(ObjectType.OPAQUE_OBJECT)
+                    .attributes(new Attributes().addName(name))
+                    .object(Item.structure(Tag.OPAQUE_OBJECT,
+                        Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001), Item.bytes(Tag.OPAQUE_DATA_VALUE, text))));
+            }
+            try (Store store = Store.of(Source.kmip(kms, List.of(name))); Guard guard = store.guard(Mode.ENFORCE)) {
+                List<Policy> held = guard.policies();
+                assertEquals(List.of(name), held.stream().map(Policy::name).toList());
+                held.forEach(Policy::close);
+                assertEquals(5, serial(guard));
+            }
+        });
+        Connection both = new Connection(https.get()).port(1);
+        assertThrows(IllegalStateException.class, () -> Source.central(both));
+        Connection traced = new Connection(https.get().trace(event -> {}));
+        assertThrows(KmipException.class, () -> Source.central(traced));
+        Connection wrong = new Connection(https.get().credential(Item.text(Tag.USERNAME, "not a credential")));
+        String why = assertThrows(AgilityException.class, () -> Source.central(wrong)).getMessage();
+        assertTrue(why.contains("connection.credentials"), why);
+    }
+
+    private static byte[] read(Path file) {
+        try {
+            return Files.readAllBytes(file);
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
         }
     }
 

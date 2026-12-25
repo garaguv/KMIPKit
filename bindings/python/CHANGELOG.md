@@ -23,6 +23,12 @@ of the package (docs/releases.md).
 - A setting of an `Envelope`, changed from one of its own streams or from another
   function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
   waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
 
 ### Added
 
@@ -43,6 +49,11 @@ of the package (docs/releases.md).
 - `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
   server holds no other; and `Listener.address`, the whole address a listener is at
   ([docs/python/server-requests.md](../../docs/python/server-requests.md)).
+
+### Changed
+
+- A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
+  connection is closed. It was sent and answered all the same.
 
 ## [1.3.0] - 2026-12-24
 

@@ -126,8 +126,8 @@ each call; one envelope serves many threads at once.
 Seal each value with a context that names where it lives, and store the
 sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of
 up to 64 KiB takes one segment: the sealed bytes are the value plus 16
-bytes of tag, plus a header of about 160 bytes (76, and the key's
-identifier, IV, tag and data key encrypted by the KMS).
+bytes of tag, plus a header of 179 bytes when the key's identifier is a UUID
+(76, and the key's identifier, IV, tag and data key encrypted by the KMS).
 
 - **The context**: the table, the column and the row's own key
   (`users.iban.42`). A value copied to another row does not open there.

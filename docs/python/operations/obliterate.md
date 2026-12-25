@@ -41,7 +41,7 @@ NOT_THERE = (ResultReason.OBJECT_NOT_FOUND, ResultReason.ITEM_NOT_FOUND)
 
 
 def erase(identifier: str) -> None:
-    client.destroy(identifier)  # the key has to be Deactivated or Compromised
+    client.destroy(identifier)  # the key must not be Active
     client.obliterate(unique_identifier=identifier)
     try:
         client.get_attributes(identifier)

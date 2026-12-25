@@ -19,9 +19,6 @@ guard, keys by recipe, keys by name with their rotation and the inventory,
 migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make
 the keys.
 
-A store connects to its server with TTLV over mutual TLS, with a certificate and
-a key in PEM files (`kmip_agility_connection`; in Rust, with any client).
-
 What crypto-agility does not do, in any language (it reads no calendar,
 rotates nothing by itself, destroys no key):
 [what it is not](../agility.md#what-it-is-not).
@@ -848,7 +845,7 @@ puts each new version in force in the guards it gives
 | `kmip_agility_source_folder(path, &source, &error)` | Every policy in a folder: each `*.yaml` and `*.yml` file, the one that says its `name:`. |
 | `kmip_agility_source_kmip(&connection, names, count, &source, &error)` | The policies `names` of a KMIP server, each the *Opaque Object* whose *Name* it is. With no names, the first guard fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` and nothing is read. |
 | `kmip_agility_source_central(&connection, &source, &error)` | A [central server](../agility/central-server.md): every policy it gives this program, and each new version it sends. |
-| `kmip_agility_connection` | How the store connects: `host`, `port`, `ca_file`, `certificate_file` and `key_file` (both required: the store shows a client certificate, mutual TLS), `version`, a profile (`profile_product`, `profile_version`), `timeout_ms` (how long a whole request may take, and each wait to connect; 0: 30 seconds). The store opens a connection of its own: the program's clients belong to the core's library. Starts as `KMIP_AGILITY_CONNECTION_INIT`. |
+| `kmip_agility_connection` | How the store connects: `host`, `port`, `ca_file`, `certificate_file` and `key_file` (both required: the store shows a client certificate, mutual TLS), `version`, a profile (`profile_product`, `profile_version`), `timeout_ms` (how long a whole request may take, and each wait to connect; 0: 30 seconds). Or, from 1.3.0 on and in place of all of these, `options` (the `kmip_options` of the core), with their `credentials` in TTLV. The store opens a connection of its own: the program's clients belong to the core's library. Starts as `KMIP_AGILITY_CONNECTION_INIT`. |
 | `kmip_agility_profile_load_file(path, &error)`, `kmip_agility_profile_load_text(text, &error)` | Loads a [server profile](../profiles/format.md) into this library, for `profile_product`. Each library has its own: a profile loaded with the core's `kmip_profile_load_file` is not seen here, so a program that needs one in both loads it in both. |
 | `kmip_agility_store_new(source, &options, &store, &error)` | A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count`, `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials`, `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`). |
 | `kmip_agility_store_guard(store, mode, &guard, &error)` | A guard of every policy of the store, kept up to date. The first reads every policy, and fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` if one cannot be had, `KMIP_AGILITY_STATUS_INVALID_POLICY` if one cannot be put in force. |
@@ -856,6 +853,32 @@ puts each new version in force in the guards it gives
 | `kmip_agility_store_on_change(store, listener, user, &error)` | Calls `listener` with each `kmip_agility_change`: the policy, `KMIP_AGILITY_CHANGE_APPLIED`, `_INVALID`, `_UNAVAILABLE`, `_AVAILABLE`, `_DEPRECATED`, `_WITHDRAWN` or `_KEPT`, and a message. On the thread that read the policy (the store's, the program's, or the connection to a central server), maybe two at once. Once `on_change` with null, or `kmip_agility_store_free`, returns, it is called no more: `user` may be freed. A listener may use its store (a refresh tells its changes on the same thread), but not free it, nor change any listener (`KMIP_STATUS_INVALID_ARGUMENT`), nor may two listeners each free the other's guard or store. |
 | `kmip_agility_store_policies(store, &stored, &error)` | Every policy it holds, with its fingerprint (`kmip_agility_stored_count`, `_policy`, `_fingerprint`). A policy is lent for as long as the list; `kmip_agility_policy_clone` keeps a copy. |
 | `kmip_agility_store_free(store)` | Stops its thread; its guards keep the policies they have. |
+
+`kmip_agility_connection.options` takes the `kmip_options` of
+`kmip_connect`, and nothing else beside it: the whole of a connection, over
+HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12,
+credentials, a profile. The store reads the policies with it, and
+`kmip_agility_store_check_with` checks a KMS with it. A trace and a request
+hook are of a client, and are refused here. A profile is one that the
+crypto-agility library knows. A central server speaks TTLV over TLS only.
+From 1.3.0 on.
+
+```c
+kmip_options kms = KMIP_OPTIONS_INIT;
+kms.host = "kms.example.com";
+kms.port = 9998;
+kms.https = true;
+kms.encoding = KMIP_ENCODING_JSON;
+kms.ca_file = "ca.pem";
+kms.certificate_file = "client.pem";
+kms.key_file = "client.key";
+kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+connection.options = &kms; /* copied by the call that takes the connection */
+```
+
+A credential other than a user name (`kmip_options.credentials`) is an item of
+the other library: it goes in `connection.credentials`, an *Authentication*
+structure in TTLV with a *Credential* for each, as `kmip_item_encode` writes it.
 
 A policy kept in a folder and changed while the program runs
 ([`store.c`](../../crates/kmipkit-agility-ffi/examples/store.c)). The store

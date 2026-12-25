@@ -20,7 +20,7 @@ library's attack surface, and what they do not, is in
 | `json`, `xml` | Any text in that encoding; what is read is written and read again. |
 | `messages` | Any tree as a request message and as a response message. |
 | `payloads` | Any structure as the payload of every operation, request and response, in KMIP 2.0, 2.1 and 3.0. Attributes, managed objects and key blocks are read here. |
-| `client` | The whole client: 24 calls, and a batch, answered by a server that sends anything, as a whole message or as the payload of an otherwise correct response. |
+| `client` | The whole client: 23 calls, and a batch, answered by a server that sends anything, as a whole message or as the payload of an otherwise correct response. |
 | `serve` | The client answering a server (server-to-client operations) that sends anything. |
 | `http` | HTTP responses and requests, as the HTTPS transport and the listener read them. |
 | `stream` | Where a TTLV, JSON or XML message ends on a connection without HTTP. |

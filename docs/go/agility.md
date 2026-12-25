@@ -16,9 +16,7 @@ recipe, keys by name with their rotation and the inventory, the store, and
 the central server with its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -904,6 +902,27 @@ guards it gives, and keeps them up to date:
 the store's own, apart from the program's clients: `Host`, `Port`,
 `CAFile`, `CertificateFile` and `KeyFile` (both required: mutual TLS),
 `Version`, `ProfileProduct` and `ProfileVersion`, `Timeout`.
+
+`Connection.Options` takes the `Options` of the core, and nothing else
+beside it: the whole of a connection, over HTTPS, in JSON or XML, with a
+certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `Store.CheckWith` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.3.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```go
+func overHTTPS() (*agility.Store, error) {
+	source, err := agility.SourceKMIP(agility.Connection{Options: &kmipkit.Options{
+		Host: "kms.example.com", Port: 9998, HTTPS: true, Encoding: kmipkit.EncodingJSON,
+		CAFile: "ca.pem", CertificateFile: "client.pem", KeyFile: "client.key",
+	}}, []string{"payments"})
+	if err != nil {
+		return nil, err
+	}
+	return agility.NewStore(source, nil)
+}
+```
 
 A folder, changed while the program runs
 ([`examples/store`](../../bindings/go-agility/examples/store/main.go)):

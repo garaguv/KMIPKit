@@ -28,6 +28,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
   archive, an encrypted key with its passphrase, and the authorities of the clients from
   memory (`kmip_agility_central_options`: `certificate_pem`, `key_pem`, `pkcs12`,
   `pkcs12_password`, `key_passphrase` and `ca_pem`).
+- A store reads its policies from a KMIP server, and a central server's administrator
+  checks a KMS, over any connection the core can make: `kmip_agility_connection.options`
+  takes the whole `kmip_options` of `kmip_connect` (HTTPS, JSON, XML, a certificate from
+  memory or in PKCS#12, a user name and a password, and the rest).
 - `kmip_agility_central_clients` gives what a central server knows of each connection: from
   where it connected, whether it listens, and the *Unique Identifier* of the version of each
   policy it was sent, with its answer.

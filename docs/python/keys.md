@@ -107,8 +107,8 @@ client.destroy(key_id)
 A key pair is two objects, made by one *Create Key Pair*. The algorithm and
 the length go in the common attributes; `usage=` is the private key's mask,
 then the public key's. Give each key a name in its own attributes: a name is
-of one object only, and `name=` gives the same to both, which some servers
-refuse. An elliptic-curve pair names its
+of one object only, Utimaco ESKM 8.54.9 holds to it (`NOT_UNIQUE`), and
+`name=` gives the same to both. An elliptic-curve pair names its
 curve with *Cryptographic Domain Parameters* in the common attributes:
 
 ```python
@@ -166,7 +166,7 @@ A secret that is not a key (a password, a seed) is a *Secret Data* object,
 stored with [*Register*](#importing-and-exporting-keys). Split keys are
 `client.create_split_key` and `client.join_split_key`. Which algorithms,
 lengths and curves a server has is the server's to say:
-[what was tested](../interop.md) lists them for the server this project
+[what was tested](../interop.md) lists them for the servers this project
 tests against.
 
 ## Attributes

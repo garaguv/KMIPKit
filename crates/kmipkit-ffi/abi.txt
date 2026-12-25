@@ -72,6 +72,7 @@ number KMIP_PROBE_VERDICT_NOT_SUPPORTED 3
 number KMIP_PROBE_VERDICT_UNCLEAR 4
 number KMIP_SERVE_END_CLOSED 1
 number KMIP_SERVE_END_ROLES_RESTORED 2
+number KMIP_STATUS_CANCELLED 102
 number KMIP_STATUS_CONFIGURATION 1
 number KMIP_STATUS_CONNECTION 2
 number KMIP_STATUS_HTTP 12
@@ -191,6 +192,7 @@ function kmip_async_detect_profile(const kmip_async_pool *, kmip_completion, voi
 opaque kmip_async_pool
 function kmip_async_pool_add_credential(const kmip_async_pool *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *, kmip_error **) -> kmip_status
+function kmip_async_pool_cancel(const kmip_async_pool *, const void *) -> size_t
 function kmip_async_pool_copy_tls_detail(const kmip_async_pool *, uint32_t) -> char *
 function kmip_async_pool_free(kmip_async_pool *) -> void
 function kmip_async_pool_idle(const kmip_async_pool *) -> size_t

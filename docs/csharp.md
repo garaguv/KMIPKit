@@ -29,9 +29,9 @@ static byte[] EncryptWithNewKey(ClientOptions options, byte[] data)
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through source-generated `[LibraryImport("kmipkit_c")]` P/Invoke and `[UnmanagedCallersOnly]` callbacks. No C glue code, and NativeAOT compatible (`IsAotCompatible=true`). |
 | **Needs** | .NET 8 (LTS) or later. The native library `kmipkit_c`: inside the package from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)). |
 | **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](csharp/install.md#where-it-is-tested)). |
-| **Brings in** | Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library, which, built from source, links to the system's OpenSSL; the C release's archives for macOS and Windows have OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
+| **Brings in** | Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](csharp/platform-keys.md), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](csharp/envelope.md), what needs only the public key of those two classes or of a [`JwsKey`](csharp/jwt.md), and the hash of a long message to sign. A KMIP server. |
-| **State** | Version 1.3.0 (the first release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.3.0`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 1), released apart as `c-v1.3.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against real servers ([what was tested](interop.md)). See [stability](csharp/stability.md). |
+| **State** | Version 1.3.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.3.0`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 1), released apart as `c-v1.3.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](csharp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -83,7 +83,8 @@ NativeAOT compatibility, what to ship, and the systems tested.
 ## The first request
 
 A whole program: connect, have the server make a key, read it back, destroy it.
-It is [`examples/Quickstart.cs`](../bindings/csharp/examples/Quickstart.cs).
+It is what [`examples/Quickstart.cs`](../bindings/csharp/examples/Quickstart.cs)
+does, written here as the `Program.cs` of a new project.
 
 ```csharp
 using System;

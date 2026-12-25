@@ -126,8 +126,9 @@ not judged.
 
 The Profiles give no name to a vendor's item: it is written in hexadecimal
 (`{"tag":"0x540001", ...}`, `"value":"0x80000001"`), which is what this
-library writes by default. Some products write, and only read, their own
-names.
+library writes by default. A product may write, and only read, its own
+names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name
+([interop.md](interop.md#cosmian-kms-5300)).
 
 - **Reading.** The text is converted before anyone can say whose a name is,
   so this is the one thing a connection must know: with `.vendor(..)`, the

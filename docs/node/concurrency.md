@@ -101,21 +101,33 @@ others use it, give them in the `call` of each request.
 `await client.setSettings(...)` waits for the calls before it, and holds for
 those after it.
 
-## A call cannot be interrupted
+## Cancelling a request
 
-There is no `AbortSignal`: a request that was sent may be performed whatever
-the client does, and a connection with an answer on its way cannot be used
-for another request. What bounds a call is its time: `exchangeTimeoutMs`, for
-the connection or in one `call`. To stop waiting without stopping the call,
-race it:
+A request of an `AsyncPool` takes the `signal` of an `AbortController` in its
+call, and fails with the signal's `reason` when it is aborted, unless its answer
+arrived first:
 
 ```ts
-const answer = await Promise.race([
-  asyncPool.get(key),
-  new Promise<null>((resolve) => setTimeout(resolve, 2_000, null).unref()),
-]);
-if (answer === null) console.log('still waiting; the request goes on');
+try {
+  await asyncPool.get(key, { call: { signal: AbortSignal.timeout(2_000) } });
+} catch (error) {
+  if ((error as Error).name !== 'TimeoutError') throw error;
+  console.log('given up; the server may have done it');
+}
 ```
+
+One that was waiting for a connection is not sent. The connection of one
+already sent is closed, and the next request opens another. **The server may
+have done it all the same**: nothing is undone there. To find
+out, *Locate* what it made by the name it was given, or read the state of what
+it changed, before you send it again
+([was anything sent](errors.md#was-anything-sent)). `retire`, `sendBatch` and
+`detectProfile` take the signal in an object of their own, as last argument:
+`asyncPool.sendBatch(batch, { signal })`. It needs kmipkit_c 1.4.0.
+
+Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a
+`signal` in its call is an error. What bounds it is its time,
+`exchangeTimeoutMs`, for the connection or in one `call`.
 
 ## Threads
 

@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import os
-from collections.abc import Callable, Sequence
-from ctypes import byref, c_char_p, c_void_p, sizeof
+from collections.abc import Callable, Iterator, Sequence
+from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof
 from dataclasses import KW_ONLY, dataclass
 from datetime import timedelta
 from enum import IntEnum
 from typing import Any
 
-from kmipkit.constants import Version
+from kmipkit import Item, Options
+from kmipkit._convert import Keep
+from kmipkit.client import options_to_c
+from kmipkit.constants import Tag, Version
 
 from . import _ffi
 from ._ffi import lib
@@ -40,7 +44,11 @@ class Connection:
     authority that signed the server's certificate (None: the system's);
     `version` None is the library's default; `profile` is the server
     profile's product and, if it has one, version (docs/profiles.md);
-    `timeout`: how long a request may take (None: 30 seconds)."""
+    `timeout`: how long a request may take (None: 30 seconds).
+
+    For any other connection (HTTPS, JSON, XML, a certificate from memory or
+    in PKCS#12, a user name and a password...), the `kmipkit.Options` of a
+    client are given in its place."""
 
     host: str
     _: KW_ONLY
@@ -78,6 +86,32 @@ class Connection:
         )
 
 
+@contextlib.contextmanager
+def _reached(connection: Connection | Options) -> Iterator[Any]:
+    """The `kmip_agility_connection` of `connection`, which lives until the end of the block."""
+    if isinstance(connection, Connection):
+        yield byref(connection._c())
+        return
+    if not isinstance(connection, Options):
+        raise TypeError(f"expected Connection or Options, not {type(connection).__name__}")
+    if connection.trace is not None or connection.request_hook is not None:
+        raise ValueError("a trace or a request hook is of a client: nobody would call it here")
+    keep = Keep()
+    try:
+        given = _ffi.Connection(size=sizeof(_ffi.Connection))
+        if connection.credentials:
+            # Items of the other library: this one takes them in TTLV.
+            encoded = Item.structure(Tag.AUTHENTICATION, *connection.credentials).encode()
+            lent = keep.data(encoded, True)
+            given.credentials = _ffi.Bytes(cast(lent.data, c_void_p), lent.len)
+            connection = dataclasses.replace(connection, credentials=())
+        options, _ = options_to_c(connection, keep)
+        given.options = addressof(options)
+        yield byref(given)
+    finally:
+        keep.wipe()
+
+
 def load_profile(path: str | os.PathLike[str]) -> None:
     """Loads the server profile in the file at `path`
     (docs/profiles/format.md) into the agility library, so that a
@@ -111,19 +145,19 @@ class Source(Owned):
         return cls._own(made(lib().kmip_agility_source_folder, _c(path)))
 
     @classmethod
-    def kmip(cls, connection: Connection, names: Sequence[str]) -> Source:
+    def kmip(cls, connection: Connection | Options, names: Sequence[str]) -> Source:
         """The policies `names`, kept as Opaque Objects of that name in a KMS."""
         texts = [_c(name) for name in names]
         array = (c_char_p * len(texts))(*texts)
-        return cls._own(
-            made(lib().kmip_agility_source_kmip, byref(connection._c()), array, len(texts))
-        )
+        with _reached(connection) as kms:
+            return cls._own(made(lib().kmip_agility_source_kmip, kms, array, len(texts)))
 
     @classmethod
-    def central(cls, connection: Connection) -> Source:
+    def central(cls, connection: Connection | Options) -> Source:
         """The policies a central server gives this program's certificate,
         pushed to it as they change (docs/agility/central-server.md)."""
-        return cls._own(made(lib().kmip_agility_source_central, byref(connection._c())))
+        with _reached(connection) as server:
+            return cls._own(made(lib().kmip_agility_source_central, server))
 
 
 class Unavailable(IntEnum):
@@ -302,17 +336,15 @@ class Store(Owned):
         finally:
             lib().kmip_agility_changes_free(changes)
 
-    def check_with(self, name: str, connection: Connection) -> None:
+    def check_with(self, name: str, connection: Connection | Options) -> None:
         """Lets a central server ask whether the KMS of `connection` can make
         the keys of a policy (`CentralServer.check`). The store opens the
         connection for each check; the server is told `name`, what the KMS
         says it is and what it can do. The same name again replaces it. Only
         a store of `Source.central` is ever asked."""
-        given, kms = _c(name), connection._c()
-        with self._use() as handle:
-            check(
-                lambda error: lib().kmip_agility_store_check_with(handle, given, byref(kms), error)
-            )
+        given = _c(name)
+        with _reached(connection) as kms, self._use() as handle:
+            check(lambda error: lib().kmip_agility_store_check_with(handle, given, kms, error))
 
     def on_change(self, listener: Callable[[Change], None] | None) -> None:
         """Calls `listener(change)` with every change from now on, on the

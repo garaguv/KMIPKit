@@ -65,6 +65,8 @@ from .rotation import (
     now,
     rotated_of,
     run,
+    stopping,
+    until_answered,
 )
 
 #: The namespace of the mark in an *Application Specific Information*.
@@ -316,10 +318,19 @@ class Guard(Owned):
         return now(self._create_key(Now(client), recipe, name))
 
     async def create_key_async(self, pool: AsyncPool, recipe: str, name: str) -> Created:
-        """`create_key` over the connections of `pool`, without blocking the event loop."""
+        """`create_key` over the connections of `pool`, without blocking the
+        event loop. A task cancelled meanwhile ends once the server has
+        answered, and its `CancelledError` has the key in `created`."""
         return await self._create_key(pool, recipe, name)
 
     async def _create_key(self, client: Sender, recipe: str, name: str) -> Created:
+        return await stopping(
+            client,
+            lambda stops: until_answered(client, self._made(client, recipe, name), stops),
+            lambda created: ("created", created),
+        )
+
+    async def _made(self, client: Sender, recipe: str, name: str) -> Created:
         request = self.key_request(recipe, name, client.version)
         if isinstance(request, CreateRequest):
             return Created(_id_text((await client.send(request)).unique_identifier))

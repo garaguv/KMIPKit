@@ -243,7 +243,14 @@ public sealed class Batch : IDisposable
     }
 
     /// <summary>Sends the batch asynchronously on its <see cref="AsyncPool"/> and empties the batch once accepted.</summary>
-    public Task<BatchResults> SendAsync()
+    public Task<BatchResults> SendAsync() => SendAsync(CancellationToken.None);
+
+    /// <summary>
+    /// <see cref="SendAsync()"/>, cancelled with <paramref name="cancellationToken"/> as
+    /// <see cref="AsyncPool.SendAsync{TResponse}(Request{TResponse}, CancellationToken)"/> is. If the token is cancelled
+    /// already nothing is sent and the batch keeps its requests. From 1.3.0 on.
+    /// </summary>
+    public Task<BatchResults> SendAsync(CancellationToken cancellationToken)
     {
         if (_pool is null)
         {
@@ -252,18 +259,9 @@ public sealed class Batch : IDisposable
         return _lock.Use(h =>
         {
             var sent = new List<Receipt>(_waiting);
-            return _pool.SendBatchAsync(h, sent, () => _waiting.Clear());
+            return _pool.SendBatchAsync(h, sent, () => _waiting.Clear(), cancellationToken);
         });
     }
-
-    /// <summary>
-    /// <see cref="SendAsync()"/>, unless <paramref name="cancellationToken"/> is cancelled already: then the task is
-    /// cancelled, nothing is sent and the batch keeps its requests. Once sent, it is not looked at. From 1.3.0 on.
-    /// </summary>
-    public Task<BatchResults> SendAsync(CancellationToken cancellationToken) =>
-        _pool is not null && cancellationToken.IsCancellationRequested
-            ? Task.FromCanceled<BatchResults>(cancellationToken)
-            : SendAsync();
 
     /// <summary>Frees the native batch resources.</summary>
     public void Dispose()

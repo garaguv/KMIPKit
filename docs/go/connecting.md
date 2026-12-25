@@ -811,8 +811,8 @@ func starting() *kmipkit.Options {
 }
 ```
 
-A goroutine waiting in a request is waiting in C: cancelling its context
-does not wake it. The timeouts are what bound the wait: `Timeout` each
+A goroutine waiting in a request of a `Client` is waiting in C: cancelling its
+context does not wake it, as it does with an `AsyncPool`. The timeouts are what bound the wait: `Timeout` each
 read and write, `ExchangeTimeout` a whole exchange
 ([what a context does](concurrency.md#what-a-context-does)).
 

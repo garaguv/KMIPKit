@@ -17,9 +17,7 @@ with their rotation and the inventory, the store, and the central server with
 its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -205,7 +203,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0, or linked statically, they throw an `AgilityError` with `Status::Configuration`). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0 they throw an `AgilityError` with `Status::Configuration`; with one linked statically they work on Linux, throw the same on Windows, and on macOS work only if the program exports `kmip_agility_inventory_export`, which is looked up by name there). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
@@ -348,7 +346,7 @@ std::cout << "the new key is " << rotation.get().created.unique_identifier << "\
 ```
 
 A stop is looked at before each request, and the one under way is waited for:
-the future then throws the pool's `TimeoutError`. If the server had
+the future then throws a `CancelledError` (a `TimeoutError`). If the server had
 already made the new key, or the new certificate, it does not throw, and gives
 it, with what was left to do in its `problems`.
 
@@ -830,6 +828,27 @@ const agility::Store store(
         {"payments"}),
     {.every = 60s, .when_unavailable = agility::StoreOptions::Unavailable::Refuse});
 client.set_request_hook(store.guard(agility::Mode::Enforce).hook());
+```
+
+`Connection::options` takes the `ClientOptions` of the core, and nothing
+else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
+a certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `Store::check_with` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```cpp
+agility::Connection kms;
+kms.options.emplace();
+kms.options->host = "kms.example.com";
+kms.options->port = 9998;
+kms.options->https = true;
+kms.options->encoding = Encoding::Json;
+kms.options->ca_file = "ca.pem";
+kms.options->certificate_file = "client.pem";
+kms.options->key_file = "client.key";
+const agility::Store store(agility::Source::kmip(kms, {"payments"}));
 ```
 
 A folder, changed while the program runs

@@ -217,6 +217,7 @@ The rules a completion function lives by:
 | `kmip_async_pool_new` | Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails. |
 | `kmip_async_pool_over` | The same over [a transport of yours](#a-transport-of-your-own). |
 | `kmip_async_pool_free` | Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent. |
+| `kmip_async_pool_cancel` | Cancels the requests in flight given with a `user` ([below](#cancelling-a-request)). From 1.4.0 on. |
 | `kmip_async_pool_version` | The KMIP version the pool speaks. |
 | `kmip_async_pool_size`, `kmip_async_pool_idle`, `kmip_async_pool_in_use`, `kmip_async_pool_in_flight` | How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives. |
 | `kmip_async_send`, `kmip_async_send_with` | What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](messages.md#more-than-the-fields-of-a-request)). |
@@ -234,6 +235,30 @@ There is no way to cancel a request that was given to the pool, and no
 way to be told from another event loop (a file descriptor to poll): the
 completion function is the only notification. A program with its own
 event loop has the function wake it up.
+
+### Cancelling a request
+
+`kmip_async_pool_cancel` cancels the requests in flight that were given with a
+`user`, and returns how many: give each request a `user` of its own to cancel
+one alone. It returns 0 if they had all been answered.
+
+- The completion function is still called once, on the pool's thread, soon
+  after; it is what says that `user` can be freed. Its status is
+  `KMIP_STATUS_CANCELLED`, unless the answer arrived first.
+- A request that was waiting for a connection was not sent, and
+  `kmip_error_nothing_was_sent` says so. The connection of one already sent is
+  closed, and the next request opens another. **The server may have done it all
+  the same**, or be doing it: cancelling undoes nothing there. To find
+  out, *Locate* what it made by the name it was given, or read the state of what
+  it changed, before you send it again
+  ([was anything sent](errors.md#was-anything-sent)).
+- A batch and a `kmip_async_retire` are cancelled the same way; the requests
+  that a retire had not sent yet are not sent.
+- Never give the `user` of a request whose function has returned: a new request
+  may have the same address.
+
+A `kmip_client` and a `kmip_pool` have no way to: the request is bounded by
+`exchange_timeout_ms`.
 
 ### Changing the pool
 
@@ -324,9 +349,9 @@ static kmip_status pool_over(struct tunnel *tunnel, kmip_async_pool **pool, kmip
 | `exchange` | Called on the pool's thread, once for each message, one at a time. It must not block: no other answer is delivered meanwhile. |
 | The bytes of the request | Live only until `exchange` returns. Copy what is needed later, and erase the copy: it can carry a key or a password. |
 | `reply` | Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set` or `kmip_async_reply_fail`, inside `exchange` or later, from any thread. They free it. |
-| An answer that comes late | If the call ran out of time, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks. |
+| An answer that comes late | If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks. |
 | An answer that never comes | The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free. |
-| `close` | Called once, when no more messages will be given: when an exchange fails or runs out of time, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null. |
+| `close` | Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null. |
 | `user` | Must stay valid until `close` has been called. A reply still not given does not need it. |
 | The version | With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one). |
 

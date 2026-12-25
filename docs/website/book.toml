@@ -4,7 +4,7 @@
 
 [book]
 title = "KMIPKit"
-description = "A client library for KMIP, in Rust, C, Java, C#, C++, Python and Go."
+description = "A client library for KMIP, in Rust, C, Java, C#, C++, Python, Go and Node.js."
 language = "en"
 src = "src"
 

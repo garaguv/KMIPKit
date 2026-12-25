@@ -36,8 +36,8 @@ client.set_constraints(constraints=Item.structure(Tag.CONSTRAINTS, rule))
 ```
 
 The rules in the request replace all the ones the server had. KMIP does not
-say if the length is the minimum or the only one allowed: the documentation
-of the server does.
+say if the length is the minimum or the only one allowed: see what your
+server does.
 
 ## Advanced example
 
