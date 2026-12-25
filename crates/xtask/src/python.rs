@@ -1924,6 +1924,9 @@ fn payload_class(
 // structures.py
 // ---------------------------------------------------------------------------
 
+/// Where the structures are that are not in `kmipkit` itself.
+const STRUCTURES: &str = "kmipkit.structures.";
+
 /// The fields the classes released before the others took by position, in
 /// order: those of every other class are given by name.
 const BY_POSITION: &[(&str, &[&str])] = &[
@@ -1945,7 +1948,8 @@ const BY_POSITION: &[(&str, &[&str])] = &[
     ("Certificate", &["certificate_type", "value"]),
 ];
 
-/// The fields that those classes left out with 0, as an enumeration.
+/// The fields that those classes left out with 0, as an enumeration, and
+/// that read 0 if absent.
 const ZERO_IS_NONE: &[(&str, &str)] = &[
     ("KeyBlock", "cryptographic_length"),
     ("CryptographicDomainParameters", "qlength"),
@@ -1976,6 +1980,9 @@ fn structure_type(
         Kind::NestedList => return Ok(sequence(nested)),
         Kind::Enumerations => return Ok(sequence("int")),
         // The one a name has almost always: `Name("backups")`.
+        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => {
+            return Ok(("int".into(), Some("0")));
+        }
         Kind::Enumeration if class == "Name" => return Ok(("int".into(), Some("1"))),
         Kind::Enumeration => {
             return Ok(("int".into(), (!field.is_required()).then_some("0")));
@@ -2146,7 +2153,10 @@ fn structure_class(
             lines.push_str("    _: KW_ONLY\n");
         }
     }
-    let _ = writeln!(out, "\n\n@dataclass(frozen=True)\nclass {class}(Structure):");
+    let _ = writeln!(
+        out,
+        "\n\n@dataclass(frozen=True, repr=False)\nclass {class}(Structure):"
+    );
     docstring(out, "    ", &docs);
     let _ = writeln!(
         out,
@@ -2305,18 +2315,23 @@ pub(crate) fn names_module(
         if class == "ProtocolVersion" {
             continue;
         }
+        let python = if package.exported.contains(class) {
+            class.clone()
+        } else {
+            format!("{STRUCTURES}{class}")
+        };
         let c = format!("kmip_{}", each.snake);
         for field in &each.payload.fields {
             names.insert(
                 format!("{c}.{}", field.c_name()),
-                format!("{class}.{}", structure_field(class, &field.name)),
+                format!("{python}.{}", structure_field(class, &field.name)),
             );
         }
-        names.insert(c, class.clone());
+        names.insert(c, python.clone());
         let maker = format!("kmip_item_{}", each.snake);
         let made = |d: &Declaration| matches!(d, Declaration::Function(f) if f.name == maker);
         if declarations.iter().any(made) {
-            names.insert(maker, class.clone());
+            names.insert(maker, python);
         }
     }
 

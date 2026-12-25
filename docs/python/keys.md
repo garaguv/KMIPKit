@@ -299,33 +299,29 @@ Specification* that names the key to wrap it with. AES Key Wrap without
 encoding gives what any implementation of RFC 3394 unwraps:
 
 ```python
-from kmipkit import CryptographicParameters, Item
+from kmipkit import CryptographicParameters, SymmetricKey
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
     EncodingOption,
-    Tag,
     WrappingMethod,
 )
+from kmipkit.structures import KeyInformation, KeyWrappingSpecification
 
-specification = Item.structure(
-    Tag.KEY_WRAPPING_SPECIFICATION,
-    Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-    Item.structure(
-        Tag.ENCRYPTION_KEY_INFORMATION,
-        # Inside an item the identifier has the type of the connection's version.
-        Item.unique_identifier(Tag.UNIQUE_IDENTIFIER, wrapping_key, client.version),
-        CryptographicParameters(
+specification = KeyWrappingSpecification(
+    wrapping_method=WrappingMethod.ENCRYPT,
+    encryption_key_information=KeyInformation(
+        unique_identifier=wrapping_key,
+        cryptographic_parameters=CryptographicParameters(
             block_cipher_mode=BlockCipherMode.NISTKEYWRAP,
             cryptographic_algorithm=CryptographicAlgorithm.AES,
-        ).to_item(),
+        ),
     ),
-    Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
+    encoding_option=EncodingOption.NO_ENCODING,
 )
-wrapped = client.get(key, key_wrapping_specification=specification)   # Rust: .wrapped_with(...)
-block = wrapped.object.child(Tag.KEY_BLOCK)
-value = block.child(Tag.KEY_VALUE) if block is not None else None
-wrapped_bytes = value.get_bytes() if value is not None else None   # 40 bytes for a 256-bit key
+got = client.get(key, key_wrapping_specification=specification.to_item())   # Rust: .wrapped_with(...)
+block = SymmetricKey.from_item(got.object).key_block
+wrapped_bytes = block.wrapped_key_value   # 40 bytes for a 256-bit key; None if it is not wrapped
 ```
 
 *Export* and *Import* do the same with the object's

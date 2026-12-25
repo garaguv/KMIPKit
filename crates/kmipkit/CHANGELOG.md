@@ -26,7 +26,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `Credential::Password` and `Credential::Certificate`: the two types of credential of
   KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
   have the fields of the *Password Credential* and *Certificate* objects, and one with
-  others is still a `Credential::Other`.
+  others is still a `Credential::Other`. A program that matched `Credential::Other` for
+  those two types gets the new variants.
 - `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
 
 ## [1.3.0] - 2026-12-24

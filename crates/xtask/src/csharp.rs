@@ -15,8 +15,8 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::ffi;
 use crate::codegen::Spec;
+use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
 
@@ -1619,6 +1619,8 @@ fn type_property(class: &str, field: &ffi::Field) -> String {
 /// How a field of a type is written and read in C#.
 struct TypeField {
     property: String,
+    /// The name of its native field: the one it has in C.
+    member: String,
     /// Its type, that of its native field, and what it is until it is set.
     csharp: String,
     native: &'static str,
@@ -1631,12 +1633,14 @@ struct TypeField {
 fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
     use ffi::Kind;
     let property = type_property(class, field);
+    let member = upper_camel(&field.name);
     let nested = ffi::element(&field.rust_type);
     let one = |csharp: &str, native, name: &str| (csharp.to_string(), native, name.to_string());
     let optional = |name: &str| (name.to_string(), "nint", "Optional");
     let label = format!(", \"{class}.{property}\"");
     let value = |csharp: &str| TypeField {
         property: property.clone(),
+        member: member.clone(),
         csharp: csharp.into(),
         native: match csharp {
             "int" => "int",
@@ -1651,9 +1655,9 @@ fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
             property.clone()
         },
         read: if csharp == "bool" {
-            format!("native->{property} != 0")
+            format!("native->{member} != 0")
         } else {
-            format!("native->{property}")
+            format!("native->{member}")
         },
     };
     let kind = field.kind()?;
@@ -1704,7 +1708,7 @@ fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
     } else {
         String::new()
     };
-    let read = format!("NativeRead.{function}{of}(native->{property})");
+    let read = format!("NativeRead.{function}{of}(native->{member})");
     let label = if takes_label { label.as_str() } else { "" };
     Ok(TypeField {
         native,
@@ -1725,6 +1729,7 @@ fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
             (false, false) => "",
         },
         property,
+        member,
     })
 }
 
@@ -1735,7 +1740,10 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
         fields.push((field, type_field(class, field)?));
     }
     let mut out = file_start(
-        &["System.Collections.Generic", "System.Runtime.InteropServices"],
+        &[
+            "System.Collections.Generic",
+            "System.Runtime.InteropServices",
+        ],
         &format!("{NAMESPACE}.Types"),
     );
     let mut docs = each.payload.docs.clone();
@@ -1749,7 +1757,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
          public nuint Size;\n        public nint Owner;"
     );
     for (_, field) in &fields {
-        let _ = writeln!(out, "        public {} {};", field.native, field.property);
+        let _ = writeln!(out, "        public {} {};", field.native, field.member);
     }
     out.push_str("    }\n\n");
     for (rust, field) in &fields {
@@ -1793,7 +1801,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
         each.number
     );
     for (_, field) in &fields {
-        let _ = writeln!(out, "        native->{} = {};", field.property, field.write);
+        let _ = writeln!(out, "        native->{} = {};", field.member, field.write);
     }
     out.push_str(
         "    }\n\n    \
@@ -1803,7 +1811,9 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
     for (_, field) in &fields {
         let _ = writeln!(out, "        {} = {};", field.property, field.read);
     }
-    out.push_str("    }\n\n    private protected override (string Name, object? Value)[] Fields =>\n    [\n");
+    out.push_str(
+        "    }\n\n    private protected override (string Name, object? Value, object? Shown)[] Fields =>\n    [\n",
+    );
     for (rust, field) in &fields {
         let property = &field.property;
         let shown = match rust.enumeration() {
@@ -1811,7 +1821,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
             _ if rust.is_secret() && field.native == "nint" => format!("Secret({property})"),
             _ => property.clone(),
         };
-        let _ = writeln!(out, "        (nameof({property}), {shown}),");
+        let _ = writeln!(out, "        (nameof({property}), {property}, {shown}),");
     }
     out.push_str("    ];\n}\n");
     Ok(out)

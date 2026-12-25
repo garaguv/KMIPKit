@@ -30,6 +30,7 @@ from ctypes import (
     sizeof,
     string_at,
 )
+from dataclasses import fields
 from typing import Any, ClassVar, TypeVar
 
 from . import _ffi, _library
@@ -37,7 +38,7 @@ from ._core import CALL_SETTINGS, Call, DataSource, Id, Request, Response
 from ._values import buffer, flag, number, set_field, text, wipe
 from .attributes import Attributes
 from .constants import DataKind, IdKind
-from .errors import check
+from .errors import InvalidArgument, InvalidRequest, check
 from .item import Item
 
 _NUMBERS: dict[str, Any] = {
@@ -235,11 +236,11 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
         if value is not None:
             setattr(c, name, pointer(_nested_to_c(value, kind, keep, what)))
     elif kind.startswith("nested_list:"):
-        given = [
+        structures = [
             addressof(_nested_to_c(each, kind, keep, what)) for each in _sequence(value or (), what)
         ]
-        items = cast(keep.array(c_void_p, given), POINTER(c_void_p))
-        setattr(c, name, _list(dict(c._fields_)[name], items, len(given)))
+        items = cast(keep.array(c_void_p, structures), POINTER(c_void_p))
+        setattr(c, name, _list(dict(c._fields_)[name], items, len(structures)))
     else:
         raise AssertionError(f"no conversion for the kind {kind}")
 
@@ -383,8 +384,10 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         if not value.items:
             return None
         return tuple(value.items[i] for i in range(value.count))
-    if kind == "optional_mask" or kind.startswith(("optional:", "positive:")):
+    if kind == "optional_mask" or kind.startswith("optional:"):
         return value[0] if value else None
+    if kind.startswith("positive:"):
+        return value[0] if value else 0
     if kind.startswith(("nested:", "optional_nested:")):
         return _nested_from_c(value[0], kind) if value else None
     if kind.startswith("nested_list:"):
@@ -442,10 +445,23 @@ class Structure:
             if kind.split(":", 1)[0] in _LISTS and (value is None or isinstance(value, list)):
                 object.__setattr__(self, name, tuple(value or ()))
 
+    def __repr__(self) -> str:
+        # As a data class writes it. The fields given only by name of a class
+        # that takes others by position came after 1.3.0: shown if set.
+        shown = [each for each in fields(self) if each.repr]  # type: ignore[arg-type]
+        later = any(not each.kw_only for each in shown)
+        text = ", ".join(
+            f"{each.name}={getattr(self, each.name)!r}"
+            for each in shown
+            if not (later and each.kw_only and getattr(self, each.name) == each.default)
+        )
+        return f"{type(self).__qualname__}({text})"
+
     def to_item(self) -> Item:
-        """The structure as an item. Raises `TypeError` or `ValueError` if a
-        field is not what it must be, and `KmipError` if the fields cannot
-        go together."""
+        """The structure as an item. Raises `TypeError` if a field is not of
+        its type, and `ValueError` if it is not what it must be or the
+        library refuses the fields, with the error of the library as its
+        cause."""
         keep = Keep()
         out, error = c_void_p(), c_void_p()
         try:
@@ -454,6 +470,8 @@ class Structure:
                 _library.lib().kmip_type_to_item(self._TYPE, byref(c), byref(out), byref(error)),
                 error,
             )
+        except (InvalidArgument, InvalidRequest) as refused:
+            raise ValueError(f"{type(self).__name__}: {refused}") from refused
         finally:
             keep.wipe()
         return Item._own(out.value, type(self).__name__)
@@ -498,10 +516,9 @@ def _nested_to_c(value: Any, kind: str, keep: Keep, what: str) -> Any:
 
 
 def _structure_from_c(cls: type[_S], c: Any) -> _S:
-    fields = {
-        name: from_c_field(c, cls._C_NAMES.get(name, name), kind) for name, kind in cls._FIELDS
-    }
-    return cls(**fields)
+    return cls(
+        **{name: from_c_field(c, cls._C_NAMES.get(name, name), kind) for name, kind in cls._FIELDS}
+    )
 
 
 def _nested_from_c(c: Any, kind: str) -> Structure:

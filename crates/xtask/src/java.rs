@@ -2460,9 +2460,8 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
     let root = |class: &str| format!("{PACKAGE}.{class}");
     if package != PACKAGE {
         for class in ["Attributes", "CryptographicParameters", "Id"] {
-            let named = |(java, _): &(String, &str)| {
-                java == class || *java == format!("List<{class}>")
-            };
+            let named =
+                |(java, _): &(String, &str)| java == class || *java == format!("List<{class}>");
             if kinds.iter().any(named) {
                 imports.push(root(class));
             }

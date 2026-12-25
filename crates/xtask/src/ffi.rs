@@ -345,7 +345,12 @@ pub(crate) fn load_types(root: &Path) -> Result<Vec<Type>, String> {
     for (index, (name, tags)) in TYPES.iter().enumerate() {
         let found = declared.iter().position(|(_, found)| found.name == *name);
         let found = found.ok_or_else(|| format!("no file of TYPE_SOURCES declares `{name}`"))?;
-        let (path, payload) = declared.swap_remove(found);
+        let (path, mut payload) = declared.swap_remove(found);
+        // A link is of rustdoc alone.
+        let fields = payload.fields.iter_mut().flat_map(|field| &mut field.docs);
+        for line in payload.docs.iter_mut().chain(fields) {
+            *line = line.replace("[`", "`").replace("`]", "`");
+        }
         types.push(Type {
             number: index + 1,
             snake: type_snake(name),

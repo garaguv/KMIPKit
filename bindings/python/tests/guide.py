@@ -221,6 +221,31 @@ def _structures() -> None:
 
 
 @part
+def _types() -> None:
+    # [types]
+    from kmipkit.constants import WrappingMethod
+    from kmipkit.structures import KeyInformation, KeyWrappingSpecification
+
+    # What `key_wrapping_specification` of a Get takes: the key wrapped with
+    # AES Key Wrap by another key of the server.
+    wrapping = KeyWrappingSpecification(
+        wrapping_method=WrappingMethod.ENCRYPT,
+        encryption_key_information=KeyInformation(
+            unique_identifier="kek-1",
+            cryptographic_parameters=CryptographicParameters(
+                block_cipher_mode=BlockCipherMode.NISTKEYWRAP
+            ),
+        ),
+    )
+    item = wrapping.to_item()
+    print(item.describe())
+    read = KeyWrappingSpecification.from_item(item)
+    assert read == wrapping and read.encryption_key_information is not None
+    print(read.encryption_key_information.unique_identifier)
+    # [/types]
+
+
+@part
 def _versions() -> None:
     # [versions]
     # A Protocol Version, as Discover Versions lists them, read as a Version.

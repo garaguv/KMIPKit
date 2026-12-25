@@ -7672,7 +7672,7 @@ pub mod types {
     /// *Rotate Name*: the name shared by the successive keys of a rotation
     /// (KMIP 2.1 and 3.0).
     ///
-    /// Like [`Name`], a structure in 2.1 and a Text String in 3.0.
+    /// Like `Name`, a structure in 2.1 and a Text String in 3.0.
     #[repr(C)]
     #[derive(Debug, Clone, Copy)]
     pub struct kmip_rotate_name {
@@ -10407,9 +10407,9 @@ pub mod types {
     /// *Object Groups*: a list of object groups.
     ///
     /// KMIP 2.x names each group with an *Object Group* Text String
-    /// ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
-    /// Link*, a Reference or a Name Reference ([`Identifier::Reference`],
-    /// [`Identifier::Name`]).
+    /// (`Identifier::Id`); KMIP 3.0 refers to each group object with a *Group
+    /// Link*, a Reference or a Name Reference (`Identifier::Reference`,
+    /// `Identifier::Name`).
     #[repr(C)]
     #[derive(Debug, Clone, Copy)]
     pub struct kmip_object_groups {

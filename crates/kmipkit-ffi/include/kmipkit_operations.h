@@ -159,7 +159,7 @@ static inline void kmip_name_free(kmip_name *value)
  * *Rotate Name*: the name shared by the successive keys of a rotation
  * (KMIP 2.1 and 3.0).
  *
- * Like [`Name`], a structure in 2.1 and a Text String in 3.0.
+ * Like `Name`, a structure in 2.1 and a Text String in 3.0.
  */
 typedef struct kmip_rotate_name {
     /** sizeof this structure: set by the _INIT macro. */
@@ -3576,9 +3576,9 @@ static inline void kmip_object_types_free(kmip_object_types *value)
  * *Object Groups*: a list of object groups.
  *
  * KMIP 2.x names each group with an *Object Group* Text String
- * ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
- * Link*, a Reference or a Name Reference ([`Identifier::Reference`],
- * [`Identifier::Name`]).
+ * (`Identifier::Id`); KMIP 3.0 refers to each group object with a *Group
+ * Link*, a Reference or a Name Reference (`Identifier::Reference`,
+ * `Identifier::Name`).
  */
 typedef struct kmip_object_groups {
     /** sizeof this structure: set by the _INIT macro. */

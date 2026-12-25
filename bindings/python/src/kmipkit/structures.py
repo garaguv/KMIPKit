@@ -44,7 +44,7 @@ from .attributes import Attributes
 from .item import Item
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Name(Structure):
     """*Name*: a name people use for an object.
 
@@ -70,12 +70,12 @@ class Name(Structure):
     name_type: int = 1
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class RotateName(Structure):
     """*Rotate Name*: the name shared by the successive keys of a rotation
     (KMIP 2.1 and 3.0).
 
-    Like [`Name`], a structure in 2.1 and a Text String in 3.0.
+    Like `Name`, a structure in 2.1 and a Text String in 3.0.
 
     Attributes:
         value: *Rotate Name Value*.
@@ -95,7 +95,7 @@ class RotateName(Structure):
     name_type: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class AlternativeName(Structure):
     """*Alternative Name*: another way to identify an object (a URI, an e-mail
     address, a DNS name, ...).
@@ -118,7 +118,7 @@ class AlternativeName(Structure):
     name_type: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ApplicationSpecificInformation(Structure):
     """*Application Specific Information*: data an application attaches to an
     object, under its own namespace.
@@ -141,7 +141,7 @@ class ApplicationSpecificInformation(Structure):
     data: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CryptographicDomainParameters(Structure):
     """*Cryptographic Domain Parameters*: parameters for generating an asymmetric
     key pair.
@@ -160,11 +160,11 @@ class CryptographicDomainParameters(Structure):
     )
 
     _: KW_ONLY
-    qlength: int | None = None
+    qlength: int = 0
     recommended_curve: int = 0
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CryptographicParameters(Structure):
     """*Cryptographic Parameters*: how a key is used in a cryptographic
     operation. Every field is optional. Also used directly by operations such
@@ -256,7 +256,7 @@ class CryptographicParameters(Structure):
     random: Bytes | None = field(default=None, repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Digest(Structure):
     """*Digest*: a hash of the object's key material or content.
 
@@ -283,7 +283,7 @@ class Digest(Structure):
     key_format_type: int = 0
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class KeyValueLocation(Structure):
     """*Key Value Location*: where the key material is, when the server does not
     hold it.
@@ -306,7 +306,7 @@ class KeyValueLocation(Structure):
     location_type: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Link(Structure):
     """*Link* (KMIP 2.0 and 2.1): a typed link from one object to another.
 
@@ -331,7 +331,7 @@ class Link(Structure):
     linked_object: str | Id
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class RngParameters(Structure):
     """*RNG Parameters*: a random number generator. It is the value of the
     *Random Number Generator* attribute.
@@ -377,7 +377,7 @@ class RngParameters(Structure):
     prediction_resistance: bool | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class RevocationReason(Structure):
     """*Revocation Reason*: why an object was revoked.
 
@@ -398,7 +398,7 @@ class RevocationReason(Structure):
     message: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class DeactivationReason(Structure):
     """*Deactivation Reason*: why an object was deactivated. KMIP 3.0.
 
@@ -420,7 +420,7 @@ class DeactivationReason(Structure):
     message: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class UsageLimits(Structure):
     """*Usage Limits*: how much data or how many objects a key may still protect.
 
@@ -450,7 +450,7 @@ class UsageLimits(Structure):
     unit: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class X509CertificateIdentifier(Structure):
     """*X.509 Certificate Identifier*: the issuer and serial number of a
     certificate, DER-encoded.
@@ -472,7 +472,7 @@ class X509CertificateIdentifier(Structure):
     certificate_serial_number: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class X509CertificateIssuer(Structure):
     """*X.509 Certificate Issuer*, DER-encoded.
 
@@ -493,7 +493,7 @@ class X509CertificateIssuer(Structure):
     issuer_alternative_names: Sequence[Bytes] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class X509CertificateSubject(Structure):
     """*X.509 Certificate Subject*, DER-encoded.
 
@@ -514,7 +514,7 @@ class X509CertificateSubject(Structure):
     subject_alternative_names: Sequence[Bytes] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class VendorAttribute(Structure):
     """An attribute of a vendor: its value is an item, whose type is that of
     the value.
@@ -541,7 +541,7 @@ class VendorAttribute(Structure):
     attribute_value: Item | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class KeyInformation(Structure):
     """*Encryption Key Information* and *MAC/Signature Key Information*: a key
     and the parameters to use it with.
@@ -563,7 +563,7 @@ class KeyInformation(Structure):
     cryptographic_parameters: CryptographicParameters | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class KeyWrappingData(Structure):
     """*Key Wrapping Data*: how a wrapped key value was wrapped.
 
@@ -599,7 +599,7 @@ class KeyWrappingData(Structure):
     encoding_option: int = 0
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class KeyWrappingSpecification(Structure):
     """*Key Wrapping Specification*: how the server must wrap a key it returns.
 
@@ -636,7 +636,7 @@ class KeyWrappingSpecification(Structure):
     encoding_option: int = 0
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentSymmetricKey(Structure):
     """*Transparent Symmetric Key*, a *Key Material*.
 
@@ -646,15 +646,13 @@ class TransparentSymmetricKey(Structure):
 
     _TYPE: ClassVar[int] = 22
     _C: ClassVar[Any] = _ffi.kmip_transparent_symmetric_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("key", "secret"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key", "secret"),)
 
     _: KW_ONLY
     key: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentDsaPrivateKey(Structure):
     """*Transparent DSA Private Key*, a *Key Material*. Its numbers are
     big-endian bytes in two's complement.
@@ -682,7 +680,7 @@ class TransparentDsaPrivateKey(Structure):
     x: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentDsaPublicKey(Structure):
     """*Transparent DSA Public Key*, a *Key Material*. Its numbers are
     big-endian bytes in two's complement.
@@ -710,7 +708,7 @@ class TransparentDsaPublicKey(Structure):
     y: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentRsaPrivateKey(Structure):
     """*Transparent RSA Private Key*, a *Key Material*. Its numbers are
     big-endian bytes in two's complement.
@@ -750,7 +748,7 @@ class TransparentRsaPrivateKey(Structure):
     crt_coefficient: Bytes | None = field(default=None, repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentRsaPublicKey(Structure):
     """*Transparent RSA Public Key*, a *Key Material*. Its numbers are
     big-endian bytes in two's complement.
@@ -772,7 +770,7 @@ class TransparentRsaPublicKey(Structure):
     public_exponent: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentDhPrivateKey(Structure):
     """*Transparent DH Private Key*, a *Key Material*. Its numbers are
     big-endian bytes in two's complement.
@@ -803,7 +801,7 @@ class TransparentDhPrivateKey(Structure):
     x: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentDhPublicKey(Structure):
     """*Transparent DH Public Key*, a *Key Material*. Its numbers are
     big-endian bytes in two's complement.
@@ -834,7 +832,7 @@ class TransparentDhPublicKey(Structure):
     y: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentEcPrivateKey(Structure):
     """*Transparent EC Private Key*, a *Key Material*.
 
@@ -856,7 +854,7 @@ class TransparentEcPrivateKey(Structure):
     d: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class TransparentEcPublicKey(Structure):
     """*Transparent EC Public Key*, a *Key Material*.
 
@@ -878,7 +876,7 @@ class TransparentEcPublicKey(Structure):
     q_string: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class SeedPrivateKey(Structure):
     """*Seed Private Key*, a *Key Material*: the seed a private key is
     derived from, the expanded key, or both. KMIP 3.0.
@@ -900,7 +898,7 @@ class SeedPrivateKey(Structure):
     key: Bytes | None = field(default=None, repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class KeyBlock(Structure):
     """*Key Block*: a key with what is needed to use it. The key is one of
     three: `key_material` (bytes: Raw, Opaque, PKCS#1, PKCS#8, X.509...),
@@ -944,7 +942,7 @@ class KeyBlock(Structure):
     key_format_type: int
     key_material: Bytes | None = field(default=None, repr=False)
     cryptographic_algorithm: int = 0
-    cryptographic_length: int | None = None
+    cryptographic_length: int = 0
     _: KW_ONLY
     key_compression_type: int = 0
     key_material_structure: Item | None = None
@@ -953,7 +951,7 @@ class KeyBlock(Structure):
     key_wrapping_data: KeyWrappingData | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Certificate(Structure):
     """*Certificate*.
 
@@ -976,7 +974,7 @@ class Certificate(Structure):
     value: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CertificateRequest(Structure):
     """*Certificate Request*.
 
@@ -998,7 +996,7 @@ class CertificateRequest(Structure):
     certificate_request_value: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class OpaqueObject(Structure):
     """*Opaque Object*.
 
@@ -1020,7 +1018,7 @@ class OpaqueObject(Structure):
     opaque_data_value: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class PgpKey(Structure):
     """*PGP Key*.
 
@@ -1042,7 +1040,7 @@ class PgpKey(Structure):
     key_block: KeyBlock
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class PrivateKey(Structure):
     """*Private Key*: the private half of an asymmetric key pair.
 
@@ -1053,14 +1051,12 @@ class PrivateKey(Structure):
 
     _TYPE: ClassVar[int] = 37
     _C: ClassVar[Any] = _ffi.kmip_private_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("key_block", "nested:KeyBlock"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key_block", "nested:KeyBlock"),)
 
     key_block: KeyBlock
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class PublicKey(Structure):
     """*Public Key*: the public half of an asymmetric key pair.
 
@@ -1071,14 +1067,12 @@ class PublicKey(Structure):
 
     _TYPE: ClassVar[int] = 38
     _C: ClassVar[Any] = _ffi.kmip_public_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("key_block", "nested:KeyBlock"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key_block", "nested:KeyBlock"),)
 
     key_block: KeyBlock
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class SecretData(Structure):
     """*Secret Data*.
 
@@ -1100,7 +1094,7 @@ class SecretData(Structure):
     key_block: KeyBlock
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class SplitKey(Structure):
     """*Split Key*.
 
@@ -1135,7 +1129,7 @@ class SplitKey(Structure):
     key_block: KeyBlock
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class SymmetricKey(Structure):
     """*Symmetric Key*.
 
@@ -1146,14 +1140,12 @@ class SymmetricKey(Structure):
 
     _TYPE: ClassVar[int] = 41
     _C: ClassVar[Any] = _ffi.kmip_symmetric_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("key_block", "nested:KeyBlock"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key_block", "nested:KeyBlock"),)
 
     key_block: KeyBlock
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class PasswordCredential(Structure):
     """*Password Credential*: a password a server stores for a user, in the clear
     or salted and hashed. KMIP 3.0.
@@ -1185,7 +1177,7 @@ class PasswordCredential(Structure):
     iteration_count: int | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class DeviceCredential(Structure):
     """*Device Credential*: what identifies a device. KMIP 3.0.
 
@@ -1215,7 +1207,7 @@ class DeviceCredential(Structure):
     media_identifier: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class OtpCredential(Structure):
     """*One Time Password Credential*: the parameters of a one-time password
     generator. KMIP 3.0.
@@ -1251,7 +1243,7 @@ class OtpCredential(Structure):
     otp_digits: int | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class HashedPasswordCredential(Structure):
     """*Hashed Password Credential*: the two hashes a server compares a hashed
     password credential against. KMIP 3.0.
@@ -1277,7 +1269,7 @@ class HashedPasswordCredential(Structure):
     hashed_password_username: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Nonce(Structure):
     """A *Nonce*: issued by the server in a response header and returned by the
     client in an attestation credential.
@@ -1299,7 +1291,7 @@ class Nonce(Structure):
     value: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Ticket(Structure):
     """A *Ticket*, returned by the *Login* operation.
 
@@ -1321,7 +1313,7 @@ class Ticket(Structure):
     ticket_value: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialUsernameAndPassword(Structure):
     """A *Credential* of type *Username and Password*.
 
@@ -1342,7 +1334,7 @@ class CredentialUsernameAndPassword(Structure):
     password: str | None = field(default=None, repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialDevice(Structure):
     """A *Credential* of type *Device*: identifies a device rather than a
     person.
@@ -1376,7 +1368,7 @@ class CredentialDevice(Structure):
     media_identifier: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialAttestation(Structure):
     """A *Credential* of type *Attestation*: proof of the state of the
     client's platform.
@@ -1406,7 +1398,7 @@ class CredentialAttestation(Structure):
     attestation_assertion: Bytes | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialOneTimePassword(Structure):
     """A *Credential* of type *One Time Password*.
 
@@ -1430,7 +1422,7 @@ class CredentialOneTimePassword(Structure):
     one_time_password: str = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialHashedPassword(Structure):
     """A *Credential* of type *Hashed Password*.
 
@@ -1458,7 +1450,7 @@ class CredentialHashedPassword(Structure):
     hashed_password: Bytes = field(repr=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialTicket(Structure):
     """A *Credential* of type *Ticket*: a ticket obtained from a previous
     *Login*.
@@ -1470,15 +1462,13 @@ class CredentialTicket(Structure):
 
     _TYPE: ClassVar[int] = 53
     _C: ClassVar[Any] = _ffi.kmip_credential_ticket
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("ticket", "nested:Ticket"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("ticket", "nested:Ticket"),)
 
     _: KW_ONLY
     ticket: Ticket
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialPassword(Structure):
     """A *Credential* of type *Password*: a password alone, in the clear or
     salted; one of the two is required. KMIP 3.0, which names the type and
@@ -1512,7 +1502,7 @@ class CredentialPassword(Structure):
     iteration_count: int | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialCertificate(Structure):
     """A *Credential* of type *Certificate*: the certificate of who sends the
     request. KMIP 3.0, which names the type and gives its value no layout:
@@ -1537,7 +1527,7 @@ class CredentialCertificate(Structure):
     certificate_value: Bytes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class DerivationParameters(Structure):
     """*Derivation Parameters*: the inputs of a key derivation besides the
     key.
@@ -1569,7 +1559,7 @@ class DerivationParameters(Structure):
     iteration_count: int | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Operations(Structure):
     """*Operations*: a list of operations.
 
@@ -1580,15 +1570,13 @@ class Operations(Structure):
 
     _TYPE: ClassVar[int] = 57
     _C: ClassVar[Any] = _ffi.kmip_operations
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("operations", "enumerations"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("operations", "enumerations"),)
 
     _: KW_ONLY
     operations: Sequence[int] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ObjectTypes(Structure):
     """*Object Types*: a list of object types.
 
@@ -1599,22 +1587,20 @@ class ObjectTypes(Structure):
 
     _TYPE: ClassVar[int] = 58
     _C: ClassVar[Any] = _ffi.kmip_object_types
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("object_types", "enumerations"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("object_types", "enumerations"),)
 
     _: KW_ONLY
     object_types: Sequence[int] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ObjectGroups(Structure):
     """*Object Groups*: a list of object groups.
 
     KMIP 2.x names each group with an *Object Group* Text String
-    ([`Identifier::Id`]); KMIP 3.0 refers to each group object with a *Group
-    Link*, a Reference or a Name Reference ([`Identifier::Reference`],
-    [`Identifier::Name`]).
+    (`Identifier::Id`); KMIP 3.0 refers to each group object with a *Group
+    Link*, a Reference or a Name Reference (`Identifier::Reference`,
+    `Identifier::Name`).
 
     Attributes:
         groups: The groups.
@@ -1622,15 +1608,13 @@ class ObjectGroups(Structure):
 
     _TYPE: ClassVar[int] = 59
     _C: ClassVar[Any] = _ffi.kmip_object_groups
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("groups", "ids"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("groups", "ids"),)
 
     _: KW_ONLY
     groups: Sequence[str | Id] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ObjectDefaults(Structure):
     """*Object Defaults*: the attributes the server gives to new objects of
     some types when the client does not.
@@ -1663,7 +1647,7 @@ class ObjectDefaults(Structure):
     object_groups: ObjectGroups | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class DefaultsInformation(Structure):
     """*Defaults Information*: the defaults of the server.
 
@@ -1681,7 +1665,7 @@ class DefaultsInformation(Structure):
     object_defaults: Sequence[ObjectDefaults] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Constraint(Structure):
     """*Constraint*: attribute values the server requires of some objects.
 
@@ -1705,7 +1689,7 @@ class Constraint(Structure):
     attributes: Attributes | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Constraints(Structure):
     """*Constraints*: the constraints the server applies.
 
@@ -1715,15 +1699,13 @@ class Constraints(Structure):
 
     _TYPE: ClassVar[int] = 63
     _C: ClassVar[Any] = _ffi.kmip_constraints
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("constraints", "nested_list:Constraint"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("constraints", "nested_list:Constraint"),)
 
     _: KW_ONLY
     constraints: Sequence[Constraint] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Objects(Structure):
     """*Objects*: a list of managed objects.
 
@@ -1733,15 +1715,13 @@ class Objects(Structure):
 
     _TYPE: ClassVar[int] = 64
     _C: ClassVar[Any] = _ffi.kmip_objects
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("unique_identifiers", "ids"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("unique_identifiers", "ids"),)
 
     _: KW_ONLY
     unique_identifiers: Sequence[str | Id] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Right(Structure):
     """*Right*: something the holder of a ticket may do.
 
@@ -1768,7 +1748,7 @@ class Right(Structure):
     object_groups: ObjectGroups | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Rights(Structure):
     """*Rights*: what the holder of a ticket may do.
 
@@ -1778,15 +1758,13 @@ class Rights(Structure):
 
     _TYPE: ClassVar[int] = 66
     _C: ClassVar[Any] = _ffi.kmip_rights
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("rights", "nested_list:Right"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("rights", "nested_list:Right"),)
 
     _: KW_ONLY
     rights: Sequence[Right] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ServerInformation(Structure):
     """*Server Information*: what a server says about itself. All of it is for
     people to read; none of it has a format.
@@ -1832,7 +1810,7 @@ class ServerInformation(Structure):
     vendor_specific: Sequence[Item] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ExtensionInformation(Structure):
     """*Extension Information*: an item a vendor added to the protocol.
 
@@ -1871,7 +1849,7 @@ class ExtensionInformation(Structure):
     extension_description: str | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ProfileVersion(Structure):
     """*Profile Version*.
 
@@ -1892,7 +1870,7 @@ class ProfileVersion(Structure):
     minor: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ProfileInformation(Structure):
     """*Profile Information*: a profile the server conforms to.
 
@@ -1920,7 +1898,7 @@ class ProfileInformation(Structure):
     server_port: int | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ValidationInformation(Structure):
     """*Validation Information*: a formal validation of the server, such as
     one of FIPS 140 or Common Criteria.
@@ -1971,7 +1949,7 @@ class ValidationInformation(Structure):
     validation_profiles: Sequence[str] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CapabilityInformation(Structure):
     """*Capability Information*: optional behaviour the server has.
 
@@ -2023,7 +2001,7 @@ class CapabilityInformation(Structure):
     performs_crl_checks: bool | None = None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class CredentialInformation(Structure):
     """*Credential Information*: the credentials the server accepts.
     KMIP 3.0.
@@ -2035,15 +2013,13 @@ class CredentialInformation(Structure):
 
     _TYPE: ClassVar[int] = 73
     _C: ClassVar[Any] = _ffi.kmip_credential_information
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("credential_types", "enumerations"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("credential_types", "enumerations"),)
 
     _: KW_ONLY
     credential_types: Sequence[int] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class AsynchronousCorrelationValues(Structure):
     """*Asynchronous Correlation Values*: a list of them.
 
@@ -2053,15 +2029,13 @@ class AsynchronousCorrelationValues(Structure):
 
     _TYPE: ClassVar[int] = 74
     _C: ClassVar[Any] = _ffi.kmip_asynchronous_correlation_values
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
-        ("values", "bytes_list"),
-    )
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("values", "bytes_list"),)
 
     _: KW_ONLY
     values: Sequence[Bytes] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class AsynchronousRequest(Structure):
     """*Asynchronous Request*: the state of a request the server is
     performing asynchronously.
@@ -2092,7 +2066,7 @@ class AsynchronousRequest(Structure):
     processing_stage: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class MessageExtension(Structure):
     """A *Message Extension*: vendor-specific data attached to a batch item.
 

@@ -9,7 +9,7 @@ import io.github.kmipkit.KmipStructure;
  * <em>Rotate Name</em>: the name shared by the successive keys of a rotation
  * (KMIP 2.1 and 3.0).
  *
- * Like [{@code Name}], a structure in 2.1 and a Text String in 3.0.
+ * Like {@code Name}, a structure in 2.1 and a Text String in 3.0.
  *
  * <p>{@link #item()} gives its item and {@link #of(Item)} reads one; {@link io.github.kmipkit.KmipStructure} says the rest.
  */

@@ -11,9 +11,9 @@ import java.util.List;
  * <em>Object Groups</em>: a list of object groups.
  *
  * KMIP 2.x names each group with an <em>Object Group</em> Text String
- * ([{@code Identifier::Id}]); KMIP 3.0 refers to each group object with a <em>Group</em>
- * Link*, a Reference or a Name Reference ([{@code Identifier::Reference}],
- * [{@code Identifier::Name}]).
+ * ({@code Identifier::Id}); KMIP 3.0 refers to each group object with a <em>Group</em>
+ * Link*, a Reference or a Name Reference ({@code Identifier::Reference},
+ * {@code Identifier::Name}).
  *
  * <p>{@link #item()} gives its item and {@link #of(Item)} reads one; {@link io.github.kmipkit.KmipStructure} says the rest.
  */

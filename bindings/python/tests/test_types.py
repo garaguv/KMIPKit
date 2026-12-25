@@ -12,9 +12,11 @@ import pytest
 
 from kmipkit import (
     Attributes,
+    CryptographicDomainParameters,
     CryptographicParameters,
     Item,
     KeyBlock,
+    Name,
     SymmetricKey,
     structures,
 )
@@ -26,7 +28,7 @@ from kmipkit.constants import (
     UsageLimitsUnit,
     WrappingMethod,
 )
-from kmipkit.errors import InvalidArgument
+from kmipkit.errors import InvalidArgument, InvalidRequest
 from kmipkit.structures import (
     CredentialUsernameAndPassword,
     KeyInformation,
@@ -68,6 +70,18 @@ def _each(read: Callable[[str], Any]) -> Callable[[str], tuple[Any, ...]]:
     return lambda value: tuple(read(each) for each in value.split("|"))
 
 
+def _python(name: str, field: str) -> str:
+    """The name of a field: the one released with another is `value`."""
+    return "value" if name.startswith("Certificate ") and field == "certificate_value" else field
+
+
+def _build(name: str) -> Structure:
+    fields, _ = FIELDS[name]
+    given = {_python(name, field): READ[kind](value) for field, kind, value in fields}
+    made: Structure = getattr(structures, name.split(maxsplit=1)[0])(**given)
+    return made
+
+
 READ: dict[str, Callable[[str], Any]] = {
     "text": str,
     "texts": _each(str),
@@ -78,24 +92,12 @@ READ: dict[str, Callable[[str], Any]] = {
     "boolean": lambda value: value == "true",
     "id": str,
     "ids": _each(str),
-    "nested": lambda value: _build(value),
-    "nested_list": _each(lambda value: _build(value)),
+    "nested": _build,
+    "nested_list": _each(_build),
     "item": _item,
     "items": _each(_item),
     "attributes": _attributes,
 }
-
-
-def _python(name: str, field: str) -> str:
-    """The name of a field: the one released with another is `value`."""
-    return "value" if name.startswith("Certificate ") and field == "certificate_value" else field
-
-
-def _build(name: str) -> Structure:
-    fields, _ = FIELDS[name]
-    given = {_python(name, field): READ[kind](value) for field, kind, value in fields}
-    made: Structure = getattr(structures, name.split()[0])(**given)
-    return made
 
 
 @pytest.mark.parametrize("name", FIELDS)
@@ -153,14 +155,18 @@ def test_a_key_is_read_from_its_item() -> None:
     assert key.key_block.key_material == bytes(16)
     assert key.key_block.cryptographic_length == 128
     # As before 1.4.0, a length of 0 is none.
-    assert KeyBlock(KeyFormatType.RAW, b"k", 0, 0).to_item() == KeyBlock(
-        KeyFormatType.RAW, b"k"
-    ).to_item()
+    assert (
+        KeyBlock(KeyFormatType.RAW, b"k", 0, 0).to_item()
+        == KeyBlock(KeyFormatType.RAW, b"k").to_item()
+    )
 
 
 def test_a_password_is_not_shown() -> None:
     credential = CredentialUsernameAndPassword(username="ana", password="secreto")
     assert "ana" in repr(credential) and "secreto" not in repr(credential)
+    # A class of 1.3.0 is written as it was; what it has since, if set.
+    assert repr(Name("k")) == "Name(value='k')"
+    assert repr(Name("k", name_type=2)) == "Name(value='k', name_type=2)"
 
 
 def test_what_has_no_place_is_an_error_that_names_it() -> None:
@@ -177,6 +183,22 @@ def test_what_has_no_place_is_an_error_that_names_it() -> None:
     # A value no version defines is its number.
     vendor = UsageLimits(total=1, unit=0x80000001).to_item()
     assert UsageLimits.from_item(vendor).unit == 0x80000001
+
+
+def test_an_absent_length_reads_0() -> None:
+    # As in the classes of 1.3.0.
+    read = KeyBlock.from_item(KeyBlock(KeyFormatType.RAW, b"k").to_item())
+    assert read.cryptographic_length == 0 and read.cryptographic_algorithm == 0
+    assert CryptographicDomainParameters().qlength == 0
+    empty = CryptographicDomainParameters.from_item(CryptographicDomainParameters().to_item())
+    assert empty.qlength == 0
+
+
+def test_what_the_library_refuses_is_a_value_error() -> None:
+    both = KeyBlock(KeyFormatType.RAW, b"k", wrapped_key_value=b"w")
+    with pytest.raises(ValueError, match="KeyBlock") as refused:
+        both.to_item()
+    assert isinstance(refused.value.__cause__, InvalidArgument | InvalidRequest)
 
 
 def test_the_fields_are_checked() -> None:

@@ -31,7 +31,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   (`UsageLimits`, `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the
   transparent keys, every credential...), with a method for each field. `item()` makes the
   item a request takes and `of(Item)` reads the one of a response. `CryptographicParameters`
-  is one of them now: it is read from an item too, and compared by its fields.
+  is one of them now: it is read from an item too, and `equals` and `hashCode` compare its
+  fields, where they compared the object.
 - `ClientOptions.credential(Item)`: a credential of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or
   an `AsyncPool` included.

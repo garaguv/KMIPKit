@@ -80,14 +80,18 @@ without a layout for their value. They have the fields of the objects that
 hold the same (*Password Credential*, "for the Credential Type of Password",
 and *Certificate*, the other object *Create Credential* takes). One with
 other fields is still read as before: a credential of another kind, whole.
+The third way of saying the password of a *Password Credential*, *Password
+Link*, is not a field of the structure but an attribute of the object: it goes
+in the `attributes` of *Create Credential*, whose `credential` is then an empty
+*Password Credential*.
 
 ### 4. Secrets
 
 Rust says which fields are secret (`Secret<...>`), and the generators read
 it. The copies the library makes for C are erased when they are freed, which
 a binding does as soon as it has read them. What a language prints of a type
-(`repr`, `toString`, `%v`, `console.log`) says that the field is there and
-not what it has. The copies in the memory of Java, C#, Python, Go and Node.js
+(`repr`, `toString`, `%v`, `console.log`) says that the field is there, or
+leaves it out in Python, and never what it has. The copies in the memory of Java, C#, Python, Go and Node.js
 are the language's: they cannot be erased with certainty, as
 [memory](../c/memory.md) already says of the keys of a response.
 
@@ -103,5 +107,7 @@ by field.
 
 - A structure or a field added to Rust is in the eight languages when the
   generators run, and `--check` in CI fails if they did not.
-- What was written by hand before (`kmip_item_name`, `Structures` of Java and
-  C#, the classes of Python...) is kept, and does the same.
+- What there was before (`kmip_item_name`, `Structures` of Java and C#, the
+  classes of Python...) is kept and does the same. Those classes of Python are
+  generated now, with the order of their arguments, their errors and what an
+  absent field reads as they were.
