@@ -263,6 +263,8 @@ pub(crate) mod get {
         Ok(optional_attributes(c, context)?.unwrap_or_default())
     }
 
+    pub(crate) use attributes as attributes_if_any;
+
     pub(crate) fn optional_attribute(
         c: &*const kmip_item,
         context: Context,
@@ -634,6 +636,19 @@ pub(crate) mod put {
         context: Context,
     ) -> Put<*const kmip_attributes> {
         Ok(owner.keep(kmip_attributes::of(rust, context.version)?))
+    }
+
+    /// Null rather than an empty list: what a structure with none is built
+    /// with.
+    pub(crate) fn attributes_if_any(
+        rust: &[Attribute],
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const kmip_attributes> {
+        if rust.is_empty() {
+            return Ok(ptr::null());
+        }
+        attributes(rust, owner, context)
     }
 
     pub(crate) fn optional_attributes(

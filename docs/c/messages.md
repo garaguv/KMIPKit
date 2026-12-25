@@ -544,8 +544,8 @@ What to know of them
 - **Nothing is lost without a word.** A value of an enumeration the library
   does not know is given as its number. A field the structure has no place
   for, a required one that is absent or one repeated where it cannot be is an
-  error that names it: the structure is left as it was and the item can still
-  be read with `kmip_item_*`. The error is `KMIP_STATUS_INVALID_REQUEST`.
+  error that names it, `KMIP_STATUS_INVALID_ARGUMENT`: the structure is left as
+  it was and the item can still be read with `kmip_item_*`.
 - **The key of a `kmip_key_block` is one of three**: `key_material`, the
   bytes of most formats; `key_material_structure`, an item that
   `kmip_transparent_rsa_private_key` and the other transparent formats make

@@ -4139,7 +4139,7 @@ static void test_types(void)
     CHECK(why != NULL && strstr(kmip_error_message(why), "Nonce ID") != NULL);
     kmip_error_free(why);
     why = NULL;
-    CHECK(kmip_usage_limits_from_item(item, &back, NULL) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_usage_limits_from_item(item, &back, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_item_free(item);
     item = NULL;
 

@@ -93,7 +93,8 @@ impl TypeVisitor for FromItem {
         let tag = *tag.unwrap_or(&S::TAGS[0]);
         let (version, rust) = in_any_version(|version| {
             S::Rust::decode(item, tag, version).map(|rust| (version, rust))
-        })?;
+        })
+        .map_err(|why| Failure::detailed(&why))?;
         let mut owner = Box::new(kmip_owner::default());
         let mut structure = S::empty();
         structure.write(&rust, &mut owner, Context { version })?;

@@ -418,6 +418,11 @@ pub(crate) fn type_crossing(rust_type: &str) -> Crossing {
         "Secret<String>" => return plain(text, "const char *", "secret_text"),
         "Option<Secret<String>>" => return plain(text, "const char *", "optional_secret_text"),
         "Option<Ttlv>" => return plain(item, "const kmip_item *", "optional_item"),
+        "Vec<Attribute>" => {
+            let mut attributes = crossing(rust_type);
+            attributes.function = "attributes_if_any";
+            return attributes;
+        }
         _ if !is_type(name) => {}
         _ => {
             let name = format!("kmip_{}", type_snake(name));
@@ -435,7 +440,101 @@ pub(crate) fn type_crossing(rust_type: &str) -> Crossing {
     crossing(rust_type)
 }
 
+/// What a field of a type ([`TYPES`]) is, for the languages other than C:
+/// each writes and reads a kind in one way.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Int,
+    Long,
+    Unsigned,
+    Bool,
+    OptionalInt,
+    OptionalLong,
+    OptionalUnsigned,
+    OptionalBool,
+    Enumeration,
+    Enumerations,
+    Id,
+    Ids,
+    Bytes,
+    BytesList,
+    Text,
+    Texts,
+    Attributes,
+    Item,
+    Items,
+    /// Another type.
+    Nested,
+    NestedList,
+}
+
 impl Field {
+    /// The kind of a field of a type.
+    pub(crate) fn kind(&self) -> Result<Kind, String> {
+        Ok(
+            match (
+                type_crossing(&self.rust_type).function,
+                element(&self.rust_type),
+            ) {
+                ("value", "i32") => Kind::Int,
+                ("value", "i64") => Kind::Long,
+                ("value", "u32") => Kind::Unsigned,
+                ("value", "bool") => Kind::Bool,
+                ("optional", "i32") => Kind::OptionalInt,
+                ("optional", "i64") => Kind::OptionalLong,
+                ("optional", "u32") => Kind::OptionalUnsigned,
+                ("optional", "bool") => Kind::OptionalBool,
+                ("enumeration" | "optional_enumeration", _) => Kind::Enumeration,
+                ("enumerations", _) => Kind::Enumerations,
+                ("id" | "optional_id", _) => Kind::Id,
+                ("ids", _) => Kind::Ids,
+                ("bytes" | "optional_bytes" | "secret" | "optional_secret", _) => Kind::Bytes,
+                ("bytes_list" | "secrets", _) => Kind::BytesList,
+                ("text" | "optional_text" | "secret_text" | "optional_secret_text", _) => {
+                    Kind::Text
+                }
+                ("texts", _) => Kind::Texts,
+                ("attributes_if_any" | "optional_attributes", _) => Kind::Attributes,
+                ("optional_item", _) => Kind::Item,
+                ("items", _) => Kind::Items,
+                ("nested" | "optional_nested", _) => Kind::Nested,
+                ("nested_list", _) => Kind::NestedList,
+                (function, _) => {
+                    return Err(format!(
+                        "{}: no kind for a `{}` ({function})",
+                        self.name, self.rust_type
+                    ));
+                }
+            },
+        )
+    }
+
+    /// Whether what it has must not be shown.
+    pub(crate) fn is_secret(&self) -> bool {
+        self.rust_type.contains("Secret<")
+    }
+
+    /// Whether it must be given: a list may always be empty, and a number is
+    /// there with any value.
+    pub(crate) fn is_required(&self) -> bool {
+        !self.rust_type.starts_with("Option<")
+            && (self.rust_type == "Vec<u8>" || !self.rust_type.starts_with("Vec<"))
+    }
+
+    /// The enumeration its values are of, if it is one or a list of them.
+    pub(crate) fn enumeration(&self) -> Option<&str> {
+        element(&self.rust_type)
+            .strip_prefix("Enumerated<")?
+            .strip_suffix('>')
+    }
+
+    /// Its documentation as a language other than C and Rust says it: what is
+    /// absent is said by each in its own words.
+    pub(crate) fn plain_docs(&self) -> Vec<String> {
+        let docs = self.docs.iter();
+        docs.map(|line| line.replace("`None`", "Absent")).collect()
+    }
+
     /// Its name in the structure of C, which a C++ program includes too.
     pub(crate) fn c_name(&self) -> String {
         match self.name.as_str() {

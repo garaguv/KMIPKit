@@ -9154,7 +9154,7 @@ pub mod types {
                     .map_err(|failure| failure.at("key_material"))?,
                 key_material_structure: get::optional_item(&self.key_material_structure, context)
                     .map_err(|failure| failure.at("key_material_structure"))?,
-                attributes: get::attributes(&self.attributes, context)
+                attributes: get::attributes_if_any(&self.attributes, context)
                     .map_err(|failure| failure.at("attributes"))?,
                 wrapped_key_value: get::optional_secret(&self.wrapped_key_value, context)
                     .map_err(|failure| failure.at("wrapped_key_value"))?,
@@ -9182,7 +9182,7 @@ pub mod types {
             self.key_material = put::optional_secret(&rust.key_material, owner, context)?;
             self.key_material_structure =
                 put::optional_item(&rust.key_material_structure, owner, context)?;
-            self.attributes = put::attributes(&rust.attributes, owner, context)?;
+            self.attributes = put::attributes_if_any(&rust.attributes, owner, context)?;
             self.wrapped_key_value = put::optional_secret(&rust.wrapped_key_value, owner, context)?;
             self.cryptographic_algorithm =
                 put::optional_enumeration(&rust.cryptographic_algorithm, owner, context)?;
@@ -10472,7 +10472,7 @@ pub mod types {
                     .map_err(|failure| failure.at("object_type"))?,
                 object_types: get::optional_nested(&self.object_types, context)
                     .map_err(|failure| failure.at("object_types"))?,
-                attributes: get::attributes(&self.attributes, context)
+                attributes: get::attributes_if_any(&self.attributes, context)
                     .map_err(|failure| failure.at("attributes"))?,
                 object_groups: get::optional_nested(&self.object_groups, context)
                     .map_err(|failure| failure.at("object_groups"))?,
@@ -10487,7 +10487,7 @@ pub mod types {
         ) -> Result<(), Failure> {
             self.object_type = put::optional_enumeration(&rust.object_type, owner, context)?;
             self.object_types = put::optional_nested(&rust.object_types, owner, context)?;
-            self.attributes = put::attributes(&rust.attributes, owner, context)?;
+            self.attributes = put::attributes_if_any(&rust.attributes, owner, context)?;
             self.object_groups = put::optional_nested(&rust.object_groups, owner, context)?;
             self.size = size_of::<Self>();
             Ok(())
