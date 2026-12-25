@@ -60,7 +60,7 @@ then the library is looked for by its name where the system's loader looks.
 
 | Name | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotate_every`, a `timedelta`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or None for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm. |
 | `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread. |
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
@@ -87,8 +87,8 @@ Python's garbage collector finds them.
 
 What C cannot be given is refused before anything is called, with a
 `ValueError`: a text with a zero byte (C would cut it short there), a port
-out of 0-65535, a negative cap of `CentralServer`, a negative duration or wait, a `Connection` without
-`certificate_file` and `key_file`, a mode or a tag that is not a number of 32
+out of 0-65535, a negative cap of `CentralServer`, a negative duration or wait, a `Connection` whose
+`certificate_file` or `key_file` is None, a mode or a tag that is not a number of 32
 bits. An object of another class (a `Source` for a `Policy`) is a
 `TypeError`, and so is an option that is not a boolean. A verdict, or a kind of key request, of
 a later library that this package does not know is a refusal
@@ -766,6 +766,15 @@ def told(change: Change) -> None:
         print(f"the store says of {change.policy}: {change.message}")
 ```
 
+A `Change` has the `policy` (its name; empty for a file of the folder that
+does not say it), the `kind` and a `message`. The kind is a `ChangeKind`:
+`APPLIED`, `INVALID` (the version in force stays), `UNAVAILABLE`,
+`AVAILABLE` (it can be had again, unchanged), `DEPRECATED`, `WITHDRAWN` (the
+source no longer gives it, and it is no longer applied) or `KEPT` (the source
+no longer gives it, and it stays in force); a plain number for a kind of a
+later library. A `Stored` has the `policy` and the `fingerprint` of the text
+it was read from.
+
 The listener of `on_change` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
 connection to a central server, maybe two at once. It may use its store
@@ -948,14 +957,18 @@ most at once in all and from one address, `(64, 8)` by default; and
 `max_connections` is 2048 by default. It has `address`,
 `port`, `refresh()` (the names of the policies with a new version) and
 `status()` (its `status.json`, as a `dict`). `validate`, `deprecate` and
-`restore` are its commands.
+`restore` are its commands, and need no server: `validate(folder,
+clients=None, keys=(), state=None)` gives a line for each mistake of the
+folder, none if it can be published; `deprecate(folder, name, signing=None)`
+and `restore` give the file they wrote, signed again with `signing` if the
+policy is signed.
 
 `central.clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its
 certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
-*Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`) and `why`.
+*Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`.
 From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 The certificate of the server is given in one of three ways; the authorities of
