@@ -16,6 +16,7 @@ specification.
 |---|---|---|
 | `_ffi.py` | The structures, the types of the functions and the signature of every exported function, for `ctypes`. | `crates/kmipkit-ffi/include/*.h` |
 | `constants.py` | `Tag`, every enumeration and mask, and the library's numbers (`Status`, `Encoding`, `Version`...). | `spec/`, `kmipkit.h` |
+| `structures.py` | A data class for each structure of KMIP. What they do is in `Structure` of `_convert.py`. | the types of Rust in `crates/kmipkit/src`, as `cargo xtask ffi` reads them |
 | `vendors.py` | A class per vendor; the structures a vendor adds (`Cosmian.CertificateAttributes`) are the names of `__all__` of `_vendor_<vendor>.py`, written by hand. | `vendors/`, `_vendor_*.py` |
 | `operations.py` | The request and response dataclasses of every operation, and the methods of the client, the asynchronous pool and the batch. | the headers and `crates/kmipkit-ffi/src/generated.rs` |
 | `_names.py` | What Python calls each function, structure, field and constant of the headers, for the messages and hints of the library. | the headers and the modules written by hand |
@@ -34,7 +35,7 @@ driven by the kind of each field the generated modules declare:
 | `_core.py` | `Request`, `Response`, `Id`, `DataSource`, `Call`, `Settings`, `Receipt`. |
 | `client.py`, `aio.py`, `batch.py`, `serve.py` | `Client` and `Pool`; `AsyncPool`; `Batch`; `Handler`, `Listener`, `respond`. |
 | `item.py`, `attributes.py` | `Item` and the name functions; `Attributes`. |
-| `structures.py`, `_vendor_cosmian.py` | The structures from named fields (`CryptographicParameters`, `KeyBlock`, `SymmetricKey`...), and Cosmian KMS's `CertificateAttributes`: each fills its C structure or arguments and calls the C function that builds the item. |
+| `_vendor_cosmian.py` | Cosmian KMS's `CertificateAttributes`: it fills its C structure and calls the C function that builds the item. |
 | `errors.py` | `KmipError`, its two sorts (`KmipServerError`, `KmipLibraryError`) and a subclass per kind, from the library's error; the C names in messages replaced with Python's. |
 | `probe.py` | The profile probe: `run`, `cleanup` and the command `kmipkit-probe` ([the probe](probe.md)). |
 | `_logs.py` | The library's logs, through one function of C's to the loggers under `kmipkit`; off before the interpreter ends. |
@@ -88,6 +89,7 @@ tests that need them are skipped.
 | `tests/test_async_changes.py` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPool.over` with a transport that answers at once, later, too late, never, or fails, and whose loop is gone: closed once, and each answer given to the library once. |
 | `tests/test_safety.py` | What must never happen: an item or attribute read before its parent grows, a borrower's trace after the loan, closing under a call in progress (pools, listeners, at the exit of the interpreter), callbacks that use or close their caller, handlers and transports that fail in any way, numbers out of range, secrets printed or left unerased. What could crash runs in a new interpreter. Warnings fail the suite. |
 | `tests/test_hints.py` | Every hint of the library (`crates/kmipkit-ffi/tests/hints.txt`, the golden file of the C library) read in Python: no name of C or Rust, no name the package does not have, no setting `Options` or `Call` does not have; the hint of an unknown enumeration value over TLS in TTLV with a profile; a missing field refused before sending. |
+| `tests/test_types.py` | Every class of `kmipkit.structures` is built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back field by field; what has no place is an error that names it; a password is not shown. |
 | `tests/test_structures.py` | The structures from named fields and `Cosmian.CertificateAttributes` give the items built by hand; `Version` as text; `Item.bytes`. |
 | `tests/test_shortcuts.py` | The 24 starts of the Rust client's shortcuts on `Client`, `AsyncPool` and `Batch`, with Rust's arguments in Rust's order, required, and the `_request` function of each: the request each builds compared with the request form's, and round trips with the test server and with a server in memory ([shortcuts](shortcuts.md#where-they-are-tested)). |
 | `tests/test_request_hook.py` | The request hook, against the test server: what it is given, `Send`, `Refuse` and `Fill`, a hook that raises or returns something else, on a `Client`, a `Pool` and an `AsyncPool`, and a hook replaced, which is not kept. |

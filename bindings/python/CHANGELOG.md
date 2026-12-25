@@ -41,6 +41,10 @@ of the package (docs/releases.md).
   ([settings](../../docs/python/settings.md#the-fields-of-the-request-header)).
 - `Batch(any_order=True)`: lets the server perform the requests of a batch in
   any order (KMIP 2.0 and 2.1).
+- `kmipkit.structures` has a class for each structure of KMIP (`UsageLimits`,
+  `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
+  every credential...), and all of them, those there were too, are read from an item with
+  `from_item`. `KeyBlock` can hold a wrapped key or a transparent one.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.

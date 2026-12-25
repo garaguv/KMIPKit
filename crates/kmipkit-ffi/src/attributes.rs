@@ -14,6 +14,7 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::spec::{Enumeration, NameType, Tag};
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 
+use crate::convert::or_earlier;
 use crate::item::{self, kmip_item};
 use crate::memory::{self, kmip_bytes};
 use crate::status::{Failure, guard_pointer, guard_value, guard_void};
@@ -37,7 +38,10 @@ impl kmip_attributes {
                 if self.as_they_are.contains(&position) {
                     Ok(Attribute::Other(item.clone()))
                 } else {
-                    Attribute::decode(item, written_in(item, version))
+                    // Read in the form it was written in, and sent as the
+                    // connection writes it: a list is filled before it is
+                    // known which connection it is for.
+                    or_earlier(written_in(item, version), |v| Attribute::decode(item, v))
                 }
             })
             .collect::<Result<_, _>>()?)

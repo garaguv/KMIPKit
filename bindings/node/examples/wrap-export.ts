@@ -6,40 +6,35 @@
 //
 //     node wrap-export.ts
 
-import type { Client } from 'kmipkit';
+import type { Client, Item } from 'kmipkit';
 import {
   BlockCipherMode,
   CryptographicAlgorithm,
-  cryptographicParameters,
   CryptographicUsageMask,
   EncodingOption,
-  Item,
-  ItemType,
   Tag,
+  types,
   WrappingMethod,
 } from 'kmipkit';
 
 import { createAesKey, nameOf, retire, run, uniqueName } from './_common.ts';
 
 /** How to wrap: encrypt the key bytes with the wrapping key, using AES Key Wrap (RFC 3394), the
- * algorithm made for this. *Key Wrapping Specification* is a structure built as an item, with two more
- * inside. */
-function specification(client: Client, wrappingKey: string): Item {
-  const parameters = cryptographicParameters({
-    blockCipherMode: BlockCipherMode.NISTKEYWRAP,
-    cryptographicAlgorithm: CryptographicAlgorithm.AES,
-  });
-  // Inside an item, an identifier has the type the version of KMIP of the
-  // connection gives it; this function chooses it.
-  const identifier = Item.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey, client.version);
-  return Item.structure(
-    Tag.KEY_WRAPPING_SPECIFICATION,
-    Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-    Item.structure(Tag.ENCRYPTION_KEY_INFORMATION, identifier, parameters),
+ * algorithm made for this. */
+function specification(wrappingKey: string): Item {
+  return types.keyWrappingSpecification.toItem({
+    wrappingMethod: WrappingMethod.ENCRYPT,
+    encryptionKeyInformation: {
+      uniqueIdentifier: wrappingKey,
+      cryptographicParameters: {
+        blockCipherMode: BlockCipherMode.NISTKEYWRAP,
+        cryptographicAlgorithm: CryptographicAlgorithm.AES,
+      },
+    },
     // Wrap the key bytes alone, not a TTLV structure around them: what any
     // other implementation of RFC 3394 unwraps.
-    Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
-  );
+    encodingOption: EncodingOption.NO_ENCODING,
+  });
 }
 
 async function example(client: Client, wrappingKey: string, dataKey: string): Promise<void> {
@@ -47,22 +42,16 @@ async function example(client: Client, wrappingKey: string, dataKey: string): Pr
   await client.activate(dataKey);
 
   const wrapped = await client.get(dataKey, {
-    keyWrappingSpecification: specification(client, wrappingKey),
+    keyWrappingSpecification: specification(wrappingKey),
   });
-  // The object is an item: a Symmetric Key, with a Key Block inside. The *Key
-  // Value* of a wrapped key is a Byte String; of one in the clear, a structure
-  // with the Key Material in it.
-  const block = wrapped.object.child(Tag.KEY_BLOCK);
-  const value = block?.child(Tag.KEY_VALUE);
-  if (value?.type !== ItemType.BYTE_STRING)
+  const { wrappedKeyValue, keyWrappingData } = types.symmetricKey.fromItem(wrapped.object).keyBlock;
+  if (wrappedKeyValue === null || keyWrappingData === null)
     throw new Error('the server returned the key unwrapped');
   // 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
-  console.log(`the key, wrapped: ${String(value.getBytes()!.length)} bytes`);
+  console.log(`the key, wrapped: ${String(wrappedKeyValue.length)} bytes`);
 
   // The key block says how it was wrapped, for whoever unwraps it.
-  const method = block?.child(Tag.KEY_WRAPPING_DATA)?.child(Tag.WRAPPING_METHOD)?.getEnumeration();
-  if (method == null) throw new Error('the wrapped key does not say how it was wrapped');
-  console.log(`wrapping method: ${nameOf(Tag.WRAPPING_METHOD, method)}`);
+  console.log(`wrapping method: ${nameOf(Tag.WRAPPING_METHOD, keyWrappingData.wrappingMethod)}`);
 
   // For comparison, the same key in the clear. A server lets a key out like
   // this only if it is extractable and not sensitive; many keys should be

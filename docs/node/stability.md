@@ -22,7 +22,7 @@ in production yet that we know of. It has one maintainer.
 ## The public interface
 
 What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`,
-`kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what
+`kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what
 this guide describes. `kmipkit/internal` is not part of it: it is for
 `kmipkit-agility`, which asks for the same minor version for that reason.
 The text of an error, of a hint and of the logs is for people and changes:

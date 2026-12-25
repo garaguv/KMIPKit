@@ -166,6 +166,63 @@ An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is
 not UTF-8 or has a NUL character.
 
+### Every structure of KMIP by its fields
+
+`kmipkit::types` has a structure for each one of KMIP the Rust API has as a
+type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`,
+`Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest.
+`to_item()` makes the item that a request, a list of attributes or another
+item takes, and `from_item(item)` reads the one of a response. One inside
+another is given as it is, with no item in between:
+
+```cpp
+// Ask for a key wrapped with AES Key Wrap by the key `wrapping_key`.
+kmipkit::types::KeyInformation with;
+with.unique_identifier = kmipkit::Id::of(wrapping_key);
+with.cryptographic_parameters = kmipkit::CryptographicParameters{
+    .block_cipher_mode = kmipkit::spec::BlockCipherMode::NISTKeyWrap};
+kmipkit::types::KeyWrappingSpecification how;
+how.wrapping_method = kmipkit::spec::WrappingMethod::Encrypt;
+how.encryption_key_information = with;
+
+kmipkit::GetRequest wrapped_request{};
+wrapped_request.unique_identifier = kmipkit::Id::of(key);
+wrapped_request.key_wrapping_specification = how.to_item();
+const auto got = client.get(wrapped_request);
+const auto wrapped = kmipkit::types::SymmetricKey::from_item(got.object);
+if (wrapped.key_block.wrapped_key_value) {
+    std::cout << wrapped.key_block.wrapped_key_value->size() << " bytes of wrapped key\n";
+}
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the structure has no place for, a
+  required one that is absent or one repeated where it cannot be is an
+  `InvalidArgumentError` that names it, and the item can still be read by tag.
+- **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
+  most formats; `key_material_structure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket` or
+  `CredentialUsernameAndPassword`: its item goes in
+  `ClientOptions::credentials` or `client.add_credential`. The credentials
+  KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`,
+  `OtpCredential` and `HashedPasswordCredential`.
+- **Keys and passwords are a `Secret`**, erased when it is destroyed;
+  `wipe()` erases those of a structure before
+  ([secrets](safety.md#secrets)).
+- They need `kmipkit_c` 1.4.0 or later: with an older one, `to_item` and
+  `from_item` throw `LibraryError`.
+
 ### The key inside an object
 
 `client.key_bytes(object)` gives the key or secret of an object that *Get*

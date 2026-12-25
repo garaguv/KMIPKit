@@ -47,12 +47,10 @@ import {
   BlockCipherMode,
   Client,
   CryptographicAlgorithm,
-  cryptographicParameters,
   EncodingOption,
-  Item,
   KeyWrapType,
-  Tag,
   WrappingMethod,
+  types,
 } from 'kmipkit';
 
 async function moveWrapped(
@@ -61,19 +59,17 @@ async function moveWrapped(
   identifier: string,
   sharedKey: string,
 ): Promise<void> {
-  const specification = Item.structure(
-    Tag.KEY_WRAPPING_SPECIFICATION,
-    Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-    Item.structure(
-      Tag.ENCRYPTION_KEY_INFORMATION,
-      Item.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, sharedKey, source.version),
-      cryptographicParameters({
+  const specification = types.keyWrappingSpecification.toItem({
+    wrappingMethod: WrappingMethod.ENCRYPT,
+    encryptionKeyInformation: {
+      uniqueIdentifier: sharedKey,
+      cryptographicParameters: {
         blockCipherMode: BlockCipherMode.NISTKEYWRAP,
         cryptographicAlgorithm: CryptographicAlgorithm.AES,
-      }),
-    ),
-    Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
-  );
+      },
+    },
+    encodingOption: EncodingOption.NO_ENCODING,
+  });
   const exported = await source.export({
     uniqueIdentifier: identifier,
     keyWrappingSpecification: specification,

@@ -172,8 +172,9 @@ true
 
 ### Structures from named fields
 
-The structures a program builds most have a function that takes their fields
-by name and gives the item:
+Every structure of KMIP can be written and read [by its
+fields](#every-structure-of-kmip-by-its-fields). Those a program builds most
+also have a function that gives the item:
 
 | Function | Structure | Where it goes |
 |---|---|---|
@@ -224,6 +225,69 @@ An enumeration takes any number, a vendor's too. A value of the wrong type is
 a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`,
 `deterministic`...) makes a request of an older version fail before anything
 leaves.
+
+### Every structure of KMIP by its fields
+
+`types` (also `kmipkit/types`) has each structure the Rust API has as a type,
+as a plain object with the same fields: `types.usageLimits`,
+`types.keyWrappingSpecification`, `types.digest`, `types.splitKey`,
+`types.opaqueObject`, `types.keyBlock` and the rest. `toItem` makes the `Item`
+that a request, a list of attributes or another item takes, and `fromItem`
+reads the one of a response. One inside another is given as it is, with no
+item in between:
+
+```ts
+import { BlockCipherMode, types, UsageLimitsUnit, WrappingMethod } from 'kmipkit';
+
+// Ask for a key wrapped with AES Key Wrap by the key `wrappingKey`.
+const how = types.keyWrappingSpecification.toItem({
+  wrappingMethod: WrappingMethod.ENCRYPT,
+  encryptionKeyInformation: {
+    uniqueIdentifier: wrappingKey,
+    cryptographicParameters: { blockCipherMode: BlockCipherMode.NISTKEYWRAP },
+  },
+});
+const { object } = await client.get(key, { keyWrappingSpecification: how });
+const { keyBlock } = types.symmetricKey.fromItem(object);
+console.log(keyBlock.wrappedKeyValue?.length, keyBlock.keyWrappingData?.wrappingMethod);
+
+// An attribute: at most 1000 objects encrypted with a key.
+const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJECT });
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **Two types for each**: `types.UsageLimits` is what `fromItem` gives, every
+  field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>`
+  is what `toItem` takes, where what may be absent can be left out. What was
+  read can be given again.
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the structure has no place for, a
+  required one that is absent or one repeated where it cannot be is an
+  `InvalidArgument` that names it, and the item can still be read by tag.
+- **The key of a key block is one of three**: `keyMaterial`, the bytes of most
+  formats; `keyMaterialStructure`, an item that
+  `types.transparentRsaPrivateKey` and the other transparent formats make and
+  read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with
+  `keyWrappingData`.
+- **A credential for a request's header** is `types.credentialDevice`,
+  `credentialAttestation`, `credentialOneTimePassword`,
+  `credentialHashedPassword`, `credentialTicket` or
+  `credentialUsernameAndPassword`: its item goes in `credentials` of the
+  options or `client.addCredential`. The credentials KMIP 3.0 stores as objects
+  are `types.passwordCredential`, `deviceCredential`, `otpCredential` and
+  `hashedPasswordCredential`.
+- **Keys and passwords**: `console.log` and `JSON.stringify` show
+  `<redacted>` for those of what `fromItem` gave (not of a copy made with
+  `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase
+  with `fill(0)`; a password is a string, which JavaScript cannot erase.
+- They need `kmipkit_c` 1.4.0 or later: with an older one, `toItem` and
+  `fromItem` throw a `LibraryError`.
 
 ## Constants
 

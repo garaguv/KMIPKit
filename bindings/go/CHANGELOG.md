@@ -43,6 +43,11 @@ its shared library: the notes of each release say which release of
   ([settings](../../docs/go/settings.md#the-fields-of-the-request-header)).
 - `Batch.AnyOrder`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).
+- A struct for each structure of KMIP (`UsageLimits`, `KeyWrappingSpecification`,
+  `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys, every credential...), with a
+  field for each of its own. `ToItem` makes the item a request takes, and says why when it
+  cannot; `FromItem` reads the one of a response. Those there were have both too, and
+  `KeyBlock` has fields for a key that is wrapped or transparent.
 - `Options.Credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.

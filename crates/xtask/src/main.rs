@@ -92,6 +92,7 @@ mod profiles;
 mod python;
 mod python_c;
 mod release;
+mod samples;
 mod server_pages;
 mod site;
 mod supply_chain;

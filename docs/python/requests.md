@@ -292,6 +292,89 @@ the wrong type is a `TypeError` naming the field
 make from the fields given (a `KeyBlock` with no format) a `ValueError`.
 The `repr` of a `KeyBlock` leaves the key material out.
 
+### Every structure as a class
+
+`kmipkit.structures` has a class for each structure of KMIP the Rust API has
+as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`,
+`Digest`, `SplitKey`, `OpaqueObject`... and those of the table above, which
+are in `kmipkit` too. `to_item()` gives the item and `from_item(item)` reads
+one. One inside another is given as it is, with no item in between:
+
+<!-- python-example: bindings/python/tests/guide.py#types -->
+```python
+from kmipkit.constants import WrappingMethod
+from kmipkit.structures import KeyInformation, KeyWrappingSpecification
+
+# What `key_wrapping_specification` of a Get takes: the key wrapped with
+# AES Key Wrap by another key of the server.
+wrapping = KeyWrappingSpecification(
+    wrapping_method=WrappingMethod.ENCRYPT,
+    encryption_key_information=KeyInformation(
+        unique_identifier="kek-1",
+        cryptographic_parameters=CryptographicParameters(
+            block_cipher_mode=BlockCipherMode.NISTKEYWRAP
+        ),
+    ),
+)
+item = wrapping.to_item()
+print(item.describe())
+read = KeyWrappingSpecification.from_item(item)
+assert read == wrapping and read.encryption_key_information is not None
+print(read.encryption_key_information.unique_identifier)
+```
+
+<!-- python-output: guide#types -->
+```text
+KeyWrappingSpecification
+  WrappingMethod: Encrypt
+  EncryptionKeyInformation
+    UniqueIdentifier: kek-1
+    CryptographicParameters
+      BlockCipherMode: NISTKeyWrap
+
+kek-1
+```
+
+The rest, by where they go (*Protocol Version* is a `Version`, above):
+
+| Where | Classes |
+|---|---|
+| Attributes | `Name`, `RotateName`, `AlternativeName`, `ApplicationSpecificInformation`, `CryptographicDomainParameters`, `CryptographicParameters`, `DeactivationReason`, `Digest`, `KeyValueLocation`, `Link`, `RevocationReason`, `RngParameters`, `UsageLimits`, `VendorAttribute`, `X509CertificateIdentifier`, `X509CertificateIssuer`, `X509CertificateSubject` |
+| Objects | `Certificate`, `CertificateRequest`, `OpaqueObject`, `PgpKey`, `PrivateKey`, `PublicKey`, `SecretData`, `SplitKey`, `SymmetricKey`, `PasswordCredential`, `DeviceCredential`, `OtpCredential`, `HashedPasswordCredential` |
+| In a key | `KeyBlock`, `KeyInformation`, `KeyWrappingData`, `KeyWrappingSpecification`, `SeedPrivateKey`, `TransparentSymmetricKey`, `TransparentRsaPrivateKey`, `TransparentRsaPublicKey`, `TransparentDsaPrivateKey`, `TransparentDsaPublicKey`, `TransparentDhPrivateKey`, `TransparentDhPublicKey`, `TransparentEcPrivateKey`, `TransparentEcPublicKey` |
+| Credentials of a request | `CredentialUsernameAndPassword`, `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialPassword`, `CredentialCertificate`, `Nonce`, `Ticket` |
+| Fields of a request or a response | `AsynchronousCorrelationValues`, `AsynchronousRequest`, `CapabilityInformation`, `Constraint`, `Constraints`, `CredentialInformation`, `DefaultsInformation`, `DerivationParameters`, `ExtensionInformation`, `MessageExtension`, `ObjectDefaults`, `ObjectGroups`, `ObjectTypes`, `Objects`, `Operations`, `ProfileInformation`, `ProfileVersion`, `Right`, `Rights`, `ServerInformation`, `ValidationInformation` |
+
+`Structure` is the base of them all.
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the class has no place for, a required
+  one that is absent or one repeated where it cannot be is an
+  `InvalidArgument` of `from_item` that names it, and the item can still be
+  read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
+- **What is absent** is `None`, 0 for an enumeration and an empty tuple for
+  several values; an absent `cryptographic_length` or `qlength` is 0 too.
+- **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
+  most formats; `key_material_structure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket` or
+  `CredentialUsernameAndPassword`: its item goes in `Options.credentials` or
+  `client.add_credential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
+  `HashedPasswordCredential`.
+- **Secrets are not shown**: the `repr` leaves out the material of a key and
+  the passwords ([secrets](safety.md#secrets)).
+
 A `Version` is what `client.version` gives, and what a *Protocol Version*
 reads as: `str()` writes it as people do, and a version the library does
 not speak is one too.

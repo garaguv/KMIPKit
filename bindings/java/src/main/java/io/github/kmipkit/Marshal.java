@@ -255,6 +255,19 @@ final class Marshal implements AutoCloseable {
         list(structure, offset, array, count);
     }
 
+    /** Several structures, each by its address. */
+    void structures(MemorySegment structure, long offset, List<KmipStructure> list) {
+        if (list == null) {
+            list(structure, offset, MemorySegment.NULL, 0);
+            return;
+        }
+        MemorySegment array = arena.allocate(ADDRESS, Math.max(list.size(), 1));
+        for (int index = 0; index < list.size(); index++) {
+            array.setAtIndex(ADDRESS, index, list.get(index).write(this));
+        }
+        list(structure, offset, array, list.size());
+    }
+
     void data(MemorySegment structure, long offset, OperationData data) {
         byte[] bytes = data == null ? null : data.bytes();
         structure.set(ADDRESS, offset + DATA_DATA, cBytes(bytes));

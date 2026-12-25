@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using KmipKit.Spec;
 
 namespace KmipKit;
 
@@ -58,6 +60,7 @@ public sealed class Id : IEquatable<Id>
     }
 
     /// <summary>Implicit conversion from a string identifier to <see cref="Id"/>.</summary>
+    [return: NotNullIfNotNull(nameof(text))]
     public static implicit operator Id?(string? text) => text is null ? null : Of(text);
 
     internal static string RequireServerText(Id? id, string method)
@@ -162,6 +165,12 @@ public readonly record struct ProtocolVersion(int Major, int Minor)
 {
     /// <inheritdoc />
     public override string ToString() => $"{Major}.{Minor}";
+
+    /// <summary>The item a request takes, such as <c>ProtocolVersions</c> of Discover Versions.</summary>
+    public Item ToItem() => Item.Structure(
+        Tag.ProtocolVersion,
+        Item.Integer(Tag.ProtocolVersionMajor, Major),
+        Item.Integer(Tag.ProtocolVersionMinor, Minor));
 }
 
 /// <summary>Identifies a server product and optional version for vendor extensions.</summary>
@@ -706,8 +715,8 @@ public interface IAsyncTransport : IDisposable
     void IDisposable.Dispose() { }
 }
 
-/// <summary>Builder for a KMIP Cryptographic Parameters structure.</summary>
-public sealed class CryptographicParameters
+/// <summary>Cryptographic Parameters: how a key is used. Every property is optional.</summary>
+public sealed class CryptographicParameters : KmipStructure
 {
     public uint BlockCipherMode { get; set; }
     public uint PaddingMethod { get; set; }
@@ -761,12 +770,18 @@ public sealed class CryptographicParameters
     public CryptographicParameters WithExternalMu(bool v) { ExternalMu = v; return this; }
     public CryptographicParameters WithRandom(byte[] v) { Random = (byte[])v.Clone(); return this; }
 
-    /// <summary>Builds the corresponding KMIP <see cref="Item"/>.</summary>
-    public unsafe Item ToItem()
+    /// <summary>What an item says: a field of a response, or an attribute.</summary>
+    /// <exception cref="KmipException">The item is another structure, or has a field this class has no
+    /// place for: the message names it.</exception>
+    public static CryptographicParameters Of(Item item) => Read(new CryptographicParameters(), item);
+
+    private protected override uint StructureType => 7; // KMIP_TYPE_CRYPTOGRAPHIC_PARAMETERS
+
+    private protected override unsafe nuint NativeSize => (nuint)sizeof(KmipCryptographicParameters);
+
+    private protected override unsafe void WriteFields(MarshalArena arena, nint pointer)
     {
-        using var arena = new MarshalArena();
-        var c = (KmipCryptographicParameters*)arena.Alloc((nuint)sizeof(KmipCryptographicParameters));
-        c->Size = (nuint)sizeof(KmipCryptographicParameters);
+        var c = (KmipCryptographicParameters*)pointer;
         c->BlockCipherMode = BlockCipherMode;
         c->PaddingMethod = PaddingMethod;
         c->HashingAlgorithm = HashingAlgorithm;
@@ -792,20 +807,66 @@ public sealed class CryptographicParameters
         c->Internal = arena.WriteOptionalBool(Internal);
         c->ExternalMu = arena.WriteOptionalBool(ExternalMu);
         c->Random = arena.WriteBytes(Random);
-        nint ptr = Native.kmip_item_cryptographic_parameters((nint)c);
-        if (ptr == 0)
-        {
-            throw KmipException.OfBinding(ErrorKind.InvalidArgument, "invalid CryptographicParameters");
-        }
-        try
-        {
-            return Item.FromNative(ptr);
-        }
-        finally
-        {
-            Native.kmip_item_free(ptr);
-        }
     }
+
+    private protected override unsafe void ReadFields(nint pointer)
+    {
+        var c = (KmipCryptographicParameters*)pointer;
+        BlockCipherMode = c->BlockCipherMode;
+        PaddingMethod = c->PaddingMethod;
+        HashingAlgorithm = c->HashingAlgorithm;
+        KeyRoleType = c->KeyRoleType;
+        DigitalSignatureAlgorithm = c->DigitalSignatureAlgorithm;
+        CryptographicAlgorithm = c->CryptographicAlgorithm;
+        RandomIv = NativeRead.OptionalBool(c->RandomIv);
+        IvLength = NativeRead.OptionalInt(c->IvLength);
+        TagLength = NativeRead.OptionalInt(c->TagLength);
+        FixedFieldLength = NativeRead.OptionalInt(c->FixedFieldLength);
+        InvocationFieldLength = NativeRead.OptionalInt(c->InvocationFieldLength);
+        CounterLength = NativeRead.OptionalInt(c->CounterLength);
+        InitialCounterValue = NativeRead.OptionalInt(c->InitialCounterValue);
+        SaltLength = NativeRead.OptionalInt(c->SaltLength);
+        MaskGenerator = c->MaskGenerator;
+        MaskGeneratorHashingAlgorithm = c->MaskGeneratorHashingAlgorithm;
+        PSource = NativeRead.Bytes(c->PSource);
+        TrailerField = NativeRead.OptionalInt(c->TrailerField);
+        KemAlgorithm = c->KemAlgorithm;
+        Deterministic = NativeRead.OptionalBool(c->Deterministic);
+        ContextString = NativeRead.Bytes(c->ContextString);
+        InputKeyMaterial = NativeRead.Bytes(c->InputKeyMaterial);
+        Internal = NativeRead.OptionalBool(c->Internal);
+        ExternalMu = NativeRead.OptionalBool(c->ExternalMu);
+        Random = NativeRead.Bytes(c->Random);
+    }
+
+    private protected override (string Name, object? Value, object? Shown)[] Fields =>
+    [
+        (nameof(BlockCipherMode), BlockCipherMode, Number(BlockCipherMode)),
+        (nameof(PaddingMethod), PaddingMethod, Number(PaddingMethod)),
+        (nameof(HashingAlgorithm), HashingAlgorithm, Number(HashingAlgorithm)),
+        (nameof(KeyRoleType), KeyRoleType, Number(KeyRoleType)),
+        (nameof(DigitalSignatureAlgorithm), DigitalSignatureAlgorithm, Number(DigitalSignatureAlgorithm)),
+        (nameof(CryptographicAlgorithm), CryptographicAlgorithm, Number(CryptographicAlgorithm)),
+        (nameof(RandomIv), RandomIv, RandomIv),
+        (nameof(IvLength), IvLength, IvLength),
+        (nameof(TagLength), TagLength, TagLength),
+        (nameof(FixedFieldLength), FixedFieldLength, FixedFieldLength),
+        (nameof(InvocationFieldLength), InvocationFieldLength, InvocationFieldLength),
+        (nameof(CounterLength), CounterLength, CounterLength),
+        (nameof(InitialCounterValue), InitialCounterValue, InitialCounterValue),
+        (nameof(SaltLength), SaltLength, SaltLength),
+        (nameof(MaskGenerator), MaskGenerator, Number(MaskGenerator)),
+        (nameof(MaskGeneratorHashingAlgorithm), MaskGeneratorHashingAlgorithm, Number(MaskGeneratorHashingAlgorithm)),
+        (nameof(PSource), PSource, PSource),
+        (nameof(TrailerField), TrailerField, TrailerField),
+        (nameof(KemAlgorithm), KemAlgorithm, Number(KemAlgorithm)),
+        (nameof(Deterministic), Deterministic, Deterministic),
+        (nameof(ContextString), ContextString, ContextString),
+        (nameof(InputKeyMaterial), InputKeyMaterial, InputKeyMaterial),
+        (nameof(Internal), Internal, Internal),
+        (nameof(ExternalMu), ExternalMu, ExternalMu),
+        (nameof(Random), Random, Random),
+    ];
 }
 
 /// <summary>

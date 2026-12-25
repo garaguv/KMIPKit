@@ -3,6 +3,7 @@
 using System;
 using KmipKit;
 using KmipKit.Spec;
+using KmipKit.Types;
 
 namespace KmipKit.Examples;
 
@@ -37,42 +38,36 @@ internal static class WrapExport
     });
 
     /// <summary>How to wrap: encrypt the key bytes with the wrapping key, using AES Key Wrap (RFC 3394), the algorithm made
-    /// for this. <em>Key Wrapping Specification</em> is a structure built as an item, with two more inside.</summary>
-    private static Item Specification(Client client, Id wrappingKey) => Item.Structure(
-        Tag.KeyWrappingSpecification,
-        Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
-        Item.Structure(
-            Tag.EncryptionKeyInformation,
-            // Inside an item, an identifier has the type the version of KMIP of the connection gives it; this chooses it.
-            client.UniqueIdentifier(Tag.UniqueIdentifier, wrappingKey.Text!),
-            new CryptographicParameters()
+    /// for this.</summary>
+    private static Item Specification(Id wrappingKey) => new KeyWrappingSpecification
+    {
+        WrappingMethod = WrappingMethod.Encrypt,
+        EncryptionKeyInformation = new KeyInformation
+        {
+            UniqueIdentifier = wrappingKey,
+            CryptographicParameters = new CryptographicParameters()
                 .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
-                .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
-                .ToItem()),
+                .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes),
+        },
         // Wrap the key bytes alone, not a TTLV structure around them: what any other implementation of RFC 3394 unwraps.
-        Item.Enumeration(Tag.EncodingOption, EncodingOption.NoEncoding));
+        EncodingOption = EncodingOption.NoEncoding,
+    }.ToItem();
 
     private static void Example(Client client, Id wrappingKey, Id dataKey)
     {
         client.Activate(wrappingKey).Send();
         client.Activate(dataKey).Send();
 
-        GetResponse wrapped = client.Get(dataKey).WithWrappedWith(Specification(client, wrappingKey)).Send();
-        // The object is an item: a Symmetric Key, with a Key Block inside. The Key Value of a wrapped key is a Byte String;
-        // of one in the clear, a structure with the Key Material in it.
-        Item? block = wrapped.Object?.Child(Tag.KeyBlock);
-        Item? value = block?.Child(Tag.KeyValue);
-        if (value is null || value.Type != ItemType.ByteString)
+        GetResponse wrapped = client.Get(dataKey).WithWrappedWith(Specification(wrappingKey)).Send();
+        KeyBlock block = SymmetricKey.Of(wrapped.Object!).KeyBlock;
+        // The key block says how it was wrapped, for whoever unwraps it.
+        if (block.WrappedKeyValue is not { } value || block.KeyWrappingData is not { } how)
         {
             throw new InvalidOperationException("the server returned the key unwrapped");
         }
         // 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
-        Console.WriteLine($"the key, wrapped: {value.BytesValue!.Length} bytes");
-
-        // The key block says how it was wrapped, for whoever unwraps it.
-        Item method = block!.Child(Tag.KeyWrappingData)?.Child(Tag.WrappingMethod)
-            ?? throw new InvalidOperationException("the wrapped key does not say how it was wrapped");
-        Console.WriteLine("wrapping method: " + Common.NameOf(Tag.WrappingMethod, method.EnumerationValue!.Value));
+        Console.WriteLine($"the key, wrapped: {value.Length} bytes");
+        Console.WriteLine("wrapping method: " + Common.NameOf(Tag.WrappingMethod, how.WrappingMethod));
 
         // For comparison, the same key in the clear. A server lets a key out like this only if it is extractable and not
         // sensitive; many keys should be neither.

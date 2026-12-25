@@ -228,6 +228,7 @@ class kmip_cryptographic_parameters(Structure):
         ("internal", POINTER(c_bool)),
         ("external_mu", POINTER(c_bool)),
         ("random", kmip_bytes),
+        ("owner", c_void_p),
     ]
 
 
@@ -489,6 +490,798 @@ class kmip_async_transport(Structure):
         ("user", c_void_p),
         ("exchange", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, c_void_p)),
         ("close", CFUNCTYPE(None, c_void_p)),
+    ]
+
+
+class kmip_protocol_version(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("major", c_int32),
+        ("minor", c_int32),
+    ]
+
+
+class kmip_name(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("value", c_char_p),
+        ("name_type", c_uint32),
+    ]
+
+
+class kmip_rotate_name(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("value", c_char_p),
+        ("name_type", c_uint32),
+    ]
+
+
+class kmip_alternative_name(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("value", c_char_p),
+        ("name_type", c_uint32),
+    ]
+
+
+class kmip_application_specific_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("namespace_", c_char_p),
+        ("data", c_char_p),
+    ]
+
+
+class kmip_cryptographic_domain_parameters(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("qlength", POINTER(c_int32)),
+        ("recommended_curve", c_uint32),
+    ]
+
+
+class kmip_digest(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("hashing_algorithm", c_uint32),
+        ("digest_value", kmip_bytes),
+        ("key_format_type", c_uint32),
+    ]
+
+
+class kmip_key_value_location(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("value", c_char_p),
+        ("location_type", c_uint32),
+    ]
+
+
+class kmip_link(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("link_type", c_uint32),
+        ("linked_object", kmip_id),
+    ]
+
+
+class kmip_rng_parameters(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("rng_algorithm", c_uint32),
+        ("cryptographic_algorithm", c_uint32),
+        ("cryptographic_length", POINTER(c_int32)),
+        ("hashing_algorithm", c_uint32),
+        ("drbg_algorithm", c_uint32),
+        ("recommended_curve", c_uint32),
+        ("fips186_variation", c_uint32),
+        ("prediction_resistance", POINTER(c_bool)),
+    ]
+
+
+class kmip_revocation_reason(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("code", c_uint32),
+        ("message", c_char_p),
+    ]
+
+
+class kmip_deactivation_reason(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("code", c_uint32),
+        ("message", c_char_p),
+    ]
+
+
+class kmip_usage_limits(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("total", c_int64),
+        ("count", POINTER(c_int64)),
+        ("unit", c_uint32),
+    ]
+
+
+class kmip_x509_certificate_identifier(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("issuer_distinguished_name", kmip_bytes),
+        ("certificate_serial_number", kmip_bytes),
+    ]
+
+
+class kmip_x509_certificate_issuer(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("issuer_distinguished_name", kmip_bytes),
+        ("issuer_alternative_names", kmip_bytes_list),
+    ]
+
+
+class kmip_x509_certificate_subject(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("subject_distinguished_name", kmip_bytes),
+        ("subject_alternative_names", kmip_bytes_list),
+    ]
+
+
+class kmip_vendor_attribute(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("vendor_identification", c_char_p),
+        ("attribute_name", c_char_p),
+        ("attribute_value", c_void_p),
+    ]
+
+
+class kmip_key_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("unique_identifier", kmip_id),
+        ("cryptographic_parameters", POINTER(kmip_cryptographic_parameters)),
+    ]
+
+
+class kmip_key_wrapping_data(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("wrapping_method", c_uint32),
+        ("encryption_key_information", POINTER(kmip_key_information)),
+        ("mac_signature_key_information", POINTER(kmip_key_information)),
+        ("mac_signature", kmip_bytes),
+        ("iv_counter_nonce", kmip_bytes),
+        ("encoding_option", c_uint32),
+    ]
+
+
+class kmip_key_wrapping_specification(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("wrapping_method", c_uint32),
+        ("encryption_key_information", POINTER(kmip_key_information)),
+        ("mac_signature_key_information", POINTER(kmip_key_information)),
+        ("attribute_names", kmip_text_list),
+        ("encoding_option", c_uint32),
+    ]
+
+
+class kmip_transparent_symmetric_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("key", kmip_bytes),
+    ]
+
+
+class kmip_transparent_dsa_private_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("p", kmip_bytes),
+        ("q", kmip_bytes),
+        ("g", kmip_bytes),
+        ("x", kmip_bytes),
+    ]
+
+
+class kmip_transparent_dsa_public_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("p", kmip_bytes),
+        ("q", kmip_bytes),
+        ("g", kmip_bytes),
+        ("y", kmip_bytes),
+    ]
+
+
+class kmip_transparent_rsa_private_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("modulus", kmip_bytes),
+        ("private_exponent", kmip_bytes),
+        ("public_exponent", kmip_bytes),
+        ("p", kmip_bytes),
+        ("q", kmip_bytes),
+        ("prime_exponent_p", kmip_bytes),
+        ("prime_exponent_q", kmip_bytes),
+        ("crt_coefficient", kmip_bytes),
+    ]
+
+
+class kmip_transparent_rsa_public_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("modulus", kmip_bytes),
+        ("public_exponent", kmip_bytes),
+    ]
+
+
+class kmip_transparent_dh_private_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("p", kmip_bytes),
+        ("q", kmip_bytes),
+        ("g", kmip_bytes),
+        ("j", kmip_bytes),
+        ("x", kmip_bytes),
+    ]
+
+
+class kmip_transparent_dh_public_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("p", kmip_bytes),
+        ("q", kmip_bytes),
+        ("g", kmip_bytes),
+        ("j", kmip_bytes),
+        ("y", kmip_bytes),
+    ]
+
+
+class kmip_transparent_ec_private_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("recommended_curve", c_uint32),
+        ("d", kmip_bytes),
+    ]
+
+
+class kmip_transparent_ec_public_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("recommended_curve", c_uint32),
+        ("q_string", kmip_bytes),
+    ]
+
+
+class kmip_seed_private_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("seed", kmip_bytes),
+        ("key", kmip_bytes),
+    ]
+
+
+class kmip_key_block(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("key_format_type", c_uint32),
+        ("key_compression_type", c_uint32),
+        ("key_material", kmip_bytes),
+        ("key_material_structure", c_void_p),
+        ("attributes", c_void_p),
+        ("wrapped_key_value", kmip_bytes),
+        ("cryptographic_algorithm", c_uint32),
+        ("cryptographic_length", POINTER(c_int32)),
+        ("key_wrapping_data", POINTER(kmip_key_wrapping_data)),
+    ]
+
+
+class kmip_certificate(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("certificate_type", c_uint32),
+        ("certificate_value", kmip_bytes),
+    ]
+
+
+class kmip_certificate_request(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("certificate_request_type", c_uint32),
+        ("certificate_request_value", kmip_bytes),
+    ]
+
+
+class kmip_opaque_object(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("opaque_data_type", c_uint32),
+        ("opaque_data_value", kmip_bytes),
+    ]
+
+
+class kmip_pgp_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("pgp_key_version", c_int32),
+        ("key_block", POINTER(kmip_key_block)),
+    ]
+
+
+class kmip_private_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("key_block", POINTER(kmip_key_block)),
+    ]
+
+
+class kmip_public_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("key_block", POINTER(kmip_key_block)),
+    ]
+
+
+class kmip_secret_data(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("secret_data_type", c_uint32),
+        ("key_block", POINTER(kmip_key_block)),
+    ]
+
+
+class kmip_split_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("split_key_parts", c_int32),
+        ("key_part_identifier", c_int32),
+        ("split_key_threshold", c_int32),
+        ("split_key_method", c_uint32),
+        ("prime_field_size", kmip_bytes),
+        ("key_block", POINTER(kmip_key_block)),
+    ]
+
+
+class kmip_symmetric_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("key_block", POINTER(kmip_key_block)),
+    ]
+
+
+class kmip_password_credential(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("password", c_char_p),
+        ("password_salt", kmip_bytes),
+        ("password_salt_algorithm", c_uint32),
+        ("salted_password", kmip_bytes),
+        ("iteration_count", POINTER(c_int32)),
+    ]
+
+
+class kmip_device_credential(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("device_serial_number", c_char_p),
+        ("device_identifier", c_char_p),
+        ("network_identifier", c_char_p),
+        ("machine_identifier", c_char_p),
+        ("media_identifier", c_char_p),
+    ]
+
+
+class kmip_otp_credential(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("otp_algorithm", c_uint32),
+        ("otp_digest", c_uint32),
+        ("otp_serial", c_char_p),
+        ("otp_seed", kmip_bytes),
+        ("otp_interval", POINTER(c_uint32)),
+        ("otp_digits", POINTER(c_int32)),
+    ]
+
+
+class kmip_hashed_password_credential(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("hashing_algorithm", c_uint32),
+        ("hashed_username_password", kmip_bytes),
+        ("hashed_password_username", kmip_bytes),
+    ]
+
+
+class kmip_nonce(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("id", kmip_bytes),
+        ("value", kmip_bytes),
+    ]
+
+
+class kmip_ticket(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("ticket_type", c_uint32),
+        ("ticket_value", kmip_bytes),
+    ]
+
+
+class kmip_credential_username_and_password(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("username", c_char_p),
+        ("password", c_char_p),
+    ]
+
+
+class kmip_credential_device(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("device_serial_number", c_char_p),
+        ("password", c_char_p),
+        ("device_identifier", c_char_p),
+        ("network_identifier", c_char_p),
+        ("machine_identifier", c_char_p),
+        ("media_identifier", c_char_p),
+    ]
+
+
+class kmip_credential_attestation(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("nonce", POINTER(kmip_nonce)),
+        ("attestation_type", c_uint32),
+        ("attestation_measurement", kmip_bytes),
+        ("attestation_assertion", kmip_bytes),
+    ]
+
+
+class kmip_credential_one_time_password(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("username", c_char_p),
+        ("password", c_char_p),
+        ("one_time_password", c_char_p),
+    ]
+
+
+class kmip_credential_hashed_password(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("username", c_char_p),
+        ("timestamp", c_int64),
+        ("hashing_algorithm", c_uint32),
+        ("hashed_password", kmip_bytes),
+    ]
+
+
+class kmip_credential_ticket(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("ticket", POINTER(kmip_ticket)),
+    ]
+
+
+class kmip_credential_password(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("password", c_char_p),
+        ("password_salt", kmip_bytes),
+        ("password_salt_algorithm", c_uint32),
+        ("salted_password", kmip_bytes),
+        ("iteration_count", POINTER(c_int32)),
+    ]
+
+
+class kmip_credential_certificate(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("certificate_type", c_uint32),
+        ("certificate_value", kmip_bytes),
+    ]
+
+
+class kmip_derivation_parameters(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("cryptographic_parameters", POINTER(kmip_cryptographic_parameters)),
+        ("initialization_vector", kmip_bytes),
+        ("derivation_data", kmip_bytes_list),
+        ("salt", kmip_bytes),
+        ("iteration_count", POINTER(c_int32)),
+    ]
+
+
+class kmip_operations(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("operations", kmip_u32_list),
+    ]
+
+
+class kmip_object_types(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("object_types", kmip_u32_list),
+    ]
+
+
+class kmip_object_groups(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("groups", kmip_id_list),
+    ]
+
+
+class kmip_object_defaults(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("object_type", c_uint32),
+        ("object_types", POINTER(kmip_object_types)),
+        ("attributes", c_void_p),
+        ("object_groups", POINTER(kmip_object_groups)),
+    ]
+
+
+class kmip_object_defaults_list(Structure):
+    _fields_ = [
+        ("items", POINTER(c_void_p)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_defaults_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("object_defaults", kmip_object_defaults_list),
+    ]
+
+
+class kmip_constraint(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("object_types", POINTER(kmip_object_types)),
+        ("object_groups", POINTER(kmip_object_groups)),
+        ("attributes", c_void_p),
+    ]
+
+
+class kmip_constraint_list(Structure):
+    _fields_ = [
+        ("items", POINTER(c_void_p)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_constraints(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("constraints", kmip_constraint_list),
+    ]
+
+
+class kmip_objects(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("unique_identifiers", kmip_id_list),
+    ]
+
+
+class kmip_right(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("usage_limits", POINTER(kmip_usage_limits)),
+        ("operations", POINTER(kmip_operations)),
+        ("objects", POINTER(kmip_objects)),
+        ("object_groups", POINTER(kmip_object_groups)),
+    ]
+
+
+class kmip_right_list(Structure):
+    _fields_ = [
+        ("items", POINTER(c_void_p)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_rights(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("rights", kmip_right_list),
+    ]
+
+
+class kmip_server_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("server_name", c_char_p),
+        ("server_serial_number", c_char_p),
+        ("server_version", c_char_p),
+        ("server_load", c_char_p),
+        ("product_name", c_char_p),
+        ("build_level", c_char_p),
+        ("build_date", c_char_p),
+        ("cluster_info", c_char_p),
+        ("alternate_failover_endpoints", kmip_text_list),
+        ("vendor_specific", kmip_item_list),
+    ]
+
+
+class kmip_extension_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("extension_name", c_char_p),
+        ("extension_tag", POINTER(c_int32)),
+        ("extension_type", c_uint32),
+        ("extension_enumeration", POINTER(c_int32)),
+        ("extension_attribute", POINTER(c_bool)),
+        ("extension_parent_structure_tag", POINTER(c_int32)),
+        ("extension_description", c_char_p),
+    ]
+
+
+class kmip_profile_version_number(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("major", c_int32),
+        ("minor", c_int32),
+    ]
+
+
+class kmip_profile_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("profile_name", c_uint32),
+        ("profile_version", POINTER(kmip_profile_version_number)),
+        ("server_uri", c_char_p),
+        ("server_port", POINTER(c_int32)),
+    ]
+
+
+class kmip_validation_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("validation_authority_type", c_uint32),
+        ("validation_authority_country", c_char_p),
+        ("validation_authority_uri", c_char_p),
+        ("validation_version_major", c_int32),
+        ("validation_version_minor", POINTER(c_int32)),
+        ("validation_type", c_uint32),
+        ("validation_level", c_int32),
+        ("validation_certificate_identifier", c_char_p),
+        ("validation_certificate_uri", c_char_p),
+        ("validation_vendor_uri", c_char_p),
+        ("validation_profiles", kmip_text_list),
+    ]
+
+
+class kmip_capability_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("streaming_capability", POINTER(c_bool)),
+        ("asynchronous_capability", POINTER(c_bool)),
+        ("attestation_capability", POINTER(c_bool)),
+        ("batch_undo_capability", POINTER(c_bool)),
+        ("batch_continue_capability", POINTER(c_bool)),
+        ("unwrap_mode", c_uint32),
+        ("destroy_action", c_uint32),
+        ("shredding_algorithm", c_uint32),
+        ("rng_mode", c_uint32),
+        ("quantum_safe_capability", POINTER(c_bool)),
+        ("performs_crl_checks", POINTER(c_bool)),
+    ]
+
+
+class kmip_credential_information(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("credential_types", kmip_u32_list),
+    ]
+
+
+class kmip_asynchronous_correlation_values(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("values", kmip_bytes_list),
+    ]
+
+
+class kmip_asynchronous_request(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("asynchronous_correlation_value", kmip_bytes),
+        ("operation", c_uint32),
+        ("submission_date", c_int64),
+        ("processing_stage", c_uint32),
+    ]
+
+
+class kmip_message_extension(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("vendor_identification", c_char_p),
+        ("criticality_indicator", c_bool),
+        ("vendor_extension", kmip_item_list),
     ]
 
 
@@ -2257,6 +3050,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_get_protocol_version": (c_bool, (c_void_p, c_void_p)),
     "kmip_version_name": (c_char_p, (c_uint32,)),
     "kmip_item_cosmian_certificate_attributes": (c_void_p, (POINTER(kmip_cosmian_certificate_attributes),)),
+    "kmip_type_to_item": (c_uint32, (c_uint32, c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_type_from_item": (c_uint32, (c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
+    "kmip_type_free": (None, (c_uint32, c_void_p)),
     "kmip_attributes_new": (c_void_p, ()),
     "kmip_attributes_free": (None, (c_void_p,)),
     "kmip_attributes_add_integer": (c_bool, (c_void_p, c_uint32, c_int32)),
@@ -2512,6 +3308,9 @@ OPTIONAL: dict[str, str] = {
     "kmip_item_decode_with": "1.4.0",
     "kmip_item_describe_naming": "1.4.0",
     "kmip_openssl_version": "1.1.0",
+    "kmip_type_to_item": "1.4.0",
+    "kmip_type_from_item": "1.4.0",
+    "kmip_type_free": "1.4.0",
     "kmip_pool_in_use": "1.2.0",
     "kmip_vendor_tag_count": "1.4.0",
     "kmip_vendor_tag_at": "1.4.0",
@@ -2744,6 +3543,82 @@ KMIP_VERSION_FROM_SERVER_VERSION = 0x1
 KMIP_TLS_DETAIL_VERSION = 0x1
 KMIP_TLS_DETAIL_CIPHER_SUITE = 0x2
 KMIP_TLS_DETAIL_GROUP = 0x3
+KMIP_TYPE_PROTOCOL_VERSION = 0x1
+KMIP_TYPE_NAME = 0x2
+KMIP_TYPE_ROTATE_NAME = 0x3
+KMIP_TYPE_ALTERNATIVE_NAME = 0x4
+KMIP_TYPE_APPLICATION_SPECIFIC_INFORMATION = 0x5
+KMIP_TYPE_CRYPTOGRAPHIC_DOMAIN_PARAMETERS = 0x6
+KMIP_TYPE_CRYPTOGRAPHIC_PARAMETERS = 0x7
+KMIP_TYPE_DIGEST = 0x8
+KMIP_TYPE_KEY_VALUE_LOCATION = 0x9
+KMIP_TYPE_LINK = 0xa
+KMIP_TYPE_RNG_PARAMETERS = 0xb
+KMIP_TYPE_REVOCATION_REASON = 0xc
+KMIP_TYPE_DEACTIVATION_REASON = 0xd
+KMIP_TYPE_USAGE_LIMITS = 0xe
+KMIP_TYPE_X509_CERTIFICATE_IDENTIFIER = 0xf
+KMIP_TYPE_X509_CERTIFICATE_ISSUER = 0x10
+KMIP_TYPE_X509_CERTIFICATE_SUBJECT = 0x11
+KMIP_TYPE_VENDOR_ATTRIBUTE = 0x12
+KMIP_TYPE_KEY_INFORMATION = 0x13
+KMIP_TYPE_KEY_WRAPPING_DATA = 0x14
+KMIP_TYPE_KEY_WRAPPING_SPECIFICATION = 0x15
+KMIP_TYPE_TRANSPARENT_SYMMETRIC_KEY = 0x16
+KMIP_TYPE_TRANSPARENT_DSA_PRIVATE_KEY = 0x17
+KMIP_TYPE_TRANSPARENT_DSA_PUBLIC_KEY = 0x18
+KMIP_TYPE_TRANSPARENT_RSA_PRIVATE_KEY = 0x19
+KMIP_TYPE_TRANSPARENT_RSA_PUBLIC_KEY = 0x1a
+KMIP_TYPE_TRANSPARENT_DH_PRIVATE_KEY = 0x1b
+KMIP_TYPE_TRANSPARENT_DH_PUBLIC_KEY = 0x1c
+KMIP_TYPE_TRANSPARENT_EC_PRIVATE_KEY = 0x1d
+KMIP_TYPE_TRANSPARENT_EC_PUBLIC_KEY = 0x1e
+KMIP_TYPE_SEED_PRIVATE_KEY = 0x1f
+KMIP_TYPE_KEY_BLOCK = 0x20
+KMIP_TYPE_CERTIFICATE = 0x21
+KMIP_TYPE_CERTIFICATE_REQUEST = 0x22
+KMIP_TYPE_OPAQUE_OBJECT = 0x23
+KMIP_TYPE_PGP_KEY = 0x24
+KMIP_TYPE_PRIVATE_KEY = 0x25
+KMIP_TYPE_PUBLIC_KEY = 0x26
+KMIP_TYPE_SECRET_DATA = 0x27
+KMIP_TYPE_SPLIT_KEY = 0x28
+KMIP_TYPE_SYMMETRIC_KEY = 0x29
+KMIP_TYPE_PASSWORD_CREDENTIAL = 0x2a
+KMIP_TYPE_DEVICE_CREDENTIAL = 0x2b
+KMIP_TYPE_OTP_CREDENTIAL = 0x2c
+KMIP_TYPE_HASHED_PASSWORD_CREDENTIAL = 0x2d
+KMIP_TYPE_NONCE = 0x2e
+KMIP_TYPE_TICKET = 0x2f
+KMIP_TYPE_CREDENTIAL_USERNAME_AND_PASSWORD = 0x30
+KMIP_TYPE_CREDENTIAL_DEVICE = 0x31
+KMIP_TYPE_CREDENTIAL_ATTESTATION = 0x32
+KMIP_TYPE_CREDENTIAL_ONE_TIME_PASSWORD = 0x33
+KMIP_TYPE_CREDENTIAL_HASHED_PASSWORD = 0x34
+KMIP_TYPE_CREDENTIAL_TICKET = 0x35
+KMIP_TYPE_CREDENTIAL_PASSWORD = 0x36
+KMIP_TYPE_CREDENTIAL_CERTIFICATE = 0x37
+KMIP_TYPE_DERIVATION_PARAMETERS = 0x38
+KMIP_TYPE_OPERATIONS = 0x39
+KMIP_TYPE_OBJECT_TYPES = 0x3a
+KMIP_TYPE_OBJECT_GROUPS = 0x3b
+KMIP_TYPE_OBJECT_DEFAULTS = 0x3c
+KMIP_TYPE_DEFAULTS_INFORMATION = 0x3d
+KMIP_TYPE_CONSTRAINT = 0x3e
+KMIP_TYPE_CONSTRAINTS = 0x3f
+KMIP_TYPE_OBJECTS = 0x40
+KMIP_TYPE_RIGHT = 0x41
+KMIP_TYPE_RIGHTS = 0x42
+KMIP_TYPE_SERVER_INFORMATION = 0x43
+KMIP_TYPE_EXTENSION_INFORMATION = 0x44
+KMIP_TYPE_PROFILE_VERSION_NUMBER = 0x45
+KMIP_TYPE_PROFILE_INFORMATION = 0x46
+KMIP_TYPE_VALIDATION_INFORMATION = 0x47
+KMIP_TYPE_CAPABILITY_INFORMATION = 0x48
+KMIP_TYPE_CREDENTIAL_INFORMATION = 0x49
+KMIP_TYPE_ASYNCHRONOUS_CORRELATION_VALUES = 0x4a
+KMIP_TYPE_ASYNCHRONOUS_REQUEST = 0x4b
+KMIP_TYPE_MESSAGE_EXTENSION = 0x4c
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
 KMIP_CLOUD_AWS = 0x1

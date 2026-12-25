@@ -57,6 +57,15 @@ says so, and the heading of the release gives the new number.
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- A structure of C for every structure of KMIP the Rust library has as a type
+  (`kmip_usage_limits`, `kmip_key_wrapping_specification`, `kmip_split_key`,
+  `kmip_key_block` with a wrapped or a transparent key, the credentials...), each with
+  `_to_item`, `_from_item` and `_free`
+  ([docs/c/messages.md](../../docs/c/messages.md#every-structure-as-a-structure-of-c));
+  `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`, by number.
+  `kmip_cryptographic_parameters` has an `owner` at its end.
+- A request accepts an item in the form an earlier version of KMIP writes, and
+  sends it in the form of its connection's version.
 - `kmip_listener_incoming`, `kmip_incoming_peer`, `kmip_incoming_handshake` and
   `kmip_incoming_free`: accepting a connection apart from its TLS handshake, so that a slow
   server holds no other; and `kmip_listener_address`, the whole address a listener is at

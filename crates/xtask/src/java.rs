@@ -18,6 +18,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::codegen::Spec;
+use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
 
@@ -207,6 +208,18 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         "AsyncOperations.java".into(),
         operations_interface(&operations, true),
     ));
+    let types = ffi::load_types(root)?;
+    for each in &types {
+        // Written by hand: a version is compared, and printed as people do.
+        if each.payload.name == "ProtocolVersion" {
+            continue;
+        }
+        files.push((type_file(each), type_class(each, &classes)?));
+    }
+    files.push((
+        "types/package-info.java".into(),
+        package_info("types", &types_package_docs()),
+    ));
     for class in &constants {
         files.push((
             format!("{}/{}.java", class.package, class.class),
@@ -236,7 +249,15 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         package_info("vendors", &vendors_package_docs(&products, &written)),
     ));
     let c_constants = read(CONSTANTS_HEADER)?;
-    let names = c_names(root, &files, &header, &operations, &constants, &c_constants)?;
+    let names = c_names(
+        root,
+        &files,
+        &header,
+        &operations,
+        &types,
+        &constants,
+        &c_constants,
+    )?;
     // The kinds are documented in the header's words; a Java program reads
     // them with the names of Java, as the hints are translated at run time.
     if let Some((_, text)) = files.iter_mut().find(|(path, _)| path == "ErrorKind.java") {
@@ -525,6 +546,7 @@ fn c_names(
     files: &[(String, String)],
     header: &Header,
     operations: &[Operation],
+    types: &[ffi::Type],
     constants: &[ConstantClass],
     c_constants: &str,
 ) -> Result<String, String> {
@@ -583,6 +605,17 @@ fn c_names(
                 if let Some(java) = member(&sources, &class, &lower_camel(field)) {
                     bare.entry(field.to_string()).or_default().insert(java);
                 }
+            }
+        }
+    }
+    for each in types {
+        names.insert(format!("kmip_{}", each.snake), each.payload.name.clone());
+        for field in &each.payload.fields {
+            let method = lower_camel(&field.name);
+            if field.name.contains('_')
+                && let Some(java) = member(&sources, &each.payload.name, &method)
+            {
+                bare.entry(field.name.clone()).or_default().insert(java);
             }
         }
     }
@@ -1736,7 +1769,11 @@ pub(crate) fn is_c_note(line: &str) -> bool {
 /// Reads `kmipkit_operations.h`, which `cargo xtask ffi` generates.
 fn parse_operations(text: &str) -> Result<Vec<Operation>, String> {
     let mut operations = Vec::new();
-    let sections = text.split("\n/* ---- ").skip(1);
+    // The sections of the types ([`ffi::load_types`]) are not operations.
+    let sections = text
+        .split("\n/* ---- ")
+        .skip(1)
+        .filter(|section| !section.contains("#define KMIP_TYPE_"));
     for section in sections {
         let mut structures = Vec::new();
         let mut docs = Vec::new();
@@ -2325,6 +2362,199 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             ))
             .collect::<String>()
     );
+    Ok(out)
+}
+
+// ---------------------------------------------------------------------------
+// The structures of KMIP as types
+// ---------------------------------------------------------------------------
+
+fn types_package_docs() -> Vec<String> {
+    [
+        "The structures of KMIP as classes, one for each: what a program sets and reads",
+        "by name instead of by tag.",
+        "",
+        "<p>Every field starts unset, is set with the method of its name, which returns the",
+        "object, and is read with the one without argument. {@code item()} makes the",
+        "{@link io.github.kmipkit.Item} that a request, a list of attributes or another item",
+        "takes, and {@code of(Item)} reads the one of a response:",
+        "",
+        "<pre>{@code",
+        "client.get(new GetRequest()",
+        "    .uniqueIdentifier(key)",
+        "    .keyWrappingSpecification(new KeyWrappingSpecification()",
+        "        .wrappingMethod(WrappingMethod.ENCRYPT)",
+        "        .encryptionKeyInformation(new KeyInformation().uniqueIdentifier(wrappingKey))",
+        "        .item()));",
+        "}</pre>",
+        "",
+        "<p>{@link io.github.kmipkit.KmipStructure} says what they all do. {@link",
+        "io.github.kmipkit.CryptographicParameters} and {@link",
+        "io.github.kmipkit.ProtocolVersion} are in the package of the client.",
+    ]
+    .iter()
+    .map(|line| line.to_string())
+    .collect()
+}
+
+/// The package a type is in: the one released before the others stays.
+fn type_package(each: &ffi::Type) -> String {
+    if each.payload.name == ffi::BY_HAND {
+        PACKAGE.to_string()
+    } else {
+        format!("{PACKAGE}.types")
+    }
+}
+
+fn type_file(each: &ffi::Type) -> String {
+    let directory = type_package(each)[PACKAGE.len()..].replace('.', "/");
+    let file = format!("{directory}/{}.java", each.payload.name);
+    file.trim_start_matches('/').to_string()
+}
+
+/// The type of a field of a type in Java, and the `Kind` of `KmipStructure`.
+fn type_java(field: &ffi::Field) -> Result<(String, &'static str), String> {
+    use ffi::Kind;
+    let nested = ffi::element(&field.rust_type);
+    let (java, kind) = match field.kind()? {
+        Kind::Int | Kind::Unsigned => ("int", "INT"),
+        Kind::Enumeration => ("int", "ENUMERATION"),
+        Kind::Long => ("long", "LONG"),
+        Kind::Bool => ("boolean", "BOOL"),
+        Kind::OptionalInt | Kind::OptionalUnsigned => ("Integer", "OPTIONAL_INT"),
+        Kind::OptionalLong => ("Long", "OPTIONAL_LONG"),
+        Kind::OptionalBool => ("Boolean", "OPTIONAL_BOOL"),
+        Kind::Enumerations => ("List<Integer>", "INTS"),
+        Kind::Id => ("Id", "ID"),
+        Kind::Ids => ("List<Id>", "IDS"),
+        Kind::Bytes => ("byte[]", "BYTES"),
+        Kind::BytesList => ("List<byte[]>", "BYTES_LIST"),
+        Kind::Text if field.is_secret() => ("String", "SECRET_TEXT"),
+        Kind::Text => ("String", "TEXT"),
+        Kind::Texts => ("List<String>", "TEXTS"),
+        Kind::Attributes => ("Attributes", "ATTRIBUTES"),
+        Kind::Item => ("Item", "ITEM"),
+        Kind::Items => ("List<Item>", "ITEMS"),
+        Kind::Nested => return Ok((nested.to_string(), "NESTED")),
+        Kind::NestedList => return Ok((format!("List<{nested}>"), "NESTED_LIST")),
+    };
+    Ok((java.to_string(), kind))
+}
+
+/// What the documentation of a field of a type says after its own words.
+fn type_note(field: &ffi::Field, java: &str) -> &'static str {
+    let number = matches!(java, "int" | "long" | "boolean");
+    match (number, field.is_required()) {
+        (true, _) if field.enumeration().is_none() => "",
+        (true, true) => "Required: 0 is none.",
+        (true, false) => "0 if absent.",
+        (false, true) => "Required.",
+        (false, false) if java.starts_with("List<") => "Empty if there are none.",
+        (false, false) => "Null if absent.",
+    }
+}
+
+fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, String> {
+    let class = &each.payload.name;
+    let package = type_package(each);
+    let mut kinds = Vec::new();
+    for field in &each.payload.fields {
+        kinds.push(type_java(field).map_err(|e| format!("{class}: {e}"))?);
+    }
+    let uses = |what: &str| kinds.iter().any(|(java, _)| java.contains(what));
+    let mut imports = Vec::new();
+    let root = |class: &str| format!("{PACKAGE}.{class}");
+    if package != PACKAGE {
+        for class in ["Attributes", "CryptographicParameters", "Id"] {
+            let named =
+                |(java, _): &(String, &str)| java == class || *java == format!("List<{class}>");
+            if kinds.iter().any(named) {
+                imports.push(root(class));
+            }
+        }
+        imports.extend([root("Item"), root("KmipStructure")]);
+    }
+    if uses("List<") {
+        imports.push("java.util.List".to_string());
+    }
+    let imports: Vec<&str> = imports.iter().map(String::as_str).collect();
+    let mut out = file_start(&imports, &package);
+    let mut docs = each.payload.docs.clone();
+    docs.push(String::new());
+    docs.push(format!(
+        "{RAW}<p>{{@link #item()}} gives its item and {{@link #of(Item)}} reads one; {{@link \
+         {PACKAGE}.KmipStructure}} says the rest."
+    ));
+    javadoc(&mut out, "", &docs);
+    let _ = writeln!(
+        out,
+        "public final class {class} extends KmipStructure {{\n    \
+         private static final Shape SHAPE = new Shape({}, \"kmip_{}\"",
+        each.number, each.snake
+    );
+    out.pop();
+    for (field, (_, kind)) in each.payload.fields.iter().zip(&kinds) {
+        let nested = if kind.starts_with("NESTED") {
+            format!(", {}::new", ffi::element(&field.rust_type))
+        } else {
+            String::new()
+        };
+        let _ = write!(
+            out,
+            ",\n        new Field(\"{}\", Kind.{kind}{nested})",
+            lower_camel(&field.name)
+        );
+    }
+    let _ = writeln!(
+        out,
+        ");\n\n    /** With every field unset. */\n    public {class}() {{\n        \
+         super(SHAPE);\n    }}\n\n    \
+         /**\n     * What an item says.\n     *\n     \
+         * @param item the item: a field of a response, an attribute, an object\n     \
+         * @return its fields\n     \
+         * @throws {PACKAGE}.KmipException if the item is another structure, lacks a required\n     \
+         *     field or has one this class has no place for: the message names it\n     \
+         */\n    \
+         public static {class} of(Item item) {{\n        \
+         return read(new {class}(), item);\n    }}\n"
+    );
+    for (index, (field, (java, _))) in each.payload.fields.iter().zip(&kinds).enumerate() {
+        let name = lower_camel(&field.name);
+        let mut docs = field.plain_docs();
+        if let Some(values) = field.enumeration() {
+            docs.push(if classes.contains(values) {
+                format!("{RAW}Values of {{@link {PACKAGE}.spec.{values}}}.")
+            } else {
+                format!("Values of `{values}`.")
+            });
+        }
+        let note = type_note(field, java);
+        if !note.is_empty() {
+            docs.push(note.to_string());
+        }
+        method_doc(&mut out, &docs, None, "the value, as set or read");
+        let _ = writeln!(
+            out,
+            "    public {java} {name}() {{\n        return get({index});\n    }}\n"
+        );
+        method_doc(&mut out, &docs, Some("value the value"), "this object");
+        let _ = writeln!(
+            out,
+            "    public {class} {name}({java} value) {{\n        \
+             set({index}, value);\n        return this;\n    }}\n"
+        );
+        if java == "Id" {
+            let param = Some("value the text of the identifier");
+            method_doc(&mut out, &docs, param, "this object");
+            let _ = writeln!(
+                out,
+                "    public {class} {name}(String value) {{\n        \
+                 return {name}(value == null ? null : Id.of(value));\n    }}\n"
+            );
+        }
+    }
+    out.pop();
+    out.push_str("}\n");
     Ok(out)
 }
 
