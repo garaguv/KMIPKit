@@ -26,8 +26,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `kmipkit_agility_c` 1.3.0.
 - A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
   archive, an encrypted key with its passphrase, and the authorities of the clients from
-  memory (`CentralOptions`: `certificate_pem`, `key_pem`, `pkcs12`, `key_passphrase` and `ca_pem`). They need
-  `kmipkit_agility_c` 1.3.0.
+  memory (`CentralOptions`: `certificate_pem`, `key_pem`, `pkcs12`, `pkcs12_password`,
+  `key_passphrase` and `ca_pem`). They need `kmipkit_agility_c` 1.3.0.
 - `CentralServer::clients` gives what the server knows of each connection (a `ClientReport`): from
   where it connected, whether it listens, and the version of each policy it was sent (a
   `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
@@ -38,7 +38,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   it may be *Compromised*, and it was renewed with the same key. The error is
   an `AgilityError`, `NotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate::error`:
-  it was taken for one the server does not say.
+  it was taken for one the server does not say. With `kmipkit_agility_c` 1.3.0.
 
 ## [1.3.0] - 2026-12-24
 
