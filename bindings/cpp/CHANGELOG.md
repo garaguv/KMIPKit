@@ -16,7 +16,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or
-  an `AsyncPool` included.
+  an `AsyncPool` included. They need `kmipkit_c` 1.4.0: an older one is
+  refused, never used without them.
 - `AsyncPool::tls_details`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `vendor_tags` and `vendor_values`: every tag and enumeration value

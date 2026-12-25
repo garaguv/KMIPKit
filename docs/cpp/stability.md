@@ -51,10 +51,9 @@ rules](../releases.md#the-abi-of-the-c-library)):
 - **An option the library does not know**: from 1.2.0 on, `kmipkit_c` refuses
   it, and the call throws `InvalidArgumentError` with `the structure sets a
   field this library does not know`. A `kmipkit_c` 1.0 or 1.1 ignores it
-  without a word, so the binding itself refuses the TLS settings and the
-  message timeout of a listener with them (`LibraryError`).
-  `ClientOptions::credentials`, of 1.4.0, is not checked so: with a `kmipkit_c`
-  1.0 or 1.1 the credentials are not sent.
+  without a word, so the binding itself refuses with them (`LibraryError`) the
+  TLS settings and the message timeout of a listener, and
+  `ClientOptions::credentials`, of 1.4.0.
 
 ## Supported compilers and platforms
 
