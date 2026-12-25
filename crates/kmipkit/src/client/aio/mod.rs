@@ -6,7 +6,7 @@ pub use pool::{Pool, PooledClient};
 
 use std::fmt;
 use std::mem::take;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use zeroize::Zeroizing;
 
@@ -292,14 +292,11 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let started = Instant::now();
+        let operation = crate::protocol::Enumerated::from(O::OPERATION);
+        let begun = self.core.begun(&operation);
         let result = self.exchange_raw(request, options).await;
-        self.core.traced(
-            result,
-            &options.settings,
-            &crate::protocol::Enumerated::from(O::OPERATION),
-            started,
-        )
+        self.core
+            .traced(result, &options.settings, &operation, begun.ended())
     }
 
     async fn exchange_raw<O: Operation>(
@@ -345,14 +342,11 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
-        let started = Instant::now();
+        let operation = crate::protocol::Enumerated::from(O::OPERATION);
+        let begun = self.core.begun(&operation);
         let result = self.exchange(request, true, options).await;
-        self.core.traced(
-            result,
-            &options.settings,
-            &crate::protocol::Enumerated::from(O::OPERATION),
-            started,
-        )
+        self.core
+            .traced(result, &options.settings, &operation, begun.ended())
     }
 
     async fn exchange<O: Operation>(
@@ -542,8 +536,8 @@ impl Batch<'_, Client> {
     /// answer to each request: what [`Batch::send`](Batch#method.send) of
     /// the synchronous client does.
     pub async fn send(self) -> Result<BatchResults, Error> {
-        let started = Instant::now();
         let (client, mut sealed) = self.seal();
+        let begun = client.core.begun(&"Batch");
         sealed.message.header.credentials = client.core.credentials.clone();
         let answer = client
             .round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
@@ -552,7 +546,7 @@ impl Batch<'_, Client> {
         let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
         client
             .core
-            .traced(results, &sealed.settings, &"Batch", started)
+            .traced(results, &sealed.settings, &"Batch", begun.ended())
     }
 }
 

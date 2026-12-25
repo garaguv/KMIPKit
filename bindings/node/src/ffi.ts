@@ -227,7 +227,7 @@ export const kmip_vendor_list = {
 } as const;
 
 export const kmip_event = {
-  size: 112,
+  size: 120,
   fields: {
     size: [0, 'z'],
     kind: [8, 'u'],
@@ -244,6 +244,7 @@ export const kmip_event = {
     duration_us: [88, 'U'],
     error_kind: [96, 'u'],
     result_reason: [104, 'p'],
+    call_user: [112, 'p'],
   },
 } as const;
 

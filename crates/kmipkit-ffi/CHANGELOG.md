@@ -55,6 +55,17 @@ says so, and the heading of the release gives the new number.
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+- `call_user`, a new last field of `kmip_event`: the `user` given with the completion
+  function of the request of an asynchronous pool the event is of; null in the events of a
+  client. With it a trace function knows which request each event belongs to, and so
+  where the request was made ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+
+### Changed
+
+- A request of an asynchronous pool that is cancelled while it is under way
+  (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
+  `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
+  still waited for a connection had made no call, and tells none.
 
 ## [1.3.0] - 2026-12-24
 

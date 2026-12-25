@@ -401,6 +401,8 @@ static void on_event(void *user, const kmip_event *event)
     /* The library that made the event says how much of it there is. */
     CHECK(event->size == sizeof(kmip_event));
     CHECK(event->text != NULL);
+    /* A call of a client is of no request of an asynchronous pool. */
+    CHECK(event->call_user == NULL);
     if (event->kind == KMIP_EVENT_REQUEST) {
         CHECK(event->message != NULL && strstr(event->message, "RequestMessage") != NULL);
         trace->requests++;
@@ -3083,6 +3085,83 @@ static void test_async_cancel(void)
     outcomes_end(&under_way);
 }
 
+/* What the trace of an asynchronous pool was told, and of which request. */
+struct whose {
+    pthread_mutex_t lock;
+    int calls;
+    const void *of_call[4];
+    uint32_t failed_with[4];
+    bool says_cancelled;
+    const void *of_request;
+};
+
+static void on_whose(void *user, const kmip_event *event)
+{
+    struct whose *whose = user;
+    pthread_mutex_lock(&whose->lock);
+    if (event->kind == KMIP_EVENT_REQUEST) {
+        whose->of_request = event->call_user;
+    } else if (event->kind == KMIP_EVENT_CALL && whose->calls < 4) {
+        whose->of_call[whose->calls] = event->call_user;
+        whose->failed_with[whose->calls] = event->error_kind;
+        whose->says_cancelled = strstr(event->text, ": CANCELLED") != NULL;
+        whose->calls++;
+    }
+    pthread_mutex_unlock(&whose->lock);
+}
+
+/* Every event of an asynchronous pool says which request it is of: the `user`
+ * of its completion. A request cancelled under way ends as a call that was
+ * cancelled; one cancelled while it waited for the connection made none. */
+static void test_async_events_say_their_request(void)
+{
+    struct outcomes first, under_way, waiting;
+    struct tunnel tunnel;
+    struct whose whose = {0};
+    pthread_mutex_init(&whose.lock, NULL);
+    outcomes_start(&first);
+    outcomes_start(&under_way);
+    outcomes_start(&waiting);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    OK(kmip_async_pool_set_trace(pool, on_whose, &whose, &error));
+
+    ask_versions(pool, NULL, &first);
+    wait_asked(&tunnel, 1);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.of_request == &first && whose.calls == 0);
+    pthread_mutex_unlock(&whose.lock);
+    answer_kept(&tunnel);
+    CHECK(outcome(&first, 1) == KMIP_STATUS_OK);
+    /* The call is told before the completion function is called. */
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 1 && whose.of_call[0] == &first && whose.failed_with[0] == 0);
+    pthread_mutex_unlock(&whose.lock);
+
+    ask_versions(pool, NULL, &under_way);
+    wait_asked(&tunnel, 2);
+    ask_versions(pool, NULL, &waiting);
+    CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
+    CHECK(outcome(&waiting, 1) == KMIP_STATUS_CANCELLED);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 1 && whose.of_request == &under_way);
+    pthread_mutex_unlock(&whose.lock);
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 1);
+    CHECK(outcome(&under_way, 1) == KMIP_STATUS_CANCELLED);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 2 && whose.of_call[1] == &under_way);
+    CHECK(whose.failed_with[1] == KMIP_STATUS_CANCELLED && whose.says_cancelled);
+    pthread_mutex_unlock(&whose.lock);
+
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&waiting);
+    outcomes_end(&under_way);
+    outcomes_end(&first);
+    pthread_mutex_destroy(&whose.lock);
+}
+
 static void test_async_transport(void)
 {
     struct outcomes outcomes;
@@ -4522,6 +4601,7 @@ int main(void)
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
     test_async_cancel();
+    test_async_events_say_their_request();
     test_async_transport();
     test_async_pool_changes_in_flight();
     test_exchange_timeout();
