@@ -62,7 +62,8 @@ await client.retire(String(made), reason);
   ([what is sent again](../connections.md#what-is-sent-again-and-what-is-not)).
 
 Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a
-Pre-Active key, leaves the old key of a *Re-key* Deactivated, and refuses a
+Pre-Active key unless the reason is a compromise, leaves the old key of a
+*Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a
 *Get* of a Deactivated key with *Permission Denied*: `client.export({
 uniqueIdentifier: key })` gives it
 ([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
