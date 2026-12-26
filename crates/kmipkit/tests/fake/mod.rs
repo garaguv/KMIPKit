@@ -1723,38 +1723,69 @@ impl FakeServer {
         Ok(Vec::new())
     }
 
+    /// The operations it does as it is now, and what its *Query* lists: all
+    /// that [`perform`](Self::perform) has an answer for but the vendor's.
+    pub fn does(&self, version: Version) -> Vec<Operation> {
+        let real = self.post_quantum;
+        let export = self.moves == moving::Moves::ExportAndImport;
+        let certifies = self.issues || self.certifies;
+        let pairs = self.signs_tokens || real || certifies || self.computes;
+        let settings = self.settings.is_some();
+        [
+            (Operation::Create, true),
+            (Operation::CreateKeyPair, pairs),
+            (Operation::Register, true),
+            (Operation::ReKey, true),
+            (Operation::ReKeyKeyPair, true),
+            (Operation::DeriveKey, real),
+            (Operation::Certify, certifies),
+            (Operation::ReCertify, self.issues),
+            (Operation::Locate, true),
+            (Operation::Get, true),
+            (Operation::GetAttributes, true),
+            (Operation::AddAttribute, true),
+            (Operation::SetAttribute, true),
+            (Operation::ModifyAttribute, true),
+            (Operation::DeleteAttribute, true),
+            (Operation::Activate, true),
+            (Operation::Deactivate, true),
+            (Operation::Revoke, true),
+            (Operation::Destroy, true),
+            (Operation::Query, true),
+            (Operation::DiscoverVersions, true),
+            (Operation::Encrypt, true),
+            (Operation::Decrypt, true),
+            (
+                Operation::Sign,
+                self.signs_tokens || real || self.signs || self.computes,
+            ),
+            (Operation::SignatureVerify, real || self.signs),
+            (Operation::Export, export),
+            (Operation::Import, export),
+            (Operation::GetConstraints, settings),
+            (Operation::SetConstraints, settings),
+            (Operation::SetDefaults, settings),
+            (Operation::Encapsulate, real),
+            (Operation::Decapsulate, real),
+        ]
+        .into_iter()
+        .filter(|(operation, does)| {
+            *does
+                && spec::Enumeration::entry(*operation)
+                    .versions
+                    .contains(version)
+        })
+        .map(|(operation, _)| operation)
+        .collect()
+    }
+
     fn query(&self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = QueryRequest::decode(fields, version).map_err(invalid)?;
         let asked = |function: QueryFunction| request.query_functions.contains(&function.into());
         let mut response = QueryResponse::default();
         if asked(QueryFunction::QueryOperations) {
-            response.operations = [
-                Operation::Create,
-                Operation::Register,
-                Operation::Get,
-                Operation::GetAttributes,
-                Operation::Locate,
-                Operation::Activate,
-                Operation::Revoke,
-                Operation::Destroy,
-                Operation::AddAttribute,
-                Operation::SetAttribute,
-                Operation::ModifyAttribute,
-                Operation::DeleteAttribute,
-                Operation::ReKey,
-                Operation::ReKeyKeyPair,
-                Operation::Encrypt,
-                Operation::Decrypt,
-                Operation::DiscoverVersions,
-                Operation::Query,
-            ]
-            .into_iter()
-            .map(Into::into)
-            .collect();
-            if self.moves == moving::Moves::ExportAndImport {
-                let both = [Operation::Export, Operation::Import];
-                response.operations.extend(both.map(Enumerated::Known));
-            }
+            let all = self.does(version).into_iter();
+            response.operations = all.map(Enumerated::Known).collect();
         }
         if asked(QueryFunction::QueryObjects) {
             response.object_types = vec![
