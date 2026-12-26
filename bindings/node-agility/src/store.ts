@@ -156,7 +156,7 @@ function connectionToC(connection: Connection | OptionsConnection, arena: Arena)
         encoded.fill(0);
       }
     }
-    return struct.set('options', optionsToC(rest as Options, arena).address).address;
+    return struct.set('options', optionsToC(rest, arena).address).address;
   }
   const given = fields(connection, CONNECTION, 'a Connection');
   for (const name of ['certificateFile', 'keyFile'] as const) {
