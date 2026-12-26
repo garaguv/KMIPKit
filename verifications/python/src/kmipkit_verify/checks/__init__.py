@@ -13,6 +13,8 @@ from . import (
     objects,
     operations,
     policies,
+    policy_places,
+    signing,
     versions,
 )
 
@@ -28,5 +30,7 @@ __all__ = [
     "objects",
     "operations",
     "policies",
+    "policy_places",
+    "signing",
     "versions",
 ]

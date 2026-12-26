@@ -603,6 +603,10 @@ class Session:
         request."""
         return self._failure is not None and self._failure.kind is Kind.REFUSED
 
+    def was_not_in_version(self) -> bool:
+        """Whether it failed because its KMIP version does not have what it asks."""
+        return self._failure is not None and self._failure.kind is Kind.NOT_IN_VERSION
+
     def refusal_step(self) -> str:
         """The step of that refusal."""
         if self._failure is None or self._failure.kind is not Kind.REFUSED:

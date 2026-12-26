@@ -126,7 +126,8 @@ FLAGS: tuple[tuple[str, str, str], ...] = (
     (
         "issuer",
         "ID",
-        "agility: the certificate of the authority in the server that issues certificates.",
+        "agility: the certificate of the authority in the server that issues certificates. The "
+        "private key of that authority has to be Active.",
     ),
     (
         "file-size",

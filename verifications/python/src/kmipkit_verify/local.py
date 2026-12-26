@@ -22,6 +22,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import hmac as std_hmac
+import ipaddress
 import warnings
 from enum import Enum
 from pathlib import Path
@@ -669,6 +670,51 @@ def certificate_request(key: PrivateKey, common_name: str) -> bytes | None:
     except (ValueError, TypeError) as error:
         _failed(error)
         return None
+
+
+def of_this_machine() -> tuple[bytes, bytes]:
+    """A certificate of this machine alone (`127.0.0.1`) and its key, in PEM: its
+    own authority, for a server and a client that this program starts."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = _subject("127.0.0.1")
+    address = x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))])
+    certificate_ = (
+        _for_a_day(key.public_key(), name)
+        .subject_name(name)
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .add_extension(address, critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    return certificate_.public_bytes(serialization.Encoding.PEM), key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+
+
+def certificate_for(public: Any, host: str) -> bytes:
+    """A certificate for `public`, whose private key is not here, in PEM: its
+    authority is a key of this run."""
+    names = x509.SubjectAlternativeName([x509.DNSName(host)])
+    certificate_ = (
+        _for_a_day(public, _subject("kmipkit-interop authority"))
+        .subject_name(x509.Name([]))
+        .add_extension(names, critical=True)
+        .sign(ec.generate_private_key(ec.SECP256R1()), hashes.SHA256())
+    )
+    return certificate_.public_bytes(serialization.Encoding.PEM)
+
+
+def _for_a_day(public: Any, issuer: x509.Name) -> x509.CertificateBuilder:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return (
+        x509.CertificateBuilder()
+        .issuer_name(issuer)
+        .public_key(public)
+        .serial_number(1)
+        .not_valid_before(now)
+        .not_valid_after(now + datetime.timedelta(days=1))
+    )
 
 
 def pkcs12_archive(key: PrivateKey, password: str) -> bytes | None:

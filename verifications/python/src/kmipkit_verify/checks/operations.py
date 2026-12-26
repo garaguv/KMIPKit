@@ -2363,7 +2363,7 @@ def certify_cosmian_subject(s: Session, argument: Any) -> bool:
     )
 
 
-def _signed_by(issued: x509.Certificate, issuer: x509.Certificate) -> bool | None:
+def signed_by(issued: x509.Certificate, issuer: x509.Certificate) -> bool | None:
     """What X509_verify says: True if the signature of `issued` is the
     issuer's; False if it is not; None if it could not be checked."""
     try:
@@ -2418,7 +2418,7 @@ def certify_request(s: Session, argument: Any) -> bool:
         return False
     # True: the signature is the issuer's; False: it is not; None: it could
     # not be checked.
-    verified = local.ok(s, _signed_by(issued, issuer))
+    verified = local.ok(s, signed_by(issued, issuer))
     if verified is None:
         return False
     return s.ensure(verified, "the certificate is not signed by the issuer")

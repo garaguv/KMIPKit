@@ -277,8 +277,10 @@ def _run() -> int:
             checks.versions.run(session)
             checks.agility.run(session)
             checks.policies.run(session)
+            checks.policy_places.run(session)
             checks.envelope.run(session)
             checks.data.run(session)
+            checks.signing.run(session)
             checks.client.run(session)
         finally:
             session.close()
