@@ -152,14 +152,14 @@ rules:
 
   # Source: SP 800-57 section 5.6.1.1, table 2 (RSA, DSA, DH, MQV, ECDSA,
   # EdDSA); FIPS 203, 204 and 205. Checked in the text. X25519 and X448 are
-  # not named there, so they are not here. DSA is, since Revision 5 has it;
-  # FIPS 186-5 (2023) came later: whether it still takes DSA for new
-  # signatures was not checked. Take DSA out if you do not use it.
+  # not named there, so they are not here. DSA is not here either, though
+  # Revision 5 has it: FIPS 186-5 (2023, section 4, checked) approves it only to
+  # verify what was signed before. To register an old DSA public key, add DSA.
   - rule: key-pair-algorithms
     operations: [Create Key Pair, Register, Import]
     object_types: [Private Key, Public Key]
     field: Cryptographic Algorithm
-    allow: [RSA, DSA, DH, EC, ECDSA, ECDH, ECMQV, Ed25519, Ed448,
+    allow: [RSA, DH, EC, ECDSA, ECDH, ECMQV, Ed25519, Ed448,
             ML-KEM-512, ML-KEM-768, ML-KEM-1024,
             ML-DSA-44, ML-DSA-65, ML-DSA-87,
             SLH-DSA-SHA2-128s, SLH-DSA-SHA2-128f, SLH-DSA-SHA2-192s,
