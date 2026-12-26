@@ -13,6 +13,7 @@ import (
 	"io"
 	"net"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"runtime"
 	"strings"
@@ -1508,6 +1509,80 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "any order in 3.0")
 	err = newer.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: -1}})
 	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "a negative size")
+}
+
+// The fields of a vendor go in the request of a batch they were given to,
+// and in no other; those of a response are read there too.
+func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
+	const tag = kmipkit.Tag(0x54FFFF)
+	field := func(value int32) *kmipkit.Item { return kmipkit.Integer(tag, value) }
+	handler := &kmipkit.Handler{
+		OnQuery: func(_ *kmipkit.QueryRequest, _ kmipkit.Version, response *kmipkit.QueryResponse) *kmipkit.Refusal {
+			response.Extensions = []*kmipkit.Item{field(9)}
+			return nil
+		},
+	}
+	transport := &slowTransport{loopBack: loopBack{handler: handler}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	batch := kmipkit.NewBatch()
+	answer := &kmipkit.QueryResponse{}
+	first := batch.Add(query, answer)
+	second := batch.Add(query, nil)
+	asked := batch.AddOperation(0x80000001, []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")})
+	for _, err := range []error{
+		batch.Extensions(second, []*kmipkit.Item{field(1), field(2)}),
+		batch.Extensions(second, []*kmipkit.Item{field(3)}), // Added after those of before.
+		batch.Extensions(asked, []*kmipkit.Item{field(4)}),
+		batch.Ephemeral(asked),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	expect(t, kindOf(batch.Extensions(3, nil)) == kmipkit.StatusInvalidArgument, "a receipt of no request")
+	expect(t, kindOf(batch.Extensions(-1, nil)) == kmipkit.StatusInvalidArgument, "a negative receipt")
+	results, err := client.SendBatch(ctx, batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, results.Err(first) == nil && len(answer.Extensions) == 1 && answer.Extensions[0].Number == 9, "of the response")
+
+	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent [][]int64
+	var last *kmipkit.Item
+	for _, item := range message.Items {
+		if item.Tag != kmipkit.TagBatchItem {
+			continue
+		}
+		last = item
+		values := []int64{}
+		for _, each := range item.Child(kmipkit.TagRequestPayload).Items {
+			if each.Tag == tag {
+				values = append(values, each.Number)
+			}
+		}
+		sent = append(sent, values)
+	}
+	expect(t, reflect.DeepEqual(sent, [][]int64{{}, {1, 2, 3}, {4}}), fmt.Sprint(sent))
+	payload := last.Child(kmipkit.TagRequestPayload).Items
+	expect(t, len(payload) == 2 && payload[1].Tag == tag, "after the fields of the operation")
+	expect(t, last.Child(kmipkit.TagEphemeral) != nil, "an operation of a vendor can be ephemeral")
+
+	// A nil field is refused, and nothing is sent.
+	exchanges := transport.exchanges
+	if err := batch.Extensions(first, []*kmipkit.Item{nil}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.SendBatch(ctx, batch)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && transport.exchanges == exchanges, "a nil field")
 }
 
 // An operation of a vendor, alone, in a batch and through a pool: the

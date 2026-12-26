@@ -48,7 +48,8 @@ console.log(vendorValue('Cosmian KMS', Tag.BLOCK_CIPHER_MODE, 'GCMSIV').toString
 - A vendor's value goes where the standard ones go. A vendor's tag makes an
   `Item`, and goes among attributes with `addItem`.
 - A field of the request with a vendor's tag goes in `call: { extensions:
-  [item] }`.
+  [item] }`, or, in a batch, to one request with
+  `batch.extensions(receipt, [item])`.
 - What a response has with a vendor's tag is in `response.extensions`, or
   among its attributes.
 

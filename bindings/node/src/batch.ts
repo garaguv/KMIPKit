@@ -84,6 +84,7 @@ export class Batch extends Operations<'batch'> {
   options: BatchOptions;
   readonly #requests: Request<Response>[] = [];
   readonly #ephemeral = new Set<number>();
+  readonly #extensions = new Map<number, readonly Item[]>();
 
   constructor(options: BatchOptions = {}) {
     super();
@@ -98,6 +99,12 @@ export class Batch extends Operations<'batch'> {
   /** The indexes of those `ephemeral` marked. */
   get ephemeralRequests(): ReadonlySet<number> {
     return new Set(this.#ephemeral);
+  }
+
+  /** The fields of a vendor `extensions` gave to the request at `index`.
+   * @internal */
+  extensionsOf(index: number): readonly Item[] {
+    return this.#extensions.get(index) ?? [];
   }
 
   /** How many requests it has. */
@@ -142,9 +149,22 @@ export class Batch extends Operations<'batch'> {
    *
    * KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*. A
    * `RangeError` if `receipt` is not of a request of this batch. */
-  ephemeral(receipt: Receipt<Response>): void {
+  ephemeral(receipt: Receipt<Response | Item>): void {
     ofThisBatch(receipt, this);
     this.#ephemeral.add(receipt.index);
+  }
+
+  /** Adds fields of a vendor to the request `receipt` was given for, after the fields it has: what
+   * `Call.extensions` is for a request sent alone. No other request of the batch has them. Called
+   * again for the same request, it adds after those of before. A `RangeError` if `receipt` is not of
+   * a request of this batch. It needs kmipkit_c 1.4.0. */
+  extensions(receipt: Receipt<Response | Item>, fields: readonly Item[]): void {
+    ofThisBatch(receipt, this);
+    const { index } = receipt;
+    this.#extensions.set(index, [
+      ...this.extensionsOf(index),
+      ...vendorPayload(fields, 'extensions'),
+    ]);
   }
 }
 
@@ -250,6 +270,22 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
       const given = callToC(call, keep);
       attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));
     }
+    const mark = (index: number, receipt: number) => {
+      if (ephemeral.has(index)) {
+        attempt(keep, (error) => lib().kmip_batch_set_ephemeral(handle, receipt, error));
+      }
+      const extensions = batch.extensionsOf(index);
+      if (extensions.length > 0) {
+        needs('1.4.0', 'Batch.extensions');
+        const items = keep.array(
+          'p',
+          extensions.map((each) => keep.item(each)),
+        );
+        attempt(keep, (error) =>
+          lib().kmip_batch_set_extensions(handle, receipt, items, extensions.length, error),
+        );
+      }
+    };
     const sent = batch.requests.map((request, index) => {
       const receipt = keep.cell('z');
       if (request instanceof VendorRequest) {
@@ -259,6 +295,7 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
         attempt(keep, (error) =>
           lib().kmip_batch_add_operation(handle, operation, payload, receipt.address, error),
         );
+        mark(index, receipt.get('value'));
         return { receipt: receipt.get('value'), operation, response: null };
       }
       const { operation, response } = specificationOf(request);
@@ -266,11 +303,7 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
       attempt(keep, (error) =>
         lib().kmip_batch_add(handle, operation, c.address, receipt.address, error),
       );
-      if (ephemeral.has(index)) {
-        attempt(keep, (error) =>
-          lib().kmip_batch_set_ephemeral(handle, receipt.get('value'), error),
-        );
-      }
+      mark(index, receipt.get('value'));
       return { receipt: receipt.get('value'), operation, response: response() };
     });
     return { batch, sent };

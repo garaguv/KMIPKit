@@ -930,6 +930,52 @@ VENDOR_OPERATION = 0x8000_0001
 """The one of a vendor the server of the tests has: it answers its payload."""
 
 
+def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
+    sent: list[Item] = []
+
+    def field(value: int) -> Item:
+        return Item.integer(0x54FFFF, value)
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(Item.decode(request))
+            return super().exchange(request)
+
+    class Extended(Handler):
+        def on_query(
+            self, request: QueryRequest, version: int, response: QueryResponse
+        ) -> QueryResponse | None:
+            return dataclasses.replace(response, extensions=(field(9),))
+
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    batch = Batch()
+    first = batch.add(query)
+    second = batch.add(query)
+    asked = batch.add_operation(VENDOR_OPERATION, [Item.text(Tag.COMMENT, "hello")])
+    batch.extensions(second, [field(1), field(2)])
+    batch.extensions(second, [field(3)])  # Added after those of before.
+    batch.extensions(asked, [field(4)])
+    batch.ephemeral(asked)
+    with pytest.raises(ValueError, match="receipt"):
+        batch.extensions(Batch().add(query), [field(5)])
+    with pytest.raises(TypeError, match="extensions"):
+        batch.extensions(first, cast(Any, None))
+    with pytest.raises(TypeError, match="extensions"):
+        batch.extensions(first, cast(Any, [None]))
+    with Client.over(Keeping(Extended()), Version.V2_1) as client:
+        results = client.send_batch(batch)
+    # Those of a response are read there too.
+    assert [each.value for each in results.get(first).extensions] == [9]
+    items = [each for each in sent[0] if each.tag == Tag.BATCH_ITEM]
+    payloads = [each.child(Tag.REQUEST_PAYLOAD) for each in items]
+    fields = [
+        [each.value for each in payload or () if each.tag == 0x54FFFF] for payload in payloads
+    ]
+    assert fields == [[], [1, 2, 3], [4]]
+    assert [each.tag for each in payloads[2] or ()] == [Tag.COMMENT, 0x54FFFF]
+    assert items[2].child(Tag.EPHEMERAL) is not None
+
+
 def test_an_operation_of_a_vendor(servers: Servers) -> None:
     hello = Item.text(Tag.COMMENT, "hello")
     small = HeaderFields(maximum_response_size=64)

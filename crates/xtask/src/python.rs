@@ -1041,6 +1041,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_batch_add_operation"
         | "kmip_batch_get_payload"
         | "kmip_batch_set_any_order"
+        | "kmip_batch_set_extensions"
         | "kmip_error_get_values"
         | "kmip_item_decode_with"
         | "kmip_item_describe_naming"

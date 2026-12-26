@@ -16,6 +16,7 @@ product, Cosmian KMS. This page is how Java spells it.
 | `Attributes.addItem(item)` | A vendor's attribute, sent among the others. |
 | `getAttributes(id).attribute(reference)`, `deleteAttribute(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.extension(item)` | A vendor's field of a request, sent after the request's own. |
+| `Batch.extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.extensions()` | The vendor's fields of a response, as items. |
 | `Kmip.vendorTag`, `Kmip.vendorValue`, `Kmip.vendorProducts()` | The same numbers found by name, at run time. |
 | `Kmip.vendorTags(product)`, `Kmip.vendorValues(product)` | Everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on). |

@@ -251,12 +251,13 @@ def check_request(request: object) -> None:
         raise TypeError(f"expected a request of an operation, not {type(request).__name__}")
 
 
-def vendor_payload(payload: Any) -> tuple[Item, ...]:
-    """The fields of the payload of an operation of a vendor, checked."""
-    fields = tuple(_sequence(payload, "payload"))
+def vendor_payload(payload: Any, what: str = "payload") -> tuple[Item, ...]:
+    """The fields of the payload of an operation of a vendor, or those of a
+    vendor of another request, checked."""
+    fields = tuple(_sequence(payload, what))
     for field in fields:
         if not isinstance(field, Item):
-            raise TypeError(f"payload is of Item, not {type(field).__name__}")
+            raise TypeError(f"{what} is of Item, not {type(field).__name__}")
     return fields
 
 

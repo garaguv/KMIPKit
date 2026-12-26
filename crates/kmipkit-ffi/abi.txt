@@ -365,6 +365,7 @@ function kmip_batch_set_asynchronous(kmip_batch *, uint32_t, kmip_error **) -> k
 function kmip_batch_set_call(kmip_batch *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_batch_set_ephemeral(kmip_batch *, size_t, kmip_error **) -> kmip_status
 function kmip_batch_set_error_continuation(kmip_batch *, uint32_t, kmip_error **) -> kmip_status
+function kmip_batch_set_extensions(kmip_batch *, size_t, const kmip_item *const *, size_t, kmip_error **) -> kmip_status
 opaque kmip_blind_index
 function kmip_blind_index_fingerprint(const kmip_blind_index *, const uint8_t *, size_t, char **, kmip_error **) -> kmip_status
 function kmip_blind_index_free(kmip_blind_index *) -> void

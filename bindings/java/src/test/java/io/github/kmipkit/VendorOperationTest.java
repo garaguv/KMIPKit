@@ -68,6 +68,49 @@ class VendorOperationTest {
         assertEquals(3, sent.size());
     }
 
+    private static Item field(int value) {
+        return Item.integer(0x54FFFF, value);
+    }
+
+    @Test
+    void theFieldsOfAVendorGoInOneRequestOfABatch() {
+        List<Item> sent = new ArrayList<>();
+        Handler handler = new Handler().onQuery((query, version, answer) -> new QueryResponse(
+            answer.operations(), null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+            null, null, null, List.of(field(9)), null));
+        Transport keeping = request -> {
+            sent.add(Item.decode(Encoding.TTLV, request));
+            return Kmip.respond(handler, request).reply();
+        };
+        QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS));
+        try (Client client = Client.over(keeping, KmipVersion.V2_1);
+                Batch batch = client.batch();
+                Batch other = client.batch()) {
+            Receipt<QueryResponse> first = batch.add(query);
+            Receipt<QueryResponse> second = batch.add(query);
+            Receipt<?> asked = batch.addOperation(VENDOR_OPERATION, HELLO);
+            // The second time, added after those of before.
+            batch.extensions(second, List.of(field(1), field(2))).extensions(second, List.of(field(3)));
+            batch.extensions(asked, List.of(field(4))).ephemeral(asked);
+            Receipt<QueryResponse> stray = other.add(query);
+            assertThrows(IllegalArgumentException.class, () -> batch.extensions(stray, List.of(field(5))));
+            assertThrows(NullPointerException.class, () -> batch.extensions(first, null));
+            BatchResults results = batch.send();
+            // Those of a response are read there too.
+            assertEquals(9, results.get(first).extensions().get(0).integerValue());
+            assertThrows(IllegalArgumentException.class, () -> batch.extensions(first, List.of(field(6))));
+        }
+        List<Item> items = sent.get(0).childrenWith(Tag.BATCH_ITEM);
+        List<List<Integer>> fields = items.stream()
+            .map(item -> item.child(Tag.REQUEST_PAYLOAD).childrenWith(0x54FFFF).stream()
+                .map(Item::integerValue).toList())
+            .toList();
+        assertEquals(List.of(List.of(), List.of(1, 2, 3), List.of(4)), fields);
+        assertEquals(List.of(Tag.COMMENT, 0x54FFFF),
+            items.get(2).child(Tag.REQUEST_PAYLOAD).children().stream().map(Item::tag).toList());
+        assertTrue(items.get(2).child(Tag.EPHEMERAL) != null);
+    }
+
     @Test
     void anOperationOfAVendor() {
         TestServer server = TestServer.get();

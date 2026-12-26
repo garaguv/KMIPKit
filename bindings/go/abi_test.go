@@ -113,6 +113,7 @@ var noWrapper = map[string]string{
 	"kmip_batch_add_operation":               "called by shim.c through a reference that may be null",
 	"kmip_batch_get_payload":                 "called by shim.c through a reference that may be null",
 	"kmip_batch_set_any_order":               "called by shim.c through a reference that may be null",
+	"kmip_batch_set_extensions":              "called by shim.c through a reference that may be null",
 	"kmip_async_send_operation":              "called by shim.c through a reference that may be null",
 	"kmip_message_length":                    "called by shim.c through a reference that may be null",
 

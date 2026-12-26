@@ -408,6 +408,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_batch_add_operation
 #pragma weak kmip_batch_get_payload
 #pragma weak kmip_batch_set_any_order
+#pragma weak kmip_batch_set_extensions
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_send_operation
 #pragma weak kmip_async_pool_in_use
@@ -938,6 +939,13 @@ kmip_status kmipkit_go_batch_get_payload(const kmip_batch_results *results, size
 kmip_status kmipkit_go_batch_set_any_order(kmip_batch *batch, bool any_order, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_batch_set_any_order)(batch, any_order, error);
+}
+
+kmip_status kmipkit_go_batch_set_extensions(kmip_batch *batch, size_t receipt,
+                                            const kmip_item *const *extensions, size_t count,
+                                            kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_batch_set_extensions)(batch, receipt, extensions, count, error);
 }
 
 #ifndef KMIP_NO_ASYNC

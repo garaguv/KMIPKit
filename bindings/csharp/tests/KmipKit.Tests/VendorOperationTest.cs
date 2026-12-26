@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using Xunit;
@@ -15,6 +16,8 @@ public sealed class VendorOperationTest
     private const uint VendorOperation = 0x80000001;
     private const uint Unknown = 0x80000002;
     private static readonly Item[] _hello = [Item.Text(Tag.Comment, "hello")];
+
+    static VendorOperationTest() => TestServer.EnsureLibraryLoaded();
 
     [Fact]
     public void TheFieldsOfTheHeaderAProgramSaysArrive()
@@ -60,6 +63,40 @@ public sealed class VendorOperationTest
         refused.Add(query);
         Assert.Equal(ErrorKind.InvalidRequest, Assert.ThrowsAny<KmipException>(() => refused.Send()).Kind);
         Assert.Equal(3, transport.Sent.Count);
+    }
+
+    [Fact]
+    public void TheFieldsOfAVendorGoInOneRequestOfABatch()
+    {
+        static Item Field(int value) => Item.Integer(0x54FFFF, value);
+        var transport = new KeepingTransport(new Handler().OnQuery((_, _, answer) => new QueryResponse(
+            answer.Operations, null, null, null, null, null, null, null, null, null, null, null, null,
+            null, null, extensions: [Field(9)])));
+        QueryRequest query = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        using var other = client.Batch();
+        var first = batch.Add(query);
+        var second = batch.Add(query);
+        OperationReceipt asked = batch.AddOperation(VendorOperation, _hello);
+        // The second time, added after those of before.
+        batch.Extensions(second, [Field(1), Field(2)]).Extensions(second, [Field(3)]);
+        batch.Extensions(asked, [Field(4)]).Ephemeral(asked);
+        var stray = other.Add(query);
+        Assert.Throws<ArgumentException>(() => batch.Extensions(stray, [Field(5)]));
+        Assert.Throws<ArgumentNullException>(() => batch.Extensions(first, null!));
+        Assert.ThrowsAny<KmipException>(() => batch.Extensions(first, [null!]));
+        BatchResults results = batch.Send();
+        // Those of a response are read there too.
+        Assert.Equal(9, Assert.Single(results.Get(first).Extensions).IntegerValue);
+        Assert.Throws<ArgumentException>(() => batch.Extensions(first, [Field(6)]));
+
+        IReadOnlyList<Item> items = Assert.Single(transport.Messages).ChildrenWith(Tag.BatchItem);
+        var fields = items.Select(item => item.Child(Tag.RequestPayload)!.ChildrenWith(0x54FFFF)
+            .Select(each => each.IntegerValue!.Value).ToArray()).ToArray();
+        Assert.Equal<int[]>([[], [1, 2, 3], [4]], fields);
+        Assert.Equal([Tag.Comment, 0x54FFFFu], items[2].Child(Tag.RequestPayload)!.Children.Select(each => each.Tag));
+        Assert.NotNull(items[2].Child(Tag.Ephemeral));
     }
 
     [Fact]
@@ -112,14 +149,16 @@ public sealed class VendorOperationTest
         await Assert.ThrowsAsync<KmipServerException>(() => pool.SendOperationAsync(Unknown, []));
     }
 
-    private sealed class KeepingTransport : ITransport
+    private sealed class KeepingTransport(Handler? handler = null) : ITransport
     {
-        public List<Item> Sent { get; } = [];
+        public List<Item> Messages { get; } = [];
+
+        public List<Item> Sent => Messages.ConvertAll(message => message.Child(Tag.RequestHeader)!);
 
         public byte[] Exchange(byte[] request)
         {
-            Sent.Add(Item.Decode(Encoding.Ttlv, request).Child(Tag.RequestHeader)!);
-            return Kmip.Respond(new Handler(), request).Bytes;
+            Messages.Add(Item.Decode(Encoding.Ttlv, request));
+            return Kmip.Respond(handler ?? new Handler(), request).Bytes;
         }
     }
 }

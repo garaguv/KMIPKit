@@ -48,9 +48,11 @@ for an encoding it did not arrive in.
 batch ([identifiers](requests.md#identifiers-id)).
 
 `batch.settings(...)`, `batch.call_options(...)` and `batch.asynchronous(...)`
-add up: each keeps what the others said. A batch takes no `extensions` nor
-`values_as_given`: `call_options` throws `InvalidArgumentError` if either is set.
-Send a request that needs them on its own.
+add up: each keeps what the others said. `call_options` throws
+`InvalidArgumentError` if `extensions` or `values_as_given` is set. Fields of a
+vendor are of one request: `batch.extensions(receipt, {item})` sends them after
+the fields of that request, and of no other, and adds when it is called again
+(from 1.4.0 on). Send a request that needs `values_as_given` on its own.
 
 A batch is sent once, also if the sending fails: using it again throws
 `ClosedError`. Ask the client or the pool for another. If the client is closed,

@@ -253,14 +253,35 @@ impl<'c, C> Batch<'c, C> {
         } else {
             EphemeralSetting::Flag(true)
         };
+        self.item_of(receipt, Tag::Ephemeral)?.ephemeral = Some(setting);
+        Ok(())
+    }
+
+    /// Adds fields of a vendor to the payload of the request `receipt` was
+    /// given for, after the fields it has: what
+    /// [`Call::extension_field`](super::Call::extension_field) is for a
+    /// request sent alone. No other request of the batch has them. Called
+    /// again for the same request, it adds after those of before. Fails if
+    /// `receipt` is of another batch.
+    pub fn extensions<O>(&mut self, receipt: &Receipt<O>, fields: Vec<Ttlv>) -> Result<(), Error> {
+        let item = self.item_of(receipt, Tag::RequestPayload)?;
+        item.payload.extend(fields);
+        Ok(())
+    }
+
+    /// The request `receipt` was given for; `tag` is what its error names.
+    fn item_of<O>(
+        &mut self,
+        receipt: &Receipt<O>,
+        tag: Tag,
+    ) -> Result<&mut RequestBatchItem, Error> {
         if receipt.batch != self.id {
             return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
-                tag: Tag::Ephemeral.into(),
+                tag: tag.into(),
                 reason: "the receipt is not of a request of this batch".into(),
             }));
         }
-        self.items[receipt.index].ephemeral = Some(setting);
-        Ok(())
+        Ok(&mut self.items[receipt.index])
     }
 
     /// Says what the server does with the rest of the batch when a request

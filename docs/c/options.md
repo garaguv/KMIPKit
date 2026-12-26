@@ -405,7 +405,8 @@ A batch has its settings as functions:
 `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a
 `kmip_call` (and its `exchange_timeout_ms` and
 `client_correlation_value`) for the message of the batch (its `extensions` and
-`values_as_given` must be empty: they belong to each request)
+`values_as_given` must be empty: they belong to each request, and
+`kmip_batch_set_extensions` gives the first to one)
 ([batches](batches.md)).
 
 ## The fields of the request header

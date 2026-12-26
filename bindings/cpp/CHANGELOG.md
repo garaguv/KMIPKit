@@ -64,6 +64,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ([settings](../../docs/cpp/settings.md#the-fields-of-the-request-header)).
 - `Batch::any_order`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).
+- `Batch::extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `CallOptions::extensions` gives them to one sent alone.
 - `ClosedError`, an `InvalidArgumentError`: an object used after its `close()`, or a
   batch after it was sent.
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one

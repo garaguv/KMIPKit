@@ -1045,6 +1045,10 @@ static void call_kmip_batch_set_ephemeral(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, size_t, kmip_error **))f)(a[0].p, (size_t)a[1].u, a[2].p);
 }
+static void call_kmip_batch_set_extensions(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_batch *, size_t, const kmip_item *const *, size_t, kmip_error **))f)(a[0].p, (size_t)a[1].u, a[2].p, (size_t)a[3].u, a[4].p);
+}
 static void call_kmip_batch_send(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, kmip_batch_results **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -3989,6 +3993,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_batch_add", call_kmip_batch_add, "puppp", 'u'},
     {"kmip_batch_add_operation", call_kmip_batch_add_operation, "puppp", 'u'},
     {"kmip_batch_set_ephemeral", call_kmip_batch_set_ephemeral, "pzp", 'u'},
+    {"kmip_batch_set_extensions", call_kmip_batch_set_extensions, "pzpzp", 'u'},
     {"kmip_batch_send", call_kmip_batch_send, "ppp", 'u'},
     {"kmip_batch_get", call_kmip_batch_get, "pzupp", 'u'},
     {"kmip_batch_get_payload", call_kmip_batch_get_payload, "pzpp", 'u'},

@@ -366,9 +366,9 @@ export function headerFieldsToC(given: HeaderFields, keep: Arena, what: string):
 }
 
 /** The fields of the payload of an operation of a vendor, checked. */
-export function vendorPayload(payload: readonly Item[]): readonly Item[] {
-  return list(payload, 'payload').map((each) => {
-    if (!(each instanceof Item)) throw new TypeError(`payload is of Item, not ${kindOf(each)}`);
+export function vendorPayload(payload: readonly Item[], what = 'payload'): readonly Item[] {
+  return list(payload, what).map((each) => {
+    if (!(each instanceof Item)) throw new TypeError(`${what} is of Item, not ${kindOf(each)}`);
     return each;
   });
 }

@@ -84,6 +84,8 @@ its shared library: the notes of each release say which release of
   ([settings](../../docs/go/settings.md#the-fields-of-the-request-header)).
 - `Batch.AnyOrder`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).
+- `Batch.Extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `CallOptions.Extensions` gives them to one sent alone.
 - `ErrClosed`: what `errors.Is` finds in the error of an object used after its
   `Close`.
 - `TransferOptions.OnlyThese`: `Only` is the whole list, even if it is empty. Without

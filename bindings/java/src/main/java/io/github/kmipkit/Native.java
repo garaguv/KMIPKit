@@ -3052,9 +3052,9 @@ final class Native {
      * Sends the batch as {@code call} says (from {@code KMIP_CALL_INIT}): its
      * {@code asynchronous}, as {@code kmip_batch_set_asynchronous}, its settings
      * ({@code tag_names}, {@code mask_names}...) and its {@code header_fields}, which come before
-     * those of the connection for the message of the batch. A batch has no fields of a
-     * vendor of its own nor values sent as given: {@code extensions} and
-     * {@code values_as_given} must be empty.
+     * those of the connection for the message of the batch. Its {@code extensions} and
+     * {@code values_as_given} must be empty: fields of a vendor are of one request
+     * ({@code kmip_batch_set_extensions}), and a batch has no values sent as given.
      */
     static int kmip_batch_set_call(MemorySegment batchPointer, MemorySegment call, MemorySegment error) {
         try {
@@ -3113,6 +3113,25 @@ final class Native {
     static int kmip_batch_set_ephemeral(MemorySegment batchPointer, long receipt, MemorySegment error) {
         try {
             return (int) KMIP_BATCH_SET_EPHEMERAL.invokeExact(batchPointer, receipt, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BATCH_SET_EXTENSIONS =
+        Library.function("kmip_batch_set_extensions", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Adds {@code count} fields of a vendor to the payload of the request with
+     * receipt {@code receipt}, after the fields it has: what {@code kmip_call.extensions} is
+     * for a request sent alone. No other request of the batch has them. The items
+     * are copied, and are still the caller's. Called again for the same request,
+     * it adds after those of before. Fails if {@code receipt} is beyond the requests of
+     * this batch; a receipt of another batch is not detected.
+     */
+    static int kmip_batch_set_extensions(MemorySegment batchPointer, long receipt, MemorySegment extensions, long count, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_SET_EXTENSIONS.invokeExact(batchPointer, receipt, extensions, count, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6453,6 +6472,7 @@ final class Native {
         "kmip_batch_add",
         "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
+        "kmip_batch_set_extensions",
         "kmip_batch_send",
         "kmip_batch_get",
         "kmip_batch_get_payload",

@@ -203,8 +203,12 @@ server to undo those already performed, where it can.
   [`CallOptions`](settings.md#a-batch) how the message is written and its
   response read, before what the connection and its profile say. A batch
   that says nothing is written as the connection says (an example
-  [below](#a-batchs-own-settings)). It has no `Extensions` and no
-  `ValuesAsGiven`: a request that needs one is sent alone.
+  [below](#a-batchs-own-settings)). It has no `ValuesAsGiven`: a request
+  that needs it is sent alone.
+- **Vendor fields** are given to one request:
+  `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the
+  fields of that request, and of no other. Called again, it adds. From 1.4.0
+  on ([vendors](vendors.md#sending)).
 - **Each response names its object.** A response to a request on one
   object must name the object the request named, and one to a request by
   the ID placeholder an object an earlier request of the batch was

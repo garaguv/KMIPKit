@@ -14,6 +14,7 @@ page. [vendors.md](../vendors.md) explains the cross-language rules and
 | `Attributes.AddItem(item)` | Adds a vendor attribute alongside standard attributes. |
 | `GetAttributes(id).WithAttribute(reference)`, `DeleteAttribute(id, reference)` | Queries or deletes a vendor attribute by *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.WithExtension(item)` | Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut). |
+| `Batch.Extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.Extensions` | Vendor extension items returned in a response. |
 | `Kmip.VendorProduct`, `Kmip.VendorProducts`, `Kmip.VendorTag`, `Kmip.VendorValue` | Runtime vendor registry lookups. |
 | `Kmip.VendorTags(product)`, `Kmip.VendorValues(product)` | Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on). |

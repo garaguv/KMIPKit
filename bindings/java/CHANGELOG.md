@@ -68,6 +68,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   ([settings](../../docs/java/settings.md#the-fields-of-the-request-header)).
 - `Batch.anyOrder`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).
+- `Batch.extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `Call.extension` gives them to one sent alone.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`addActivationDate`, `addUsageLimits`...), and what reads it (`activationDate()`, `usageLimits()`...), with
   no tag

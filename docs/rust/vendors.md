@@ -46,7 +46,8 @@ client
   is `Attribute::Other(item)`, sent as it is. `extension_field` adds a
   field of the request payload, not an attribute; it belongs to the call,
   not to the request structure: a request put in a `Batch` with
-  `into_request()` does not carry it.
+  `into_request()` does not carry it. There, `Batch::extensions(&receipt,
+  fields)` gives it to one request.
 
 ## Vendor attributes by vendor and name
 

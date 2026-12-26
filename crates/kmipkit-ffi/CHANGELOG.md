@@ -71,6 +71,8 @@ says so, and the heading of the release gives the new number.
   ([settings](../../docs/c/options.md#the-fields-of-the-request-header)).
 - `kmip_batch_set_any_order`: lets the server perform the requests of a batch
   in any order (KMIP 2.0 and 2.1).
+- `kmip_batch_set_extensions`: fields of a vendor for one request of a batch, as
+  `kmip_call.extensions` gives them to one sent alone.
 - A `kmip_retry` whose `attempts` is 0, and which gives another field, writes a
   warning in the logs: the other fields do nothing.
 - A function for each of the 122 attributes of KMIP, to add it to a list

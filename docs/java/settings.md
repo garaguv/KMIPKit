@@ -383,8 +383,9 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`,
 `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
-batch ([batches](batches.md#the-settings-of-a-batch)). It has no `extension`
-and no `valuesAsGiven`: a request that needs one is sent alone. One setter is
+batch ([batches](batches.md#the-settings-of-a-batch)). It has
+no `valuesAsGiven`: a request that needs it is sent alone.
+`extensions(Receipt, List)` gives fields of a vendor to one of its requests. One setter is
 the batch's alone: `onError(int)`, what the server does with the rest when a
 request fails
 ([each request has its own outcome](batches.md#each-request-has-its-own-outcome)).

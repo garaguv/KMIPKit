@@ -72,6 +72,8 @@ of the package (docs/releases.md).
   ([settings](../../docs/python/settings.md#the-fields-of-the-request-header)).
 - `Batch(any_order=True)`: lets the server perform the requests of a batch in
   any order (KMIP 2.0 and 2.1).
+- `Batch.extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `Call.extensions` gives them to one sent alone.
 - `ClosedError`, a `ValueError`: an object used after its `close()`.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with

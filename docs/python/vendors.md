@@ -71,7 +71,8 @@ print(hex(vendor_value("Cosmian KMS", Tag.BLOCK_CIPHER_MODE, "GCMSIV")))
   them. A vendor's tag makes an `Item` like any other, and goes in an
   `Attributes` list with `add_item`.
 - A field of the request payload with a vendor's tag goes in
-  `Call(extensions=[...])` ([requests](requests.md#more-than-the-fields-call)).
+  `Call(extensions=[...])` ([requests](requests.md#more-than-the-fields-call)),
+  or, in a batch, to one request with `batch.extensions(receipt, [...])`.
 - What a response has with a vendor's tag is kept, as items: the fields of
   its payload in `response.extensions`, the attributes in its `Attributes`
   like any other. Read them with `child`, `find` and the getters of

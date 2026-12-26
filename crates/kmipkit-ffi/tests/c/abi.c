@@ -2679,6 +2679,100 @@ static void test_vendor_operation(void)
     CHECK(answered);
 }
 
+#define VENDOR_FIELD 0x54FFFFu
+
+/* Three requests: the fields of a vendor go in the second, where the test
+ * server refuses them by their tag, and in the third, whose payload it
+ * answers. */
+static void fill_with_fields(kmip_batch *batch)
+{
+    kmip_error *error = NULL;
+    kmip_item *payload = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
+    CHECK(kmip_item_add(payload, kmip_item_text(KMIP_TAG_COMMENT, "hello")));
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
+    query.query_functions.items = functions;
+    query.query_functions.count = 1;
+    OK(kmip_batch_set_error_continuation(batch, KMIP_BATCH_ERROR_CONTINUATION_OPTION_CONTINUE,
+                                         &error));
+    size_t receipts[3];
+    OK(kmip_batch_add_query(batch, &query, &receipts[0], &error));
+    OK(kmip_batch_add_query(batch, &query, &receipts[1], &error));
+    OK(kmip_batch_add_operation(batch, VENDOR_OPERATION, payload, &receipts[2], &error));
+    kmip_item_free(payload);
+
+    kmip_item *field = kmip_item_integer(VENDOR_FIELD, 7);
+    const kmip_item *twice[] = {field, field};
+    OK(kmip_batch_set_extensions(batch, receipts[1], twice, 1, &error));
+    OK(kmip_batch_set_extensions(batch, receipts[2], twice, 2, &error));
+    /* Again: added after those of before. */
+    OK(kmip_batch_set_extensions(batch, receipts[2], twice, 1, &error));
+    OK(kmip_batch_set_extensions(batch, receipts[0], NULL, 0, &error));
+
+    /* What is refused leaves the batch as it was. */
+    const kmip_item *missing[] = {field, NULL};
+    CHECK(kmip_batch_set_extensions(batch, receipts[0], missing, 2, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "extensions") != NULL);
+    kmip_error_free(error);
+    CHECK(kmip_batch_set_extensions(batch, receipts[0], NULL, 1, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_batch_set_extensions(batch, 3, twice, 1, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_batch_set_extensions(NULL, 0, twice, 1, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_item_free(field);
+}
+
+static void check_fields(const kmip_batch_results *results)
+{
+    kmip_error *error = NULL;
+    kmip_query_response queried = KMIP_QUERY_RESPONSE_INIT;
+    OK(kmip_batch_get_query(results, 0, &queried, &error));
+    kmip_response_free(&queried);
+    CHECK(kmip_batch_get_query(results, 1, &queried, &error) == KMIP_STATUS_SERVER);
+    CHECK(strstr(kmip_error_result_message(error), "0x54FFFF") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_item *answer = NULL;
+    OK(kmip_batch_get_payload(results, 2, &answer, &error));
+    CHECK(says_hello(answer) && kmip_item_count(answer) == 4);
+    CHECK(kmip_item_tag(kmip_item_at(answer, 3)) == VENDOR_FIELD);
+    kmip_item_free(answer);
+}
+
+static void on_fields(void *user, kmip_status status, const kmip_batch_results *results,
+                      const kmip_error *error)
+{
+    CHECK(status == KMIP_STATUS_OK && error == NULL);
+    check_fields(results);
+    *(bool *)user = true;
+}
+
+/* The fields of a vendor of one request of a batch. */
+static void test_batch_extensions(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_batch *batch = kmip_batch_new(client);
+    fill_with_fields(batch);
+    kmip_batch_results *results = NULL;
+    OK(kmip_batch_send(batch, &results, &error));
+    check_fields(results);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    kmip_client_free(client);
+
+    bool answered = false;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_new(&opts, 1, &pool, &error));
+    batch = kmip_async_batch_new(pool);
+    fill_with_fields(batch);
+    OK(kmip_async_batch_send(pool, batch, on_fields, &answered, &error));
+    kmip_batch_free(batch);
+    kmip_async_pool_free(pool);
+    CHECK(answered);
+}
+
 static void test_listener_close(void)
 {
     kmip_listener_options listen = KMIP_LISTENER_OPTIONS_INIT;
@@ -4032,15 +4126,36 @@ static void test_profiles_and_settings(void)
     kmip_error_free(error);
     error = NULL;
     kmip_batch_results_free(results);
-    /* A batch has no extensions of its own. */
+    /* A batch has no extensions of its own: they are of one request, with the
+     * names of the vendor as the settings of the batch say. */
     kmip_call extended = KMIP_CALL_INIT;
     const kmip_item *fields[] = {kmip_item_text(0x540002, "x")};
     extended.extensions.items = fields;
     extended.extensions.count = 1;
     CHECK(kmip_batch_set_call(batch, &extended, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "kmip_batch_set_extensions") != NULL);
     kmip_error_free(error);
     error = NULL;
+    /* Cosmian's Certificate Attributes. */
+    const kmip_item *named[] = {kmip_item_structure(0x540001u)};
+    extended.extensions.items = named;
+    extended.extension_names = KMIP_EXTENSION_NAMES_BY_NAME;
+    sent = echoed_create(profiled, &extended);
+    CHECK(strstr(sent, "\"tag\":\"CertificateAttributes\"") != NULL);
+    free(sent);
+    extended.extensions.count = 0;
+    OK(kmip_batch_set_call(batch, &extended, &error));
+    OK(kmip_batch_add(batch, KMIP_OPERATION_CREATE, &request, &receipt, &error));
+    OK(kmip_batch_set_extensions(batch, receipt, named, 1, &error));
+    OK(kmip_batch_send(batch, &results, &error));
+    CHECK(kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE, &created, &error) ==
+          KMIP_STATUS_SERVER);
+    CHECK(strstr(kmip_error_result_message(error), "\"tag\":\"CertificateAttributes\"") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_batch_results_free(results);
     kmip_item_free((kmip_item *)fields[0]);
+    kmip_item_free((kmip_item *)named[0]);
     kmip_batch_free(batch);
     kmip_attributes_free(attributes);
 
@@ -5545,6 +5660,7 @@ int main(void)
     test_client_correlation_value();
     test_header_fields();
     test_vendor_operation();
+    test_batch_extensions();
     test_sizes();
     test_sizes_of_what_the_library_reads();
     test_async();

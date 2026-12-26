@@ -74,6 +74,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   ([settings](../../docs/csharp/settings.md#the-fields-of-the-request-header)).
 - `Batch.WithAnyOrder`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).
+- `Batch.Extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `Call.WithExtension` gives them to one sent alone.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
   no tag
