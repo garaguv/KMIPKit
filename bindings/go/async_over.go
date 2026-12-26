@@ -79,6 +79,9 @@ func (t *asyncTransport) Close() error {
 
 // exchangesHere is whether the caller is in the exchange of the transport.
 func (t *asyncTransport) exchangesHere() bool {
+	// As in turn.here.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	return t != nil && t.thread.Load() == uintptr(C.kmipkit_go_thread())
 }
 

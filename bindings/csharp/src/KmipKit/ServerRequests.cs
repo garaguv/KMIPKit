@@ -500,6 +500,9 @@ public sealed class Incoming : IDisposable
         return new Connection(*(nint*)outPtr);
     }
 
+    /// <summary>Whether this is disposed: by <see cref="Dispose"/>, or by its handshake.</summary>
+    public bool IsClosed => Volatile.Read(ref _handle) == 0;
+
     /// <summary>Closes the connection if its handshake was not made; nothing otherwise.</summary>
     public void Dispose()
     {

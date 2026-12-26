@@ -436,7 +436,8 @@ type TLSDetails struct {
 }
 
 // TLSDetails is what TLS agreed on for the connection the client has open.
-// Over HTTPS, that of the last connection opened. false when no connection
+// Over HTTPS, that of the last connection opened; with a connection for each
+// request, that of the last one closed after its request. false when no connection
 // is open (after a failure, until the next request opens another) or the
 // client is closed.
 func (c *Client) TLSDetails() (TLSDetails, bool) {
@@ -499,7 +500,12 @@ func errInCall(what string) error {
 
 // here is whether this goroutine has the turn: it is then in a function
 // that its call calls.
-func (t *turn) here() bool { return t.thread.Load() == uintptr(C.kmipkit_go_thread()) }
+func (t *turn) here() bool {
+	// Or the goroutine could move between the two, to the thread a call just left.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	return t.thread.Load() == uintptr(C.kmipkit_go_thread())
+}
 
 func (t *turn) leave() {
 	t.thread.Store(0)

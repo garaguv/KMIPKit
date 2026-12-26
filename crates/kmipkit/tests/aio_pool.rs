@@ -68,6 +68,41 @@ async fn a_pool_says_what_tls_agreed_on() {
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 }
 
+/// With a connection for each request none is open between two: the pool
+/// says what TLS agreed on for the last one.
+#[tokio::test]
+async fn a_pool_with_a_connection_for_each_request_says_what_tls_agreed_on() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server)
+        .connection(kmipkit::client::Connection::PerRequest)
+        .pool_async(1);
+    let mut client = pool.get().await.unwrap();
+    client.send(&discover()).await.unwrap();
+    drop(client);
+    assert_eq!(pool.tls_details().unwrap().version, "TLSv1.3");
+}
+
+/// A transport of the program that panics when asked takes no connection
+/// away from the pool.
+#[tokio::test]
+async fn a_transport_that_panics_about_tls_stays_in_the_pool() {
+    struct Panics;
+    impl AsyncTransport for Panics {
+        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+            Box::pin(async { Err(transport::Error::Io(io::Error::other("never asked"))) })
+        }
+
+        fn tls_details(&self) -> Option<transport::tls::TlsDetails> {
+            panic!("the transport panics")
+        }
+    }
+    let pool = Pool::over(Panics, Version::V2_1);
+    let asked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pool.tls_details()));
+    assert!(asked.is_err());
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
+}
+
 #[tokio::test]
 async fn a_credential_changed_on_the_pool_goes_with_every_later_client() {
     let certificates = Certificates::new();

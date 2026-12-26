@@ -374,8 +374,9 @@ export class Client extends Operations<'client'> {
   }
 
   /** What TLS agreed on for the connection this client has open: the version, the cipher suite and
-   * the key exchange group. Over HTTPS, those of the last connection opened. Null when no connection
-   * is open (after a failure, until the next request opens another). */
+   * the key exchange group. Over HTTPS, those of the last connection opened; with a connection for
+   * each request, those of the last one closed after its request. Null when no connection is open
+   * (after a failure, until the next request opens another). */
   tlsDetails(): Promise<TlsDetails | null> {
     return this.#call((handle) =>
       tlsDetailsOf((detail) => lib().kmip_client_copy_tls_detail(handle, detail)),

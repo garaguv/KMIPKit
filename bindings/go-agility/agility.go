@@ -311,6 +311,7 @@ func (o *owned[P]) done() {
 // take is the pointer, which the caller now owns, once no call uses it;
 // freed, if not nil, is closed when the caller has freed it.
 func (o *owned[P]) take(freed chan struct{}) (P, error) {
+	o = o.original()
 	o.mu.Lock()
 	var none P
 	if !o.held {

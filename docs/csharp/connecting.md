@@ -189,6 +189,8 @@ static string? AgreedGroup(Client client) =>
   (`0x11ee`). `Group` is null when TLS 1.2 used RSA key transport or
   finite-field Diffie-Hellman. Over HTTPS, the details are those of the last
   connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.

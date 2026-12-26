@@ -54,7 +54,8 @@ public sealed unsafe class Envelope : IDisposable
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
         KmipException.Check(Native.kmip_envelope_new(arena.WriteText(key, "key"), outPtr, errPtr), errPtr);
-        _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope");
+        // A callback of a call (a stream, a function of the client) may use the envelope shared, as that call does.
+        _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope", nests: true);
     }
 
     // Null if the constructor failed.
@@ -62,6 +63,12 @@ public sealed unsafe class Envelope : IDisposable
 
     private Envelope Set(Func<nint, MarshalArena, nint, uint> setting)
     {
+        // It would wait for the call it is in.
+        if (_lock.IsInCallHere)
+        {
+            throw new InvalidOperationException(
+                "the envelope is in a call on this thread: a callback cannot change its settings");
+        }
         _settings.EnterWriteLock();
         try
         {
@@ -143,10 +150,23 @@ public sealed unsafe class Envelope : IDisposable
     public void ClearDataKeys()
     {
         Library.Require("kmip_envelope_clear_data_keys", "kmipkit_c 1.3.0");
+        Shared(() => Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error)));
+    }
+
+    /// <summary>
+    /// What <paramref name="body"/> gives, with the envelope shared. A callback of a call on this thread has it shared
+    /// already: asking again would fail, or wait for a setting that waits for that call.
+    /// </summary>
+    private T Shared<T>(Func<T> body)
+    {
+        if (_lock.IsInCallHere)
+        {
+            return body();
+        }
         _settings.EnterReadLock();
         try
         {
-            Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error));
+            return body();
         }
         finally
         {
@@ -164,19 +184,11 @@ public sealed unsafe class Envelope : IDisposable
     internal T Call<T>(Client client, Func<nint, nint, MarshalArena, nint, T> body)
     {
         ArgumentNullException.ThrowIfNull(client);
-        _settings.EnterReadLock();
-        try
+        return Shared(() => _lock.Use(envelope => client.WithHandle(handle =>
         {
-            return _lock.Use(envelope => client.WithHandle(handle =>
-            {
-                using var arena = new MarshalArena();
-                return body(envelope, handle, arena, arena.AllocPointer());
-            }));
-        }
-        finally
-        {
-            _settings.ExitReadLock();
-        }
+            using var arena = new MarshalArena();
+            return body(envelope, handle, arena, arena.AllocPointer());
+        })));
     }
 
     internal static byte[] TakeBuffer(KmipBuffer* buffer, bool wipe)

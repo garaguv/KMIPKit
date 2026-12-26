@@ -529,7 +529,14 @@ static bool leave_message(struct message *message) {
     return last;
 }
 
-/* Tells JavaScript and does not wait: what is lent for the call is copied. */
+/* Tells JavaScript and does not wait: what is lent for the call is copied.
+ *
+ * shortcut: an exchange of an asynchronous pool (kmip_async_transport.exchange)
+ * told to a JavaScript that has ended, or that ends before it answers, gets
+ * no reply, and its request waits for its time (120 seconds, or for ever with
+ * -1). Keep kmip_async_reply_fail on the callback, as `refuse` is, and call it
+ * here, in `deliver` without `env` and in `close_environment`, if a worker
+ * that ends with such a pool must fail its requests at once. */
 static void notice(struct callback *callback, int kind, const char *types, int count,
                    const value *arguments, const struct flat *flat) {
     struct environment *owner = callback->owner;

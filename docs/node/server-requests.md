@@ -97,7 +97,8 @@ for (;;) {
   `Incoming`: its `peer` is the address of the server, and its
   `handshake()` gives the `AcceptedConnection`. A loop that does not wait for
   `handshake()` accepts the next server meanwhile, so that a slow one holds no
-  other. `close()` of one whose handshake was not made closes its connection.
+  other. `close()` of one whose handshake was not made closes its connection,
+  and `closed` says whether the handshake can no longer be made.
 - `serve(handler)` gives a `ServeEnd`: the server closed the connection
   (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
 - `listener.close()` ends the `accept` that waits, and releases the port. The

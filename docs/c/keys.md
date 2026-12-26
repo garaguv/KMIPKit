@@ -352,7 +352,9 @@ kmip_item_free(group);
 A *Name* is not a plain text: `kmip_item_name("payments-old")` makes the
 item, a structure of `KMIP_TAG_NAME_VALUE` and `KMIP_TAG_NAME_TYPE` in
 KMIP 2.x and a Text String in 3.0, sent in the form of the connection's
-version. *Delete Attribute* of every value of an
+version. A *Rotate Name* has the same two forms: an item of either one
+is sent in the form of the connection's version (from 1.4.0 on; before,
+it had to be written in that form). *Delete Attribute* of every value of an
 attribute takes `kmip_item_attribute_reference(tag)` as its
 `attribute_reference`.
 

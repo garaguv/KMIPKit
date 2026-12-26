@@ -13,7 +13,6 @@ use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, KeyFormatType, LinkType, Mask,
     ObjectType, RecommendedCurve, ResultReason, State, Tag,
 };
-use kmipkit::ttlv::Ttlv;
 use openssl::asn1::Asn1Object;
 use openssl::bn::{BigNum, BigNumContext, BigNumRef};
 use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
@@ -535,13 +534,19 @@ impl Search<'_> {
         let answer = call
             .unreadable_attributes(UnreadableAttributes::Keep)
             .send()?;
-        let state = |item: &Ttlv| item.tag == Tag::State;
+        let unread = |tag| answer.unread_attributes.iter().any(|item| item.tag == tag);
         let mut read = Read {
-            state_unread: answer.unread_attributes.iter().any(state),
+            state_unread: unread(Tag::State),
             ..Read::default()
         };
         if read.state_unread {
             log::warn!("the State of {uid} cannot be read: it is not used");
+        }
+        // Nor is a mask that cannot be read one the server does not say: what is
+        // done here, a verification, would not ask the server.
+        if unread(Tag::CryptographicUsageMask) {
+            log::warn!("the Cryptographic Usage Mask of {uid} cannot be read: it is not used");
+            read.usage = Some(CryptographicUsageMask::empty());
         }
         for attribute in answer.attributes {
             if let Some(link) = attribute.as_link() {

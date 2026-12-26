@@ -492,6 +492,15 @@ func (i *Incoming) Close() error {
 	return nil
 }
 
+// Closed is whether its handshake can no longer be made: it was made, or the
+// Incoming was closed.
+func (i *Incoming) Closed() bool {
+	i = original(i.self, i)
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return i.incoming == nil
+}
+
 // take is the pointer, of whoever takes it from now on; nil if it was taken.
 func (i *Incoming) take() *C.kmip_incoming {
 	i.mu.Lock()

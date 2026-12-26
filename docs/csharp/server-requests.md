@@ -266,7 +266,8 @@ static void ServeNext(Listener listener, Handler handler)
 ```
 
 `Incoming()` fails as `Accept()` does, but for the handshake. Disposing an
-`Incoming` whose handshake was not made closes its connection.
+`Incoming` whose handshake was not made closes its connection, and
+`IsClosed` says whether the handshake can no longer be made.
 
 ### Stopping
 

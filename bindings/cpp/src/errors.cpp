@@ -118,6 +118,13 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     values.expected_type = known<ItemType>(v->expected_type);
     values.found_type = known<ItemType>(v->found_type);
     values.ttlv_problem = known<TtlvProblem>(v->ttlv_problem);
+    // Zero is a value when it is what is wrong.
+    if (v->ttlv_problem == KMIP_TTLV_PROBLEM_INVALID_TAG) {
+        values.tag = static_cast<Tag>(v->tag);
+    }
+    if (v->ttlv_problem == KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE) {
+        values.found_type = static_cast<ItemType>(v->found_type);
+    }
     values.ttlv_value = v->ttlv_value;
     if (v->ttlv_offset >= 0) {
         values.ttlv_offset = static_cast<std::uint64_t>(v->ttlv_offset);

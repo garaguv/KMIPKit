@@ -296,6 +296,9 @@ struct Read {
     entry: InventoryCertificate,
     attributes: GetAttributesResponse,
     x509: Option<X509>,
+    /// Why its value gave no `x509`: it is read once, and the attributes
+    /// again.
+    unreadable: Option<String>,
 }
 
 impl Read {
@@ -316,6 +319,7 @@ impl Read {
             entry: unknown(id),
             attributes,
             x509: None,
+            unreadable: None,
         };
         read.told();
         let request = GetRequest {
@@ -350,10 +354,8 @@ impl Read {
         match parsed {
             Ok(x509) => read.x509 = Some(x509),
             Err(why) => {
-                read.entry.error = Some(match read.entry.error.take() {
-                    Some(state) => format!("{state}; {why}"),
-                    None => why,
-                });
+                read.unreadable = Some(why);
+                read.told();
             }
         }
         read.entry
@@ -366,9 +368,13 @@ impl Read {
         let read = &self.attributes;
         self.entry.names = names_in(&read.attributes);
         self.entry.state = state(&read.attributes);
-        if unread(read, &[Tag::State]).is_some() {
-            self.entry.error = Some("its State cannot be read".to_string());
-        }
+        // Of what was read last: the State that could not be read may be
+        // read now, and the value that could not is still not.
+        let state = unread(read, &[Tag::State]).map(|_| "its State cannot be read".to_string());
+        self.entry.error = match (state, &self.unreadable) {
+            (Some(state), Some(value)) => Some(format!("{state}; {value}")),
+            (state, value) => state.or_else(|| value.clone()),
+        };
         self.entry.public_key = public_key(&read.attributes);
         self.entry.replaced_by = links(read, LinkType::ReplacementObjectLink)
             .pop()
@@ -402,14 +408,19 @@ fn in_use(state: Option<State>) -> bool {
 impl InventoryCertificate {
     /// Writes what `x509` says.
     fn describe(&mut self, x509: &X509) -> Result<(), ErrorStack> {
-        self.not_before = Some(seconds(x509.not_before())?);
-        self.not_after = Some(seconds(x509.not_after())?);
+        // First what may fail: an entry says all the certificate says, or
+        // nothing of it and why.
+        let (not_before, not_after) = (seconds(x509.not_before())?, seconds(x509.not_after())?);
+        let serial_number = x509.serial_number().to_bn()?.to_hex_str()?.to_string();
+        let der = x509.to_der()?;
+        self.not_before = Some(not_before);
+        self.not_after = Some(not_after);
         self.subject = Some(in_words(x509.subject_name()));
         self.issuer = Some(in_words(x509.issuer_name()));
-        self.serial_number = Some(x509.serial_number().to_bn()?.to_hex_str()?.to_string());
+        self.serial_number = Some(serial_number);
         self.alternative_names = alternative_names(x509);
         self.signature_algorithm = Some(x509.signature_algorithm().object().to_string());
-        self.key_algorithm = key_algorithm(&x509.to_der()?);
+        self.key_algorithm = key_algorithm(&der);
         let sized = matches!(self.key_algorithm.as_deref(), Some("RSA" | "DSA" | "EC"));
         // A key of a curve OpenSSL does not have is an error of its own.
         let key = sized.then(|| x509.public_key().ok()).flatten();
@@ -833,7 +844,7 @@ pub(crate) async fn renewed(
                     return Err(out_of_use(format!("is {}", state.name())));
                 }
                 // Of another key: it is not the renewal that is asked for.
-                if let Some(why) = not_of(client, &read, &of).await {
+                if let Some(why) = not_of(client, &read, &of).await? {
                     return Err(refuse(format!(
                         "{id} was already replaced by {new}, and {why}"
                     )));
@@ -997,29 +1008,32 @@ async fn issue(
 }
 
 /// Why `new` is not of the key it has to be, if it is not.
-async fn not_of(client: &mut AnyClient<'_>, new: &Read, of: &Of) -> Option<String> {
+///
+/// An error is the public key that could not be read: that says nothing of
+/// whose the certificate is.
+async fn not_of(client: &mut AnyClient<'_>, new: &Read, of: &Of) -> Result<Option<String>, Failed> {
     let id = &new.entry.unique_identifier;
-    match of {
+    Ok(match of {
         Of::Key(key) => {
-            let its = new.x509.as_ref()?.public_key();
-            (!its.is_ok_and(|its| its.public_eq(key)))
+            let Some(x509) = &new.x509 else {
+                return Ok(None);
+            };
+            (!x509.public_key().is_ok_and(|its| its.public_eq(key)))
                 .then(|| format!("{id} is not of the key it had to be"))
         }
         Of::Object(public) => {
             let Some(its) = &new.entry.public_key else {
                 // The server has to write both links: the other one will do.
                 let wanted = [Tag::Link, Tag::CertificateLink].map(Into::into);
-                let read = client.attributes(public, wanted).await;
-                let linked = read.is_ok_and(|read| {
-                    links(&read, LinkType::CertificateLink).contains(&id.to_string())
-                });
-                return (!linked)
-                    .then(|| format!("no link says that {id} is of the public key {public}"));
+                let read = client.attributes(public, wanted).await?;
+                let linked = links(&read, LinkType::CertificateLink).contains(&id.to_string());
+                return Ok((!linked)
+                    .then(|| format!("no link says that {id} is of the public key {public}")));
             };
             (!same(its, public))
                 .then(|| format!("{id} is of the public key {its}, not of {public}"))
         }
-    }
+    })
 }
 
 /// Compares the new certificate with the old one, activates it, and sees that
@@ -1132,8 +1146,13 @@ async fn settle(
         let why = new.entry.error.clone().unwrap_or_default();
         return Err((Unread, format!("the new certificate {id}: {why}")));
     };
-    if let Some(why) = not_of(client, new, of).await {
-        return Err((NotAsReplaced, why));
+    match not_of(client, new, of).await {
+        Ok(None) => {}
+        Ok(Some(why)) => return Err((NotAsReplaced, why)),
+        Err(why) => {
+            let why = format!("whose key {id} is of could not be read: {why}");
+            return Err((Unread, why));
+        }
     }
     // Of the same pair; or of a request, whose key is no object of the server.
     let same_key = x509.public_key().is_ok_and(|key| {
@@ -1377,5 +1396,53 @@ mod tests {
         assert_eq!(dotted(&[0x88, 0x37]).unwrap(), "2.999");
         assert_eq!(dotted(&[0x2b, 0x65, 0x70]).unwrap(), "1.3.101.112");
         assert_eq!(dotted(&[0xff; 20]), None);
+    }
+
+    /// The attributes of a certificate are read again when a renewal ends:
+    /// its error is of what was read last, and of the value, read once.
+    #[test]
+    fn the_error_of_a_certificate_follows_what_is_read_again() {
+        use kmipkit::Version;
+        use kmipkit::protocol::operations::{Payload, Response};
+        use kmipkit::spec::Enumeration;
+        use kmipkit::ttlv::{Ttlv, Value};
+        let attributes = |state: Value| {
+            let mut fields = vec![
+                Ttlv::new(Tag::UniqueIdentifier, Value::TextString("c".to_string())),
+                Ttlv::structure(Tag::Attributes, vec![Ttlv::new(Tag::State, state)]),
+            ];
+            let unread = Attribute::take_unreadable(&mut fields, Version::V2_1);
+            let mut read = GetAttributesResponse::decode(&fields, Version::V2_1).unwrap();
+            read.set_unread_attributes(unread);
+            read
+        };
+        let active = || attributes(Value::Enumeration(Enumeration::value(State::Active)));
+        let garbled = || attributes(Value::TextString("Active".to_string()));
+        let mut read = Read {
+            entry: unknown(&Identifier::Id("c".to_string())),
+            attributes: garbled(),
+            x509: None,
+            unreadable: None,
+        };
+        read.told();
+        assert_eq!(
+            read.entry.error.as_deref(),
+            Some("its State cannot be read")
+        );
+        // Read now, it is no longer said.
+        read.attributes = active();
+        read.told();
+        assert_eq!(
+            (read.entry.state, &read.entry.error),
+            (Some(State::Active), &None)
+        );
+        // A value that could not be read is said whatever the State does.
+        read.unreadable = Some("its value".to_string());
+        read.told();
+        assert_eq!(read.entry.error.as_deref(), Some("its value"));
+        read.attributes = garbled();
+        read.told();
+        let both = "its State cannot be read; its value";
+        assert_eq!(read.entry.error.as_deref(), Some(both));
     }
 }

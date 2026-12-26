@@ -131,7 +131,8 @@ export async function serveWith<T extends number>(
   if (defined.on_message_extension) needs('1.4.0', 'Handler.onMessageExtension');
   // The last answer to Query and what it points to: the library reads it after
   // the function returns. Kept until the next answer, or the end of serving.
-  let answered = new Kept();
+  // Memory of the addon's: the library reads it on its thread, which may outlive this one.
+  let answered = new Kept(true);
 
   const answer = async (refusal: Pointer | null, handle: () => unknown): Promise<number> => {
     try {
@@ -206,7 +207,7 @@ export async function serveWith<T extends number>(
         if (!(said instanceof QueryResponse)) {
           throw new TypeError(`onQuery returns a QueryResponse, not ${kindOf(said)}`);
         }
-        const keep = new Kept();
+        const keep = new Kept(true);
         try {
           // Nothing of what the library proposed stays: what the answer
           // leaves out is not sent.
@@ -600,7 +601,15 @@ export class Incoming {
     return await keeping(async (keep) => {
       const out = keep.cell('p');
       const handle = this.#owned.take();
-      await attemptOff(keep, (error) => off().kmip_incoming_handshake(handle, out.address, error));
+      await attemptOff(keep, (error) => {
+        try {
+          return off().kmip_incoming_handshake(handle, out.address, error);
+        } catch (failed) {
+          // The call did not start (no more threads): the library has not the handle.
+          lib().kmip_incoming_free(handle);
+          throw failed;
+        }
+      });
       return new AcceptedConnection(out.get('value')!);
     });
   }
@@ -608,6 +617,11 @@ export class Incoming {
   /** Closes the connection if its handshake was not made; nothing otherwise. */
   close(): void {
     this.#owned.dispose();
+  }
+
+  /** Whether its handshake can no longer be made: it was made, or `close` was called. */
+  get closed(): boolean {
+    return this.#owned.gone;
   }
 
   [Symbol.dispose](): void {

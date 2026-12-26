@@ -204,12 +204,6 @@ func (g *Guard) Migrate(ctx context.Context, client *kmipkit.Client, recipe, nam
 	return g.migrateWith(ctx, byClient(client), recipe, name)
 }
 
-// MigrateAsync is Migrate over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) MigrateAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string) (*Rotated, error) {
-	return g.migrateWith(ctx, byPool(pool), recipe, name)
-}
-
 func (g *Guard) migrateWith(ctx context.Context, client sender, recipe, name string) (*Rotated, error) {
 	return g.rotated(ctx, client, C.KMIP_AGILITY_TASK_MIGRATE, recipe, name, nil)
 }
@@ -229,12 +223,6 @@ func (g *Guard) migrateWith(ctx context.Context, client sender, recipe, name str
 // StatusWrongData if what the server encrypted is not the same data.
 func (g *Guard) Reencrypt(ctx context.Context, client *kmipkit.Client, recipe, name string, data Encrypted, options *ReencryptOptions) (*Encrypted, error) {
 	return g.reencryptWith(ctx, byClient(client), recipe, name, data, options)
-}
-
-// ReencryptAsync is Reencrypt over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) ReencryptAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, data Encrypted, options *ReencryptOptions) (*Encrypted, error) {
-	return g.reencryptWith(ctx, byPool(pool), recipe, name, data, options)
 }
 
 func (g *Guard) reencryptWith(ctx context.Context, client sender, recipe, name string, data Encrypted, options *ReencryptOptions) (*Encrypted, error) {
@@ -267,12 +255,6 @@ func (g *Guard) SignDual(ctx context.Context, client *kmipkit.Client, keys [2]Si
 	return g.signDualWith(ctx, byClient(client), keys, data)
 }
 
-// SignDualAsync is SignDual over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) SignDualAsync(ctx context.Context, pool *kmipkit.AsyncPool, keys [2]SignWith, data []byte) ([2]KeySignature, error) {
-	return g.signDualWith(ctx, byPool(pool), keys, data)
-}
-
 func (g *Guard) signDualWith(ctx context.Context, client sender, keys [2]SignWith, data []byte) ([2]KeySignature, error) {
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_SIGN_DUAL, "", "", func(task *C.kmip_agility_task, texts *cstrings) {
 		task.data = texts.given(data)
@@ -298,12 +280,6 @@ func (g *Guard) signDualWith(ctx context.Context, client sender, keys [2]SignWit
 // the data from somebody else prove nothing.
 func (g *Guard) VerifyDual(ctx context.Context, client *kmipkit.Client, data []byte, signatures [2]KeySignature, options *VerifyOptions) ([2]SignatureCheck, error) {
 	return g.verifyDualWith(ctx, byClient(client), data, signatures, options)
-}
-
-// VerifyDualAsync is VerifyDual over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) VerifyDualAsync(ctx context.Context, pool *kmipkit.AsyncPool, data []byte, signatures [2]KeySignature, options *VerifyOptions) ([2]SignatureCheck, error) {
-	return g.verifyDualWith(ctx, byPool(pool), data, signatures, options)
 }
 
 func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, signatures [2]KeySignature, options *VerifyOptions) ([2]SignatureCheck, error) {

@@ -238,6 +238,12 @@ test('what is wrong with a document, or with the profile asked for, as values', 
   assert.equal(wrong.ttlvValue, 3n);
   assert.equal(wrong.foundType, k.ItemType.INTEGER);
   assert.ok(wrong.ttlvOffset !== null);
+  // A type of zero is none of KMIP, and is what was found.
+  const typeless = valuesOf(() => Item.decode(Buffer.from([0x42, 0, 0x0d, 0, 0, 0, 0, 0])));
+  assert.deepEqual(
+    [typeless.ttlvProblem, typeless.foundType],
+    [k.TtlvProblem.UNKNOWN_ITEM_TYPE, 0],
+  );
   const json =
     '{"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]}';
   const text = valuesOf(() => Item.decode(Buffer.from(json), Encoding.JSON));
@@ -516,6 +522,7 @@ test('a pool lends its clients', async () => {
   await assert.rejects(pool.get(), (error) => {
     assert.ok(error instanceof k.PoolTimeout);
     assert.match(error.hint!, /`(Options\.)?poolWaitMs`/);
+    assert.ok(error.values!.waitedMs! >= 40, `waited ${error.values!.waitedMs} ms`);
     return true;
   });
   await lent.setSettings({ maskNames: k.MaskNames.NUMBER });

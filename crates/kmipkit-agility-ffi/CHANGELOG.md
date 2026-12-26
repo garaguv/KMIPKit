@@ -38,6 +38,18 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `kmip_agility_steps_next`, told that a request failed, ends with the error the
+  procedure makes of that failure when it makes one of its own, which says what to do
+  (the link to take away before a certificate is renewed again): it ended with
+  `KMIP_AGILITY_STATUS_SENDING` whatever the error was.
+- `kmip_agility_renew_certificate` with a server that writes the link between a certificate and its key on
+  the key only: when that key could not be read (a connection that drops), the new
+  certificate was said not to be of the key asked for, as if it were of another. It is
+  now said that the key could not be read, and the renewal goes on when asked again.
+- The `"error"` of a certificate read again when its renewal ends is of what
+  was read last: a *State* that could not be read and now is, is no longer told, and a
+  value that is not an X.509 certificate is told also when the *State* cannot be read.
+  A certificate OpenSSL reads only in part is told with nothing of what it says.
 - A certificate whose *State* the server gives and cannot be read is not renewed:
   it may be *Compromised*, and it was renewed with the same key. The error is
   `KMIP_AGILITY_STATUS_NOT_KNOWN`. Such a *State*, also of the certificate that replaces

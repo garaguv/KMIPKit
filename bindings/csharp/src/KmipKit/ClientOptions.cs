@@ -518,6 +518,10 @@ public sealed class ClientOptions
         {
             Library.RequireRequestHook();
         }
+        if (_credentials.Count != 0)
+        {
+            Library.RequireCredentials();
+        }
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->MaximumTlsVersion = (uint)(MaximumTlsVersion ?? 0);

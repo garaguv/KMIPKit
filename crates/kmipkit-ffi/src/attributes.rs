@@ -73,9 +73,10 @@ impl kmip_attributes {
 /// structure in KMIP 2.x and a Text String in 3.0, and a list is filled
 /// before it is known which connection it is for
 /// (`kmip_attributes_add_name`): a name is read in the version it is
-/// written as, and then sent as the connection writes it.
+/// written as, and then sent as the connection writes it. A *Rotate Name*
+/// is the same, and the recipe of a policy has it as a text.
 pub(crate) fn written_in(item: &Ttlv, version: Version) -> Version {
-    if item.tag != Tag::Name {
+    if item.tag != Tag::Name && item.tag != Tag::RotateName {
         return version;
     }
     match &item.value {

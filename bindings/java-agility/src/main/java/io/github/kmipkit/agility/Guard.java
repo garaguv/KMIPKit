@@ -408,7 +408,13 @@ public final class Guard extends Owned {
      * @return the new key
      */
     public CompletableFuture<Created> createKeyAsync(AsyncPool pool, String recipe, String name) {
-        KeyRequest request = keyRequest(recipe, name, pool.version());
+        KeyRequest request;
+        try {
+            request = keyRequest(recipe, name, pool.version());
+        } catch (AgilityException refused) {
+            // As the other asynchronous functions: who waits is told, and nothing is thrown here.
+            return CompletableFuture.failedFuture(refused);
+        }
         if (request instanceof KeyRequest.Key key) {
             return pool.send(key.create())
                 .thenApply(response -> new Created(made(response.uniqueIdentifier()), null));

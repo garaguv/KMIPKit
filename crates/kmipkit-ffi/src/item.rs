@@ -688,7 +688,7 @@ pub(crate) unsafe fn naming(naming: *const kmip_naming) -> Result<Naming, Failur
     let naming: kmip_naming = unsafe { memory::sized(naming) }?;
     let mut vendors = Vec::new();
     // SAFETY: a list of C text of the caller (kmipkit.h).
-    for product in unsafe { naming.vendors.values() } {
+    for product in unsafe { naming.vendors.values() }.map_err(|failure| failure.at("vendors"))? {
         vendors.push(
             crate::client::vendor(*product).ok_or_else(|| {
                 Failure::argument("vendors: the library knows no product called so")

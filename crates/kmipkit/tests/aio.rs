@@ -431,6 +431,8 @@ async fn a_connection_can_be_opened_and_closed_for_each_request() {
         .connect_async()
         .await
         .unwrap();
+    // No connection is open: what TLS agreed on is that of the one closed.
+    assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
 
     let created = client.create_aes_key(256).send().await.unwrap();
     client.get(&created.unique_identifier).send().await.unwrap();

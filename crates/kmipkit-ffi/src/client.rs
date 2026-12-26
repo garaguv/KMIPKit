@@ -496,7 +496,7 @@ pub(crate) fn credential(
     version: Version,
 ) -> Result<Credential, Failure> {
     Credential::decode(item::required(credential)?, version)
-        .map_err(|error| Failure::argument(error.to_string()))
+        .map_err(|error| Failure::detailed(&error))
 }
 
 /// The product a `kmip_vendor` of the caller names.
@@ -696,7 +696,9 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
         retry = retry.max_delay(Duration::from_millis(given.max_delay_ms));
     }
     // SAFETY: a list of the caller.
-    for operation in unsafe { given.also.values() } {
+    for operation in
+        unsafe { given.also.values() }.map_err(|failure| failure.at(&format!("{field}.also")))?
+    {
         let operation = spec::Operation::from_value(*operation).ok_or_else(|| {
             Failure::argument(format!("{field}.also: not one of KMIP_OPERATION_*"))
         })?;
@@ -808,21 +810,24 @@ pub unsafe extern "C" fn kmip_verdict_fill(
         let bytes = unsafe { (kmip_bytes { data: message, len }).read() }
             .map(Zeroizing::new)
             .ok_or_else(|| Failure::argument("message is required"))?;
+        // Why, and what the failure knows of it as values.
         let read = decode_whole(&bytes)
-            .map_err(|e| e.to_string())
-            .and_then(|tree| RequestMessage::decode(&tree).map_err(|e| e.to_string()));
+            .map_err(|e| Box::new((e.to_string(), Failure::detailed(&e))))
+            .and_then(|tree| {
+                RequestMessage::decode(&tree)
+                    .map_err(|e| Box::new((e.to_string(), Failure::detailed(&e))))
+            });
         match read {
             Ok(filled) => {
                 verdict.said = Verdict::Fill(filled);
                 Ok(())
             }
-            Err(why) => {
+            Err(said) => {
+                let (why, failure) = *said;
                 verdict.said = Verdict::Refuse(format!(
                     "the request hook gave back a message that is not a KMIP request: {why}"
                 ));
-                Err(Failure::argument(format!(
-                    "message is not a KMIP request message: {why}"
-                )))
+                Err(failure.at("message is not a KMIP request message"))
             }
         }
     })
@@ -1498,9 +1503,7 @@ unsafe fn loaded_at(
     let Some(version) = version else {
         return Ok(());
     };
-    let profile = table
-        .at(&version)
-        .map_err(|error| Failure::argument(error.to_string()))?;
+    let profile = table.at(&version)?;
     let profile = profile_of(profile)?;
     // SAFETY: the caller's promise.
     unsafe { profile_out.write(profile) };
@@ -1714,7 +1717,9 @@ pub(crate) unsafe fn credentials_of(options: &kmip_options) -> Result<Vec<Creden
         versions = Version::ALL.to_vec();
     }
     // SAFETY: the caller's promise.
-    for item in unsafe { options.credentials.values() } {
+    for item in
+        unsafe { options.credentials.values() }.map_err(|failure| failure.at("credentials"))?
+    {
         // The version is not agreed yet: one of those it can be will do.
         let mut read = Err(Failure::argument("no version"));
         for version in &versions {
@@ -1746,6 +1751,7 @@ pub(crate) unsafe fn host_of(options: &kmip_options) -> Result<String, Failure> 
 pub(crate) unsafe fn versions_of(versions: &kmip_list<u32>) -> Result<Vec<Version>, Failure> {
     // SAFETY: the caller's promise.
     unsafe { versions.values() }
+        .map_err(|failure| failure.at("versions"))?
         .iter()
         .map(|number| version(*number))
         .collect()
@@ -1951,7 +1957,9 @@ pub const KMIP_TLS_DETAIL_GROUP: u32 = 3;
 
 /// What TLS agreed on for the connection the client has open, as text for
 /// the caller to free with `kmip_string_free`: `detail` is one of
-/// `KMIP_TLS_DETAIL_*`. Over HTTPS, that of the last connection opened.
+/// `KMIP_TLS_DETAIL_*`. Over HTTPS, that of the last connection opened;
+/// with `KMIP_CONNECTION_PER_REQUEST`, that of the last one closed after its
+/// request.
 /// Null when no connection is open (after a failure, until the next request
 /// opens another), when the transport is not TLS, when the key exchange used
 /// no group (TLS 1.2 with RSA key transport or finite-field Diffie-Hellman),
@@ -2117,7 +2125,7 @@ pub unsafe extern "C" fn kmip_client_set_trace(
         let client = unsafe { kmip_client::of(client) }?;
         match tracer(trace, user) {
             Some(trace) => client.set_trace(trace),
-            None => client.set_trace(|_| {}),
+            None => client.clear_trace(),
         }
         Ok(())
     })
@@ -2718,10 +2726,7 @@ fn entries_of(vendor: &vendors::Vendor) -> VendorEntries {
         let tags: &'static [u32] = Vec::leak(value.tags.iter().map(|tag| tag.value()).collect());
         kmip_vendor_entry {
             enumeration: memory::static_text(value.enumeration),
-            tags: kmip_list {
-                items: tags.as_ptr(),
-                count: tags.len(),
-            },
+            tags: kmip_list::of(tags),
             ..entry(value.value, value.name, value.wire_name, value.life)
         }
     });

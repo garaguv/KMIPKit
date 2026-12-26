@@ -195,5 +195,10 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
             // Not the cause: its message has the bytes.
             throw Refused($"{one} is not text in UTF-8");
         }
+        finally
+        {
+            // The text stays, and this copy of it does not.
+            CryptographicOperations.ZeroMemory(bytes);
+        }
     }
 }

@@ -86,7 +86,8 @@ public:
     void set_request_hook(RequestHook hook);
 
     /// What TLS agreed on for the connection this client has open; over HTTPS, for the last one
-    /// opened. None when no connection is open (after a failure, until the next request opens
+    /// opened; with a connection for each request, for the last one closed after its request.
+    /// None when no connection is open (after a failure, until the next request opens
     /// another) or its transport is not TLS.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
 

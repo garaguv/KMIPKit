@@ -54,6 +54,9 @@ public sealed class AsyncTest
 
             await Fails(AgilityStatus.NotFound, on.Guard.RotateAsync(pool, "dek", "csharp-async-nobody"));
             await Assert.ThrowsAsync<ArgumentNullException>(() => on.Guard.CreateKeyAsync(null!, "dek", "x"));
+            // A recipe the policies do not have fails the task: nothing is thrown before it is awaited.
+            Task<Created> unknown = on.Guard.CreateKeyAsync(pool, "no-such-recipe", "csharp-async-none");
+            await Assert.ThrowsAsync<AgilityException>(() => unknown);
         }
         await Assert.ThrowsAsync<ObjectDisposedException>(() => on.Guard.KeyAsync(pool, "csharp-async"));
     }

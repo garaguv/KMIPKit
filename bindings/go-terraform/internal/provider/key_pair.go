@@ -2,6 +2,8 @@ package provider
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -143,6 +145,7 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 	var state keyPairModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
 	public := state.public()
+	keys := slices.Collect(maps.Keys(public.custom(ctx, &response.Diagnostics)))
 	f := r.look(ctx, &state.object, &response.State, &response.Diagnostics)
 	if f == nil {
 		if response.State.Raw.IsNull() {
@@ -151,7 +154,7 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 		}
 		return
 	}
-	g, err := r.kms.read(ctx, public.ID.ValueString())
+	g, err := r.kms.read(ctx, public.ID.ValueString(), keys...)
 	if err != nil {
 		fail(&response.Diagnostics, "The public key "+public.ID.ValueString()+" cannot be read", err)
 		return
@@ -163,6 +166,23 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 		state.PublicKeyState = types.StringValue(kmipkit.StateDestroyed.String())
 	} else {
 		state.PublicKeyState = stateName(g.state)
+		warnUnread(public.ID.ValueString(), g, &response.Diagnostics)
+		warnRevoked(public.ID.ValueString(), g, &response.Diagnostics)
+		// The pair has its custom attributes when both keys do: what the public
+		// one has changed or lost is a change to put back, too.
+		custom := state.CustomAttributes.Elements()
+		for key, value := range custom {
+			has, ok := g.customValue(key)
+			switch {
+			case !ok:
+				delete(custom, key)
+			case value.Equal(public.CustomAttributes.Elements()[key]):
+				custom[key] = types.StringValue(has)
+			}
+		}
+		if len(keys) > 0 {
+			state.CustomAttributes = types.MapValueMust(types.StringType, custom)
+		}
 		if f.state == kmipkit.StateActive && g.state == kmipkit.StatePreActive {
 			// The pair is Active when both are: the next apply activates it.
 			state.Activate = types.BoolValue(false)

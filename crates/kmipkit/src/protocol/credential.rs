@@ -281,11 +281,39 @@ impl Credential {
         let raw = credential.required(Tag::CredentialValue)?;
         credential.finish()?;
 
-        let Enumerated::Known(known) = credential_type else {
-            return Ok(Credential::Other {
-                credential_type,
-                value: raw.clone(),
-            });
+        // Only for the first ones does KMIP say what the value is, a structure.
+        // It does not for the next two, and what is not a password or a
+        // certificate is kept as it came, whatever its type; so is the value
+        // of any other type.
+        let known = match credential_type {
+            Enumerated::Known(
+                known @ (CredentialType::UsernameAndPassword
+                | CredentialType::Device
+                | CredentialType::Attestation
+                | CredentialType::OneTimePassword
+                | CredentialType::HashedPassword
+                | CredentialType::Ticket),
+            ) => known,
+            other => {
+                let read = match other {
+                    Enumerated::Known(CredentialType::Password) => {
+                        PasswordCredential::decode(raw, Tag::CredentialValue, version)
+                            .ok()
+                            .filter(says_a_password)
+                            .map(Credential::Password)
+                    }
+                    Enumerated::Known(CredentialType::Certificate) => {
+                        Certificate::decode(raw, Tag::CredentialValue, version)
+                            .ok()
+                            .map(Credential::Certificate)
+                    }
+                    _ => None,
+                };
+                return Ok(read.unwrap_or_else(|| Credential::Other {
+                    credential_type,
+                    value: raw.clone(),
+                }));
+            }
         };
         let mut value = Reader::new(raw, Tag::CredentialValue, version)?;
         let decoded = match known {
@@ -343,27 +371,12 @@ impl Credential {
             CredentialType::Ticket => {
                 Credential::Ticket(Ticket::decode(value.required(Tag::Ticket)?, version)?)
             }
-            // KMIP does not say what these two hold: anything else that a
-            // peer puts in them is kept, not refused.
-            known => {
-                let read = match known {
-                    CredentialType::Password => {
-                        PasswordCredential::decode(raw, Tag::CredentialValue, version)
-                            .ok()
-                            .filter(says_a_password)
-                            .map(Credential::Password)
-                    }
-                    CredentialType::Certificate => {
-                        Certificate::decode(raw, Tag::CredentialValue, version)
-                            .ok()
-                            .map(Credential::Certificate)
-                    }
-                    _ => None,
-                };
-                return Ok(read.unwrap_or_else(|| Credential::Other {
+            // Chosen above: none comes here.
+            _ => {
+                return Ok(Credential::Other {
                     credential_type,
                     value: raw.clone(),
-                }));
+                });
             }
         };
         value.finish()?;

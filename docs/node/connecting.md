@@ -161,6 +161,8 @@ registry of TLS Supported Groups; a group without a name is its number
 OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL
 3.5 or later, on both sides. Over HTTPS, the details are those of the last
 connection opened.
+With a connection for each request, they are those of the last one
+closed after its request.
 
 An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.

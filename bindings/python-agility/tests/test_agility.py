@@ -208,6 +208,8 @@ def test_what_is_inside_a_recipe() -> None:
         key = policy.recipe("payments-dek")
         pair = policy.recipe("payments-signing")
         assert policy.recipe("other") is None
+    with pytest.raises(ValueError, match="closed"):  # Not None: closed, it has none to say.
+        policy.recipe("other")
     assert key is not None and pair is not None
     assert key.name == "payments-dek" and key.rotate_every == timedelta(days=90)
     assert isinstance(key.makes, CreateRequest)
@@ -219,6 +221,12 @@ def test_what_is_inside_a_recipe() -> None:
     ]
     assert key.makes.attributes[1].value == 256
     assert pair.rotate_every is None
+    # A time that a timedelta cannot hold is its longest, not an OverflowError.
+    with Policy.from_yaml(text.replace("90 days", "4000000000 days")) as slow:
+        longest = slow.recipe("payments-dek")
+    assert longest is not None and longest.rotate_every == timedelta.max - timedelta(
+        microseconds=999999
+    )
     assert isinstance(pair.makes, CreateKeyPairRequest)
     for attributes, mask in (
         (pair.makes.private_key_attributes, CryptographicUsageMask.SIGN),
