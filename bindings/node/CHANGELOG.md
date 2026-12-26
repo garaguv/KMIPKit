@@ -120,6 +120,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
   request fails at once. It waited for its time limit, 120 seconds by default, or for ever
   without one, with its threads and its memory.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
