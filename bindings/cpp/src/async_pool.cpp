@@ -7,6 +7,7 @@
 #include "detail/state.hpp"
 
 #include <atomic>
+#include <cstddef>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -181,8 +182,18 @@ extern "C" void async_exchange_trampoline(
     }
 }
 
+/// What the request given with `user` took where it was made (`Completion`, below).
+detail::Captured captured_of(const void* user);
+
 extern "C" void async_trace_trampoline(void* user, const kmip_event* event) {
     const detail::Inside pool(&detail::kPoolCallback);
+    // The request the event is of, which a library older than 1.4.0 does not say: its trace runs
+    // as where it was made. Every request of this pool was given with a `Completion`.
+    std::shared_ptr<void> as_made;
+    if (event->size >= offsetof(kmip_event, call_user) + sizeof(event->call_user) &&
+        event->call_user != nullptr) {
+        as_made = captured_of(event->call_user).enter();
+    }
     detail::kmipkit_cpp_trace(user, event);
 }
 
@@ -260,7 +271,14 @@ struct Completion {
     detail::PoolFunctions functions;
     std::shared_ptr<InFlight> flight;
     std::optional<std::stop_callback<std::function<void()>>> on_stop;
+    /// What was current where the request was made, if the pool has a trace and the program a
+    /// `TraceContext`: written before the library has the request, and only read after.
+    detail::Captured made_in;
 };
+
+detail::Captured captured_of(const void* user) {
+    return static_cast<const Completion*>(user)->made_in;
+}
 
 extern "C" void completion_trampoline(
     void* user, kmip_status status, const void* response, const kmip_error* err) {
@@ -272,6 +290,9 @@ extern "C" void completion_trampoline(
     completion->flight->answered();
     // What a function of the program throws does not go on into C.
     try {
+        // What the program does with the answer, the next request of a chain included, is as
+        // where this one was made.
+        const auto as_made = completion->made_in.enter();
         if (status == KMIP_STATUS_OK) {
             completion->on_ok(response);
         } else {
@@ -323,6 +344,15 @@ void launch(
             detail::throw_closed("AsyncPool");
         }
         completion->functions = state->functions_now();
+        if (completion->functions.trace && completion->functions.trace->function) {
+            if (auto how = detail::trace_context_now()) {
+                try {
+                    completion->made_in = {how, how->capture()};
+                } catch (...) {
+                    // The program's: the request goes on, and its trace runs with nothing current.
+                }
+            }
+        }
         completion->on_stop.emplace(stop, [flight] { flight->stop(); });
         kmip_error* err = nullptr;
         const kmip_status st = start(pool.handle(), completion.get(), &err);

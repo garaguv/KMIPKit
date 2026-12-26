@@ -80,10 +80,14 @@ func New(meters metric.MeterProvider, tracers trace.TracerProvider) *Telemetry {
 // Record is the trace function (Options.Trace = telemetry.Record), or is
 // called from one: an EventCall is a measure of rpc.client.call.duration
 // and a span, an EventPoolWaited a measure of
-// kmip.client.connection.wait_time. Other events are not used. The event
-// has no context: the span has no parent.
+// kmip.client.connection.wait_time. Other events are not used. The parent of
+// the span is that of the context of the call (Event.Context): the one it was
+// given, or that of WithContext of the client or the pool. From 1.4.0 on.
 func (t *Telemetry) Record(event kmipkit.Event) {
-	ctx := context.Background()
+	ctx := event.Context
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	switch event.Kind {
 	case kmipkit.EventPoolWaited:
 		t.waits.Record(ctx, event.Duration.Seconds())

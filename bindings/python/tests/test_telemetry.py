@@ -3,8 +3,10 @@ read back from the SDK's in-memory reader and exporter."""
 
 from __future__ import annotations
 
+import asyncio
 import gc
 from ctypes import byref, sizeof
+from dataclasses import replace
 
 import pytest
 
@@ -17,12 +19,16 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 import kmipkit
-from kmipkit import Event, Pool, _ffi
+from kmipkit import AsyncPool, Batch, Client, Envelope, Event, Pool, _ffi, aio
 from kmipkit.client import _trace_function
-from kmipkit.constants import EventKind, Status
+from kmipkit.constants import EventKind, Status, Version
+from kmipkit.operations import QueryRequest
 from kmipkit.telemetry import Telemetry
 
 from .conftest import Servers
+from .test_async_changes import Held, InMemory
+from .test_envelope import kms_key
+from .test_envelope import options as acme
 from .test_server import options
 
 
@@ -153,3 +159,109 @@ def test_a_kind_of_error_of_a_newer_library_is_internal() -> None:
     event = _ffi.kmip_event(size=sizeof(_ffi.kmip_event), kind=EventKind.CALL, error_kind=0x7F)
     called(None, byref(event))
     assert [event.error_kind for event in told] == [Status.INTERNAL]
+
+
+def traced() -> tuple[Telemetry, TracerProvider, InMemorySpanExporter]:
+    spans = InMemorySpanExporter()
+    tracers = TracerProvider()
+    tracers.add_span_processor(SimpleSpanProcessor(spans))
+    return Telemetry(MeterProvider(), tracers), tracers, spans
+
+
+def under(spans: InMemorySpanExporter) -> dict[int | None, list[str]]:
+    """The spans of the library, by the identifier of their parent."""
+    found: dict[int | None, list[str]] = {}
+    for span in spans.get_finished_spans():
+        if span.name.startswith("KMIP "):
+            parent = None if span.parent is None else span.parent.span_id
+            error = (span.attributes or {}).get("error.type", "")
+            found.setdefault(parent, []).append(f"{span.name[5:]} {error}".strip())
+    return {parent: sorted(names) for parent, names in found.items()}
+
+
+def test_the_span_of_a_call_of_a_client_is_under_that_of_the_program(servers: Servers) -> None:
+    telemetry, tracers, spans = traced()
+    with Client(replace(acme(servers), trace=telemetry)) as client:
+        key = kms_key(client)
+        spans.clear()
+        with tracers.get_tracer("program").start_as_current_span("task") as task:
+            client.query()
+            batch = Batch()
+            batch.add(QueryRequest())
+            client.send_batch(batch)
+            with Envelope(key) as envelope:
+                envelope.seal(client, b"data", b"")
+    assert under(spans) == {task.get_span_context().span_id: ["Batch", "Encrypt", "Query"]}
+
+
+def test_the_span_of_a_request_of_an_async_pool_is_under_where_it_was_made(
+    servers: Servers,
+) -> None:
+    telemetry, tracers, spans = traced()
+
+    async def work(pool: AsyncPool, name: str) -> int:
+        with tracers.get_tracer("program").start_as_current_span(name) as task:
+            batch = Batch()
+            batch.add(QueryRequest())
+            # In flight at once, those of the other task too.
+            await asyncio.gather(
+                pool.query(), pool.send_raw(QueryRequest()), pool.send_batch(batch)
+            )
+            await pool.query()
+            return task.get_span_context().span_id
+
+    async def main() -> list[int]:
+        async with await AsyncPool.connect(options(servers, trace=telemetry), 2) as pool:
+            return list(await asyncio.gather(work(pool, "first"), work(pool, "second")))
+
+    tasks = asyncio.run(main())
+    assert under(spans) == {task: ["Batch", "Query", "Query", "Query"] for task in tasks}
+    assert not aio._pending
+
+
+def test_a_cancelled_request_is_a_span_with_its_error() -> None:
+    telemetry, tracers, spans = traced()
+
+    async def main() -> int:
+        transport = Held()
+        async with await AsyncPool.over(transport, Version.V2_1) as pool:
+            pool.set_trace(telemetry)
+            with tracers.get_tracer("program").start_as_current_span("task") as task:
+                under_way = asyncio.ensure_future(pool.query())
+                await transport.asked.wait()
+            under_way.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await under_way
+        return task.get_span_context().span_id
+
+    task = asyncio.run(asyncio.wait_for(main(), 30))
+    assert under(spans) == {task: ["Query CANCELLED"]}
+    assert not aio._pending
+
+
+def test_the_context_is_kept_only_for_a_trace() -> None:
+    kept: list[bool] = []
+
+    class Watched(InMemory):
+        async def exchange(self, request: bytes) -> bytes:
+            kept.extend(entry[6] is not None for entry in aio._pending.values())
+            return await super().exchange(request)
+
+    async def main() -> None:
+        async with await AsyncPool.over(Watched(), Version.V2_1) as pool:
+            await pool.query()
+            pool.set_trace(lambda event: None)
+            await pool.query()
+
+    asyncio.run(asyncio.wait_for(main(), 30))
+    assert kept == [False, True]
+
+
+def test_an_event_of_an_older_library_has_no_request() -> None:
+    asked: list[int] = []
+    called = _trace_function(lambda event: None, asked.append)
+    event = _ffi.kmip_event(size=sizeof(_ffi.kmip_event), kind=EventKind.CALL, call_user=7)
+    called(None, byref(event))
+    event.size = _ffi.kmip_event.call_user.offset
+    called(None, byref(event))
+    assert asked == [7]

@@ -304,7 +304,7 @@ func (c *Client) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, er
 		return nil, argumentError("no batch")
 	}
 	var results *BatchResults
-	err := c.with(func(client *C.kmip_client) error {
+	err := c.run(ctx, func(client *C.kmip_client) error {
 		cBatch := C.kmip_batch_new(client)
 		defer C.kmip_batch_free(cBatch)
 		a := newArena()
