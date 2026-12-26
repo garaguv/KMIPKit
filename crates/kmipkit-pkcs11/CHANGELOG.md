@@ -22,6 +22,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A `default:` of the configuration that names no server of it is an error, as in the
+  command line: the module took the first server by name, and nothing said so.
 - A key whose *State* the KMS gives and cannot be read is as one that is not *Active*
   yet: a private or secret key is not shown, and a public key verifies nothing. It was
   taken for an *Active* one. The log says it.
