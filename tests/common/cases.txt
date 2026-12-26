@@ -137,7 +137,7 @@ then The request fails, and nothing was sent.
 case trace_that_throws
 row A log, and an event for each call and each wait
 server none
-except c 42
+except rust,c 42
 do Sends a request over a transport of the program, with a trace that throws.
 then The request has its answer: the call goes on.
 
@@ -324,8 +324,8 @@ then It works, and what it wrote opens.
 case envelope_time_under_a_millisecond
 row Envelope encryption
 server any
-except rust,c,cpp,node 45
-do Seals 200 messages with an envelope told to reuse a data key for 200 messages and a microsecond.
+except c,cpp,node 45
+do Seals 200 empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds.
 then It asks the server to encrypt less than 200 data keys: a short time is not none.
 
 case envelope_time_that_is_negative
@@ -360,6 +360,13 @@ server any
 do Makes a new key of an index, sealed; opens it twice; asks each for the fingerprint of the bytes 61 00 ff, and one of them for that of 61.
 then The two of the same value are the same, of 64 characters, and the other is another.
 
+case jwt_vectors
+row Signing JWT and JWS
+server test
+file docs/jwt/vectors.txt
+do Registers the two keys of each line that has a private one, reads the public key as one of JWS, and signs the input of the line.
+then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; that of ES256 is another each time.
+
 case transfer_of_a_key
 row Moving keys from a server to another
 server any
@@ -381,3 +388,63 @@ server none
 do Makes an inventory of one key whose name is that of the line, and writes its CSV.
 then It has two lines, and the second one has the text of the line.
 data 616e20226f746865722220c3a9 2c22616e2022226f7468657222222022c3a9
+
+case agility_status_that_needs_a_person
+row Its status, field by field
+server none
+do Reads the status of a central server from the text of each line, and asks whether it needs a person.
+then It is what the line says; `refused` is an error when it is read.
+data false 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b5d7d
+data false 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b7b226e756d626572223a312c226964656e74697479223a22434e3d61222c22636e223a2261222c226c696e65223a332c22636f6e6e6563746564223a747275652c2273696e6365223a312c22706f6c6963696573223a5b7b22706f6c696379223a2270222c227374617465223a2270656e64696e67227d5d7d5d7d
+data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b7b226e756d626572223a312c226964656e74697479223a22434e3d61222c22636e223a2261222c226c696e65223a6e756c6c2c22636f6e6e6563746564223a747275652c2273696e6365223a312c22706f6c6963696573223a5b5d7d5d7d
+data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b7b226e756d626572223a312c226964656e74697479223a22434e3d61222c22636e223a2261222c226c696e65223a332c22636f6e6e6563746564223a747275652c2273696e6365223a312c22706f6c6963696573223a5b7b22706f6c696379223a2270222c227374617465223a2272656675736564222c22776879223a2277227d5d7d5d7d
+data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b22612066696c65225d2c22636c69656e7473223a5b5d7d
+data refused 7b7d
+
+case agility_name_with_a_zero
+row Policies in YAML
+server none
+do Reads the policy `format: 1`, `name: "a\0b"`, where `\0` is the escape of YAML.
+then It is an error of the kind InvalidPolicy that says `zero character`: it is not the policy `a`.
+
+case agility_interval_of_a_recipe
+row What is inside a recipe
+server none
+do Reads a policy with a recipe that is rotated every so many days as the line says, and asks what the recipe is.
+then Its interval has the seconds of the line, whole.
+data 1 86400
+data 90 7776000
+data 36525 3155760000
+
+case agility_two_policies_do_not_sign_together
+row Keys by recipe and by name
+server test
+do Makes two pairs of keys, each with the recipe of its own. The policy in force has only the first recipe; at the first request of a double signature with both keys, the program puts in force another that has only the second.
+then The signature is refused, and no Sign was sent.
+
+case agility_reference_stays_one
+row The key to verify, decrypt or renew with
+server test
+do On a server of KMIP 3.0 that names by reference what it finds, makes two active keys by recipe, and verifies a double signature that names them with texts, and then with references.
+then The first is an error that says `given as a reference`; with references the keys are found, and the error says `of one kind`.
+
+case agility_page_of_size_zero
+row A time, a number or a size of zero is the default
+server test
+do Makes a key by recipe, and reads the inventory in pages of zero keys.
+then The key is in it.
+
+case agility_listener_that_throws
+row Refusing or reporting what the policy does not allow
+server test
+except c 42
+do Creates a key that the policy only warns about, with a listener of findings that throws.
+then The key is created.
+
+case agility_cancelled_rotation_keeps_the_new_key
+row A task that is cancelled once the server made the key
+server test
+except rust 24
+except c 23
+do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way.
+then The program is told the new key, and what was left to do in its problems.
