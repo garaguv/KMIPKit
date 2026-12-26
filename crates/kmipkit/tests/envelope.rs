@@ -447,7 +447,9 @@ fn nothing_shares_the_data_key_of_a_stream_until_it_ends() {
         let start = || {
             scope.spawn(|| {
                 let mut client = Client::over(shared.clone(), Version::V2_1);
-                let first = || drop(all_have_a_key.wait());
+                let first = || {
+                    all_have_a_key.wait();
+                };
                 let mut sealed = Vec::new();
                 let data = After(Some(first), &[1; 100]);
                 envelope

@@ -7537,6 +7537,30 @@ mod docs_secrets_1 {
     }
 }
 
+/// `docs/tls-recipes.md`, example 1.
+#[rustfmt::skip]
+mod docs_tls_recipes_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Client;
+        use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+
+        let tls = TlsConfig::new()
+            .ca_file("ca.pem")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384")
+            .groups("SecP384r1MLKEM1024");
+        let client = Client::builder("kms.example.com").tls(tls).connect()?;
+        println!("{:?}", client.tls_details()); // the version, the suite and the group agreed on
+        Ok(())
+    }
+}
+
 /// `docs/versioning.md`, example 1.
 #[rustfmt::skip]
 mod docs_versioning_1 {
