@@ -108,7 +108,7 @@ opts.password = kmipkit::Secret("s3cr3t");
 ```
 
 The other types of KMIP (device, attestation, one-time password, hashed password,
-ticket) are *Credential* structures, given as items (from 1.4.0 on):
+ticket and, in KMIP 3.0, password and certificate) are *Credential* structures, given as items (from 1.4.0 on):
 
 ```cpp
 using namespace kmipkit;

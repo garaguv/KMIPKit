@@ -309,8 +309,9 @@ What to know of them
   `keyWrappingData`.
 - **A credential for a request's header** is `types.credentialDevice`,
   `credentialAttestation`, `credentialOneTimePassword`,
-  `credentialHashedPassword`, `credentialTicket` or
-  `credentialUsernameAndPassword`: its item goes in `credentials` of the
+  `credentialHashedPassword`, `credentialTicket`,
+  `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword`
+  and `credentialCertificate`: its item goes in `credentials` of the
   options or `client.addCredential`. The credentials KMIP 3.0 stores as objects
   are `types.passwordCredential`, `deviceCredential`, `otpCredential` and
   `hashedPasswordCredential`.

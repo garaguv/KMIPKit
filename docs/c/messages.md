@@ -270,7 +270,8 @@ if (kmip_get_attributes(client, &request, &response, &error) == KMIP_STATUS_OK) 
     uint32_t state = 0;
     if (kmip_item_get_enumeration(kmip_attributes_get(response.attributes, KMIP_TAG_STATE),
                                   &state)) {
-        printf("state: %s\n", kmip_value_name(KMIP_TAG_STATE, state));
+        const char *shown = kmip_value_name(KMIP_TAG_STATE, state); /* null: a vendor's own */
+        printf("state: %s\n", shown != NULL ? shown : "?");
     }
     char *name = kmip_attributes_copy_name(response.attributes); /* the first Name, or null */
     printf("%zu attributes, called %s\n", kmip_attributes_count(response.attributes),
@@ -278,7 +279,8 @@ if (kmip_get_attributes(client, &request, &response, &error) == KMIP_STATUS_OK) 
     kmip_string_free(name);
     for (size_t i = 0; i < kmip_attributes_count(response.attributes); i++) {
         const kmip_item *attribute = kmip_attributes_at(response.attributes, i);
-        printf("%s\n", kmip_tag_name(kmip_item_tag(attribute)));
+        const char *tag = kmip_tag_name(kmip_item_tag(attribute)); /* null: a vendor's own */
+        printf("%s\n", tag != NULL ? tag : "an attribute of the vendor");
     }
 }
 kmip_response_free(&response);
@@ -516,7 +518,8 @@ static void print_format(const kmip_item *object)
     uint32_t format = 0;
     const kmip_item *block = kmip_item_child(object, KMIP_TAG_KEY_BLOCK);
     if (kmip_item_get_enumeration(kmip_item_child(block, KMIP_TAG_KEY_FORMAT_TYPE), &format)) {
-        printf("%s\n", kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format));
+        const char *name = kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format);
+        printf("%s\n", name != NULL ? name : "a format of the vendor");
     }
 }
 ```
@@ -639,8 +642,9 @@ What to know of them
   `key_wrapping_data`.
 - **A credential for a request's header** is `kmip_credential_device`,
   `kmip_credential_attestation`, `kmip_credential_one_time_password`,
-  `kmip_credential_hashed_password`, `kmip_credential_ticket` or
-  `kmip_credential_username_and_password`: its item goes in `credentials` of
+  `kmip_credential_hashed_password`, `kmip_credential_ticket`,
+  `kmip_credential_username_and_password` or, in KMIP 3.0 only,
+  `kmip_credential_password` and `kmip_credential_certificate`: its item goes in `credentials` of
   `kmip_options` or in `kmip_client_add_credential`. The credentials KMIP 3.0
   stores as objects are `kmip_password_credential`, `kmip_device_credential`,
   `kmip_otp_credential` and `kmip_hashed_password_credential`.

@@ -126,9 +126,11 @@ const created = batch.createAesKey(256, {
   name: 'backups',
   usage: CryptographicUsageMask.ENCRYPT,
 });
-batch.activate(Id.placeholder()); // the key the request before made
+const activated = batch.activate(Id.placeholder()); // the key the request before made
 const results = await client.sendBatch(batch);
-console.log(results.get(created).uniqueIdentifier);
+const { uniqueIdentifier } = results.get(created);
+results.get(activated); // throws if it was refused
+console.log(uniqueIdentifier);
 ```
 
 ## Retiring an object

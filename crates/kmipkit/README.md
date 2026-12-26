@@ -52,7 +52,7 @@ maintainer.
 | Servers that differ | What KMIP says, unless told otherwise. A server's profile (`profiles::cosmian_kms("5.30.0")`, or one loaded from a file) sets what one product at one version needs, and `client.detect_profile()` says which one a server needs; the connection, then one call or batch, can say more ([profiles](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/profiles.md)). |
 | Being called by the server | A listener for the connections a server opens to push objects and notices; it can be closed from another thread ([answering the server](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/server-requests.md)). |
 | Clients | Blocking, and asynchronous on tokio (feature `tokio`). A pool of connections for each. |
-| Connections | Opened again when lost. Only requests that only read are sent again by themselves. |
+| Connections | Opened again when lost. By default, only requests that only read are sent again by themselves; `Retry::also` adds others, which the server may then perform twice. |
 | Envelope encryption | `kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/envelope.md)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value. |
 | Errors | One type, from the server or from the library, fifteen kinds with stable numbers, and a hint of what to check when the library can tell. |
 | Diagnostics | Validate and preview a request without a server; trace every message without its secrets; the library's own logs go to the `log` facade. |

@@ -124,7 +124,8 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if
-  every request in it only reads
+  every request in it only reads, or is of an operation in the `also` of the
+  `kmip_retry`
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
@@ -243,9 +244,13 @@ static void on_batch(void *user, kmip_status status, const kmip_batch_results *r
     }
     /* The results live only during this call; a response read from them is ours. */
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    if (kmip_batch_get_create(results, *receipt, &created, NULL) == KMIP_STATUS_OK) {
+    kmip_error *refused = NULL; /* the error of this request, not of the message */
+    if (kmip_batch_get_create(results, *receipt, &created, &refused) == KMIP_STATUS_OK) {
         printf("created %s\n", created.unique_identifier.text);
+    } else {
+        fprintf(stderr, "%s\n", kmip_error_message(refused));
     }
+    kmip_error_free(refused);
     kmip_response_free(&created);
 }
 

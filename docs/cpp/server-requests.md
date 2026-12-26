@@ -156,9 +156,10 @@ serving.join();
 ```
 
 `lopts.message_timeout` does the same for each whole message after it, received
-or sent: 120 seconds unless set. Past it `serve()` throws
-`kmipkit::TimeoutError` and the connection is closed. The wait for the next
-message is not in it: that is `lopts.timeout`.
+or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no
+limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the
+connection is closed. The wait for the next message is not in it: that is
+`lopts.timeout`.
 
 ## Answering on the client's connection
 
