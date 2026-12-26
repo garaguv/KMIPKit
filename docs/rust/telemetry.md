@@ -26,7 +26,18 @@ let builder = kmipkit::Client::builder("kms.example.com").trace(|event| {
 ```
 
 `error` is an `ErrorKind`, `None` when the call succeeded; `reason` is the
-server's *Result Reason* as KMIP spells it. A pool says how many
+server's *Result Reason* as KMIP spells it.
+
+**A call whose future is dropped**, from 1.4.0 on. An asynchronous call that
+`tokio::time::timeout` or `select!` gives up, or whose task is aborted, never
+returns: its trace is given an `Event::Cancelled` with the `operation` and the
+`duration` it had taken, in the place of its `Call`, by whoever drops the
+future. Before 1.4.0 such a call left no event. A future dropped while it
+waited for a connection (`pool.get()`) had made no call, and has no event. The
+adapter below measures a cancelled call as any other, with `error.type`
+`CANCELLED`.
+
+A pool says how many
 connections it has lent with `in_use()`, next to `idle()` and `size()`
 (the asynchronous pool too).
 
@@ -46,7 +57,11 @@ kmipkit = { version = "1.3", features = ["opentelemetry"] }
   `SdkMeterProvider` and an `SdkTracerProvider`, and leaves the global ones
   alone.
 - `record(&event)` is what the trace calls: a `Call` becomes a measure and
-  a span, a `PoolWaited` a measure; the other events are not used.
+  a span, a `Cancelled` too, and a `PoolWaited` a measure; the other events
+  are not used.
+- The span of a call is made when the call ends, so its parent is the span
+  that is current then: with `aio`, in the task that made the call (or that
+  dropped its future).
 - `observe_pool(name, &pool)` and, with `tokio`, `observe_async_pool`
   report the connections of a pool while it lives.
 

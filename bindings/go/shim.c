@@ -97,9 +97,19 @@ void kmipkit_go_log(void *context, uint32_t level, const char *target, const cha
     giving_lines--;
 }
 
+/* What the request of an asynchronous pool that event is of was given with; 0
+ * if a library older than 1.4.0 does not say it. Not left for Go to read: it is
+ * a handle, which Go must not see as a pointer. */
+static uintptr_t request_of(const kmip_event *event)
+{
+    return event->size >= offsetof(kmip_event, call_user) + sizeof event->call_user
+               ? (uintptr_t)event->call_user
+               : 0;
+}
+
 void kmipkit_go_trace(void *user, const kmip_event *event)
 {
-    goTrace((uintptr_t)user, (kmip_event *)event);
+    goTrace((uintptr_t)user, (kmip_event *)event, request_of(event));
 }
 
 void kmipkit_go_request_hook(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
@@ -152,7 +162,7 @@ int kmipkit_go_on_a_pool_thread(void)
 void kmipkit_go_async_trace(void *user, const kmip_event *event)
 {
     on_a_pool_thread++;
-    goTrace((uintptr_t)user, (kmip_event *)event);
+    goTrace((uintptr_t)user, (kmip_event *)event, request_of(event));
     on_a_pool_thread--;
 }
 

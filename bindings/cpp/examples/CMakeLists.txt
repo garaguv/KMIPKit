@@ -32,6 +32,11 @@ if(KMIPKIT_CPP_BORINGSSL)
     list(APPEND KMIPKIT_CPP_EXAMPLES tls_key)
 endif()
 
+if(KMIPKIT_CPP_OPENTELEMETRY)
+    find_package(opentelemetry-cpp CONFIG REQUIRED COMPONENTS exporters_ostream)
+    list(APPEND KMIPKIT_CPP_EXAMPLES otel)
+endif()
+
 foreach(example ${KMIPKIT_CPP_EXAMPLES})
     add_executable(example_${example} ${example}.cpp)
     target_link_libraries(example_${example} PRIVATE kmipkit::cpp)
@@ -44,6 +49,12 @@ foreach(example ${KMIPKIT_CPP_EXAMPLES})
     endif()
 endforeach()
 
+if(KMIPKIT_CPP_OPENTELEMETRY)
+    target_link_libraries(example_otel PRIVATE
+        opentelemetry-cpp::api opentelemetry-cpp::sdk
+        opentelemetry-cpp::trace opentelemetry-cpp::metrics
+        opentelemetry-cpp::ostream_span_exporter opentelemetry-cpp::ostream_metrics_exporter)
+endif()
 if(KMIPKIT_CPP_BORINGSSL)
     target_link_libraries(example_tls_key PRIVATE OpenSSL::SSL OpenSSL::Crypto)
 endif()

@@ -127,7 +127,15 @@ internal static unsafe class Upcalls
                 ErrorKind = e.ErrorKind == 0 ? null : ErrorKindExtensions.FromStatus(e.ErrorKind),
                 ResultReason = NativeRead.Text(e.ResultReason),
             };
-            callback(ev);
+            // The request it is of, which a library older than 1.4.0 does not say: its trace runs as where it was made.
+            if (Get(e.CallUser) is Pending { MadeIn: { } made })
+            {
+                ExecutionContext.Run(made, _ => callback(ev), null);
+            }
+            else
+            {
+                callback(ev);
+            }
         }, pool);
     }
 
@@ -459,6 +467,12 @@ internal static unsafe class Upcalls
     /// <summary>What ends a request, or a batch: the answer is a response, a payload, the results...</summary>
     internal delegate void CompletionHandler(uint status, nint response, nint error);
 
+    /// <summary>
+    /// A request of an asynchronous pool, until it is answered; <paramref name="MadeIn"/> is what was current where it
+    /// was made (the activity), or null if the pool has no trace.
+    /// </summary>
+    internal sealed record Pending(CompletionHandler Answered, ExecutionContext? MadeIn);
+
     internal static nint CompletionPtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, nint, void>)&OnCompletion;
 
@@ -467,9 +481,9 @@ internal static unsafe class Upcalls
     {
         Guarded(() =>
         {
-            if (Take(user) is CompletionHandler handler)
+            if (Take(user) is Pending request)
             {
-                handler(status, response, error);
+                request.Answered(status, response, error);
             }
         }, pool: true);
     }

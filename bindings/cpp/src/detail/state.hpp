@@ -196,6 +196,27 @@ struct Replaceable {
     std::shared_ptr<Replaceable> next;
 };
 
+/// What the program gave to `set_trace_context`, or null.
+[[nodiscard]] std::shared_ptr<const TraceContext> trace_context_now();
+
+/// What `capture` gave where a request was made, and how to make it current.
+struct Captured {
+    std::shared_ptr<const TraceContext> how;
+    std::shared_ptr<void> what;
+
+    /// Current until what it returns is destroyed; nothing if nothing was taken.
+    [[nodiscard]] std::shared_ptr<void> enter() const noexcept {
+        try {
+            if (how && how->enter) {
+                return how->enter(what);
+            }
+        } catch (...) {
+            // The program's: the trace runs without it.
+        }
+        return nullptr;
+    }
+};
+
 /// What an asynchronous pool, or one of its requests, may call.
 struct PoolFunctions {
     std::shared_ptr<Replaceable<TraceCallback>> trace;

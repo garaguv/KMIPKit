@@ -83,6 +83,9 @@ of the package (docs/releases.md).
 - `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
   server holds no other; and `Listener.address`, the whole address a listener is at
   ([docs/python/server-requests.md](../../docs/python/server-requests.md)).
+- The trace of an `AsyncPool` runs in the context (`contextvars`) of the task that made the
+  request, so the span of the call is under that of the program. It had no parent. With
+  `kmipkit_c` 1.4.0 ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
 
 ### Changed
 

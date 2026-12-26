@@ -68,6 +68,18 @@ pub enum Event {
         /// Found`), when the server refused and said why.
         reason: Option<String>,
     },
+    /// The future of an asynchronous call was dropped before the call
+    /// ended: by `tokio::time::timeout`, by `select!`, by a task that was
+    /// aborted. One per such call, in the place of its `Call`: the server may
+    /// have done what was asked. It is told by whoever drops the future. A
+    /// future dropped while it waited for a connection of a pool had made
+    /// no call yet, and has none. From 1.4.0 on.
+    Cancelled {
+        /// The operation, as [`Call`](Event::Call) names it.
+        operation: String,
+        /// How long the call had taken when it was dropped.
+        duration: Duration,
+    },
     /// A pool had every connection in use, and the call that asked for one
     /// waited this long for it (and perhaps got none: then the call fails
     /// with `PoolTimeout`). From 1.2.0 on.
@@ -116,6 +128,13 @@ impl fmt::Display for Event {
                     (Some(error), None) => write!(f, ": {}", error.name()),
                     (Some(error), Some(reason)) => write!(f, ": {} ({reason})", error.name()),
                 }
+            }
+            Event::Cancelled {
+                operation,
+                duration,
+            } => {
+                let duration = crate::logging::Time(*duration);
+                write!(f, "kmip: call {operation} took {duration}: CANCELLED")
             }
             Event::PoolWaited { waited } => {
                 let waited = crate::logging::Time(*waited);

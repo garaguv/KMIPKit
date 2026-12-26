@@ -241,8 +241,11 @@ static void test_items(void)
     added &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16));
     added &= kmip_item_add(parameters, kmip_item_text(KMIP_TAG_NAME_VALUE, "héllo"));
     CHECK(added);
-    CHECK(!kmip_item_add(parameters, NULL));
     CHECK(!kmip_item_add(NULL, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 1)));
+    kmip_item *refused = kmip_item_clone(parameters);
+    CHECK(!kmip_item_add(refused, NULL));
+    CHECK(kmip_item_count(refused) == 3);
+    kmip_item_free(refused);
     CHECK(kmip_item_structure(0x12) == NULL);
 
     /* The identifier of an object has the type its version gives it. */
@@ -441,6 +444,8 @@ static void on_event(void *user, const kmip_event *event)
     /* The library that made the event says how much of it there is. */
     CHECK(event->size == sizeof(kmip_event));
     CHECK(event->text != NULL);
+    /* A call of a client is of no request of an asynchronous pool. */
+    CHECK(event->call_user == NULL);
     if (event->kind == KMIP_EVENT_REQUEST) {
         CHECK(event->message != NULL && strstr(event->message, "RequestMessage") != NULL);
         trace->requests++;
@@ -624,7 +629,6 @@ static void test_key_lifecycle(void)
     kmip_attributes *raw = kmip_attributes_new();
     CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
     CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
-    CHECK(!kmip_attributes_add_raw(raw, NULL));
     CHECK(kmip_attributes_count(raw) == 1);
     later.attributes = checked;
     CHECK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error) ==
@@ -633,6 +637,8 @@ static void test_key_lifecycle(void)
     error = NULL;
     later.attributes = raw;
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
+    CHECK(!kmip_attributes_add_raw(raw, NULL));
+    CHECK(kmip_attributes_count(raw) == 1);
     /* A Rotate Name, like a Name, is read in the form it is written in: the
      * text of KMIP 3.0 is sent as this connection writes it. */
     kmip_attributes *as_text = kmip_attributes_new();
@@ -3205,6 +3211,83 @@ static void test_async_cancel(void)
     outcomes_end(&under_way);
 }
 
+/* What the trace of an asynchronous pool was told, and of which request. */
+struct whose {
+    pthread_mutex_t lock;
+    int calls;
+    const void *of_call[4];
+    uint32_t failed_with[4];
+    bool says_cancelled;
+    const void *of_request;
+};
+
+static void on_whose(void *user, const kmip_event *event)
+{
+    struct whose *whose = user;
+    pthread_mutex_lock(&whose->lock);
+    if (event->kind == KMIP_EVENT_REQUEST) {
+        whose->of_request = event->call_user;
+    } else if (event->kind == KMIP_EVENT_CALL && whose->calls < 4) {
+        whose->of_call[whose->calls] = event->call_user;
+        whose->failed_with[whose->calls] = event->error_kind;
+        whose->says_cancelled = strstr(event->text, ": CANCELLED") != NULL;
+        whose->calls++;
+    }
+    pthread_mutex_unlock(&whose->lock);
+}
+
+/* Every event of an asynchronous pool says which request it is of: the `user`
+ * of its completion. A request cancelled under way ends as a call that was
+ * cancelled; one cancelled while it waited for the connection made none. */
+static void test_async_events_say_their_request(void)
+{
+    struct outcomes first, under_way, waiting;
+    struct tunnel tunnel;
+    struct whose whose = {0};
+    pthread_mutex_init(&whose.lock, NULL);
+    outcomes_start(&first);
+    outcomes_start(&under_way);
+    outcomes_start(&waiting);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    OK(kmip_async_pool_set_trace(pool, on_whose, &whose, &error));
+
+    ask_versions(pool, NULL, &first);
+    wait_asked(&tunnel, 1);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.of_request == &first && whose.calls == 0);
+    pthread_mutex_unlock(&whose.lock);
+    answer_kept(&tunnel);
+    CHECK(outcome(&first, 1) == KMIP_STATUS_OK);
+    /* The call is told before the completion function is called. */
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 1 && whose.of_call[0] == &first && whose.failed_with[0] == 0);
+    pthread_mutex_unlock(&whose.lock);
+
+    ask_versions(pool, NULL, &under_way);
+    wait_asked(&tunnel, 2);
+    ask_versions(pool, NULL, &waiting);
+    CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
+    CHECK(outcome(&waiting, 1) == KMIP_STATUS_CANCELLED);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 1 && whose.of_request == &under_way);
+    pthread_mutex_unlock(&whose.lock);
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 1);
+    CHECK(outcome(&under_way, 1) == KMIP_STATUS_CANCELLED);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 2 && whose.of_call[1] == &under_way);
+    CHECK(whose.failed_with[1] == KMIP_STATUS_CANCELLED && whose.says_cancelled);
+    pthread_mutex_unlock(&whose.lock);
+
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&waiting);
+    outcomes_end(&under_way);
+    outcomes_end(&first);
+    pthread_mutex_destroy(&whose.lock);
+}
+
 static void test_async_transport(void)
 {
     struct outcomes outcomes;
@@ -3719,6 +3802,102 @@ static void test_nothing_sent_without_a_place_for_the_answer(void)
         kmip_async_pool_free(pool);
     }
     kmip_attributes_free(attributes);
+}
+
+/* What could not be added to a list or to a structure is not left out of the
+ * request in silence: a program that does not look at the answer of the
+ * function that adds gets an error of the call, and nothing is sent. */
+static void test_nothing_sent_without_what_was_not_added(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    if (client == NULL) {
+        return;
+    }
+
+    kmip_attributes *attributes = kmip_attributes_new();
+    kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
+    kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9"); /* not UTF-8 */
+    const char *group = "Object Group was not added to the list: the text is not UTF-8";
+    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
+    REFUSED_UNSENT(kmip_create(client, &create, &created, &error), group);
+    kmip_call call = KMIP_CALL_INIT;
+    kmip_item *payload = NULL;
+    REFUSED_UNSENT(kmip_send_raw(client, KMIP_OPERATION_CREATE, &create, &call, &payload, &error),
+                   group);
+    REFUSED_UNSENT(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, &call, &error),
+                   group);
+    char *preview = NULL;
+    REFUSED_UNSENT(
+        kmip_request_preview(client, KMIP_OPERATION_CREATE, &create, &call, &preview, &error),
+        group);
+    CHECK(payload == NULL && preview == NULL);
+    kmip_batch *batch = kmip_batch_new(client);
+    size_t receipt = 0;
+    REFUSED_UNSENT(kmip_batch_add_create(batch, &create, &receipt, &error), group);
+    kmip_batch_free(batch);
+    kmip_attributes_free(attributes);
+
+    /* The functions named after an attribute: a text, and a structure that
+     * lacks a field, for which there is no item to add. */
+    attributes = kmip_attributes_new();
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
+    kmip_attributes_add_comment(attributes, "caf\xe9");
+    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
+                   "Comment was not added to the list: the text is not UTF-8");
+    kmip_attributes_free(attributes);
+    attributes = kmip_attributes_new();
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
+    kmip_usage_limits no_unit = KMIP_USAGE_LIMITS_INIT;
+    (void)kmip_attributes_add_usage_limits(attributes, &no_unit, NULL);
+    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
+                   "an item was not added to the list: it was null");
+    kmip_attributes_free(attributes);
+
+    /* A structure: in a list, in a field of its own, and beside the request. */
+    kmip_item *limits = kmip_item_structure(KMIP_TAG_USAGE_LIMITS);
+    kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_TOTAL, 1000));
+    kmip_item_add(limits, kmip_item_text(KMIP_TAG_USAGE_LIMITS_UNIT, "\xff"));
+    CHECK(kmip_item_count(limits) == 1);
+    const char *unit = "an item was not added to Usage Limits: it was null";
+    attributes = kmip_attributes_new();
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
+    CHECK(kmip_attributes_add_item(attributes, kmip_item_clone(limits)));
+    REFUSED_UNSENT(kmip_create(client, &create, &created, &error), unit);
+
+    kmip_set_attribute_request set = KMIP_SET_ATTRIBUTE_REQUEST_INIT;
+    set.unique_identifier.text = "no-such-object";
+    set.new_attribute = limits;
+    kmip_set_attribute_response changed = KMIP_SET_ATTRIBUTE_RESPONSE_INIT;
+    REFUSED_UNSENT(kmip_set_attribute(client, &set, &changed, &error), unit);
+
+    const kmip_item *extensions[] = {limits};
+    call.extensions.items = extensions;
+    call.extensions.count = 1;
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    kmip_query_response told = KMIP_QUERY_RESPONSE_INIT;
+    REFUSED_UNSENT(kmip_send_with(client, KMIP_OPERATION_QUERY, &query, &call, &told, &error),
+                   unit);
+    REFUSED_UNSENT(kmip_client_add_credential(client, limits, &error), unit);
+    kmip_buffer bytes = KMIP_BUFFER_INIT;
+    REFUSED_UNSENT(kmip_item_encode(limits, KMIP_ENCODING_TTLV, &bytes, &error), unit);
+    kmip_client_free(client);
+
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_new(&opts, 1, &pool, &error));
+    if (pool != NULL) {
+        REFUSED_UNSENT(kmip_async_create(pool, &create, on_refused, NULL, &error), unit);
+        CHECK(kmip_async_pool_in_flight(pool) == 0);
+        kmip_async_pool_free(pool);
+    }
+    kmip_attributes_free(attributes);
+    kmip_item_free(limits);
 }
 
 /* Sends Discover Versions to the server of unreadable answers in
@@ -4898,6 +5077,7 @@ int main(void)
     test_sizes_of_what_the_library_reads();
     test_async();
     test_nothing_sent_without_a_place_for_the_answer();
+    test_nothing_sent_without_what_was_not_added();
     test_profiles_and_settings();
     test_profile_list_and_live_settings();
     test_unread_answer();
@@ -4909,6 +5089,7 @@ int main(void)
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
     test_async_cancel();
+    test_async_events_say_their_request();
     test_async_transport();
     test_async_pool_changes_in_flight();
     test_exchange_timeout();

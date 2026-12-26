@@ -2,7 +2,7 @@
 #
 #   make                 builds the library for release, in ../../target/release
 #   make install         installs it under PREFIX (default /usr/local):
-#                          include/kmipkit.h, kmipkit_operations.h, kmipkit_constants.h
+#                          include/kmipkit.h, kmipkit_operations.h, kmipkit_constants.h, kmipkit_otel.h
 #                          lib/libkmipkit_c.so.<abi> (and .so), libkmipkit_c.a
 #                          lib/pkgconfig/kmipkit.pc
 #   make dist DISTDIR=d  the same files in the directory d, as a tree that can
@@ -47,7 +47,7 @@ RUST_TARGET ?=
 BUILT       := $(TARGET)/$(if $(RUST_TARGET),$(RUST_TARGET)/)release
 VERSION := $(shell sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
 ABI     := $(shell sed -n 's/^pub const KMIP_ABI_VERSION: u32 = \([0-9]*\);/\1/p' src/item.rs)
-HEADERS := include/kmipkit.h include/kmipkit_operations.h include/kmipkit_constants.h
+HEADERS := include/kmipkit.h include/kmipkit_operations.h include/kmipkit_constants.h include/kmipkit_otel.h
 
 # Built from source, OpenSSL is inside the library: a program that links the
 # static one then needs only the system's own libraries.

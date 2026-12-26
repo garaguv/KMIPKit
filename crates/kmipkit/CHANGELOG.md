@@ -14,6 +14,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
+  before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
+  its operation and how long it had taken. Such a call left no event before, and so no
+  measure and no span: `telemetry::Telemetry` now records it as a call with `error.type`
+  `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
+
 ### Fixed
 
 - A request whose *Credential* is of a type for which KMIP gives no structure (any

@@ -40,6 +40,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
   its policies from a KMS, and checks one, over any connection (HTTPS, JSON,
   XML, a certificate from memory or in PKCS#12, credentials, a profile). It
   needs `kmipkit_agility_c` 1.3.0.
+- Every request of a task has the `ctx` of the task as the `Context` of its events, so its
+  span is under that of the program. A task given no `ctx` takes that of the client or the
+  pool (`WithContext`).
 
 ### Fixed
 

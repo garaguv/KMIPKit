@@ -7,6 +7,7 @@ include(CMakePackageConfigHelpers)
 option(KMIPKIT_CPP_BUILD_TESTS "Build KMIPKit C++ tests" ${PROJECT_IS_TOP_LEVEL})
 option(KMIPKIT_CPP_BUILD_EXAMPLES "Build KMIPKit C++ examples" ${PROJECT_IS_TOP_LEVEL})
 option(KMIPKIT_CPP_BORINGSSL "Build the TLS example, with the BoringSSL that CMAKE_PREFIX_PATH finds" OFF)
+option(KMIPKIT_CPP_OPENTELEMETRY "Build the example and the test of kmipkit/telemetry.hpp; needs opentelemetry-cpp" OFF)
 option(KMIPKIT_CPP_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 
 set(KMIPKIT_C_INCLUDE_DIR "" CACHE PATH "Path to kmipkit.h (crates/kmipkit-ffi/include)")

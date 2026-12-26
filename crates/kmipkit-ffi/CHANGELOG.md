@@ -21,6 +21,14 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- What `kmip_attributes_add_*` or `kmip_item_add` could not add (a text that is not
+  UTF-8, a tag that is not one, a null item) is no longer left out of the request in
+  silence when the program does not look at the `false` they return, which they still
+  do. The list or the structure remembers it, and the call that would send, check or
+  encode it fails with `KMIP_STATUS_INVALID_ARGUMENT` before anything is sent; the
+  error says what was not added and why. A program that looked at the `false` and went
+  on with the same list or structure makes another one
+  ([docs/c/messages.md](../../docs/c/messages.md#attributes)).
 - A request message whose *Credential* is of a type for which KMIP gives no structure
   (any but Username and Password, Device, Attestation, One Time Password, Hashed
   Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
@@ -93,6 +101,20 @@ says so, and the heading of the release gives the new number.
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+- `call_user`, a new last field of `kmip_event`: the `user` given with the completion
+  function of the request of an asynchronous pool the event is of; null in the events of a
+  client. With it a trace function knows which request each event belongs to, and so
+  where the request was made ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+- `kmipkit_otel.h`, beside `kmipkit.h`: an optional adapter that makes metrics and spans of
+  every call through opentelemetry-cpp, for a program in C. The library does not depend on it
+  ([docs/c/telemetry.md](../../docs/c/telemetry.md#opentelemetry)).
+
+### Changed
+
+- A request of an asynchronous pool that is cancelled while it is under way
+  (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
+  `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
+  still waited for a connection had made no call, and tells none.
 
 ### Changed
 

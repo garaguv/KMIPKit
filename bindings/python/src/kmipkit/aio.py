@@ -66,14 +66,24 @@ def _lib() -> Any:
 
 
 # What is waiting for an answer, by the number given to C as `user`: the
-# loop and future to give it to, how to read it, the pool that sent it, and
-# the trace and the request hook the pool had then.
+# loop and future to give it to, how to read it, the pool that sent it, the
+# trace and the request hook the pool had then, and the context the request was
+# made in (the current span), if the pool had a trace.
 # A number, not a Python object, crosses into C, so that nothing is freed
 # while C holds it; and the entry keeps the pool, so that a pool whose
 # awaits were cancelled is not collected while its requests run in C; and it
 # keeps the functions the request may call (`_Given`).
 _pending: dict[
-    int, tuple[asyncio.AbstractEventLoop, asyncio.Future[Any], Any, AsyncPool, _Given, _Given]
+    int,
+    tuple[
+        asyncio.AbstractEventLoop,
+        asyncio.Future[Any],
+        Any,
+        AsyncPool,
+        _Given,
+        _Given,
+        contextvars.Context | None,
+    ],
 ] = {}
 _pending_lock = threading.Lock()
 _numbers = itertools.count(1)
@@ -289,6 +299,13 @@ def _as_the_pools(function: Any) -> Any:
     return type(function)(called)
 
 
+def _made_in(user: int) -> contextvars.Context | None:
+    """The context the request `user` was made in: its trace runs in it."""
+    with _pending_lock:
+        entry = _pending.get(user)
+        return None if entry is None else entry[6]
+
+
 def _trace_caller(reference: weakref.ref[_Given] | None) -> Any:
     if reference is None:
         return _trace_function(None)
@@ -298,7 +315,7 @@ def _trace_caller(reference: weakref.ref[_Given] | None) -> Any:
         if trace is not None:
             trace(event)
 
-    return _as_the_pools(_trace_function(forward))
+    return _as_the_pools(_trace_function(forward, _made_in))
 
 
 def _hook_caller(reference: weakref.ref[_Given] | None) -> Any:
@@ -692,9 +709,10 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     def set_trace(self, trace: Trace | None) -> None:
         """Sets the function told what the requests that take a connection
-        from now on do (None: none). It runs on the pool's thread. Requests
-        sent before may still call the old one until they are answered; then
-        it is let go."""
+        from now on do (None: none). It runs on the pool's thread, from 1.4.0
+        on in the context (`contextvars`) the request was made in, which needs a
+        kmipkit_c 1.4.0. Requests sent before may still call the old one until
+        they are answered; then it is let go."""
         traced = _Given(trace, _trace_caller)
         with self._given_lock:
             error = c_void_p()
@@ -750,8 +768,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         loop = asyncio.get_running_loop()
         future: asyncio.Future[Any] = loop.create_future()
         number = next(_numbers)
+        traced = self._traced
+        made_in = None if traced.given is None else contextvars.copy_context()
         with _pending_lock:
-            _pending[number] = (loop, future, how, self, self._traced, self._hooked)
+            _pending[number] = (loop, future, how, self, traced, self._hooked, made_in)
         return number, future
 
     def _forget(self, number: int) -> None:

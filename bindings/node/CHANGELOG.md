@@ -53,6 +53,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
   `detectProfile` take one too.
+- The trace of an `AsyncPool` runs in the asynchronous context (`AsyncLocalStorage`) of the
+  code that made the request, so the span of the call is under that of the program. It had no
+  parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
 
 ### Fixed
 
