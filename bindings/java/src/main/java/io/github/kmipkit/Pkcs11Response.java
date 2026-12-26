@@ -84,7 +84,7 @@ public record Pkcs11Response(
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
      */
     public static Pkcs11Response fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.PKCS11, LAYOUT, Pkcs11Response::read);
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.PKCS_11, LAYOUT, Pkcs11Response::read);
     }
 
     /** Reads the C structure the library filled. */

@@ -2256,7 +2256,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
              */\n    \
              public static {class} fromPoll(PollResponse polled) {{\n        \
              return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.{}, LAYOUT, {class}::read);\n    }}\n",
-            operation.snake.to_ascii_uppercase(),
+            operation.constant,
         );
     }
     let _ = writeln!(
