@@ -65,13 +65,11 @@ extern "C" void kmipkit_cpp_request_hook(
     void* user, const std::uint8_t* message, std::size_t len, kmip_verdict* verdict);
 
 [[noreturn]] inline void throw_closed(const char* what) {
-    throw LibraryError(ErrorKind::InvalidArgument, std::string(what) + " is closed");
+    throw ClosedError(std::string(what) + " is closed");
 }
 
 [[noreturn]] inline void throw_inside(const char* what) {
-    throw LibraryError(
-        ErrorKind::InvalidArgument,
-        std::string(what) +
+    throw InvalidArgumentError(std::string(what) +
             " is in a call on this thread: a function the library calls (trace, request "
             "hook, transport, handler, stream, logger) cannot use or close what it runs under");
 }

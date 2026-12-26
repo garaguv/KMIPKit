@@ -39,7 +39,7 @@ Batch::~Batch() noexcept {
 
 void* Batch::require_handle() const {
     if (handle_ == nullptr) {
-        throw LibraryError(ErrorKind::InvalidArgument, "Batch has already been sent or closed");
+        throw ClosedError("Batch has already been sent or closed");
     }
     return handle_;
 }
@@ -134,9 +134,7 @@ BatchResults Batch::materialize_c(
 BatchResults Batch::send() {
     auto* batch = static_cast<kmip_batch*>(require_handle());
     if (client_ == nullptr) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument,
-            "this Batch belongs to an AsyncPool; call send_async() instead");
+        throw InvalidArgumentError("this Batch belongs to an AsyncPool; call send_async() instead");
     }
     const detail::Use client(client_);
     (void)client.handle();

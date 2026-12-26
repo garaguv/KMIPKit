@@ -23,7 +23,8 @@ and what the server wrote (its *Result Message*) is never changed.
 
 A mistake of the program itself (a value of the wrong type, a client used
 after it was closed) is the usual Python exception: `TypeError`,
-`ValueError`.
+`ValueError`. One used after it was closed is a `ValueError` of its own,
+`ClosedError`.
 """
 
 from __future__ import annotations
@@ -37,6 +38,12 @@ from typing import Any, ClassVar
 from . import _ffi, _library, constants
 from ._names import CONSTANT_PREFIXES, NAMES
 from .constants import Encoding, Origin, Status, TtlvProblem
+
+
+class ClosedError(ValueError):
+    """A client, a pool or another object of this package was used after it
+    was closed. Nothing was sent. From 1.4.0 on; before, a plain
+    `ValueError`, which it still is."""
 
 
 @dataclass(frozen=True, kw_only=True)

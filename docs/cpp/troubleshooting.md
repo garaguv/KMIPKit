@@ -181,7 +181,7 @@ and writes its profile.
 
 ### An object that is closed, or moved from
 
-`LibraryError` of kind `InvalidArgument`, with `Client is closed` (or `Pool`,
+`ClosedError`, a `LibraryError` of kind `InvalidArgument`, with `Client is closed` (or `Pool`,
 `AsyncPool`, `Connection`): the object was closed with `close()`, or moved to
 another with `std::move`, and then used. A `Client` that a `Pool` lent is
 closed too when its pool is. `is_open()` says it without throwing

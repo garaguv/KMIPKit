@@ -54,6 +54,7 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `ClosedError`, a `ValueError`: an object used after its `close()`.
 - `kmipkit.structures` has a class for each structure of KMIP (`UsageLimits`,
   `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
   every credential...), and all of them, those there were too, are read from an item with

@@ -39,6 +39,7 @@ from kmipkit import (
     Batch,
     Call,
     Client,
+    ClosedError,
     CryptographicParameters,
     Event,
     Fill,
@@ -585,8 +586,8 @@ def _closed() -> None:
     client.close()  # closing again does nothing
     try:
         client.discover_versions()
-    except ValueError as closed:
-        print(f"ValueError: {closed}")
+    except ClosedError as closed:
+        print(f"ClosedError: {closed}")
     # [/closed]
 
 

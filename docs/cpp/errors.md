@@ -25,9 +25,10 @@ only one without a kind of its own: its `kind()` is `InvalidArgument`,
 | `ListenerClosedError` | `Listener::accept()` or `Listener::incoming()` returned because `close()` was called. |
 | `RefusedError` | The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](request-hook.md)). |
 | `IntegrityError` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which (`ErrorKind::Integrity`, from 1.1.0 on). |
-| `InvalidArgumentError` | Invalid argument passed to the binding: nothing was sent. |
+| `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. From 1.4.0 on it is a `LibraryError` too, so a `catch` of it goes before that of `LibraryError`. |
+| `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on; before, a `LibraryError`, which it still is. |
 | `InternalError` | Unexpected internal error. |
-| `LibraryError` | An error of the binding: another ABI version, a handle that is closed or was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
+| `LibraryError` | An error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
 
 ## Catching and inspecting errors
 
@@ -111,7 +112,7 @@ std::optional<kmipkit::GetResponse> find(kmipkit::Client& client, const std::str
 ## From an `AsyncPool`
 
 The error of a request is thrown by the `get()` of its future, not by the call that
-made it. So is the `LibraryError` of a request to a closed pool, and the
+made it. So is the `ClosedError` of a request to a closed pool, and the
 `TimeoutError` of a stopped `std::stop_token`.
 
 ## What is not an error

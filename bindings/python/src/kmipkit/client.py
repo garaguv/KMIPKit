@@ -31,7 +31,7 @@ from ._life import Life, Uncopied, received, taken
 from ._values import buffer, number, set_field, wipe
 from ._values import text as c_text
 from .constants import EventKind, Negotiation, ServeEnd, Status, TlsDetail, Version, VersionFrom
-from .errors import check, in_python, stopped
+from .errors import ClosedError, check, in_python, stopped
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
@@ -1657,7 +1657,7 @@ class Pool(Uncopied):
             # Closed while this call waited. Looked at once `close` can see the
             # client: it would wait for ever for one it did not.
             client.close()
-            raise ValueError("the pool was closed")
+            raise ClosedError("the pool was closed")
         return client
 
     def get(self) -> Client:
@@ -1710,7 +1710,7 @@ class Pool(Uncopied):
         return self._life.closed
 
     def close(self) -> None:
-        """Closes the pool. Calls that start from now on raise `ValueError`;
+        """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
         a `get` in progress is waited for, and what it gets is given back.
         Closing again does nothing. Not from a function that one of its

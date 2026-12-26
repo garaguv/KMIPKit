@@ -127,14 +127,14 @@ Envelope::~Envelope() noexcept = default;
 namespace {
 std::shared_ptr<detail::EnvelopeState> live(const std::shared_ptr<detail::EnvelopeState>& state) {
     if (!state) {
-        throw LibraryError(ErrorKind::InvalidArgument, "the envelope was moved from");
+        throw InvalidArgumentError("the envelope was moved from");
     }
     return state;
 }
 
 kmip_envelope* open_handle(const std::shared_ptr<detail::EnvelopeState>& state) {
     if (!state || state->handle == nullptr) {
-        throw LibraryError(ErrorKind::InvalidArgument, "the envelope was moved from");
+        throw InvalidArgumentError("the envelope was moved from");
     }
     return state->handle;
 }
@@ -419,7 +419,7 @@ std::vector<std::uint8_t> BlindIndex::new_key(const Envelope& envelope, Client& 
 std::string BlindIndex::fingerprint(std::span<const std::uint8_t> value) const {
     auto function = KMIPKIT_C(kmip_blind_index_fingerprint);
     if (!state_) {
-        throw LibraryError(ErrorKind::InvalidArgument, "the blind index was moved from");
+        throw InvalidArgumentError("the blind index was moved from");
     }
     char* text = nullptr;
     kmip_error* error = nullptr;

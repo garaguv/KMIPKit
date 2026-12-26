@@ -278,6 +278,10 @@ error: KMIPKit: a text holds a zero byte, which C cannot carry
 error: KMIPKit: the client is closed
 ```
 
+An object used after its `Close` is of kind `StatusInvalidArgument`, as every
+mistake of the program. `errors.Is(err, kmipkit.ErrClosed)` (from 1.4.0 on) tells it
+from the others.
+
 and a request the connection's version does not have, refused before it is
 sent (`NotInVersion` is true):
 

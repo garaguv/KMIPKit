@@ -53,7 +53,7 @@ add up: each keeps what the others said. A batch takes no `extensions` nor
 Send a request that needs them on its own.
 
 A batch is sent once, also if the sending fails: using it again throws
-`LibraryError`. Ask the client or the pool for another. If the client is closed,
+`ClosedError`. Ask the client or the pool for another. If the client is closed,
 `send()` throws `LibraryError`; if the pool is, the future of `send_async()`
 does. The batch then keeps its requests.
 

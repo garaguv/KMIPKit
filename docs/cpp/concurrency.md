@@ -100,7 +100,7 @@ void renew_ticket(
   it is with the old request hook: no request is sent unjudged because of the
   change.
 - `{}` takes the trace or the request hook away.
-- Once `close()` has begun, they throw `LibraryError`, as on a closed pool.
+- Once `close()` has begun, they throw `ClosedError`, as on a closed pool.
 
 ### The asynchronous pool over a transport of your own
 

@@ -298,22 +298,25 @@ client.close()
 client.close()  # closing again does nothing
 try:
     client.discover_versions()
-except ValueError as closed:
-    print(f"ValueError: {closed}")
+except ClosedError as closed:
+    print(f"ClosedError: {closed}")
 ```
 
 <!-- python-output: guide#closed -->
 ```text
-ValueError: the client is closed
+ClosedError: the client is closed
 ```
 
 | Exception | Raised when |
 |---|---|
-| `TypeError` | A value of the wrong type: a `str` where bytes go, a number where a `bool` goes, a `bool` where a number goes (`True` is not taken as `1`), an `Item()` built directly. |
-| `ValueError` | A value out of range for its field or argument (a tag, an encoding, a version, `Batch.error_continuation`: what C would cut to 32 bits), a zero byte in a text, an object used after `close()`. |
+| `ClosedError` | An object used after `close()`. A `ValueError` too, which is all it was before 1.4.0. |
+| `TypeError` | An identifier or the data of an operation left out, or a value of the wrong type: a `str` where bytes go, a number where a `bool` goes, a `bool` where a number goes (`True` is not taken as `1`), an `Item()` built directly. |
+| `ValueError` | A value out of range for its field or argument (a tag, an encoding, a version, `Batch.error_continuation`: what C would cut to 32 bits), a zero byte in a text. |
 | `RuntimeError` | An object used from a function it is calling (a trace, a transport, a handler); an `AsyncPool` closed from its own thread or from a handler of the logs, or with `close()` on the event loop that runs its transport; a library built without its asynchronous pool, or [`kmipkit.probe`](probe.md) with one built without the probe; `load_library` after the library was loaded. |
 | `NotImplementedError` | What came after 1.0.0, used with a `kmipkit_c` older than it: `Envelope` and `openssl_version` need 1.1.0; `rewrap_files`, `in_use` of a pool and some settings, 1.2.0; `BlindIndex`, `byok`, `transfer`, `JwsKey`, `kmipkit.cryptography` and the settings of an envelope that say it, 1.3.0; `vendor_tags`, `vendor_values`, `tls_details` of an `AsyncPool`, `address` and `incoming` of a `Listener` and `Options.credentials`, 1.4.0. The library of a wheel is never older than the package. |
 | `OSError` | The native library cannot be loaded, is not the one the package was generated for, or has another ABI ([troubleshooting](troubleshooting.md#the-library-is-not-found)). |
+
+These are not a `KmipError` and have no `nothing_was_sent`: nothing was sent.
 
 ## What is not an exception
 

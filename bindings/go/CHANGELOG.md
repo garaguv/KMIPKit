@@ -65,6 +65,8 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `ErrClosed`: what `errors.Is` finds in the error of an object used after its
+  `Close`.
 - `TransferOptions.OnlyThese`: `Only` is the whole list, even if it is empty. Without
   it a `nil` list still moves all the client can see.
 - A struct for each structure of KMIP (`UsageLimits`, `KeyWrappingSpecification`,

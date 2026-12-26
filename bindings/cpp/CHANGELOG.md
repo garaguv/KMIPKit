@@ -46,6 +46,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `ClosedError`, an `InvalidArgumentError`: an object used after its `close()`, or a
+  batch after it was sent.
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
@@ -85,6 +87,9 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 ### Changed
 
+- `InvalidArgumentError` derives from `LibraryError`, and is what every mistake of a
+  program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
+  that of `InvalidArgumentError` first, as the compiler warns.
 - The `std::stop_token` of a call of an `AsyncPool` cancels it while it is under way, not only
   before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was.
 

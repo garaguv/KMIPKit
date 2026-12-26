@@ -493,8 +493,9 @@ int main() {
             }
             KMIP_CHECK_EQ(refused.load(), 3);
             KMIP_CHECK(!lent.is_open() && !pool.is_open());
-            (void)error_of([&] { (void)lent.version(); });
-            (void)error_of([&] { (void)pool.get(); });
+            (void)error_of<ClosedError>([&] { (void)lent.version(); });
+            (void)error_of<ClosedError>([&] { (void)pool.get(); });
+            (void)error_of<LibraryError>([&] { (void)pool.get(); }); // what it was before 1.4.0
             pool.close();
         }},
         {"a_trace_cannot_wait_for_a_connection_of_its_pool", [&] {
