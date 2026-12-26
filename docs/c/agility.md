@@ -384,8 +384,8 @@ begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a
 `operation` of a step is 0. If a step has `next`, it and those after it go in
 one message (a batch), with *Ephemeral* on the ones that say so, and each has
 its answer. The object of a request is its `unique_identifier`, of the kind that
-`kmip_agility_step_identifier_kind(&step)` says: `KMIP_ID_TEXT`, or
-`KMIP_ID_REFERENCE` if a server of KMIP 3.0 wrote it so. The `fields` of a request may have a plaintext: do not log them.
+`kmip_agility_step_identifier_kind(&step)` (from 1.3.0 on) says: `KMIP_ID_TEXT`,
+or `KMIP_ID_REFERENCE` if a server of KMIP 3.0 wrote it so. The `fields` of a request may have a plaintext: do not log them.
 Give it every failure: once the server made a key it does not end the
 procedure, and the identifier of the new key is not lost. Before that, a
 request with no answer ends it: `kmip_agility_steps_next` fails with
