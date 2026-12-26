@@ -46,7 +46,6 @@ from kmipkit import (
 )
 from kmipkit.constants import (
     BatchErrorContinuationOption,
-    CryptographicAlgorithm,
     CryptographicUsageMask,
     EventKind,
     KeyFormatType,
@@ -60,12 +59,12 @@ from kmipkit.constants import (
 )
 from kmipkit.errors import ClosedError
 from kmipkit.operations import (
-    CreateRequest,
     DestroyRequest,
     GetAttributesRequest,
     GetRequest,
     NotifyRequest,
     PutRequest,
+    create_aes_key_request,
 )
 
 from .. import kit
@@ -261,24 +260,11 @@ async def _cancelled(s: Session, pool: AsyncPool) -> None:
 # ---- Batches -------------------------------------------------------------------------
 
 
-def _aes(bits: int, usage: int | None = None) -> CreateRequest:
-    attributes = (
-        Attributes()
-        .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-        .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, bits)
-        .add_mask(
-            Tag.CRYPTOGRAPHIC_USAGE_MASK,
-            usage or CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
-        )
-    )
-    return CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes)
-
-
 def _each_its_answer(s: Session) -> None:
     batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
-    first = batch.add(_aes(256))
+    first = batch.add(create_aes_key_request(256))
     none = batch.add(GetRequest(unique_identifier=NO_SUCH))
-    last = batch.add(_aes(128))
+    last = batch.add(create_aes_key_request(128))
     results = step(s, "send the batch", lambda c: c.send_batch(batch))
     made: list[str | KmipError] = []
     for receipt in (first, last):
@@ -491,7 +477,7 @@ def _hook_fills(s: Session) -> None:
     client.set_request_hook(hook)
     try:
         with _named(s, "Create"):
-            identifier = client.send(_aes(256, CIPHER_USAGE)).unique_identifier
+            identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
     finally:
         client.set_request_hook(None)
     s.track(identifier)
@@ -648,7 +634,7 @@ def _what_was_closed(s: Session) -> None:
 
 def _shown_is_sent(s: Session) -> None:
     with _traced(s, EventKind.REQUEST) as (client, seen):
-        request = _aes(256, CIPHER_USAGE)
+        request = create_aes_key_request(256, usage=CIPHER_USAGE)
         with _named(s, "validate the request"):
             client.validate_request(request)
         with _named(s, "show the request"):
