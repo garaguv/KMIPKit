@@ -69,11 +69,12 @@ throw: its error is what `results.get(receipt)` throws for that request.
 | throws one of the kind `PENDING` | The server will perform it later ([below](#asynchronous-operations)). |
 
 **`results.payload(receipt)`** is the payload of an answer that could not be
-read, as an item with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). The error of a request the server refused
-is thrown; for a response that was read it is an `IllegalArgumentException`: to
-see the payload of that request, send it alone with `client.sendRaw` (from 1.4.0
-on).
+read, as an item with every field the server sent, and of the answer to a request
+of `addOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). The error of a request the
+server refused is thrown. For a response that was read it is an
+`IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before
+it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
 `results.succeeded(receipt)` says which without throwing. What the server
 does with the rest of a batch when a request fails is said on the batch:
@@ -138,7 +139,8 @@ object its request named (by default it must: a request by an ID
 placeholder, or by the identifier of an earlier item, must be answered with
 an identifier an earlier item of the batch returned, but for one that goes
 on with a multi-part operation, by its *Correlation Value*; `OFF` compares
-nothing); and `exchangeTimeout(Duration)` and
+nothing); `keepPayloads(boolean)`, whether the payload of every answer is kept
+([above](#each-request-has-its-own-outcome)); and `exchangeTimeout(Duration)` and
 `clientCorrelationValue(String)`, as in a [`Call`](settings.md#a-call). None of
 them takes null (`NullPointerException`). They come before
 the connection's settings and its profile, for this batch only

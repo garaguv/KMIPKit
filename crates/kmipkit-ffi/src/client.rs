@@ -218,8 +218,9 @@ pub struct kmip_event {
     pub error: *const c_char,
     /// What may fix it (`KMIP_EVENT_FAILED`), or null.
     pub hint: *const c_char,
-    /// The operation of the call, as KMIP names it, `Batch` for a batch
-    /// (`KMIP_EVENT_CALL`). From 1.2.0 on.
+    /// The operation of the call, as KMIP names it, `Batch` for a batch,
+    /// `Message` for a message already encoded (`KMIP_EVENT_CALL`). From 1.2.0
+    /// on.
     pub operation: *const c_char,
     /// How long the whole call took (`KMIP_EVENT_CALL`), or how long it
     /// waited for a connection (`KMIP_EVENT_POOL_WAITED`), in microseconds.

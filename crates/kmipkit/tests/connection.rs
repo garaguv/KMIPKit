@@ -80,6 +80,44 @@ fn a_request_that_changes_the_server_is_not_repeated() {
     assert_eq!(server.state.lock().unwrap().stored(), 3);
 }
 
+/// An operation of KMIP asked for by its number is repeated as with its own
+/// call; a message the program encoded itself, never.
+#[test]
+fn what_the_program_wrote_is_repeated_only_if_it_is_known_to_read() {
+    use kmipkit::client::CallOptions;
+    use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+    use kmipkit::protocol::operations::Payload;
+    use kmipkit::spec::{Enumeration, Operation};
+
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server).connect().unwrap();
+    let options = CallOptions::new();
+    let create = client.create_aes_key(256).into_request();
+    let key = client.send(&create).unwrap().unique_identifier;
+    let create = create.encode(Version::V2_1).unwrap();
+    let get = client.get(&key).into_request();
+    let get = get.encode(Version::V2_1).unwrap();
+
+    server.lose(1);
+    let read = client.send_operation(Operation::Get.value(), get.clone(), &options);
+    read.unwrap();
+    server.lose(1);
+    let lost = client.send_operation(Operation::Create.value(), create, &options);
+    assert!(!lost.unwrap_err().nothing_was_sent());
+    assert_eq!(server.state.lock().unwrap().stored(), 2);
+
+    let item = RequestBatchItem::new(Operation::Get, get);
+    let message = RequestMessage::new(Version::V2_1, vec![item]);
+    let message = kmipkit::ttlv::encode(&message.encode().unwrap()).unwrap();
+    server.lose(1);
+    let lost = client.exchange_message(&message, &options).unwrap_err();
+    assert_eq!(lost.kind(), ErrorKind::Connection);
+    assert!(!lost.nothing_was_sent());
+    // The next one opens a connection.
+    client.exchange_message(&message, &options).unwrap();
+}
+
 /// A connection the server closed while nobody used it is seen before
 /// anything is written: no request is lost, whatever it does, and it is not
 /// a repetition.

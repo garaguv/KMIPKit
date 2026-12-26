@@ -116,6 +116,7 @@ builds; the tests that need it are skipped when neither is there.
 | Test | What it checks |
 |---|---|
 | `ClientTest`, `AsyncPoolTest`, `ServeTest`, `NamesAndItemsTest` | What `crates/kmipkit-ffi/tests/c/abi.c` checks in C, in Java: names and statuses, items in the three encodings, attributes, a key's life with its errors, KMIP 3.0 over HTTPS and JSON, batches, a pool shared by threads, the asynchronous pool, a transport of the test's own, a handler and a listener; and that every object created was destroyed. |
+| `AsyncClientTest` | `AsyncClient`: several requests over one connection, one cancelled on its way or lost goes back, closing it on the library's thread and with its pool. |
 | `AsyncChangesTest` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPool.over` with a transport that answers at once, later, too late, with null, or fails in every way: closed once, its request erased. |
 | `DeepAnswersTest` | Answers of 64 levels, in JSON, XML and TTLV, read in a JVM of their own in threads with a trace function: what ended the process on Windows before [decision 0034](../decisions/0034-the-stack-of-the-callers-thread.md). |
 | `OriginAndLogsTest` | Where each kind of error comes from, the messages and the detail; the library's logs: off by default, on from the program, the property and the environment, a logger that throws, and no secret in them at `TRACE`. |

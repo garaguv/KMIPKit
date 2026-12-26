@@ -49,6 +49,7 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_request_hook", "-1"),
     ("kmip_completion", "0"),
     ("kmip_batch_completion", "0"),
+    ("kmip_async_client_completion", "0"),
     ("kmip_transport.exchange", "0"),
     ("kmip_transport.limit_next_exchange", "0"),
     ("kmip_transport.receive", "0"),

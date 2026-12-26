@@ -283,7 +283,7 @@ public interface IAsyncOperations
 
 }
 
-public sealed partial class AsyncPool
+public partial class AsyncPool
 {
     /// <summary>Sends Activate without blocking.</summary>
     public Task<ActivateResponse> ActivateAsync(ActivateRequest request, CancellationToken cancellationToken = default)

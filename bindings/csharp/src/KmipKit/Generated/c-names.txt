@@ -1603,6 +1603,7 @@ kmip_async_detect_profile	AsyncPool.DetectProfileAsync()
 kmip_async_discover_versions	AsyncPool.DiscoverVersionsAsync
 kmip_async_encapsulate	AsyncPool.EncapsulateAsync
 kmip_async_encrypt	AsyncPool.EncryptAsync
+kmip_async_exchange	AsyncPool.ExchangeAsync()
 kmip_async_export	AsyncPool.ExportAsync
 kmip_async_get	AsyncPool.GetAsync
 kmip_async_get_attribute_list	AsyncPool.GetAttributeListAsync
@@ -1630,6 +1631,7 @@ kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
 kmip_async_pool_cancel	CancellationToken
 kmip_async_pool_copy_tls_details	AsyncPool.TlsDetails()
+kmip_async_pool_get	AsyncPool.GetAsync()
 kmip_async_pool_idle	AsyncPool.Idle
 kmip_async_pool_in_flight	AsyncPool.InFlight
 kmip_async_pool_in_use	AsyncPool.InUse
@@ -1861,6 +1863,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.AddCredential()
 kmip_client_add_vendor	Client.AddVendor()
 kmip_client_copy_tls_detail	Client.TlsDetails()
+kmip_client_exchange	Client.Exchange()
 kmip_client_over	Client.Over()
 kmip_client_remove_credential	Client.RemoveCredential()
 kmip_client_serve	Client.Serve()

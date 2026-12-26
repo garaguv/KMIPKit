@@ -20,7 +20,6 @@ use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event};
 use super::{CallOptions, Negotiation, Settings, UnreadableAttributes};
-use crate::Version;
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
 use crate::profiles::Profile;
@@ -31,6 +30,7 @@ use crate::transport::aio::{AsyncHttpsTransport, AsyncTlsTransport, AsyncTranspo
 use crate::transport::{self, Received};
 use crate::ttlv::{Limits, Ttlv};
 use crate::vendors::Product;
+use crate::{Secret, Version};
 
 /// A connection to a KMIP server that does not block a thread while it
 /// waits: the asynchronous [`Client`](crate::Client).
@@ -347,9 +347,9 @@ impl Client {
         self.core.payload(&message, &response, &options.settings)
     }
 
-    /// Asks for an operation of a vendor, 0x80000000 to 0x8FFFFFFF, with the
-    /// fields of its payload, and returns the payload of the response as the
-    /// server sent it: what
+    /// Asks for an operation by its number, of a vendor or of KMIP, with the
+    /// fields of its payload as the program writes them, and returns the
+    /// payload of the response as the server sent it: what
     /// [`Client::send_operation`](crate::Client::send_operation) of the
     /// synchronous client does.
     pub async fn send_operation(
@@ -358,9 +358,9 @@ impl Client {
         payload: Vec<Ttlv>,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let operation = crate::protocol::Enumerated::<crate::spec::Operation>::Unknown(number);
+        let operation = crate::protocol::Enumerated::<crate::spec::Operation>::from_value(number);
         let begun = self.core.begun(&operation);
-        let message = core::vendor_operation(number)
+        let message = core::operation_numbered(number)
             .and_then(|operation| self.core.message_of(operation, payload, true, options));
         let result = match message {
             Ok(message) => self.payload_of(message, options).await,
@@ -368,6 +368,46 @@ impl Client {
         };
         self.core
             .traced(result, &options.settings, &operation, begun.ended())
+    }
+
+    /// Sends a message the program encoded itself, in TTLV, and returns the
+    /// answer in TTLV, whatever it says: what
+    /// [`Client::exchange_message`](crate::Client::exchange_message) of the
+    /// synchronous client does. The credentials of the client are not added.
+    /// From 1.5.0 on.
+    pub async fn exchange_message(
+        &mut self,
+        message: &[u8],
+        options: &CallOptions,
+    ) -> Result<Secret<Vec<u8>>, Error> {
+        // As in `send_one`: whoever cancels can do it before it is sent.
+        tokio::task::yield_now().await;
+        let begun = self.core.begun(&"Message");
+        let result = self.exchange_encoded(message, options).await;
+        self.core
+            .traced(result, &options.settings, &"Message", begun.ended())
+    }
+
+    async fn exchange_encoded(
+        &mut self,
+        message: &[u8],
+        options: &CallOptions,
+    ) -> Result<Secret<Vec<u8>>, Error> {
+        // A call whose future was dropped did not end its number.
+        self.core.calls.forget();
+        let asked = self.core.outgoing_encoded(message, options);
+        // As in `round_trip`: a hook may cancel its request.
+        if self.core.hook.is_some() {
+            tokio::task::yield_now().await;
+        }
+        let sent = asked?;
+        let naming = self.core.naming_for(&options.settings);
+        let ids = self.core.scope().0;
+        let carrying = self.carry(message, false, naming.as_ref(), options.timeout);
+        let received = logging::scoped(ids, carrying)
+            .await
+            .map_err(|error| self.core.lifted(error, &options.settings))?;
+        Ok(self.core.incoming_encoded(received, sent))
     }
 
     /// Checks a request built by hand without sending it: what

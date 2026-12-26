@@ -36,8 +36,9 @@ import (
 // only its answer is dropped.
 //
 // What the Options said can be changed while the pool is used
-// (AddCredential, SetSettings, SetTrace, SetRequestHook...). AsyncPoolOver
-// makes one over a transport of the caller's.
+// (AddCredential, SetSettings, SetTrace, SetRequestHook...). Acquire takes one
+// of its connections for several requests. AsyncPoolOver makes one over a
+// transport of the caller's.
 type AsyncPool struct {
 	operations
 	self *AsyncPool
@@ -55,15 +56,32 @@ type AsyncPool struct {
 	transport *asyncTransport
 	version   Version
 	cleanup   runtime.Cleanup
+	// lent are the clients taken from the pool, and from the pool an
+	// AsyncClient was taken from.
+	lent lentClients
+	from *AsyncPool
 }
 
 // asyncHeld is what an asynchronous pool holds outside Go.
 type asyncHeld struct {
 	pool      *C.kmip_async_pool
 	functions asyncFunctions
+	// requests is the pool C cancels the requests of this one in: itself, or
+	// the one a client was taken from.
+	requests *C.kmip_async_pool
+	// client is that of an AsyncClient, whose pool goes with it, and from the
+	// pool it was taken from, which goes after it.
+	client *C.kmip_async_client
+	from   *AsyncPool
 }
 
 func (h *asyncHeld) free() {
+	if h.client != nil {
+		// It waits for nothing; the requests in flight keep their functions.
+		h.from.lent.remove(h)
+		C.kmipkit_go_async_client_free(h.client)
+		return
+	}
 	C.kmip_async_pool_free(h.pool)
 	runtime.KeepAlive(h.functions)
 	// The transport's handle is deleted by its close function, which the
@@ -71,13 +89,30 @@ func (h *asyncHeld) free() {
 }
 
 func newAsyncPool(pool *C.kmip_async_pool, handles optionHandles) *AsyncPool {
-	held := &asyncHeld{pool, asyncFunctions{newAsyncFunction(handles.trace), newAsyncFunction(handles.hook)}}
-	p := &AsyncPool{held: held, version: Version(C.kmip_async_pool_version(pool))}
+	p := &AsyncPool{}
+	p.hold(&asyncHeld{pool: pool, requests: pool,
+		functions: asyncFunctions{newAsyncFunction(handles.trace), newAsyncFunction(handles.hook)}})
+	return p
+}
+
+func (p *AsyncPool) hold(held *asyncHeld) {
+	p.held, p.version = held, Version(C.kmip_async_pool_version(held.pool))
 	p.self = p
 	p.operations.send = p.SendWith
 	p.cleanup = runtime.AddCleanup(p, (*asyncHeld).free, held)
-	return p
 }
+
+// closed is the error of what is used after Close.
+func (p *AsyncPool) closed() *Error {
+	if p.from != nil {
+		return errClosed("asynchronous client")
+	}
+	return errClosed("asynchronous pool")
+}
+
+// number names the pool to the functions of shim.c that say whether this
+// thread is in its hook.
+func (p *AsyncPool) number() C.uintptr_t { return C.uintptr_t(uintptr(unsafe.Pointer(p))) }
 
 // NewAsyncPool is an asynchronous pool of at most size connections, with
 // its thread. The first connection is opened now, to agree with the server
@@ -114,7 +149,8 @@ func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
 	return view
 }
 
-// Close waits until every request given has been answered, or has failed,
+// Close closes the clients taken from the pool (Acquire), waits until every
+// request given has been answered, or has failed,
 // and its Pending delivered (Options.Timeout bounds each read and write, not
 // that wait), closes the connections and stops the thread of the pool.
 // A call that starts meanwhile fails. Closing twice does nothing. It fails,
@@ -123,8 +159,12 @@ func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
 // middle of a line: it could wait for itself.
 func (p *AsyncPool) Close() error {
 	p = original(p.self, p)
-	// A line of the logs does not say whose thread it is on.
-	if C.kmipkit_go_on_a_pool_thread() != 0 || C.kmipkit_go_in_a_line() != 0 || p.transport.exchangesHere() {
+	if p.from != nil {
+		if C.kmipkit_go_judged_here(p.number()) != 0 {
+			return argumentError("the asynchronous client cannot be closed by the request hook its ValidateRequest or PreviewRequest asks")
+		}
+		// A line of the logs does not say whose thread it is on.
+	} else if C.kmipkit_go_on_a_pool_thread() != 0 || C.kmipkit_go_in_a_line() != 0 || p.transport.exchangesHere() {
 		return argumentError("the asynchronous pool cannot be closed by a function it calls (a trace, a request hook, a transport), nor by a handler of the logs")
 	}
 	p.closing.Lock()
@@ -137,6 +177,9 @@ func (p *AsyncPool) Close() error {
 		return nil
 	}
 	p.cleanup.Stop()
+	for _, client := range p.lent.close() {
+		client.Close()
+	}
 	held.free()
 	return nil
 }
@@ -207,7 +250,7 @@ func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	if p.held == nil {
-		return errClosed("asynchronous pool")
+		return p.closed()
 	}
 	return f(p.held.pool)
 }
@@ -221,7 +264,7 @@ func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
 	}
 	pending.self = pending
 	pending.functions = held.functions
-	pending.pool = held.pool
+	pending.pool = held.requests
 	pending.user = cgo.NewHandle(pending)
 	return pending.user
 }
@@ -237,6 +280,8 @@ type Pending struct {
 	Results *BatchResults
 	// Payload is the payload of a raw send (GoRaw), as the server sent it.
 	Payload *Item
+	// Answer is the answer to a message already encoded (GoExchange).
+	Answer Secret
 	// Err is nil if the request succeeded.
 	Err error
 	// Done receives the Pending when it is answered.
@@ -257,6 +302,12 @@ type Pending struct {
 	// detected is where AsyncPool.DetectProfile, which has no Request,
 	// receives what the library lends its completion.
 	detected *DetectedProfile
+	// message is a Pending of AsyncPool.GoExchange, which has no Request.
+	message bool
+	// from is the pool of a Pending of AsyncPool.Acquire, and client what it
+	// gives.
+	from   *AsyncPool
+	client *AsyncClient
 	// functions keeps what the request may call until it is completed.
 	functions asyncFunctions
 	// pool and user are what the request was given with, for Cancel. user is
@@ -292,6 +343,10 @@ func (p *Pending) String() string {
 		what = "Retire"
 	case p.detected != nil:
 		what = "DetectProfile"
+	case p.message:
+		what = "Message"
+	case p.from != nil:
+		what = "Acquire"
 	}
 	// The answer may be arriving.
 	p.mu.Lock()
@@ -559,9 +614,10 @@ func (p *AsyncPool) GoOperation(operation Operation, payload []*Item, options *C
 }
 
 // SendOperation is Client.SendOperation through the pool: it asks for an
-// operation of a vendor and waits for the payload of the response, or for
-// the end of the context (then the request is abandoned: see AsyncPool).
-// From 1.4.0 on.
+// operation by its number, with a payload the program writes, and waits for the
+// payload of the response, or for the end of the context (then the request is
+// abandoned: see AsyncPool). From 1.4.0 on; the number of an operation of KMIP,
+// from 1.5.0 on.
 func (p *AsyncPool) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
 	ctx, err := contextOf(ctx, p.ctx)
 	if err != nil {
@@ -575,6 +631,44 @@ func (p *AsyncPool) SendOperation(ctx context.Context, operation Operation, payl
 		return nil, err
 	}
 	return pending.Payload, nil
+}
+
+// GoExchange is Client.Exchange without waiting, as GoRaw is SendRaw: the
+// Pending has no Request, and its Answer is that of the server. The credentials
+// of the pool are not added. From 1.5.0 on.
+func (p *AsyncPool) GoExchange(message []byte, options *CallOptions, done chan *Pending) (*Pending, error) {
+	if C.kmipkit_go_client_exchange_present() == 0 {
+		return nil, olderThan("1.5.0", "AsyncPool.GoExchange")
+	}
+	if _, err := contextOf(nil, p.ctx); err != nil {
+		return nil, err
+	}
+	pending := &Pending{Done: pendingChannel(done), message: true}
+	return p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
+		request := a.bytes(message)
+		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_exchange_message(pool, request.data, request.len, call, handle, failure)
+		}
+	})
+}
+
+// Exchange is Client.Exchange through the pool: it sends a message the program
+// encoded itself, in TTLV, as it is, and waits for the answer, or for the end of
+// the context (then the request is abandoned: see AsyncPool). The credentials of
+// the pool are not added. From 1.5.0 on.
+func (p *AsyncPool) Exchange(ctx context.Context, message []byte, options *CallOptions) (Secret, error) {
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return nil, err
+	}
+	pending, err := p.WithContext(ctx).GoExchange(message, options, nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := wait(ctx, pending); err != nil {
+		return nil, err
+	}
+	return pending.Answer, nil
 }
 
 // GoBatch sends a batch without waiting; the Pending, with its Results, is
@@ -646,7 +740,7 @@ func (p *AsyncPool) ValidateRequest(request Request, options *CallOptions) error
 			return a.err
 		}
 		var failure *C.kmip_error
-		if status := C.kmip_async_request_validate(pool, C.uint32_t(request.requestOf()), r, call, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmipkit_go_async_validate(original(p.self, p).number(), pool, C.uint32_t(request.requestOf()), r, call, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		return nil
@@ -670,7 +764,7 @@ func (p *AsyncPool) PreviewRequest(request Request, options *CallOptions) (strin
 		}
 		var out *C.char
 		var failure *C.kmip_error
-		if status := C.kmip_async_request_preview(pool, C.uint32_t(request.requestOf()), r, call, &out, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmipkit_go_async_preview(original(p.self, p).number(), pool, C.uint32_t(request.requestOf()), r, call, &out, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		text = takeText(out)
@@ -693,6 +787,9 @@ func goCompletion(user C.uintptr_t, status C.kmip_status, response unsafe.Pointe
 		} else if pending.raw {
 			// The payload of kmip_async_send_raw, lent for this call: copied.
 			pending.Payload = getItem((*C.kmip_item)(response))
+		} else if pending.message {
+			// The answer to kmip_async_exchange, lent: copied.
+			pending.Answer = getBytes(*(*C.kmip_bytes)(response))
 		} else if pending.detected != nil {
 			// The detection of kmip_async_detect_profile, lent: copied.
 			*pending.detected = readDetected((*C.kmip_detected)(response))

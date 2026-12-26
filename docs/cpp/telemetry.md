@@ -14,7 +14,7 @@ The trace (`ClientOptions::trace`, [diagnostics](diagnostics.md)) is
 given, besides the exchanges:
 
 - `EventKind::Call`, once per call when it ends: `operation` (`Create`,
-  `Get`, `Batch`), `duration` (the whole call, retries and waits
+  `Get`; `Batch`; `Message` for one already encoded), `duration` (the whole call, retries and waits
   included), `error_kind` (`ErrorKind::Ok` if it succeeded) and
   `result_reason` (the server's *Result Reason*, or empty);
 - `EventKind::PoolWaited`, when a call waited for a connection of a pool

@@ -7,13 +7,14 @@ erases, and what the program has to do.
 
 | Object | Closed with | If it is not |
 |---|---|---|
-| `Client`, `Pool`, `AsyncPool`, `Listener`, `AcceptedConnection`, `Envelope` | `await object.close()`, or `await using` | Freed when it is collected, which may be never. The system closes what is left when the process ends. |
+| `Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `AcceptedConnection`, `Envelope` | `await object.close()`, or `await using` | Freed when it is collected, which may be never. The system closes what is left when the process ends. |
 | `Item`, `Attributes`, `BlindIndex` | `object.dispose()`, or `using`: erased and freed now | The same: normal for what has no secret |
 | `Incoming` | `object.close()`, or `using`: its connection is closed, if its handshake was not made | The same |
 | `JwsKey`, `KmipKey` | Nothing: they hold a public key and a name | Freed when they are collected |
 
 - `close()` waits for the calls in progress; calls made after it are a
-  `StateError`. Closing again does nothing.
+  `StateError`. Closing again does nothing. That of a pool closes the clients it
+  lent first.
 - An object cannot be closed from a function that one of its own calls waits
   for (a request hook, a transport, a handler): it would wait for itself. That
   is a `StateError` too.

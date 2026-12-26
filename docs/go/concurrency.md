@@ -322,6 +322,9 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
   ([a server's profile](connecting.md#detecting-the-profile-of-a-server)):
   its *Query* goes on a connection of the pool, and it waits as `Send`
   does. Only a suggestion: the pool goes on as it was.
+- **`Exchange`** and **`GoExchange`** send [a message already
+  encoded](requests.md#a-message-already-encoded), and **`Acquire`** takes [one
+  connection to keep](#keeping-one-connection).
 - **`InFlight`** is how many requests are in flight, **`Size`**,
   **`Idle`**, **`InUse`** and **`Closed`** as for a `Pool`,
   **`Version`** the KMIP version agreed when
@@ -329,13 +332,52 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
   client ([diagnostics](diagnostics.md#checking-and-previewing-a-request)),
   against that version: they need no connection of the pool, so they do
   not wait while every connection is in use.
-- **`Close`** waits for the requests in flight to be answered or to fail:
+- **`Close`** closes the clients taken with `Acquire`, and waits for the requests in
+  flight to be answered or to fail:
   longer than `Options.Timeout`, which bounds each read and write, since a
   request may wait for a connection, take up to its `ExchangeTimeout`, and be
   [sent again](settings.md#which-timeout-applies-where). Then it closes the
   connections and stops the thread.
   A request given after `Close` fails with
   `the asynchronous pool is closed`.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection
+back. From 1.5.0 on.
+
+```go
+func overOneConnection(ctx context.Context, pool *kmipkit.AsyncPool, key kmipkit.ID) error {
+	client, err := pool.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer client.Close()
+	if _, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("first"))); err != nil {
+		return err
+	}
+	_, err = client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("second")))
+	return err
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `Acquire` waits for one, as long as `Options.PoolWait` says.
+- **A context that ends** while `Acquire` waits loses no connection: a client
+  that was already on its way goes back by itself.
+- **What you change on it is its own** (a credential, the settings, the trace,
+  the request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the
+  next one opens another, as in a pool. What the server kept of the first is
+  gone.
+- **Closing it does not wait**, and may be done in a function the library calls,
+  but for the request hook that its own `ValidateRequest` or `PreviewRequest`
+  asks: its requests in flight end first. One that is lost without closing goes
+  back when the garbage collector finds it.
 
 ### Changing the asynchronous pool
 

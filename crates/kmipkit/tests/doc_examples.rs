@@ -6616,6 +6616,47 @@ mod docs_rust_requests_4 {
     }
 }
 
+/// `docs/rust/requests.md`, example 5.
+#[rustfmt::skip]
+mod docs_rust_requests_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::spec::{Enumeration, Operation, Tag};
+        use kmipkit::ttlv::{Ttlv, Value};
+
+        let named = Ttlv::new(Tag::UniqueIdentifier, Value::TextString(key.to_string()));
+        let answer =
+            client.send_operation(Operation::Get.value(), vec![named], &CallOptions::new())?;
+        let object = answer.child(Tag::SymmetricKey);
+        Ok(())
+    }
+}
+
+/// `docs/rust/requests.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+        use kmipkit::spec::Operation;
+        use kmipkit::ttlv;
+
+        let query = RequestBatchItem::new(Operation::Query, vec![]);
+        let message = RequestMessage::new(client.version(), vec![query]).encode()?;
+        let answer = client.exchange_message(&ttlv::encode(&message)?, &CallOptions::new())?;
+        let answer = ttlv::decode(&answer)?;
+        Ok(())
+    }
+}
+
 /// `docs/rust/safety.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_safety_1 {

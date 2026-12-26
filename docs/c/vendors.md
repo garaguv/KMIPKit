@@ -396,10 +396,10 @@ kmip_item_free(payload);
 It is a call as any other: the version, the credentials and the header of the
 connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
-sent. Any other number is a `KMIP_STATUS_INVALID_REQUEST` and nothing is sent:
-an operation of KMIP has its own request. In a batch it is
-`kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From
-1.4.0 on.
+sent. In a batch it is `kmip_batch_add_operation`, whose answer
+`kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an
+operation of KMIP too, for a payload of the program's own
+([messages](messages.md#a-payload-you-write-yourself)).
 
 ## Limits
 

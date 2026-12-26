@@ -97,13 +97,13 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | One call for each operation, with the client and with the asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of an answer of a batch that could not be read, by its receipt | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same, of an answer that was read [(36)](#notes) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| The same, of an answer that was read [(36)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A receipt of another batch is refused [(28)](#notes) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
 | A batch has its requests as they were when they were added [(29)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
 | A batch that was sent cannot be sent again by mistake [(30)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(31)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A payload the program writes itself, for an operation of KMIP [(32)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| A message already encoded, sent through the library's own connection [(33)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| A payload the program writes itself, for an operation of KMIP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A message already encoded, sent through the library's own connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Client Correlation Value* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -173,7 +173,7 @@ language have a type as objects.
 | A longest wait of zero between the attempts of a retry is no wait [(40)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | Cancelling a request that is under way [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What was cancelled says whether it had been sent [(34)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ❌ | 🟡 | ✅ |
-| One client of an asynchronous pool kept for several calls [(35)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| One client of an asynchronous pool kept for several calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The size of the TTLV message that starts with a header, for a transport over a stream | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -287,11 +287,8 @@ A note keeps its number when another goes, so some are missing.
 - **(29)** Go reads a request when the batch is sent, as its guide says since 1.3.0. In Python and Node.js a `bytearray` or a `Buffer` is the program's own, not a copy, for it to be erased.
 - **(30)** In Rust, C, Java, C# and C++ a batch is spent, or empty, once sent. The guides of 1.3.0 of Python, Go and Node.js say that it can be sent again: it repeats every request it has.
 - **(31)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
-- **(32)** In the others, `send_raw` gives an answer unread, the fields of a vendor go in any request, and an operation of a vendor takes any payload.
-- **(33)** `Transport::exchange` and that of the asynchronous transport. In the others a transport of the program's own can send any bytes, over a connection of its own.
 - **(34)** Rust: the future is dropped, and only the trace tells of it. Go: `Pending.Cancel` does, and the error of a context does not. Java and Python complete with the platform's own cancellation, which has no place for it. Take what does not say as sent.
-- **(35)** `aio::Pool::get`. In the others each call takes whichever connection is free; what has to go together goes in one batch, or in a client of the blocking pool.
-- **(36)** Reading each payload twice made a batch up to 17 % slower. In the others, `send_raw` gives the payload of a request sent alone, and the whole message is in the results of the batch.
+- **(36)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which made a batch up to 17 % slower.
 - **(37)** In Go the pool takes one of its connections for the check, waiting for it as `Acquire` does, and sends nothing on it. A program without a server cannot check a request with its pool.
 - **(38)** In Rust a pool of size zero has one connection.
 - **(39)** In Rust and Go a client that is lent goes on working after the pool is closed, until it is given back. In C the clients have to be given back before the pool is freed.

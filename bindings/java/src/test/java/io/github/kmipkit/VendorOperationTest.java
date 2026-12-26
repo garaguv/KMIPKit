@@ -12,6 +12,7 @@ import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.types.CredentialUsernameAndPassword;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -139,6 +140,83 @@ class VendorOperationTest {
     }
 
     @Test
+    void aPayloadOfTheProgramForAnOperationOfKmip() {
+        TestServer server = TestServer.get();
+        List<Item> versions = List.of();
+        try (Client client = Client.connect(server.options());
+                AsyncPool pool = AsyncPool.open(server.options(), 1)) {
+            for (Item answer : List.of(client.sendOperation(Operation.DISCOVER_VERSIONS, versions),
+                    pool.sendOperation(Operation.DISCOVER_VERSIONS, versions).join())) {
+                assertFalse(answer.childrenWith(Tag.PROTOCOL_VERSION).isEmpty());
+            }
+            try (Batch batch = client.batch()) {
+                Receipt<?> asked = batch.addOperation(Operation.DISCOVER_VERSIONS, versions);
+                BatchResults results = batch.send();
+                assertFalse(results.payload(asked).childrenWith(Tag.PROTOCOL_VERSION).isEmpty());
+                // One the version of the connection does not have.
+                batch.addOperation(Operation.DEACTIVATE, List.of());
+                assertTrue(assertThrows(KmipException.class, batch::send).nothingWasSent());
+            }
+        }
+    }
+
+    @Test
+    void thePayloadOfEveryAnswerWhenAsked() {
+        try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1); Batch batch = pool.batch()) {
+            batch.keepPayloads(true);
+            for (int turn = 0; turn < 2; turn++) {
+                Receipt<DiscoverVersionsResponse> asked = batch.add(new DiscoverVersionsRequest());
+                BatchResults results = batch.sendAsync().join();
+                assertEquals(results.get(asked).protocolVersions().size(),
+                    results.payload(asked).childrenWith(Tag.PROTOCOL_VERSION).size());
+            }
+            batch.keepPayloads(false);
+            Receipt<?> asked = batch.add(new DiscoverVersionsRequest());
+            BatchResults results = batch.sendAsync().join();
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> results.payload(asked))
+                .getMessage().contains("keepPayloads"));
+        }
+    }
+
+    @Test
+    void aMessageAlreadyEncoded() {
+        byte[] query = Item.structure(Tag.REQUEST_MESSAGE, List.of(
+            Item.structure(Tag.REQUEST_HEADER, List.of(
+                Item.structure(Tag.PROTOCOL_VERSION, List.of(
+                    Item.integer(Tag.PROTOCOL_VERSION_MAJOR, 2), Item.integer(Tag.PROTOCOL_VERSION_MINOR, 1))),
+                Item.integer(Tag.BATCH_COUNT, 1))),
+            Item.structure(Tag.BATCH_ITEM, List.of(
+                Item.enumeration(Tag.OPERATION, Operation.QUERY),
+                Item.structure(Tag.REQUEST_PAYLOAD, List.of()))))).encode(Encoding.TTLV);
+        TestServer server = TestServer.get();
+        try (Client client = Client.connect(server.options());
+                AsyncPool pool = AsyncPool.open(server.options(), 1)) {
+            Call call = new Call().exchangeTimeout(java.time.Duration.ofSeconds(30));
+            for (byte[] answer : List.of(client.exchange(query), client.exchange(query, call),
+                    pool.exchange(query).join())) {
+                assertEquals(Tag.RESPONSE_MESSAGE, Item.decode(Encoding.TTLV, answer).tag());
+            }
+            assertThrows(NullPointerException.class, () -> client.exchange(null));
+            assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
+                () -> client.exchange(query, new Call().clientCorrelationValue("order-1"))).kind());
+            client.setRequestHook(message -> Verdict.refuse("nothing leaves"));
+            assertEquals(ErrorKind.REFUSED,
+                assertThrows(KmipException.class, () -> client.exchange(query)).kind());
+        }
+
+        // As it is, without the credentials of the connection.
+        List<byte[]> sent = new ArrayList<>();
+        try (Client client = Client.over(request -> {
+            sent.add(request.clone());
+            return Kmip.respond(new Handler(), request).reply();
+        }, KmipVersion.V2_1)) {
+            client.addCredential(new CredentialUsernameAndPassword().username("eva").password("hunter2").item());
+            client.exchange(query);
+        }
+        assertTrue(Arrays.equals(query, sent.get(0)));
+    }
+
+    @Test
     void anOperationOfAVendor() {
         TestServer server = TestServer.get();
         HeaderFields small = new HeaderFields().maximumResponseSize(64);
@@ -147,7 +225,7 @@ class VendorOperationTest {
             assertEquals(Tag.RESPONSE_PAYLOAD, answer.tag());
             assertEquals("hello", answer.child(Tag.COMMENT).textValue());
             assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
-                () -> client.sendOperation(Operation.GET, List.of())).kind());
+                () -> client.sendOperation(0x7FFFFFFF, List.of())).kind());
             // What is missing is refused, and what is empty is sent.
             assertThrows(NullPointerException.class, () -> client.sendOperation(VENDOR_OPERATION, null));
             assertEquals(ResultReason.OPERATION_NOT_SUPPORTED, assertThrows(KmipServerException.class,

@@ -190,6 +190,9 @@ struct Replaceable {
 
     const Function function;
     std::shared_ptr<Replaceable> next;
+    /// The one of the pool that a client taken from it starts with (`function` is its copy), which
+    /// C calls: what replaces it in the client is another chain.
+    std::shared_ptr<Replaceable> of_pool;
 };
 
 /// What the program gave to `set_trace_context`, or null.
@@ -224,6 +227,25 @@ struct AsyncPoolState : SharedState<kmip_async_pool> {
     std::unique_ptr<AsyncTransport> transport;
     std::mutex functions_mutex;
     PoolFunctions functions;
+    /// The pool C cancels the requests of this one in: itself, or the one a client was taken from.
+    const kmip_async_pool* requests{nullptr};
+    std::mutex lent_mutex;
+    std::vector<std::weak_ptr<AsyncPoolState>> lent;
+
+    // Of a client taken from a pool (`AsyncClient`): `handle` is the pool of one connection that
+    // it is, and goes with `client`.
+    std::shared_ptr<AsyncPoolState> from; // freed after it
+    kmip_async_client* client{nullptr};
+    void (*free_client)(kmip_async_client*){nullptr};
+
+    /// Frees what `handle` was; not with a lock held, for a pool waits for its answers.
+    void free(kmip_async_pool* had) noexcept {
+        if (from) {
+            free_client(std::exchange(client, nullptr));
+        } else {
+            kmip_async_pool_free(had);
+        }
+    }
 
     /// Those a request made now may call: it keeps them until it ends.
     [[nodiscard]] PoolFunctions functions_now() {
@@ -231,7 +253,7 @@ struct AsyncPoolState : SharedState<kmip_async_pool> {
         return functions;
     }
 
-    ~AsyncPoolState() noexcept { kmip_async_pool_free(handle); }
+    ~AsyncPoolState() noexcept { free(handle); }
 };
 #else
 struct AsyncPoolState {};

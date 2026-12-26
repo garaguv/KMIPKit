@@ -385,9 +385,10 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 for the twelve of `Settings` at once, which return the
 batch ([batches](batches.md#the-settings-of-a-batch)). It has
 no `valuesAsGiven`: a request that needs it is sent alone.
-`extensions(Receipt, List)` gives fields of a vendor to one of its requests. One setter is
+`extensions(Receipt, List)` gives fields of a vendor to one of its requests. Two setters are
 the batch's alone: `onError(int)`, what the server does with the rest when a
-request fails
+request fails, and `keepPayloads(boolean)`, off by default, whether
+`BatchResults.payload` gives the payload of every answer, from 1.5.0 on
 ([each request has its own outcome](batches.md#each-request-has-its-own-outcome)).
 Each of the settings comes before
 the connection's for the batch's message, adds to those given before, and

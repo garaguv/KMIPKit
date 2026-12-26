@@ -94,19 +94,23 @@ export class Life {
   #drained: (() => void) | undefined;
   readonly #free: (handle: Pointer) => Promise<unknown>;
   readonly #what: string;
+  readonly #of: Life | undefined;
 
   /** `free` frees the handle and what was given with it. It must not refer to `owner`, which
-   * would never be collected. */
+   * would never be collected. `of` is what the owner was taken from, whose thread it shares: a
+   * function that one waits for, the other waits for too. */
   constructor(
     owner: object,
     handle: Pointer,
     free: (handle: Pointer) => Promise<unknown>,
     what: string,
+    of?: Life,
   ) {
     ofLibrary(handle, what);
     this.#handle = handle;
     this.#free = free;
     this.#what = what;
+    this.#of = of;
     // Its calls may outlast it: what waits for them does not refer to it.
     // One that cannot be freed then has nobody to tell.
     forgotten.register(owner, () => this.close().catch(() => undefined), this);
@@ -127,7 +131,7 @@ export class Life {
   /** Fails if this is called from a function that a call of this object is waiting for. */
   outside(): void {
     const now = inside.getStore();
-    if (now?.running === true && now.lives.has(this)) {
+    if (now?.running === true && (now.lives.has(this) || now.lives.has(this.#of!))) {
       throw new StateError(
         `the ${this.#what} is waiting for the function that calls it: it can be used again when ` +
           'that function ends',
@@ -162,6 +166,7 @@ export class Life {
     const outer = inside.getStore();
     const lives = new Set<Life>(outer?.running === true ? outer.lives : []);
     lives.add(this);
+    if (this.#of !== undefined) lives.add(this.#of);
     const now: Inside = { lives, running: true };
     try {
       return await inside.run(now, body);

@@ -1,0 +1,151 @@
+//go:build !kmipkit_no_async
+
+package kmipkit_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"runtime"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+func acquire(t *testing.T, pool *kmipkit.AsyncPool) *kmipkit.AsyncClient {
+	t.Helper()
+	client, err := pool.Acquire(ctx)
+	if err != nil {
+		t.Fatalf("a client of the pool: %v", err)
+	}
+	return client
+}
+
+// allBack is whether the pool has all its connections: each can be had again.
+func allBack(t *testing.T, pool *kmipkit.AsyncPool) {
+	t.Helper()
+	waitFor(t, "every connection is back", func() bool { return pool.InUse() == 0 })
+	var clients []*kmipkit.AsyncClient
+	for range pool.Size() {
+		clients = append(clients, acquire(t, pool))
+	}
+	for _, client := range clients {
+		client.Close()
+	}
+}
+
+func TestAClientOfAnAsyncPoolKeepsItsConnection(t *testing.T) {
+	options := needServer(t).options()
+	options.PoolWait = 50 * time.Millisecond
+	pool := openAsync(t, options, 1)
+	client := acquire(t, pool)
+	expect(t, pool.InUse() == 1 && client.Size() == 1 && client.Version() == pool.Version(), "taken")
+
+	// What is changed on it is its own.
+	var traced atomic.Int64
+	expect(t, client.SetTrace(func(kmipkit.Event) { traced.Add(1) }) == nil, "a trace")
+	expect(t, client.AddCredential(userCredential("eva")) == nil, "a credential")
+	of := func(pool *kmipkit.AsyncPool) string {
+		text, err := pool.PreviewRequest(serverQuery, nil)
+		expect(t, err == nil, fmt.Sprint(err))
+		return text
+	}
+	expect(t, strings.Contains(of(&client.AsyncPool), "Credential") && !strings.Contains(of(pool), "Credential"), "its credential")
+	if _, err := client.RemoveCredential(userCredential("eva")); err != nil {
+		t.Fatal(err)
+	}
+	var senders sync.WaitGroup
+	for range 4 {
+		senders.Add(1)
+		go func() {
+			defer senders.Done()
+			if err := client.Send(ctx, serverQuery, nil); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	senders.Wait()
+	batch := kmipkit.NewBatch()
+	batch.Add(serverQuery, nil)
+	results, err := client.SendBatch(ctx, batch)
+	expect(t, err == nil && results.Err(0) == nil && traced.Load() > 0, fmt.Sprint(err))
+
+	// The only connection is taken, for the pool and for the client.
+	_, err = pool.Acquire(ctx)
+	expect(t, kindOf(err) == kmipkit.StatusPoolTimeout, fmt.Sprint(err))
+	_, err = client.Acquire(ctx)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
+
+	expect(t, client.Close() == nil && client.Close() == nil && client.Closed(), "closed")
+	err = client.Send(ctx, serverQuery, nil)
+	expect(t, errors.Is(err, kmipkit.ErrClosed) && strings.Contains(err.Error(), "client"), fmt.Sprint(err))
+	before := traced.Load()
+	expect(t, pool.Send(ctx, serverQuery, nil) == nil && traced.Load() == before, "the trace of the pool")
+	allBack(t, pool)
+
+	// Closing the pool closes those it lent, and what is in flight ends.
+	last := acquire(t, pool)
+	pending, err := last.Go(serverQuery, nil, nil, nil)
+	expect(t, err == nil && pool.Close() == nil && last.Closed(), "closed with its pool")
+	expect(t, (<-pending.Done).Err == nil, "what was in flight")
+	_, err = pool.Acquire(ctx)
+	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+	expect(t, (&kmipkit.AsyncClient{}).Close() == nil, "one of nothing")
+}
+
+func TestAClientStartsWithTheHookOfItsPool(t *testing.T) {
+	pool := openAsync(t, needServer(t).options(), 1)
+	refuse := func(*kmipkit.Item) kmipkit.Verdict { return kmipkit.Refuse("nothing leaves") }
+	expect(t, pool.SetRequestHook(refuse) == nil, "a hook")
+	client := acquire(t, pool)
+	expect(t, pool.SetRequestHook(nil) == nil, "no hook")
+	runtime.GC()
+	expect(t, kindOf(client.Send(ctx, serverQuery, nil)) == kmipkit.StatusRefused, "that of the pool")
+	// Closed by its own hook: where nothing waits for it, and where it would.
+	var closed atomic.Value
+	err := client.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict {
+		closed.Store(fmt.Sprint(client.Close()))
+		return kmipkit.Send()
+	})
+	expect(t, err == nil, "its own")
+	expect(t, client.ValidateRequest(serverQuery, nil) == nil, "validated")
+	expect(t, strings.Contains(closed.Load().(string), "cannot be closed") && !client.Closed(), closed.Load().(string))
+	expect(t, client.Send(ctx, serverQuery, nil) == nil, "sent")
+	expect(t, closed.Load() == "<nil>" && client.Closed(), closed.Load().(string))
+	allBack(t, pool)
+}
+
+func TestAClientNobodyWaitsForGoesBack(t *testing.T) {
+	pool := openAsync(t, needServer(t).options(), 2)
+	for turn := range 200 {
+		soon, cancel := context.WithTimeout(ctx, time.Duration(turn)*time.Microsecond)
+		client, err := pool.Acquire(soon)
+		cancel()
+		if err == nil {
+			client.Close()
+		} else if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatal(err)
+		}
+	}
+	allBack(t, pool)
+	// One that was got and lost.
+	acquire(t, pool)
+	waitFor(t, "a lost client is back", func() bool { runtime.GC(); return pool.InUse() == 0 })
+	allBack(t, pool)
+}
+
+func TestAMessageAlreadyEncodedThroughAnAsyncPool(t *testing.T) {
+	pool := openAsync(t, needServer(t).options(), 1)
+	answer, err := pool.Exchange(ctx, encodedQuery(t), nil)
+	expect(t, err == nil, fmt.Sprint(err))
+	expectResponse(t, answer)
+	pending, err := pool.GoExchange(encodedQuery(t), nil, nil)
+	expect(t, err == nil && (<-pending.Done).Err == nil && pending.String() == "Pending{Message}", fmt.Sprint(pending, err))
+	expectResponse(t, pending.Answer)
+	payload, err := pool.SendOperation(ctx, kmipkit.OperationDiscoverVersions, nil, nil)
+	expect(t, err == nil && payload.Child(kmipkit.TagProtocolVersion) != nil, fmt.Sprint("an operation of KMIP: ", err))
+}

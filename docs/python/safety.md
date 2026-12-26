@@ -15,8 +15,8 @@ go. The same questions for the library itself are answered in
 
 ## Closing
 
-`Client`, `Pool`, `AsyncPool`, `Listener`, `Incoming` and `Connection` hold a native
-object: a connection, its TLS state, a thread. So do an `Envelope` and a
+`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection`
+hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a
 `BlindIndex`: the keys they keep, which `close()` erases. Each is a context
 manager and has `close()`:
 
@@ -45,8 +45,9 @@ finally:
   `Connection` ends the `serve` in progress the same way: it raises
   `ConnectionFailure`, once the handler's method that is running returns.
 - A `Pool` closes the clients it lent (each after the call it is in) before
-  itself. An `AsyncPool` waits for every request in flight
-  ([concurrency](concurrency.md#asyncio-the-asynchronous-pool)).
+  itself. An `AsyncPool` closes those it lent, and waits for every request in flight
+  ([concurrency](concurrency.md#asyncio-the-asynchronous-pool)). An `AsyncClient`
+  waits for nothing: its requests in flight end, and then its connection goes back.
 - An object nobody closed is closed when the garbage collector takes it,
   by a `weakref.finalize`, and at the exit of the interpreter. That
   finalizer waits at most a second for a call in progress (a daemon thread

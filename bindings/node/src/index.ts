@@ -94,7 +94,7 @@ export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';
 export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from './options.ts';
-export { AsyncPool, Pool } from './pool.ts';
+export { AsyncClient, AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';

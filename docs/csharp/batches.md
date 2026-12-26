@@ -117,10 +117,13 @@ response could not be decoded. Individual operation refusals do not fail
 | throws `KmipServerException` (`ErrorKind.Pending`) | The server deferred this item asynchronously ([below](#asynchronous-operations)). |
 
 **`results.Payload(receipt)`** is the payload of an answer that could not be
-read, as an item with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). The error of a request the server refused
-is thrown; for a response that was read it is an `ArgumentException`: to see the
-payload of that request, send it alone with `client.SendRaw` (from 1.4.0 on).
+read, as an item with every field the server sent, and of the answer to a
+request of `AddOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). The error of a request the
+server refused is thrown. For a response that was read it is an
+`ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before
+it was sent, from 1.5.0 on: then every answer has its payload, and is kept
+twice.
 
 `results.Succeeded(receipt)` checks without throwing. Control what the server
 does after an item fails with `WithOnError`:

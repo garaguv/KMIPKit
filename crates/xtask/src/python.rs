@@ -1060,6 +1060,11 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_vendor_tag_at"
         | "kmip_vendor_value_count"
         | "kmip_vendor_value_at" => Some("1.4.0"),
+        "kmip_client_exchange"
+        | "kmip_async_exchange"
+        | "kmip_async_pool_get"
+        | "kmip_async_client_pool"
+        | "kmip_async_client_free" => Some("1.5.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
         _ if name.starts_with("kmip_type_") => Some("1.4.0"),
         _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),

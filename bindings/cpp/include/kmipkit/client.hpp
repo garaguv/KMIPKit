@@ -128,17 +128,37 @@ public:
     template <typename Request>
     [[nodiscard]] Item send_raw(const Request& request, const CallOptions& call = {});
 
-    /// Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
-    /// 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order.
-    /// Returns the payload of the response as the server sent it, a *Response Payload* item.
+    /// Asks for an operation by its number, with a payload the program writes itself: `operation`
+    /// is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on,
+    /// one of KMIP (`spec::to_raw(spec::Operation::Get)`), for a field that its own request does not
+    /// have; `payload` has the fields of its *Request Payload*, in order. Returns the payload of
+    /// the response as the server sent it, a *Response Payload* item.
     ///
     /// It is a call as any other: the version, the credentials and the header of the connection,
-    /// with what `call` says, its errors, its trace. The library cannot know what the operation
-    /// does, so the request is only sent again (`ClientOptions::retry`) if nothing of it had been
-    /// sent. An operation of KMIP is not asked for here but with its own request or `send_raw`:
-    /// another number is an `ErrorKind::InvalidRequest`, and nothing is sent. From 1.4.0 on.
+    /// with what `call` says, its errors, its trace. The fields are sent as given: the library
+    /// checks none of them. An operation of KMIP is sent again (`ClientOptions::retry`), and its
+    /// answer compared with the object it named (`IdentifierCheck`), as its own request is. The
+    /// library cannot know what one of a vendor does, so that is only sent again if nothing of it
+    /// had been sent. A number of neither, or an operation the version of the connection does not
+    /// have, is an `ErrorKind::InvalidRequest`, and nothing is sent. From 1.4.0 on.
     [[nodiscard]] Item send_operation(
         std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call = {});
+
+    /// Sends a whole request message that the program encoded itself, in TTLV, through the
+    /// connection of the client, and gives the answer in TTLV, whatever it says: to send again a
+    /// message that was kept, or to see what a server does with one that is not valid. From 1.5.0
+    /// on.
+    ///
+    /// **The credentials of the client are not added**, nor anything of its header: the message is
+    /// sent as it is, and the library does not check it. A refusal of the server is an answer as
+    /// any other. A connection in JSON or XML translates both. The limits of time and size of the
+    /// connection hold, a lost one is opened again, and the trace is told. The message is never sent
+    /// again once it may have reached the server. The request hook is shown it, and lets it go or
+    /// refuses it: with one that would add fields it is not sent (`ErrorKind::Refused`). Of `call`,
+    /// only the time limit and the settings of JSON and XML are for it: anything else is an
+    /// `ErrorKind::InvalidRequest`, and nothing is sent.
+    [[nodiscard]] Secret exchange(
+        std::span<const std::uint8_t> message, const CallOptions& call = {});
 
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {});

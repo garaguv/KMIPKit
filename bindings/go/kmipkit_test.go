@@ -1622,8 +1622,8 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		expect(t, answer.Tag == kmipkit.TagResponsePayload && said == "hello", "the answer")
 	}
 	says(client.SendOperation(ctx, echo, hello, nil))
-	_, err := client.SendOperation(ctx, kmipkit.OperationGet, nil, nil)
-	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of KMIP")
+	_, err := client.SendOperation(ctx, 0x7FFFFFFF, nil, nil)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of nobody")
 	_, err = client.SendOperation(ctx, unknown, nil, nil)
 	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one")
 	small := &kmipkit.HeaderFields{MaximumResponseSize: 64}
@@ -1636,9 +1636,9 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		t.Fatal(err)
 	}
 	refused, _ := batch.AddOperation(unknown, nil)
-	for _, standard := range []kmipkit.Operation{kmipkit.OperationGet, 0x7FFFFFFF, 0x90000000} {
-		none, err := batch.AddOperation(standard, nil)
-		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && none < 0 && batch.Len() == 2, "not of a vendor")
+	for _, wrong := range []kmipkit.Operation{0x7FFFFFFF, 0x90000000} {
+		none, err := batch.AddOperation(wrong, nil)
+		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && none < 0 && batch.Len() == 2, "of nobody")
 	}
 	found := &kmipkit.QueryResponse{}
 	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found)

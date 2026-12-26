@@ -2910,25 +2910,59 @@ final class Native {
         Library.function("kmip_send_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * Asks for an operation of a vendor, one KMIP does not define: {@code operation}
-     * is its number, 0x80000000 to 0x8FFFFFFF, and {@code payload} a <em>Request</em>
-     * Payload* item with its fields ({@code kmip_item_structure}), or null if it
-     * has none. {@code response_payload} receives the payload of the response as the
-     * server sent it, a <em>Response Payload</em> item for the caller to free with
-     * {@code kmip_item_free}.
+     * Asks for an operation by its number, with a payload the program writes
+     * itself: {@code operation} is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP
+     * does not define, or, from 1.5.0 on, one of KMIP ({@code KMIP_OPERATION_*}), and
+     * {@code payload} a <em>Request Payload</em> item with its fields ({@code kmip_item_structure}),
+     * or null if it has none. {@code response_payload} receives the payload of the
+     * response as the server sent it, a <em>Response Payload</em> item for the caller to
+     * free with {@code kmip_item_free}.
      *
      * It is a call as any other: the version, the credentials and the header
      * of the connection, with what {@code call} says (it may be null), its errors,
-     * its trace. The payload is sent as given. The library cannot know what
-     * the operation does, so the request is only sent again
-     * ({@code kmip_options.retry}) if nothing of it had been sent. An operation of
-     * KMIP is not asked for here but with its own function or
-     * {@code kmip_send_raw}: another number fails with
+     * its trace. <strong>The payload is sent as given</strong>, and none of its fields is
+     * checked. An operation of KMIP is sent again ({@code kmip_options.retry}), and its
+     * answer compared with the object it named ({@code identifier_check}), as with its own
+     * function. The library cannot know what one of a vendor does, so that request
+     * is only sent again if nothing of it had been sent. A number of neither, or an
+     * operation the version of the connection does not have, fails with
      * {@code KMIP_STATUS_INVALID_REQUEST} and nothing is sent.
      */
     static int kmip_send_operation(MemorySegment client, int operation, MemorySegment payload, MemorySegment call, MemorySegment responsePayload, MemorySegment error) {
         try {
             return (int) KMIP_SEND_OPERATION.invokeExact(client, operation, payload, call, responsePayload, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_EXCHANGE =
+        Library.function("kmip_client_exchange", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Sends a message the program encoded itself, the {@code message_len} bytes of
+     * {@code message}, in TTLV, through the connection of the client, and gives the answer
+     * in TTLV, whatever it says: {@code answer}, from {@code KMIP_BUFFER_INIT}, is for the caller
+     * to free with {@code kmip_buffer_free}. From 1.5.0 on.
+     *
+     * <strong>The message is sent as it is.</strong> The credentials of the client are not added,
+     * nor anything of its header; the library does not check it, and it need not be
+     * valid KMIP. A refusal of the server is an answer as any other. On a connection
+     * in JSON or XML the message and its answer are translated, so there the message
+     * has to be TTLV.
+     *
+     * The connection is the client's: its limits of time and size hold, a lost one is
+     * opened again, and the trace is told. The message is never sent again once it may
+     * have reached the server, since the library does not know what it does. A request
+     * hook is shown it, and may only let it go or refuse it: one it would add fields
+     * to, or that is not a request it can be shown, is not sent
+     * ({@code KMIP_STATUS_REFUSED}). Of {@code call}, which may be null, only
+     * {@code exchange_timeout_ms} and the settings of JSON and XML are for such a message:
+     * anything else that is given is refused, and nothing is sent.
+     */
+    static int kmip_client_exchange(MemorySegment client, MemorySegment message, long messageLen, MemorySegment call, MemorySegment answer, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_EXCHANGE.invokeExact(client, message, messageLen, call, answer, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3142,10 +3176,12 @@ final class Native {
         Library.function("kmip_batch_add_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * Adds a request of an operation of a vendor, as {@code kmip_send_operation}
-     * takes it: {@code operation} from 0x80000000 to 0x8FFFFFFF, and {@code payload} a
-     * <em>Request Payload</em> item, which is copied, or null. {@code receipt} receives what
-     * to give to {@code kmip_batch_get_payload}.
+     * Adds a request of an operation by its number, as {@code kmip_send_operation}
+     * takes it: {@code operation} one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
+     * 1.5.0 on, of KMIP, and {@code payload} a <em>Request Payload</em> item, which is copied,
+     * or null. {@code receipt} receives what to give to {@code kmip_batch_get_payload}. An
+     * operation that the version of the connection does not have fails when the
+     * batch is sent, before anything is.
      */
     static int kmip_batch_add_operation(MemorySegment batchPointer, int operation, MemorySegment payload, MemorySegment receipt, MemorySegment error) {
         try {
@@ -3236,8 +3272,8 @@ final class Native {
      * The payload of the response to the request with receipt {@code receipt}, as the
      * server sent it, or why there is none, as {@code kmip_batch_get} says it: a
      * <em>Response Payload</em> item for the caller to free with {@code kmip_item_free}. It
-     * is how the answer to an operation of a vendor is read
-     * ({@code kmip_batch_add_operation}); for any other request it is what
+     * is how the answer to a request of {@code kmip_batch_add_operation} is read; for
+     * any other request it is what
      * {@code kmip_send_raw} is for one alone.
      */
     static int kmip_batch_get_payload(MemorySegment resultsPointer, long receipt, MemorySegment payload, MemorySegment error) {
@@ -3579,7 +3615,8 @@ final class Native {
      * Sets the function told what the requests that take a connection from now
      * on do, instead of the one the pool had ({@code kmip_options.trace}, or an
      * earlier call of this). Null: nobody is told. It is called on the thread
-     * of the pool.
+     * of the pool. A client taken from the pool ({@code kmip_async_pool_get}) keeps the
+     * one it had until it is given back.
      *
      * This returns without waiting, so the requests sent before it returned
      * may still call the old function. Each of them calls it for the last time
@@ -3588,7 +3625,8 @@ final class Native {
      * freed as soon as every request sent before this returned has called its
      * completion function: for one, once {@code kmip_async_pool_in_flight}, asked
      * after this returned, has said 0. With requests always in flight, keep
-     * them until {@code kmip_async_pool_free} returns, which is always enough. If
+     * them until {@code kmip_async_pool_free} returns, which is always enough once
+     * every client taken from the pool was given back. If
      * this fails, the pool goes on with the old function.
      *
      * Only in a library built with its feature {@code async} (the default).
@@ -3640,6 +3678,11 @@ final class Native {
      * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
      * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for.
      *
+     * It does not wait for the clients taken from the pool
+     * ({@code kmip_async_pool_get}), which go on working: the connection of each, and the
+     * thread, end when the last of them is freed. Give them back before, for
+     * nothing of the pool to be left when this returns.
+     *
      * A request a {@code kmip_async_transport} never answers fails when its time is
      * over (120 seconds, or {@code kmip_call.exchange_timeout_ms}), so this does not
      * wait for ever for it, unless the call was given no limit.
@@ -3649,6 +3692,91 @@ final class Native {
     static void kmip_async_pool_free(MemorySegment pool) {
         try {
             KMIP_ASYNC_POOL_FREE.invokeExact(pool);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_GET =
+        Library.function("kmip_async_pool_get", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Takes a connection of the pool, for several calls that go over the same one:
+     * the session of a server that keeps one for each connection, or several
+     * requests with nothing of the program's own between them. It returns at once;
+     * {@code completion} is called on the thread of the pool with the client, or with why
+     * there is none. If all are in use it waits for one, as long as {@code pool_wait_ms}
+     * says. From 1.5.0 on.
+     *
+     * While it waits it is a request in flight as any other:
+     * {@code kmip_async_pool_cancel} with this {@code user} ends it, and
+     * {@code kmip_async_pool_free} waits for it. A cancel that comes when the client is on
+     * its way does not stop it: {@code completion} is called once, with the client, which
+     * is to be freed.
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and {@code completion} is never called,
+     * if {@code pool} or {@code completion} is null, or if {@code pool} is the one of a client
+     * ({@code kmip_async_client_pool}), whose only connection is taken.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_pool_get(MemorySegment poolPointer, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_POOL_GET.invokeExact(poolPointer, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_CLIENT_POOL =
+        Library.function("kmip_async_client_pool", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The pool of one connection that a client is: what every {@code kmip_async_*}
+     * function that takes a pool is given to go through this client. It is the
+     * client's, and is not used once the client is freed. Null if {@code client} is null.
+     * From 1.5.0 on.
+     *
+     * - <strong>Its calls go one after the other</strong>, however many are given at once: each
+     *   waits for the one before, for as long as it takes.
+     * - <strong>What is changed on it is its own</strong> (a credential, the settings, the trace,
+     *   the request hook), and ends when the client is given back. A change made on
+     *   the pool it was taken from does not reach it.
+     * - If its connection is lost, or a call of it is cancelled half way, the next
+     *   call opens another, as in a pool: what the server kept of the first, such as
+     *   a session, is gone.
+     * - {@code kmip_async_pool_size} says 1; {@code kmip_async_pool_idle} 1 and
+     *   {@code kmip_async_pool_in_use} 0 while no call of it runs, and the opposite while
+     *   one does. {@code kmip_async_pool_in_flight} and {@code kmip_async_pool_cancel} are of the
+     *   whole pool, its clients included.
+     * - {@code kmip_async_pool_get} refuses it, and {@code kmip_async_pool_free} does nothing
+     *   with it: the client is given back with {@code kmip_async_client_free}.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static MemorySegment kmip_async_client_pool(MemorySegment client) {
+        try {
+            return (MemorySegment) KMIP_ASYNC_CLIENT_POOL.invokeExact(client);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_CLIENT_FREE =
+        Library.function("kmip_async_client_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Gives a client back to its pool. It does not wait, and may be called from any
+     * thread, a completion function included: the calls of the client that are in
+     * flight end as they would, and the connection is the pool's again when the last
+     * one has. If the pool was freed, the connection is closed then. Null is
+     * accepted. From 1.5.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_client_free(MemorySegment client) {
+        try {
+            KMIP_ASYNC_CLIENT_FREE.invokeExact(client);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3787,9 +3915,9 @@ final class Native {
         Library.function("kmip_async_send_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * {@code kmip_send_operation} without waiting: asks for an operation of a vendor,
-     * 0x80000000 to 0x8FFFFFFF, with the fields of {@code payload} (a <em>Request</em>
-     * Payload* item, which is copied, or null), and {@code completion} receives the
+     * {@code kmip_send_operation} without waiting: asks for an operation by its number,
+     * of a vendor or, from 1.5.0 on, of KMIP, with the fields of {@code payload} (a
+     * <em>Request Payload</em> item, which is copied, or null), and {@code completion} receives the
      * payload of the response as its {@code response}: a {@code const kmip_item *} (a
      * <em>Response Payload</em> item) that lives only during the call;
      * {@code kmip_item_clone} keeps it. {@code call} may be null.
@@ -3799,6 +3927,27 @@ final class Native {
     static int kmip_async_send_operation(MemorySegment poolPointer, int operation, MemorySegment payload, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_SEND_OPERATION.invokeExact(poolPointer, operation, payload, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_EXCHANGE =
+        Library.function("kmip_async_exchange", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_client_exchange} without waiting: sends a message the program encoded
+     * itself, the {@code message_len} bytes of {@code message}, which are copied, and
+     * {@code completion} receives the answer in TTLV as its {@code response}: a
+     * {@code const kmip_bytes *} that lives only during the call. The credentials of the
+     * pool are not added, and a refusal of the server is an answer as any other.
+     * {@code call} may be null. From 1.5.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_exchange(MemorySegment poolPointer, MemorySegment message, long messageLen, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_EXCHANGE.invokeExact(poolPointer, message, messageLen, call, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6184,7 +6333,8 @@ final class Native {
      * {@code user} given with the request: {@code status} says how it went; if it went
      * well {@code response} points to the response structure of the operation (a
      * {@code const kmip_item *}, the payload, for {@code kmip_async_send_raw} and
-     * {@code kmip_async_send_operation}; a
+     * {@code kmip_async_send_operation}; a {@code const kmip_bytes *}, the answer, for
+     * {@code kmip_async_exchange}; a
      * {@code const kmip_detected *} for {@code kmip_async_detect_profile}), and if not
      * {@code error} has the details. Both live only during the call: what is
      * to be kept is copied ({@code kmip_item_clone} for a payload,
@@ -6201,6 +6351,15 @@ final class Native {
      * {@code kmip_batch_get} are freed as always.
      */
     static final FunctionDescriptor KMIP_BATCH_COMPLETION =
+        FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
+     * Called when there is a client for a {@code kmip_async_pool_get}, on the thread of
+     * the pool. Unlike what other completion functions are given, {@code client} is
+     * <strong>the caller's from then on</strong>, to free with {@code kmip_async_client_free}, also
+     * if nobody waits for it any more; null if there is none, and {@code error} says why.
+     */
+    static final FunctionDescriptor KMIP_ASYNC_CLIENT_COMPLETION =
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
 
     /**
@@ -6542,6 +6701,7 @@ final class Native {
         "kmip_send_raw",
         "kmip_from_poll",
         "kmip_send_operation",
+        "kmip_client_exchange",
         "kmip_request_validate",
         "kmip_request_preview",
         "kmip_pool_request_validate",
@@ -6580,6 +6740,9 @@ final class Native {
         "kmip_async_pool_set_trace",
         "kmip_async_pool_set_request_hook",
         "kmip_async_pool_free",
+        "kmip_async_pool_get",
+        "kmip_async_client_pool",
+        "kmip_async_client_free",
         "kmip_async_reply_set",
         "kmip_async_reply_fail",
         "kmip_async_pool_over",
@@ -6587,6 +6750,7 @@ final class Native {
         "kmip_async_send_with",
         "kmip_async_send_raw",
         "kmip_async_send_operation",
+        "kmip_async_exchange",
         "kmip_async_request_validate",
         "kmip_async_request_preview",
         "kmip_async_retire",

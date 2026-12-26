@@ -121,7 +121,8 @@ class Event:
         error: The error (`RETRYING`, `FAILED`).
         hint: What may fix it (`FAILED`), or None.
         operation: The operation of the call as KMIP names it, `Batch` for a
-            batch (`CALL`), or None. From 1.2.0 on.
+            batch, `Message` for one already encoded (`CALL`), or None. From
+            1.2.0 on.
         duration_us: How long the whole call took (`CALL`), or how long it
             waited for a connection (`POOL_WAITED`), in microseconds. From
             1.2.0 on.
@@ -1540,19 +1541,24 @@ class Client(_Changeable, Operations):
     def send_operation(
         self, operation: int, payload: Sequence[Item] = (), call: Call | None = None
     ) -> Item:
-        """Asks for an operation of a vendor, one KMIP does not define:
-        `operation` is its number, 0x80000000 to 0x8FFFFFFF, and `payload` the
-        fields of its *Request Payload*, in order. Returns the payload of the
-        response as the server wrote it, a *Response Payload* item.
+        """Asks for an operation by its number, with a payload the program
+        writes itself: `operation` is one of a vendor, 0x80000000 to
+        0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on, one of KMIP
+        (`Operation.GET`), for a field that its own method does not have;
+        `payload` has the fields of its *Request Payload*, in order. Returns
+        the payload of the response as the server wrote it, a *Response
+        Payload* item.
 
         It is a call as any other: the version, the credentials and the
         header of the connection, with what `call` says, its errors, its
-        trace. The library cannot know what the operation does, so the
-        request is only sent again (`Options.retry`) if nothing of it had
-        been sent. An operation of KMIP is not asked for here but with its own
-        method or `send_raw`: another number is an `InvalidRequest`, and
-        nothing is sent. From 1.4.0 on; an older kmipkit_c raises
-        `NotImplementedError`."""
+        trace. The fields are sent as given: the library checks none of them.
+        An operation of KMIP is sent again (`Options.retry`), and its answer
+        compared with the object it named (`IdentifierCheck`), as its own
+        method does. The library cannot know what one of a vendor does, so
+        that is only sent again if nothing of it had been sent. A number of
+        neither, or an operation the version of the connection does not have,
+        is an `InvalidRequest`, and nothing is sent. From 1.4.0 on; an older
+        kmipkit_c raises `NotImplementedError`."""
         given = _convert.vendor_payload(payload)
         library = _library.lib_since("1.4.0")
         code = number(operation, c_uint32, "operation")
@@ -1570,6 +1576,42 @@ class Client(_Changeable, Operations):
                 keep.wipe()
             check(status, error)
             return Item._own(taken(answer))
+
+    def exchange(self, message: bytes | bytearray | memoryview, call: Call | None = None) -> bytes:
+        """Sends a whole request message that the program encoded itself, in
+        TTLV, through the connection of the client, and gives the answer in
+        TTLV, whatever it says: to send again a message that was kept, or to
+        see what a server does with one that is not valid.
+
+        **The credentials of the client are not added**, nor anything of its
+        header: the message is sent as it is, and the library does not check
+        it. A refusal of the server is an answer as any other. A connection in
+        JSON or XML translates both. The limits of time and size of the
+        connection hold, a lost one is opened again, and the trace is told.
+        The message is never sent again once it may have reached the server.
+        The request hook is shown it, and lets it go or refuses it: with one
+        that would add fields it is not sent (`Refused`). Of `call`, only the
+        time limit and the settings of JSON and XML are for it: anything else
+        is an `InvalidRequest`, and nothing is sent. From 1.5.0 on; an older
+        kmipkit_c raises `NotImplementedError`."""
+        library = _library.lib_since("1.5.0")
+        data, length = buffer(message, "message")
+        keep = _convert.Keep()
+        answer = _ffi.kmip_buffer()
+        answer.size = sizeof(_ffi.kmip_buffer)
+        error = c_void_p()
+        try:
+            c_call = _convert.call_to_c(call, keep)
+            with self._life.call() as handle:
+                status = library.kmip_client_exchange(
+                    handle, data, length, c_call, byref(answer), byref(error)
+                )
+            check(status, error)
+            return string_at(answer.data, answer.len)
+        finally:
+            wipe(data)
+            keep.wipe()
+            library.kmip_buffer_free(byref(answer))
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
         """Checks, without sending anything, everything about a request that

@@ -40,6 +40,7 @@ public final class Batch implements AutoCloseable {
     /** The asynchronous pool it was made for, or null. */
     private final AsyncPool pool;
     private final List<Receipt<?>> waiting = new ArrayList<>();
+    private boolean keepPayloads;
     /** The thread sending it, while {@link #send()} or {@link #sendAsync()} runs; else null. */
     private Thread sender;
 
@@ -307,6 +308,21 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Whether {@link BatchResults#payload} gives the payload of every answer of
+     * the batch, those {@link BatchResults#get} reads too. Off by default, as
+     * each is then kept twice: without it, only that of an operation given by
+     * its number and of an answer that could not be read. From 1.5.0 on.
+     *
+     * @param keep whether
+     * @return this batch
+     */
+    public synchronized Batch keepPayloads(boolean keep) {
+        refuseReentry();
+        keepPayloads = keep;
+        return this;
+    }
+
+    /**
      * Sets what {@code settings} says for the message of the batch, over what
      * was set before; what it does not say stays as it was
      * ({@link Call#settings}).
@@ -342,11 +358,14 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
-     * Adds a request of an operation of a vendor, as
-     * {@link Client#sendOperation(int, List, Call)} takes it. Its answer is
-     * read with {@link BatchResults#payload}. From 1.4.0 on.
+     * Adds a request of an operation by its number, with a payload the program
+     * writes, as {@link Client#sendOperation(int, List, Call)} takes it. Its
+     * answer is read with {@link BatchResults#payload}. An operation the version
+     * of the connection does not have fails when the batch is sent, before
+     * anything is. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0
+     * on.
      *
-     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param operation its number: of a vendor, 0x80000000 to 0x8FFFFFFF, or of KMIP
      * @param payload the fields of its <em>Request Payload</em>, in order
      * @return what to ask its answer with
      */
@@ -449,7 +468,7 @@ public final class Batch implements AutoCloseable {
                     KmipException.check(status, error);
                     MemorySegment results = out.get(ADDRESS, 0);
                     try {
-                        return BatchResults.read(results, sent);
+                        return BatchResults.read(results, sent, keepPayloads);
                     } finally {
                         Native.kmip_batch_results_free(results);
                     }
@@ -480,7 +499,7 @@ public final class Batch implements AutoCloseable {
         try {
             // Emptied when the library empties its batch: not when the pool is
             // closed and the requests stay in the batch.
-            return pool.sendBatch(pointer(), sent, waiting::clear);
+            return pool.sendBatch(pointer(), sent, keepPayloads, waiting::clear);
         } finally {
             sender = null;
         }

@@ -389,6 +389,21 @@ Item Client::send_operation(
     return detail::get_item(raw_item);
 }
 
+Secret Client::exchange(std::span<const std::uint8_t> message, const CallOptions& call) {
+    auto function = KMIPKIT_C(kmip_client_exchange);
+    const detail::Use use(state_);
+    auto* c = use.handle();
+    detail::Arena arena;
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    kmip_error* err = nullptr;
+    const kmip_status st = function(
+        c, detail::address(message), message.size(), arena.call_options(call), &answer, &err);
+    detail::check(st, &err);
+    const std::unique_ptr<kmip_buffer, decltype(&kmip_buffer_free)> owned(
+        &answer, &kmip_buffer_free);
+    return detail::get_secret(kmip_bytes{answer.data, answer.len});
+}
+
 void Client::validate_request_c(
     std::uint32_t op, const void* c_request, const CallOptions& call) {
     const detail::Use use(state_);

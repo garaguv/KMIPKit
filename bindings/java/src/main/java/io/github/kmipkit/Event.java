@@ -26,7 +26,7 @@ import java.lang.foreign.MemorySegment;
  * @param error the error ({@link EventKind#RETRYING}, {@link EventKind#FAILED}), or null
  * @param hint what may fix it ({@link EventKind#FAILED}), or null
  * @param operation the operation of the call as KMIP names it, {@code Batch}
- *     for a batch ({@link EventKind#CALL}), or null; from 1.2.0 on
+ *     for a batch, {@code Message} for one already encoded ({@link EventKind#CALL}), or null; from 1.2.0 on
  * @param durationMicros how long the whole call took ({@link EventKind#CALL}),
  *     or how long it waited for a connection ({@link EventKind#POOL_WAITED});
  *     from 1.2.0 on

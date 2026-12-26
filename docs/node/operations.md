@@ -205,5 +205,7 @@ a `TypeError`, not ignored.
 | Taking an object out of use whatever its state | `client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object)) |
 | A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request) | `client.send(request, call)` ([requests](requests.md#requests-as-objects)) |
 | A response the library does not read into a class | `client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostics](diagnostics.md#the-raw-message)) |
+| A payload you write yourself, for an operation of KMIP or of a vendor | `client.sendOperation(number, fields)`, also on an `AsyncPool` ([requests](requests.md#a-payload-you-write-yourself)) |
+| A whole message already encoded | `client.exchange(message)`, also on an `AsyncPool` ([requests](requests.md#a-message-already-encoded)) |
 | A check or a preview without sending | `client.validateRequest(request)`, `client.previewRequest(request)` ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
 | Answering what a server sends | `client.serve(handler)`, a listener ([answering the server](server-requests.md)) |

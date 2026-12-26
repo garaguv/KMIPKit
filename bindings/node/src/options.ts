@@ -81,7 +81,8 @@ export interface Event {
   readonly error: string | null;
   /** What may fix it (`FAILED`), or null. */
   readonly hint: string | null;
-  /** The operation of the call as KMIP names it, `Batch` for a batch (`CALL`), or null. */
+  /** The operation of the call as KMIP names it, `Batch` for a batch, `Message` for one already
+   * encoded (`CALL`), or null. */
   readonly operation: string | null;
   /** How long the whole call took (`CALL`), or how long it waited for a connection
    * (`POOL_WAITED`), in microseconds. */

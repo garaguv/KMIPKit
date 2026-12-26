@@ -176,11 +176,12 @@ error is what `results.Err(receipt)` returns for that request, the same
 `*Error` it would have been alone.
 
 **`results.Payload(receipt)`** is the payload of an answer that could not be
-read, as an `Item` with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). For a request the server refused it returns
-its error; for a response that was read, an error of kind
-`StatusInvalidArgument`: to see the payload of that request, send it alone with
-`client.SendRaw` (from 1.4.0 on).
+read, as an item with every field the server sent, and of the answer to a
+request of `AddOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). For a request the server
+refused it returns its error. For a response that was read it is an error of
+kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was
+sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
 | `results.Err(receipt)` | Meaning |
 |---|---|

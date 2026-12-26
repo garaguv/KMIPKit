@@ -36,7 +36,8 @@ try-with-resources.
 | `Client` | Closes the connection, telling the server first as TLS asks, and frees the client. | A request another thread is making with it. |
 | A `Client` taken from a `Pool` | Gives the connection back to the pool; it stays open. | The same. |
 | `Pool` | Closes the clients it lent, then its connections. | A request one of those clients is making. |
-| `AsyncPool` | Stops taking requests, then closes its connections and its thread. | Every answer still expected. |
+| `AsyncClient`, taken from an `AsyncPool` | Gives the connection back to the pool once its requests in flight end. | Nothing. |
+| `AsyncPool` | Stops taking requests, closes the clients it lent, then closes its connections and its thread. | Every answer still expected. |
 | `Batch` | Frees the batch. | Nothing. |
 | `Listener` | Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening. | That `accept()` to return, which is at once ([stopping](server-requests.md#stopping)). |
 | `Incoming` | Closes the connection to the server, if its handshake was not made. | Nothing. |

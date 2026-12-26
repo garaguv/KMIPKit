@@ -89,15 +89,23 @@ struct State {
     idle: Vec<Client>,
     /// The version the first connection agreed on.
     version: Option<Version>,
+    /// Who the only client goes back to, in a pool of [`Pool::kept`].
+    lent: Option<PooledClient>,
 }
 
 /// Closing a pool closes its idle connections; the logs say so.
 impl Drop for Shared {
     fn drop(&mut self) {
-        let idle = match self.state.get_mut() {
-            Ok(state) => state.idle.len(),
-            Err(mut poisoned) => poisoned.get_mut().idle.len(),
-        };
+        let state = self
+            .state
+            .get_mut()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(mut lent) = state.lent.take() {
+            // The client goes back to the pool it was taken from.
+            lent.client = state.idle.pop();
+            return;
+        }
+        let idle = state.idle.len();
         log_line_of!(
             info,
             logging::POOL,
@@ -171,6 +179,27 @@ impl Pool {
         Pool::made(id, Client::builder(""), 1, Some(client))
     }
 
+    /// A client taken from a pool, as a pool of one: for the C library, whose
+    /// calls take a pool. It is the connection of `client`, with what its
+    /// pool says now; what is changed lasts until every clone of this is
+    /// dropped, and then the client goes back to its pool.
+    #[doc(hidden)]
+    pub fn kept(mut client: PooledClient) -> Pool {
+        let (mut builder, text_changed) = {
+            let state = client.shared.state();
+            (state.builder.clone(), state.text_changed)
+        };
+        // Waiting for a call of its own is not waiting for a connection.
+        builder.pool_wait = None;
+        let pool = Pool::made(client.shared.id, builder, 1, client.client.take());
+        {
+            let mut state = pool.shared.state();
+            state.text_changed = text_changed;
+            state.lent = Some(client);
+        }
+        pool
+    }
+
     fn made(id: u64, builder: ClientBuilder, size: usize, open: Option<Client>) -> Pool {
         Pool {
             shared: Arc::new(Shared {
@@ -182,6 +211,7 @@ impl Pool {
                     text_changed: false,
                     version: open.as_ref().map(Client::version),
                     idle: open.into_iter().collect(),
+                    lent: None,
                 }),
             }),
         }

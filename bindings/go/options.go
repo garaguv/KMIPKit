@@ -367,7 +367,7 @@ type Event struct {
 	// Hint says what may fix it (EventFailed).
 	Hint string
 	// Operation is the operation of the call as KMIP names it, "Batch" for
-	// a batch (EventCall). From 1.2.0 on.
+	// a batch, "Message" for one already encoded (EventCall). From 1.2.0 on.
 	Operation string
 	// Duration is how long the whole call took (EventCall), or how long it
 	// waited for a connection (EventPoolWaited). From 1.2.0 on.

@@ -86,6 +86,11 @@ type Batch struct {
 	// where the field does not exist, sending the batch is an error of kind
 	// StatusInvalidRequest and nothing is sent. From 1.4.0 on.
 	AnyOrder bool
+	// KeepPayloads is whether BatchResults.Payload gives the payload of every
+	// answer of the batch, those that were read too. Off by default, as each is
+	// then kept twice: without it, only that of a request of AddOperation and of
+	// an answer that could not be read. From 1.5.0 on.
+	KeepPayloads bool
 
 	entries []batchEntry
 }
@@ -95,8 +100,8 @@ type batchEntry struct {
 	response   Response
 	ephemeral  bool
 	extensions []*Item
-	// vendor says it is of an operation of a vendor (AddOperation), which
-	// has no request but these.
+	// vendor says it was added with AddOperation, which has no request but
+	// these.
 	vendor    bool
 	operation Operation
 	payload   []*Item
@@ -118,16 +123,17 @@ func (b *Batch) Add(request Request, response Response) Receipt {
 	return Receipt(len(b.entries) - 1)
 }
 
-// AddOperation adds a request of an operation of a vendor, as
-// Client.SendOperation takes it. The payload of its response is
+// AddOperation adds a request of an operation by its number, of a vendor or of
+// KMIP, as Client.SendOperation takes it. The payload of its response is
 // BatchResults.Payload. It fails with StatusInvalidRequest, and nothing is
-// added, if operation is not one of a vendor, 0x80000000 to 0x8FFFFFFF. From
-// 1.4.0 on.
+// added, if operation is of neither. One the version of the connection does not
+// have fails when the batch is sent, before anything is. From 1.4.0 on; the
+// number of an operation of KMIP, from 1.5.0 on.
 func (b *Batch) AddOperation(operation Operation, payload []*Item) (Receipt, error) {
-	if operation>>28 != 0x8 {
+	if operation>>28 != 0x8 && NewResponse(operation) == nil {
 		return -1, &Error{
 			Kind: StatusInvalidRequest,
-			Message: fmt.Sprintf("%s0x%08X is not an operation of a vendor, which are 0x80000000 to 0x8FFFFFFF",
+			Message: fmt.Sprintf("%s0x%08X is not an operation of KMIP, nor of a vendor, which are 0x80000000 to 0x8FFFFFFF",
 				libraryPrefix, uint32(operation)),
 			NothingWasSent: true,
 		}
@@ -246,12 +252,11 @@ func (r *BatchResults) Err(receipt Receipt) error {
 	return r.errs[receipt]
 }
 
-// Payload is the payload of the answer to an operation of a vendor
-// (Batch.AddOperation), or of a response that could not be read (Err says
-// so), as the server sent it: a Response Payload item with every field it
-// has. It is the error of Err if the server refused the request, and one of
-// kind StatusInvalidArgument if the response was read: Client.SendRaw gives
-// the payload of one request alone. From 1.4.0 on.
+// Payload is the payload of the answer to a request of Batch.AddOperation, or
+// of a response that could not be read (Err says so), as the server sent it: a
+// Response Payload item with every field it has. It is the error of Err if the
+// server refused the request, and one of kind StatusInvalidArgument if the
+// response was read, unless the batch said Batch.KeepPayloads. From 1.4.0 on.
 func (r *BatchResults) Payload(receipt Receipt) (*Item, error) {
 	err := r.Err(receipt)
 	if receipt < 0 || int(receipt) >= len(r.payloads) {
@@ -261,7 +266,7 @@ func (r *BatchResults) Payload(receipt Receipt) (*Item, error) {
 		return payload, nil
 	}
 	if err == nil {
-		err = argumentError("the response of receipt %d was read: Client.SendRaw gives the payload of a request sent alone", int(receipt))
+		err = argumentError("the response of receipt %d was read: to have its payload too, set Batch.KeepPayloads", int(receipt))
 	}
 	return nil, err
 }
@@ -282,8 +287,9 @@ func (r *BatchResults) Wipe() {
 // sentBatch is a batch as it was when it was sent, with the receipts the
 // library gave to its requests.
 type sentBatch struct {
-	entries  []batchEntry
-	receipts []C.size_t
+	entries      []batchEntry
+	receipts     []C.size_t
+	keepPayloads bool
 }
 
 // mark says of a request just added to a C batch what it was told besides:
@@ -350,7 +356,7 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 			return nil, newError(status, failure)
 		}
 	}
-	sent := &sentBatch{entries: append([]batchEntry{}, b.entries...)}
+	sent := &sentBatch{entries: append([]batchEntry{}, b.entries...), keepPayloads: b.KeepPayloads}
 	for n, entry := range sent.entries {
 		var receipt C.size_t
 		if entry.vendor {
@@ -418,9 +424,11 @@ func (s *sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 		status := C.kmip_batch_get(results, s.receipts[n], C.uint32_t(operation), c, &failure)
 		if status != C.KMIP_STATUS_OK {
 			out.errs[n] = newError(status, failure)
-			if given {
-				out.payloads[n], _ = payloadOf(results, s.receipts[n]) // why there is none is errs[n]
-			}
+		}
+		if given && (s.keepPayloads || out.errs[n] != nil) {
+			out.payloads[n], _ = payloadOf(results, s.receipts[n]) // why there is none is errs[n]
+		}
+		if out.errs[n] != nil {
 			continue
 		}
 		if entry.response != nil {

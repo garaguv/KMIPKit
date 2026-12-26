@@ -65,7 +65,8 @@ auto r2 = f2.get();
 
 `AsyncPool` also supports `send(req, call_opts, stop_token)`,
 `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`,
-`detect_profile(stop_token)`, and `retire(id, reason, state, stop_token)`.
+`detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, and
+`get(stop_token)` for [one connection to keep](#keeping-one-connection).
 `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same
 arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a
 function instead, for a program that goes on when the answer comes and has no
@@ -82,6 +83,41 @@ library's own thread: they must be quick and must not block, nor wait for a
 future of the pool. `validate_request` and `preview_request` ask the hook on the
 thread that calls them. Those of a `Client` or a `Pool` run on the thread that makes
 the call.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`pool.get()` gives a future of an `AsyncClient`. Destroy it or `close()` it to
+give the connection back. From 1.5.0 on.
+
+```cpp
+std::vector<kmipkit::spec::Operation> over_one_connection(kmipkit::AsyncPool& pool) {
+    kmipkit::AsyncClient client = pool.get().get();
+    kmipkit::QueryRequest query{};
+    query.query_functions = {kmipkit::spec::QueryFunction::QueryOperations};
+    auto first = client.query(query);
+    auto second = client.query(query);
+    (void)first.get();
+    return second.get().operations;
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `get` waits for one, as long as `ClientOptions::pool_wait` says.
+- **A `stop_token` that is stopped** ends the waiting and never loses a
+  connection: if the client was already on its way, the future has it. If you
+  have dropped the future, the client goes back by itself.
+- **What you change on it is its own** (a credential, the settings, the trace,
+  the request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the
+  next one opens another, as in a pool. What the server kept of the first is
+  gone.
+- **Closing it does not wait**, and may be done from a function of the library:
+  its requests in flight end first. Closing the pool closes the clients it lent.
+  `get_then` is `get` for a program that waits for no future.
 
 ### Changing the asynchronous pool
 

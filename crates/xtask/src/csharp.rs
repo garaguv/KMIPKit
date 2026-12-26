@@ -1911,7 +1911,7 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n\n");
     if asynchronous {
-        out.push_str("public sealed partial class AsyncPool\n{\n");
+        out.push_str("public partial class AsyncPool\n{\n");
     } else {
         out.push_str("public sealed partial class Client\n{\n");
     }
@@ -2457,6 +2457,8 @@ fn c_names(
     }
     // Not `AsyncPool.CancelAsync()`, the operation.
     names.insert("kmip_async_pool_cancel".into(), "CancellationToken".into());
+    // Not `AsyncPool.Get()`, the operation.
+    names.insert("kmip_async_pool_get".into(), "AsyncPool.GetAsync()".into());
 
     for func in &header.functions {
         let Some(rest) = func.name.strip_prefix("kmip_item_") else {

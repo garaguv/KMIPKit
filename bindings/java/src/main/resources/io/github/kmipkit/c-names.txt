@@ -1511,6 +1511,7 @@ kmip_async_detect_profile	AsyncPool.detectProfile()
 kmip_async_discover_versions	AsyncPool.discoverVersions
 kmip_async_encapsulate	AsyncPool.encapsulate
 kmip_async_encrypt	AsyncPool.encrypt
+kmip_async_exchange	AsyncPool.exchange
 kmip_async_export	AsyncPool.export
 kmip_async_get	AsyncPool.get
 kmip_async_get_attribute_list	AsyncPool.getAttributeList
@@ -1538,6 +1539,7 @@ kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
 kmip_async_pool_cancel	CompletableFuture.cancel
 kmip_async_pool_copy_tls_details	AsyncPool.tlsDetails()
+kmip_async_pool_get	AsyncPool.get()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
 kmip_async_pool_in_use	AsyncPool.inUse()
@@ -1768,6 +1770,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.addCredential
 kmip_client_add_vendor	Client.addVendor
 kmip_client_copy_tls_detail	Client.tlsDetails()
+kmip_client_exchange	Client.exchange
 kmip_client_over	Client.over
 kmip_client_remove_credential	Client.removeCredential
 kmip_client_serve	Client.serve

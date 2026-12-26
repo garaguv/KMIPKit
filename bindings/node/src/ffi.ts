@@ -3299,6 +3299,7 @@ export interface Functions {
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
   kmip_from_poll(polled: Memory, operation: number, response: Memory, error: Memory): number;
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
+  kmip_client_exchange(client: Memory, message: Memory, messageLen: number, call: Memory, answer: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_request_preview(client: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_pool_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
@@ -3337,6 +3338,9 @@ export interface Functions {
   kmip_async_pool_set_trace(poolPointer: Memory, trace: Memory, user: Memory, error: Memory): number;
   kmip_async_pool_set_request_hook(poolPointer: Memory, hook: Memory, user: Memory, error: Memory): number;
   kmip_async_pool_free(pool: Memory): undefined;
+  kmip_async_pool_get(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_client_pool(client: Memory): Pointer | null;
+  kmip_async_client_free(client: Memory): undefined;
   kmip_async_reply_set(reply: Memory, data: Memory, len: number): undefined;
   kmip_async_reply_fail(reply: Memory, message: Memory): undefined;
   kmip_async_pool_over(transport: Memory, versionNumber: number, pool: Memory, error: Memory): number;
@@ -3344,6 +3348,7 @@ export interface Functions {
   kmip_async_send_with(poolPointer: Memory, operation: number, request: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_raw(poolPointer: Memory, operation: number, request: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_operation(poolPointer: Memory, operation: number, payload: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_exchange(poolPointer: Memory, message: Memory, messageLen: number, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_async_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_async_retire(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, completion: Memory, user: Memory, error: Memory): number;
@@ -3496,6 +3501,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_vendor_value_at: '1.4.0',
   kmip_from_poll: '1.4.0',
   kmip_send_operation: '1.4.0',
+  kmip_client_exchange: '1.5.0',
   kmip_pool_request_validate: '1.4.0',
   kmip_pool_request_preview: '1.4.0',
   kmip_batch_set_any_order: '1.4.0',
@@ -3519,6 +3525,9 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_set_trace: 'async',
   kmip_async_pool_set_request_hook: 'async',
   kmip_async_pool_free: 'async',
+  kmip_async_pool_get: 'async 1.5.0',
+  kmip_async_client_pool: 'async 1.5.0',
+  kmip_async_client_free: 'async 1.5.0',
   kmip_async_reply_set: 'async',
   kmip_async_reply_fail: 'async',
   kmip_async_pool_over: 'async',
@@ -3526,6 +3535,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_send_with: 'async',
   kmip_async_send_raw: 'async',
   kmip_async_send_operation: 'async 1.4.0',
+  kmip_async_exchange: 'async 1.5.0',
   kmip_async_request_validate: 'async',
   kmip_async_request_preview: 'async',
   kmip_async_retire: 'async',

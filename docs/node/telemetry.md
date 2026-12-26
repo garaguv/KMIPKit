@@ -46,6 +46,7 @@ the metrics in memory and prints their names; a program uses the exporter of
 its backend.
 
 Without OpenTelemetry, the same numbers are in the events: `EventKind.CALL`
-has `operation`, `durationUs`, `errorKind` and `resultReason`, and
+has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded),
+`durationUs`, `errorKind` and `resultReason`, and
 `EventKind.POOL_WAITED` has `durationUs`. `pool.inUse`, `pool.idle` and
 `pool.size` say how the connections are.

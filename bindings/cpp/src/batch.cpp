@@ -28,7 +28,8 @@ Batch::Batch(Batch&& other) noexcept
       number_(other.number_),
       client_(std::move(other.client_)),
       async_pool_(std::move(other.async_pool_)),
-      extractors_(std::move(other.extractors_)) {}
+      extractors_(std::move(other.extractors_)),
+      keep_payloads_(other.keep_payloads_) {}
 
 Batch& Batch::operator=(Batch&& other) noexcept {
     Batch taken(std::move(other));
@@ -37,6 +38,7 @@ Batch& Batch::operator=(Batch&& other) noexcept {
     client_.swap(taken.client_);
     async_pool_.swap(taken.async_pool_);
     extractors_.swap(taken.extractors_);
+    std::swap(keep_payloads_, taken.keep_payloads_);
     return *this;
 }
 
@@ -166,7 +168,10 @@ std::size_t Batch::add_with(Extractor extractor, Add add) {
 }
 
 BatchResults Batch::materialize_c(
-    const void* c_results_raw, const std::vector<Extractor>& extractors, std::uint64_t number) {
+    const void* c_results_raw,
+    const std::vector<Extractor>& extractors,
+    std::uint64_t number,
+    bool keep_payloads) {
     const auto* c_results = static_cast<const kmip_batch_results*>(c_results_raw);
     BatchResults out{};
     out.batch_ = number;
@@ -181,10 +186,14 @@ BatchResults Batch::materialize_c(
     out.items_.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {
         if (i < extractors.size() && extractors[i]) {
+            bool keep = keep_payloads;
             try {
                 out.items_.emplace_back(extractors[i](c_results, i));
             } catch (...) {
                 out.items_.emplace_back(std::current_exception());
+                keep = true;
+            }
+            if (keep) {
                 try {
                     out.payloads_.emplace(i, payload_of(c_results, i));
                 } catch (const Error&) { // the server refused it, or the library is older
@@ -213,7 +222,7 @@ BatchResults Batch::send() {
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
-    return materialize_c(results, sent.extractors_, sent.number_);
+    return materialize_c(results, sent.extractors_, sent.number_, sent.keep_payloads_);
 }
 
 } // namespace kmipkit
