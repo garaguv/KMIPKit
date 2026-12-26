@@ -109,6 +109,43 @@ async fn a_batch_travels_in_one_message() {
     assert_eq!(server.state.lock().unwrap().stored(), 2);
 }
 
+/// ML-KEM is of KMIP 3.0: in 2.1 it is refused before it is sent, unless the
+/// call or the batch says that it goes as given.
+#[tokio::test]
+async fn a_value_of_a_later_version_is_sent_as_given_when_asked() {
+    use kmipkit::client::{CallOptions, WithAttributes};
+    use kmipkit::spec::CryptographicAlgorithm::MlKem768;
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server)
+        .connect_async()
+        .await
+        .unwrap();
+    let later = client.locate().cryptographic_algorithm(MlKem768);
+    let later = later.into_request();
+    let refused = |error: Error| {
+        assert_eq!(error.kind(), ErrorKind::InvalidRequest, "{error}");
+        assert!(error.nothing_was_sent());
+    };
+    refused(client.send(&later).await.unwrap_err());
+    refused(client.batch().add(&later).unwrap_err());
+
+    let as_given = CallOptions::new().values_as_given();
+    let found = client.send_with(&later, &as_given).await.unwrap();
+    assert!(found.unique_identifiers.is_empty());
+    client.send_raw(&later, &as_given).await.unwrap();
+    client.validate_request(&later, &as_given).unwrap();
+    let call = client.locate().cryptographic_algorithm(MlKem768);
+    call.values_as_given().send().await.unwrap();
+
+    let mut batch = client.batch().values_as_given();
+    let receipt = batch.add(&later).unwrap();
+    let results = batch.send().await.unwrap();
+    results.get(&receipt).unwrap();
+    // It is of that call and of that batch, not of the client.
+    refused(client.send(&later).await.unwrap_err());
+}
+
 #[tokio::test]
 async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     use kmipkit::protocol::operations::Data;

@@ -903,6 +903,31 @@ def value_of(structure: Item, tag: int) -> object:
     return None if child is None else child.value
 
 
+def test_a_batch_sends_the_values_of_a_later_version_as_given_when_asked() -> None:
+    sent: list[bytes] = []
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(request)
+            return super().exchange(request)
+
+    # ML-KEM is of KMIP 3.0.
+    later = operations.LocateRequest(
+        attributes=Attributes().add_enumeration(
+            Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_KEM_768
+        )
+    )
+    with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        batch = Batch()
+        batch.add(later)
+        with pytest.raises(kmipkit.InvalidRequest) as refused:
+            client.send_batch(batch)
+        assert refused.value.is_not_in_version and not sent
+        batch.values_as_given = True
+        client.send_batch(batch)
+    assert len(sent) == 1
+
+
 def test_the_fields_of_the_header_a_program_says_arrive() -> None:
     sent: list[Item] = []
 

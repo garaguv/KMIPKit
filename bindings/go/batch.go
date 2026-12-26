@@ -96,6 +96,9 @@ type Batch struct {
 	// then kept twice: without it, only that of a request of AddOperation and of
 	// an answer that could not be read. From 1.5.0 on.
 	KeepPayloads bool
+	// ValuesAsGiven sends the values of enumerations as the numbers given, in
+	// every request of the batch: that of CallOptions. From 1.5.0 on.
+	ValuesAsGiven bool
 
 	entries []batchEntry
 	// once is what a batch of NewBatchOnce has besides; nil in one of NewBatch.
@@ -472,9 +475,10 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,
 		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck, b.ExchangeTimeout,
 		b.ClientCorrelationValue, b.HeaderFields}
-	if settings != (callSettings{}) {
+	if settings != (callSettings{}) || b.ValuesAsGiven {
 		call := (*C.kmip_call)(a.alloc(C.sizeof_kmip_call))
 		call.size = C.sizeof_kmip_call
+		call.values_as_given = C.bool(b.ValuesAsGiven)
 		settings.write(a, call)
 		if a.err != nil {
 			return nil, a.err

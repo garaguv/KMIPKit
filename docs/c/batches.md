@@ -145,10 +145,9 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 - **Settings.** A batch is one message, written and read in one form.
   `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a
   `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its
-  `asynchronous`, before those of the connection and its profile; the
-  call's `extensions` and `values_as_given` must be empty: send a request
-  that needs `values_as_given` on its own, with `kmip_send_with`
-  ([options](options.md#one-request-kmip_call)).
+  `asynchronous`, before those of the connection and its profile
+  ([options](options.md#one-request-kmip_call)). Its `values_as_given`, from
+  1.5.0 on, is for every request of the batch. Its `extensions` must be empty.
 - **How many.** `kmip_batch_results_count` says how many requests the
   batch had.
 - **The raw message.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)`

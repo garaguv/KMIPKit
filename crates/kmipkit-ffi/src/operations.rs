@@ -7,7 +7,7 @@ use kmipkit::client::{CallOptions, Pool, Settings};
 use kmipkit::protocol::operations::{Operation, Payload, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version, protocol};
+use kmipkit::{Client, Error, Version};
 
 use crate::client::{SettingNumbers, kmip_client, kmip_header_fields, kmip_pool};
 use crate::convert::{Context, in_any_version};
@@ -205,22 +205,14 @@ pub struct kmip_call {
     pub header_fields: *const kmip_header_fields,
 }
 
-/// What a `kmip_call` says, read.
-pub(crate) struct Call {
-    /// The indicator, the extensions and the settings.
-    pub(crate) options: CallOptions,
-    values_as_given: bool,
-}
-
-impl Call {
+impl kmip_call {
+    /// What the call says.
+    ///
     /// # Safety
     /// `call` is null or points to a `kmip_call` the caller initialised.
-    unsafe fn read(call: *const kmip_call, context: Context) -> Result<Call, Failure> {
+    unsafe fn read(call: *const kmip_call, context: Context) -> Result<CallOptions, Failure> {
         if call.is_null() {
-            return Ok(Call {
-                options: CallOptions::new(),
-                values_as_given: false,
-            });
+            return Ok(CallOptions::new());
         }
         // SAFETY: the caller's promise; the structure starts with its size.
         let call: kmip_call = unsafe { memory::sized(call) }?;
@@ -240,10 +232,8 @@ impl Call {
         options.client_correlation_value = unsafe { memory::text(call.client_correlation_value) }?;
         // SAFETY: null or fields of the caller, which start with their size.
         options.header_fields = unsafe { crate::client::header_fields_of(call.header_fields) }?;
-        Ok(Call {
-            options,
-            values_as_given: call.values_as_given,
-        })
+        options.values_as_given = call.values_as_given;
+        Ok(options)
     }
 }
 
@@ -266,35 +256,6 @@ pub(crate) fn settings_of(call: &kmip_call) -> Result<Settings, Failure> {
     .settings()
 }
 
-/// A request as it is sent: the payload, written as the call says.
-#[derive(Debug)]
-pub(crate) struct Sent<O> {
-    request: O,
-    values_as_given: bool,
-}
-
-impl<O: Operation> Payload for Sent<O> {
-    fn encode(&self, version: Version) -> Result<Vec<Ttlv>, protocol::Error> {
-        if self.values_as_given {
-            protocol::as_received(|| self.request.encode(version))
-        } else {
-            self.request.encode(version)
-        }
-    }
-
-    fn decode(fields: &[Ttlv], version: Version) -> Result<Self, protocol::Error> {
-        Ok(Sent {
-            request: O::decode(fields, version)?,
-            values_as_given: false,
-        })
-    }
-}
-
-impl<O: Operation> Operation for Sent<O> {
-    const OPERATION: kmipkit::spec::Operation = O::OPERATION;
-    type Response = O::Response;
-}
-
 /// Reads a request structure and the call it is sent with.
 ///
 /// # Safety
@@ -304,22 +265,14 @@ pub(crate) unsafe fn called<Rq: Structure>(
     request_pointer: *const c_void,
     call: *const kmip_call,
     context: Context,
-) -> Result<(Sent<Rq::Rust>, Call), Failure> {
+) -> Result<(Rq::Rust, CallOptions), Failure> {
     // SAFETY: the caller's promises.
-    let (request, call) = unsafe {
-        (
+    unsafe {
+        Ok((
             request::<Rq>(request_pointer, context)?,
-            Call::read(call, context)?,
-        )
-    };
-    let values_as_given = call.values_as_given;
-    Ok((
-        Sent {
-            request,
-            values_as_given,
-        },
-        call,
-    ))
+            kmip_call::read(call, context)?,
+        ))
+    }
 }
 
 /// Where the answer of a request goes.
@@ -364,15 +317,15 @@ impl Visitor for Sending<'_> {
             Answer::Payload(_) => {}
         }
         // SAFETY: the structures are those of the operation (kmipkit.h).
-        let (request, call) = unsafe { called::<Rq>(self.request, self.call, context) }?;
+        let (request, options) = unsafe { called::<Rq>(self.request, self.call, context) }?;
         match self.answer {
             Answer::Structure(response) => {
-                let answer = self.client.send_with(&request, &call.options)?;
+                let answer = self.client.send_with(&request, &options)?;
                 // SAFETY: as above.
                 unsafe { give::<Rs>(response, &answer, context) }
             }
             Answer::Payload(payload) => {
-                let item = self.client.send_raw(&request, &call.options)?;
+                let item = self.client.send_raw(&request, &options)?;
                 // SAFETY: the caller gave a place for one pointer.
                 unsafe { payload.write(Box::into_raw(Box::new(item))) };
                 Ok(())
@@ -570,8 +523,7 @@ pub(crate) unsafe fn numbered_request(
 ) -> Result<(Vec<Ttlv>, CallOptions), Failure> {
     let payload = given_payload(payload)?;
     // SAFETY: the caller's promise.
-    let call = unsafe { Call::read(call, context) }?;
-    Ok((payload, call.options))
+    Ok((payload, unsafe { kmip_call::read(call, context) }?))
 }
 
 /// Asks for an operation by its number, with a payload the program writes
@@ -629,13 +581,13 @@ pub(crate) unsafe fn encoded<'a>(
     let message = unsafe { (kmip_bytes { data: message, len }).lent() }
         .ok_or_else(|| Failure::argument("message is required"))?;
     // SAFETY: the caller's promise.
-    let call = unsafe { Call::read(call, context) }?;
-    if call.values_as_given {
+    let options = unsafe { kmip_call::read(call, context) }?;
+    if options.values_as_given {
         return Err(Failure::argument(
             "values_as_given: a message already encoded is sent as it is",
         ));
     }
-    Ok((message, call.options))
+    Ok((message, options))
 }
 
 /// Sends a message the program encoded itself, the `message_len` bytes of
@@ -785,12 +737,11 @@ impl<C: Checks> Visitor for Checking<'_, C> {
             version: self.by.version(),
         };
         // SAFETY: the structure is the one of the operation (kmipkit.h).
-        let (request, call) = unsafe { called::<Rq>(self.request, self.call, context) }?;
-        let options = &call.options;
+        let (request, options) = unsafe { called::<Rq>(self.request, self.call, context) }?;
         let preview = check(
             self.asked.wants_text(),
-            || self.by.validate(&request, options),
-            || self.by.preview(&request, options),
+            || self.by.validate(&request, &options),
+            || self.by.preview(&request, &options),
         )?;
         self.asked.answer(preview);
         Ok(())
@@ -1018,7 +969,7 @@ mod tests {
         assert_eq!(structure.unwrap().read(Version::V3_0).unwrap(), [rotated]);
         // What no version has is the fault of who answered.
         let none = |version| {
-            Err(protocol::Error::NotInVersion {
+            Err(kmipkit::protocol::Error::NotInVersion {
                 what: "it".into(),
                 version,
             })

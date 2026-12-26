@@ -308,6 +308,17 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Sends the values of enumerations as the numbers given, without
+     * checking that the version of KMIP in use defines them, in every request
+     * of the batch ({@link Call#valuesAsGiven}). From 1.5.0 on.
+     *
+     * @return this batch
+     */
+    public synchronized Batch valuesAsGiven() {
+        return with(new Call().valuesAsGiven(true));
+    }
+
+    /**
      * Whether {@link BatchResults#payload} gives the payload of every answer of
      * the batch, those {@link BatchResults#get} reads too. Off by default, as
      * each is then kept twice: without it, only that of an operation given by

@@ -266,6 +266,30 @@ impl<O: Operation, C> Call<'_, O, C> {
         self
     }
 
+    /// Sends the values of enumerations as the numbers given, without
+    /// checking that the version of KMIP in use defines them: a value of KMIP
+    /// 3.0 in a message of 2.1, wherever it is in the request. Everything else
+    /// is checked as always. For what a server accepts and KMIP does not say,
+    /// and for testing servers; never needed for a value of a vendor, which is
+    /// always sent as given. From 1.5.0 on.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::spec::CryptographicAlgorithm;
+    ///
+    /// // ML-KEM is of KMIP 3.0, and some servers take it in 2.1.
+    /// client
+    ///     .create_key_pair(CryptographicAlgorithm::MlKem768, 0)
+    ///     .values_as_given()
+    ///     .send()?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn values_as_given(mut self) -> Self {
+        self.options.values_as_given = true;
+        self
+    }
+
     /// Changes any field of the request, for what no method of the call
     /// covers:
     ///

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.AttestationType;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
+import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
@@ -68,6 +69,28 @@ class VendorOperationTest {
             assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class, batch::send).kind());
         }
         assertEquals(3, sent.size());
+    }
+
+    /** ML-KEM is of KMIP 3.0. */
+    @Test
+    void aBatchSendsTheValuesOfALaterVersionAsGivenWhenAsked() {
+        List<Item> sent = new ArrayList<>();
+        Transport keeping = request -> {
+            sent.add(Item.decode(Encoding.TTLV, request));
+            return Kmip.respond(new Handler(), request).reply();
+        };
+        LocateRequest later = new LocateRequest().attributes(new Attributes()
+            .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_KEM_768));
+        try (Client client = Client.over(keeping, KmipVersion.V2_1); Batch batch = client.batch()) {
+            batch.add(later);
+            assertTrue(assertThrows(KmipException.class, batch::send).isNotInVersion());
+            assertEquals(0, sent.size());
+            batch.valuesAsGiven().add(later);
+            batch.send();
+        }
+        assertEquals(CryptographicAlgorithm.ML_KEM_768, sent.get(0).child(Tag.BATCH_ITEM)
+            .child(Tag.REQUEST_PAYLOAD).child(Tag.ATTRIBUTES).child(Tag.CRYPTOGRAPHIC_ALGORITHM)
+            .enumerationValue());
     }
 
     private static Item field(int value) {

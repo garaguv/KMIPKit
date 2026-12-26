@@ -65,6 +65,23 @@ public sealed class VendorOperationTest
         Assert.Equal(3, transport.Sent.Count);
     }
 
+    /// <summary>ML-KEM is of KMIP 3.0.</summary>
+    [Fact]
+    public void ABatchSendsTheValuesOfALaterVersionAsGivenWhenAsked()
+    {
+        var transport = new KeepingTransport();
+        LocateRequest later = new LocateRequest().WithAttributes(
+            new Attributes().AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlKem768));
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        batch.Add(later);
+        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.Send()).IsNotInVersion);
+        Assert.Empty(transport.Sent);
+        batch.WithValuesAsGiven().Add(later);
+        batch.Send();
+        Assert.Single(transport.Sent);
+    }
+
     [Fact]
     public void ThePayloadOfAResponseThatCannotBeRead()
     {

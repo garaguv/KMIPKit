@@ -4199,9 +4199,10 @@ kmip_status kmip_batch_set_own_receipts(
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
- * those of the connection for the message of the batch. Its `extensions` and
- * `values_as_given` must be empty: fields of a vendor are of one request
- * (`kmip_batch_set_extensions`), and a batch has no values sent as given.
+ * those of the connection for the message of the batch. Its
+ * `values_as_given`, from 1.5.0 on, is for every request of the batch; it was
+ * refused before. Its `extensions` must be empty: fields of a vendor are of
+ * one request (`kmip_batch_set_extensions`).
  */
 kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,

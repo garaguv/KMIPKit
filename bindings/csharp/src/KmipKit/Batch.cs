@@ -233,6 +233,12 @@ public sealed class Batch : IDisposable
     }
 
     /// <summary>
+    /// Sends the values of enumerations as the numbers given, without checking that the version of KMIP in use defines
+    /// them, in every request of the batch (<see cref="Call.ValuesAsGiven"/>). From 1.5.0 on.
+    /// </summary>
+    public Batch WithValuesAsGiven() => ApplyCall(new Call().WithValuesAsGiven());
+
+    /// <summary>
     /// Whether <see cref="BatchResults.Payload"/> gives the payload of every answer of the batch, those
     /// <see cref="BatchResults.Get"/> reads too. Off by default, as each is then kept twice: without it, only that of an
     /// operation given by its number and of an answer that could not be read. From 1.5.0 on.

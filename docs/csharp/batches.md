@@ -154,8 +154,8 @@ items; `Undo` asks the server to roll back earlier items where supported.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
   `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not
   part of `.Request`; configure batch-wide options on the `Batch` itself
-  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has
-  no `WithValuesAsGiven`: send a request that needs it alone.
+  (`WithAsynchronous`, `WithMaskNames`, etc.). `WithValuesAsGiven()`, from 1.5.0
+  on, sends the enumeration values of every request in it as given.
 - **Vendor fields** are given to one request: `batch.Extensions(receipt, [item])`
   sends them after the fields of that request, and of no other. Called again, it
   adds. From 1.4.0 on ([vendors](vendors.md#sending)).

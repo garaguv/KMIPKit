@@ -418,6 +418,13 @@ func TestKeyLifecycle(t *testing.T) {
 	expect(t, errors.As(err, &failure) && failure.NotInVersion, "value of 3.0")
 	asGiven := &kmipkit.CallOptions{ValuesAsGiven: true}
 	expect(t, client.ValidateRequest(newer, asGiven) == nil, "as given")
+	inBatch := &kmipkit.Batch{}
+	inBatch.Add(&kmipkit.LocateRequest{Attributes: newer.Attributes}, &kmipkit.LocateResponse{})
+	_, err = client.SendBatch(ctx, inBatch)
+	expect(t, errors.As(err, &failure) && failure.NotInVersion, "value of 3.0 in a batch")
+	inBatch.ValuesAsGiven = true
+	_, err = client.SendBatch(ctx, inBatch)
+	expect(t, err == nil, "a batch as given")
 	asGiven.Asynchronous = kmipkit.AsynchronousIndicatorOptional
 	preview, err = client.PreviewRequest(newer, asGiven)
 	expect(t, err == nil && strings.Contains(preview, "AsynchronousIndicator"), "preview with indicator")

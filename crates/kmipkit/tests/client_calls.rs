@@ -6,7 +6,7 @@ mod fake;
 use std::collections::BTreeSet;
 
 use fake::Shared;
-use kmipkit::client::{MaskNames, Sent, Settings, UnreadableAttributes};
+use kmipkit::client::{MaskNames, Sent, Settings, UnreadableAttributes, WithAttributes};
 use kmipkit::protocol::attributes::{
     Attribute, CryptographicParameters, RevocationReason, VendorAttribute,
 };
@@ -27,7 +27,7 @@ use kmipkit::spec::{
 use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version, ttlv};
+use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
 /// Sends one call of every kind, ignoring the answers.
 fn call_everything(client: &mut Client) {
@@ -432,6 +432,32 @@ fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
         client.send_raw(&request, &none),
         Err(Error::Server { .. })
     ));
+}
+
+#[test]
+fn a_value_of_a_later_version_is_sent_as_given_when_asked() {
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(shared.clone(), Version::V2_1);
+    let later = CryptographicAlgorithm::MlKem768;
+    let call = client.locate().cryptographic_algorithm(later);
+    assert_eq!(
+        call.validate().unwrap_err().kind(),
+        ErrorKind::InvalidRequest
+    );
+    let call = call.values_as_given();
+    call.validate().unwrap();
+    call.preview().unwrap();
+    call.send().unwrap();
+
+    let request = client
+        .locate()
+        .cryptographic_algorithm(later)
+        .into_request();
+    assert!(client.batch().add(&request).is_err());
+    let mut batch = client.batch().values_as_given();
+    let receipt = batch.add(&request).unwrap();
+    batch.send().unwrap().get(&receipt).unwrap();
+    assert_eq!(shared.0.lock().unwrap().received.len(), 2);
 }
 
 #[test]

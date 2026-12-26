@@ -553,6 +553,25 @@ int main() {
             (void)error_of<InvalidArgumentError>(
                 [&] { (void)newer.send(query_operations(), call); });
             KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+
+            // ML-KEM is of KMIP 3.0: in 2.1, only in a batch that sends the values as given.
+            auto older = Client::over(std::make_unique<Keeping>(sent), Version::V2_1);
+            LocateRequest later{};
+            later.attributes.add_enumeration(
+                Tag::CryptographicAlgorithm, spec::to_raw(spec::CryptographicAlgorithm::MLKEM768));
+            for (const bool as_given : {false, true}) {
+                auto batch = older.batch();
+                CallOptions values{};
+                values.values_as_given = as_given;
+                (void)batch.call_options(values).add(later);
+                if (as_given) {
+                    (void)batch.send();
+                } else {
+                    (void)error_of<InvalidRequestError>(
+                        [&] { (void)batch.send(); }, ErrorKind::InvalidRequest);
+                }
+            }
+            KMIP_CHECK_EQ(sent.size(), std::size_t{4});
         }},
         {"the_fields_of_a_vendor_go_in_one_request_of_a_batch", [&] {
             constexpr auto tag = static_cast<Tag>(0x54FFFF);

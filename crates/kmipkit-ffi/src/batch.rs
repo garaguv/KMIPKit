@@ -230,6 +230,8 @@ pub struct kmip_batch {
     pub(crate) header_fields: HeaderFields,
     /// `kmip_batch_set_any_order`.
     pub(crate) any_order: bool,
+    /// `kmip_call.values_as_given`.
+    pub(crate) values_as_given: bool,
     /// `kmip_batch_set_own_receipts`.
     pub(crate) receipts: Receipts,
 }
@@ -293,6 +295,7 @@ impl kmip_batch {
             client_correlation_value: None,
             header_fields: HeaderFields::new(),
             any_order: false,
+            values_as_given: false,
             receipts: Receipts::default(),
         }
     }
@@ -434,9 +437,10 @@ pub unsafe extern "C" fn kmip_batch_set_own_receipts(
 /// Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
 /// `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
 /// (`tag_names`, `mask_names`...) and its `header_fields`, which come before
-/// those of the connection for the message of the batch. Its `extensions` and
-/// `values_as_given` must be empty: fields of a vendor are of one request
-/// (`kmip_batch_set_extensions`), and a batch has no values sent as given.
+/// those of the connection for the message of the batch. Its
+/// `values_as_given`, from 1.5.0 on, is for every request of the batch; it was
+/// refused before. Its `extensions` must be empty: fields of a vendor are of
+/// one request (`kmip_batch_set_extensions`).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_set_call(
     batch_pointer: *mut kmip_batch,
@@ -447,11 +451,9 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         let batch = batch(batch_pointer)?;
         // SAFETY: the caller's promise (kmipkit.h).
         let call: kmip_call = unsafe { crate::memory::sized(call) }?;
-        if call.extensions.count != 0 || call.values_as_given {
+        if call.extensions.count != 0 {
             return Err(Failure::argument(
-                "a batch has no extensions nor values_as_given: give the extensions to one request \
-                 with kmip_batch_set_extensions, and send a request that needs values_as_given on \
-                 its own, with kmip_send_with or kmip_async_send_with",
+                "a batch has no extensions: give them to one request with kmip_batch_set_extensions",
             ));
         }
         // Everything is read before the batch changes.
@@ -468,6 +470,7 @@ pub unsafe extern "C" fn kmip_batch_set_call(
                 })?;
             batch.asynchronous = Some(indicator);
         }
+        batch.values_as_given |= call.values_as_given;
         batch.settings = settings.or(batch.settings);
         if let Some(timeout) = crate::client::wait(call.exchange_timeout_ms) {
             batch.timeout = Some(timeout);
@@ -654,6 +657,9 @@ pub unsafe extern "C" fn kmip_batch_send(
         real = real.header_fields(batch.header_fields.clone());
         if batch.any_order {
             real = real.any_order();
+        }
+        if batch.values_as_given {
+            real = real.values_as_given();
         }
         let mut outcomes = Vec::with_capacity(batch.waiting.len());
         let ephemeral = std::mem::take(&mut batch.ephemeral);

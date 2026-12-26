@@ -701,6 +701,32 @@ static void test_key_lifecycle(void)
     CHECK(preview != NULL && strstr(preview, "AsynchronousIndicator") != NULL);
     kmip_string_free(preview);
     preview = NULL;
+
+    /* So in a batch: every request of it. */
+    kmip_locate_request found = KMIP_LOCATE_REQUEST_INIT;
+    found.attributes = of_3_0;
+    for (int given = 0; given < 2; given++) {
+        kmip_batch *batch = kmip_batch_new(client);
+        kmip_batch_results *results = NULL;
+        size_t located = 0;
+        as_given.values_as_given = given == 1;
+        as_given.asynchronous = 0;
+        OK(kmip_batch_set_call(batch, &as_given, &error));
+        OK(kmip_batch_add_locate(batch, &found, &located, &error));
+        if (given == 1) {
+            OK(kmip_batch_send(batch, &results, &error));
+            kmip_locate_response answer = KMIP_LOCATE_RESPONSE_INIT;
+            OK(kmip_batch_get_locate(results, located, &answer, &error));
+            kmip_response_free(&answer);
+            kmip_batch_results_free(results);
+        } else {
+            CHECK(kmip_batch_send(batch, &results, &error) == KMIP_STATUS_INVALID_REQUEST);
+            CHECK(kmip_error_is_not_in_version(error));
+            kmip_error_free(error);
+            error = NULL;
+        }
+        kmip_batch_free(batch);
+    }
     kmip_attributes_free(of_3_0);
 
     /* The payload of a response as it arrived, without reading it. */
@@ -3076,6 +3102,19 @@ static void fill_with_fields(kmip_batch *batch)
     CHECK(kmip_batch_set_extensions(batch, 3, twice, 1, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_batch_set_extensions(NULL, 0, twice, 1, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_item_free(field);
+
+    /* And one with a value of KMIP 3.0, sent as given. */
+    kmip_call as_given = KMIP_CALL_INIT;
+    as_given.values_as_given = true;
+    OK(kmip_batch_set_call(batch, &as_given, &error));
+    kmip_locate_request later = KMIP_LOCATE_REQUEST_INIT;
+    kmip_attributes *of_3_0 = kmip_attributes_new();
+    kmip_attributes_add_enumeration(of_3_0, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                    KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768);
+    later.attributes = of_3_0;
+    OK(kmip_batch_add_locate(batch, &later, &receipts[2], &error));
+    CHECK(receipts[2] == 3);
+    kmip_attributes_free(of_3_0);
 }
 
 static void check_fields(const kmip_batch_results *results)
@@ -3093,6 +3132,9 @@ static void check_fields(const kmip_batch_results *results)
     CHECK(says_hello(answer) && kmip_item_count(answer) == 4);
     CHECK(kmip_item_tag(kmip_item_at(answer, 3)) == VENDOR_FIELD);
     kmip_item_free(answer);
+    kmip_locate_response located = KMIP_LOCATE_RESPONSE_INIT;
+    OK(kmip_batch_get_locate(results, 3, &located, &error));
+    kmip_response_free(&located);
 }
 
 static void on_fields(void *user, kmip_status status, const kmip_batch_results *results,

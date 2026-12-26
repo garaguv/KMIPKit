@@ -1218,18 +1218,18 @@ impl Visitor for Launch<'_> {
     {
         let context = self.pool.context;
         // SAFETY: the structure is the one of the operation (kmipkit.h).
-        let (request, call) =
+        let (request, options) =
             unsafe { operations::called::<Rq>(self.request, self.call, context) }?;
         if self.raw {
             self.pool.spawn(
                 self.completion,
-                async move |mut client| client.send_raw(&request, &call.options).await,
+                async move |mut client| client.send_raw(&request, &options).await,
                 Completion::complete_raw,
             );
         } else {
             self.pool.spawn(
                 self.completion,
-                async move |mut client| client.send_with(&request, &call.options).await,
+                async move |mut client| client.send_with(&request, &options).await,
                 move |completion, result| completion.complete::<Rs>(result, context),
             );
         }
@@ -1442,15 +1442,15 @@ impl Visitor for Asking<'_> {
     {
         let context = self.pool.context;
         // SAFETY: the structure is the one of the operation (kmipkit.h).
-        let (request, call) =
+        let (request, options) =
             unsafe { operations::called::<Rq>(self.request, self.call, context) }?;
         // The pool knows how its clients check a request: no connection is
         // taken or waited for, and nothing runs on its thread.
-        let (connections, options) = (&self.pool.pool, &call.options);
+        let connections = &self.pool.pool;
         let preview = operations::check(
             self.asked.wants_text(),
-            || connections.validate_request(&request, options),
-            || connections.preview_request(&request, options),
+            || connections.validate_request(&request, &options),
+            || connections.preview_request(&request, &options),
         )?;
         self.asked.answer(preview);
         Ok(())
@@ -1684,6 +1684,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
         let timeout = batch.timeout;
         let correlation = batch.client_correlation_value.clone();
         let (header_fields, any_order) = (batch.header_fields.clone(), batch.any_order);
+        let values_as_given = batch.values_as_given;
         let context = pool.context;
         pool.spawn(
             Completion::new(function, user),
@@ -1705,6 +1706,9 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 real = real.header_fields(header_fields);
                 if any_order {
                     real = real.any_order();
+                }
+                if values_as_given {
+                    real = real.values_as_given();
                 }
                 let mut outcomes = Vec::with_capacity(waiting.len());
                 for (index, waiting) in waiting.iter().enumerate() {

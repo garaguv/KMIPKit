@@ -263,9 +263,7 @@ impl Core {
         authenticated: bool,
         options: &CallOptions,
     ) -> Result<RequestMessage, Error> {
-        let fields = request
-            .encode(self.version)
-            .map_err(Error::InvalidRequest)?;
+        let fields = written(request, self.version, options.values_as_given)?;
         self.message_of(O::OPERATION.into(), fields, authenticated, options)
     }
 
@@ -724,6 +722,21 @@ pub(crate) fn check_limit(limit: Option<Option<Duration>>) -> Result<(), Error> 
         )));
     }
     Ok(())
+}
+
+/// The payload of `request` in `version`; `as_given`, the values of its
+/// enumerations are not checked ([`CallOptions::values_as_given`]).
+pub(crate) fn written<O: Operation>(
+    request: &O,
+    version: Version,
+    as_given: bool,
+) -> Result<Vec<Ttlv>, Error> {
+    if as_given {
+        crate::protocol::as_received(|| request.encode(version))
+    } else {
+        request.encode(version)
+    }
+    .map_err(Error::InvalidRequest)
 }
 
 /// The fields of a response's payload as the structure they came in.

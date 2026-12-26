@@ -142,8 +142,9 @@ public:
     /// Says whether the server may answer later.
     Batch& asynchronous(spec::AsynchronousIndicator indicator);
 
-    /// Sets per-batch call options (settings, timeout). `extensions`, which are of one request
-    /// (`Batch::extensions`), and `values_as_given` throw `InvalidArgumentError`.
+    /// Sets per-batch call options (settings, timeout). `values_as_given`, from 1.5.0 on, is for
+    /// every request of the batch; it was refused before. `extensions`, which are of one request
+    /// (`Batch::extensions`), throw `InvalidArgumentError`.
     Batch& call_options(const CallOptions& call);
 
     /// Sets server-compatibility settings on this batch.
