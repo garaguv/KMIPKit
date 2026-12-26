@@ -1829,7 +1829,7 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
 }
 
 /// `field` with its identifier as a reference, and the other way round, which
-/// refuses what is not one: what [`Fake::refers`] says.
+/// refuses what is not one: what [`FakeServer::refers`] says.
 fn referred(field: Ttlv) -> Ttlv {
     match &field.value {
         Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),

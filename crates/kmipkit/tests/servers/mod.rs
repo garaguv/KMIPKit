@@ -93,7 +93,7 @@ pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
 }
 
 /// A server as [`serve`] makes, of KMIP 3.0, which names what it finds by
-/// references ([`crate::fake::Fake::refers`]).
+/// references ([`crate::fake::FakeServer::refers`]).
 pub fn serve_references(certificates: &Certificates) -> Server {
     let server = serve(certificates, 0);
     let mut state = server.state.lock().unwrap();
