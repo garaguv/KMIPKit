@@ -7,6 +7,8 @@
 
 #include <filesystem>
 
+#include <kmipkit/agility/agility.hpp>
+
 #include "kit.hpp"
 
 namespace kmipkit::verify {
@@ -159,7 +161,33 @@ kit::Pair register_rsa(Session& s);
 /// takes).
 kit::Pair register_ec(Session& s, int curve);
 
+// ---- checks_policies.cpp ----
+
+/// The policy of the checks, with the length of its data keys.
+[[nodiscard]] std::string policy_text(std::int32_t length);
+/// What a check does under a guard.
+using Guarded = std::function<void(Session&, agility::Guard&)>;
+/// Runs `body` with every request of the connection under `guard`. The connection is dropped
+/// afterwards, so that no other check has the guard.
+void guarded(Session& s, agility::Guard& guard, const Guarded& body);
+/// A key made by a recipe.
+agility::Created make(
+    Session& s, const agility::Guard& guard, const std::string& recipe, const std::string& name);
+void expect_length(Session& s, const std::string& key, std::int32_t length);
+/// A check that needs the rules of this program: with policies of the user (--policy) it is not
+/// run, since theirs may say anything else.
+void ours(
+    Session& s,
+    area table,
+    const std::string& row,
+    const std::string& variant,
+    const std::string& sent,
+    const Session::Body& body);
+
 // ---- checks_versions.cpp ----
+
+/// Ends the check in a version before `first`, which does not have `what`.
+void since(Session& s, Version first, const std::string& what);
 
 /// A Create the server left pending: the name of its key and its Asynchronous Correlation Value.
 struct Pending {

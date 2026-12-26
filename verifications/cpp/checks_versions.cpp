@@ -26,19 +26,18 @@
 
 namespace kmipkit::verify {
 
-namespace {
-
-constexpr area AREA = AREA_VERSION;
-constexpr auto SIGN = CryptographicUsageMask::Sign;
-constexpr auto VERIFY = CryptographicUsageMask::Verify;
-
-/// Ends the check in a version before `first`, which does not have `what`.
 void since(Session& s, Version first, const std::string& what) {
     if (s.version() < first) {
         throw Fail::not_in_version(
             std::format("{} does not exist in KMIP {}", what, version_name(s.version())));
     }
 }
+
+namespace {
+
+constexpr area AREA = AREA_VERSION;
+constexpr auto SIGN = CryptographicUsageMask::Sign;
+constexpr auto VERIFY = CryptographicUsageMask::Verify;
 
 // ---- Every version
 

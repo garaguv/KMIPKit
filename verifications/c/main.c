@@ -387,6 +387,7 @@ static int run_verification(char **problem)
         checks_versions(&s);
         checks_agility(&s);
         checks_policies(&s);
+        checks_policy_places(&s);
         checks_envelope(&s);
         checks_data(&s);
         checks_client(&s);

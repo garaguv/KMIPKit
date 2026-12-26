@@ -35,6 +35,7 @@ add_executable(kmipkit-verify-cpp
     checks_versions.cpp
     checks_agility.cpp
     checks_policies.cpp
+    checks_policy_places.cpp
     checks_envelope.cpp
     checks_data.cpp
     checks_client.cpp

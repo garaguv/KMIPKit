@@ -13,8 +13,10 @@
 #include <openssl/kdf.h>
 #include <openssl/objects.h>
 #include <openssl/param_build.h>
+#include <openssl/pem.h>
 #include <openssl/pkcs12.h>
 #include <openssl/rsa.h>
+#include <openssl/x509v3.h>
 
 #include "local.h"
 
@@ -1053,6 +1055,78 @@ bool local_same_public_key(X509 *certificate, EVP_PKEY *key)
     bool same = of_certificate != NULL && EVP_PKEY_eq(of_certificate, key) == 1;
     ERR_clear_error();
     return same;
+}
+
+bool local_issued_by(X509 *certificate, X509 *authority)
+{
+    EVP_PKEY *key = X509_get0_pubkey(authority);
+    return key != NULL && X509_verify(certificate, key) == 1;
+}
+
+/* What was written in memory, kept by the session; frees `memory`. */
+static bool kept_text(session *s, BIO *memory, bool written, kmip_bytes *out)
+{
+    char *data = NULL;
+    long length = written ? BIO_get_mem_data(memory, &data) : 0;
+    if (length > 0) {
+        *out = kept_copy(s, (const unsigned char *)data, (size_t)length);
+    }
+    BIO_free(memory);
+    return length > 0;
+}
+
+static bool private_pem(session *s, EVP_PKEY *key, kmip_bytes *out)
+{
+    BIO *memory = BIO_new(BIO_s_mem());
+    return kept_text(s, memory,
+                     memory != NULL &&
+                         PEM_write_bio_PKCS8PrivateKey(memory, key, NULL, NULL, 0, NULL, NULL) == 1,
+                     out);
+}
+
+static bool add_extension(X509 *certificate, int nid, const char *value)
+{
+    X509V3_CTX context;
+    X509V3_set_ctx(&context, certificate, certificate, NULL, NULL, 0);
+    X509_EXTENSION *extension = X509V3_EXT_conf_nid(NULL, &context, nid, value);
+    bool added = extension != NULL && X509_add_ext(certificate, extension, -1) == 1;
+    X509_EXTENSION_free(extension);
+    return added;
+}
+
+bool local_of_this_machine(session *s, kmip_bytes *certificate, kmip_bytes *key)
+{
+    EVP_PKEY *own = local_ec(NID_X9_62_prime256v1);
+    X509 *made = X509_new();
+    X509_NAME *name = subject("127.0.0.1");
+    bool done = made != NULL && name != NULL && X509_set_version(made, 2) == 1 &&
+                ASN1_INTEGER_set(X509_get_serialNumber(made), 1) == 1 &&
+                X509_set_subject_name(made, name) == 1 && X509_set_issuer_name(made, name) == 1 &&
+                X509_set_pubkey(made, own) == 1 &&
+                X509_gmtime_adj(X509_getm_notBefore(made), 0) != NULL &&
+                X509_gmtime_adj(X509_getm_notAfter(made), 24L * 3600) != NULL &&
+                add_extension(made, NID_basic_constraints, "critical,CA:TRUE") &&
+                add_extension(made, NID_subject_alt_name, "IP:127.0.0.1") &&
+                X509_sign(made, own, EVP_sha256()) > 0;
+    X509_NAME_free(name);
+    BIO *memory = BIO_new(BIO_s_mem());
+    done = kept_text(s, memory, done && memory != NULL && PEM_write_bio_X509(memory, made) == 1,
+                     certificate) &&
+           private_pem(s, own, key);
+    X509_free(made);
+    return done;
+}
+
+bool local_ed25519_pem(session *s, kmip_bytes *private_key, kmip_bytes *public_key)
+{
+    EVP_PKEY *pair = EVP_PKEY_Q_keygen(NULL, NULL, "ED25519");
+    BIO *memory = BIO_new(BIO_s_mem());
+    bool done = kept_text(s, memory,
+                          pair != NULL && memory != NULL && PEM_write_bio_PUBKEY(memory, pair) == 1,
+                          public_key) &&
+                private_pem(s, pair, private_key);
+    EVP_PKEY_free(pair);
+    return done;
 }
 
 static const char *print_name(session *s, X509_NAME *name)

@@ -177,6 +177,13 @@ const char *local_issuer(session *s, X509 *certificate);
 bool local_subject_has(X509 *certificate, int nid, const char *expected);
 /* Whether the public key of the certificate is that of `key`. */
 bool local_same_public_key(X509 *certificate, EVP_PKEY *key);
+/* Whether the certificate is signed with the key of `authority`. */
+bool local_issued_by(X509 *certificate, X509 *authority);
+/* A certificate of this machine alone (127.0.0.1) and its key, in PEM: its own
+ * authority, for a server and a client that this program starts. */
+bool local_of_this_machine(session *s, kmip_bytes *certificate, kmip_bytes *key);
+/* A new Ed25519 pair, in PEM. */
+bool local_ed25519_pem(session *s, kmip_bytes *private_key, kmip_bytes *public_key);
 
 #ifdef __cplusplus
 }

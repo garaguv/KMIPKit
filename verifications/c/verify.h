@@ -761,6 +761,7 @@ void checks_versions(session *s);
 void checks_agility(session *s);
 void checks_policies(session *s);
 void checks_envelope(session *s);
+void checks_policy_places(session *s);
 void checks_data(session *s);
 void checks_client(session *s);
 
