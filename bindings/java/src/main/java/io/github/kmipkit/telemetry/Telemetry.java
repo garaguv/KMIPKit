@@ -4,6 +4,7 @@ import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Event;
 import io.github.kmipkit.EventKind;
 import io.github.kmipkit.Pool;
+import io.github.kmipkit.TraceContext;
 import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.common.AttributeKey;
@@ -15,6 +16,7 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Context;
 import java.lang.ref.WeakReference;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -39,8 +41,13 @@ import java.util.function.IntSupplier;
  *
  * <p>It is the trace function: a program that also wants the trace calls
  * {@link #accept} from its own function. Safe to use from several threads.
+ *
+ * <p>The parent of a span is the span that was current where the call was
+ * made. For the requests of an {@link AsyncPool} it is a {@link TraceContext}
+ * too, from 1.4.0 on: a function of the program that calls it from inside is
+ * made with {@link #andThen}, or passes that on, to keep it.
  */
-public final class Telemetry implements Consumer<Event> {
+public final class Telemetry implements Consumer<Event>, TraceContext {
     private static final String SCOPE = "kmipkit";
     /**
      * The bounds of the histograms' buckets, in seconds: those OpenTelemetry's
@@ -126,6 +133,56 @@ public final class Telemetry implements Consumer<Event> {
             span.setStatus(StatusCode.ERROR, event.errorKind().name());
         }
         span.end(end);
+    }
+
+    /** The context of OpenTelemetry on this thread. */
+    @Override
+    public Object current() {
+        return Context.current();
+    }
+
+    @Override
+    public Scope enter(Object made) {
+        return ((Context) made).makeCurrent()::close;
+    }
+
+    /**
+     * This trace and then {@code after}, both with the span that was current
+     * where the request was made: the way to log the trace as well.
+     *
+     * @param after the function called after this one
+     * @return the trace function of both
+     */
+    @Override
+    public Consumer<Event> andThen(Consumer<? super Event> after) {
+        return new Both(this, Objects.requireNonNull(after, "after"));
+    }
+
+    private record Both(Telemetry telemetry, Consumer<? super Event> after) implements Consumer<Event>, TraceContext {
+        @Override
+        public void accept(Event event) {
+            telemetry.accept(event);
+            after.accept(event);
+        }
+
+        @Override
+        public Object current() {
+            return telemetry.current();
+        }
+
+        @Override
+        public Scope enter(Object made) {
+            return telemetry.enter(made);
+        }
+
+        @Override
+        public Consumer<Event> andThen(Consumer<? super Event> last) {
+            Objects.requireNonNull(last, "last");
+            return new Both(telemetry, (Event event) -> {
+                after.accept(event);
+                last.accept(event);
+            });
+        }
     }
 
     /**

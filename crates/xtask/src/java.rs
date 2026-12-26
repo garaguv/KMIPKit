@@ -17,6 +17,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes;
 use crate::codegen::Spec;
 use crate::ffi;
 use crate::ffi_header;
@@ -216,6 +217,14 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         }
         files.push((type_file(each), type_class(each, &classes)?));
     }
+    let attributes = attributes::load(root)?;
+    files.push((
+        "StandardAttributes.java".into(),
+        format!(
+            "{NOTICE}\n\npackage {PACKAGE};\n\n{}",
+            attributes::java(&attributes, method_doc)
+        ),
+    ));
     files.push((
         "types/package-info.java".into(),
         package_info("types", &types_package_docs()),

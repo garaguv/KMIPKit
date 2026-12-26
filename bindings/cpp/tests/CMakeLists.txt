@@ -34,6 +34,18 @@ add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types test_types.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
+# The adapters for OpenTelemetry, of C++ and of C (kmipkit/telemetry.hpp, kmipkit_otel.h), with the
+# SDK of opentelemetry-cpp and its exporters in memory.
+if(KMIPKIT_CPP_OPENTELEMETRY)
+    find_package(opentelemetry-cpp CONFIG REQUIRED COMPONENTS exporters_in_memory)
+    add_kmipkit_cpp_test(test_telemetry test_telemetry.cpp)
+    target_include_directories(test_telemetry PRIVATE "${KMIPKIT_C_INCLUDE_DIR}")
+    target_link_libraries(test_telemetry PRIVATE
+        opentelemetry-cpp::api opentelemetry-cpp::sdk
+        opentelemetry-cpp::trace opentelemetry-cpp::metrics
+        opentelemetry-cpp::in_memory_span_exporter opentelemetry-cpp::in_memory_metric_exporter)
+endif()
+
 if(TARGET example_quickstart)
     add_kmipkit_cpp_test(test_examples test_examples.cpp "$<TARGET_FILE:example_quickstart>")
     foreach(example quickstart connect key_lifecycle encrypt batch pool async_pool diagnostics profiles probe)

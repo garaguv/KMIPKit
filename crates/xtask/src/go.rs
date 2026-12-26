@@ -15,6 +15,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes::{self, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, load};
 use crate::ident;
@@ -22,6 +23,7 @@ use crate::ident;
 const CONSTANTS_OUT: &str = "bindings/go/constants_gen.go";
 const OPERATIONS_OUT: &str = "bindings/go/operations_gen.go";
 const TYPES_OUT: &str = "bindings/go/types_gen.go";
+const ATTRIBUTES_OUT: &str = "bindings/go/attributes_gen.go";
 const TYPES_TEST_OUT: &str = "bindings/go/types_gen_test.go";
 const HINTS_OUT: &str = "bindings/go/hints_gen.go";
 const HEADERS: &str = "crates/kmipkit-ffi/include";
@@ -100,6 +102,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (CONSTANTS_OUT, constants_text),
         (OPERATIONS_OUT, operations_text),
         (TYPES_OUT, types_text),
+        (ATTRIBUTES_OUT, attributes_file(root, &names)?),
         (TYPES_TEST_OUT, types::test_file(&kmip_types, &names)),
         (HINTS_OUT, hints_text),
     ];
@@ -205,6 +208,22 @@ fn payload_name(payload: &Payload, operation: &Operation, go: &str) -> String {
 /// `TagRNGParameters`), by its letters in small letters.
 pub(crate) fn tag_names(spec: &Spec) -> Result<BTreeMap<String, String>, String> {
     Ok(Names::new(spec)?.tags)
+}
+
+/// `attributes_gen.go`: a pair of methods for each attribute.
+fn attributes_file(root: &Path, names: &Names) -> Result<String, String> {
+    let all = attributes::load(root)?;
+    let value = |kind: &Kind| match kind {
+        Kind::Mask(name) => names.masks[name].clone(),
+        Kind::Enumeration(name) => names.enumerations[name].clone(),
+        Kind::Structure(name) => types::type_name(name, names),
+        _ => String::new(),
+    };
+    let tag = |name: &str| names.tags[&name.to_ascii_lowercase()].clone();
+    Ok(format!(
+        "{NOTICE}\n\n{}",
+        attributes::go(&all, comment, tag, value)
+    ))
 }
 
 /// `unique_identifier` → `UniqueIdentifier`.

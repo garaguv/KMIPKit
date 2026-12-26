@@ -12,6 +12,7 @@ package kmipkit
 import "C"
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log/slog"
@@ -21,7 +22,7 @@ import (
 )
 
 //export goTrace
-func goTrace(user C.uintptr_t, event *C.kmip_event) {
+func goTrace(user C.uintptr_t, event *C.kmip_event, request C.uintptr_t) {
 	defer func() {
 		if failure := recover(); failure != nil {
 			// A logger that panics does not cross into the library either.
@@ -31,9 +32,17 @@ func goTrace(user C.uintptr_t, event *C.kmip_event) {
 		}
 	}()
 	trace, ok := cgo.Handle(user).Value().(func(Event))
-	if ok && trace != nil {
-		trace(getEvent(event))
+	if !ok || trace == nil {
+		return
 	}
+	e := getEvent(event)
+	if request != 0 {
+		// A Pending, which a build without the asynchronous pool does not have.
+		e.Context = cgo.Handle(request).Value().(interface{ madeIn() context.Context }).madeIn()
+	} else {
+		e.Context = contextHere()
+	}
+	trace(e)
 }
 
 //export goRequestHook

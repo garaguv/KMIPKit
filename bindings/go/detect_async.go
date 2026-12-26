@@ -21,14 +21,13 @@ import (
 // A refusal of Query, or an answer that cannot be read, is the error of
 // that call.
 func (p *AsyncPool) DetectProfile(ctx context.Context) (DetectedProfile, error) {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return DetectedProfile{}, err
-		}
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return DetectedProfile{}, err
 	}
 	detected := &DetectedProfile{}
-	pending := &Pending{Done: pendingChannel(nil), detected: detected}
-	err := p.with(func(pool *C.kmip_async_pool) error {
+	pending := &Pending{Done: pendingChannel(nil), detected: detected, ctx: ctx}
+	err = p.with(func(pool *C.kmip_async_pool) error {
 		handle := p.handle(pending)
 		var failure *C.kmip_error
 		status := C.kmipkit_go_async_detect_profile(pool, C.uintptr_t(handle), &failure)

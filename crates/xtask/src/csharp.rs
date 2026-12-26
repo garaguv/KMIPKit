@@ -15,6 +15,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::attributes;
 use crate::codegen::Spec;
 use crate::ffi;
 use crate::ffi_header;
@@ -242,6 +243,15 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     files.push((
         "IAsyncOperations.g.cs".into(),
         operations_interface(&operations, true),
+    ));
+
+    let attributes = attributes::load(root)?;
+    files.push((
+        "Attributes.g.cs".into(),
+        format!(
+            "{NOTICE}\n\n{}",
+            attributes::csharp(&attributes, xml_summary)
+        ),
     ));
 
     let types = ffi::load_types(root)?;

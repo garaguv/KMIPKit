@@ -37,6 +37,8 @@ settled.
 The memory of a call on another thread is the addon's, not JavaScript's: a
 worker that is terminated during the call frees its own at once, and the call
 still writes its result. The last call of the worker that ends frees it.
+What the library asked the transport of an `AsyncPool` in that worker, and has
+no answer, fails when the worker ends.
 
 The addon makes a thread when a call needs one and there is none free, and a
 thread without work ends after ten seconds. They are not those of libuv: a

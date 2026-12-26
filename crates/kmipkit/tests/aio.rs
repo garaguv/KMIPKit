@@ -888,6 +888,89 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
     assert!(lost.to_string().contains("cannot open another"), "{lost}");
 }
 
+#[tokio::test]
+async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
+    let certificates = Certificates::new();
+    let slow = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let port = serve_slow(&certificates, Arc::clone(&slow));
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&events);
+    let pool = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .trace(move |event| {
+            if matches!(event, Event::Call { .. } | Event::Cancelled { .. }) {
+                log.lock().unwrap().push(event.clone());
+            }
+        })
+        .pool_async(1);
+
+    let mut client = pool.get().await.unwrap();
+    let id = client.create_aes_key(256).send().await.unwrap();
+    let id = id.unique_identifier;
+    slow.store(true, Ordering::SeqCst);
+    let call = client.get(&id).send();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), call)
+            .await
+            .is_err()
+    );
+    let request = client.get(&id).into_request();
+    let mut batch = client.batch();
+    batch.add(&request).unwrap();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), batch.send())
+            .await
+            .is_err()
+    );
+    slow.store(false, Ordering::SeqCst);
+    drop(client);
+    // A future dropped while it waits for a connection made no call.
+    let held = pool.get().await.unwrap();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), pool.get())
+            .await
+            .is_err()
+    );
+    drop(held);
+    pool.get().await.unwrap().get(&id).send().await.unwrap();
+
+    let events = events.lock().unwrap();
+    let told: Vec<String> = events
+        .iter()
+        .map(|event| match event {
+            Event::Call {
+                operation, error, ..
+            } => format!("call {operation} {error:?}"),
+            Event::Cancelled {
+                operation,
+                duration,
+            } => {
+                assert!(*duration >= Duration::from_millis(50), "{duration:?}");
+                assert!(*duration < Duration::from_secs(5), "{duration:?}");
+                format!("cancelled {operation}")
+            }
+            other => format!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        told,
+        [
+            "call Create None",
+            "cancelled Get",
+            "cancelled Batch",
+            "call Get None"
+        ]
+    );
+    assert!(
+        events[1].to_string().starts_with("kmip: call Get took ")
+            && events[1].to_string().ends_with(": CANCELLED"),
+        "{}",
+        events[1]
+    );
+}
+
 /// What `an_exchange_timeout_bounds_a_server_that_trickles` checks of the
 /// synchronous client, for the asynchronous one, over TLS and HTTPS alike.
 #[tokio::test]

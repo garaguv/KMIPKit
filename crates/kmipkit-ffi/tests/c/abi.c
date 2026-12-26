@@ -441,6 +441,8 @@ static void on_event(void *user, const kmip_event *event)
     /* The library that made the event says how much of it there is. */
     CHECK(event->size == sizeof(kmip_event));
     CHECK(event->text != NULL);
+    /* A call of a client is of no request of an asynchronous pool. */
+    CHECK(event->call_user == NULL);
     if (event->kind == KMIP_EVENT_REQUEST) {
         CHECK(event->message != NULL && strstr(event->message, "RequestMessage") != NULL);
         trace->requests++;
@@ -3164,6 +3166,83 @@ static void test_async_cancel(void)
     outcomes_end(&under_way);
 }
 
+/* What the trace of an asynchronous pool was told, and of which request. */
+struct whose {
+    pthread_mutex_t lock;
+    int calls;
+    const void *of_call[4];
+    uint32_t failed_with[4];
+    bool says_cancelled;
+    const void *of_request;
+};
+
+static void on_whose(void *user, const kmip_event *event)
+{
+    struct whose *whose = user;
+    pthread_mutex_lock(&whose->lock);
+    if (event->kind == KMIP_EVENT_REQUEST) {
+        whose->of_request = event->call_user;
+    } else if (event->kind == KMIP_EVENT_CALL && whose->calls < 4) {
+        whose->of_call[whose->calls] = event->call_user;
+        whose->failed_with[whose->calls] = event->error_kind;
+        whose->says_cancelled = strstr(event->text, ": CANCELLED") != NULL;
+        whose->calls++;
+    }
+    pthread_mutex_unlock(&whose->lock);
+}
+
+/* Every event of an asynchronous pool says which request it is of: the `user`
+ * of its completion. A request cancelled under way ends as a call that was
+ * cancelled; one cancelled while it waited for the connection made none. */
+static void test_async_events_say_their_request(void)
+{
+    struct outcomes first, under_way, waiting;
+    struct tunnel tunnel;
+    struct whose whose = {0};
+    pthread_mutex_init(&whose.lock, NULL);
+    outcomes_start(&first);
+    outcomes_start(&under_way);
+    outcomes_start(&waiting);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    OK(kmip_async_pool_set_trace(pool, on_whose, &whose, &error));
+
+    ask_versions(pool, NULL, &first);
+    wait_asked(&tunnel, 1);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.of_request == &first && whose.calls == 0);
+    pthread_mutex_unlock(&whose.lock);
+    answer_kept(&tunnel);
+    CHECK(outcome(&first, 1) == KMIP_STATUS_OK);
+    /* The call is told before the completion function is called. */
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 1 && whose.of_call[0] == &first && whose.failed_with[0] == 0);
+    pthread_mutex_unlock(&whose.lock);
+
+    ask_versions(pool, NULL, &under_way);
+    wait_asked(&tunnel, 2);
+    ask_versions(pool, NULL, &waiting);
+    CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
+    CHECK(outcome(&waiting, 1) == KMIP_STATUS_CANCELLED);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 1 && whose.of_request == &under_way);
+    pthread_mutex_unlock(&whose.lock);
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 1);
+    CHECK(outcome(&under_way, 1) == KMIP_STATUS_CANCELLED);
+    pthread_mutex_lock(&whose.lock);
+    CHECK(whose.calls == 2 && whose.of_call[1] == &under_way);
+    CHECK(whose.failed_with[1] == KMIP_STATUS_CANCELLED && whose.says_cancelled);
+    pthread_mutex_unlock(&whose.lock);
+
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&waiting);
+    outcomes_end(&under_way);
+    outcomes_end(&first);
+    pthread_mutex_destroy(&whose.lock);
+}
+
 static void test_async_transport(void)
 {
     struct outcomes outcomes;
@@ -4228,6 +4307,129 @@ static void test_structures_from_named_fields(void)
     kmip_item_free(version);
 }
 
+/* The line of an attribute in tests/attributes.txt, beside this folder: its
+ * value and, in hexadecimal, the item Rust writes. */
+static void attribute_line(const char *name, char line[4096], char **value, char **hex)
+{
+    char path[4096];
+    snprintf(path, sizeof path, "%s", __FILE__);
+    snprintf(strrchr(path, '/'), 32, "/../attributes.txt");
+    FILE *file = fopen(path, "r");
+    size_t len = strlen(name);
+    *value = *hex = NULL;
+    while (file != NULL && *hex == NULL && fgets(line, 4096, file) != NULL) {
+        if (strncmp(line, name, len) == 0 && line[len] == '\t') {
+            line[strcspn(line, "\r\n")] = '\0';
+            *hex = strrchr(line, '\t');
+            *(*hex)++ = '\0';
+            *value = strrchr(line, '\t') + 1;
+        }
+    }
+    if (file != NULL) {
+        fclose(file);
+    }
+    if (*hex == NULL) {
+        fprintf(stderr, "%s has no line in %s\n", name, path);
+        exit(1);
+    }
+}
+
+/* The only attribute of the list is the item with these bytes. */
+static bool one_attribute_is(const kmip_attributes *attributes, const char *hex)
+{
+    kmip_buffer bytes = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(kmip_attributes_at(attributes, 0), KMIP_ENCODING_TTLV, &bytes, &error));
+    bool same = kmip_attributes_count(attributes) == 1 && strlen(hex) == bytes.len * 2;
+    for (size_t index = 0; same && index < bytes.len; index++) {
+        char digits[3];
+        snprintf(digits, sizeof digits, "%02X", bytes.data[index]);
+        same = memcmp(digits, hex + index * 2, 2) == 0;
+    }
+    kmip_buffer_free(&bytes);
+    return same;
+}
+
+static kmip_item *item_of_hex(const char *hex)
+{
+    uint8_t bytes[2048];
+    size_t len = strlen(hex) / 2;
+    for (size_t index = 0; index < len; index++) {
+        char digits[3] = {hex[index * 2], hex[index * 2 + 1], '\0'};
+        bytes[index] = (uint8_t)strtoul(digits, NULL, 16);
+    }
+    kmip_item *item = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, len, &item, &error));
+    return item;
+}
+
+/* Every attribute by its name: added, compared with what Rust writes, read. */
+static void test_attribute_names(void)
+{
+    char line[4096], *value, *hex;
+#define ATTRIBUTE(name, body)                             \
+    {                                                     \
+        attribute_line(#name, line, &value, &hex);        \
+        kmip_attributes *list = kmip_attributes_new();    \
+        body CHECK(one_attribute_is(list, hex));          \
+        kmip_attributes_free(list);                       \
+    }
+#define NUMBER(name, snake, type)                                                    \
+    ATTRIBUTE(name, type number = 0; type given = (type)strtoll(value, NULL, 10);    \
+              CHECK(!kmip_attributes_get_##snake(list, &number));                    \
+              CHECK(kmip_attributes_add_##snake(list, given));                       \
+              CHECK(kmip_attributes_get_##snake(list, &number) && number == given);)
+#define BOOLEAN(name, snake)                                                         \
+    ATTRIBUTE(name, bool is = false; CHECK(!kmip_attributes_get_##snake(list, &is)); \
+              CHECK(kmip_attributes_add_##snake(list, true));                        \
+              CHECK(kmip_attributes_get_##snake(list, &is) && is);)
+#define TEXT(name, snake)                                                            \
+    ATTRIBUTE(name, CHECK(kmip_attributes_copy_##snake(list) == NULL);               \
+              CHECK(kmip_attributes_add_##snake(list, value));                       \
+              char *text = kmip_attributes_copy_##snake(list);                       \
+              CHECK(text != NULL && strcmp(text, value) == 0);                       \
+              kmip_string_free(text);)
+#define BYTES(name, snake)                                                           \
+    ATTRIBUTE(name, CHECK(kmip_attributes_get_##snake(list).data == NULL);           \
+              CHECK(kmip_attributes_add_##snake(list, (const uint8_t *)"\1\2\377", 3)); \
+              kmip_bytes bytes = kmip_attributes_get_##snake(list);                  \
+              CHECK(bytes.len == 3 && memcmp(bytes.data, "\1\2\377", 3) == 0);)
+#define STRUCTURE(name, snake, type)                                                 \
+    ATTRIBUTE(name, type given; type read; bool found = true;                        \
+              memset(&given, 0, sizeof given); given.size = sizeof given;            \
+              memset(&read, 0, sizeof read); read.size = sizeof read;                \
+              OK(kmip_attributes_get_##snake(list, &read, &found, &error));          \
+              CHECK(!found);                                                         \
+              kmip_item *item = item_of_hex(hex);                                    \
+              OK(type##_from_item(item, &given, &error)); kmip_item_free(item);      \
+              OK(kmip_attributes_add_##snake(list, &given, &error));                 \
+              OK(kmip_attributes_get_##snake(list, &read, &found, &error));          \
+              CHECK(found); kmip_attributes *again = kmip_attributes_new();          \
+              OK(kmip_attributes_add_##snake(again, &read, &error));                 \
+              CHECK(one_attribute_is(again, hex)); kmip_attributes_free(again);      \
+              type##_free(&given); type##_free(&read);)
+#include "attributes.inc"
+#undef ATTRIBUTE
+#undef NUMBER
+#undef BOOLEAN
+#undef TEXT
+#undef BYTES
+#undef STRUCTURE
+
+    /* As another type, it is not there: its item is. */
+    kmip_attributes *list = kmip_attributes_new();
+    int64_t date = 7;
+    CHECK(kmip_attributes_add_text(list, KMIP_TAG_ACTIVATION_DATE, "soon"));
+    CHECK(!kmip_attributes_get_activation_date(list, &date) && date == 7);
+    /* A structure that lacks a field says which, and nothing is added. */
+    kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
+    kmip_error *why = NULL;
+    CHECK(kmip_attributes_add_usage_limits(list, &limits, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(why != NULL && strstr(kmip_error_message(why), "unit") != NULL);
+    CHECK(kmip_attributes_count(list) == 1);
+    kmip_error_free(why);
+    kmip_attributes_free(list);
+}
+
 /* The structures of KMIP as structures of C (KMIP_TYPE_*): what the samples
  * of `types.rs`, which has one of each, cannot say. */
 static void test_types(void)
@@ -4711,6 +4913,7 @@ int main(void)
     test_names_and_statuses();
     test_items();
     test_types();
+    test_attribute_names();
     test_attributes();
     test_key_lifecycle();
     test_kmip_3_0();
@@ -4743,6 +4946,7 @@ int main(void)
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
     test_async_cancel();
+    test_async_events_say_their_request();
     test_async_transport();
     test_async_pool_changes_in_flight();
     test_exchange_timeout();

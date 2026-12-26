@@ -9,6 +9,7 @@ import { Item, shown, tagOf, takeText } from './item.ts';
 import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
 import { lib } from './native.ts';
+import { StandardAttributes } from './standard_attributes.ts';
 import { bytes, flag, kindOf, long, number, text } from './values.ts';
 
 /**
@@ -22,13 +23,14 @@ import { bytes, flag, kindOf, long, number, text } from './values.ts';
  * It is memory of the library, freed some time after it is no longer used;
  * `dispose()`, or `using`, frees it at once.
  */
-export class Attributes {
+export class Attributes extends StandardAttributes {
   readonly #owned: Owned;
   /** The indexes of what `addRaw` added: a copy of the list keeps them so. */
   readonly #asTheyAre = new Set<number>();
 
   /** An empty list, or one with copies of `items` (added with `addItem`). */
   constructor(...items: Item[]) {
+    super();
     const handle = lib().kmip_attributes_new();
     if (handle === null) throw new Error('no memory for a list of attributes');
     this.#owned = new Owned(
@@ -233,7 +235,7 @@ export class Attributes {
 
   /** The attributes with their values, as people read them: `<Attributes Name='k',
    * State=PreActive>`. What may be secret is hidden, as `Item` hides it. */
-  toString(): string {
+  override toString(): string {
     const all = [...this].map(shown).join(', ');
     return all === '' ? '<Attributes>' : `<Attributes ${all}>`;
   }

@@ -33,8 +33,15 @@ pip install "kmipkit[otel]"
   `AsyncPool` while it is alive and open; calling what it returns stops
   them.
 
-The trace of an `AsyncPool` is called in a thread of the library, where no
-span of the program is current: the span of its calls has no parent.
+The span of a call has as its parent the span that was current where the call
+was made. A `Client`, also one of a `Pool`, calls its trace in the thread of
+the call. An `AsyncPool` calls it in a thread of the library; from 1.4.0 on,
+and with `kmipkit_c` 1.4.0 or later, it runs there in a copy of the context
+(`contextvars`) of the task that made the request. So the current span, and
+every other context variable, are those of the request, also in a trace of
+your own that calls `telemetry(event)`. The context is copied only if the pool
+has a trace, and kept until the request is answered. A request that is
+cancelled is measured too, with `error.type` `CANCELLED`.
 
 This example keeps the metrics in memory and prints them; a program uses
 the exporter of its backend instead:
@@ -46,29 +53,43 @@ operation, how long they take, why they fail, and the connections of a pool.
 It needs `kmipkit[otel]` and, for this example, `opentelemetry-sdk`.
 
 A program installs the SDK with the exporter of its backend (OTLP,
-Prometheus); this one keeps the metrics in memory and prints them.
+Prometheus); this one keeps them in memory and prints them.
 
     python telemetry.py
 """
 
 from __future__ import annotations
 
+import asyncio
 import sys
 
 from _common import create_aes_key, options, report, retire, unique_name
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from kmipkit import KmipError, Pool
+from kmipkit import AsyncPool, KmipError, Options, Pool
 from kmipkit.constants import CryptographicUsageMask
 from kmipkit.telemetry import Telemetry
 
 
+async def under_a_span(settings: Options, tracers: TracerProvider) -> None:
+    """The span of a call is under the span it was made in, also in an
+    `AsyncPool`, which tells it in a thread of its own."""
+    async with await AsyncPool.connect(settings, 2) as pool:
+        with tracers.get_tracer("example").start_as_current_span("task"):
+            await pool.query()
+
+
 def main() -> int:
     reader = InMemoryMetricReader()
+    spans, tracers = InMemorySpanExporter(), TracerProvider()
+    tracers.add_span_processor(SimpleSpanProcessor(spans))
     # One Telemetry for the program: the trace of every client of the pool,
     # and the gauges of its connections.
-    telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
+    telemetry = Telemetry(MeterProvider(metric_readers=[reader]), tracers)
     settings = options()
     settings.trace = telemetry
     try:
@@ -86,12 +107,17 @@ def main() -> int:
                 retire(client, key)
             # With the pool open: a closed one has no connections to report.
             data = reader.get_metrics_data()
+        asyncio.run(under_a_span(settings, tracers))
     except KmipError as error:
         return report(error)
     for resource in data.resource_metrics if data is not None else []:
         for scope in resource.scope_metrics:
             for metric in scope.metrics:
                 print(f"metric {metric.name}")
+    names = {span.context.span_id: span.name for span in spans.get_finished_spans()}
+    for span in spans.get_finished_spans():
+        if span.parent is not None:
+            print(f"span {span.name}, under {names[span.parent.span_id]}")
     return 0
 
 

@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "kmipkit/enums.hpp"
@@ -70,5 +71,23 @@ struct TraceEvent {
 
 /// Callback receiving client trace events.
 using TraceCallback = std::function<void(const TraceEvent&)>;
+
+/// How the program's tracing library keeps what is current (its active span): what lets the trace
+/// of an asynchronous pool, which is called on the thread of the pool, run as where its request was
+/// made. `kmipkit/telemetry.hpp` gives the one of opentelemetry-cpp. From 1.4.0 on.
+struct TraceContext {
+    /// What is current on the thread that calls it: called where a request of an asynchronous
+    /// pool that has a trace is made. Kept with the request until it is answered.
+    std::function<std::shared_ptr<void>()> capture{};
+    /// Makes current, on the thread that calls it, what `capture` gave, until what it returns is
+    /// destroyed: called on the thread of the pool round the trace of each event of that request,
+    /// and round what the program is given when the request is answered.
+    std::function<std::shared_ptr<void>(const std::shared_ptr<void>&)> enter{};
+};
+
+/// Sets the `TraceContext` of the program, for every asynchronous pool; an empty one sets none,
+/// which is how it starts. The requests made before keep what they took. It needs `kmipkit_c`
+/// 1.4.0: with an older one the trace runs as it did, with nothing current. From 1.4.0 on.
+void set_trace_context(TraceContext context);
 
 } // namespace kmipkit

@@ -203,6 +203,7 @@ pub(crate) mod tests {
     use kmipkit::ttlv::Ttlv;
 
     use super::*;
+    use crate::attributes::kmip_attributes;
 
     /// The list the tests of the bindings read.
     const LIST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/types.txt");
@@ -298,5 +299,38 @@ pub(crate) mod tests {
             fs::write(LIST, &list).unwrap();
         }
         assert_eq!(fs::read_to_string(LIST).unwrap_or_default(), list);
+    }
+
+    /// The list of the attributes, the same way.
+    const ATTRIBUTES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/attributes.txt");
+
+    #[test]
+    fn every_attribute_has_a_line_and_is_read_from_its_item() {
+        let mut list = String::from(
+            "# A value of every attribute of KMIP: its name, that name in small letters, the kind\n\
+             # of its value, that value and the item Rust writes of it, with a tab between them.\n\
+             # Written as `types.txt` is. The tests of every binding add each to a list by its\n\
+             # name, compare the bytes and read it back.\n",
+        );
+        for (line, attribute) in crate::samples::attributes() {
+            let item = in_any_version(|version| attribute.encode(version)).unwrap();
+            // A list a program filled with that item gives a request that attribute.
+            let mut given = kmip_attributes::default();
+            given.items.push(item.clone());
+            let read = given.read(Version::V3_0).unwrap();
+            assert!(!matches!(read[..], [Attribute::Other(_)]), "{line}");
+            let (now, then) = (
+                read[0].encode(Version::V3_0),
+                attribute.encode(Version::V3_0),
+            );
+            assert_eq!(now.ok(), then.ok(), "{line}");
+            let bytes = kmipkit::ttlv::encode(&item).unwrap();
+            let hex: String = bytes.iter().map(|byte| format!("{byte:02X}")).collect();
+            let _ = writeln!(list, "{line}\t{hex}");
+        }
+        if env::var_os("KMIPKIT_WRITE_TYPES").is_some() {
+            fs::write(ATTRIBUTES, &list).unwrap();
+        }
+        assert_eq!(fs::read_to_string(ATTRIBUTES).unwrap_or_default(), list);
     }
 }

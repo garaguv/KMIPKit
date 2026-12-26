@@ -257,7 +257,13 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 // withBoth runs f with two clients that are not the same one. It takes them
 // always in the same order, that of their addresses: two transfers in opposite
 // directions would wait for each other.
+//
+// Both are calls of one context: that of source, or of target if it has none.
 func withBoth(source, target *Client, f func(from, to *C.kmip_client) error) error {
+	ctx := source.ctx
+	if ctx == nil {
+		ctx = target.ctx
+	}
 	source, target = original(source.self, source), original(target.self, target)
 	// Before either is held: waiting for the other here could be waiting for a
 	// transfer that waits for the call this one is in.
@@ -265,12 +271,12 @@ func withBoth(source, target *Client, f func(from, to *C.kmip_client) error) err
 		return errInCall("client")
 	}
 	if uintptr(unsafe.Pointer(source)) < uintptr(unsafe.Pointer(target)) {
-		return source.with(func(from *C.kmip_client) error {
-			return target.with(func(to *C.kmip_client) error { return f(from, to) })
+		return source.run(ctx, func(from *C.kmip_client) error {
+			return target.run(ctx, func(to *C.kmip_client) error { return f(from, to) })
 		})
 	}
-	return target.with(func(to *C.kmip_client) error {
-		return source.with(func(from *C.kmip_client) error { return f(from, to) })
+	return target.run(ctx, func(to *C.kmip_client) error {
+		return source.run(ctx, func(from *C.kmip_client) error { return f(from, to) })
 	})
 }
 

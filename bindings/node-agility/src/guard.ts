@@ -1,12 +1,23 @@
 // The guard: policies applied to every request of a client.
 
-import type { Client, Identifier, Item, Operation, RequestHook, Verdict, Version } from 'kmipkit';
+import type {
+  AsyncPool,
+  Call,
+  Client,
+  Identifier,
+  Item,
+  Operation,
+  RequestHook,
+  Verdict,
+  Version,
+} from 'kmipkit';
 import { CreateKeyPairRequest, CreateRequest } from 'kmipkit';
 import type { Callback, Pointer, Struct } from 'kmipkit/internal';
 import {
   bytes,
   callable,
   callback,
+  checkSignal,
   fields,
   flag,
   kindOf,
@@ -112,6 +123,9 @@ export interface ReencryptOptions {
   /** Whether the plaintext may come to this program and go back. It is never given nor logged, and
    * is erased in the memory of the library and of this package. */
   throughTheClient?: boolean | undefined;
+  /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
+   * task"). */
+  signal?: AbortSignal | null | undefined;
 }
 
 /** What `Guard.verifyDual` accepts besides two valid signatures. */
@@ -125,10 +139,22 @@ export interface VerifyDualOptions {
   /** A signature counts also if the server does not say the private key, as of a public key imported
    * alone. Then nobody says that it is *Compromised*. */
   withoutPrivateKey?: boolean | undefined;
+  /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
+   * task"). */
+  signal?: AbortSignal | null | undefined;
 }
 
-const REENCRYPT: ReadonlySet<string> = new Set(['cryptographicParameters', 'throughTheClient']);
-const VERIFY: ReadonlySet<string> = new Set(['oneIsEnough', 'acceptDenied', 'withoutPrivateKey']);
+const REENCRYPT: ReadonlySet<string> = new Set([
+  'cryptographicParameters',
+  'throughTheClient',
+  'signal',
+]);
+const VERIFY: ReadonlySet<string> = new Set([
+  'oneIsEnough',
+  'acceptDenied',
+  'withoutPrivateKey',
+  'signal',
+]);
 
 function findingOf(at: Pointer): Finding {
   // What an older library lacks is zero.
@@ -376,8 +402,16 @@ export class Guard extends Held {
   /** Makes the key the recipe `recipe` of a policy in force says, named `name` (a pair: the private
    * key `name`, the public key `name` + `PUBLIC_SUFFIX`), with `client`, whose request hook this
    * guard should be. `AgilityError` with `INTERNAL` if the server answered without the text of an
-   * identifier: it may have made the key. */
-  async createKey(client: Client, recipe: string, name: string): Promise<Created> {
+   * identifier: it may have made the key. `signal` is looked at before the request is sent, and not
+   * after: its answer is the identifier of the key. */
+  async createKey(
+    client: Client | AsyncPool,
+    recipe: string,
+    name: string,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<Created> {
+    checkSignal(signal);
+    signal?.throwIfAborted();
     const request = this.keyRequest(recipe, name, client.version);
     if (request instanceof CreateRequest) {
       const { uniqueIdentifier } = await client.send(request);
@@ -393,10 +427,16 @@ export class Guard extends Held {
   /** The *Unique Identifier* of the *Active* key named `name`; of a pair, the private key's, and
    * `name` + `PUBLIC_SUFFIX` leads to the public one. `AgilityError` with `NOT_FOUND` or `SEVERAL` if
    * it is not one key, and `NOT_KNOWN` if the server did not look at the name. It asks the server
-   * each time, so it follows a rotation. `client` sends each request, and its hook sees it, as in the
-   * methods that follow. */
-  async key(client: Client, name: string): Promise<string> {
-    const { key } = await run(this.life, client, ffi.KMIP_AGILITY_TASK_KEY, (task, arena) => {
+   * each time, so it follows a rotation. `client`, a client or a pool, sends each request, and its
+   * hook sees it, as in the methods that follow; `signal` stops it, as in them (docs/node/agility.md,
+   * "With an AsyncPool, and stopping a task"). */
+  async key(
+    client: Client | AsyncPool,
+    name: string,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<string> {
+    const task = ffi.KMIP_AGILITY_TASK_KEY;
+    const { key } = await run(this.life, client, task, signal, (task, arena) => {
       task.set('name', arena.text(text(name, 'the name')));
     });
     return key ?? '';
@@ -412,25 +452,28 @@ export class Guard extends Held {
    * policy in force has the recipe), or what the request failed with. If that was the *Re-key*, and
    * not a refusal, the server may have made the key: ask `key` before trying again. */
   async rotate(
-    client: Client,
+    client: Client | AsyncPool,
     recipe: string,
     name: string,
     offset?: number | null,
+    { signal }: Pick<Call, 'signal'> = {},
   ): Promise<Rotated> {
-    const { json } = await this.#ofKey(client, ffi.KMIP_AGILITY_TASK_ROTATE, recipe, name, offset);
+    const task = ffi.KMIP_AGILITY_TASK_ROTATE;
+    const { json } = await this.#ofKey(client, task, signal, recipe, name, offset);
     return rotatedOf(json!);
   }
 
   /** `rotate` if the key is older than the `rotate_every` of its recipe; null if it is not, or the
    * recipe has none. Nothing calls it by itself: call it from one program, or one scheduled task. */
   async rotateIfDue(
-    client: Client,
+    client: Client | AsyncPool,
     recipe: string,
     name: string,
     offset?: number | null,
+    { signal }: Pick<Call, 'signal'> = {},
   ): Promise<Rotated | null> {
     const task = ffi.KMIP_AGILITY_TASK_ROTATE_IF_DUE;
-    const { json } = await this.#ofKey(client, task, recipe, name, offset);
+    const { json } = await this.#ofKey(client, task, signal, recipe, name, offset);
     return json === null ? null : rotatedOf(json);
   }
 
@@ -446,13 +489,26 @@ export class Guard extends Held {
    * Before the new key, it fails as `rotate` does, and with `UNFINISHED` if there are keys of an
    * earlier migration it cannot go on with (`AgilityError.unfinished`). If the request that makes the
    * key fails without an answer, the server may have made it: the next call finds it and says so. */
-  async migrate(client: Client, recipe: string, name: string): Promise<Rotated | null> {
-    const { json } = await this.#ofKey(client, ffi.KMIP_AGILITY_TASK_MIGRATE, recipe, name);
+  async migrate(
+    client: Client | AsyncPool,
+    recipe: string,
+    name: string,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<Rotated | null> {
+    const task = ffi.KMIP_AGILITY_TASK_MIGRATE;
+    const { json } = await this.#ofKey(client, task, signal, recipe, name);
     return json === null ? null : rotatedOf(json);
   }
 
-  #ofKey(client: Client, kind: number, recipe: string, name: string, offset?: number | null) {
-    return run(this.life, client, kind, (task, arena) => {
+  #ofKey(
+    client: Client | AsyncPool,
+    kind: number,
+    signal: AbortSignal | null | undefined,
+    recipe: string,
+    name: string,
+    offset?: number | null,
+  ) {
+    return run(this.life, client, kind, signal, (task, arena) => {
       task.set('recipe', arena.text(text(recipe, 'the recipe')));
       task.set('name', arena.text(text(name, 'the name')));
       if (offset !== undefined && offset !== null) {
@@ -470,20 +526,20 @@ export class Guard extends Held {
    * do it, as Cosmian KMS 5.30.0: `throughTheClient` allows it to come. `WRONG_DATA` if what the
    * server encrypted is not the same data. */
   async reencrypt(
-    client: Client,
+    client: Client | AsyncPool,
     recipe: string,
     name: string,
     data: EncryptedFields,
     options: ReencryptOptions = {},
   ): Promise<Encrypted | null> {
-    const { cryptographicParameters, throughTheClient = false } = fields(
-      options,
-      REENCRYPT,
-      'the options of reencrypt',
-    );
+    const {
+      cryptographicParameters,
+      throughTheClient = false,
+      signal,
+    } = fields(options, REENCRYPT, 'the options of reencrypt');
     const through = flag(throughTheClient, 'throughTheClient');
     const task = ffi.KMIP_AGILITY_TASK_REENCRYPT;
-    const done = await run(this.life, client, task, (task, arena) => {
+    const done = await run(this.life, client, task, signal, (task, arena) => {
       task.set('recipe', arena.text(text(recipe, 'the recipe')));
       task.set('name', arena.text(text(name, 'the name')));
       task.set('encrypted', encryptedToC(data, arena));
@@ -497,13 +553,14 @@ export class Guard extends Held {
    * signatures, in the order of `keys`, for the program to keep both. If either fails it fails, and
    * gives none. */
   async signDual(
-    client: Client,
+    client: Client | AsyncPool,
     keys: readonly [SignWith, SignWith],
     data: Uint8Array,
+    { signal }: Pick<Call, 'signal'> = {},
   ): Promise<readonly [KeySignature, KeySignature]> {
     const [one, other] = two<SignWith>(keys, 'the keys');
     const task = ffi.KMIP_AGILITY_TASK_SIGN_DUAL;
-    const done = await run(this.life, client, task, (task, arena) => {
+    const done = await run(this.life, client, task, signal, (task, arena) => {
       task.set('keys_0', signWithToC(one, arena));
       task.set('keys_1', signWithToC(other, arena));
       lendBytes(bytes(data, 'data'), task.get('data'), arena, 'data');
@@ -518,7 +575,7 @@ export class Guard extends Held {
    * Whose the keys are is the program's to know: identifiers that came with the data from somebody
    * else prove nothing. */
   async verifyDual(
-    client: Client,
+    client: Client | AsyncPool,
     data: Uint8Array,
     signatures: readonly [KeySignature, KeySignature],
     options: VerifyDualOptions = {},
@@ -527,6 +584,7 @@ export class Guard extends Held {
       oneIsEnough = false,
       acceptDenied = false,
       withoutPrivateKey = false,
+      signal,
     } = fields(options, VERIFY, 'the options of verifyDual');
     const bits =
       (flag(oneIsEnough, 'oneIsEnough') ? ffi.KMIP_AGILITY_OPTION_ONE_IS_ENOUGH : 0) |
@@ -536,7 +594,7 @@ export class Guard extends Held {
         : 0);
     const [one, other] = two<KeySignature>(signatures, 'the signatures');
     const task = ffi.KMIP_AGILITY_TASK_VERIFY_DUAL;
-    const done = await run(this.life, client, task, (task, arena) => {
+    const done = await run(this.life, client, task, signal, (task, arena) => {
       task.set('options', bits);
       task.set('signatures_0', signatureToC(one, arena));
       task.set('signatures_1', signatureToC(other, arena));
@@ -548,9 +606,14 @@ export class Guard extends Held {
   /** The keys `client` sees, and of each, which policies it was made under, whether the rules would
    * allow it today and whether it is due to rotate. It only reads: `pageSize` keys in each *Locate*
    * (500), then a request for each key. It fails only if the keys cannot be listed. */
-  async inventory(client: Client, pageSize = 500): Promise<Inventory> {
+  async inventory(
+    client: Client | AsyncPool,
+    pageSize = 500,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<Inventory> {
     const size = number(pageSize, 'uint32_t', 'pageSize');
-    const { json } = await run(this.life, client, ffi.KMIP_AGILITY_TASK_INVENTORY, (task) => {
+    const task = ffi.KMIP_AGILITY_TASK_INVENTORY;
+    const { json } = await run(this.life, client, task, signal, (task) => {
       task.set('page_size', size);
     });
     return inventoryOf(json!);

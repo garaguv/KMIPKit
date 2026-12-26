@@ -40,7 +40,7 @@ fn is_here(each: &&Type) -> bool {
 
 /// The Go name of a type: as its tag is written (`RngParameters` →
 /// `RNGParameters`), and `ObjectName` for *Name*, which is a function.
-fn type_name(rust: &str, names: &Names) -> String {
+pub(super) fn type_name(rust: &str, names: &Names) -> String {
     if rust == "Name" {
         return "ObjectName".into();
     }

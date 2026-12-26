@@ -248,6 +248,36 @@ func stateOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (kmipki
 `String` describes the attributes one per line, as `Item.String` does, and
 `Wipe` overwrites what they hold.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name that reads it, so that no tag is needed:
+
+```go
+func limited() (int64, error) {
+	attributes := kmipkit.NewAttributes().
+		AddComment("rotated each quarter").
+		AddActivationDate(time.Now()).
+		AddUsageLimits(kmipkit.UsageLimits{Total: 1000, Unit: kmipkit.UsageLimitsUnitObject})
+	if activation, ok := attributes.ActivationDate(); ok {
+		fmt.Println("active from", activation)
+	}
+	limits, err := attributes.UsageLimits()
+	if err != nil || limits == nil {
+		return 0, err
+	}
+	return limits.Total, nil
+}
+```
+
+The first attribute of that name is read, and `false` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure gives a pointer, `nil` if there is none, and the error of its
+`FromItem`; one added with a field missing is an error of the request that
+takes the list.
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items: any structure of KMIP
 
 An `*Item` is a tag, a type and a value, or a tag and the items inside it.

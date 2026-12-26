@@ -45,6 +45,11 @@ says so, and the heading of the release gives the new number.
 
 - A `kmip_retry` whose `attempts` is 0, and which gives another field, writes a
   warning in the logs: the other fields do nothing.
+- A function for each of the 122 attributes of KMIP, to add it to a list
+  (`kmip_attributes_add_activation_date`...) and to read it
+  (`kmip_attributes_get_activation_date`, `kmip_attributes_copy_comment`...), over those
+  that take a tag. They are in the headers alone
+  ([docs/c/messages.md](../../docs/c/messages.md#every-attribute-by-its-name)).
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type
@@ -86,6 +91,20 @@ says so, and the heading of the release gives the new number.
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+- `call_user`, a new last field of `kmip_event`: the `user` given with the completion
+  function of the request of an asynchronous pool the event is of; null in the events of a
+  client. With it a trace function knows which request each event belongs to, and so
+  where the request was made ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+- `kmipkit_otel.h`, beside `kmipkit.h`: an optional adapter that makes metrics and spans of
+  every call through opentelemetry-cpp, for a program in C. The library does not depend on it
+  ([docs/c/telemetry.md](../../docs/c/telemetry.md#opentelemetry)).
+
+### Changed
+
+- A request of an asynchronous pool that is cancelled while it is under way
+  (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
+  `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
+  still waited for a connection had made no call, and tells none.
 
 ### Changed
 

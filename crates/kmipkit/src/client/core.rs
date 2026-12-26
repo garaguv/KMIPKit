@@ -33,6 +33,41 @@ use crate::ttlv::{self, Limits, Ttlv};
 use crate::vendors::Product;
 use crate::{Secret, Version};
 
+/// An asynchronous call under way. Dropped before it [`ended`](Begun::ended),
+/// its future was dropped, and the trace is told [`Event::Cancelled`].
+#[cfg(feature = "tokio")]
+pub(crate) struct Begun {
+    started: Instant,
+    /// Who to tell, and of which operation: nothing without a trace.
+    trace: Option<(Tracer, String)>,
+}
+
+#[cfg(feature = "tokio")]
+impl Begun {
+    /// The call returned: when it started, for [`Core::traced`].
+    pub(crate) fn ended(mut self) -> Instant {
+        self.trace = None;
+        self.started
+    }
+}
+
+#[cfg(feature = "tokio")]
+impl Drop for Begun {
+    fn drop(&mut self) {
+        let Some((tracer, operation)) = self.trace.take() else {
+            return;
+        };
+        // Not while a panic unwinds: a trace that panicked again would end
+        // the process, and the panic says more than the event.
+        if !std::thread::panicking() {
+            tracer.emit(&Event::Cancelled {
+                operation,
+                duration: self.started.elapsed(),
+            });
+        }
+    }
+}
+
 /// The part of a client that does not depend on how messages travel.
 pub(crate) struct Core {
     pub(crate) retry: Retry,
@@ -177,6 +212,20 @@ impl Core {
             },
         });
         result
+    }
+
+    /// A call that begins now and may never end: an asynchronous one, whose
+    /// future the program may drop. [`Begun::ended`] before
+    /// [`traced`](Core::traced).
+    #[cfg(feature = "tokio")]
+    pub(crate) fn begun(&self, operation: &dyn std::fmt::Display) -> Begun {
+        Begun {
+            started: Instant::now(),
+            trace: self
+                .tracer
+                .clone()
+                .map(|tracer| (tracer, operation.to_string())),
+        }
     }
 
     /// The ids of the call in progress, for the logs, and the scope in which
@@ -760,6 +809,41 @@ pub(crate) fn agreed(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A second panic while the first unwinds would end the process, and
+    /// this test with it.
+    #[cfg(feature = "tokio")]
+    #[test]
+    fn a_call_dropped_by_a_panic_does_not_call_the_trace() {
+        let told = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count = std::sync::Arc::clone(&told);
+        let begun = move || Begun {
+            started: Instant::now(),
+            trace: Some((
+                Tracer::new({
+                    let count = std::sync::Arc::clone(&count);
+                    move |_| {
+                        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                        panic!("a trace that panics");
+                    }
+                }),
+                "Get".into(),
+            )),
+        };
+        let unwinding = begun();
+        let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _dropped_while_it_unwinds = unwinding;
+            panic!("the call panics");
+        }));
+        assert!(panicked.is_err());
+        assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 0);
+        // Dropped by the program, the trace is told, once; ended, it is not.
+        let dropped = begun();
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(dropped))).is_err());
+        assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);
+        begun().ended();
+        assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
 
     #[test]
     fn what_a_failure_says_of_the_connection_and_the_request() {

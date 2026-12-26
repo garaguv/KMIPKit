@@ -63,6 +63,7 @@ from kmipkit import (
     operations,
     vendors,
 )
+from kmipkit._attributes import StandardAttributes
 
 from .conftest import ROOT, Servers
 from .conftest import test_server as server_program
@@ -582,7 +583,13 @@ LIBRARY_ENUMERATIONS = [
     constants.ProbeRemains,
 ]
 
-GENERATED_METHODS = (operations.Operations, operations.AsyncOperations, operations.BatchOperations)
+# One section of the guide says how all of them are named.
+GENERATED_METHODS = (
+    operations.Operations,
+    operations.AsyncOperations,
+    operations.BatchOperations,
+    StandardAttributes,
+)
 
 
 def public_names() -> set[str]:

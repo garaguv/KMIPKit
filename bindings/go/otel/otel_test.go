@@ -2,6 +2,7 @@ package otel_test
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strconv"
 	"strings"
@@ -145,4 +146,68 @@ func TestAPoolIsReportedOnceWhileItIsOpen(t *testing.T) {
 		}
 	}()
 	telemetry.ObservePool("nil", nil)
+}
+
+// inMemory answers as a server in memory would.
+type inMemory struct{}
+
+func (inMemory) Exchange(request []byte) ([]byte, error) {
+	reply, _, err := kmipkit.Respond(&kmipkit.Handler{}, request)
+	return reply, err
+}
+
+// The span of a call is under the span of its context, for a client and for
+// each request of an asynchronous pool.
+func TestTheSpanOfACallIsUnderThatOfItsContext(t *testing.T) {
+	spans := tracetest.NewInMemoryExporter()
+	tracers := sdktrace.NewTracerProvider(sdktrace.WithSyncer(spans))
+	telemetry := kmipotel.New(nil, tracers)
+	client, err := kmipkit.ClientOver(inMemory{}, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	pool, err := kmipkit.AsyncPoolOver(inMemory{}, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if err := errors.Join(client.SetTrace(telemetry.Record), pool.SetTrace(telemetry.Record)); err != nil {
+		t.Fatal(err)
+	}
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	var want, got []string
+	var given []*kmipkit.Pending
+	for range 3 {
+		ctx, program := tracers.Tracer("program").Start(context.Background(), "task")
+		pending, err := pool.WithContext(ctx).Go(query, nil, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		given = append(given, pending)
+		if err := client.Send(ctx, query, nil); err != nil {
+			t.Fatal(err)
+		}
+		if err := client.WithContext(ctx).Send(nil, query, nil); err != nil {
+			t.Fatal(err)
+		}
+		id := program.SpanContext().SpanID().String()
+		want = append(want, id, id, id)
+		program.End()
+	}
+	for _, pending := range given {
+		if err := (<-pending.Done).Err; err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, span := range spans.GetSpans() {
+		if span.Name == "KMIP Query" {
+			got = append(got, span.Parent.SpanID().String())
+		}
+	}
+	sort.Strings(want)
+	sort.Strings(got)
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Fatalf("the parents are %v, not %v", got, want)
+	}
 }

@@ -18,7 +18,7 @@ import { Item } from './item.ts';
 import type { Life } from './life.ts';
 import { reasonOf, tell, TRACE } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
-import { callback, lib, readStruct, readText, Struct } from './native.ts';
+import { asWhereMade, callback, lib, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
 import { Profile } from './profiles.ts';
 import {
@@ -474,7 +474,7 @@ export function traceCallback(trace: Trace): Callback {
       const hint = readText(c.get('hint'));
       const errorKind = c.get('error_kind');
       const known = Object.values(Status).some((each) => each === errorKind);
-      tell(TRACE, trace, {
+      const event: Event = {
         kind: c.get('kind'),
         text: eventText(readText(c.get('text')) ?? ''),
         message: readText(c.get('message')),
@@ -490,7 +490,8 @@ export function traceCallback(trace: Trace): Callback {
         durationUs: Number(c.get('duration_us')),
         errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
         resultReason: readText(c.get('result_reason')),
-      });
+      };
+      asWhereMade(c.get('call_user'), () => tell(TRACE, trace, event));
     },
     true,
   );

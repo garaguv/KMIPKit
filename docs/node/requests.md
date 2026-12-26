@@ -118,6 +118,25 @@ first with that tag, or `null`), `getAll(tag)` and `name` (the text of the
 first *Name*). What is read is a copy. `clone()` copies the list, to change
 it apart.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a method that adds it, with the type of its
+value, and a property that reads it, so that no tag is needed:
+
+```js
+const limited = new Attributes()
+  .addComment('rotated each quarter')
+  .addActivationDate(1767225600)
+  .addUsageLimits({ total: 1000, unit: UsageLimitsUnit.OBJECT });
+console.log(limited.comment, limited.activationDate, limited.usageLimits?.total);
+```
+
+The first attribute of that name is read, and `null` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what `fromItem` does ([below](#every-structure-of-kmip-by-its-fields)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items
 
 An `Item` is a tag, a type and a value, or a structure of items: anything

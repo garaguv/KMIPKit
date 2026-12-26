@@ -152,6 +152,27 @@ same class, read with `first(tag)`, `all(tag)`, `at(index)`, `name()`, or a
 `for` loop over its items. [Keys](keys.md#attributes) shows reading and
 changing the attributes of an object on the server.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name that reads it, so that no tag is needed:
+
+```java
+Attributes limited = new Attributes()
+    .addComment("rotated each quarter")
+    .addActivationDate(1767225600)
+    .addUsageLimits(new UsageLimits().total(1000).unit(UsageLimitsUnit.OBJECT));
+Long activation = limited.activationDate();
+UsageLimits limits = limited.usageLimits();
+System.out.println(limited.comment() + " " + limits.total() + " " + (activation != null));
+```
+
+The first attribute of that name is read, and `null` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what `of` does ([below](#every-structure-as-a-class)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items: any structure of KMIP
 
 An `Item` is a tag, a type and a value, or other items inside. Anything the

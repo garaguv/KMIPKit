@@ -186,7 +186,9 @@ type operations struct {
 // losing the connection); Options.Timeout bounds how long it waits.
 type Client struct {
 	operations
-	self     *Client
+	self *Client
+	// ctx is that of the calls of a view (WithContext).
+	ctx      context.Context
 	turn     turn
 	held     *clientHeld
 	cleanup  runtime.Cleanup
@@ -445,12 +447,21 @@ func (t *turn) leave() {
 }
 
 // with runs f with the C client, one goroutine at a time.
-func (c *Client) with(f func(client *C.kmip_client) error) error {
+func (c *Client) with(f func(client *C.kmip_client) error) error { return c.run(nil, f) }
+
+// run is with for a call given ctx, or nil.
+func (c *Client) run(ctx context.Context, f func(client *C.kmip_client) error) error {
+	ctx, err := contextOf(ctx, c.ctx)
+	if err != nil {
+		return err
+	}
 	c = original(c.self, c)
 	if err := c.turn.take("client"); err != nil {
 		return err
 	}
+	leave := enter(ctx)
 	defer func() {
+		leave()
 		// An exchange that failed closes the transport.
 		failed := c.held.letGo()
 		c.turn.leave()
@@ -482,7 +493,7 @@ func (c *Client) SendWith(ctx context.Context, request Request, response Respons
 		// write, and nothing of it, a key perhaps, is copied into Go.
 		into = NewResponse(request.requestOf())
 	}
-	return c.with(func(client *C.kmip_client) error {
+	return c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
 		r := request.toC(a)
@@ -548,7 +559,7 @@ func (c *Client) SendRaw(ctx context.Context, request Request, options *CallOpti
 		return nil, err
 	}
 	var payload *Item
-	err := c.with(func(client *C.kmip_client) error {
+	err := c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
 		r := request.toC(a)

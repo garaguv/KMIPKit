@@ -94,6 +94,31 @@ Inspect attributes returned by *Get Attributes* via `attrs.items()`,
 `attrs.unique_identifier()`, each empty if the list does not have it.
 `attrs.is_raw(index)` says whether one was added with `add_raw`.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name, without arguments, that reads it, so that no
+tag is needed:
+
+```cpp
+kmipkit::types::UsageLimits usage_limits;
+usage_limits.total = 1000;
+usage_limits.unit = kmipkit::spec::UsageLimitsUnit::Object;
+auto limited = kmipkit::Attributes{}
+    .comment("rotated each quarter")
+    .compromise_date(1767225600)
+    .usage_limits(usage_limits);
+if (const auto limits = limited.usage_limits()) {
+    std::cout << limited.comment().value_or("") << " " << limits->total << "\n";
+}
+```
+
+The first attribute of that name is read, and `std::nullopt` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what its `from_item` does ([below](#every-structure-of-kmip-by-its-fields)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items: any structure of KMIP
 
 Structures that KMIP allows to vary in shape (managed objects, cryptographic

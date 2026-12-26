@@ -28,11 +28,17 @@ await kms.close();
   your own.
 - `observePool` gives a function that stops reporting that pool. It does not
   keep the pool alive.
-- The span of a call of a `Client`, or of one lent by a `Pool`, has as its
-  parent the span that was active where the call was made. **The span of a
-  call of an `AsyncPool` has no parent**: what the library tells of it comes
-  outside the context of the call. The span is made when the call ends; its
-  start and duration are the call's.
+- The span of a call has as its parent the span that was active where the call
+  was made: of a `Client`, of one lent by a `Pool` and, from 1.4.0 on, of an
+  `AsyncPool`, whose trace runs in the asynchronous context of the code that
+  made the request. So the active span and every other `AsyncLocalStorage` are
+  those of the request, also in a function of your own that calls
+  `telemetry.trace(event)`. The context is kept only if the pool has a trace,
+  until the request is answered. The program needs a context manager, which the
+  OpenTelemetry SDK for Node.js installs. The span is made when the call ends;
+  its start and duration are the call's.
+- A request of an `AsyncPool` that is aborted under way is measured too, with
+  `error.type` `CANCELLED`.
 - No attribute has an identifier, a name or a secret.
 
 [`examples/telemetry.ts`](../../bindings/node/examples/telemetry.ts) keeps

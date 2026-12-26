@@ -68,6 +68,7 @@ use std::{env, fs};
 
 mod abi;
 mod ascii;
+mod attributes;
 mod branches;
 mod changelog;
 mod codegen;

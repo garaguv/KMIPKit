@@ -73,6 +73,7 @@ under the table says so.
 | [0063](0063-the-node-binding.md) | The Node.js binding: an addon in C that loads the C library, and promises | Accepted |
 | [0064](0064-openssl-provider.md) | The PKCS#11 module is also a provider of OpenSSL | Accepted |
 | [0065](0065-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
+| [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -186,6 +187,8 @@ now made (its point 10 says that it is not), and
 and not one.
 [0065](0065-a-type-for-every-structure.md) adds to
 [0019](0019-the-c-abi.md) and [0021](0021-versions-and-releases.md).
+[0068](0068-the-context-of-a-request.md) changes
+[0047](0047-metrics-and-traces.md).
 
 ## By question
 
@@ -199,6 +202,7 @@ and not one.
 | How does a program find out which profile its server needs, or use one the library does not have? | [0031](0031-discovering-and-loading-server-profiles.md) |
 | What happens to a request when the connection drops? | [0014](0014-connections-reconnect-retry-pool.md) |
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
+| Which span is the parent of the span of a call, and how does it get there? | [0068](0068-the-context-of-a-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |

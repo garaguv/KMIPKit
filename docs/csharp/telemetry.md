@@ -32,8 +32,15 @@ Telemetry.ObservePool("kms", pooled);
   or an `AsyncPool` while it is alive and open; disposing what it returns
   stops them.
 
-The trace of an `AsyncPool` is called in a thread of the library, where no
-activity of the program is current: that of its calls has no parent.
+The activity of a call has as its parent the activity that was current
+(`Activity.Current`) where the call was made. A `Client`, also one of a
+`Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in
+a thread of the library; from 1.4.0 on, and with `kmipkit_c` 1.4.0 or later,
+it runs there in the `ExecutionContext` of the code that made the request. So
+`Activity.Current` and every other `AsyncLocal` are those of the request, also
+in a trace of your own that calls `Telemetry.Record`. The context is taken
+only if the pool has a trace, and kept until the request is answered. A
+request that is cancelled is measured too, with `error.type` `CANCELLED`.
 
 OpenTelemetry for .NET exports them when told their names. The views give
 the two histograms buckets in seconds: without them the SDK uses its own,
