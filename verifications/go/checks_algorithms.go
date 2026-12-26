@@ -1253,7 +1253,7 @@ func signatures(s *session) {
 		{"JWS: ES256", "ES256", kmipkit.CryptographicAlgorithmEC, 256, kmipkit.RecommendedCurveP256},
 		{"JWS: EdDSA (Ed25519)", "EdDSA", kmipkit.CryptographicAlgorithmEd25519, 256, 0},
 	} {
-		s.check(areaSignature, signer.row, "a pair the server generates",
+		s.check(areaTokens, signer.row, "a pair the server generates",
 			"Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "+
 				"gives); verify with OpenSSL the signature as JWS writes it",
 			signToken(signer))

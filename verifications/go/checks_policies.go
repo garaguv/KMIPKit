@@ -273,13 +273,13 @@ func policyWhetherItCan(s *session, guard *agility.Guard) bool {
 }
 
 func policyRecipes(s *session) {
-	s.check(areaAgility, "Policy: a key by recipe", "AES-256, named by the program",
+	s.check(areaPolicies, "Policy: a key by recipe", "AES-256, named by the program",
 		"Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic Length); Locate (Name)",
 		underPolicy(policyKeyByRecipe))
-	s.check(areaAgility, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
+	s.check(areaPolicies, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
 		"Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
 		underPolicy(policyPairByRecipe))
-	s.check(areaAgility, "Policy: whether the server can make its keys",
+	s.check(areaPolicies, "Policy: whether the server can make its keys",
 		"what the check says, and what the server does",
 		"Query; Create and Create Key Pair (as each recipe says)",
 		underPolicy(policyWhetherItCan))
@@ -342,14 +342,14 @@ func policyWarned(s *session, guard *agility.Guard) bool {
 }
 
 func policyRules(s *session) {
-	s.check(areaAgility, "Policy: what a rule refuses is not sent",
+	s.check(areaPolicies, "Policy: what a rule refuses is not sent",
 		"an AES-128 key, where the policy asks for 256 bits",
 		"Create (AES-128, refused before it is sent); Locate (Name)",
 		underPolicy(policyRefusedBeforeSent))
-	s.check(areaAgility, "Policy: a field a rule fills in", "Contact Information",
+	s.check(areaPolicies, "Policy: a field a rule fills in", "Contact Information",
 		"Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
 		underPolicy(policyFilledIn))
-	s.check(areaAgility, "Policy: warn mode sends and reports", "a field it would fill in",
+	s.check(areaPolicies, "Policy: warn mode sends and reports", "a field it would fill in",
 		"Create (AES-256, sent as it is); Get Attributes (Contact Information)",
 		underPolicyIn(agility.ModeWarn, 256, policyWarned))
 }
@@ -433,10 +433,10 @@ func policyInventory(s *session) bool {
 }
 
 func policyMarks(s *session) {
-	s.check(areaAgility, "Policy: the mark of the policies in a key", "Application Specific Information",
+	s.check(areaPolicies, "Policy: the mark of the policies in a key", "Application Specific Information",
 		"Create (as the recipe says, marked); Get Attributes (Application Specific Information); Locate (by it)",
 		underPolicy(policyMark))
-	s.check(areaAgility, "Policy: the inventory",
+	s.check(areaInventory, "Policy: the inventory",
 		"a key made under the policy, and one the policy would refuse today; whether each resists a quantum "+
 			"computer; the inventory as CSV and as a CBOM",
 		"Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
@@ -490,7 +490,7 @@ func policyFromFolder(s *session) bool {
 }
 
 func policyNewVersions(s *session) {
-	s.check(areaAgility, "Policy: a new version while the program runs", "from a folder",
+	s.check(areaStore, "Policy: a new version while the program runs", "from a folder",
 		"Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: AES-256); "+
 			"Get Attributes (Cryptographic Length)",
 		policyFromFolder)
@@ -536,14 +536,14 @@ func policyNotDue(s *session, guard *agility.Guard) bool {
 }
 
 func policyRotation(s *session) {
-	s.check(areaAgility, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
+	s.check(areaRotate, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
 		"Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt with the old key; "+
 			"Encrypt and Decrypt with the new one",
 		underPolicy(policyRotated))
-	s.check(areaAgility, "Policy: a key pair rotated by its name", "RSA-2048",
+	s.check(areaRotate, "Policy: a key pair rotated by its name", "RSA-2048",
 		"Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
 		underPolicy(policyPairRotated))
-	s.check(areaAgility, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
+	s.check(areaRotate, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
 		"Create (as the recipe says); Activate; Get Attributes (its dates)",
 		underPolicy(policyNotDue))
 }
@@ -586,7 +586,7 @@ func policyMigrated(s *session, guard *agility.Guard) bool {
 }
 
 func policyMigration(s *session) {
-	s.check(areaAgility, "Policy: a key migrated to what the recipe says now",
+	s.check(areaMigrate, "Policy: a key migrated to what the recipe says now",
 		"AES-128 to AES-256, with what the old key encrypted",
 		"Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create (AES-256); "+
 			"the links, the Name and Activate; the key by its name; Decrypt with the old key",
@@ -623,9 +623,9 @@ func policyEncryptedAgain(throughTheClient bool) checkBody {
 func policyEncryptingAgain(s *session) {
 	const sent = "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and Encrypt " +
 		"with the new one; Decrypt"
-	s.check(areaAgility, "Policy: data encrypted again inside the server",
+	s.check(areaMigrate, "Policy: data encrypted again inside the server",
 		"in one batch, without giving the plaintext", sent, policyEncryptedAgain(false))
-	s.check(areaAgility, "Policy: data encrypted again through the program",
+	s.check(areaMigrate, "Policy: data encrypted again through the program",
 		"the plaintext comes and goes back", sent, policyEncryptedAgain(true))
 }
 
@@ -671,7 +671,7 @@ func policyTwoSignatures(s *session, guard *agility.Guard) bool {
 }
 
 func policySignatures(s *session) {
-	s.check(areaAgility, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
+	s.check(areaMigrate, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
 		"Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same with "+
 			"one altered",
 		underPolicy(policyTwoSignatures))
@@ -760,10 +760,10 @@ func certificateIssuedAgain(s *session) bool {
 }
 
 func policyCertificates(s *session) {
-	s.check(areaAgility, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
+	s.check(areaCertificates, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
 		"Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
 		certificateEndsSoon)
-	s.check(areaAgility, "Certificates: one issued again", "a certificate the server issued",
+	s.check(areaCertificates, "Certificates: one issued again", "a certificate the server issued",
 		"Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "+
 			"without one; Get and Get Attributes of both; their links",
 		certificateIssuedAgain)

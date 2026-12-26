@@ -2828,18 +2828,6 @@ func interopBegin(s *session) bool {
 	}, &kmipkit.InteropResponse{})
 }
 
-func reProvision(s *session) bool {
-	der, ok := localCertificateRequest(localRSA(), "kmipkit-interop-client")
-	if !s.localOK(ok) {
-		return false
-	}
-	certificateRequest := kmipkit.Structure(kmipkit.TagCertificateRequest,
-		kmipkit.Enumeration(kmipkit.TagCertificateRequestType, kmipkit.CertificateRequestTypePKCS10),
-		kmipkit.Bytes(kmipkit.TagCertificateRequestValue, der))
-	return s.send("Re-Provision", &kmipkit.ReProvisionRequest{CertificateRequest: certificateRequest},
-		&kmipkit.ReProvisionResponse{})
-}
-
 func unsupported(s *session) {
 	s.check(areaOperation, "Archive", "a key", "Create; Archive", archive)
 	s.check(areaOperation, "Recover", "a key", "Create; Archive; Recover; Get", recoverKey)
@@ -2865,8 +2853,10 @@ func unsupported(s *session) {
 		"Set Endpoint Role (Server)", setEndpointRole)
 	s.check(areaOperation, "PKCS#11", "C_Initialize", "PKCS#11 (Function 1, C_Initialize)", pkcs11Initialize)
 	s.check(areaOperation, "Interop", "Begin", "Interop (Begin, an identifier)", interopBegin)
-	s.check(areaOperation, "Re-Provision", "with a certificate request",
-		"Re-Provision (Certificate Request: PKCS#10)", reProvision)
+	// Never sent, whatever the options: the server that does it makes invalid
+	// the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+	s.notRun(areaOperation, "Re-Provision", "never sent", "nothing",
+		"it would make the credential of this run invalid")
 }
 
 // checksOperations runs the checks of every operation.

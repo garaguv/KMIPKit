@@ -18,6 +18,10 @@
 // A check that passes either way passes, and the report says which; only one
 // that fails both ways fails.
 //
+// --suite says what is tried (--list-suites): what KMIP defines, by default.
+// Each suite has its own result. A check that needs an option or an operation
+// that is not there is not run, which is no failure.
+//
 // A check never stops the run: its outcome is recorded (pass, the server
 // refuses, the library fails, the result is wrong) and the next one starts.
 // Every object a check creates has a name starting with `kmipkit-interop-`
@@ -164,10 +168,13 @@ func fileName(server serverIdentity) string {
 func command() string {
 	var parts []string
 	for _, name := range []string{"host", "transports", "versions", "tls-port", "https-port",
-		"https-path", "connection", "vendor", "name"} {
+		"https-path", "connection", "vendor", "name", "suite", "file-size", "concurrency"} {
 		if value := option(name); value != "" {
 			parts = append(parts, "--"+name+" "+value)
 		}
+	}
+	if option("server-settings") != "" {
+		parts = append(parts, "--server-settings")
 	}
 	for _, name := range []string{"profile", "claims"} {
 		path := option(name)
@@ -188,6 +195,10 @@ func command() string {
 func runVerification() (int, error) {
 	if option("help") != "" {
 		fmt.Print(usage())
+		return 0, nil
+	}
+	if option("list-suites") != "" {
+		fmt.Print(suitesText())
 		return 0, nil
 	}
 	if option("host") == "" {
@@ -269,20 +280,17 @@ func runVerification() (int, error) {
 		checksAgility(s)
 		checksPolicies(s)
 		checksEnvelope(s)
-		passed, flexible := 0, 0
-		for _, r := range s.records {
-			if r.outcome.isPass() {
-				passed++
-				if !r.outcome.isStandardPass() {
-					flexible++
-				}
-			}
+		for _, of := range askedSuites() {
+			fmt.Printf("%s, %s: %s\n", of.key, c.label(), tallyOf(s.records, of, &c))
 		}
-		fmt.Printf("%s: %d of %d checks pass, %d of them only the flexible way\n", c.label(), passed,
-			len(s.records), flexible)
 		all = append(all, s.records...)
 		leftBehind = append(leftBehind, s.leftBehind...)
 		s.close()
+	}
+
+	fmt.Println("--- result of each suite ---")
+	for _, of := range askedSuites() {
+		fmt.Printf("%s: %s\n", of.key, tallyOf(all, of, nil))
 	}
 
 	r := &run{records: all, configs: configs, server: server, leftBehind: leftBehind,

@@ -27,14 +27,14 @@ var (
 )
 
 func checksEnvelope(s *session) {
-	s.check(areaAgility, "Envelope: seal and open", "an Active AES-256 key",
+	s.check(areaEnvelope, "Envelope: seal and open", "an Active AES-256 key",
 		"Create; Activate; Encrypt (the data key, AES-GCM); Decrypt", envelopeSealAndOpen)
-	s.check(areaAgility, "Envelope: a changed byte or another context is refused",
+	s.check(areaEnvelope, "Envelope: a changed byte or another context is refused",
 		"an Active AES-256 key", "Create; Activate; Encrypt; Decrypt (twice)", envelopeChanged)
-	s.check(areaAgility, "Envelope: rewrap to another key", "two Active AES-256 keys",
+	s.check(areaEnvelope, "Envelope: rewrap to another key", "two Active AES-256 keys",
 		"Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt",
 		envelopeRewrap)
-	s.check(areaAgility, "Envelope: rewrap of files, resumable",
+	s.check(areaEnvelope, "Envelope: rewrap of files, resumable",
 		"three files sealed with one Active AES-256 key, moved to another",
 		"Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt",
 		envelopeRewrapFiles)
