@@ -66,8 +66,8 @@ const SKIPS: [&str; 11] = [
     "skipif(",
     ".skip(",
     "skip:",
-    ".Skip(",
-    ".Skipf(",
+    "t.Skip(",
+    "t.Skipf(",
 ];
 
 #[derive(Debug, Default)]
@@ -195,7 +195,7 @@ fn against_the_page(cases: &[Case], page: &str) -> Vec<String> {
             }
         }
         for (language, note) in &case.except {
-            if !page.contains(&format!("\n- **({note})**")) {
+            if is_looked_for(case) && !page.contains(&format!("\n- **({note})**")) {
                 found.push(format!(
                     "{LIST}: `{}`: {PAGE} has no note ({note}), which says why {language} has not it",
                     case.name
@@ -230,14 +230,22 @@ fn walk(folder: &Path, visit: &mut impl FnMut(&Path, &str)) -> Result<(), String
 fn of_file(file: &str, source: &str, cases: &[Case]) -> Vec<Test> {
     let extension = file.rsplit('.').next().unwrap_or_default();
     let lines: Vec<&str> = source.lines().map(str::trim).collect();
+    let indent: Vec<usize> = source
+        .lines()
+        .map(|line| line.len() - line.trim_start().len())
+        .collect();
     let starts: Vec<(usize, String)> = lines
         .iter()
         .enumerate()
         .filter_map(|(at, line)| Some((at, name_of(extension, line)?)))
         .collect();
     let mut tests = Vec::new();
-    for (index, (at, name)) in starts.iter().enumerate() {
-        let end = starts.get(index + 1).map_or(lines.len(), |next| next.0);
+    for (at, name) in &starts {
+        // It ends at the first line as far left as its own: the brace that
+        // closes it or, in Python, what follows. One that opens it does not.
+        let last =
+            |line: &usize| indent[*line] <= indent[*at] && !["", "{"].contains(&lines[*line]);
+        let end = (at + 1..lines.len()).find(last).unwrap_or(lines.len());
         // The attributes over a test are its own, and not of the one before.
         let above = lines[..*at]
             .iter()
@@ -413,13 +421,19 @@ mod tests {
     fn a_test_is_found_in_the_form_of_each_language() {
         let cases = cases(ONE).unwrap();
         for (file, source) in [
-            ("a.rs", "#[test]\nfn common_a_b() {\n    rows(\"a_b\");"),
+            (
+                "a.rs",
+                "#[test]\nfn common_a_b() {\n    rows(\"a_b\");\n}\n#[ignore]",
+            ),
             ("a.java", "@Test\nvoid commonAB() {\n rows(\"a_b\");"),
             (
                 "a.cs",
-                "[Fact]\npublic async Task CommonAB()\n Rows(\"a_b\");",
+                "[Fact]\npublic async Task CommonAB()\n{\n Rows(\"a_b\");\n}\n[Fact(Skip = 1)]",
             ),
-            ("a.py", "def test_common_a_b() -> None:\n rows(\"a_b\")"),
+            (
+                "a.py",
+                "def test_common_a_b() -> None:\n rows(\"a_b\")\n\n@skipif(1)",
+            ),
             ("a.go", "func TestCommonAB(t *testing.T) {\n rows(\"a_b\")"),
             ("a.ts", "test('common_a_b', () => {\n rows('a_b');"),
             ("a.cpp", "{\"common_a_b\", [&] {\n rows(\"a_b\");"),
@@ -449,7 +463,7 @@ mod tests {
             ),
             (
                 "a.go",
-                "func TestCommonAB(t *testing.T) {\n\"a_b\"\nt.Skip()",
+                "func TestCommonAB(t *testing.T) {\n \"a_b\"\n t.Skip()",
                 "is skipped, or can be",
             ),
             (

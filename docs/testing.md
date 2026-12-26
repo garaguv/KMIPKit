@@ -488,6 +488,50 @@ The tests build it with cargo and are skipped where there is none.
 `go --check` and `node --check` fail if the generated part of a binding is not
 what the C headers and `spec/` generate: after `cargo xtask ffi`, run all six.
 
+## The common tests
+
+What every language has to do the same is in one list,
+[`tests/common/cases.txt`](../tests/common/cases.txt): for each case a name, what
+is done and what has to happen. Each language has one test for each case, under
+the name of the case as that language writes names:
+
+| | The test of `batch_that_is_empty` |
+|---|---|
+| Rust | `fn common_batch_that_is_empty()` |
+| C | `static void common_batch_that_is_empty(void)`, called |
+| Java | `void commonBatchThatIsEmpty()` |
+| C# | `public void CommonBatchThatIsEmpty()` |
+| C++ | `{"common_batch_that_is_empty", ...}` in the list of a suite |
+| Python | `def test_common_batch_that_is_empty()` |
+| Go | `func TestCommonBatchThatIsEmpty` |
+| Node.js | `test('common_batch_that_is_empty', ...)` |
+
+`cargo xtask check` fails when a language lacks a case, has it twice, skips it,
+or has one that the list does not name, and when a test does not name the data
+that the list has for it. It reads the source and runs nothing: what that does
+not prove is in [decision 0081](decisions/0081-one-list-of-tests-for-every-language.md).
+
+To add a case, in the same change as the behaviour:
+
+1. Write it in the list. Its first lines say how, and `row` is the start of a row
+   of [what each language has](languages.md). If it can be said with data (an
+   input and what it gives), put it in `data`, and every test reads it.
+2. Write its test in the eight languages. One that does just that already is
+   renamed, not written again. Most are in the file `common_cases` of each
+   package.
+3. If the platform of a language cannot have it, try it first. Then `except` names
+   the language and the note of [what each language has](languages.md#notes) that
+   says why.
+4. Run `cargo xtask common-tests`, which writes in that page the cases of each
+   row, and `cargo xtask check`.
+
+A case says `server none` if it needs none, or a transport of the test's own;
+`server test` if it needs `kmipkit-test-server`; and `server any` if any server of
+KMIP will do. The last ones are not tests of a package but checks of the
+[verification programs](../verifications/README.md), and `xtask check` does not
+look for them here. What only repeats a decision of the C library, which seven
+languages share, needs no case: a test of the C library is enough.
+
 ## Continuous integration
 
 Fourteen workflows in [`.github/workflows/`](../.github/workflows) check
