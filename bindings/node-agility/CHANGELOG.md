@@ -41,7 +41,7 @@ follow [Semantic Versioning](https://semver.org/) as
   certificate from memory or in PKCS#12, credentials, a profile). It needs
   `kmipkit_agility_c` 1.3.0.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
-  of each: `policies` (`Policies` in C#).
+  of each: `CentralServer.policies`. It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

@@ -42,8 +42,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   one, over any connection (HTTPS, JSON, XML, a certificate from memory or in
   PKCS#12, credentials, a profile). It needs `kmipkit_agility_c` 1.3.0.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
-  of each: `policies` (`Policies` in C#).
-- `check_async` of a policy is `check` over an `AsyncPool`.
+  of each: `CentralServer.policies`. It needs `kmipkit_agility_c` 1.3.0.
+- `Policy.check_async` is `check` over an `AsyncPool`.
 
 ### Fixed
 
@@ -73,6 +73,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
   valid. C and the languages over it read another name, U+FFFD in its place, which could be that
   of another recipe.
+- A listener that sets the listener of another guard or store is refused, as one that sets its
+  own was: two that set each other's from two threads waited for ever.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 - A duration of a store or of a central server that is a whole number of milliseconds is that
