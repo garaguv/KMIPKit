@@ -328,6 +328,13 @@ fn common_hook_that_throws() {
     assert!(received(&shared).is_empty());
 }
 
+#[test]
+fn common_trace_that_throws() {
+    let (mut client, _) = in_memory();
+    client.set_trace(|_| panic!("the trace panics"));
+    client.send(&DiscoverVersionsRequest::default()).unwrap();
+}
+
 struct Gone;
 
 impl Transport for Gone {
@@ -653,6 +660,29 @@ impl Read for Pieces<'_> {
         let most = self.most.min(buffer.len());
         self.left.read(&mut buffer[..most])
     }
+}
+
+#[test]
+fn common_envelope_vectors() {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/envelope/vectors");
+    let folder = std::path::Path::new(folder);
+    let list = fs::read_to_string(folder.join("vectors.txt")).unwrap();
+    let (mut valid, mut invalid) = (0, 0);
+    for line in list.lines().filter(|line| !line.starts_with('#')) {
+        let words: Vec<&str> = line.split(' ').collect();
+        let info = envelope::info(&fs::read(folder.join(words[1])).unwrap());
+        if words[0] == "invalid" {
+            assert_eq!(info.unwrap_err().kind(), ErrorKind::Integrity, "{line}");
+            invalid += 1;
+            continue;
+        }
+        let info = info.unwrap();
+        assert_eq!(info.key, "vector-kms-key", "{line}");
+        assert_eq!(info.segment_size.to_string(), words[2], "{line}");
+        assert_eq!(info.plaintext_size as usize, hex(words[6]).len(), "{line}");
+        valid += 1;
+    }
+    assert!(valid >= 8 && invalid >= 11, "{valid} {invalid}");
 }
 
 #[test]

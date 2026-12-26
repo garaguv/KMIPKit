@@ -137,7 +137,7 @@ then The request fails, and nothing was sent.
 case trace_that_throws
 row A log, and an event for each call and each wait
 server none
-except rust,c 42
+except c 42
 do Sends a request over a transport of the program, with a trace that throws.
 then The request has its answer: the call goes on.
 
@@ -261,7 +261,7 @@ row Envelope encryption: values
 server none
 file docs/envelope/vectors/vectors.txt
 do Reads what each file says of itself (`info`).
-then It is what its line says, and each invalid one is an error of the kind Integrity.
+then Its key is `vector-kms-key`, and its segment size and the size of its plaintext are those of its line. Each invalid one is an error of the kind Integrity.
 
 case envelope_streams_in_pieces
 row Envelope encryption
@@ -372,7 +372,7 @@ then The report is complete and has that object only; the new one has the same b
 case probe_scenarios
 row Measuring what a server needs
 server test
-file crates/kmipkit-probe/tests/scenarios/README.md
+file crates/kmipkit-probe/tests/scenarios
 do Probes the server of each scenario.
 then The result is the one of the scenario, and the server is left as it was.
 
@@ -381,9 +381,9 @@ then The result is the one of the scenario, and the server is left as it was.
 case agility_inventory_as_it_is_now
 row The CSV and the CBOM of an inventory that the program filtered
 server none
-do Makes an inventory of one key whose name is that of the line, and writes its CSV.
+do Takes an inventory of one key, which the program made or read, gives that key the name of the line and no other, and writes its CSV.
 then It has two lines, and the second one has the text of the line.
-data 616e20226f746865722220c3a9 2c22616e2022226f7468657222222022c3a9
+data 616e20226f746865722220c3a9 2c22616e2022226f74686572222220c3a9222c
 
 case agility_status_that_needs_a_person
 row Its status, field by field
