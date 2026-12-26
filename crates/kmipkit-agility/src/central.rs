@@ -1708,7 +1708,7 @@ fn respond(
     let asked = message.as_ref().ok();
     let asked = asked.and_then(|message| message.header.maximum_response_size);
     let room = asked.and_then(|size| usize::try_from(size).ok());
-    let most = room.unwrap_or(usize::MAX).min(limits.max_message_size);
+    let most = room.unwrap_or(usize::MAX).min(limits.size());
     let response = match message {
         Ok(message) => {
             let version = message.header.version;

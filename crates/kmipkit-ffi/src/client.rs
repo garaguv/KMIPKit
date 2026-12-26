@@ -27,7 +27,7 @@ use kmipkit::ttlv::{self, Limits};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
 use kmipkit::{Client, Secret, Version};
 
-use crate::item::{self, decode_whole, kmip_item};
+use crate::item::{self, kmip_item};
 use crate::memory::{self, kmip_bytes, kmip_list};
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
@@ -991,7 +991,7 @@ pub unsafe extern "C" fn kmip_verdict_fill(
             .map(Zeroizing::new)
             .ok_or_else(|| Failure::argument("message is required"))?;
         // Why, and what the failure knows of it as values.
-        let read = decode_whole(&bytes)
+        let read = ttlv::decode(&bytes)
             .map_err(|e| Box::new((e.to_string(), Failure::detailed(&e))))
             .and_then(|tree| {
                 RequestMessage::decode(&tree)

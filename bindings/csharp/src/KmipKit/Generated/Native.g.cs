@@ -141,6 +141,9 @@ internal static unsafe partial class Native
     internal static partial nint kmip_item_name_reference(uint tag, nint text);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_item_text_of(uint tag, uint itemType, nint text, nuint len);
+
+    [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
     internal static partial bool kmip_item_add(nint parent, nint child);
 
@@ -1131,6 +1134,7 @@ internal static unsafe partial class Native
         "kmip_item_mask",
         "kmip_item_reference",
         "kmip_item_name_reference",
+        "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
         "kmip_item_free",

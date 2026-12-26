@@ -249,7 +249,7 @@ pub(crate) mod tests {
         let bytes: Vec<u8> = digits
             .map(|pair| u8::from_str_radix(str::from_utf8(pair).unwrap(), 16).unwrap())
             .collect();
-        crate::item::decode_whole(&bytes).unwrap()
+        kmipkit::ttlv::decode(&bytes).unwrap()
     }
 
     pub(crate) fn attribute(hex: &str) -> Attribute {

@@ -21,6 +21,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   its operation and how long it had taken. Such a call left no event before, and so no
   measure and no span: `telemetry::Telemetry` now records it as a call with `error.type`
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
+- `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
+  reported no more, while it lives and the others go on, as in the other languages.
 
 ### Fixed
 
@@ -63,6 +65,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- `ttlv::decode` reads an item of any size, as the other languages do: its bytes are in memory
+  already. One of more than 16 MiB was refused. `ttlv::decode_with` is for bytes the program
+  does not trust, and JSON and XML keep their 16 MiB.
+- A field of `ttlv::Limits` that is 0 is its default, 16 MiB or 64 levels, as in the other
+  languages. Nothing at all was read with it.
 
 ### Added
 

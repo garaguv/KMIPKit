@@ -135,7 +135,7 @@ functions (KMIP §10.1 in all three versions).
 - **Lenient where it is silent:** the content of padding bytes is not checked
   (the encoder always writes zeros).
 - **Bounded:** `Limits` caps message size (16 MiB) and nesting depth (64) by
-  default, and the depth is never more than `Limits::DEEPEST` (128), so that
+  default (`decode`, for bytes in memory already, caps only the depth), and the depth is never more than `Limits::DEEPEST` (128), so that
   no message can overflow the stack; `message_length` reads a header to frame messages on a stream.
 - **Erased:** dropping a `Value` overwrites its bytes and text with zeros,
   and `encode` allocates its buffer once. See [secrets.md](secrets.md).

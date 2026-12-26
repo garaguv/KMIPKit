@@ -677,6 +677,25 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ITEM_TEXT_OF =
+        Library.function("kmip_item_text_of", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG));
+
+    /**
+     * A text of {@code len} bytes, of the type {@code item_type} says:
+     * {@code KMIP_ITEM_TYPE_TEXT_STRING}, {@code KMIP_ITEM_TYPE_IDENTIFIER},
+     * {@code KMIP_ITEM_TYPE_REFERENCE} or {@code KMIP_ITEM_TYPE_NAME_REFERENCE}. It may have
+     * zero bytes, which C text cannot hold: what {@code kmip_item_get_text} gives of an
+     * item that was read is written again as it was. Null if {@code text} is null or
+     * not UTF-8, or {@code item_type} is none of those. From 1.4.0 on.
+     */
+    static MemorySegment kmip_item_text_of(int tag, int itemType, MemorySegment text, long len) {
+        try {
+            return (MemorySegment) KMIP_ITEM_TEXT_OF.invokeExact(tag, itemType, text, len);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ITEM_ADD =
         Library.function("kmip_item_add", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
 
@@ -6334,6 +6353,7 @@ final class Native {
         "kmip_item_mask",
         "kmip_item_reference",
         "kmip_item_name_reference",
+        "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
         "kmip_item_free",

@@ -65,11 +65,7 @@ impl Encoding {
                     error,
                 ))
             };
-            let limits = Limits {
-                max_message_size: usize::MAX,
-                ..Limits::default()
-            };
-            let tree = ttlv::decode_with(message, &limits).map_err(|e| unwritable(&e))?;
+            let tree = ttlv::decode(message).map_err(|e| unwritable(&e))?;
             crate::logging::log_line!(
                 trace,
                 crate::logging::TRANSPORT,
@@ -177,7 +173,7 @@ impl Encoding {
                 path: String::new(),
                 message: format!(
                     "a message of {len} bytes is larger than {} bytes",
-                    limits.max_message_size
+                    limits.size()
                 ),
             },
             answer: None,
@@ -194,7 +190,7 @@ impl Encoding {
             offset: match self {
                 // Where its header says the length.
                 Encoding::Ttlv => 4,
-                _ => limits.max_message_size,
+                _ => limits.size(),
             },
             kind: ttlv::DecodeErrorKind::TooLarge,
         })
@@ -243,7 +239,7 @@ impl Encoding {
             match stream.read(&mut first) {
                 Ok(0) => return Ok(None),
                 Ok(_) if self == Encoding::Ttlv || !first[0].is_ascii_whitespace() => break,
-                Ok(_) if blank == limits.max_message_size => {
+                Ok(_) if blank == limits.size() => {
                     return Err(Error::Framing(ttlv::DecodeError {
                         offset: blank,
                         kind: ttlv::DecodeErrorKind::TooLarge,
@@ -434,9 +430,9 @@ pub(super) fn document_ends(
     let read = last.map_or(read, |last| &read[..=last]);
     // Where a message ends on the stream is the framing's to say, as the
     // length of a TTLV message is.
-    if document.len().saturating_add(read.len()) > limits.max_message_size {
+    if document.len().saturating_add(read.len()) > limits.size() {
         return Err(Error::Framing(ttlv::DecodeError {
-            offset: limits.max_message_size,
+            offset: limits.size(),
             kind: ttlv::DecodeErrorKind::TooLarge,
         }));
     }

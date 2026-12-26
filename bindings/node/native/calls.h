@@ -30,7 +30,7 @@ static void call_kmip_string_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(char *))f)(a[0].p);
 }
-_Static_assert(sizeof(kmip_error_values) == 208, "kmip_error_values");
+_Static_assert(sizeof(kmip_error_values) == 216, "kmip_error_values");
 _Static_assert(offsetof(kmip_error_values, size) == 0, "kmip_error_values.size");
 _Static_assert(offsetof(kmip_error_values, requested_identifier) == 8, "kmip_error_values.requested_identifier");
 _Static_assert(offsetof(kmip_error_values, answered_identifier) == 16, "kmip_error_values.answered_identifier");
@@ -57,6 +57,8 @@ _Static_assert(offsetof(kmip_error_values, profile_file) == 176, "kmip_error_val
 _Static_assert(offsetof(kmip_error_values, profile_line) == 184, "kmip_error_values.profile_line");
 _Static_assert(offsetof(kmip_error_values, profile_column) == 192, "kmip_error_values.profile_column");
 _Static_assert(offsetof(kmip_error_values, profile_key) == 200, "kmip_error_values.profile_key");
+_Static_assert(offsetof(kmip_error_values, missing) == 208, "kmip_error_values.missing");
+_Static_assert(offsetof(kmip_error_values, unexpected) == 209, "kmip_error_values.unexpected");
 static void call_kmip_error_status(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_error *))f)(a[0].p);
@@ -224,6 +226,10 @@ static void call_kmip_item_reference(void *f, const value *a, value *r) {
 static void call_kmip_item_name_reference(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_item * (*)(uint32_t, const char *))f)((uint32_t)a[0].u, a[1].p);
+}
+static void call_kmip_item_text_of(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((kmip_item * (*)(uint32_t, uint32_t, const char *, size_t))f)((uint32_t)a[0].u, (uint32_t)a[1].u, a[2].p, (size_t)a[3].u);
 }
 static void call_kmip_item_add(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3850,6 +3856,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_item_mask", call_kmip_item_mask, "uu", 'p'},
     {"kmip_item_reference", call_kmip_item_reference, "up", 'p'},
     {"kmip_item_name_reference", call_kmip_item_name_reference, "up", 'p'},
+    {"kmip_item_text_of", call_kmip_item_text_of, "uupz", 'p'},
     {"kmip_item_add", call_kmip_item_add, "pp", 'b'},
     {"kmip_item_clone", call_kmip_item_clone, "p", 'p'},
     {"kmip_item_free", call_kmip_item_free, "p", 'v'},

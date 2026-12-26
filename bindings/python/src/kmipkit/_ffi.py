@@ -155,6 +155,8 @@ class kmip_error_values(Structure):
         ("profile_line", c_size_t),
         ("profile_column", c_size_t),
         ("profile_key", c_char_p),
+        ("missing", c_bool),
+        ("unexpected", c_bool),
     ]
 
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
@@ -3011,6 +3013,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_mask": (c_void_p, (c_uint32, c_uint32)),
     "kmip_item_reference": (c_void_p, (c_uint32, c_char_p)),
     "kmip_item_name_reference": (c_void_p, (c_uint32, c_char_p)),
+    "kmip_item_text_of": (c_void_p, (c_uint32, c_uint32, c_char_p, c_size_t)),
     "kmip_item_add": (c_bool, (c_void_p, c_void_p)),
     "kmip_item_clone": (c_void_p, (c_void_p,)),
     "kmip_item_free": (None, (c_void_p,)),

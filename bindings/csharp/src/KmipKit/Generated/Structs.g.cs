@@ -78,6 +78,8 @@ internal unsafe struct KmipErrorValues
     public nuint ProfileLine;
     public nuint ProfileColumn;
     public nint ProfileKey;
+    public byte Missing;
+    public byte Unexpected;
 }
 
 [StructLayout(LayoutKind.Sequential)]

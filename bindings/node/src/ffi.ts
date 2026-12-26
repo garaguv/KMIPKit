@@ -56,7 +56,7 @@ export const kmip_buffer = {
 } as const;
 
 export const kmip_error_values = {
-  size: 208,
+  size: 216,
   fields: {
     size: [0, 'z'],
     requested_identifier: [8, 'p'],
@@ -84,6 +84,8 @@ export const kmip_error_values = {
     profile_line: [184, 'z'],
     profile_column: [192, 'z'],
     profile_key: [200, 'p'],
+    missing: [208, 'b'],
+    unexpected: [209, 'b'],
   },
 } as const;
 
@@ -3163,6 +3165,7 @@ export interface Functions {
   kmip_item_mask(tag: number, bits: number): Pointer | null;
   kmip_item_reference(tag: number, text: Memory): Pointer | null;
   kmip_item_name_reference(tag: number, text: Memory): Pointer | null;
+  kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number): Pointer | null;
   kmip_item_add(parent: Memory, child: Memory): boolean;
   kmip_item_clone(item: Memory): Pointer | null;
   kmip_item_free(item: Memory): undefined;

@@ -412,6 +412,12 @@ mod xml {
         );
         let big = format!("<Name type=\"TextString\" value=\"{}\"/>", "a".repeat(1024));
         assert!(decode_with(&big, &limits).is_err());
+        // 0 is the default of each.
+        let none = Limits {
+            max_message_size: 0,
+            max_depth: 0,
+        };
+        assert!(decode_with(&big, &none).is_ok());
 
         let mut item = Ttlv::structure(Tag::RequestMessage, vec![]);
         for _ in 0..Limits::default().max_depth {
@@ -603,6 +609,12 @@ mod json {
             "a".repeat(1024)
         );
         assert!(decode_with(&big, &limits).is_err());
+        // 0 is the default of each.
+        let none = Limits {
+            max_message_size: 0,
+            max_depth: 0,
+        };
+        assert!(decode_with(&big, &none).is_ok());
     }
 }
 

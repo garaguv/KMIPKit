@@ -117,8 +117,9 @@ the vendors of a `codec::Naming` by its name instead of its number
 ([vendors](vendors.md#json-and-xml)).
 
 An item is read from bytes with `ttlv::decode`, and from the text of JSON
-or XML with `codec::json::decode` and `codec::xml::decode`: within 16 MiB
-and 64 levels of nesting. For data the program does not trust,
+or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size
+(from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of
+nesting. For data the program does not trust,
 `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and
 `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the
 program's own ([settings](settings.md#limits)): what is beyond either

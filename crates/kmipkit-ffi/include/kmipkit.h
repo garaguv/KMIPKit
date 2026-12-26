@@ -667,6 +667,15 @@ typedef struct kmip_error_values {
      * The key the problem is in: `"settings[2].value"`.
      */
     const char *profile_key;
+    /**
+     * Whether the item `tag` is missing in the structure `parent_tag`.
+     */
+    bool missing;
+    /**
+     * Whether the item `tag` does not belong in the structure `parent_tag`, or
+     * is in it more times than KMIP allows.
+     */
+    bool unexpected;
 } kmip_error_values;
 
 /**
@@ -1136,6 +1145,16 @@ kmip_item *kmip_item_reference(uint32_t tag, const char *text);
  * A Name Reference (KMIP 3.0).
  */
 kmip_item *kmip_item_name_reference(uint32_t tag, const char *text);
+
+/**
+ * A text of `len` bytes, of the type `item_type` says:
+ * `KMIP_ITEM_TYPE_TEXT_STRING`, `KMIP_ITEM_TYPE_IDENTIFIER`,
+ * `KMIP_ITEM_TYPE_REFERENCE` or `KMIP_ITEM_TYPE_NAME_REFERENCE`. It may have
+ * zero bytes, which C text cannot hold: what `kmip_item_get_text` gives of an
+ * item that was read is written again as it was. Null if `text` is null or
+ * not UTF-8, or `item_type` is none of those. From 1.4.0 on.
+ */
+kmip_item *kmip_item_text_of(uint32_t tag, uint32_t item_type, const char *text, size_t len);
 
 /**
  * Adds `child` at the end of the structure `parent`, which becomes its

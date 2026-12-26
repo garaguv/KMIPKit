@@ -146,6 +146,10 @@ says so, and the heading of the release gives the new number.
 - `kmipkit_otel.h`, beside `kmipkit.h`: an optional adapter that makes metrics and spans of
   every call through opentelemetry-cpp, for a program in C. The library does not depend on it
   ([docs/c/telemetry.md](../../docs/c/telemetry.md#opentelemetry)).
+- `kmip_item_text_of`: an item whose text is given with its length, so that one with a zero byte,
+  which was read, can be written again.
+- `missing` and `unexpected` in `kmip_error_values`: whether the item `tag` is what the structure
+  `parent_tag` lacks, or what does not belong in it.
 
 ### Changed
 

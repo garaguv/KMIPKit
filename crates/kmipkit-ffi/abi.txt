@@ -991,6 +991,8 @@ struct-sized kmip_error_values
     size_t profile_line
     size_t profile_column
     const char * profile_key
+    bool missing
+    bool unexpected
 struct-sized kmip_event
     size_t size
     uint32_t kind
@@ -1248,6 +1250,7 @@ function kmip_item_structure(uint32_t) -> kmip_item *
 function kmip_item_symmetric_key(kmip_item *) -> kmip_item *
 function kmip_item_tag(const kmip_item *) -> uint32_t
 function kmip_item_text(uint32_t, const char *) -> kmip_item *
+function kmip_item_text_of(uint32_t, uint32_t, const char *, size_t) -> kmip_item *
 function kmip_item_type(const kmip_item *) -> uint32_t
 function kmip_item_unique_identifier(uint32_t, const char *, uint32_t) -> kmip_item *
 struct-sized kmip_join_split_key_request

@@ -8,7 +8,8 @@ use crate::spec::{Enumeration, ItemType};
 /// Bounds that protect the decoder against hostile or broken input.
 ///
 /// It is `#[non_exhaustive]`, so that a bound added later is not a breaking
-/// change: start from `Limits::default()` and change the fields wanted.
+/// change: start from `Limits::default()` and change the fields wanted. A field
+/// of 0 is its default, as in the other languages.
 ///
 /// ```
 /// let mut limits = kmipkit::ttlv::Limits::default();
@@ -17,10 +18,11 @@ use crate::spec::{Enumeration, ItemType};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Limits {
-    /// Largest accepted message, in bytes, including its header.
+    /// Largest accepted message, in bytes, including its header. 0: 16 MiB,
+    /// the default.
     pub max_message_size: usize,
     /// Deepest accepted nesting of structures (the outermost item is depth 1),
-    /// in TTLV, JSON and XML alike.
+    /// in TTLV, JSON and XML alike. 0: 64, the default.
     ///
     /// At most [`Limits::DEEPEST`] (128): a larger value is taken as 128.
     /// The decoders recurse once per level, so a deeper message could
@@ -37,10 +39,25 @@ impl Limits {
     /// for the stack).
     pub const DEEPEST: usize = 128;
 
-    /// The nesting the decoders accept: `max_depth`, at most
-    /// [`DEEPEST`](Limits::DEEPEST).
+    const SIZE: usize = 16 * 1024 * 1024;
+    const DEPTH: usize = 64;
+
+    /// The size the decoders accept: `max_message_size`, or its default if 0.
+    #[doc(hidden)]
+    pub fn size(&self) -> usize {
+        match self.max_message_size {
+            0 => Limits::SIZE,
+            size => size,
+        }
+    }
+
+    /// The nesting the decoders accept: `max_depth`, or its default if 0, at
+    /// most [`DEEPEST`](Limits::DEEPEST).
     pub(crate) fn depth(&self) -> usize {
-        self.max_depth.min(Limits::DEEPEST)
+        match self.max_depth {
+            0 => Limits::DEPTH,
+            depth => depth.min(Limits::DEEPEST),
+        }
     }
 }
 
@@ -48,20 +65,28 @@ impl Default for Limits {
     /// 16 MiB and 64 levels: far above what real KMIP messages need.
     fn default() -> Limits {
         Limits {
-            max_message_size: 16 * 1024 * 1024,
-            max_depth: 64,
+            max_message_size: Limits::SIZE,
+            max_depth: Limits::DEPTH,
         }
     }
 }
 
-/// Decodes exactly one item from `bytes`, with the default [`Limits`].
+/// Decodes exactly one item from `bytes`, however many: they are in memory
+/// already, and their size was limited where they came from (a connection:
+/// `max_message_size`). The nesting keeps its default limit, 64 levels, which
+/// protects the stack. [`decode_with`] is for bytes the program does not trust.
 pub fn decode(bytes: &[u8]) -> Result<Ttlv, DecodeError> {
-    decode_with(bytes, &Limits::default())
+    let limits = Limits {
+        max_message_size: usize::MAX,
+        ..Limits::default()
+    };
+    decode_with(bytes, &limits)
 }
 
-/// Decodes exactly one item from `bytes`. Trailing bytes are an error.
+/// Decodes exactly one item from `bytes`, within `limits`. Trailing bytes are
+/// an error.
 pub fn decode_with(bytes: &[u8], limits: &Limits) -> Result<Ttlv, DecodeError> {
-    if bytes.len() > limits.max_message_size {
+    if bytes.len() > limits.size() {
         return Err(DecodeError::at(0, DecodeErrorKind::TooLarge));
     }
     let mut reader = Reader { bytes, limits };
@@ -85,7 +110,7 @@ pub fn message_length(header: &[u8; HEADER_LEN], limits: &Limits) -> Result<usiz
     let total = usize::try_from(length)
         .ok()
         .and_then(|l| l.checked_add(HEADER_LEN))
-        .filter(|t| *t <= limits.max_message_size)
+        .filter(|t| *t <= limits.size())
         .ok_or(DecodeError::at(4, DecodeErrorKind::TooLarge))?;
     Ok(total)
 }
