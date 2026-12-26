@@ -131,7 +131,10 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// Null when no connection is open (after a failure, until the next request opens another) or the transport is not TLS.
     /// </summary>
     public TlsDetails? TlsDetails() =>
-        _lock.Use(h => KmipKit.TlsDetails.Read(which => Native.kmip_client_copy_tls_detail(h, which)));
+        _lock.Use(h => KmipKit.TlsDetails.Of(
+            Native.kmip_client_copy_tls_detail(h, Abi.TlsDetailVersion),
+            Native.kmip_client_copy_tls_detail(h, Abi.TlsDetailCipherSuite),
+            Native.kmip_client_copy_tls_detail(h, Abi.TlsDetailGroup)));
 
     /// <summary>Sends a request and waits for its response.</summary>
     public TResponse Send<TResponse>(Request<TResponse> request) where TResponse : Response =>

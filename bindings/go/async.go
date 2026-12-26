@@ -158,9 +158,9 @@ func (p *AsyncPool) Version() Version { return p.version }
 func (p *AsyncPool) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := p.with(func(pool *C.kmip_async_pool) error {
-		details = readTLSDetails(func(which C.uint32_t) *C.char {
-			return C.kmipkit_go_async_pool_copy_tls_detail(pool, which)
-		})
+		var version, suite, group *C.char
+		C.kmipkit_go_async_pool_copy_tls_details(pool, &version, &suite, &group)
+		details = takeTLSDetails(version, suite, group)
 		return nil
 	})
 	return details, err == nil && details.Version != ""

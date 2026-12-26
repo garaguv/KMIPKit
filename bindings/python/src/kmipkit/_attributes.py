@@ -6,7 +6,7 @@ adds each, and a property reads it."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from .constants import Tag
 from .item import Item
@@ -32,6 +32,18 @@ if TYPE_CHECKING:
     )
 
 _T = TypeVar("_T")
+
+
+def _item_of(value: Any, structure: type[Any]) -> Item:
+    if not isinstance(value, structure):
+        raise TypeError(f"expected {structure.__name__}, not {type(value).__name__}")
+    item: Item = value.to_item()
+    return item
+
+
+def _mask(item: Item) -> int | None:
+    bits = item.get_integer()
+    return None if bits is None else bits & 0xFFFFFFFF
 
 
 class StandardAttributes:
@@ -64,7 +76,9 @@ class StandardAttributes:
 
     def add_alternative_name(self, value: AlternativeName) -> Attributes:
         """*Alternative Name*."""
-        return self._list().add_item(value.to_item())
+        from .structures import AlternativeName
+
+        return self._list().add_item(_item_of(value, AlternativeName))
 
     @property
     def alternative_name(self) -> AlternativeName | None:
@@ -90,7 +104,9 @@ class StandardAttributes:
         self, value: ApplicationSpecificInformation
     ) -> Attributes:
         """*Application Specific Information*."""
-        return self._list().add_item(value.to_item())
+        from .structures import ApplicationSpecificInformation
+
+        return self._list().add_item(_item_of(value, ApplicationSpecificInformation))
 
     @property
     def application_specific_information(self) -> ApplicationSpecificInformation | None:
@@ -565,7 +581,9 @@ class StandardAttributes:
         self, value: CryptographicDomainParameters
     ) -> Attributes:
         """*Cryptographic Domain Parameters*."""
-        return self._list().add_item(value.to_item())
+        from .structures import CryptographicDomainParameters
+
+        return self._list().add_item(_item_of(value, CryptographicDomainParameters))
 
     @property
     def cryptographic_domain_parameters(self) -> CryptographicDomainParameters | None:
@@ -591,7 +609,9 @@ class StandardAttributes:
 
     def add_cryptographic_parameters(self, value: CryptographicParameters) -> Attributes:
         """*Cryptographic Parameters*."""
-        return self._list().add_item(value.to_item())
+        from .structures import CryptographicParameters
+
+        return self._list().add_item(_item_of(value, CryptographicParameters))
 
     @property
     def cryptographic_parameters(self) -> CryptographicParameters | None:
@@ -614,7 +634,7 @@ class StandardAttributes:
         Bits of `CryptographicUsageMask`.
         The first one, if there are several.
         """
-        return self._read(Tag.CRYPTOGRAPHIC_USAGE_MASK, Item.get_integer)
+        return self._read(Tag.CRYPTOGRAPHIC_USAGE_MASK, _mask)
 
     def add_deactivation_date(self, value: int) -> Attributes:
         """*Deactivation Date*.
@@ -632,7 +652,9 @@ class StandardAttributes:
 
     def add_deactivation_reason(self, value: DeactivationReason) -> Attributes:
         """*Deactivation Reason*. KMIP 3.0."""
-        return self._list().add_item(value.to_item())
+        from .structures import DeactivationReason
+
+        return self._list().add_item(_item_of(value, DeactivationReason))
 
     @property
     def deactivation_reason(self) -> DeactivationReason | None:
@@ -670,7 +692,9 @@ class StandardAttributes:
 
     def add_digest(self, value: Digest) -> Attributes:
         """*Digest*."""
-        return self._list().add_item(value.to_item())
+        from .structures import Digest
+
+        return self._list().add_item(_item_of(value, Digest))
 
     @property
     def digest(self) -> Digest | None:
@@ -758,7 +782,9 @@ class StandardAttributes:
 
     def add_key_value_location(self, value: KeyValueLocation) -> Attributes:
         """*Key Value Location*."""
-        return self._list().add_item(value.to_item())
+        from .structures import KeyValueLocation
+
+        return self._list().add_item(_item_of(value, KeyValueLocation))
 
     @property
     def key_value_location(self) -> KeyValueLocation | None:
@@ -810,7 +836,9 @@ class StandardAttributes:
 
     def add_link(self, value: Link) -> Attributes:
         """*Link*. KMIP 2.0 and 2.1."""
-        return self._list().add_item(value.to_item())
+        from .structures import Link
+
+        return self._list().add_item(_item_of(value, Link))
 
     @property
     def link(self) -> Link | None:
@@ -1300,7 +1328,7 @@ class StandardAttributes:
         Bits of `ProtectionStorageMask`.
         The first one, if there are several.
         """
-        return self._read(Tag.PROTECTION_STORAGE_MASK, Item.get_integer)
+        return self._read(Tag.PROTECTION_STORAGE_MASK, _mask)
 
     def add_quantum_safe(self, value: bool) -> Attributes:
         """*Quantum Safe*."""
@@ -1315,7 +1343,11 @@ class StandardAttributes:
 
     def add_random_number_generator(self, value: RngParameters) -> Attributes:
         """*Random Number Generator*: the generator that made the object."""
-        return self._list().add_item(Item.structure(Tag.RANDOM_NUMBER_GENERATOR, *value.to_item()))
+        from .structures import RngParameters
+
+        return self._list().add_item(
+            Item.structure(Tag.RANDOM_NUMBER_GENERATOR, *_item_of(value, RngParameters))
+        )
 
     @property
     def random_number_generator(self) -> RngParameters | None:
@@ -1328,7 +1360,9 @@ class StandardAttributes:
 
     def add_revocation_reason(self, value: RevocationReason) -> Attributes:
         """*Revocation Reason*."""
-        return self._list().add_item(value.to_item())
+        from .structures import RevocationReason
+
+        return self._list().add_item(_item_of(value, RevocationReason))
 
     @property
     def revocation_reason(self) -> RevocationReason | None:
@@ -1402,7 +1436,9 @@ class StandardAttributes:
 
     def add_rotate_name(self, value: RotateName) -> Attributes:
         """*Rotate Name*."""
-        return self._list().add_item(value.to_item())
+        from .structures import RotateName
+
+        return self._list().add_item(_item_of(value, RotateName))
 
     @property
     def rotate_name(self) -> RotateName | None:
@@ -1529,7 +1565,9 @@ class StandardAttributes:
 
     def add_usage_limits(self, value: UsageLimits) -> Attributes:
         """*Usage Limits*."""
-        return self._list().add_item(value.to_item())
+        from .structures import UsageLimits
+
+        return self._list().add_item(_item_of(value, UsageLimits))
 
     @property
     def usage_limits(self) -> UsageLimits | None:
@@ -1542,7 +1580,9 @@ class StandardAttributes:
 
     def add_x509_certificate_identifier(self, value: X509CertificateIdentifier) -> Attributes:
         """*X.509 Certificate Identifier*."""
-        return self._list().add_item(value.to_item())
+        from .structures import X509CertificateIdentifier
+
+        return self._list().add_item(_item_of(value, X509CertificateIdentifier))
 
     @property
     def x509_certificate_identifier(self) -> X509CertificateIdentifier | None:
@@ -1555,7 +1595,9 @@ class StandardAttributes:
 
     def add_x509_certificate_issuer(self, value: X509CertificateIssuer) -> Attributes:
         """*X.509 Certificate Issuer*."""
-        return self._list().add_item(value.to_item())
+        from .structures import X509CertificateIssuer
+
+        return self._list().add_item(_item_of(value, X509CertificateIssuer))
 
     @property
     def x509_certificate_issuer(self) -> X509CertificateIssuer | None:
@@ -1568,7 +1610,9 @@ class StandardAttributes:
 
     def add_x509_certificate_subject(self, value: X509CertificateSubject) -> Attributes:
         """*X.509 Certificate Subject*."""
-        return self._list().add_item(value.to_item())
+        from .structures import X509CertificateSubject
+
+        return self._list().add_item(_item_of(value, X509CertificateSubject))
 
     @property
     def x509_certificate_subject(self) -> X509CertificateSubject | None:

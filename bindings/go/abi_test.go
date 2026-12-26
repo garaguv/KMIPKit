@@ -99,7 +99,7 @@ var noWrapper = map[string]string{
 	"kmip_vendor_value_at":                   "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                       "called by shim.c through a reference that may be null",
 	"kmip_async_pool_in_use":                 "called by shim.c through a reference that may be null",
-	"kmip_async_pool_copy_tls_detail":        "called by shim.c through a reference that may be null",
+	"kmip_async_pool_copy_tls_details":       "called by shim.c through a reference that may be null",
 	"kmip_async_pool_cancel":                 "called by shim.c through a reference that may be null",
 	"kmip_envelope_rewrap_files":             "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_rewrapped":           "called by shim.c through a reference that may be null",

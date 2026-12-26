@@ -463,7 +463,7 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
     // What TLS agreed on is read all at once (`client.tlsDetails()`).
     let tls_details_of = match rest {
         "client_copy_tls_detail" => Some("Client"),
-        "async_pool_copy_tls_detail" => Some("AsyncPool"),
+        "async_pool_copy_tls_details" => Some("AsyncPool"),
         _ => None,
     };
     candidates.extend(tls_details_of.map(|class| (class.to_string(), "tlsDetails".to_string())));

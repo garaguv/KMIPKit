@@ -154,7 +154,7 @@ export interface ErrorValues {
   /** What is wrong with the TTLV (`TtlvProblem`); null for any other failure. */
   ttlvProblem: number | null;
   /** The number `ttlvProblem` is about: the length, the boolean, or the levels a message to send
-   * can have. 0 for the others. */
+   * can have. 0 for the others. `JSON.stringify` writes it as a text. */
   ttlvValue: bigint;
   /** The byte of the message where the TTLV is wrong, from 0. Null for any other failure. */
   ttlvOffset: number | null;
@@ -519,11 +519,16 @@ export function errorFrom(status: number, handle: Pointer | null, cause?: unknow
   }
 }
 
-/** A copy of what the error knows as values; null with a library older than the function: an error is
- * made with any. */
+/** `values`, which `JSON.stringify` can write: it has no BigInt. */
+function writable(values: ErrorValues): ErrorValues {
+  return Object.defineProperty(values, 'toJSON', {
+    value: () => ({ ...values, ttlvValue: String(values.ttlvValue) }),
+  });
+}
+
 /** The values of a wait for a connection that the pool gave up, as the library gives them. */
 export function waitedValues(waitedMs: number): ErrorValues {
-  return {
+  return writable({
     requestedIdentifier: null,
     answeredIdentifier: null,
     unreadableAttributes: [],
@@ -549,9 +554,11 @@ export function waitedValues(waitedMs: number): ErrorValues {
     profileLine: 0,
     profileColumn: 0,
     profileKey: null,
-  };
+  });
 }
 
+/** A copy of what the error knows as values; null with a library older than the function: an error is
+ * made with any. */
 function readValues(handle: Pointer): ErrorValues | null {
   const at = library().has('1.4.0') ? lib().kmip_error_get_values(handle) : null;
   if (at === null) return null;
@@ -562,7 +569,7 @@ function readValues(handle: Pointer): ErrorValues | null {
   // Zero is a value when it is what is wrong, and no value otherwise.
   const said = (value: number, wrong: number): number | null =>
     value !== 0 || problem === wrong ? value : null;
-  return {
+  return writable({
     requestedIdentifier: readText(c.get('requested_identifier')),
     answeredIdentifier: readText(c.get('answered_identifier')),
     unreadableAttributes: readNumbers(c.get('unreadable_attributes')),
@@ -588,7 +595,7 @@ function readValues(handle: Pointer): ErrorValues | null {
     profileLine: c.get('profile_line'),
     profileColumn: c.get('profile_column'),
     profileKey: readText(c.get('profile_key')),
-  };
+  });
 }
 
 function readError(status: number, handle: Pointer | null, cause: unknown): KmipError {

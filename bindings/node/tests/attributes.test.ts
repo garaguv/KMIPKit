@@ -76,3 +76,15 @@ test('a structure that cannot be read is an error that names it', () => {
   assert.throws(() => attributes.addUsageLimits({ total: 1 } as never));
   assert.equal(attributes.length, 1);
 });
+
+test('a mask is read with the bits it was given', () => {
+  for (const bits of [0, 0x7fffffff, 0x80000000, 0x80000001, 0xffffffff]) {
+    const mask = bits;
+    const given = new Attributes().addCryptographicUsageMask(mask).addProtectionStorageMask(bits);
+    assert.equal(given.cryptographicUsageMask, bits);
+    assert.equal(given.protectionStorageMask, bits);
+    const again = new Attributes().addCryptographicUsageMask(given.cryptographicUsageMask);
+    assert.equal(again.cryptographicUsageMask, bits);
+  }
+  assert.equal(new Attributes().cryptographicUsageMask, null);
+});

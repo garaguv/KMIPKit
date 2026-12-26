@@ -135,7 +135,8 @@ class Recipe:
     #: nor the mark of the policies, which `Guard.key_request` adds.
     makes: CreateRequest | CreateKeyPairRequest
     #: Its `rotate_every`: how old a key may be before `Guard.rotate_if_due`
-    #: rotates it; None if it is never due.
+    #: rotates it; None if it is never due. `timedelta.max`, to the second, if
+    #: it is more than one holds: the guard goes by what the policy says.
     rotate_every: timedelta | None
 
 

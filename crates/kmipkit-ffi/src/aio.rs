@@ -36,7 +36,7 @@ use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
 use crate::operations::{self, Asked, Structure, Visitor, kmip_call};
 use crate::status::{
-    Failure, KMIP_STATUS_OK, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
+    Failure, KMIP_STATUS_OK, guard, guard_value, guard_void, kmip_error, kmip_status,
 };
 
 /// Called when a request is answered, on the thread of the pool, with the
@@ -497,24 +497,51 @@ pub unsafe extern "C" fn kmip_async_pool_idle(pool_pointer: *const kmip_async_po
     guard_value(0, || pool(pool_pointer).map_or(0, |pool| pool.pool.idle()))
 }
 
-/// What TLS agreed on for the pool's connections, as text for the caller to
-/// free with `kmip_string_free`: `detail` is one of `KMIP_TLS_DETAIL_*`, as
-/// for `kmip_client_copy_tls_detail`. It is that of the connection used
-/// last; while all are in use, that of the last one seen, which there is
-/// from the moment the pool is made. Null when the transport is not TLS, and
-/// in the other cases of `kmip_client_copy_tls_detail`. From 1.4.0 on.
+/// What TLS agreed on for the pool's connections: its version, cipher suite
+/// and key exchange group, as `KMIP_TLS_DETAIL_*` say them, all three of one
+/// connection. It is the one used last; while all are in use, the last one
+/// seen, which there is from the moment the pool is made. Each text is for
+/// the caller to free with `kmip_string_free`, and null when it is not known
+/// (a key exchange may use no group); a place that is null is not written.
+/// False, with the three null, when the transport is not TLS or `pool` is
+/// null. From 1.4.0 on.
+///
+/// # Safety
+/// `pool` is null or a live pool; each place is null or can hold a pointer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_async_pool_copy_tls_detail(
+pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
     pool_pointer: *const kmip_async_pool,
-    detail: u32,
-) -> *mut c_char {
-    guard_pointer(|| {
-        let pool = pool(pool_pointer).ok()?;
+    version: *mut *mut c_char,
+    cipher_suite: *mut *mut c_char,
+    group: *mut *mut c_char,
+) -> bool {
+    let places = [
+        (version, client::KMIP_TLS_DETAIL_VERSION),
+        (cipher_suite, client::KMIP_TLS_DETAIL_CIPHER_SUITE),
+        (group, client::KMIP_TLS_DETAIL_GROUP),
+    ];
+    let places = places.into_iter().filter(|(place, _)| !place.is_null());
+    for (place, _) in places.clone() {
+        // SAFETY: the caller gave a place for a pointer.
+        unsafe { place.write(std::ptr::null_mut()) };
+    }
+    guard_value(false, || {
+        let Ok(pool) = pool(pool_pointer) else {
+            return false;
+        };
         let mut last = pool.tls.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(now) = pool.pool.tls_details() {
             *last = Some(now);
         }
-        client::tls_detail(last.clone()?, detail)
+        let Some(details) = last.clone() else {
+            return false;
+        };
+        for (place, detail) in places {
+            let text = client::tls_detail(&details, detail);
+            // SAFETY: as before.
+            unsafe { place.write(text.unwrap_or(std::ptr::null_mut())) };
+        }
+        true
     })
 }
 
@@ -831,7 +858,7 @@ pub struct kmip_async_transport {
     /// TTLV.
     pub encoding: u32,
     /// As the `tls_version` of `kmip_transport`, for
-    /// `kmip_async_pool_copy_tls_detail`. Null: not TLS, or not said.
+    /// `kmip_async_pool_copy_tls_details`. Null: not TLS, or not said.
     pub tls_version: *const c_char,
     /// As the `tls_cipher_suite` of `kmip_transport`. May be null.
     pub tls_cipher_suite: *const c_char,

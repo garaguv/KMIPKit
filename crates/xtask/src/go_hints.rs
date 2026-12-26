@@ -379,7 +379,7 @@ pub(super) fn file(
     }
     // What TLS agreed on is read all at once.
     table.insert(
-        "kmip_async_pool_copy_tls_detail".into(),
+        "kmip_async_pool_copy_tls_details".into(),
         "AsyncPool.TLSDetails".into(),
     );
     table.insert("kmip_async_pool_cancel".into(), "Pending.Cancel".into());

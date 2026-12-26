@@ -248,7 +248,9 @@ std::optional<TlsDetails> Client::tls_details() const {
     const detail::Use use(state_);
     auto* c = use.handle();
     return detail::tls_details(
-        [c](std::uint32_t which) { return kmip_client_copy_tls_detail(c, which); });
+        {kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_VERSION),
+         kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_CIPHER_SUITE),
+         kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_GROUP)});
 }
 
 void Client::add_credential(const Item& credential) {

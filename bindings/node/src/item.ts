@@ -357,7 +357,7 @@ export class Item {
       const at = arena.bytes(given);
       const names = naming === undefined ? null : namingToC(naming, arena);
       attempt(arena, (error) => {
-        if (size !== 0 || depth !== 0) {
+        if (limits) {
           return lib().kmip_item_decode_with(
             as,
             at,

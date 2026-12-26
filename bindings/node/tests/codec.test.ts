@@ -153,6 +153,12 @@ for (const [name, encoding] of Object.entries(Encoding)) {
       k.InvalidArgument,
     );
     assert.throws(() => Item.decode(whole, encoding, undefined, { maxDepth: -1 }), RangeError);
+    // Limits of 0 are the default ones, and no limits, none for TTLV.
+    const large = Item.bytes(Tag.DATA, Buffer.alloc(2 ** 24)).encode(encoding);
+    for (const zero of [{}, { maxMessageSize: 0, maxDepth: 0 }]) {
+      assert.throws(() => Item.decode(large, encoding, undefined, zero), k.InvalidArgument);
+    }
+    if (encoding === Encoding.TTLV) assert.equal(Item.decode(large).getBytes()?.length, 2 ** 24);
   });
 }
 

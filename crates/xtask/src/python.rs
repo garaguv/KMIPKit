@@ -1028,7 +1028,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_async_pool_copy_tls_detail"
+        "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"
         | "kmip_error_get_values"
         | "kmip_item_decode_with"
@@ -2200,7 +2200,9 @@ fn structure_class(
         if class == "KeyBlock" && name == "key_material" {
             default = Some("None");
         }
-        let value = match (default, field.is_secret()) {
+        // The bytes of a certificate are no secret, but 1.3.0 did not show them.
+        let hidden = field.is_secret() || class == "Certificate" && name == "value";
+        let value = match (default, hidden) {
             (None, false) => String::new(),
             (None, true) => " = field(repr=False)".into(),
             (Some(default), false) => format!(" = {default}"),

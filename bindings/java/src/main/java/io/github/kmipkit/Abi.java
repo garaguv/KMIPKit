@@ -406,7 +406,7 @@ public final class Abi {
 
     /**
      * The TLS version of the connection, as OpenSSL names it ({@code "TLSv1.3"}):
-     * for {@code kmip_client_copy_tls_detail} and {@code kmip_async_pool_copy_tls_detail}.
+     * for {@code kmip_client_copy_tls_detail} and {@code kmip_async_pool_copy_tls_details}.
      */
     public static final int TLS_DETAIL_VERSION = 1;
 

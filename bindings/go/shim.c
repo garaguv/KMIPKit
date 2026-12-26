@@ -405,7 +405,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_incoming_free
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
-#pragma weak kmip_async_pool_copy_tls_detail
+#pragma weak kmip_async_pool_copy_tls_details
 #pragma weak kmip_async_pool_cancel
 #endif
 #define KMIPKIT_GO_C(name) (&name)
@@ -887,11 +887,12 @@ int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool)
     return in_use != NULL ? (int64_t)in_use(pool) : -1;
 }
 
-char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_t detail)
+void kmipkit_go_async_pool_copy_tls_details(const kmip_async_pool *pool, char **version, char **cipher_suite,
+                                            char **group)
 {
-    __typeof__(&kmip_async_pool_copy_tls_detail) copy =
-        KMIPKIT_GO_C(kmip_async_pool_copy_tls_detail);
-    return copy != NULL ? copy(pool, detail) : NULL;
+    __typeof__(&kmip_async_pool_copy_tls_details) copy =
+        KMIPKIT_GO_C(kmip_async_pool_copy_tls_details);
+    if (copy != NULL) copy(pool, version, cipher_suite, group);
 }
 
 size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user)

@@ -439,6 +439,26 @@ int main() {
             KMIP_CHECK_EQ(changed->load(), 0);
             KMIP_CHECK_EQ(old.use_count(), 1L);
         }},
+        {"what_takes_the_context_cannot_change_the_batch_being_sent", [&] {
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            pool.set_trace([](const TraceEvent&) {});
+            auto batch = pool.batch();
+            (void)batch.add(query_operations());
+            // It frees the one being sent.
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     batch = pool.batch();
+                     return nullptr;
+                 },
+                 [](const std::shared_ptr<void>&) -> std::shared_ptr<void> { return nullptr; }});
+            auto results = batch.send_async();
+            set_trace_context({});
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)results.get(); }, ErrorKind::InvalidArgument);
+            // The one it put there is of the program.
+            const auto receipt = batch.add(query_operations());
+            (void)batch.send_async().get().get(receipt);
+        }},
         {"the_trace_of_a_request_runs_as_where_it_was_made", [&] {
             // What a tracing library keeps as current: here, a number of the thread.
             static thread_local int current = 0;

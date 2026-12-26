@@ -683,7 +683,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         older kmipkit_c."""
         with self._life.call() as handle:
             lib = _library.lib_since("1.4.0", "async 1.4.0")
-            return _tls_details(lambda detail: lib.kmip_async_pool_copy_tls_detail(handle, detail))
+            texts = c_void_p(), c_void_p(), c_void_p()
+            lib.kmip_async_pool_copy_tls_details(handle, *map(byref, texts))
+            return _tls_details(text.value for text in texts)
 
     @property
     def in_flight(self) -> int:

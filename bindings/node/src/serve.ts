@@ -600,10 +600,10 @@ export class Incoming {
   async handshake(): Promise<AcceptedConnection> {
     return await keeping(async (keep) => {
       const out = keep.cell('p');
-      const handle = this.#owned.take();
-      await attemptOff(keep, (error) => {
+      await attemptOff(keep, async (error) => {
+        const handle = this.#owned.take();
         try {
-          return off().kmip_incoming_handshake(handle, out.address, error);
+          return await off().kmip_incoming_handshake(handle, out.address, error);
         } catch (failed) {
           // The call did not start (no more threads): the library has not the handle.
           lib().kmip_incoming_free(handle);

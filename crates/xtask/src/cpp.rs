@@ -1448,7 +1448,7 @@ fn generate_c_names_cpp(
             "kmip_async_pool_remove_credential",
             "AsyncPool::remove_credential",
         ),
-        ("kmip_async_pool_copy_tls_detail", "AsyncPool::tls_details"),
+        ("kmip_async_pool_copy_tls_details", "AsyncPool::tls_details"),
         ("kmip_async_pool_add_vendor", "AsyncPool::add_vendor"),
         (
             "kmip_async_pool_set_unreadable_attributes",

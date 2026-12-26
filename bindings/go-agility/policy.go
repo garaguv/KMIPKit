@@ -129,7 +129,9 @@ type Recipe struct {
 	// no name nor the mark of the policies, which Guard.KeyRequest adds.
 	Makes KeyRequest
 	// RotateEvery is its rotate_every: how old a key may be before
-	// Guard.RotateIfDue rotates it; 0 if it is never due.
+	// Guard.RotateIfDue rotates it; 0 if it is never due. 292 years, the
+	// most a Duration holds, if it is more: the guard goes by what the
+	// policy says.
 	RotateEvery time.Duration
 }
 

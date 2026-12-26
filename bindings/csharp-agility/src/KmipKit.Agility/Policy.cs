@@ -16,7 +16,7 @@ namespace KmipKit.Agility;
 /// </param>
 /// <param name="RotateEvery">
 /// Its <c>rotate_every</c>: how old a key may be before <see cref="Guard.RotateIfDue"/> rotates it; null if it is never
-/// due.
+/// due. <see cref="TimeSpan.MaxValue"/> if it is more than one holds: the guard goes by what the policy says.
 /// </param>
 public sealed record Recipe(string Name, KeyRequest Makes, TimeSpan? RotateEvery);
 

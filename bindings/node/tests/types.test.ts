@@ -186,3 +186,15 @@ test('the secrets of what was read are not shown', () => {
     assert.doesNotMatch(text, /hunter2/);
   }
 });
+
+test('a secret given to what was read without it is not shown', () => {
+  const item = types.credentialUsernameAndPassword.toItem({ username: 'ana' });
+  const read = types.credentialUsernameAndPassword.fromItem(item);
+  assert.match(inspect(read), /password: null/);
+  assert.equal((JSON.parse(JSON.stringify(read)) as typeof read).password, null);
+  Object.assign(read, { password: 'hunter2' });
+  for (const text of [inspect(read), inspect({ read }), JSON.stringify(read)]) {
+    assert.match(text, /ana/);
+    assert.doesNotMatch(text, /hunter2/);
+  }
+});

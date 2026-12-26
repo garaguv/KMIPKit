@@ -9,6 +9,7 @@ import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
@@ -124,7 +125,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         /** Null before the library is given the request and once it answers: until then its pool lives. */
         private MemorySegment pool;
         private MemorySegment user;
-        /** What was current where the request was made: it ends with that current too. */
+        /** What was current where the request was made: it ends with that current too, and then lets it go. */
         private Upcalls.Made made = Upcalls.Made.NOTHING;
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
@@ -134,13 +135,14 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
 
         @Override
         public boolean cancel(boolean mayInterruptIfRunning) {
-            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            // The library first: what is chained to this future runs in
+            // super.cancel, and may wait for the request (closing the pool).
             synchronized (this) {
-                if (cancelled && pool != null && Library.has("kmip_async_pool_cancel")) {
+                if (!isDone() && pool != null && Library.has("kmip_async_pool_cancel")) {
                     Native.kmip_async_pool_cancel(pool, user);
                 }
             }
-            return cancelled;
+            return super.cancel(mayInterruptIfRunning);
         }
     }
 
@@ -287,8 +289,13 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * if that fails too, for a future always ends.
      */
     private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
-        Runnable complete = () -> future.made.run(() -> {
-            if (failure != null) {
+        Upcalls.Made made = future.made;
+        future.made = Upcalls.Made.NOTHING;
+        Runnable complete = () -> made.run(() -> {
+            if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
+                // The library may say it before cancel ends the future.
+                future.completeExceptionally(new CancellationException());
+            } else if (failure != null) {
                 future.completeExceptionally(failure);
             } else {
                 future.complete(value);
@@ -601,6 +608,9 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
                 return call.call(pool, marshal, error);
             });
         } catch (Throwable failure) {
+            // The library never had it: nothing to cancel, and nothing to tell with its context.
+            future.given(null, null);
+            future.made = Upcalls.Made.NOTHING;
             Upcalls.unregister(user);
             if (failure instanceof Error serious) {
                 throw serious;
@@ -801,7 +811,15 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * @return the details; empty when the transport is not TLS
      */
     public java.util.Optional<TlsDetails> tlsDetails() {
-        return shared(pool -> TlsDetails.read(which -> Native.kmip_async_pool_copy_tls_detail(pool, which)));
+        return shared(pool -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment version = marshal.pointer();
+                MemorySegment suite = marshal.pointer();
+                MemorySegment group = marshal.pointer();
+                Native.kmip_async_pool_copy_tls_details(pool, version, suite, group);
+                return TlsDetails.of(version.get(ADDRESS, 0), suite.get(ADDRESS, 0), group.get(ADDRESS, 0));
+            }
+        });
     }
 
     /**

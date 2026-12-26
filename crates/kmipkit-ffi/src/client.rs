@@ -2029,7 +2029,7 @@ pub unsafe extern "C" fn kmip_client_version(client: *mut kmip_client) -> u32 {
 }
 
 /// The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-/// for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_detail`.
+/// for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_details`.
 pub const KMIP_TLS_DETAIL_VERSION: u32 = 1;
 /// The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
 pub const KMIP_TLS_DETAIL_CIPHER_SUITE: u32 = 2;
@@ -2056,21 +2056,21 @@ pub unsafe extern "C" fn kmip_client_copy_tls_detail(
     guard_pointer(|| {
         // SAFETY: the caller's promise (kmipkit.h).
         tls_detail(
-            unsafe { kmip_client::of(client) }.ok()?.tls_details()?,
+            &unsafe { kmip_client::of(client) }.ok()?.tls_details()?,
             detail,
         )
     })
 }
 
 /// One of `KMIP_TLS_DETAIL_*` of `details`, as text the caller frees.
-pub(crate) fn tls_detail(details: TlsDetails, detail: u32) -> Option<*mut c_char> {
+pub(crate) fn tls_detail(details: &TlsDetails, detail: u32) -> Option<*mut c_char> {
     let text = match detail {
-        KMIP_TLS_DETAIL_VERSION => details.version,
-        KMIP_TLS_DETAIL_CIPHER_SUITE => details.cipher_suite?,
-        KMIP_TLS_DETAIL_GROUP => details.group?,
+        KMIP_TLS_DETAIL_VERSION => &details.version,
+        KMIP_TLS_DETAIL_CIPHER_SUITE => details.cipher_suite.as_ref()?,
+        KMIP_TLS_DETAIL_GROUP => details.group.as_ref()?,
         _ => return None,
     };
-    Some(memory::owned_text(&text))
+    Some(memory::owned_text(text))
 }
 
 /// Adds a credential sent with every request from now on: a *Credential*
