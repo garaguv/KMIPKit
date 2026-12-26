@@ -5087,7 +5087,9 @@ final class Native {
 
     /**
      * Seals the file {@code source} into the file {@code target}, written to a new file
-     * beside it and renamed at the end: whole or not at all.
+     * beside it and renamed at the end: whole or not at all. If all that fails is
+     * to write that rename to the disk (Unix), the error says that {@code target} was
+     * replaced.
      */
     static int kmip_envelope_seal_file(MemorySegment envelopePointer, MemorySegment client, MemorySegment source, MemorySegment target, MemorySegment context, long contextLen, MemorySegment error) {
         try {
@@ -5104,7 +5106,8 @@ final class Native {
      * Opens the file {@code source} into the file {@code target}. The data is written to
      * a new file beside {@code target} that only its owner may read (on Unix), and
      * renamed to {@code target} only once the last segment is verified: a failure
-     * leaves {@code target} as it was and removes what was written.
+     * leaves {@code target} as it was and removes what was written, but for the one
+     * after the rename, whose error says that {@code target} was replaced.
      */
     static int kmip_envelope_open_file(MemorySegment envelopePointer, MemorySegment client, MemorySegment source, MemorySegment target, MemorySegment context, long contextLen, MemorySegment error) {
         try {
@@ -5119,7 +5122,8 @@ final class Native {
 
     /**
      * {@code kmip_envelope_rewrap} of the file {@code source} into the file {@code target}
-     * (which may be {@code source}), written whole or not at all.
+     * (which may be {@code source}), written whole or not at all. An error after the
+     * rename says that {@code target} was replaced.
      */
     static int kmip_envelope_rewrap_file(MemorySegment envelopePointer, MemorySegment client, MemorySegment source, MemorySegment target, MemorySegment newKey, MemorySegment error) {
         try {
@@ -5182,7 +5186,8 @@ final class Native {
         Library.function("kmip_rewrap_report_failed_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
     /**
-     * How many files failed; they were left as they were. 0 for null.
+     * How many files failed; they were left as they were, unless the error says
+     * that the file was replaced. 0 for null.
      */
     static long kmip_rewrap_report_failed_count(MemorySegment report) {
         try {

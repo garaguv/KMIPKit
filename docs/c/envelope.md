@@ -226,7 +226,9 @@ the last of them: check that `fclose(out)` returns 0 before you trust the file.
 source and the target. The target is written whole or not at all: the bytes
 go to a new file beside it, renamed only at the end. When opening, only its
 owner can read that new file (on Unix), and a failure removes it and leaves
-the target as it was.
+the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```c
 kmip_envelope *envelope = NULL; /* made as above */

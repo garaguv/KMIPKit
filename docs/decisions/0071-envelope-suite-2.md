@@ -180,8 +180,8 @@ is not presented as better.
 **Reuse of a data key.** Each message derives a payload key from its own salt, so the
 messages of one data key do not add their nonces up. The limits of 0054 stay as they are: off by
 default; when on, 1 GiB unless told otherwise, and never more than 2^32 messages and 2^40 bytes. The
-limit of bytes decides whether a message may share the key. What is known only
-at the end (a stream, a file that grew) counts then, so one such message can pass it. The setting
+limit of bytes decides whether a message may share the key. The size of a stream is known only at
+the end and counts then, so one stream can pass it; nothing else uses its data key until it ends. The setting
 `suite` lets go of the data key that is kept, as `segment_size` does: the KMS bound it to the other
 suite.
 

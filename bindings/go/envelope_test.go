@@ -536,11 +536,7 @@ func TestTheVectorsOfSuite2OpenThroughAKMS(t *testing.T) {
 			opened++
 			continue
 		}
-		sealedWith := []byte{}
-		if fields[0] == "changed" {
-			sealedWith = fromHex(fields[2])
-		}
-		if _, err := envelope.Open(client, sealed, sealedWith); kindOf(err) != kmipkit.StatusIntegrity {
+		if _, err := envelope.Open(client, sealed, fromHex(fields[2])); kindOf(err) != kmipkit.StatusIntegrity {
 			t.Fatal(line, err)
 		}
 		refused++

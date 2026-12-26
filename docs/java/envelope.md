@@ -122,7 +122,9 @@ static void sealReport(Client client, Envelope envelope, Path report) throws jav
 `sealFile` and `openFile` take two paths. The target is written to a new
 file beside it and renamed only at the end; when opening, that file can
 be read only by its owner (on Unix), and a failure removes it and leaves
-the target as it was. A file that cannot be read or written is a
+the target as it was. One failure comes later, on Unix: the rename that
+cannot be written to the disk. Its error says that the target was replaced
+([more](../envelope.md#files)). A file that cannot be read or written is a
 `KmipException` of kind `ErrorKind.CONFIGURATION`, not an `IOException`.
 
 ```java

@@ -383,7 +383,7 @@ int main() {
                     KMIP_CHECK(same(out, as_bytes(from_hex(fields.at(4)))));
                     ++opened;
                 } else {
-                    const std::string context = what == "changed" ? from_hex(fields.at(0)) : "";
+                    const std::string context = from_hex(fields.at(0));
                     (void)error_of<IntegrityError>(
                         [&] { (void)envelope.open(client, sealed, context); }, ErrorKind::Integrity);
                     ++refused;

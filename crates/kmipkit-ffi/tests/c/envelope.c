@@ -586,7 +586,7 @@ static void test_vectors_of_suite_2(void)
             continue;
         }
         const int valid = strcmp(kind, "valid") == 0;
-        const char *context_text = valid ? words[3] : strcmp(kind, "changed") == 0 ? words[0] : "-";
+        const char *context_text = valid ? words[3] : words[0];
         uint8_t sealed[4096], context[128], plaintext[128];
         size_t context_len = from_hex(context_text, context);
         size_t plaintext_len = from_hex(valid ? words[4] : "-", plaintext);

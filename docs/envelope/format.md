@@ -81,7 +81,9 @@ one data key only, which AES-GCM alone does not promise.
 ## The payload: STREAM
 
 In suite 1. The data is cut in segments of the segment size; the last has from 1 byte
-to the segment size, or is empty if the data is. Each segment is
+to the segment size, or is empty if the data is. A reader of suite 1 also accepts an
+empty last segment after full ones, although nothing that seals writes it: 1.x always
+did, and what it reads is read for ever. Suite 2 refuses it. Each segment is
 encrypted with AES-256-GCM:
 
 - **key**: the payload key;
@@ -211,8 +213,8 @@ encrypted with the KMS key of the first line, so a server that has it opens them
   the lengths of the table, in segments of 16, and more in segments of another size;
 - `changed <file> <context> <what>`: sealed data with a change that only opening finds: a
   segment moved, lost, repeated, cut, or of other data, a changed nonce, end mark, tag, suite or salt;
-- `invalid <file> <what>`: a payload that cannot be cut as the format says, which `info`
-  refuses too.
+- `invalid <file> <context> <what>`: a payload that cannot be cut as the format says, which
+  `info` refuses too. The context is the right one: it is not why opening fails.
 
 The tests of every language open them against a test server that has that KMS key: the valid ones
 give their data, and the others fail with the kind `Integrity`. OpenSSL makes the nonces of suite 2,

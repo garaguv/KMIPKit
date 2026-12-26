@@ -113,7 +113,9 @@ using (FileStream input = File.OpenRead("report.pdf"), output = File.Create("rep
 `SealFile` and `OpenFile` take two paths. The target is written to a new
 file beside it and renamed only at the end; when opening, that file can
 be read only by its owner (on Unix), and a failure removes it and leaves
-the target as it was.
+the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```csharp
 using var envelope = new Envelope(key);

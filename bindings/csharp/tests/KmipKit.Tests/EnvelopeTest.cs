@@ -381,7 +381,7 @@ public sealed class EnvelopeTest
             }
             else
             {
-                byte[] context = FromHex(fields[0] == "changed" ? fields[2] : "-");
+                byte[] context = FromHex(fields[2]);
                 Assert.Equal(ErrorKind.Integrity,
                     Assert.ThrowsAny<KmipException>(() => envelope.Open(client, sealedData, context)).Kind);
                 refused++;

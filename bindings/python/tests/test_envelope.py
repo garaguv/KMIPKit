@@ -370,9 +370,8 @@ def test_the_vectors_of_suite_2_open_through_a_kms(servers: Servers) -> None:
                 assert envelope.open(client, sealed, from_hex(fields[5])) == from_hex(fields[6])
                 opened += 1
             else:
-                context = from_hex(fields[2]) if fields[0] == "changed" else b""
                 with pytest.raises(Integrity):
-                    envelope.open(client, sealed, context)
+                    envelope.open(client, sealed, from_hex(fields[2]))
                 refused += 1
     assert (opened, refused) == (11, 19)
 

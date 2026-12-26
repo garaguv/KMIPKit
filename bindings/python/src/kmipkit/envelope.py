@@ -99,8 +99,9 @@ class RewrapReport:
     Attributes:
         rewrapped: How many files this run rewrapped.
         already: How many were already under the envelope's key.
-        failed: Each file that failed, in order, with its exception; it was
-            left as it was.
+        failed: Each file that failed, in order, with its exception (one
+            given twice is here once, with its last); it was
+            left as it was, unless the exception says that it was replaced.
     """
 
     rewrapped: int
@@ -493,7 +494,9 @@ class Envelope(Uncopied):
         context: bytes | bytearray | memoryview,
     ) -> None:
         """Seals the file `source` into the file `target`, written beside it
-        and renamed at the end: whole or not at all."""
+        and renamed at the end: whole or not at all. If all that fails is to
+        write that rename to the disk (Unix), the exception says that `target`
+        was replaced."""
         self._file(client, source, target, context, seal=True)
 
     def open_file(
@@ -506,7 +509,8 @@ class Envelope(Uncopied):
         """Opens the file `source` into the file `target`, written to a new
         file beside it that only its owner may read (on Unix) and renamed
         only once the last segment is verified: a failure leaves `target` as
-        it was and removes what was written."""
+        it was and removes what was written, but for the one after the
+        rename, whose exception says that `target` was replaced."""
         self._file(client, source, target, context, seal=False)
 
     def _file(
@@ -531,7 +535,8 @@ class Envelope(Uncopied):
         new_key: str,
     ) -> None:
         """`rewrap` of the file `source` into the file `target`, which may be
-        `source`: whole or not at all."""
+        `source`: whole or not at all. An exception after the rename says that
+        `target` was replaced."""
         s = c_text(os.fspath(source), "source")
         t = c_text(os.fspath(target), "target")
         key = c_text(new_key, "new_key")

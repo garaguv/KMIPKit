@@ -178,7 +178,9 @@ envelope.open_file(&mut client, "report.pdf.sealed", "report-copy.pdf", b"report
 
 A target file is written to a new file beside it and renamed at the end.
 When opening, that file can be read only by its owner (on Unix), and a
-failure removes it and leaves the target as it was.
+failure removes it and leaves the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 **`open_stream` writes data before its end is verified**: each segment is
 authenticated before it is written, but data cut short is found only at

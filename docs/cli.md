@@ -397,7 +397,9 @@ the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the
 next run leaves out and you can delete. A file keeps its permissions, its
 owner and its group; one whose owner or group you may not set fails and is
 left as it was: run the command as root or as the owner of the files
-([more](envelope.md#files)).
+([more](envelope.md#files)). An error that says that the file was replaced means
+that it moved, and that only a power cut could undo it: the next run finds it done
+or moves it again.
 
 The exit status is 1 if anything may still be under the old key, and the
 output says what:

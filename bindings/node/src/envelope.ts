@@ -38,7 +38,8 @@ export interface RewrapReport {
   readonly rewrapped: number;
   /** How many were already under the envelope's key. */
   readonly already: number;
-  /** Each file that failed, in order, with its error; it was left as it was. */
+  /** Each file that failed, in order, with its error (one given twice is here once, with its last);
+   * it was left as it was, unless the error says that it was replaced. */
   readonly failed: ReadonlyMap<string, KmipError>;
 }
 
@@ -443,7 +444,8 @@ export class Envelope {
   }
 
   /** Seals the file `source` into the file `target`, written beside it and renamed at the end: whole or
-   * not at all. */
+   * not at all. If all that fails is to write that rename to the disk (Unix), the error says that
+   * `target` was replaced. */
   async sealFile(
     client: Client,
     source: string,
@@ -455,7 +457,8 @@ export class Envelope {
 
   /** Opens the file `source` into the file `target`, written to a new file beside it that only its
    * owner may read (on Unix) and renamed only once the last segment is verified: a failure leaves
-   * `target` as it was and removes what was written. */
+   * `target` as it was and removes what was written, but for the one after the rename, whose error
+   * says that `target` was replaced. */
   async openFile(
     client: Client,
     source: string,
@@ -484,7 +487,7 @@ export class Envelope {
   }
 
   /** `rewrap` of the file `source` into the file `target`, which may be `source`: whole or not at
-   * all. */
+   * all. An error after the rename says that `target` was replaced. */
   async rewrapFile(client: Client, source: string, target: string, newKey: string): Promise<void> {
     const [from, to, key] = [
       text(source, 'source'),

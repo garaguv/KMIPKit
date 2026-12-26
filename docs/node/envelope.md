@@ -85,7 +85,9 @@ await envelope.close();
 
 The target is written to a new file beside it and renamed at the end: whole
 or not at all. When opening, only its owner can read that file (on Unix), and
-a failure leaves the target as it was.
+a failure leaves the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ### Streams
 

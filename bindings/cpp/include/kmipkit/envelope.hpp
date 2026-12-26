@@ -42,7 +42,7 @@ struct RewrapReport {
     /// How many were already under the envelope's key.
     std::uint64_t already = 0;
     /// Each file that failed, in order, with its error (an `Error`, to rethrow); it was left as
-    /// it was.
+    /// it was, unless the error says that it was replaced.
     std::vector<std::pair<std::string, std::exception_ptr>> failed;
 };
 
@@ -141,15 +141,18 @@ public:
         std::string_view context) const;
 
     /// Seals the file `source` into the file `target`, written beside it and renamed at the
-    /// end: whole or not at all.
+    /// end: whole or not at all. If all that fails is to write that rename to the disk (Unix),
+    /// the error says that `target` was replaced.
     void seal_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
     /// Opens the file `source` into the file `target`, written to a new file beside it that only
     /// its owner may read (on Unix) and renamed only once the last segment is verified: a
-    /// failure leaves `target` as it was and removes what was written.
+    /// failure leaves `target` as it was and removes what was written, but for the one after
+    /// the rename, whose error says that `target` was replaced.
     void open_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
-    /// `rewrap` of the file `source` into the file `target`, which may be `source`.
+    /// `rewrap` of the file `source` into the file `target`, which may be `source`. An error
+    /// after the rename says that `target` was replaced.
     void rewrap_file(Client& client, std::string_view source,
         std::string_view target, std::string_view new_key) const;
     /// Moves the sealed `files` to this envelope's key, in place: what a rotation of the KMS key

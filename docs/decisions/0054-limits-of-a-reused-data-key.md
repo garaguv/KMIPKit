@@ -102,6 +102,8 @@ the same messages.
   key. The byte limit would then be exact. It would take the reuse away from
   programs that have it for streams since 1.1.0. A stream counts at its end;
   the nonces do not depend on it, since the number of messages is exact.
+  Corrected in 1.5.0: streams sealed at once could pass the limit together. Now
+  nothing shares the data key of a stream until it ends, so only one can.
 - **A thread that erases data keys when their time comes.** The library starts
   no threads. They are erased at the next seal or open, or by
   `clear_data_keys`.

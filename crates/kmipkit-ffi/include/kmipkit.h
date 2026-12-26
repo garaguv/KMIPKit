@@ -5749,7 +5749,9 @@ kmip_status kmip_envelope_open_stream(
 
 /**
  * Seals the file `source` into the file `target`, written to a new file
- * beside it and renamed at the end: whole or not at all.
+ * beside it and renamed at the end: whole or not at all. If all that fails is
+ * to write that rename to the disk (Unix), the error says that `target` was
+ * replaced.
  */
 kmip_status kmip_envelope_seal_file(
     kmip_envelope *envelope_pointer,
@@ -5764,7 +5766,8 @@ kmip_status kmip_envelope_seal_file(
  * Opens the file `source` into the file `target`. The data is written to
  * a new file beside `target` that only its owner may read (on Unix), and
  * renamed to `target` only once the last segment is verified: a failure
- * leaves `target` as it was and removes what was written.
+ * leaves `target` as it was and removes what was written, but for the one
+ * after the rename, whose error says that `target` was replaced.
  */
 kmip_status kmip_envelope_open_file(
     kmip_envelope *envelope_pointer,
@@ -5777,7 +5780,8 @@ kmip_status kmip_envelope_open_file(
 
 /**
  * `kmip_envelope_rewrap` of the file `source` into the file `target`
- * (which may be `source`), written whole or not at all.
+ * (which may be `source`), written whole or not at all. An error after the
+ * rename says that `target` was replaced.
  */
 kmip_status kmip_envelope_rewrap_file(
     kmip_envelope *envelope_pointer,
@@ -5816,7 +5820,8 @@ size_t kmip_rewrap_report_rewrapped(const kmip_rewrap_report *report);
 size_t kmip_rewrap_report_already(const kmip_rewrap_report *report);
 
 /**
- * How many files failed; they were left as they were. 0 for null.
+ * How many files failed; they were left as they were, unless the error says
+ * that the file was replaced. 0 for null.
  */
 size_t kmip_rewrap_report_failed_count(const kmip_rewrap_report *report);
 

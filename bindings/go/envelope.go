@@ -487,7 +487,8 @@ func (e *Envelope) file(seal bool, client *Client, source, target string, contex
 }
 
 // SealFile seals the file source into the file target, written beside it
-// and renamed at the end: whole or not at all.
+// and renamed at the end: whole or not at all. If all that fails is to write
+// that rename to the disk (Unix), the error says that target was replaced.
 func (e *Envelope) SealFile(client *Client, source, target string, context []byte) error {
 	e = original(e.self, e)
 	return e.file(true, client, source, target, context)
@@ -496,14 +497,16 @@ func (e *Envelope) SealFile(client *Client, source, target string, context []byt
 // OpenFile opens the file source into the file target, written to a new
 // file beside it that only its owner may read (on Unix) and renamed only
 // once the last segment is verified: a failure leaves target as it was and
-// removes what was written.
+// removes what was written, but for the one after the rename, whose error says
+// that target was replaced.
 func (e *Envelope) OpenFile(client *Client, source, target string, context []byte) error {
 	e = original(e.self, e)
 	return e.file(false, client, source, target, context)
 }
 
 // RewrapFile is Rewrap of the file source into the file target, which may
-// be source: whole or not at all.
+// be source: whole or not at all. An error after the rename says that target
+// was replaced.
 func (e *Envelope) RewrapFile(client *Client, source, target, newKey string) error {
 	e = original(e.self, e)
 	return e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
@@ -522,7 +525,7 @@ type RewrapReport struct {
 	// Already is how many were already under the envelope's key.
 	Already uint64
 	// Failed is each file that failed, in order, with its error; it was
-	// left as it was.
+	// left as it was, unless the error says that it was replaced.
 	Failed []RewrapFailure
 }
 

@@ -318,7 +318,7 @@ class EnvelopeTest {
                     assertArrayEquals(fromHex(fields[6]), envelope.open(client, sealed, fromHex(fields[5])), line);
                     opened++;
                 } else {
-                    byte[] context = fromHex(fields[0].equals("changed") ? fields[2] : "-");
+                    byte[] context = fromHex(fields[2]);
                     assertEquals(ErrorKind.INTEGRITY,
                         assertThrows(KmipException.class, () -> envelope.open(client, sealed, context)).kind(), line);
                     refused++;

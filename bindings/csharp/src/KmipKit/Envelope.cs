@@ -23,7 +23,8 @@ public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, 
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
 /// rewrapped, how many were already under the envelope's key, and each file that failed with its
-/// exception (it was left as it was).</summary>
+/// exception (it was left as it was, unless the exception says that it was replaced; one given twice is there once,
+/// with its last).</summary>
 public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDictionary<string, KmipException> Failed);
 
 /// <summary>
@@ -441,14 +442,16 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>Seals the file <paramref name="source"/> into the file <paramref name="target"/>, written beside it
-    /// and renamed at the end: whole or not at all.</summary>
+    /// and renamed at the end: whole or not at all. If all that fails is to write that rename to the disk (Unix), the
+    /// exception says that the target was replaced.</summary>
     public void SealFile(Client client, string source, string target, ReadOnlySpan<byte> context) =>
         File(client, source, target, context, seal: true);
 
     /// <summary>
     /// Opens the file <paramref name="source"/> into the file <paramref name="target"/>. The data is written to a new
     /// file beside the target that only its owner may read (on Unix), renamed to it only once the last segment is
-    /// verified: a failure leaves the target as it was and removes what was written.
+    /// verified: a failure leaves the target as it was and removes what was written, but for the one after the rename,
+    /// whose exception says that the target was replaced.
     /// </summary>
     public void OpenFile(Client client, string source, string target, ReadOnlySpan<byte> context) =>
         File(client, source, target, context, seal: false);
@@ -473,7 +476,8 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary><see cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
-    /// which may be the source: whole or not at all.</summary>
+    /// which may be the source: whole or not at all. An exception after the rename says that the target was
+    /// replaced.</summary>
     public void RewrapFile(Client client, string source, string target, string newKey)
     {
         ArgumentNullException.ThrowIfNull(source);

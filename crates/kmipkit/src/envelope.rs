@@ -224,7 +224,7 @@ pub struct RewrapReport {
     /// The files already under the envelope's key, as their header says.
     pub already: usize,
     /// The files that failed, each with its error. They were left as they
-    /// were.
+    /// were, unless the error says that the file was replaced.
     pub failed: Vec<(PathBuf, Error)>,
 }
 
@@ -485,7 +485,8 @@ impl Envelope {
 
     /// Seals the file `source` into the file `target`. `target` is written
     /// whole or not at all: to a new file beside it, renamed only at the
-    /// end.
+    /// end. If all that fails is to write that rename to the disk (Unix),
+    /// the error says that `target` was replaced.
     pub fn seal_file(
         &self,
         client: &mut Client,
@@ -525,7 +526,8 @@ impl Envelope {
     /// written to a new file beside `target` that only its owner may read
     /// (on Unix), renamed to `target` only once the last segment is
     /// verified: a failure leaves `target` as it was and removes what was
-    /// written.
+    /// written, but for the one after the rename, whose error says that
+    /// `target` was replaced ([`Envelope::seal_file`]).
     pub fn open_file(
         &self,
         client: &mut Client,
@@ -560,7 +562,8 @@ impl Envelope {
     /// exists keeps its permissions, its owner and its group (on Unix); one
     /// whose owner, or a group with permissions on it, the system does not
     /// let this program set is left as it was, and the call fails. If it is
-    /// a link, the file it points to is the one replaced.
+    /// a link, the file it points to is the one replaced. An error after the
+    /// rename says so, as in [`Envelope::seal_file`].
     pub fn rewrap_file(
         &self,
         client: &mut Client,

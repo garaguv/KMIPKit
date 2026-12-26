@@ -154,6 +154,11 @@ paths, and stream: memory stays at two segments whatever the size.
   Unix; on Windows it gets those of its directory) and renames it only
   once the last segment is verified. A failure removes it and leaves the
   target as it was: no plaintext is left behind.
+- One failure comes after the rename. On Unix the folder is then written to the
+  disk, so that a power cut does not undo the rename. If that fails, the call
+  fails and its error says that the target **was replaced** and is whole: what
+  is not known is whether it outlasts a power cut. Sealing, opening or
+  rewrapping again is safe.
 - Windows does not replace a file that another program has open: from 1.3.0 on it is
   tried for a second, and then the call fails.
 - Sealing writes its new file for its owner only too: a target that others
@@ -236,7 +241,8 @@ rewrap.
   when no run is going on.
 - A file that fails (not sealed data, under a key the envelope does not
   accept, refused by the KMS) is put in the report with its error and left
-  as it was; the other files still move.
+  as it was, unless its error says that it was replaced
+  ([Files](#files)); the other files still move.
 - The report says how many files were rewrapped and how many were already
   done, and lists each failure. Run again until it lists none and rewraps
   none.
@@ -337,7 +343,10 @@ Details that matter sometimes:
 - **Bytes.** What `seal` and `seal_file` are given counts before it is
   sealed, so it never passes the limit: a message that does not fit gets a
   new data key. The size of a stream is known only at its end and counts
-  then: streams sealed at the same moment can pass the limit together.
+  then. Until then nothing else uses its data key, so only that one stream can
+  pass the limit, and streams sealed at the same moment ask the KMS for a data
+  key each (one *Encrypt*). A file that grows while it is sealed is sealed again
+  as a stream.
 - **Threads** share the kept keys. When a data key runs out, those sealing at
   that moment ask for one each, and one is kept.
 - **Processes.** A process made with `fork` starts with no data key, whatever

@@ -276,7 +276,7 @@ test('the vectors of suite 2 open through a KMS', async () => {
       assert.deepEqual(await envelope.open(kms, sealed, fromHex(words[5]!)), fromHex(words[6]!));
       opened += 1;
     } else {
-      const context = fromHex(words[0] === 'changed' ? words[2]! : '-');
+      const context = fromHex(words[2]!);
       await assert.rejects(envelope.open(kms, sealed, context), Integrity, line);
       refused += 1;
     }

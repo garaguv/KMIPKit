@@ -410,7 +410,9 @@ public final class Envelope implements AutoCloseable {
 
     /**
      * Seals the file {@code source} into the file {@code target}, written to a
-     * new file beside it and renamed at the end: whole or not at all.
+     * new file beside it and renamed at the end: whole or not at all. If all
+     * that fails is to write that rename to the disk (Unix), the error says
+     * that {@code target} was replaced.
      *
      * @param client the client
      * @param source the data
@@ -428,7 +430,8 @@ public final class Envelope implements AutoCloseable {
      * written to a new file beside {@code target} that only its owner may read
      * (on Unix), renamed to {@code target} only once the last segment is
      * verified: a failure leaves {@code target} as it was and removes what was
-     * written.
+     * written, but for the one after the rename, whose error says that
+     * {@code target} was replaced.
      *
      * @param client the client
      * @param source the sealed data
@@ -457,7 +460,8 @@ public final class Envelope implements AutoCloseable {
 
     /**
      * {@link #rewrap} of the file {@code source} into the file {@code target},
-     * which may be {@code source}: whole or not at all.
+     * which may be {@code source}: whole or not at all. An error after the
+     * rename says that {@code target} was replaced.
      *
      * @param client the client
      * @param source the sealed data
