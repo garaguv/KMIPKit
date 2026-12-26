@@ -55,34 +55,47 @@ use crate::ttlv::Ttlv;
 
 /// Requests that will travel in one message: [`add`](Batch::add) them, then
 /// [`send`](Batch::send). Made by [`Client::batch`].
+///
+/// A batch is sent once. After that it takes no more requests and is not sent
+/// again: make another. One whose error says that nothing was sent
+/// ([`Error::nothing_was_sent`]) stays as it was, and can be sent again.
 #[must_use = "a batch does nothing until it is sent"]
 pub struct Batch<'c, C = Client> {
     pub(crate) client: &'c mut C,
+    pub(crate) requests: Requests,
+}
+
+/// What a batch is apart from the client that sends it: for the C library,
+/// whose batches are filled before there is a [`Batch`].
+#[doc(hidden)]
+pub struct Requests {
     /// What its receipts and results carry, to tell them from those of
     /// another batch.
     id: u64,
     /// The KMIP version of the client.
     version: Version,
     items: Vec<RequestBatchItem>,
-    on_error: Option<BatchErrorContinuationOption>,
-    asynchronous: Option<AsynchronousIndicator>,
+    /// Whether it was given to a connection.
+    sent: bool,
+    pub on_error: Option<BatchErrorContinuationOption>,
+    pub asynchronous: Option<AsynchronousIndicator>,
     /// How the message is written and read, before the connection's.
-    settings: Settings,
+    pub settings: Settings,
     /// [`Batch::timeout`].
-    timeout: Option<Option<Duration>>,
+    pub timeout: Option<Option<Duration>>,
     /// [`Batch::client_correlation_value`].
-    client_correlation_value: Option<String>,
+    pub client_correlation_value: Option<String>,
     /// [`Batch::header_fields`].
-    header_fields: HeaderFields,
+    pub header_fields: HeaderFields,
     /// [`Batch::any_order`].
-    any_order: bool,
+    pub any_order: bool,
     /// [`Batch::values_as_given`].
-    values_as_given: bool,
+    pub values_as_given: bool,
 }
 
 // How the message of the batch is written and read where servers differ,
 // before what the connection says (`Settings`).
-super::settings::setting_methods!([C] Batch<'_, C>, settings);
+super::settings::setting_methods!([C] Batch<'_, C>, requests.settings);
 
 /// What [`Batch::add`] returns: the place of a request in its batch and the
 /// operation it asks for, to read its response from [`BatchResults`].
@@ -119,10 +132,11 @@ pub struct BatchResults {
 /// Without the requests, whose payloads may hold secrets.
 impl<C: fmt::Debug> fmt::Debug for Batch<'_, C> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let operations: Vec<_> = self.items.iter().map(|item| item.operation).collect();
+        let items = self.requests.items.iter();
+        let operations: Vec<_> = items.map(|item| item.operation).collect();
         f.debug_struct("Batch")
             .field("client", &self.client)
-            .field("version", &self.version)
+            .field("version", &self.requests.version)
             .field("operations", &operations)
             .finish_non_exhaustive()
     }
@@ -164,76 +178,37 @@ impl Client {
     }
 }
 
-/// A batch as a message, and what is needed to read the answer to it.
-pub(crate) struct Sealed {
-    batch: u64,
-    pub(crate) message: RequestMessage,
-    /// The settings of the batch.
-    pub(crate) settings: Settings,
-    /// [`Batch::header_fields`].
-    pub(crate) header_fields: HeaderFields,
-    /// [`Batch::timeout`].
-    pub(crate) timeout: Option<Option<Duration>>,
-    requests: usize,
-    /// Whether each request carries an identifier the answer returns.
-    identified: bool,
-}
-
 impl<'c, C> Batch<'c, C> {
     /// An empty batch of `client`, which speaks KMIP `version`.
     pub(crate) fn new(client: &'c mut C, version: Version) -> Batch<'c, C> {
         Batch {
             client,
-            id: logging::next_id(),
-            version,
-            items: Vec::new(),
-            on_error: None,
-            asynchronous: None,
-            settings: Settings::new(),
-            timeout: None,
-            client_correlation_value: None,
-            header_fields: HeaderFields::new(),
-            any_order: false,
-            values_as_given: false,
+            requests: Requests::new(version),
         }
     }
 
     /// Adds a request, to be performed after those already added. Fails if
-    /// the request cannot be written for the connection's KMIP version.
+    /// the request cannot be written for the connection's KMIP version, or if
+    /// the batch was sent already; it then keeps the others.
     ///
     /// The fluent calls build requests too: finish them with
     /// [`Call::into_request`](super::Call::into_request) instead of `send`.
     pub fn add<O: Operation>(&mut self, request: &O) -> Result<Receipt<O>, Error> {
-        let payload = written(request, self.version, self.values_as_given)?;
-        Ok(self.push(O::OPERATION.into(), payload))
+        self.requests.add(request)
     }
 
     /// Adds a request of an operation by its number, with the fields of its
     /// payload as the program writes them: what [`Client::send_operation`] is
     /// for one request. Its answer is read with [`BatchResults::payload`].
     /// The number is one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
-    /// 1.5.0 on, of KMIP: fails if it is of neither. One the KMIP version of
-    /// the connection does not have fails when the batch is sent, before
-    /// anything is.
+    /// 1.5.0 on, of KMIP: fails if it is of neither, or if the KMIP version of
+    /// the connection does not have it.
     pub fn add_operation(
         &mut self,
         number: u32,
         payload: Vec<Ttlv>,
     ) -> Result<Receipt<Ttlv>, Error> {
-        Ok(self.push(operation_numbered(number)?, payload))
-    }
-
-    fn push<O>(
-        &mut self,
-        operation: Enumerated<spec::Operation>,
-        payload: Vec<Ttlv>,
-    ) -> Receipt<O> {
-        self.items.push(RequestBatchItem::new(operation, payload));
-        Receipt {
-            batch: self.id,
-            index: self.items.len() - 1,
-            operation: PhantomData,
-        }
+        self.requests.add_operation(number, payload)
     }
 
     /// Asks the server not to return the *Data* output of the request
@@ -252,13 +227,7 @@ impl<'c, C> Batch<'c, C> {
     ///
     /// [`Data::OutputOf`]: crate::protocol::operations::Data::OutputOf
     pub fn ephemeral<O>(&mut self, receipt: &Receipt<O>) -> Result<(), Error> {
-        let setting = if self.version == Version::V3_0 {
-            EphemeralSetting::Mode(spec::Ephemeral::Data.into())
-        } else {
-            EphemeralSetting::Flag(true)
-        };
-        self.item_of(receipt, Tag::Ephemeral)?.ephemeral = Some(setting);
-        Ok(())
+        self.requests.ephemeral(receipt)
     }
 
     /// Adds fields of a vendor to the payload of the request `receipt` was
@@ -268,24 +237,7 @@ impl<'c, C> Batch<'c, C> {
     /// again for the same request, it adds after those of before. Fails if
     /// `receipt` is of another batch.
     pub fn extensions<O>(&mut self, receipt: &Receipt<O>, fields: Vec<Ttlv>) -> Result<(), Error> {
-        let item = self.item_of(receipt, Tag::RequestPayload)?;
-        item.payload.extend(fields);
-        Ok(())
-    }
-
-    /// The request `receipt` was given for; `tag` is what its error names.
-    fn item_of<O>(
-        &mut self,
-        receipt: &Receipt<O>,
-        tag: Tag,
-    ) -> Result<&mut RequestBatchItem, Error> {
-        if receipt.batch != self.id {
-            return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
-                tag: tag.into(),
-                reason: "the receipt is not of a request of this batch".into(),
-            }));
-        }
-        Ok(&mut self.items[receipt.index])
+        self.requests.extensions(receipt, fields)
     }
 
     /// Says what the server does with the rest of the batch when a request
@@ -293,7 +245,7 @@ impl<'c, C> Batch<'c, C> {
     /// what happens when nothing is said; `Continue` with the next request;
     /// or `Undo` the ones already performed.
     pub fn on_error(mut self, option: BatchErrorContinuationOption) -> Self {
-        self.on_error = Some(option);
+        self.requests.on_error = Some(option);
         self
     }
 
@@ -301,7 +253,7 @@ impl<'c, C> Batch<'c, C> {
     /// [`Call::asynchronous`](super::Call::asynchronous). Each request the
     /// server defers answers [`Error::Pending`] in the results.
     pub fn asynchronous(mut self, indicator: AsynchronousIndicator) -> Self {
-        self.asynchronous = Some(indicator);
+        self.requests.asynchronous = Some(indicator);
         self
     }
 
@@ -309,7 +261,7 @@ impl<'c, C> Batch<'c, C> {
     /// connection's: what [`Call::timeout`](super::Call::timeout) is for one
     /// request. `None` is no limit; zero is refused when it is sent.
     pub fn timeout(mut self, timeout: Option<Duration>) -> Self {
-        self.timeout = Some(timeout);
+        self.requests.timeout = Some(timeout);
         self
     }
 
@@ -318,7 +270,7 @@ impl<'c, C> Batch<'c, C> {
     /// [`Call::client_correlation_value`](super::Call::client_correlation_value)
     /// is for one request.
     pub fn client_correlation_value(mut self, value: impl Into<String>) -> Self {
-        self.client_correlation_value = Some(value.into());
+        self.requests.client_correlation_value = Some(value.into());
         self
     }
 
@@ -326,7 +278,7 @@ impl<'c, C> Batch<'c, C> {
     /// [`Call::header_fields`](super::Call::header_fields) is for one
     /// request.
     pub fn header_fields(mut self, fields: HeaderFields) -> Self {
-        self.header_fields = fields;
+        self.requests.header_fields = fields;
         self
     }
 
@@ -339,7 +291,7 @@ impl<'c, C> Batch<'c, C> {
     /// each of several answers is of (the *Unique Batch Item ID*), with
     /// [`IdentifierCheck::Off`] too.
     pub fn any_order(mut self) -> Self {
-        self.any_order = true;
+        self.requests.any_order = true;
         self
     }
 
@@ -352,38 +304,195 @@ impl<'c, C> Batch<'c, C> {
     /// requests are added: [`add`](Batch::add) is what checks them. From 1.5.0
     /// on.
     pub fn values_as_given(mut self) -> Self {
-        self.values_as_given = true;
+        self.requests.values_as_given = true;
         self
     }
+}
 
-    /// The message of the batch, to which the client adds its credentials,
-    /// and the client that sends it.
-    pub(crate) fn seal(self) -> (&'c mut C, Sealed) {
+impl Requests {
+    /// None yet, for a client that speaks KMIP `version`.
+    pub fn new(version: Version) -> Requests {
+        Requests {
+            id: logging::next_id(),
+            version,
+            items: Vec::new(),
+            sent: false,
+            on_error: None,
+            asynchronous: None,
+            settings: Settings::new(),
+            timeout: None,
+            client_correlation_value: None,
+            header_fields: HeaderFields::new(),
+            any_order: false,
+            values_as_given: false,
+        }
+    }
+
+    /// The KMIP version they are written in.
+    pub fn version(&self) -> Version {
+        self.version
+    }
+
+    /// Fails if they were sent already.
+    pub fn not_sent(&self) -> Result<(), Error> {
+        if self.sent {
+            return Err(invalid(
+                Tag::RequestMessage,
+                "the batch was sent already, and is sent once: make another",
+            ));
+        }
+        Ok(())
+    }
+
+    /// [`Batch::add`].
+    pub fn add<O: Operation>(&mut self, request: &O) -> Result<Receipt<O>, Error> {
+        self.not_sent()?;
+        let payload = written(request, self.version, self.values_as_given)?;
+        self.push(O::OPERATION.into(), payload)
+    }
+
+    /// [`Batch::add_operation`].
+    pub fn add_operation(
+        &mut self,
+        number: u32,
+        payload: Vec<Ttlv>,
+    ) -> Result<Receipt<Ttlv>, Error> {
+        self.not_sent()?;
+        self.push(operation_numbered(number)?, payload)
+    }
+
+    fn push<O>(
+        &mut self,
+        operation: Enumerated<spec::Operation>,
+        payload: Vec<Ttlv>,
+    ) -> Result<Receipt<O>, Error> {
+        if let Some(known) = operation.known()
+            && !known.is_defined_in(self.version)
+        {
+            return Err(Error::InvalidRequest(
+                crate::protocol::Error::NotInVersion {
+                    what: format!("Operation {}", known.name()),
+                    version: self.version,
+                },
+            ));
+        }
+        self.items.push(RequestBatchItem::new(operation, payload));
+        Ok(Receipt {
+            batch: self.id,
+            index: self.items.len() - 1,
+            operation: PhantomData,
+        })
+    }
+
+    /// [`Batch::ephemeral`].
+    pub fn ephemeral<O>(&mut self, receipt: &Receipt<O>) -> Result<(), Error> {
+        let setting = if self.version == Version::V3_0 {
+            EphemeralSetting::Mode(spec::Ephemeral::Data.into())
+        } else {
+            EphemeralSetting::Flag(true)
+        };
+        self.item_of(receipt, Tag::Ephemeral)?.ephemeral = Some(setting);
+        Ok(())
+    }
+
+    /// [`Batch::extensions`].
+    pub fn extensions<O>(&mut self, receipt: &Receipt<O>, fields: Vec<Ttlv>) -> Result<(), Error> {
+        let item = self.item_of(receipt, Tag::RequestPayload)?;
+        item.payload.extend(fields);
+        Ok(())
+    }
+
+    /// The request `receipt` was given for; `tag` is what its error names.
+    fn item_of<O>(
+        &mut self,
+        receipt: &Receipt<O>,
+        tag: Tag,
+    ) -> Result<&mut RequestBatchItem, Error> {
+        self.not_sent()?;
+        if receipt.batch != self.id {
+            return Err(invalid(
+                tag,
+                "the receipt is not of a request of this batch",
+            ));
+        }
+        Ok(&mut self.items[receipt.index])
+    }
+
+    /// The message they make, to which the client adds its credentials.
+    /// `hooked` says that a request hook may add fields to it.
+    pub(crate) fn seal(&mut self, hooked: bool) -> Result<Sealed<'_>, Error> {
+        self.not_sent()?;
         // Where a message has them (KMIP 2.0 and 2.1), the server returns
         // the identifier of each request with its answer.
         let identified = Tag::UniqueBatchItemId.is_defined_in(self.version);
-        let mut items = self.items;
+        let mut items = std::mem::take(&mut self.items);
+        // Without what the hook adds, which it would add again.
+        let as_added = hooked.then(|| items.clone());
         if identified {
             for (index, item) in items.iter_mut().enumerate() {
                 item.unique_batch_item_id = Some(identifier(index));
             }
         }
-        let requests = items.len();
+        let count = items.len();
         let mut message = RequestMessage::new(self.version, items);
         message.header.batch_error_continuation_option = self.on_error.map(Into::into);
         message.header.asynchronous_indicator = self.asynchronous.map(Into::into);
-        message.header.client_correlation_value = self.client_correlation_value;
+        message.header.client_correlation_value = self.client_correlation_value.clone();
         message.header.batch_order_option = self.any_order.then_some(false);
-        let sealed = Sealed {
+        Ok(Sealed {
             batch: self.id,
             message,
-            settings: self.settings,
-            header_fields: self.header_fields,
+            header_fields: self.header_fields.clone(),
             timeout: self.timeout,
-            requests,
+            count,
             identified,
-        };
-        (self.client, sealed)
+            as_added,
+            requests: self,
+        })
+    }
+}
+
+/// The error of a batch that cannot be what the program asks.
+fn invalid(tag: Tag, reason: &str) -> Error {
+    Error::InvalidRequest(crate::protocol::Error::Invalid {
+        tag: tag.into(),
+        reason: reason.into(),
+    })
+}
+
+/// A batch as a message, and what is needed to read the answer to it. Dropped
+/// before [`Sealed::gone`] is called, its requests go back to the batch.
+pub(crate) struct Sealed<'r> {
+    requests: &'r mut Requests,
+    batch: u64,
+    pub(crate) message: RequestMessage,
+    /// [`Batch::header_fields`].
+    pub(crate) header_fields: HeaderFields,
+    /// [`Batch::timeout`].
+    pub(crate) timeout: Option<Option<Duration>>,
+    count: usize,
+    /// Whether each request carries an identifier the answer returns.
+    identified: bool,
+    /// The requests as they were added, if the message may have more.
+    as_added: Option<Vec<RequestBatchItem>>,
+}
+
+impl Sealed<'_> {
+    /// The message may have reached the server: the batch is spent.
+    pub(crate) fn gone(&mut self) {
+        self.requests.sent = true;
+    }
+}
+
+impl Drop for Sealed<'_> {
+    fn drop(&mut self) {
+        // Whether it had left when a function of the program panicked is not
+        // known.
+        self.requests.sent |= std::thread::panicking();
+        if !self.requests.sent {
+            let written = std::mem::take(&mut self.message.batch_items);
+            self.requests.items = self.as_added.take().unwrap_or(written);
+        }
     }
 }
 
@@ -391,27 +500,39 @@ impl Batch<'_> {
     /// Sends the batch, with the client's credentials, and returns the
     /// answer to each request.
     ///
-    /// Fails if the batch is empty, cannot be sent, or the answer is not
-    /// valid KMIP. A request the server refuses is not a failure here: its
+    /// Fails if the batch is empty, was sent before, cannot be sent, or the
+    /// answer is not valid KMIP. If the error says that nothing was sent
+    /// ([`Error::nothing_was_sent`]), the batch stays as it was, and can be
+    /// sent again. A request the server refuses is not a failure here: its
     /// error is what [`BatchResults::get`] returns for it.
-    pub fn send(self) -> Result<BatchResults, Error> {
-        let started = Instant::now();
-        let (client, mut sealed) = self.seal();
-        let answer = client
-            .core
-            .write_header(&mut sealed.message, &sealed.header_fields)
-            .and_then(|()| {
-                client.round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
-            });
-        let reading = client.core.reading(&sealed.settings);
-        let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
-        client
-            .core
-            .traced(results, &sealed.settings, &"Batch", started)
+    pub fn send(&mut self) -> Result<BatchResults, Error> {
+        self.client.send_requests(&mut self.requests)
     }
 }
 
-impl Sealed {
+impl Client {
+    /// [`Batch::send`].
+    #[doc(hidden)]
+    pub fn send_requests(&mut self, requests: &mut Requests) -> Result<BatchResults, Error> {
+        let started = Instant::now();
+        let settings = requests.settings;
+        let results = requests
+            .seal(self.core.hook.is_some())
+            .and_then(|mut sealed| {
+                self.core
+                    .write_header(&mut sealed.message, &sealed.header_fields)?;
+                let answer = self.round_trip(&mut sealed.message, &settings, sealed.timeout);
+                if !matches!(&answer, Err(error) if error.nothing_was_sent()) {
+                    sealed.gone();
+                }
+                let (response, raw) = answer?;
+                sealed.results(response, raw, self.core.reading(&settings))
+            });
+        self.core.traced(results, &settings, &"Batch", started)
+    }
+}
+
+impl Sealed<'_> {
     /// The answers of the server's message, each with its request.
     pub(crate) fn results(
         &self,
@@ -419,7 +540,7 @@ impl Sealed {
         raw: RawMessages,
         reading: Reading,
     ) -> Result<BatchResults, Error> {
-        let (requests, identified) = (self.requests, self.identified);
+        let (requests, identified) = (self.count, self.identified);
         if response.batch_items.len() > requests {
             return Err(Error::UnexpectedResponse(format!(
                 "{} batch items for {requests} requests",
@@ -538,9 +659,7 @@ impl BatchResults {
         read: impl FnOnce(&ResponseBatchItem) -> Result<T, Error>,
     ) -> Result<T, Error> {
         if receipt.batch != self.batch {
-            return Err(Error::UnexpectedResponse(
-                "the receipt is of another batch".into(),
-            ));
+            return Err(invalid(Tag::BatchItem, "the receipt is of another batch"));
         }
         let Some(item) = &self.items[receipt.index] else {
             return Err(Error::NotPerformed);

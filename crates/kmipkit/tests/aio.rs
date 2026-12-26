@@ -935,12 +935,21 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
         .await
         .unwrap();
     let mut client = Client::over(transport, Version::V2_1);
-    let call = client.get(&a).send();
+    let get = client.get(&a).into_request();
+    let mut batch = client.batch();
+    batch.add(&get).unwrap();
+    let call = batch.send();
     assert!(
         tokio::time::timeout(Duration::from_millis(50), call)
             .await
             .is_err()
     );
+    // It had left, so the batch is spent; one that finds no connection is not.
+    assert!(batch.add(&get).is_err());
+    let mut batch = client.batch();
+    batch.add(&get).unwrap();
+    assert!(batch.send().await.unwrap_err().nothing_was_sent());
+    batch.add(&get).unwrap();
     slow.store(false, Ordering::SeqCst);
     let lost = client.get(&b).send().await.unwrap_err();
     assert!(lost.nothing_was_sent(), "{lost:?}");

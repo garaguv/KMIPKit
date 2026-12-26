@@ -712,15 +712,15 @@ static void test_key_lifecycle(void)
         as_given.values_as_given = given == 1;
         as_given.asynchronous = 0;
         OK(kmip_batch_set_call(batch, &as_given, &error));
-        OK(kmip_batch_add_locate(batch, &found, &located, &error));
         if (given == 1) {
+            OK(kmip_batch_add_locate(batch, &found, &located, &error));
             OK(kmip_batch_send(batch, &results, &error));
             kmip_locate_response answer = KMIP_LOCATE_RESPONSE_INIT;
             OK(kmip_batch_get_locate(results, located, &answer, &error));
             kmip_response_free(&answer);
             kmip_batch_results_free(results);
         } else {
-            CHECK(kmip_batch_send(batch, &results, &error) == KMIP_STATUS_INVALID_REQUEST);
+            CHECK(kmip_batch_add_locate(batch, &found, NULL, &error) == KMIP_STATUS_INVALID_REQUEST);
             CHECK(kmip_error_is_not_in_version(error));
             kmip_error_free(error);
             error = NULL;
@@ -1024,8 +1024,8 @@ static void test_kmip_3_0(void)
     kmip_client_free(client);
 }
 
-/* A batch with receipts of its own refuses those of another. */
-static void test_own_receipts(void)
+/* A batch, and its results, refuse the receipts of another. */
+static void test_receipts(void)
 {
     kmip_options opts = options();
     kmip_client *client = NULL;
@@ -1034,13 +1034,10 @@ static void test_own_receipts(void)
     size_t receipts[3], written[3];
     kmip_batch_results *results[3] = {NULL, NULL, NULL};
     kmip_discover_versions_request asked = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
-    for (int n = 0; n < 3; n++) { /* The third has the receipts of 1.4.0. */
+    for (int n = 0; n < 3; n++) {
         batches[n] = kmip_batch_new(client);
-        if (n < 2) OK(kmip_batch_set_own_receipts(batches[n], true, &error));
         OK(kmip_batch_add_discover_versions(batches[n], &asked, &receipts[n], &error));
-        CHECK(kmip_batch_set_own_receipts(batches[n], true, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     }
-    CHECK(receipts[2] == 0);
     for (int n = 0; n < 3; n++) {
         for (int of = 0; of < 3; of++) {
             CHECK(kmip_batch_set_ephemeral(batches[n], receipts[of], NULL) ==
@@ -1050,7 +1047,6 @@ static void test_own_receipts(void)
         }
         kmip_batch_free(batches[n]);
         batches[n] = kmip_batch_new(client);
-        if (n < 2) OK(kmip_batch_set_own_receipts(batches[n], true, &error));
         OK(kmip_batch_add_discover_versions(batches[n], &asked, &receipts[n], &error));
         OK(kmip_batch_add_operation(batches[n], KMIP_OPERATION_DISCOVER_VERSIONS, NULL, &written[n], &error));
         OK(kmip_batch_send(batches[n], &results[n], &error));
@@ -1072,11 +1068,6 @@ static void test_own_receipts(void)
             }
         }
     }
-    /* What is added to a batch that was sent is of another. */
-    size_t next = 0;
-    OK(kmip_batch_add_discover_versions(batches[0], &asked, &next, &error));
-    CHECK(next != receipts[0]);
-    CHECK(kmip_batch_set_ephemeral(batches[0], receipts[0], NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     for (int n = 0; n < 3; n++) {
         kmip_batch_results_free(results[n]);
         kmip_batch_free(batches[n]);
@@ -1137,7 +1128,16 @@ static void test_batch(void)
     OK(kmip_batch_add_get(batch, &get, &first, &error));
     OK(kmip_batch_add_get(batch, &missing, &second, &error));
     OK(kmip_batch_add_destroy(batch, &destroy, &third, &error));
-    CHECK(first == 0 && second == 1 && third == 2);
+    /* A request the version does not have is refused, and the batch keeps the
+     * others; and so is one that cannot be written. */
+    kmip_deactivate_request later = KMIP_DEACTIVATE_REQUEST_INIT;
+    later.unique_identifier.text = "any";
+    kmip_error *refused = NULL;
+    CHECK(kmip_batch_add_deactivate(batch, &later, NULL, &refused) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_error_nothing_was_sent(refused) && kmip_error_is_not_in_version(refused));
+    kmip_error_free(refused);
+    CHECK(kmip_batch_add_operation(batch, KMIP_OPERATION_DEACTIVATE, NULL, NULL, NULL) ==
+          KMIP_STATUS_INVALID_REQUEST);
 
     kmip_batch_results *results = NULL;
     OK(kmip_batch_send(batch, &results, &error));
@@ -1168,23 +1168,26 @@ static void test_batch(void)
     CHECK(destroyed.raw_ttlv.len > 8 && destroyed.raw_ttlv.data[0] == 0x42);
     kmip_response_free(&destroyed);
 
-    /* A request the version does not have is refused when the batch is sent,
-     * and the batch is empty then too. */
-    kmip_deactivate_request later = KMIP_DEACTIVATE_REQUEST_INIT;
-    later.unique_identifier.text = "any";
-    OK(kmip_batch_add_get(batch, &missing, NULL, &error));
-    OK(kmip_batch_add_deactivate(batch, &later, NULL, &error));
-    kmip_error *refused = NULL;
+    /* It is sent once: then it takes nothing more, and is not sent again. */
+    refused = NULL;
     CHECK(kmip_batch_send(batch, &results, &refused) == KMIP_STATUS_INVALID_REQUEST);
     CHECK(kmip_error_nothing_was_sent(refused));
+    CHECK(strstr(kmip_error_message(refused), "was sent already") != NULL);
     kmip_error_free(refused);
-    OK(kmip_batch_add_get(batch, &missing, &first, &error));
-    CHECK(first == 0);
+    CHECK(kmip_batch_add_get(batch, &missing, NULL, NULL) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_batch_set_any_order(batch, true, NULL) == KMIP_STATUS_INVALID_REQUEST);
+    kmip_batch_free(batch);
 
-    /* A reset takes its requests too. */
-    OK(kmip_batch_reset(batch, &error));
+    /* One of which nothing was sent stays as it was: an empty one is refused. */
+    batch = kmip_batch_new(client);
     CHECK(kmip_batch_send(batch, &results, NULL) == KMIP_STATUS_INVALID_REQUEST);
-    CHECK(kmip_batch_reset(NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    OK(kmip_batch_add_get(batch, &missing, &first, &error));
+    kmip_call never = KMIP_CALL_INIT;
+    never.exchange_timeout_ms = -1;
+    OK(kmip_batch_set_call(batch, &never, &error));
+    OK(kmip_batch_send(batch, &results, &error));
+    CHECK(kmip_batch_results_count(results) == 1);
+    kmip_batch_results_free(results);
 
     kmip_batch_free(batch);
     free(id);
@@ -2129,11 +2132,12 @@ static void test_result_message_with_a_zero_byte(void)
     kmip_locate_response located = KMIP_LOCATE_RESPONSE_INIT;
     kmip_batch *batch = kmip_batch_new(client);
     kmip_batch_results *results = NULL;
-    OK(kmip_batch_add_locate(batch, &locate, NULL, &error));
+    size_t receipt = 0;
+    OK(kmip_batch_add_locate(batch, &locate, &receipt, &error));
     OK(kmip_batch_send(batch, &results, &error));
     for (int in_batch = 0; in_batch < 2; ++in_batch) {
         kmip_error *error = NULL;
-        CHECK((in_batch ? kmip_batch_get_locate(results, 0, &located, &error)
+        CHECK((in_batch ? kmip_batch_get_locate(results, receipt, &located, &error)
                         : kmip_locate(client, &locate, &located, &error)) == KMIP_STATUS_SERVER);
         CHECK(strcmp(kmip_error_result_message(error), "no object \xEF\xBF\xBD" "before") == 0);
         CHECK(strstr(kmip_error_message(error), "before") != NULL);
@@ -2810,21 +2814,6 @@ static void test_client_correlation_value(void)
     CHECK(strstr(kmip_error_result_message(error), "AsynchronousIndicator") == NULL);
     kmip_error_free(error);
     kmip_batch_results_free(results);
-
-    /* A batch keeps what it was told for its next requests, until it is reset. */
-    for (int reset = 0; reset < 2; ++reset) {
-        if (reset) {
-            OK(kmip_batch_reset(batch, &error));
-        }
-        OK(kmip_batch_add_ping(batch, &ping, &receipt, &error));
-        CHECK(receipt == 0);
-        OK(kmip_batch_send(batch, &results, &error));
-        kmip_error *echoed = NULL;
-        CHECK(kmip_batch_get_ping(results, receipt, &pong, &echoed) == KMIP_STATUS_SERVER);
-        CHECK((strstr(kmip_error_result_message(echoed), "order-1234") == NULL) == (reset == 1));
-        kmip_error_free(echoed);
-        kmip_batch_results_free(results);
-    }
     kmip_batch_free(batch);
     kmip_client_free(client);
 }
@@ -3125,6 +3114,9 @@ static void test_exchange(void)
 /* Three requests: the fields of a vendor go in the second, where the test
  * server refuses them by their tag, and in the third, whose payload it
  * answers. */
+/* Those of the batch filled last. */
+static size_t field_receipts[4];
+
 static void fill_with_fields(kmip_batch *batch)
 {
     kmip_error *error = NULL;
@@ -3136,27 +3128,26 @@ static void fill_with_fields(kmip_batch *batch)
     query.query_functions.count = 1;
     OK(kmip_batch_set_error_continuation(batch, KMIP_BATCH_ERROR_CONTINUATION_OPTION_CONTINUE,
                                          &error));
-    size_t receipts[3];
-    OK(kmip_batch_add_query(batch, &query, &receipts[0], &error));
-    OK(kmip_batch_add_query(batch, &query, &receipts[1], &error));
-    OK(kmip_batch_add_operation(batch, VENDOR_OPERATION, payload, &receipts[2], &error));
+    OK(kmip_batch_add_query(batch, &query, &field_receipts[0], &error));
+    OK(kmip_batch_add_query(batch, &query, &field_receipts[1], &error));
+    OK(kmip_batch_add_operation(batch, VENDOR_OPERATION, payload, &field_receipts[2], &error));
     kmip_item_free(payload);
 
     kmip_item *field = kmip_item_integer(VENDOR_FIELD, 7);
     const kmip_item *twice[] = {field, field};
-    OK(kmip_batch_set_extensions(batch, receipts[1], twice, 1, &error));
-    OK(kmip_batch_set_extensions(batch, receipts[2], twice, 2, &error));
+    OK(kmip_batch_set_extensions(batch, field_receipts[1], twice, 1, &error));
+    OK(kmip_batch_set_extensions(batch, field_receipts[2], twice, 2, &error));
     /* Again: added after those of before. */
-    OK(kmip_batch_set_extensions(batch, receipts[2], twice, 1, &error));
-    OK(kmip_batch_set_extensions(batch, receipts[0], NULL, 0, &error));
+    OK(kmip_batch_set_extensions(batch, field_receipts[2], twice, 1, &error));
+    OK(kmip_batch_set_extensions(batch, field_receipts[0], NULL, 0, &error));
 
     /* What is refused leaves the batch as it was. */
     const kmip_item *missing[] = {field, NULL};
-    CHECK(kmip_batch_set_extensions(batch, receipts[0], missing, 2, &error) ==
+    CHECK(kmip_batch_set_extensions(batch, field_receipts[0], missing, 2, &error) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(strstr(kmip_error_message(error), "extensions") != NULL);
     kmip_error_free(error);
-    CHECK(kmip_batch_set_extensions(batch, receipts[0], NULL, 1, NULL) ==
+    CHECK(kmip_batch_set_extensions(batch, field_receipts[0], NULL, 1, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_batch_set_extensions(batch, 3, twice, 1, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_batch_set_extensions(NULL, 0, twice, 1, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
@@ -3171,8 +3162,7 @@ static void fill_with_fields(kmip_batch *batch)
     kmip_attributes_add_enumeration(of_3_0, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768);
     later.attributes = of_3_0;
-    OK(kmip_batch_add_locate(batch, &later, &receipts[2], &error));
-    CHECK(receipts[2] == 3);
+    OK(kmip_batch_add_locate(batch, &later, &field_receipts[3], &error));
     kmip_attributes_free(of_3_0);
 }
 
@@ -3180,19 +3170,19 @@ static void check_fields(const kmip_batch_results *results)
 {
     kmip_error *error = NULL;
     kmip_query_response queried = KMIP_QUERY_RESPONSE_INIT;
-    OK(kmip_batch_get_query(results, 0, &queried, &error));
+    OK(kmip_batch_get_query(results, field_receipts[0], &queried, &error));
     kmip_response_free(&queried);
-    CHECK(kmip_batch_get_query(results, 1, &queried, &error) == KMIP_STATUS_SERVER);
+    CHECK(kmip_batch_get_query(results, field_receipts[1], &queried, &error) == KMIP_STATUS_SERVER);
     CHECK(strstr(kmip_error_result_message(error), "0x54FFFF") != NULL);
     kmip_error_free(error);
     error = NULL;
     kmip_item *answer = NULL;
-    OK(kmip_batch_get_payload(results, 2, &answer, &error));
+    OK(kmip_batch_get_payload(results, field_receipts[2], &answer, &error));
     CHECK(says_hello(answer) && kmip_item_count(answer) == 4);
     CHECK(kmip_item_tag(kmip_item_at(answer, 3)) == VENDOR_FIELD);
     kmip_item_free(answer);
     kmip_locate_response located = KMIP_LOCATE_RESPONSE_INIT;
-    OK(kmip_batch_get_locate(results, 3, &located, &error));
+    OK(kmip_batch_get_locate(results, field_receipts[3], &located, &error));
     kmip_response_free(&located);
 }
 
@@ -3353,6 +3343,7 @@ struct async_state {
     int destroyed;
     int refused;
     int batches;
+    size_t receipts[2];
     int raw;
     int retired;
     char raw_created[128];
@@ -3452,6 +3443,16 @@ static void on_refused(void *user, kmip_status status, const void *response,
     pthread_mutex_unlock(&state->lock);
 }
 
+/* The batch was empty: nothing was sent, and it can be sent again. */
+static void on_empty(void *user, kmip_status status, const kmip_batch_results *results,
+                     const kmip_error *error)
+{
+    CHECK(status == KMIP_STATUS_INVALID_REQUEST && results == NULL);
+    CHECK(kmip_error_nothing_was_sent(error));
+    /* It has its requests again by now. */
+    CHECK(kmip_batch_set_any_order(user, false, NULL) == KMIP_STATUS_OK);
+}
+
 static void on_batch(void *user, kmip_status status, const kmip_batch_results *results,
                      const kmip_error *error)
 {
@@ -3459,9 +3460,9 @@ static void on_batch(void *user, kmip_status status, const kmip_batch_results *r
     CHECK(status == KMIP_STATUS_OK && error == NULL);
     CHECK(kmip_batch_results_count(results) == 2);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    OK(kmip_batch_get_create(results, 0, &created, &error));
+    OK(kmip_batch_get_create(results, state->receipts[0], &created, &error));
     kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-    OK(kmip_batch_get_destroy(results, 1, &destroyed, &error));
+    OK(kmip_batch_get_destroy(results, state->receipts[1], &destroyed, &error));
     CHECK(strcmp(created.unique_identifier.text, destroyed.unique_identifier.text) == 0);
     kmip_response_free(&created);
     kmip_response_free(&destroyed);
@@ -3639,9 +3640,14 @@ static void test_async(void)
     kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
     destroy.unique_identifier.kind = KMIP_ID_PLACEHOLDER;
     destroy.unique_identifier.number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
-    OK(kmip_batch_add_create(batch, &create, NULL, &error));
-    OK(kmip_batch_add_destroy(batch, &destroy, NULL, &error));
+    OK(kmip_async_batch_send(pool, batch, on_empty, batch, &error));
+    while (kmip_async_pool_in_flight(pool) > 0) {
+        nanosleep(&(struct timespec){0, 1000000}, NULL);
+    }
+    OK(kmip_batch_add_create(batch, &create, &state.receipts[0], &error));
+    OK(kmip_batch_add_destroy(batch, &destroy, &state.receipts[1], &error));
     OK(kmip_async_batch_send(pool, batch, on_batch, &state, &error));
+    CHECK(kmip_batch_set_any_order(batch, true, NULL) != KMIP_STATUS_OK);
     kmip_batch_free(batch);
     /* What was given was read: it can go before the answers arrive. */
     kmip_attributes_free(attributes);
@@ -4914,6 +4920,8 @@ static void test_profiles_and_settings(void)
     CHECK(strstr(sent, "\"tag\":\"CertificateAttributes\"") != NULL);
     free(sent);
     extended.extensions.count = 0;
+    kmip_batch_free(batch);
+    batch = kmip_batch_new(profiled);
     OK(kmip_batch_set_call(batch, &extended, &error));
     OK(kmip_batch_add(batch, KMIP_OPERATION_CREATE, &request, &receipt, &error));
     OK(kmip_batch_set_extensions(batch, receipt, named, 1, &error));
@@ -6472,7 +6480,7 @@ int main(void)
     test_key_lifecycle();
     test_kmip_3_0();
     test_batch();
-    test_own_receipts();
+    test_receipts();
     test_closed_pool();
     test_pool();
     test_pool_request();

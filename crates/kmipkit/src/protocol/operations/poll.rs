@@ -56,10 +56,13 @@ impl fmt::Debug for PollResponse {
 impl PollResponse {
     /// Reads the payload as the response of the operation polled: for
     /// example, `payload::<CreateResponse>(version)` after polling a
-    /// *Create*. Only its fields: [`response`](Self::response) gives the rest
-    /// of the answer too.
+    /// *Create*, with the fields that have a vendor's tag.
+    /// [`response`](Self::response) gives the rest of the answer too.
     pub fn payload<P: Payload>(&self, version: Version) -> Result<P> {
-        P::decode(&self.fields, version)
+        P::decode(
+            &[self.fields.as_slice(), &self.extensions].concat(),
+            version,
+        )
     }
 
     /// The answer as the response of the operation polled, with what the
@@ -78,8 +81,7 @@ impl PollResponse {
     /// # }
     /// ```
     pub fn response<R: Response>(&self, version: Version) -> Result<R> {
-        let fields = [self.fields.as_slice(), &self.extensions].concat();
-        let mut response = R::decode(&fields, version)?;
+        let mut response: R = self.payload(version)?;
         response.set_raw(RawMessages {
             ttlv: self.raw_ttlv.clone(),
             json: self.raw_json.clone(),

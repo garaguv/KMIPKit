@@ -287,6 +287,10 @@ typedef struct kmip_reply kmip_reply;
 /**
  * A batch being filled. It belongs to the client it was made for, which
  * must outlive it and is not to be used until the batch is sent or freed.
+ *
+ * It is sent once. After that it takes no more requests and is not sent
+ * again: make another. One that failed with nothing sent
+ * (`kmip_error_nothing_was_sent`) stays as it was, and can be sent again.
  */
 typedef struct kmip_batch kmip_batch;
 
@@ -4199,36 +4203,11 @@ kmip_status kmip_batch_set_any_order(
     kmip_error **error);
 
 /**
- * Whether the receipts of the batch say which batch they are of. Then one of
- * another batch is refused, by the functions of the batch and by those of its
- * results; and so is, in any batch, a receipt of the other kind. Said before
- * the first request is added; what is added once the batch was sent is of
- * another batch.
- *
- * Without it a receipt is the place of its request, 0, 1, 2..., which a
- * program may use as a number of its own, and one of another batch gives the
- * result in the same place. With it a receipt is only to be given back to
- * these functions. From 1.5.0 on.
- */
-kmip_status kmip_batch_set_own_receipts(
-    kmip_batch *batch_pointer,
-    bool own,
-    kmip_error **error);
-
-/**
- * Leaves the batch as `kmip_batch_new`, or `kmip_async_batch_new`, gave it:
- * without its requests, and without what the `kmip_batch_set_*` functions
- * said. A batch that was sent has no requests, but keeps what they said for
- * the requests added next: this takes it away. From 1.5.0 on.
- */
-kmip_status kmip_batch_reset(kmip_batch *batch_pointer, kmip_error **error);
-
-/**
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
  * those of the connection for the message of the batch. Its
- * `values_as_given`, from 1.5.0 on, is for every request of the batch; it was
+ * `values_as_given`, from 1.5.0 on, is for the requests added after; it was
  * refused before. Its `extensions` must be empty: fields of a vendor are of
  * one request (`kmip_batch_set_extensions`).
  */
@@ -4241,6 +4220,11 @@ kmip_status kmip_batch_set_call(
  * Adds the operation `operation` with its request structure; `receipt`
  * receives what to give to `kmip_batch_get`. The typed
  * `kmip_batch_add_<operation>` functions of the header call this.
+ *
+ * A request the KMIP version of the connection does not have, or that cannot
+ * be written, is refused now (`KMIP_STATUS_INVALID_REQUEST`), and the batch
+ * keeps the others. A receipt is only to be given back to the functions of
+ * this batch and of its results: those of any other batch refuse it.
  */
 kmip_status kmip_batch_add(
     kmip_batch *batch_pointer,
@@ -4254,8 +4238,8 @@ kmip_status kmip_batch_add(
  * takes it: `operation` one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
  * 1.5.0 on, of KMIP, and `payload` a *Request Payload* item, which is copied,
  * or null. `receipt` receives what to give to `kmip_batch_get_payload`. An
- * operation that the version of the connection does not have fails when the
- * batch is sent, before anything is.
+ * operation that the version of the connection does not have is refused, as
+ * `kmip_batch_add` does.
  */
 kmip_status kmip_batch_add_operation(
     kmip_batch *batch_pointer,
@@ -4271,8 +4255,7 @@ kmip_status kmip_batch_add_operation(
  * be changed under encrypted data without the plaintext reaching the
  * program: *Decrypt* with the old key, ephemeral, then *Encrypt* with the
  * new one of the output of that *Decrypt*. Its response then has no data.
- * Fails if `receipt` is beyond the requests of this batch; a receipt of
- * another batch is detected with `kmip_batch_set_own_receipts` only.
+ * Fails if `receipt` is not of this batch.
  */
 kmip_status kmip_batch_set_ephemeral(
     kmip_batch *batch_pointer,
@@ -4284,9 +4267,7 @@ kmip_status kmip_batch_set_ephemeral(
  * receipt `receipt`, after the fields it has: what `kmip_call.extensions` is
  * for a request sent alone. No other request of the batch has them. The items
  * are copied, and are still the caller's. Called again for the same request,
- * it adds after those of before. Fails if `receipt` is beyond the requests of
- * this batch; a receipt of another batch is detected with
- * `kmip_batch_set_own_receipts` only.
+ * it adds after those of before. Fails if `receipt` is not of this batch.
  */
 kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
@@ -4297,9 +4278,9 @@ kmip_status kmip_batch_set_extensions(
 
 /**
  * Sends the batch and waits for the answer. `results` receives the
- * results, to free with `kmip_batch_results_free`; the batch is left empty,
- * and keeps its options (what to do after an error, the settings of its
- * call...) for the next one, until `kmip_batch_reset`.
+ * results, to free with `kmip_batch_results_free`. A batch is sent once: then
+ * it is only to be freed. If the error says that nothing was sent
+ * (`kmip_error_nothing_was_sent`), it stays as it was, and can be sent again.
  * `results` null is refused before anything is sent.
  */
 kmip_status kmip_batch_send(
@@ -4311,9 +4292,7 @@ kmip_status kmip_batch_send(
  * The result of the request with receipt `receipt`, which was the
  * operation `operation`: fills its response structure, or fails as the
  * operation alone would have. The typed `kmip_batch_get_<operation>`
- * functions of the header call this. A receipt is the place of the request in
- * its batch: one of another batch is detected with
- * `kmip_batch_set_own_receipts` only.
+ * functions of the header call this.
  */
 kmip_status kmip_batch_get(
     const kmip_batch_results *results_pointer,
@@ -4939,8 +4918,10 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
 
 /**
  * Sends a batch without waiting; `completion` is called with its results
- * on the thread of the pool. The batch is left empty and can be freed or
- * filled again at once.
+ * on the thread of the pool. The batch can be freed at once. It is sent once;
+ * if the error says that nothing was sent (`kmip_error_nothing_was_sent`), it is
+ * as it was when `completion` is called, and can be sent again. Until then it
+ * cannot be changed.
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
  * batch as it was if it was made for a client (`kmip_batch_new`) or for a

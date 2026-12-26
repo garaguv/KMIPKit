@@ -66,6 +66,9 @@ mod settings;
 mod trace;
 
 pub use batch::{Batch, BatchResults, Receipt};
+// For the C library, whose batches are filled before there is a `Batch`.
+#[doc(hidden)]
+pub use batch::Requests;
 pub use calls::{Call, Retire};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]

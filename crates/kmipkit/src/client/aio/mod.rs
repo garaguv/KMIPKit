@@ -15,10 +15,11 @@ use zeroize::Zeroizing;
 #[cfg(doc)]
 use super::Retry;
 use super::Verdict;
+use super::batch::Sealed;
 use super::core::{self, Core};
 use super::hook::Hook;
 use super::trace::Tracer;
-use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event};
+use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
 use super::{CallOptions, Negotiation, Settings, UnreadableAttributes};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
@@ -644,25 +645,57 @@ impl Batch<'_, Client> {
     /// Sends the batch, with the client's credentials, and returns the
     /// answer to each request: what [`Batch::send`](Batch#method.send) of
     /// the synchronous client does.
-    pub async fn send(self) -> Result<BatchResults, Error> {
-        let (client, mut sealed) = self.seal();
-        let begun = client.core.begun(&"Batch");
-        let written = client
-            .core
-            .write_header(&mut sealed.message, &sealed.header_fields);
-        let answer = match written {
-            Ok(()) => {
-                client
-                    .round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
-                    .await
-            }
+    /// Its future dropped before anything was sent leaves the batch as it was
+    /// too.
+    pub async fn send(&mut self) -> Result<BatchResults, Error> {
+        self.client.send_requests(&mut self.requests).await
+    }
+}
+
+impl Client {
+    /// [`Batch::send`](Batch#method.send-1).
+    #[doc(hidden)]
+    pub async fn send_requests(&mut self, requests: &mut Requests) -> Result<BatchResults, Error> {
+        let begun = self.core.begun(&"Batch");
+        let settings = requests.settings;
+        let results = match requests.seal(self.core.hook.is_some()) {
+            Ok(sealed) => self.send_sealed(sealed, &settings).await,
             Err(error) => Err(error),
         };
-        let reading = client.core.reading(&sealed.settings);
-        let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
-        client
-            .core
-            .traced(results, &sealed.settings, &"Batch", begun.ended())
+        self.core
+            .traced(results, &settings, &"Batch", begun.ended())
+    }
+
+    async fn send_sealed(
+        &mut self,
+        mut sealed: Sealed<'_>,
+        settings: &Settings,
+    ) -> Result<BatchResults, Error> {
+        self.core
+            .write_header(&mut sealed.message, &sealed.header_fields)?;
+        self.sent.store(false, Ordering::Relaxed);
+        // Looked at if this future is dropped too.
+        let mut sending = Sending(sealed, Arc::clone(&self.sent));
+        let sealed = &mut sending.0;
+        let answer = self
+            .round_trip(&mut sealed.message, settings, sealed.timeout)
+            .await;
+        if matches!(&answer, Err(error) if error.nothing_was_sent()) {
+            self.sent.store(false, Ordering::Relaxed);
+        }
+        let (response, raw) = answer?;
+        sealed.results(response, raw, self.core.reading(settings))
+    }
+}
+
+/// A batch on its way, and whether it left.
+struct Sending<'r>(Sealed<'r>, Arc<AtomicBool>);
+
+impl Drop for Sending<'_> {
+    fn drop(&mut self) {
+        if self.1.load(Ordering::Relaxed) {
+            self.0.gone();
+        }
     }
 }
 

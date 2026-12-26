@@ -126,7 +126,10 @@ fn an_operation_of_kmip_takes_a_payload_of_the_program() {
     let refused = client.send_operation(later, Vec::new(), &CallOptions::new());
     assert!(matches!(refused, Err(Error::InvalidRequest(_))));
     let mut batch = client.batch();
-    batch.add_operation(later, Vec::new()).unwrap();
+    assert!(matches!(
+        batch.add_operation(later, Vec::new()),
+        Err(Error::InvalidRequest(_))
+    ));
     assert!(matches!(batch.send(), Err(Error::InvalidRequest(_))));
     assert_eq!(received(&server), 0);
 }

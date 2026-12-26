@@ -1645,8 +1645,10 @@ type BatchCallback =
     unsafe extern "C" fn(*mut c_void, kmip_status, *const kmip_batch_results, *const kmip_error);
 
 /// Sends a batch without waiting; `completion` is called with its results
-/// on the thread of the pool. The batch is left empty and can be freed or
-/// filled again at once.
+/// on the thread of the pool. The batch can be freed at once. It is sent once;
+/// if the error says that nothing was sent (`kmip_error_nothing_was_sent`), it is
+/// as it was when `completion` is called, and can be sent again. Until then it
+/// cannot be changed.
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
 /// batch as it was if it was made for a client (`kmip_batch_new`) or for a
@@ -1675,57 +1677,12 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 batch.context.version, pool.context.version
             )));
         }
-        let waiting = std::mem::take(&mut batch.waiting);
-        let ephemeral = std::mem::take(&mut batch.ephemeral);
-        let mut extensions = std::mem::take(&mut batch.extensions);
-        let receipts = batch.receipts.renewed();
-        let (on_error, asynchronous) = (batch.on_error, batch.asynchronous);
-        let settings = batch.settings;
-        let timeout = batch.timeout;
-        let correlation = batch.client_correlation_value.clone();
-        let (header_fields, any_order) = (batch.header_fields.clone(), batch.any_order);
-        let values_as_given = batch.values_as_given;
-        let context = pool.context;
+        let mut sending = batch.sending()?;
         pool.spawn(
             Completion::new(function, user),
             async move |mut client| {
-                let mut real = client.batch();
-                if let Some(option) = on_error {
-                    real = real.on_error(option);
-                }
-                if let Some(indicator) = asynchronous {
-                    real = real.asynchronous(indicator);
-                }
-                real = real.settings(settings);
-                if let Some(timeout) = timeout {
-                    real = real.timeout(timeout);
-                }
-                if let Some(value) = correlation {
-                    real = real.client_correlation_value(value);
-                }
-                real = real.header_fields(header_fields);
-                if any_order {
-                    real = real.any_order();
-                }
-                if values_as_given {
-                    real = real.values_as_given();
-                }
-                let mut outcomes = Vec::with_capacity(waiting.len());
-                for (index, waiting) in waiting.iter().enumerate() {
-                    let fields = extensions.remove(&index).unwrap_or_default();
-                    outcomes.push(waiting.add_async(
-                        &mut real,
-                        ephemeral.contains(&index),
-                        fields,
-                    )?);
-                }
-                let results = real.send().await?;
-                Ok(kmip_batch_results {
-                    results,
-                    outcomes,
-                    context,
-                    receipts,
-                })
+                let results = client.send_requests(sending.requests()).await?;
+                Ok(sending.results(results))
             },
             |completion, sent| match sent {
                 Ok(results) => {
@@ -1804,7 +1761,6 @@ mod tests {
             (null, Version::V2_1, "KMIP 2.1"),
         ] {
             let mut batch = kmip_batch::new(client, Context { version });
-            batch.ephemeral.insert(7);
             let mut error = std::ptr::null_mut();
             // SAFETY: the pool, the batch and the place for the error are here.
             unsafe {
@@ -1816,7 +1772,12 @@ mod tests {
                 assert!(message.contains(why), "{message}");
                 crate::status::kmip_error_free(error);
             }
-            assert!(batch.ephemeral.contains(&7), "left as it was");
+            // Left as it was: not sent.
+            // SAFETY: a batch, and no place for the error.
+            let kept = unsafe {
+                crate::batch::kmip_batch_set_any_order(&mut batch, true, std::ptr::null_mut())
+            };
+            assert_eq!(kept, KMIP_STATUS_OK);
         }
     }
 
