@@ -279,8 +279,8 @@ return and releases the listening socket; `listener.IsClosed` is true from
 then on. Already-accepted `Connection`s are
 unaffected; `ListenerOptions.Timeout` (30 s default) bounds how long
 `connection.Serve` waits for the next request, and
-`ListenerOptions.MessageTimeout` (120 s) a whole message, however its bytes are
-spread.
+`ListenerOptions.MessageTimeout` (120 s, or `Timeout` if that is longer; none if
+that is off) a whole message, however its bytes are spread.
 
 To end a connection another thread serves, call `connection.Dispose()`: its
 `Serve` fails with `ErrorKind.Connection` at once (or when the handler's

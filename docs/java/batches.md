@@ -90,7 +90,7 @@ where the server can.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if every
-  request in it only reads
+  request in it only reads, or is of an operation `Retry` names (`also`)
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
@@ -137,9 +137,12 @@ the connection's settings and its profile, for this batch only
 ```java
 static BatchResults createTwoWithNumbers(Client client, CreateRequest first, CreateRequest second) {
     try (Batch batch = client.batch().maskNames(MaskNames.NUMBER)) {
-        batch.add(first);
-        batch.add(second);
-        return batch.send();
+        Receipt<CreateResponse> one = batch.add(first);
+        Receipt<CreateResponse> two = batch.add(second);
+        BatchResults results = batch.send();
+        results.get(one);                        // throws if it was refused
+        results.get(two);
+        return results;
     }
 }
 ```
@@ -176,6 +179,7 @@ static EncryptResponse reencrypt(Client client, String oldKey, String newKey, En
             new EncryptRequest().uniqueIdentifier(newKey).data(OperationData.outputOf(Data.DECRYPT)));
         batch.ephemeral(decrypted);              // its output stays on the server
         BatchResults results = batch.send();
+        results.get(decrypted);                  // throws if it was refused
         return results.get(encrypted);           // results.get(decrypted).data() is null
     }
 }

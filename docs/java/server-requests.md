@@ -348,7 +348,8 @@ the whole handshake. `Thread.interrupt()` does not interrupt
 `ListenerOptions.timeout` bounds how long `serve` waits for a server's next
 request (30 seconds unless said otherwise): past it, `serve` throws a
 `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout`
-(120 seconds) bounds a whole message, however its bytes are spread.
+(120 seconds, or the `timeout` if that is longer; none if that is off) bounds a
+whole message, however its bytes are spread.
 
 ## Answering on the client's connection
 

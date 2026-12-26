@@ -277,7 +277,8 @@ if (kmip_get_attributes(client, &request, &read, &error) == KMIP_STATUS_OK) {
     uint32_t value = 0;
     int32_t bits = 0;
     if (kmip_item_get_enumeration(kmip_attributes_get(read.attributes, KMIP_TAG_STATE), &value)) {
-        printf("state: %s\n", kmip_value_name(KMIP_TAG_STATE, value));
+        const char *shown = kmip_value_name(KMIP_TAG_STATE, value); /* null: a vendor's own */
+        printf("state: %s\n", shown != NULL ? shown : "?");
     }
     if (kmip_item_get_integer(
             kmip_attributes_get(read.attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH), &bits)) {
@@ -316,7 +317,7 @@ if (kmip_get_attributes(client, &request, &read, &error) == KMIP_STATUS_OK) {
         const kmip_item *link = kmip_attributes_at(read.attributes, i);
         if (kmip_item_link_type(link) == KMIP_LINK_TYPE_REPLACEMENT_OBJECT_LINK) {
             char *replacement = kmip_item_copy_linked_object(link);
-            printf("replaced by %s\n", replacement);
+            printf("replaced by %s\n", replacement != NULL ? replacement : "?");
             kmip_string_free(replacement);
         }
     }

@@ -27,7 +27,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 | Operations | Every one in the specification: the 64 a client sends (*Create*, *Get*, *Locate*, *Encrypt*, *Sign*, *Re-key*, *Certify*...), and answering the 5 a server can send (*Notify*, *Put*, *Query*, *Discover Versions*, *Set Endpoint Role*). |
 | Encodings | TTLV (binary), JSON and XML. |
 | Transports | TLS on port 5696, and HTTPS. TLS is OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12. |
-| Client | Blocking, and asynchronous on tokio. Reconnects, repeats only requests that only read, pools of connections, batches. |
+| Client | Blocking, and asynchronous on tokio. Reconnects, by default repeats only requests that only read, pools of connections, batches. |
 | Envelope encryption | From 1.1.0 on: bytes, fields of a database and files sealed in the program with a key of their own that a KMS key protects, bound to a context; the KMS key rotated without encrypting the data again. From 1.2.0 on, [columns of a database](docs/field-encryption.md) sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`; from 1.3.0 on, their rows [found by an exact value](docs/blind-index.md), and what that reveals. A documented format with test vectors ([envelope encryption](docs/envelope.md)). |
 | Post-quantum keys | Over KMIP 3.0: sign with ML-DSA and share a secret with ML-KEM, the private keys never leaving the server, with [an example in every language](docs/post-quantum.md). |
 | JSON Web Tokens | From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has where it takes a signer, and the public keys as a JWK Set, with [an example in every language](docs/jwt.md). |

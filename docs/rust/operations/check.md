@@ -64,11 +64,12 @@ let check = client
 let get = client.get(Identifier::placeholder()).into_request();
 
 let mut batch = client.batch().on_error(BatchErrorContinuationOption::Stop);
-batch.add(&locate)?;
+let located = batch.add(&locate)?;
 let checked = batch.add(&check)?;
 let got = batch.add(&get)?;
 let results = batch.send()?;
 
+results.get(&located)?;
 match results.get(&checked) {
     // A value in the answer is a no, and one that names no key allows nothing.
     Ok(answer)

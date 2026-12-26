@@ -107,7 +107,8 @@ out of the Rust call does not compile. Where the field of the request may
 be absent, `None` leaves it out (`client.delete_attribute(key, None,
 current_attribute=value)` deletes by value instead of by tag), as the
 request form does; a method sends the same request as the request form
-when given no `name=` or `usage=`.
+when given no `name=` or `usage=`. `None` as the identifier, or as the data of a
+call that says nothing in its place, is deprecated ([identifiers](requests.md#identifiers)).
 
 The other 42 calls of Rust (`check`, `export`, `derive_key`, `query`...)
 have no shortcut in Python: their methods take the fields of the request

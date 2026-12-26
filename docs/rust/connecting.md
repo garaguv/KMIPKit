@@ -457,8 +457,8 @@ says so (*Operation Not Supported*).
 
 A client waits 30 seconds for each read and write unless told otherwise
 (`.timeout(..)`, `.connect_timeout(..)`, `.exchange_timeout(..)`), opens
-its connection again when it is lost, and sends again only the requests
-that only read. The rules are in [connections.md](../connections.md); the
+its connection again when it is lost, and by default sends again only the
+requests that only read. The rules are in [connections.md](../connections.md); the
 settings in [settings](settings.md) and, with when to change each, in
 [configuration.md](../configuration.md).
 
@@ -523,9 +523,10 @@ use kmipkit::spec::Operation;
 let retry = Retry::times(3).also([Operation::Encrypt, Operation::Decrypt]);
 ```
 
-A request that changes something is not sent again. When its answer was
-lost, the program finds out whether it was done; a key given a name, for
-example, is found by that name:
+Naming an operation accepts that the server may perform it twice.
+Without that, a request that changes something is not sent again. When
+its answer was lost, the program finds out whether it was done; a key
+given a name, for example, is found by that name:
 
 ```rust
 match client.create_aes_key(256).name("backups").send() {

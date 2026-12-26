@@ -552,7 +552,7 @@ ClientOptions withPassword = new ClientOptions().host("kms.example.com")
 ```
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
-password, ticket) are built as the *Credential* structure they are, and given
+password, ticket and, in KMIP 3.0, password and certificate) are built as the *Credential* structure they are, and given
 to the options too, one call for each (from 1.4.0 on):
 
 ```java
@@ -633,7 +633,8 @@ it does not have with a `KmipException` of the kind `SERVER`, whose
 A client waits 30 seconds for each read and write unless told otherwise
 (`.timeout(Duration)`, `.connectTimeout(Duration)`; `.exchangeTimeout(Duration)`
 bounds a whole exchange), opens its connection
-again when it is lost, and sends again only the requests that only read.
+again when it is lost, and by default sends again only the requests that only
+read.
 The rules are in [connections.md](../connections.md); the setters, which
 of them applies to what and which wins, in [settings](settings.md#timeouts).
 

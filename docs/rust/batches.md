@@ -77,7 +77,7 @@ where the server can.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if every
-  request in it only reads
+  request in it only reads, or is of an operation `Retry` names (`also`)
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.

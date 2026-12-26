@@ -410,8 +410,9 @@ A handshake under way when the listener is closed is finished first, within
 also bounds how long `Serve` waits for
 a server's next request (30 seconds unless said otherwise; negative: for
 ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole
-message takes longer than `ListenerOptions.MessageTimeout` (120 seconds),
-however its bytes are spread.
+message takes longer than `ListenerOptions.MessageTimeout` (120 seconds, or
+`Timeout` if that is longer; no limit if that is off), however its bytes are
+spread.
 
 ## Answering on the client's connection
 
