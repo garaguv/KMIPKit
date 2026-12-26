@@ -86,7 +86,7 @@ In `src/main/java/io/github/kmipkit/verify`:
 | `Local.java`, `Ec.java`, `Der.java` | Cryptography on this side | `local.rs` |
 | `Report.java` | The report | `report.rs` |
 | `checks/Operations.java` | One check or more for every operation | `checks/operations.rs` |
-| `checks/Messages.java` | Batches and the Asynchronous Indicator | `checks/messages.rs` |
+| `checks/Messages.java` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks/messages.rs` |
 | `checks/Connection.java` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks/connection.rs` |
 | `checks/Objects.java` | Object types, key formats, transparent keys | `checks/objects.rs` |
 | `checks/Algorithms.java` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks/algorithms.rs` |

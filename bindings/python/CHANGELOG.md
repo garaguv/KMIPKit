@@ -55,6 +55,15 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `Client.send_operation`, `AsyncPool.send_operation` and
+  `Batch.add_operation`: an operation of a vendor (`0x80000000` to
+  `0x8FFFFFFF`) by its number and the fields of its payload
+  ([vendors](../../docs/python/vendors.md#operations-of-a-vendor)).
+- `HeaderFields`, in `Options`, `Call` and `Batch`: the fields of the request
+  header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/python/settings.md#the-fields-of-the-request-header)).
+- `Batch(any_order=True)`: lets the server perform the requests of a batch in
+  any order (KMIP 2.0 and 2.1).
 - `ClosedError`, a `ValueError`: an object used after its `close()`.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with

@@ -1,5 +1,7 @@
 package io.github.kmipkit;
 
+import static java.lang.foreign.ValueLayout.ADDRESS;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.HashMap;
@@ -44,6 +46,13 @@ public final class BatchResults {
     private static <R extends Response> Object outcome(MemorySegment results, Receipt<R> receipt) {
         Request<R> request = receipt.request();
         try (Marshal marshal = new Marshal()) {
+            if (request instanceof VendorRequest) {
+                MemorySegment payload = marshal.pointer();
+                MemorySegment error = marshal.pointer();
+                KmipException.check(
+                    Native.kmip_batch_get_payload(results, receipt.number(), payload, error), error);
+                return Item.owned(payload.get(ADDRESS, 0), "the payload");
+            }
             MemorySegment response = marshal.sized(request.responseLayout());
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_batch_get(results, receipt.number(), request.operation(), response, error);
@@ -71,6 +80,31 @@ public final class BatchResults {
      */
     @SuppressWarnings("unchecked")
     public <R extends Response> R get(Receipt<R> receipt) {
+        Object outcome = answered(receipt);
+        if (outcome instanceof Item) {
+            throw new IllegalArgumentException(receipt + " is of an operation of a vendor: read it with payload");
+        }
+        return (R) outcome;
+    }
+
+    /**
+     * The payload of the response to an operation of a vendor, as the server
+     * sent it: a <em>Response Payload</em> item with its fields.
+     *
+     * @param receipt what {@link Batch#addOperation} gave
+     * @return the payload
+     * @throws KmipException if that request failed, as {@link #get} does
+     * @throws IllegalArgumentException if the receipt is of another batch, or
+     *     of an operation of KMIP
+     */
+    public Item payload(Receipt<?> receipt) {
+        if (answered(receipt) instanceof Item payload) {
+            return payload;
+        }
+        throw new IllegalArgumentException(receipt + " is of an operation of KMIP: read it with get");
+    }
+
+    private Object answered(Receipt<?> receipt) {
         Object outcome = outcomes.get(receipt);
         if (outcome == null) {
             throw new IllegalArgumentException(receipt + " is not of these results");
@@ -78,7 +112,7 @@ public final class BatchResults {
         if (outcome instanceof KmipException failure) {
             throw failure;
         }
-        return (R) outcome;
+        return outcome;
     }
 
     /**
@@ -88,7 +122,8 @@ public final class BatchResults {
      * @return whether it has a response
      */
     public boolean succeeded(Receipt<?> receipt) {
-        return outcomes.get(receipt) instanceof Response;
+        Object outcome = outcomes.get(receipt);
+        return outcome != null && !(outcome instanceof KmipException);
     }
 
     /**

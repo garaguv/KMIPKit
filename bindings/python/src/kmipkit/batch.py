@@ -20,18 +20,30 @@ library cannot write is an error of `send_batch`, before anything is sent.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from dataclasses import dataclass, field
 from typing import Any, TypeAlias, TypeVar
 
 from . import _convert, _ffi, _library
-from ._core import CALL_SETTINGS, Receipt, Request, Response, Settings, _given
-from ._values import number, set_field, text
+from ._core import (
+    CALL_SETTINGS,
+    HeaderFields,
+    Receipt,
+    Request,
+    Response,
+    Settings,
+    VendorRequest,
+    _given,
+)
+from ._life import received, taken
+from ._values import flag, number, set_field, text
 from .constants import Encoding
 from .errors import KmipError, check, error_from
+from .item import Item
 from .operations import BatchOperations
 
-_R = TypeVar("_R", bound=Response)
+_R = TypeVar("_R", bound=Response | Item)
 
 #: What was sent: the number in C and the request of each, and the token of the
 #: batch.
@@ -57,6 +69,15 @@ class Batch(BatchOperations):
             take, in milliseconds: that of `Call`.
         client_correlation_value: The *Client Correlation Value* of the
             header of the batch: that of `Call`.
+        header_fields: Other fields of the header of the batch: those of
+            `Call`.
+        any_order: Lets the server perform the requests in any order, and
+            not in the one they were added in (the *Batch Order Option*,
+            false): for requests that do not depend on one another. None of
+            them may name the object of another by `Id.placeholder()`. KMIP
+            2.0 and 2.1 only: in 3.0, where the field does not exist, sending
+            the batch is an `InvalidRequest` and nothing is sent. From 1.4.0
+            on.
 
     The settings `tag_names`, `enumeration_names`, `mask_names`,
     `extension_names`, `json_numbers`, `json_date_times`, `structure_types`,
@@ -92,6 +113,8 @@ class Batch(BatchOperations):
         identifier_check: int = 0,
         exchange_timeout_ms: int = 0,
         client_correlation_value: str | None = None,
+        header_fields: HeaderFields | None = None,
+        any_order: bool = False,
     ) -> None:
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
@@ -113,6 +136,8 @@ class Batch(BatchOperations):
         self.identifier_check = identifier_check
         self.exchange_timeout_ms = exchange_timeout_ms
         self.client_correlation_value = client_correlation_value
+        self.header_fields = header_fields
+        self.any_order = any_order
 
     @property
     def requests(self) -> tuple[Request[Any], ...]:
@@ -134,8 +159,20 @@ class Batch(BatchOperations):
         """Adds a request; returns what its result is asked for with."""
         if not isinstance(request, Request):
             raise TypeError(f"expected a request, not {type(request).__name__}")
+        return self._add(request)
+
+    def _add(self, request: Request[_R]) -> Receipt[_R]:
         self._requests.append(request)
         return Receipt(len(self._requests) - 1, request, self._token)
+
+    def add_operation(self, operation: int, payload: Sequence[Item] = ()) -> Receipt[Item]:
+        """Adds a request of an operation of a vendor, 0x80000000 to
+        0x8FFFFFFF, with the fields of its payload, as
+        `Client.send_operation` takes them. Its result is the payload of the
+        response, an `Item`. From 1.4.0 on."""
+        return self._add(
+            VendorRequest(operation=operation, payload=_convert.vendor_payload(payload))
+        )
 
     def ephemeral(self, receipt: Receipt[Any]) -> None:
         """Asks the server not to return the *Data* output of the request
@@ -171,7 +208,7 @@ class BatchResults:
         raw_xml: The same, if it was XML.
     """
 
-    _results: tuple[Response | KmipError, ...]
+    _results: tuple[Response | Item | KmipError, ...]
     raw_ttlv: bytes | None = field(default=None, repr=False)
     raw_json: bytes | None = field(default=None, repr=False)
     raw_xml: bytes | None = field(default=None, repr=False)
@@ -212,6 +249,10 @@ def _fill(batch: Batch, handle: int) -> _Sent:
     if asynchronous:
         error = c_void_p()
         check(c.kmip_batch_set_asynchronous(handle, asynchronous, byref(error)), error)
+    if flag(batch.any_order, "Batch.any_order"):
+        library = _library.lib_since("1.4.0")
+        error = c_void_p()
+        check(library.kmip_batch_set_any_order(handle, True, byref(error)), error)
     settings = {name: getattr(batch, name) for name in CALL_SETTINGS}
     settings["exchange_timeout_ms"] = batch.exchange_timeout_ms
     call = _ffi.kmip_call()
@@ -222,7 +263,12 @@ def _fill(batch: Batch, handle: int) -> _Sent:
     if correlation is not None:
         # ctypes keeps the bytes while `call` lives.
         call.client_correlation_value = text(correlation, "Batch.client_correlation_value")
-    if any(settings.values()) or correlation is not None:
+    header = _convert.Keep()
+    if batch.header_fields is not None:
+        call.header_fields = _convert.header_fields_to_c(
+            batch.header_fields, header, "Batch.header_fields"
+        )
+    if any(settings.values()) or correlation is not None or batch.header_fields is not None:
         error = c_void_p()
         check(c.kmip_batch_set_call(handle, byref(call), byref(error)), error)
     for index, request in enumerate(batch.requests):
@@ -230,10 +276,19 @@ def _fill(batch: Batch, handle: int) -> _Sent:
         receipt = c_size_t()
         error = c_void_p()
         try:
-            c_request = _convert.request_to_c(request, keep)
-            status = c.kmip_batch_add(
-                handle, request.OPERATION, byref(c_request), byref(receipt), byref(error)
-            )
+            if isinstance(request, VendorRequest):
+                status = _library.lib_since("1.4.0").kmip_batch_add_operation(
+                    handle,
+                    number(request.operation, c_uint32, "operation"),
+                    _convert.vendor_payload_to_c(request.payload, keep),
+                    byref(receipt),
+                    byref(error),
+                )
+            else:
+                c_request = _convert.request_to_c(request, keep)
+                status = c.kmip_batch_add(
+                    handle, request.OPERATION, byref(c_request), byref(receipt), byref(error)
+                )
         finally:
             keep.wipe()
         check(status, error)
@@ -242,6 +297,19 @@ def _fill(batch: Batch, handle: int) -> _Sent:
             check(c.kmip_batch_set_ephemeral(handle, receipt.value, byref(error)), error)
         receipts.append((receipt.value, request))
     return receipts, batch._token
+
+
+def _payload(results: int, receipt: int) -> Item | KmipError:
+    """The answer to an operation of a vendor."""
+    c = _lib()
+    with received(c.kmip_item_free) as payload:
+        error = c_void_p()
+        status = c.kmip_batch_get_payload(results, receipt, byref(payload), byref(error))
+        if status != 0:
+            failed = error_from(status, error.value)
+            c.kmip_error_free(error.value)
+            return failed
+        return Item._own(taken(payload))
 
 
 def _results(results: int, sent: _Sent) -> BatchResults:
@@ -256,8 +324,11 @@ def _results(results: int, sent: _Sent) -> BatchResults:
     # One copy of the message, which every response of it shares.
     raw = message(Encoding.TTLV), message(Encoding.JSON), message(Encoding.XML)
     assert c.kmip_batch_results_count(results) == len(receipts)
-    found: list[Response | KmipError] = []
+    found: list[Response | Item | KmipError] = []
     for receipt, request in receipts:
+        if isinstance(request, VendorRequest):
+            found.append(_payload(results, receipt))
+            continue
         response_class = request._RESPONSE
         c_response = response_class._C()
         c_response.size = sizeof(response_class._C)  # as its _INIT macro sets it

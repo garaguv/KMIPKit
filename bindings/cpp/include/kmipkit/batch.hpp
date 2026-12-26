@@ -132,6 +132,18 @@ public:
 
 #include "kmipkit/generated/batch_ops.inc"
 
+    /// Adds a request of an operation of a vendor, as `Client::send_operation` takes it. Its
+    /// result is the payload of the response, an `Item`. From 1.4.0 on.
+    [[nodiscard]] Receipt<Item> add_operation(
+        std::uint32_t operation, const std::vector<Item>& payload);
+
+    /// Lets the server perform the requests in any order, and not in the one they were added in
+    /// (the *Batch Order Option*, false): for requests that do not depend on one another. None of
+    /// them may name the object of another by `id_placeholder`. KMIP 2.0 and 2.1 only: in 3.0,
+    /// where the field does not exist, sending the batch is an `ErrorKind::InvalidRequest` and
+    /// nothing is sent. From 1.4.0 on.
+    Batch& any_order();
+
     /// Asks the server not to return the *Data* output of the request `receipt` was given for
     /// (*Ephemeral*): what it makes stays on the server, for a later request of the batch to name
     /// (`OperationData::output_of`). So a key can be changed under encrypted data without the
@@ -178,6 +190,8 @@ private:
     void* require_handle() const;
     Batch& set_ephemeral(std::size_t receipt);
     std::size_t add_c(std::uint32_t op, const void* c_request, Extractor extractor);
+    template <typename Add>
+    std::size_t add_with(Extractor extractor, Add add);
     static BatchResults materialize_c(
         const void* c_results, const std::vector<Extractor>& extractors, std::uint64_t number);
 

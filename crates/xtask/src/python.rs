@@ -213,6 +213,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "Whether a response must be about the object its request named.",
     ),
     (
+        "KMIP_TIME_STAMP_",
+        "TimeStamp",
+        "",
+        "Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on.",
+    ),
+    (
         "KMIP_CLOUD_",
         "Cloud",
         "",
@@ -1030,6 +1036,10 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_connection_close" => Some("1.2.0"),
         "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"
+        | "kmip_async_send_operation"
+        | "kmip_batch_add_operation"
+        | "kmip_batch_get_payload"
+        | "kmip_batch_set_any_order"
         | "kmip_error_get_values"
         | "kmip_item_decode_with"
         | "kmip_item_describe_naming"
@@ -1037,6 +1047,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_listener_incoming"
         | "kmip_listener_is_closed"
         | "kmip_listener_options_verifies_clients"
+        | "kmip_send_operation"
         | "kmip_message_length"
         | "kmip_signing_key_decrypt"
         | "kmip_vendor_tag_count"

@@ -35,10 +35,13 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::time::{Duration, Instant};
 
+use super::core::{as_structure, vendor_operation};
+use super::header::HeaderFields;
 use super::identifiers::{self, Named};
 use super::{Client, Error, IdentifierCheck, Sent, Settings, UnreadableAttributes, result};
 use crate::Version;
 use crate::logging;
+use crate::protocol::Enumerated;
 #[cfg(doc)]
 use crate::protocol::Identifier;
 use crate::protocol::message::{
@@ -48,6 +51,7 @@ use crate::protocol::operations::{Operation, Raw, RawMessages};
 use crate::spec::{
     self, AsynchronousIndicator, BatchErrorContinuationOption, Enumeration, ResultStatus, Tag,
 };
+use crate::ttlv::Ttlv;
 
 /// Requests that will travel in one message: [`add`](Batch::add) them, then
 /// [`send`](Batch::send). Made by [`Client::batch`].
@@ -68,6 +72,10 @@ pub struct Batch<'c, C = Client> {
     timeout: Option<Option<Duration>>,
     /// [`Batch::client_correlation_value`].
     client_correlation_value: Option<String>,
+    /// [`Batch::header_fields`].
+    header_fields: HeaderFields,
+    /// [`Batch::any_order`].
+    any_order: bool,
 }
 
 // How the message of the batch is written and read where servers differ,
@@ -97,6 +105,8 @@ pub struct BatchResults {
     raw: RawMessages,
     /// What the client does with the attributes it cannot read.
     unreadable_attributes: UnreadableAttributes,
+    /// The operation of each request, in order.
+    operations: Vec<Enumerated<spec::Operation>>,
     /// How the requests were written, for the hint of a refusal.
     sent: Option<Sent>,
     /// What each request named, in order, if its response's identifier is
@@ -158,6 +168,8 @@ pub(crate) struct Sealed {
     pub(crate) message: RequestMessage,
     /// The settings of the batch.
     pub(crate) settings: Settings,
+    /// [`Batch::header_fields`].
+    pub(crate) header_fields: HeaderFields,
     /// [`Batch::timeout`].
     pub(crate) timeout: Option<Option<Duration>>,
     requests: usize,
@@ -178,6 +190,8 @@ impl<'c, C> Batch<'c, C> {
             settings: Settings::new(),
             timeout: None,
             client_correlation_value: None,
+            header_fields: HeaderFields::new(),
+            any_order: false,
         }
     }
 
@@ -190,13 +204,32 @@ impl<'c, C> Batch<'c, C> {
         let payload = request
             .encode(self.version)
             .map_err(Error::InvalidRequest)?;
-        self.items
-            .push(RequestBatchItem::new(O::OPERATION, payload));
-        Ok(Receipt {
+        Ok(self.push(O::OPERATION.into(), payload))
+    }
+
+    /// Adds a request of an operation of a vendor, with the fields of its
+    /// payload: what [`Client::send_operation`] is for one request. Its
+    /// answer is read with [`BatchResults::payload`]. Fails if `number` is
+    /// not one of a vendor, 0x80000000 to 0x8FFFFFFF.
+    pub fn add_operation(
+        &mut self,
+        number: u32,
+        payload: Vec<Ttlv>,
+    ) -> Result<Receipt<Ttlv>, Error> {
+        Ok(self.push(vendor_operation(number)?, payload))
+    }
+
+    fn push<O>(
+        &mut self,
+        operation: Enumerated<spec::Operation>,
+        payload: Vec<Ttlv>,
+    ) -> Receipt<O> {
+        self.items.push(RequestBatchItem::new(operation, payload));
+        Receipt {
             batch: self.id,
             index: self.items.len() - 1,
             operation: PhantomData,
-        })
+        }
     }
 
     /// Asks the server not to return the *Data* output of the request
@@ -264,6 +297,25 @@ impl<'c, C> Batch<'c, C> {
         self
     }
 
+    /// Fields of the message's header, one for the whole batch: what
+    /// [`Call::header_fields`](super::Call::header_fields) is for one
+    /// request.
+    pub fn header_fields(mut self, fields: HeaderFields) -> Self {
+        self.header_fields = fields;
+        self
+    }
+
+    /// Lets the server perform the requests in any order, and not in the
+    /// one they were added in (the *Batch Order Option*, false): for
+    /// requests that do not depend on one another. None of them may name
+    /// the object of another by the *ID Placeholder*. KMIP 2.0 and 2.1
+    /// only: in 3.0, where the field does not exist, sending the batch
+    /// fails before anything is sent.
+    pub fn any_order(mut self) -> Self {
+        self.any_order = true;
+        self
+    }
+
     /// The message of the batch, to which the client adds its credentials,
     /// and the client that sends it.
     pub(crate) fn seal(self) -> (&'c mut C, Sealed) {
@@ -281,10 +333,12 @@ impl<'c, C> Batch<'c, C> {
         message.header.batch_error_continuation_option = self.on_error.map(Into::into);
         message.header.asynchronous_indicator = self.asynchronous.map(Into::into);
         message.header.client_correlation_value = self.client_correlation_value;
+        message.header.batch_order_option = self.any_order.then_some(false);
         let sealed = Sealed {
             batch: self.id,
             message,
             settings: self.settings,
+            header_fields: self.header_fields,
             timeout: self.timeout,
             requests,
             identified,
@@ -303,8 +357,12 @@ impl Batch<'_> {
     pub fn send(self) -> Result<BatchResults, Error> {
         let started = Instant::now();
         let (client, mut sealed) = self.seal();
-        sealed.message.header.credentials = client.core.credentials.clone();
-        let answer = client.round_trip(&mut sealed.message, &sealed.settings, sealed.timeout);
+        let answer = client
+            .core
+            .write_header(&mut sealed.message, &sealed.header_fields)
+            .and_then(|()| {
+                client.round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
+            });
         let reading = client.core.reading(&sealed.settings);
         let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
         client
@@ -373,6 +431,12 @@ impl Sealed {
             items,
             raw,
             unreadable_attributes: reading.unreadable_attributes,
+            operations: self
+                .message
+                .batch_items
+                .iter()
+                .map(|item| item.operation)
+                .collect(),
             sent: reading.sent,
             named,
         })
@@ -402,31 +466,51 @@ impl BatchResults {
     /// named its object by the *ID Placeholder* must be answered with an
     /// object an earlier request of the batch was answered with.
     pub fn get<O: Operation>(&self, receipt: &Receipt<O>) -> Result<O::Response, Error> {
+        self.read(receipt, |item| {
+            result::<O>(item, self.version, &self.raw, self.unreadable_attributes)
+        })
+    }
+
+    /// The payload of the response to the request `receipt` was given for,
+    /// as the server sent it, or why there is none, as
+    /// [`get`](BatchResults::get) says it: a *Response Payload* structure
+    /// with every field it has. It is how the answer to an operation of a
+    /// vendor is read ([`Batch::add_operation`]); for any other request, it
+    /// is what [`Client::send_raw`] is for one alone.
+    pub fn payload<O>(&self, receipt: &Receipt<O>) -> Result<Ttlv, Error> {
+        self.read(receipt, |item| {
+            super::payload(item, self.operations[receipt.index]).map(as_structure)
+        })
+    }
+
+    /// What `read` makes of the answer to the request `receipt` was given
+    /// for.
+    fn read<O, T>(
+        &self,
+        receipt: &Receipt<O>,
+        read: impl FnOnce(&ResponseBatchItem) -> Result<T, Error>,
+    ) -> Result<T, Error> {
         if receipt.batch != self.batch {
             return Err(Error::UnexpectedResponse(
                 "the receipt is of another batch".into(),
             ));
         }
-        match &self.items[receipt.index] {
-            Some(item) => {
-                self.about_its_object::<O>(receipt.index, item)?;
-                let operation = item.operation.unwrap_or(O::OPERATION.into());
-                result::<O>(item, self.version, &self.raw, self.unreadable_attributes).map_err(
-                    |error| error.sent_as(self.sent.map(|sent| sent.with_operation(operation))),
-                )
-            }
-            None => Err(Error::NotPerformed),
-        }
+        let Some(item) = &self.items[receipt.index] else {
+            return Err(Error::NotPerformed);
+        };
+        self.about_its_object(receipt.index, item)?;
+        let operation = item.operation.unwrap_or(self.operations[receipt.index]);
+        read(item)
+            .map_err(|error| error.sent_as(self.sent.map(|sent| sent.with_operation(operation))))
     }
 
     /// Checks that the successful answer `item` to the request at `index`
     /// is about the object that request named.
-    fn about_its_object<O: Operation>(
-        &self,
-        index: usize,
-        item: &ResponseBatchItem,
-    ) -> Result<(), Error> {
-        let (Some(named), Ok(fields)) = (self.named.get(index), super::payload::<O>(item)) else {
+    fn about_its_object(&self, index: usize, item: &ResponseBatchItem) -> Result<(), Error> {
+        let (Some(named), Ok(fields)) = (
+            self.named.get(index),
+            super::payload(item, self.operations[index]),
+        ) else {
             return Ok(());
         };
         let earlier = || {

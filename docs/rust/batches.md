@@ -169,6 +169,13 @@ kept with its own: without them neither opens.
 With the asynchronous client a batch is the same, with `.await` after
 `send()`.
 
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch::any_order`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on.
+
 ## Asynchronous operations
 
 A server may take a request and perform it later (*asynchronous

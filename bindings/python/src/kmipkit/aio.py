@@ -29,6 +29,7 @@ import functools
 import itertools
 import threading
 import weakref
+from collections.abc import Sequence
 from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
@@ -170,7 +171,8 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
         if status != 0:
             return error_from(status, error)
         if response_class is _RAW:
-            # The payload of kmip_async_send_raw, lent for this call: copied.
+            # The payload of kmip_async_send_raw or of kmip_async_send_operation,
+            # lent for this call: copied.
             return Item._copy_of(response)
         if response_class is _DETECTED:
             # The detection of kmip_async_detect_profile, lent: copied.
@@ -870,6 +872,32 @@ class AsyncPool(_Changeable, AsyncOperations):
         return self._give_request(
             request, call, _RAW, lambda *given: _lib().kmip_async_send_raw(*given)
         )
+
+    async def send_operation(
+        self, operation: int, payload: Sequence[Item] = (), call: Call | None = None
+    ) -> Item:
+        """`Client.send_operation` without blocking: asks for an operation of
+        a vendor, 0x80000000 to 0x8FFFFFFF, with the fields of its payload,
+        and gives the payload of the response as the server wrote it. From
+        1.4.0 on; an older kmipkit_c raises `NotImplementedError`."""
+        given = _convert.vendor_payload(payload)
+        library = _library.lib_since("1.4.0", "async 1.4.0")
+        code = number(operation, c_uint32, "operation")
+        keep = _convert.Keep()
+        try:
+            c_payload = _convert.vendor_payload_to_c(given, keep)
+            c_call = _convert.call_to_c(call, keep)
+            future = self._submit(
+                _RAW,
+                lambda pool, ticket, error: library.kmip_async_send_operation(
+                    pool, code, c_payload, c_call, _COMPLETION, ticket, error
+                ),
+            )
+        finally:
+            # The library copied what it needs: nothing given is kept.
+            keep.wipe()
+        answer: Item = await future
+        return answer
 
     async def retire(
         self, unique_identifier: str, reason: Item, state: int | None = None

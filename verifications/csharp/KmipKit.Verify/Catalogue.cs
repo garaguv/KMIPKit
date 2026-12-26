@@ -107,6 +107,7 @@ public static class Catalogue
         "Asynchronous Indicator: Prohibited",
         "Asynchronous Indicator: Optional",
         "Asynchronous Indicator: Mandatory",
+        "Maximum Response Size",
     ];
 
     private static readonly string[] OBJECT_TYPE_ROWS = [

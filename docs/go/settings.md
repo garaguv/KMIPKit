@@ -70,6 +70,7 @@ How to use each: [Connecting](connecting.md).
 | `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. |
 | `Retry` | once, at once, the requests that only read | When a request is sent again after the connection failed: a `*Retry`, below. |
 | `ConnectRetry` | `nil`: one attempt | How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
+| `HeaderFields` | `nil`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 A `time.Duration` of these four means:
 
@@ -396,6 +397,7 @@ this table; they do not wait, and change it for every goroutine
 | `IdentifierCheck` | 0: the connection's | As the field of `Options`, for the response to this request ([above](#a-response-about-another-object)). |
 | `ExchangeTimeout` | 0: the connection's | As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it. |
 | `ClientCorrelationValue` | "": none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
+| `HeaderFields` | `nil`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 A setting of a call comes before the connection's, which comes before its
 profile's ([profiles.md](../profiles.md#three-levels)). What belongs to the
@@ -426,6 +428,34 @@ besides its own two ([batches](batches.md)):
 | `IdentifierCheck` | 0: the connection's | The same, for each response of the batch. |
 | `ExchangeTimeout` | 0: the connection's | The same, for the exchange of the batch. |
 | `ClientCorrelationValue` | "": none is sent | The same, for the header of the batch. |
+| `HeaderFields` | `nil`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
+| `AnyOrder` | `false` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`)
+or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `MaximumResponseSize` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. |
+| `AttestationCapable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `AttestationTypes` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `ServerCorrelationValue` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `TimeStamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`. |
+
+```go
+// A server that would answer with more than 64 KiB refuses instead.
+func getSmall(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.GetResponse, error) {
+	got := &kmipkit.GetResponse{}
+	err := client.SendWith(ctx, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, got,
+		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 65_536}})
+	return got, err
+}
+```
 
 ## A listener
 

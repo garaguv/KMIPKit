@@ -5,8 +5,8 @@
 // One function per direction converts any payload from it.
 
 import { Attributes } from './attributes.ts';
-import { DataKind, IdKind } from './constants.ts';
-import type { Call, Response, ResponseValues, Specification } from './core.ts';
+import { DataKind, IdKind, Tag } from './constants.ts';
+import type { Call, HeaderFields, Response, ResponseValues, Specification } from './core.ts';
 import {
   CALL_FIELDS,
   DataSource,
@@ -29,7 +29,7 @@ import {
   readText,
   Struct,
 } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, snake, text } from './values.ts';
+import { bytes, fields, flag, kindOf, list, long, number, present, snake, text } from './values.ts';
 
 /** A structure whose fields are named by what is written in another place. */
 interface Loose {
@@ -322,6 +322,66 @@ export function settingsToC(c: Loose, given: object, owner: string): void {
   }
 }
 
+const HEADER_FIELDS: ReadonlySet<string> = new Set([
+  'maximumResponseSize',
+  'attestationCapable',
+  'attestationTypes',
+  'serverCorrelationValue',
+  'timeStamp',
+  'timeStampAt',
+]);
+
+/** A `kmip_header_fields`. */
+export function headerFieldsToC(given: HeaderFields, keep: Arena, what: string): Pointer {
+  needs('1.4.0', what);
+  const of = fields(given, HEADER_FIELDS, what);
+  const c = loose(keep.struct(ffi.kmip_header_fields));
+  if (present(of.maximumResponseSize)) {
+    const size = number(of.maximumResponseSize, 'int32_t', `${what}.maximumResponseSize`);
+    c.set('maximum_response_size', size);
+  }
+  if (present(of.attestationCapable)) {
+    const capable = flag(of.attestationCapable, `${what}.attestationCapable`);
+    c.set('attestation_capable', keep.cell('b').set('value', capable).address);
+  }
+  if (present(of.attestationTypes)) {
+    const types = list(of.attestationTypes, `${what}.attestationTypes`).map((each) =>
+      number(each, 'uint32_t', `${what}.attestationTypes`),
+    );
+    const items = types.length > 0 ? keep.array('u', types) : null;
+    (c.get('attestation_types') as Loose).set('items', items).set('count', types.length);
+  }
+  if (present(of.serverCorrelationValue)) {
+    const value = text(of.serverCorrelationValue, `${what}.serverCorrelationValue`);
+    c.set('server_correlation_value', keep.text(value));
+  }
+  if (present(of.timeStamp)) {
+    c.set('time_stamp', number(of.timeStamp, 'uint32_t', `${what}.timeStamp`));
+  }
+  if (present(of.timeStampAt)) {
+    c.set('time_stamp_at', long(of.timeStampAt, 'int64_t', `${what}.timeStampAt`));
+  }
+  return c.address;
+}
+
+/** The fields of the payload of an operation of a vendor, checked. */
+export function vendorPayload(payload: readonly Item[]): readonly Item[] {
+  return list(payload, 'payload').map((each) => {
+    if (!(each instanceof Item)) throw new TypeError(`payload is of Item, not ${kindOf(each)}`);
+    return each;
+  });
+}
+
+/** The *Request Payload* item with them. */
+export function vendorPayloadToC(payload: readonly Item[], keep: Keep): Pointer {
+  const made = Item.structure(Tag.REQUEST_PAYLOAD, ...payload);
+  try {
+    return keep.item(made);
+  } finally {
+    made.dispose();
+  }
+}
+
 /** A `kmip_call`, or null. Its signal is refused unless the caller is `cancellable` by it. */
 export function callToC(
   call: Call | null | undefined,
@@ -348,6 +408,9 @@ export function callToC(
     needs('1.2.0', 'Call.clientCorrelationValue');
     const value = text(given.clientCorrelationValue, 'Call.clientCorrelationValue');
     c.set('client_correlation_value', keep.text(value));
+  }
+  if (given.headerFields !== undefined && given.headerFields !== null) {
+    c.set('header_fields', headerFieldsToC(given.headerFields, keep, 'Call.headerFields'));
   }
   if (!cancellable && given.signal !== undefined && given.signal !== null) {
     throw new TypeError(

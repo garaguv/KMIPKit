@@ -26,7 +26,16 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library
-from ._core import CALL_SETTINGS, SETTING_TYPES, Call, Request, Response, Settings, read_settings
+from ._core import (
+    CALL_SETTINGS,
+    SETTING_TYPES,
+    Call,
+    HeaderFields,
+    Request,
+    Response,
+    Settings,
+    read_settings,
+)
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, received, taken
 from ._values import buffer, number, set_field, wipe
@@ -763,6 +772,10 @@ class Options:
             fields added. None, the default: nothing is asked. It is called
             by the thread that uses the client, by every client of a pool,
             or by the pool's thread, and must be quick.
+        header_fields: Fields of the header of every request
+            (`HeaderFields`), but those that agree on the version; a call or
+            a batch may say others. None, the default: none. From 1.4.0 on;
+            an older kmipkit_c refuses them.
     """
 
     host: str
@@ -816,6 +829,7 @@ class Options:
     connection: int = 0
     trace: Trace | None = None
     request_hook: RequestHook | None = None
+    header_fields: HeaderFields | None = None
 
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
@@ -1084,6 +1098,10 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         c.retry = _retry(options.retry, "retry", keep)
     if options.connect_retry is not None:
         c.connect_retry = _retry(options.connect_retry, "connect_retry", keep)
+    if options.header_fields is not None:
+        c.header_fields = _convert.header_fields_to_c(
+            options.header_fields, keep, "Options.header_fields"
+        )
     trace = _trace_function(options.trace)
     c.trace = trace
     hook = _request_hook_function(options.request_hook)
@@ -1518,6 +1536,40 @@ class Client(_Changeable, Operations):
                 keep.wipe()
             check(status, error)
             return Item._own(taken(payload))
+
+    def send_operation(
+        self, operation: int, payload: Sequence[Item] = (), call: Call | None = None
+    ) -> Item:
+        """Asks for an operation of a vendor, one KMIP does not define:
+        `operation` is its number, 0x80000000 to 0x8FFFFFFF, and `payload` the
+        fields of its *Request Payload*, in order. Returns the payload of the
+        response as the server wrote it, a *Response Payload* item.
+
+        It is a call as any other: the version, the credentials and the
+        header of the connection, with what `call` says, its errors, its
+        trace. The library cannot know what the operation does, so the
+        request is only sent again (`Options.retry`) if nothing of it had
+        been sent. An operation of KMIP is not asked for here but with its own
+        method or `send_raw`: another number is an `InvalidRequest`, and
+        nothing is sent. From 1.4.0 on; an older kmipkit_c raises
+        `NotImplementedError`."""
+        given = _convert.vendor_payload(payload)
+        library = _library.lib_since("1.4.0")
+        code = number(operation, c_uint32, "operation")
+        keep = _convert.Keep()
+        error = c_void_p()
+        with received(_lib().kmip_item_free) as answer:
+            try:
+                c_payload = _convert.vendor_payload_to_c(given, keep)
+                c_call = _convert.call_to_c(call, keep)
+                with self._life.call() as handle:
+                    status = library.kmip_send_operation(
+                        handle, code, c_payload, c_call, byref(answer), byref(error)
+                    )
+            finally:
+                keep.wipe()
+            check(status, error)
+            return Item._own(taken(answer))
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
         """Checks, without sending anything, everything about a request that

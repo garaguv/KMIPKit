@@ -79,6 +79,10 @@ struct ClientOptions {
     std::optional<ConnectionMode> connection{};
     std::optional<RetryPolicy> retry{};
     std::optional<RetryPolicy> connect_retry{};
+    /// Fields of the header of every request, such as the *Maximum Response Size*, but of those
+    /// that agree on the version. A call or a batch may say others. From 1.4.0 on; an older
+    /// kmipkit_c refuses them.
+    std::optional<HeaderFields> header_fields{};
     TraceCallback trace{};
     /// Asked about every request message before it leaves: to send it, refuse it (the call throws
     /// `RefusedError` and nothing is sent) or send it with fields added. Every client of a pool

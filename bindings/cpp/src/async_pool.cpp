@@ -106,6 +106,19 @@ void AsyncPool::send_raw_then_c(
     std::function<void(std::exception_ptr)>) const {
     throw_no_async();
 }
+std::future<Item> AsyncPool::send_operation(
+    std::uint32_t, const std::vector<Item>&, const CallOptions&, std::stop_token) const {
+    throw_no_async();
+}
+void AsyncPool::send_operation_then(
+    std::uint32_t,
+    const std::vector<Item>&,
+    const CallOptions&,
+    std::stop_token,
+    std::function<void(Item)>,
+    std::function<void(std::exception_ptr)>) const {
+    throw_no_async();
+}
 void AsyncPool::validate_request_c(std::uint32_t, const void*, const CallOptions&) const {
     throw_no_async();
 }
@@ -710,6 +723,46 @@ void AsyncPool::send_raw_then_c(
                 pool,
                 op,
                 request(arena),
+                arena.call_options(call),
+                &completion_trampoline,
+                user,
+                err);
+        });
+}
+
+std::future<Item> AsyncPool::send_operation(
+    std::uint32_t operation,
+    const std::vector<Item>& payload,
+    const CallOptions& call,
+    std::stop_token stop) const {
+    return future_of<Item>([&](auto on_ok, auto on_err) {
+        send_operation_then(operation, payload, call, stop, std::move(on_ok), std::move(on_err));
+    });
+}
+
+void AsyncPool::send_operation_then(
+    std::uint32_t operation,
+    const std::vector<Item>& payload,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) const {
+    require_both("send_operation_then", on_err, static_cast<bool>(on_ok));
+    auto function = KMIPKIT_C(kmip_async_send_operation);
+    detail::Arena arena;
+    launch(
+        state_,
+        stop,
+        parsed<Item>(
+            [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
+            std::move(on_ok),
+            on_err),
+        on_err,
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return function(
+                pool,
+                operation,
+                arena.vendor_payload(payload),
                 arena.call_options(call),
                 &completion_trampoline,
                 user,

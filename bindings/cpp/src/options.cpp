@@ -23,6 +23,30 @@ std::int64_t timeout(const std::optional<std::chrono::milliseconds>& given, cons
 
 } // namespace
 
+const kmip_header_fields* Arena::header_fields(const std::optional<HeaderFields>& fields) {
+    if (!fields.has_value()) {
+        return nullptr;
+    }
+    auto* c = alloc<kmip_header_fields>();
+    c->size = sizeof(kmip_header_fields);
+    if (fields->maximum_response_size) {
+        if (*fields->maximum_response_size <= 0) {
+            throw_argument("maximum_response_size must be above 0");
+        }
+        c->maximum_response_size = *fields->maximum_response_size;
+    }
+    c->attestation_capable = optional_bool(fields->attestation_capable);
+    c->attestation_types = u32_list(fields->attestation_types);
+    c->server_correlation_value = optional_text(fields->server_correlation_value);
+    if (fields->time_stamp) c->time_stamp = static_cast<std::uint32_t>(*fields->time_stamp);
+    c->time_stamp_at = fields->time_stamp_at.time_since_epoch().count();
+    return c;
+}
+
+const kmip_item* Arena::vendor_payload(const std::vector<Item>& payload) {
+    return item(Item::structure(spec::Tag::RequestPayload, payload));
+}
+
 const kmip_call* Arena::call_options(const CallOptions& call) {
     auto* c = alloc<kmip_call>();
     c->size = sizeof(kmip_call);
@@ -59,6 +83,7 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
     }
     c->exchange_timeout_ms = timeout(call.exchange_timeout, "exchange_timeout");
     c->client_correlation_value = optional_text(call.client_correlation_value);
+    c->header_fields = header_fields(call.header_fields);
     return c;
 }
 
@@ -185,6 +210,7 @@ kmip_options Arena::build_options(
     if (opts.connection) c.connection = static_cast<std::uint32_t>(*opts.connection);
     c.retry = retry(opts.retry);
     c.connect_retry = retry(opts.connect_retry);
+    c.header_fields = header_fields(opts.header_fields);
     if (trace) {
         c.trace = &kmipkit_cpp_trace;
         c.trace_user = const_cast<TraceCallback*>(&trace);

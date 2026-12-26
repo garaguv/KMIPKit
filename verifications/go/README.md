@@ -96,7 +96,7 @@ verifications/go/kmipkit-verify-go \
 | `local.go`, `local.c`, `local.h` | Cryptography on this side, with OpenSSL | `local.rs` |
 | `report.go` | The report | `report.rs` |
 | `checks_operations.go` | One check or more for every operation | `checks/operations.rs` |
-| `checks_messages.go` | Batches and the Asynchronous Indicator | `checks/messages.rs` |
+| `checks_messages.go` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks/messages.rs` |
 | `checks_connection.go` | The versions of TLS the server accepts, the hybrid post-quantum key exchange, and reaching it at an IPv6 address | `checks/connection.rs` |
 | `checks_objects.go` | Object types, key formats, transparent keys | `checks/objects.rs` |
 | `checks_algorithms.go` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks/algorithms.rs` |

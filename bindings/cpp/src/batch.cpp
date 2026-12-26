@@ -4,6 +4,7 @@
 #include "kmipkit/errors.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <atomic>
@@ -94,14 +95,49 @@ Batch& Batch::set_ephemeral(std::size_t receipt) {
     return *this;
 }
 
+Batch& Batch::any_order() {
+    auto* batch = static_cast<kmip_batch*>(require_handle());
+    kmip_error* err = nullptr;
+    const kmip_status st = KMIPKIT_C(kmip_batch_set_any_order)(batch, true, &err);
+    detail::check(st, &err);
+    return *this;
+}
+
+Receipt<Item> Batch::add_operation(std::uint32_t operation, const std::vector<Item>& payload) {
+    auto function = KMIPKIT_C(kmip_batch_add_operation);
+    detail::Arena arena;
+    const kmip_item* c_payload = arena.vendor_payload(payload);
+    return Receipt<Item>(add_with(
+        [](const void* results, std::size_t index) -> std::any {
+            kmip_item* raw_item = nullptr;
+            kmip_error* err = nullptr;
+            const kmip_status st = KMIPKIT_C(kmip_batch_get_payload)(
+                static_cast<const kmip_batch_results*>(results), index, &raw_item, &err);
+            const detail::ItemPtr owned(raw_item);
+            detail::check(st, &err);
+            return detail::get_item(raw_item);
+        },
+        [&](kmip_batch* batch, std::size_t* receipt, kmip_error** err) {
+            return function(batch, operation, c_payload, receipt, err);
+        }),
+        number_);
+}
+
 std::size_t Batch::add_c(std::uint32_t op, const void* c_request, Extractor extractor) {
+    return add_with(
+        std::move(extractor), [&](kmip_batch* batch, std::size_t* receipt, kmip_error** err) {
+            return kmip_batch_add(batch, op, c_request, receipt, err);
+        });
+}
+
+template <typename Add>
+std::size_t Batch::add_with(Extractor extractor, Add add) {
     auto* batch = static_cast<kmip_batch*>(require_handle());
     // First: an operation the library has and this does not would be sent unknown to the program.
     extractors_.push_back(std::move(extractor));
     std::size_t receipt = 0;
     kmip_error* err = nullptr;
-    const kmip_status st =
-        kmip_batch_add(batch, op, c_request, &receipt, &err);
+    const kmip_status st = add(batch, &receipt, &err);
     if (st != KMIP_STATUS_OK) {
         extractors_.pop_back();
         detail::throw_error(st, err);
