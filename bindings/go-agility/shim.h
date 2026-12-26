@@ -59,6 +59,8 @@ kmip_status kmipkit_agility_go_central_policies(const kmip_agility_central *cent
                                                 kmip_agility_strings **names,
                                                 kmip_agility_strings **identifiers,
                                                 kmip_agility_error **error);
+kmip_status kmipkit_agility_go_status_has_trouble(const char *json, bool *trouble,
+                                                  kmip_agility_error **error);
 /* This one may be called always: with an older library, KMIP_ID_TEXT. */
 uint32_t kmipkit_agility_go_step_identifier_kind(const kmip_agility_step *step);
 

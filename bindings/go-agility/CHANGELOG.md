@@ -46,6 +46,15 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `CentralServer.Policies` gives the policies that a central server gives, by name, and the
   *Unique Identifier* of the version of each. `Policy.CheckAsync` is `Check` over an
   `AsyncPool`.
+- A central server takes the other settings of a listener (`CentralOptions`: `Timeout`,
+  `AcceptTimeout`, `MaxMessageSize` and `MaxDepth`), and a negative `MessageTimeout` is no
+  bound for a whole message. They need `kmipkit_agility_c` 1.3.0.
+- `CentralStatusOf` reads the status of a central server, and `HasTrouble` says whether
+  something in it needs a person. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0 (`KeySignature.Reference`, `Encrypted.Reference`,
+  `RenewOptions.PublicKeyReference` and `CertificateReference`), and what a task gives says
+  whether it is one. It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
@@ -92,6 +101,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
   of another recipe.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- `Inventory.CSV`, `CBOM` and `CBOMWith` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `JSON` was an error.
 
 ## [1.2.0] - 2026-12-24
 

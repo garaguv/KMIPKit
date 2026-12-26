@@ -693,11 +693,39 @@ func TestTheOptionsOfACentralServerArrive(t *testing.T) {
 		HandshakesPerAddress: 2,
 		HandshakeTimeout:     2 * time.Second,
 		MaxConnections:       8,
+		MessageTimeout:       -1,
+		Timeout:              -1,
+		AcceptTimeout:        -1,
+		MaxMessageSize:       1 << 20,
+		MaxDepth:             32,
 	}))
-	if status := must(central.Status()); status == "" {
-		t.Fatal("no status")
+	connecting := s.options(nil)
+	connecting.Port = central.Port()
+	must(kmipkit.Connect(connecting)).Close()
+	status := must(agility.CentralStatusOf(must(central.Status())))
+	if status.HasTrouble || len(status.Problems) != 0 || len(status.Policies) != 1 || status.Policies[0].Name != "payments" ||
+		status.Policies[0].Serial != 1 || status.Policies[0].Deprecated || time.Since(status.Policies[0].Since) > time.Hour {
+		t.Fatalf("%+v", status)
 	}
 	check(t, central.Close())
+	refused := must(agility.CentralStatusOf(`{"policies": [], "problems": [], "clients": [{"number": 1, "identity": "CN=a", "cn": "a",
+		"line": null, "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}`))
+	if want := (agility.ClientStatus{Number: 1, Identity: "CN=a", CN: "a", Connected: true, Since: time.Unix(10, 0).UTC(),
+		Policies: []agility.PolicyStanding{{Policy: "p", State: agility.StandingRefused, Why: "old"}}}); !refused.HasTrouble || !reflect.DeepEqual(refused.Clients, []agility.ClientStatus{want}) {
+		t.Fatalf("%+v", refused)
+	}
+	if _, err := agility.CentralStatusOf("{}"); kindOf(err) != agility.StatusInvalidArgument {
+		t.Fatalf("not a status: %v", err)
+	}
+	// The limits are those of the listener.
+	small := must(agility.StartCentral(&agility.CentralOptions{Folder: folder, Clients: clients, State: filepath.Join(elsewhere, "small"),
+		CertificateFile: s.file("server.pem"), KeyFile: s.file("server.key"), CAFile: s.file("ca.pem"), Address: "127.0.0.1:0", MaxMessageSize: 32}))
+	defer small.Close()
+	connecting.Port = small.Port()
+	if client, err := kmipkit.Connect(connecting); err == nil {
+		client.Close()
+		t.Fatal("a message larger than MaxMessageSize was answered")
+	}
 	if _, err := os.Stat(filepath.Join(elsewhere, "state", "status.json")); err != nil {
 		t.Fatal(err)
 	}

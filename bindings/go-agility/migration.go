@@ -2,6 +2,7 @@ package agility
 
 // #include <stdlib.h>
 // #include "kmipkit_agility.h"
+// #include "shim.h"
 import "C"
 
 import (
@@ -34,6 +35,20 @@ type Encrypted struct {
 	// CryptographicParameters are those it was encrypted with; nil for the
 	// key's own.
 	CryptographicParameters *kmipkit.Item
+	// Reference is whether UniqueIdentifier is a Reference of KMIP 3.0, as a
+	// server that names its keys so gives it, and not an Identifier. From 1.3.0
+	// on, with kmipkit_agility_c 1.3.0 or later.
+	Reference bool
+}
+
+// ID is the key as a request of kmipkit takes it. From 1.3.0 on.
+func (e Encrypted) ID() kmipkit.ID { return idOf(e.UniqueIdentifier, e.Reference) }
+
+func idOf(text string, reference bool) kmipkit.ID {
+	if reference {
+		return kmipkit.ReferenceID(text)
+	}
+	return kmipkit.TextID(text)
 }
 
 // EncryptedOf is what Encrypt answered. It does not have what the request
@@ -68,7 +83,13 @@ type KeySignature struct {
 	// own. If they come with the data, trust them as little as PublicKey:
 	// somebody else may choose a weak hash.
 	CryptographicParameters *kmipkit.Item
+	// Reference is whether PublicKey is a Reference of KMIP 3.0, as in
+	// Encrypted. From 1.3.0 on.
+	Reference bool
 }
+
+// ID is the public key as a request of kmipkit takes it. From 1.3.0 on.
+func (s KeySignature) ID() kmipkit.ID { return idOf(s.PublicKey, s.Reference) }
 
 // SignatureState is what a signature is. Only SignatureValid is good.
 type SignatureState uint32
@@ -233,6 +254,7 @@ func (g *Guard) reencryptWith(ctx context.Context, client sender, recipe, name s
 		old := lent[C.kmip_agility_encrypted](texts, C.sizeof_kmip_agility_encrypted)
 		old.size = C.sizeof_kmip_agility_encrypted
 		old.unique_identifier = texts.text(data.UniqueIdentifier)
+		old.identifier_kind = texts.kind(data.Reference)
 		old.data = texts.bytes(data.Data)
 		old.iv_counter_nonce = texts.bytes(data.IVCounterNonce)
 		old.authenticated_encryption_tag = texts.bytes(data.AuthenticatedEncryptionTag)
@@ -292,6 +314,7 @@ func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, 
 			held := lent[C.kmip_agility_signature](texts, C.sizeof_kmip_agility_signature)
 			held.size = C.sizeof_kmip_agility_signature
 			held.public_key = texts.text(signature.PublicKey)
+			held.public_key_kind = texts.kind(signature.Reference)
 			held.signature = texts.given(signature.Signature)
 			held.cryptographic_parameters = texts.item(signature.CryptographicParameters)
 			task.signatures[index] = held
@@ -307,6 +330,18 @@ func (g *Guard) verifyDualWith(ctx context.Context, client sender, data []byte, 
 		}
 	})
 	return done.checks, err
+}
+
+// kind is that of an identifier for the library, which one older than 1.3.0
+// does not look at.
+func (t *cstrings) kind(reference bool) C.uint32_t {
+	if !reference {
+		return C.KMIP_ID_TEXT
+	}
+	if C.kmipkit_agility_go_from_130() == 0 && t.err == nil {
+		t.err = before130()
+	}
+	return C.KMIP_ID_REFERENCE
 }
 
 // lent is a structure in C memory, all zeros, freed with texts.
@@ -408,6 +443,9 @@ func resultOf(step *C.kmip_agility_step) (result, error) {
 			AuthenticatedEncryptionTag:            bytesOf(data.authenticated_encryption_tag),
 			AuthenticatedEncryptionAdditionalData: bytesOf(data.authenticated_encryption_additional_data),
 			CryptographicParameters:               parameters,
+			// An older library's has no kind.
+			Reference: uintptr(data.size) >= unsafe.Offsetof(data.identifier_kind)+unsafe.Sizeof(data.identifier_kind) &&
+				data.identifier_kind == C.KMIP_ID_REFERENCE,
 		}
 	}
 	for index, signature := range step.signatures {
@@ -418,6 +456,8 @@ func resultOf(step *C.kmip_agility_step) (result, error) {
 				PublicKey:               C.GoString(signature.public_key),
 				Signature:               bytesOf(signature.signature),
 				CryptographicParameters: parameters,
+				Reference: uintptr(signature.size) >= unsafe.Offsetof(signature.public_key_kind)+unsafe.Sizeof(signature.public_key_kind) &&
+					signature.public_key_kind == C.KMIP_ID_REFERENCE,
 			}
 		}
 		done.checks[index] = checkOf(uint32(step.checks[index]), C.GoString(step.check_whys[index]))

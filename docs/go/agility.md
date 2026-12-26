@@ -202,7 +202,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Inventory(ctx, client, options)` | Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
 | `Rotated`, `RotatedKey` | `Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.1.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.1.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.1.0 on): the `Keys` there are, those a program left out or changed too (from 1.3.0 on; before, what the server had said). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.1.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
 | `MadeUnder` | `MadeUnderInForce`, `MadeUnderOther`, `MadeUnderUnmarked`, `MadeUnderUnknown`; `MadeUnderNotAsked`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday`, `Rules` | Whether the rules would allow the key today: `Rules` (`RulesAllowed`, `RulesRefused`, `RulesUnknown`; `RulesNotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
@@ -366,7 +366,10 @@ request.
 With both, `ctx`, or that of `WithContext` if it is `nil`, is looked at before
 each request: the one under way is waited for, within the
 [timeouts](settings.md#timeouts-and-retries) of the pool, because its answer
-may be the identifier of a new key. `policy.CheckAsync`, whose one request makes
+may be the identifier of a new key. If the server had already made it, or the
+new certificate, the call gives it, with a nil error and what was left to do in
+its `Problems`; if not, the error is that of `ctx`, or that of the request if it
+is the one that failed. `policy.CheckAsync`, whose one request makes
 nothing, does not wait for it.
 
 ```go
@@ -389,7 +392,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `agility.Certificates(ctx, client, within, options)` | The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
 | `agility.RenewCertificate(ctx, client, id, options)` | Has the server issue it again: a `*Renewed`. `options` may be nil. A new certificate made by a *Certify* is named with `agility.RenewingSuffix` until it takes the name. |
-| `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
+| `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. `CertificateReference` and `PublicKeyReference`: that the certificate, and the public key, are a *Reference* of KMIP 3.0 (from 1.3.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (nil if it is not known) and `Failure`; from 1.3.0 on, `SignatureAlgorithm` (its name in OpenSSL), `KeyAlgorithm` (that of its public key, its name in KMIP) and `KeyLength` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `ProblemNotAsReplaced` is only of a renewal. |
 
@@ -452,7 +455,7 @@ inventory without policies leaves out:
 | Item | What it is |
 |---|---|
 | `agility.ReadInventory(ctx, client, options)` | Every key the client sees, compared with nothing: an `*Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnderNotAsked`, `Today.Rules` is `RulesNotAsked`, `Policies` and `Recipe` are empty, and `Due` is nil. `Failure` also says which attribute the server gave and cannot be read. |
-| `inventory.CBOMWith(certificates)` | The CBOM with the `*CertificateInventory` that `agility.Certificates` gave, of this inventory or of a guard's. `inventory.CBOM()` has the keys only. No request is sent. `StatusInvalidArgument` if your program made one of the two without its `JSON`. |
+| `inventory.CBOMWith(certificates)` | The CBOM with the `*CertificateInventory` that `agility.Certificates` gave, of this inventory or of a guard's. `inventory.CBOM()` has the keys only. No request is sent. As with `CSV()`, those there are. |
 
 With an older library both give an `*Error` of kind `StatusConfiguration`.
 The texts of the inventory come from the server: escape them before they go to a terminal.
@@ -491,7 +494,7 @@ What each does, and what to be careful with, in every language:
 | `guard.VerifyDual(ctx, client, data, signatures, options)` | No error if the two are what was asked for, and only then, with what each is: two `SignatureCheck`. With an error, both it returns are `SignatureUnknown`. |
 | `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IVCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `*Item`). `EncryptedOf(answer)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
 | `SignWith` | A `Recipe`, a `Name`, and `CryptographicParameters` if needed. |
-| `KeySignature` | `PublicKey`, `Signature` and `CryptographicParameters`. |
+| `KeySignature` | `PublicKey`, `Signature` and `CryptographicParameters`. From 1.3.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `Reference` says so, and `ID()` is the key as a request takes it. An `Encrypted` has the same two. |
 | `SignatureCheck`, `SignatureState` | The `State` (`SignatureValid`, `SignatureInvalid`, `SignatureDenied`, `SignatureUnknown`) and, of the last two, `Why`. The zero value, and what a later library says and this module does not know, is `SignatureUnknown`. |
 
 `options` may be nil, and then each is as safe as it can be:
@@ -1221,7 +1224,14 @@ if the folder or `clients.yaml` cannot be published. The server has
 `Address()`, `Port()`, `Refresh()` (the names of the policies with a new
 version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the
 `UniqueIdentifier` of its version; from 1.3.0 on) and `Status()` (the JSON of its
-`status.json`). `Validate`,
+`status.json`). `CentralStatusOf(json)` reads it, or the text of a
+`status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a
+`ClientStatus`, with a `PolicyStanding` for each policy, whose `State` is a
+`StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`,
+`StandingKept` or `StandingPending`), the `Problems`, and
+`HasTrouble`, whether something needs a person: a problem, a program that no
+line of `clients.yaml` names (its `Line` is 0), or a policy that a program
+refused (from 1.3.0 on). `Validate`,
 `Deprecate` and `Restore` are its commands.
 
 `central.Clients()` gives what it knows of each connection, those open and the last
@@ -1243,15 +1253,20 @@ the clients, in one of two or in both:
 | `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `CAFile`, `CAPEM` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
-Four more options are those of [a listener](server-requests.md): which
+The other options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
-and how long a whole message may take:
+and the limits of a message. Zero is the default of each, and of the durations
+and numbers above:
 
 | Field | Default | What it does |
 |---|---|---|
 | `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
 | `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. With an older `kmipkit_agility_c`, giving either is an error of `StartCentral`. |
-| `MessageTimeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
+| `Timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.3.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `AcceptTimeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
+| `MaxMessageSize` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
 
 A central server and a program of the same process that listens to it
 ([`examples/central`](../../bindings/go-agility/examples/central/main.go)):
