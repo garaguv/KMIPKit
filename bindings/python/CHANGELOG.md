@@ -27,8 +27,9 @@ of the package (docs/releases.md).
 
 ### Fixed
 
-- An item nested deeper than a message can be, 64 levels, is refused when it is added, with
-  a `ValueError`: it was refused when the request was written, and enough levels ended the program.
+- An item nested deeper than 128 levels, the most an item is read with, is refused when it is
+  added, with a `ValueError`: enough levels ended the program. A request of more than 64 levels
+  fails when it is written, before it is sent, as before.
 - A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
   closed, or that refuses it, is not kept; and one given while another thread closes
   the pool no longer raises `IndexError`.
