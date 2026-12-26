@@ -53,7 +53,7 @@ add up: each keeps what the others said. A batch takes no `extensions` nor
 Send a request that needs them on its own.
 
 A batch is sent once, also if the sending fails: using it again throws
-`LibraryError`. Ask the client or the pool for another. If the client is closed,
+`ClosedError`. Ask the client or the pool for another. If the client is closed,
 `send()` throws `LibraryError`; if the pool is, the future of `send_async()`
 does. The batch then keeps its requests.
 
@@ -107,9 +107,9 @@ The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens.
 
-- **`batch.ephemeral(receipt)`** marks a request already added. A receipt beyond
-  the requests of the batch throws `InvalidArgumentError`; one of another batch
-  is not detected. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as
+- **`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not
+  of this batch throws `InvalidArgumentError`, and so does `results.get`
+  (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as
   the *Ephemeral* enumeration *Data*; both mean "the Data output of the
   operation is not returned". The response of that request has no `data`.
 - **Whether a server does it** is its own matter: one that ignores *Ephemeral*

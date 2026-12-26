@@ -127,14 +127,22 @@ internal static unsafe class Upcalls
                 ErrorKind = e.ErrorKind == 0 ? null : ErrorKindExtensions.FromStatus(e.ErrorKind),
                 ResultReason = NativeRead.Text(e.ResultReason),
             };
-            // The request it is of, which a library older than 1.4.0 does not say: its trace runs as where it was made.
-            if (Get(e.CallUser) is Pending { MadeIn: { } made })
+            try
             {
-                ExecutionContext.Run(made, _ => callback(ev), null);
+                // The request it is of, which a library older than 1.4.0 does not say: its trace runs as where it was made.
+                if (Get(e.CallUser) is Pending { MadeIn: { } made })
+                {
+                    ExecutionContext.Run(made, _ => callback(ev), null);
+                }
+                else
+                {
+                    callback(ev);
+                }
             }
-            else
+            catch (Exception failure)
             {
-                callback(ev);
+                System.Diagnostics.Trace.WriteLine(
+                    $"[Error] KmipKit: a trace failed; the call goes on: {failure}");
             }
         }, pool);
     }

@@ -29,7 +29,7 @@ TransferReport Transfer::run(Client& source, Client& target, std::string_view so
     auto json = KMIPKIT_C(kmip_transfer_report_json);
     auto csv = KMIPKIT_C(kmip_transfer_report_csv);
     if (&source == &target) {
-        throw LibraryError(ErrorKind::InvalidArgument, "source and target are the same client");
+        throw InvalidArgumentError("source and target are the same client");
     }
 
     detail::Arena arena;

@@ -21,6 +21,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
+- What a trace throws is logged on `io.github.kmipkit` as `a trace failed; the call
+  goes on`. It was dropped.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed.

@@ -64,7 +64,7 @@ before crossing back into C: `Refusal` exceptions in `Handler` turn into the
 corresponding KMIP refusal, and what a request hook throws refuses the request,
 with its `what()` as the reason; what a transport throws fails the exchange, with its
 `what()` in the message; any other exception of a `Handler` is
-[logged on this side](server-requests.md#configuring-a-handler), and so is what a function given for an answer throws; any other exception is redacted to a generic error
+[logged on this side](server-requests.md#configuring-a-handler), and so is what a trace or a function given for an answer throws; any other exception is redacted to a generic error
 so internal details are never leaked and undefined behavior never occurs across
 `extern "C"`.
 

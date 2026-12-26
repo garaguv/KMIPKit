@@ -87,10 +87,10 @@ How `TimeSpan?` values are interpreted:
 
 | Member | Default | Meaning |
 |---|---|---|
-| `Retry.Never()` | `0` attempts | Disable retries. |
+| `Retry.Never()` | `0` attempts | Disable retries, whatever the other settings say: the [log](diagnostics.md) warns if one is given. |
 | `Retry.Times(uint attempts)` | `0` ms delay | Retry up to `attempts` times immediately. |
 | `Retry.Of(uint attempts, TimeSpan delay)` | | Retry up to `attempts` times starting with `delay`. |
-| `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry, in whole milliseconds: less than one is none. A negative one throws `ArgumentOutOfRangeException`. |
+| `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry, in whole milliseconds: less than one, but not zero, is one. A negative one throws `ArgumentOutOfRangeException`. |
 | `.WithBackoff(uint multiplier)` | `0` (meaning `2`) | Exponential backoff factor (`1` = fixed delay). |
 | `.MaxDelay(TimeSpan)` | 30 s | Cap on backoff delay. Zero is 1 ms; a negative one throws `ArgumentOutOfRangeException`. |
 | `.WithAlso(params uint[] operations)` | none | Additional `KmipKit.Spec.Operation` codes allowed to be retried beyond read-only operations. |

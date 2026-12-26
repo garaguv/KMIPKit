@@ -101,7 +101,7 @@ can have a limit of its own: `exchange_timeout_ms` of its `kmip_call`
 | Field | Default | In [configuration.md](../configuration.md#retries) |
 |---|---|---|
 | `retry` of `kmip_options` | Null: once, for the operations that only read | `.retry`. A pointer to a `kmip_retry`, read during the call. |
-| `attempts` | 0: never | `Retry::times` |
+| `attempts` | 0: never. The other fields then do nothing, and the [log](diagnostics.md) warns if one is given (from 1.4.0 on) | `Retry::times` |
 | `delay_ms` | 0: no wait | `Retry::delay` |
 | `backoff` | 0: the default, 2 | `Retry::backoff` |
 | `max_delay_ms` | 0: the default, 30 seconds | `Retry::max_delay` |

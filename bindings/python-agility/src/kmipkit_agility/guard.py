@@ -162,7 +162,11 @@ def _finding(finding: Any) -> Finding:
 
 
 def _found(number: int | None, pointer: Any) -> None:
-    tell(number, lambda: _finding(pointer.contents))
+    tell(
+        number,
+        lambda: _finding(pointer.contents),
+        "a listener of findings failed; the request goes on",
+    )
 
 
 #: The function every guard gives the library, alive as long as the module.
@@ -248,7 +252,7 @@ class Guard(Owned):
         """Calls `listener(finding)` with every finding from now on, on the
         thread that sends the request, before it is sent; None stops it, and
         once that returns it is called no more. It must be quick and must not
-        block; what it raises is ignored. It may use its guard (a request of
+        block; what it raises is logged. It may use its guard (a request of
         its own is decided, and its findings told, on the same thread), but
         not change any listener, its own or another's, nor close it
         (`AgilityError` with `INVALID_ARGUMENT`)."""

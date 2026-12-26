@@ -138,8 +138,7 @@ Item Item::name_reference(Tag tag, std::string name) {
 
 Item& Item::add(Item child) {
     if (empty_ || type_ != ItemType::Structure) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument, "cannot add a child to a non-structure Item");
+        throw InvalidArgumentError("cannot add a child to a non-structure Item");
     }
     std::get<std::vector<Item>>(value_).push_back(std::move(child));
     return *this;
@@ -155,7 +154,7 @@ const std::vector<Item>& Item::children() const noexcept {
 std::vector<Item>& Item::children() {
     auto* list = std::get_if<std::vector<Item>>(&value_);
     if (list == nullptr) {
-        throw LibraryError(ErrorKind::InvalidArgument, "the Item is not a structure");
+        throw InvalidArgumentError("the Item is not a structure");
     }
     return *list;
 }
@@ -323,7 +322,7 @@ std::string Item::describe(const Naming& naming) const {
 
 std::vector<std::uint8_t> Item::encode(Encoding encoding, const Naming* naming) const {
     if (empty_) {
-        throw LibraryError(ErrorKind::InvalidArgument, "cannot encode an empty Item");
+        throw InvalidArgumentError("cannot encode an empty Item");
     }
     detail::Arena arena;
     const kmip_item* native = arena.item(*this);

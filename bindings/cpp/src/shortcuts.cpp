@@ -35,9 +35,7 @@ RegisterRequest start_register(Item object) {
     RegisterRequest req{};
     const auto type = Structures::object_type_of(object);
     if (!type) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument,
-            "the object to register is not a managed object (a Symmetric Key, a Certificate...)");
+        throw InvalidArgumentError("the object to register is not a managed object (a Symmetric Key, a Certificate...)");
     }
     req.object_type = *type;
     req.object = std::move(object);

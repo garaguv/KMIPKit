@@ -40,7 +40,7 @@ from . import _convert, _ffi, _library
 from ._life import Life, Uncopied, received, taken
 from ._values import set_field
 from .constants import EndpointRole, ResultReason, ServeEnd, Version
-from .errors import LIBRARY_PREFIX, ListenerClosed, check
+from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
 from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
 from .structures import MessageExtension
@@ -594,7 +594,7 @@ class Incoming(Uncopied):
         whether it fails or not.
 
         Raises `TlsError` if the server is not accepted, or not in time, and
-        `ValueError` if this is closed."""
+        `ClosedError` if this is closed."""
         error = c_void_p()
         with received(_lib().kmip_connection_free) as connection:
             # All that can fail comes before the handle is taken: from then on only the
@@ -602,7 +602,7 @@ class Incoming(Uncopied):
             lib, out, failure = _lib(), byref(connection), byref(error)
             handle = self._life.take()
             if handle is None:
-                raise ValueError("the incoming connection is closed")
+                raise ClosedError("the incoming connection is closed")
             status = lib.kmip_incoming_handshake(handle, out, failure)
             self._finalizer.detach()
             check(status, error)
@@ -708,7 +708,7 @@ class Listener(Uncopied):
                 with self._life.call() as handle:
                     status = accept(handle, byref(out), byref(error))
             except ValueError:
-                # The only ValueError here is the one of a closed listener.
+                # The only ValueError here is the ClosedError of a closed listener.
                 raise _closed() from None
             check(status, error)
             yield out

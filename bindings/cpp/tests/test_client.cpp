@@ -296,7 +296,17 @@ int main() {
                            .send()
                            .data.value()
                            .constant_time_equals(secret));
-            (void)error_of([&] { batch.ephemeral(decrypted); }); // sent already
+            (void)error_of<ClosedError>([&] { batch.ephemeral(decrypted); }); // sent already
+            // The place of a request in one batch is not its place in another.
+            auto another = client.batch();
+            const auto first = another.add(client.decrypt(old, stored.span()).request());
+            (void)error_of<InvalidArgumentError>([&] { another.ephemeral(decrypted); });
+            const auto its = another.send();
+            (void)error_of<InvalidArgumentError>([&] { (void)its.get(decrypted); });
+            (void)error_of<InvalidArgumentError>([&] { (void)results.get(first); });
+            KMIP_CHECK(its.get(first).data.has_value());
+            // One made of an index alone is of any, as it was.
+            KMIP_CHECK(its.get(Receipt<DecryptResponse>(0)).data.has_value());
 
             // The same from a pool.
             auto pool = AsyncPool::open(server.tls_options(), 1);
@@ -612,8 +622,9 @@ int main() {
             }
             KMIP_CHECK_EQ(refused.load(), 3);
             KMIP_CHECK(!lent.is_open() && !pool.is_open());
-            (void)error_of([&] { (void)lent.version(); });
-            (void)error_of([&] { (void)pool.get(); });
+            (void)error_of<ClosedError>([&] { (void)lent.version(); });
+            (void)error_of<ClosedError>([&] { (void)pool.get(); });
+            (void)error_of<LibraryError>([&] { (void)pool.get(); }); // what it was before 1.4.0
             pool.close();
         }},
         {"a_trace_cannot_wait_for_a_connection_of_its_pool", [&] {
@@ -631,6 +642,19 @@ int main() {
             });
             (void)client.discover_versions(DiscoverVersionsRequest{});
             KMIP_CHECK(refused > 0);
+            // One that throws is said in the logs, and the call goes on.
+            std::vector<std::string> lines;
+            {
+                const ScopedLogger logger(LogLevel::Error, [&](const LogRecord& record) {
+                    lines.push_back(record.message);
+                });
+                client.set_trace([](const auto&) { throw std::runtime_error("the file is gone"); });
+                (void)client.discover_versions(DiscoverVersionsRequest{});
+            }
+            client.set_trace({});
+            KMIP_CHECK(!lines.empty());
+            KMIP_CHECK_EQ(
+                lines.front(), std::string("a trace failed; the call goes on: the file is gone"));
         }},
         {"a_logger_may_move_or_close_the_pool_of_its_line", [&] {
             std::optional<Pool> pool(Pool::open(server.tls_options(), 1));

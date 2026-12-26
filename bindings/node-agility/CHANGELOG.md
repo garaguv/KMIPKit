@@ -43,6 +43,9 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- What a listener of findings or of changes throws is a warning of the process, as `a
+  listener of findings failed; the request goes on` or `a listener of changes failed;
+  the store goes on`. It had other words.
 - `renewCertificate` with a server that writes the link between a certificate and its key on
   the key only: when that key could not be read (a connection that drops), the new
   certificate was said not to be of the key asked for, as if it were of another. It is

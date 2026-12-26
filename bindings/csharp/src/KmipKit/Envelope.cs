@@ -210,7 +210,7 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>Seals <paramref name="data"/>, bound to <paramref name="context"/>, with one <em>Encrypt</em>.</summary>
     /// <param name="client">The client, its own or one of a pool.</param>
     /// <param name="data">The data.</param>
-    /// <param name="context">Bytes of the caller's, not stored, needed to open.</param>
+    /// <param name="context">Bytes of the caller's, not stored, needed to open. Empty, or null, is no context.</param>
     /// <returns>The sealed data.</returns>
     public byte[] Seal(Client client, ReadOnlySpan<byte> data, ReadOnlySpan<byte> context)
     {
@@ -230,6 +230,14 @@ public sealed unsafe class Envelope : IDisposable
                 return TakeBuffer(buffer, wipe: false);
             });
         }
+    }
+
+    /// <inheritdoc cref="Seal(Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null: what is missing is not empty.</exception>
+    public byte[] Seal(Client client, byte[] data, ReadOnlySpan<byte> context)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Seal(client, data.AsSpan(), context);
     }
 
     /// <summary>
@@ -258,6 +266,14 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
+    /// <inheritdoc cref="Open(Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
+    public byte[] Open(Client client, byte[] sealedData, ReadOnlySpan<byte> context)
+    {
+        ArgumentNullException.ThrowIfNull(sealedData);
+        return Open(client, sealedData.AsSpan(), context);
+    }
+
     /// <summary>
     /// The same sealed data for the KMS key <paramref name="newKey"/>: only its key part changes, the data is copied,
     /// and the context is not needed. Its key must be one this envelope accepts.
@@ -282,6 +298,14 @@ public sealed unsafe class Envelope : IDisposable
                 return TakeBuffer(buffer, wipe: false);
             });
         }
+    }
+
+    /// <inheritdoc cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
+    public byte[] Rewrap(Client client, byte[] sealedData, string newKey)
+    {
+        ArgumentNullException.ThrowIfNull(sealedData);
+        return Rewrap(client, sealedData.AsSpan(), newKey);
     }
 
     /// <summary>Seals what <paramref name="input"/> gives until its end to <paramref name="output"/>, a segment at a
@@ -413,7 +437,7 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    /// <summary><see cref="Rewrap"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
+    /// <summary><see cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
     /// which may be the source: whole or not at all.</summary>
     public void RewrapFile(Client client, string source, string target, string newKey)
     {
@@ -470,6 +494,14 @@ public sealed unsafe class Envelope : IDisposable
                 Native.kmip_rewrap_report_free(report);
             }
         });
+    }
+
+    /// <inheritdoc cref="Info(ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
+    public static SealedInfo Info(byte[] sealedData)
+    {
+        ArgumentNullException.ThrowIfNull(sealedData);
+        return Info(sealedData.AsSpan());
     }
 
     /// <summary>What <paramref name="sealedData"/> says of itself, without the KMS.</summary>

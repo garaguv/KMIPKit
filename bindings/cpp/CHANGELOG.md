@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `BatchResults::get` and `Batch::ephemeral` refuse a receipt of another batch. They
+  took the request in the same place.
+- `Envelope::seal_stream` and `open_stream` throw if the stream they read has failed,
+  as that of a file that did not open. It was sealed as an empty document.
+- `Envelope::reuse_data_key` and `cache_data_keys` refuse a negative time. It was
+  taken for zero.
+- What a trace throws is given to the logger as `a trace failed; the call goes on`. It
+  was dropped.
 - An `Envelope` destroyed, or assigned to, in a function that one of its calls calls
   (a stream, the trace of the client) lives until that call ends, as the
   documentation says. The call went on with an envelope that was freed.
@@ -40,6 +48,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `ClosedError`, an `InvalidArgumentError`: an object used after its `close()`, or a
+  batch after it was sent.
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
@@ -97,6 +107,9 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 ### Changed
 
+- `InvalidArgumentError` derives from `LibraryError`, and is what every mistake of a
+  program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
+  that of `InvalidArgumentError` first, as the compiler warns.
 - The `std::stop_token` of a call of an `AsyncPool` cancels it while it is under way, not only
   before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was.
 

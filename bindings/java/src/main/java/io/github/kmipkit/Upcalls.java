@@ -121,10 +121,15 @@ final class Upcalls {
             guarded(() -> {
                 Object target = target(user);
                 if (target instanceof java.util.function.Consumer<?> trace) {
-                    // The request of an asynchronous pool it is of: its trace runs as where it was made.
-                    Made made = TARGETS.get(Event.request(event)) instanceof Pending request
-                        ? request.made : Made.NOTHING;
-                    made.run(() -> ((java.util.function.Consumer<Event>) trace).accept(Event.read(event)));
+                    try {
+                        // The request of an asynchronous pool it is of: its trace runs as where it was made.
+                        Made made = TARGETS.get(Event.request(event)) instanceof Pending request
+                            ? request.made : Made.NOTHING;
+                        made.run(() -> ((java.util.function.Consumer<Event>) trace).accept(Event.read(event)));
+                    } catch (Throwable failure) {
+                        System.getLogger(Logs.LOGGER)
+                            .log(System.Logger.Level.ERROR, "a trace failed; the call goes on", failure);
+                    }
                 }
             });
         }

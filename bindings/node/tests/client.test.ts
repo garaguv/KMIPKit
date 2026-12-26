@@ -718,3 +718,53 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
   );
   assert.equal(said, '3\n0\n');
 });
+
+test('an identifier or data left out is not the placeholder, nor empty data', async () => {
+  const batch = new Batch();
+  const none = null as unknown as string;
+  const nothing = null as unknown as Uint8Array;
+  for (const add of [
+    () => batch.activate(none),
+    () => batch.destroy(undefined as unknown as string),
+    () => batch.get(none),
+    () => batch.certify(none),
+    () => batch.encrypt(none, Buffer.from('data')),
+  ]) {
+    assert.throws(add, /TypeError: no identifier was given.*Id\.placeholder\(\)/);
+  }
+  for (const add of [
+    () => batch.encrypt('key', nothing),
+    () => batch.sign('key', nothing),
+    () => batch.signatureVerify('key', nothing, Buffer.from('signature')),
+  ]) {
+    assert.throws(add, /TypeError: no data was given/);
+  }
+  assert.equal(batch.length, 0);
+  // What the call says is another thing.
+  batch.activate(k.Id.placeholder());
+  batch.certify(none, { certificateRequestValue: Buffer.from('request') });
+  batch.encrypt('key', Buffer.alloc(0));
+  batch.encrypt('key', nothing, { correlationValue: Buffer.from('part'), finalIndicator: true });
+  batch.sign('key', nothing, { digestedData: Buffer.from('digest') });
+  assert.equal(batch.length, 5);
+  // An empty text is sent as it is, and the server answers.
+  const told = closing(await Client.connect(echo()));
+  assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
+  await assert.rejects(async () => client.activate(none), TypeError);
+});
+
+test('a trace that throws is told in the words of every language', async () => {
+  const warned = new Promise<Error>((resolve) => {
+    process.on('warning', function heard(warning) {
+      if (!warning.message.includes('trace')) return;
+      process.off('warning', heard);
+      resolve(warning);
+    });
+  });
+  const trace = () => {
+    throw new Error('the file is gone');
+  };
+  const one = closing(await Client.connect(server.options({ trace })));
+  await one.discoverVersions();
+  assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
+});

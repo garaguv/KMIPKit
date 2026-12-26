@@ -20,6 +20,9 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- `None` as the identifier of a shortcut is a `TypeError`, and so is `None` as its
+  data unless the call gives a digest or says that it is a part. In a batch the server
+  took the object of the request before. The placeholder is `Id.placeholder()`.
 - A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
   closed, or that refuses it, is not kept.
 - `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
@@ -51,6 +54,7 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `ClosedError`, a `ValueError`: an object used after its `close()`.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with
   no tag
@@ -93,6 +97,8 @@ of the package (docs/releases.md).
 
 ### Changed
 
+- What a trace raises is logged on `kmipkit` too, as `a trace failed; the call goes
+  on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
 

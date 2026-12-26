@@ -44,6 +44,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- What a listener of findings or of changes throws is given to the logger, as `a
+  listener of findings failed; the request goes on` or `a listener of changes failed;
+  the store goes on`. It was dropped.
 - `renew_certificate` with a server that writes the link between a certificate and its key on
   the key only: when that key could not be read (a connection that drops), the new
   certificate was said not to be of the key asked for, as if it were of another. It is

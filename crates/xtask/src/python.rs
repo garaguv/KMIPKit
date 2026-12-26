@@ -371,6 +371,40 @@ pub(crate) struct Shortcut {
     pub(crate) hidden: &'static [&'static str],
 }
 
+/// What a call may give in place of what a shortcut requires: a certificate
+/// request has the public key in it, a digest stands for the data, and a part
+/// of a longer operation may have none.
+const INSTEAD: &[(&str, &[&str])] = &[
+    ("unique_identifier", &["certificate_request_value"]),
+    (
+        "data",
+        &[
+            "digested_data",
+            "correlation_value",
+            "init_indicator",
+            "final_indicator",
+        ],
+    ),
+];
+
+/// The function of the shortcuts (`given`, `given_data`) that refuses a
+/// positional field left out, and the fields that may stand for it; `None`
+/// for a field that is not checked.
+pub(crate) fn refused_if_missing(
+    name: &str,
+    fields: &[PayloadField],
+) -> Option<(&'static str, Vec<&'static str>)> {
+    let function = match name {
+        "data" => "given_data",
+        name if name.ends_with("unique_identifier") => "given",
+        _ => return None,
+    };
+    let instead = INSTEAD.iter().filter(|(of, _)| *of == name);
+    let there = |other: &&&str| fields.iter().any(|field| field.name == **other);
+    let others = instead.flat_map(|(_, others)| others.iter()).filter(there);
+    Some((function, others.copied().collect()))
+}
+
 const ID: &[&str] = &["unique_identifier"];
 const ID_DATA: &[&str] = &["unique_identifier", "data"];
 const ID_ATTRIBUTE: &[&str] = &["unique_identifier", "new_attribute"];
@@ -1851,12 +1885,18 @@ fn operation_method_code(
     let arguments: Vec<String> = fields
         .iter()
         .map(|field| {
-            let value = shortcut_or_none
-                .fills
-                .iter()
-                .find(|(name, _)| *name == field.name)
-                .map_or(field.name.as_str(), |(_, expression)| expression);
-            format!("{}={value}", field.name)
+            let name = field.name.as_str();
+            let filled = shortcut_or_none.fills.iter().find(|(of, _)| *of == name);
+            let checked = shortcut_or_none.positional.contains(&name);
+            let value = match (filled, refused_if_missing(name, fields)) {
+                (Some((_, expression)), _) => (*expression).to_string(),
+                (None, Some((function, instead))) if checked => {
+                    let given = [&[name], instead.as_slice()].concat().join(", ");
+                    format!("_shortcuts.{function}({given})")
+                }
+                _ => name.to_string(),
+            };
+            format!("{name}={value}")
         })
         .collect();
     let built = format!("{v}Request({})", arguments.join(", "));

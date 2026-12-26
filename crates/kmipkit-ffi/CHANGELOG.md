@@ -51,6 +51,8 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- A `kmip_retry` whose `attempts` is 0, and which gives another field, writes a
+  warning in the logs: the other fields do nothing.
 - A function for each of the 122 attributes of KMIP, to add it to a list
   (`kmip_attributes_add_activation_date`...) and to read it
   (`kmip_attributes_get_activation_date`, `kmip_attributes_copy_comment`...), over those

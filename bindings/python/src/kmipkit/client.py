@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import contextvars
 import dataclasses
+import logging
 import os
 import threading
 import weakref
@@ -40,7 +41,7 @@ from .constants import (
     Version,
     VersionFrom,
 )
-from .errors import check, in_python, stopped
+from .errors import ClosedError, check, in_python, stopped
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
@@ -49,6 +50,7 @@ if TYPE_CHECKING:
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
+_log = logging.getLogger("kmipkit")
 
 
 def _lib() -> Any:
@@ -65,7 +67,8 @@ class Retry:
     """When to send a request again after the connection failed.
 
     Attributes:
-        attempts: How many times more, at most. 0: never.
+        attempts: How many times more, at most. 0: never, whatever the other
+            fields say: if one is given, the logs warn of it.
         delay_ms: How long to wait before the first, in milliseconds.
         backoff: By how much the wait is multiplied each time. 0: the default, 2.
         max_delay_ms: The longest wait, in milliseconds. 0: the default, 30 s.
@@ -928,12 +931,16 @@ def _trace_function(
             error_kind=failed,
             result_reason=text(e.result_reason) if call else None,
         )
-        # An exception is reported by ctypes (sys.unraisablehook) and goes
-        # no further: the client carries on.
-        if context is None:
-            trace(told)
-        else:
-            context.run(trace, told)
+        try:
+            if context is None:
+                trace(told)
+            else:
+                context.run(trace, told)
+        except BaseException as error:
+            # It goes no further: the client carries on. ctypes reports it too
+            # (sys.unraisablehook).
+            _log.error("a trace failed; the call goes on", exc_info=error)
+            raise
 
     return _ffi.kmip_trace_function(called)
 
@@ -1744,7 +1751,7 @@ class Pool(Uncopied):
             # Closed while this call waited. Looked at once `close` can see the
             # client: it would wait for ever for one it did not.
             client.close()
-            raise ValueError("the pool was closed")
+            raise ClosedError("the pool was closed")
         return client
 
     def get(self) -> Client:
@@ -1797,7 +1804,7 @@ class Pool(Uncopied):
         return self._life.closed
 
     def close(self) -> None:
-        """Closes the pool. Calls that start from now on raise `ValueError`;
+        """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
         a `get` in progress is waited for, and what it gets is given back.
         Closing again does nothing. Not from a function that one of its

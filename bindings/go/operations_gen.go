@@ -530,7 +530,7 @@ func (*CertifyRequest) requestOf() Operation {
 func (r *CertifyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_certify_request)(a.alloc(C.sizeof_kmip_certify_request))
 	c.size = C.sizeof_kmip_certify_request
-	c.unique_identifier = a.id(r.UniqueIdentifier)
+	c.unique_identifier = a.id(r.certified())
 	c.certificate_request_type = C.uint32_t(r.CertificateRequestType)
 	c.certificate_request_value = a.bytes(r.CertificateRequestValue)
 	c.attributes = a.attributes(r.Attributes)

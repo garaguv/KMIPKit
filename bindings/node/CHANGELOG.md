@@ -63,6 +63,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- `null` or `undefined` as the identifier of a shortcut is a `TypeError`, and so is as
+  its data unless the call gives a digest or says that it is a part. In a batch the
+  server took the object of the request before. The placeholder is `Id.placeholder()`.
 - A `Worker` that ends while a connection it serves answers a *Query*
   (`Handler.onQuery`) no longer frees the answer the library is reading.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
@@ -91,6 +94,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
   request fails at once. It waited for its time limit, 120 seconds by default, or for ever
   without one, with its threads and its memory.
+
+### Changed
+
+- The warning of a trace that throws says `a trace failed; the call goes on`, as in
+  every language.
 
 ## [1.3.0] - 2026-12-24
 

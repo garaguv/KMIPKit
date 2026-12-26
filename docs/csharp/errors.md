@@ -232,7 +232,7 @@ humans and may change wording between releases: print them, do not parse them.
 - Failed signature or MAC verification (`ValidityIndicator == ValidityIndicator.Invalid`).
 - *Locate* matching zero objects (`UniqueIdentifiers` is empty).
 - Individual failing items in a batch (`Batch.Send()` succeeds; `BatchResults.Get(receipt)` throws).
-- Exceptions thrown inside a trace callback (caught and ignored so requests proceed).
+- Exceptions thrown inside a trace callback: `System.Diagnostics.Trace` gets `a trace failed; the call goes on`, with the exception, and the request proceeds.
 
 ## In a log
 

@@ -2153,7 +2153,8 @@ typedef struct kmip_retry {
      */
     size_t size;
     /**
-     * How many times more, at most. 0: never.
+     * How many times more, at most. 0: never, whatever the other fields say:
+     * if one is given, the log warns of it.
      */
     uint32_t attempts;
     /**
@@ -3941,7 +3942,8 @@ kmip_status kmip_batch_send(
  * The result of the request with receipt `receipt`, which was the
  * operation `operation`: fills its response structure, or fails as the
  * operation alone would have. The typed `kmip_batch_get_<operation>`
- * functions of the header call this.
+ * functions of the header call this. A receipt is the place of the request in
+ * its batch: one of another batch is not detected.
  */
 kmip_status kmip_batch_get(
     const kmip_batch_results *results_pointer,

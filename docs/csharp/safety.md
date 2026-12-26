@@ -104,8 +104,9 @@ Safety guarantees on every upcall:
   [change the pool](concurrency.md#changing-the-asynchronous-pool) or send a
   request, but not wait for an answer.
 - **No managed exception crosses into C:** every `[UnmanagedCallersOnly]`
-  trampoline runs inside `Upcalls.Guarded(...)`. Trace, progress, and log
-  exceptions are swallowed; what a request hook throws refuses the request, with
+  trampoline runs inside `Upcalls.Guarded(...)`. Progress and log
+  exceptions are swallowed; those of a trace are written to
+  `System.Diagnostics.Trace`; what a request hook throws refuses the request, with
   what it threw as the reason; what `ITransport.Exchange` or
   `IAsyncTransport.ExchangeAsync` throws, or the task of the latter fails with,
   fails the call with `KmipLibraryException`; what a stream of an `Envelope`

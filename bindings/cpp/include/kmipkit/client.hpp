@@ -112,7 +112,8 @@ public:
     /// server's requests on this connection.
     ServeEnd serve(const Handler& handler);
 
-    /// Retires an object (revokes if active, then destroys) in one helper call.
+    /// Retires an object (revokes if active, then destroys) in one helper call. Without a
+    /// `revocation_reason` it says *Cessation of Operation*: a key that was exposed needs its own.
     DestroyResponse retire(
         std::string_view unique_identifier,
         std::optional<Item> revocation_reason = std::nullopt,

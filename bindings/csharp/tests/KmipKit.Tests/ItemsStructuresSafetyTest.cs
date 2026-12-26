@@ -127,6 +127,51 @@ public sealed class ItemsStructuresSafetyTest
         Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.Zero).MaxDelayMs);
         Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.FromMicroseconds(500)).MaxDelayMs);
         Assert.Equal(1500ul, Retry.Of(1, TimeSpan.FromSeconds(1.5)).DelayMs);
+        Assert.Equal(1ul, Retry.Of(1, TimeSpan.FromMicroseconds(1)).DelayMs);
+        Assert.Equal(0ul, Retry.Of(1, TimeSpan.Zero).DelayMs);
+    }
+
+    [Fact]
+    public void ANullInAListIsNotAnEmptyValue()
+    {
+        var texts = Assert.ThrowsAny<KmipException>(
+            () => new KmipKit.Types.KeyWrappingSpecification { AttributeNames = ["Name", null!] }.ToItem());
+        Assert.Equal(ErrorKind.InvalidArgument, texts.Kind);
+        Assert.Contains("KeyWrappingSpecification.AttributeNames: null in the list", texts.Message);
+        var bytes = Assert.ThrowsAny<KmipException>(
+            () => new KmipKit.Types.DerivationParameters { DerivationData = [null!] }.ToItem());
+        Assert.Contains("DerivationParameters.DerivationData: null in the list", bytes.Message);
+    }
+
+    /// <summary>An empty text is the server's to refuse; a null is refused here.</summary>
+    [Fact]
+    public void AnEmptyIdentifierIsSentAsItIs()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        var refused = Assert.ThrowsAny<KmipException>(() => client.Destroy("").Send());
+        Assert.NotEqual(0u, refused.ResultReason);
+        Assert.Throws<ArgumentNullException>(() => client.Destroy((Id)null!).Send());
+    }
+
+    /// <summary>What a trace throws stays on this side, where it is traced, and the call goes on.</summary>
+    [Fact]
+    public void ATraceThatThrowsIsSaidAndTheCallGoesOn()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        using var traced = new System.IO.StringWriter();
+        using var listener = new System.Diagnostics.TextWriterTraceListener(System.IO.TextWriter.Synchronized(traced));
+        client.SetTrace(_ => throw new InvalidOperationException("the file is gone"));
+        System.Diagnostics.Trace.Listeners.Add(listener);
+        try
+        {
+            client.DiscoverVersions(new DiscoverVersionsRequest());
+        }
+        finally
+        {
+            System.Diagnostics.Trace.Listeners.Remove(listener);
+        }
+        Assert.Contains("a trace failed; the call goes on: System.InvalidOperationException: the file is gone",
+            traced.ToString());
     }
 
     [Fact]

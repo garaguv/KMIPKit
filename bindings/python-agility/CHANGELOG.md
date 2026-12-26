@@ -44,6 +44,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- What a listener of findings or of changes raises is logged on `kmipkit_agility`, as
+  `a listener of findings failed; the request goes on` or `a listener of changes
+  failed; the store goes on`. It was dropped.
 - `Guard.create_key`: what a signal raises (`KeyboardInterrupt`, with Ctrl+C) while
   the server makes the key is raised once the request is answered, and has the key
   in its attribute `created`. It was raised at once, and the identifier of the key

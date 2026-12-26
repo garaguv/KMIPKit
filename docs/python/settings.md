@@ -248,7 +248,7 @@ Options(host='kms.example.com', port=0, ca_file=None, ca_pem=None, certificate_f
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | `0`: never | How many times more, at most. |
+| `attempts` | `0`: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given. |
 | `delay_ms` | `0`: at once | How long to wait before the first, in milliseconds. |
 | `backoff` | `0`: 2 | By how much the wait is multiplied each time. |
 | `max_delay_ms` | `0`: 30 seconds | The longest wait. |

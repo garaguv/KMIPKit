@@ -227,11 +227,27 @@ internal static unsafe partial class AgilityNative
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnFinding(nint user, nint finding) =>
-        Upcalls.Guarded(() => (Upcalls.Get(user) as Action<Finding>)?.Invoke(Finding.Read(finding)));
+        Tell("a listener of findings failed; the request goes on",
+            () => (Upcalls.Get(user) as Action<Finding>)?.Invoke(Finding.Read(finding)));
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnChange(nint user, nint change) =>
-        Upcalls.Guarded(() => (Upcalls.Get(user) as Action<Change>)?.Invoke(Change.Read(change)));
+        Tell("a listener of changes failed; the store goes on",
+            () => (Upcalls.Get(user) as Action<Change>)?.Invoke(Change.Read(change)));
+
+    /// <summary>Runs a listener. What it throws does not cross into the library: it is traced, as <paramref
+    /// name="failed"/>.</summary>
+    private static void Tell(string failed, Action listener) => Upcalls.Guarded(() =>
+    {
+        try
+        {
+            listener();
+        }
+        catch (Exception failure)
+        {
+            System.Diagnostics.Trace.WriteLine($"[Error] KmipKit.Agility: {failed}: {failure}");
+        }
+    });
 
     // ---- the functions
 

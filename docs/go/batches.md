@@ -125,7 +125,9 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   goroutine at a time.
 - **`batch.Add(request, response)`** adds a request with the response it is
   to fill (`nil` when only success matters, as for the *Destroy* above), and
-  returns a `Receipt`. The request is one a [shortcut](shortcuts.md)
+  returns a `Receipt`, the place of the request in this batch: with the results
+  of another one it gives those of the request in the same place, and that is
+  not detected. The request is one a [shortcut](shortcuts.md)
   builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
   `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations
@@ -144,6 +146,27 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
 - **`client.SendBatch(ctx, batch)`** sends it and waits, as any request.
   A request the connection's KMIP version does not have is refused before
   anything is sent: `SendBatch` returns the error.
+
+### A batch sent again, a request used again
+
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And since a request is read when the batch is
+sent, not when it is added, each `Add` needs a request of its own:
+
+```go
+func threeKeys(batch *kmipkit.Batch) {
+	// Wrong: one request, added three times. The three keys get the three names.
+	//
+	//	request := kmipkit.NewAESKeyRequest(256)
+	//	for _, name := range []string{"a", "b", "c"} {
+	//		request.Attributes.AddName(name)
+	//		batch.Add(request, nil)
+	//	}
+	for _, name := range []string{"a", "b", "c"} {
+		batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName(name)), nil)
+	}
+}
+```
 
 ### Each request has its own outcome
 

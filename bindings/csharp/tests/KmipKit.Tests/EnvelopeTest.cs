@@ -45,6 +45,24 @@ public sealed class EnvelopeTest
         Assert.True(envelope.IsClosed);
     }
 
+    /// <summary>A read that failed is not an empty document.</summary>
+    [Fact]
+    public void ANullArrayIsNotEmptyData()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client));
+        byte[] none = null!;
+        Assert.Throws<ArgumentNullException>("data", () => envelope.Seal(client, none, Context));
+        Assert.Throws<ArgumentNullException>("sealedData", () => envelope.Open(client, none, Context));
+        Assert.Throws<ArgumentNullException>("sealedData", () => envelope.Rewrap(client, none, "another"));
+        Assert.Throws<ArgumentNullException>("sealedData", () => Envelope.Info(none));
+        Assert.Throws<ArgumentNullException>("sealedKey", () => new BlindIndex(envelope, client, none, Context));
+        // An empty one is, and no context is one too, however it is written.
+        byte[] empty = envelope.Seal(client, Array.Empty<byte>(), default);
+        Assert.Empty(envelope.Open(client, empty, null));
+        Assert.Empty(envelope.Open(client, empty.AsSpan(), ReadOnlySpan<byte>.Empty));
+    }
+
     /// <summary>As soon as it is being closed, and it is not closed by what it waits for.</summary>
     [Fact]
     public async Task ItSaysThatItIsBeingClosed()

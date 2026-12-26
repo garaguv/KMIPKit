@@ -117,7 +117,8 @@ ignores what it does not know.
   be fast and non-blocking. Never re-enter or dispose the traced client/pool
   from inside the callback ([safety](safety.md#functions-the-library-calls)); the
   trace of an `AsyncPool` may change the pool, not wait for it or close it.
-  Exceptions thrown by a trace callback are caught and ignored.
+  An exception thrown by a trace callback is written to `System.Diagnostics.Trace`
+  (`a trace failed; the call goes on`), and the request proceeds.
 - **Changing it.** `SetTrace` of a `Client` changes it from its next request.
   That of an `AsyncPool` does it for the requests sent from then on; those sent
   before may still call the old function until they are answered.

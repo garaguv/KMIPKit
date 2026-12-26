@@ -72,7 +72,7 @@ public sealed class DerivationParameters : KmipStructure
         var native = (NativeStruct*)pointer;
         native->CryptographicParameters = arena.WriteStructure(CryptographicParameters);
         native->InitializationVector = arena.WriteBytes(InitializationVector);
-        native->DerivationData = arena.WriteBytesList(DerivationData);
+        native->DerivationData = arena.WriteBytesList(DerivationData, "DerivationParameters.DerivationData");
         native->Salt = arena.WriteBytes(Salt);
         native->IterationCount = arena.WriteOptionalInt(IterationCount);
     }

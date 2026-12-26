@@ -145,18 +145,7 @@ class SafetyTest {
         // System.Logger goes by default.
         java.util.logging.Logger log = java.util.logging.Logger.getLogger("io.github.kmipkit");
         List<java.util.logging.LogRecord> records = new java.util.concurrent.CopyOnWriteArrayList<>();
-        java.util.logging.Handler capture = new java.util.logging.Handler() {
-            @Override
-            public void publish(java.util.logging.LogRecord record) {
-                records.add(record);
-            }
-
-            @Override
-            public void flush() {}
-
-            @Override
-            public void close() {}
-        };
+        java.util.logging.Handler capture = keepingIn(records);
         log.addHandler(capture);
         try (Client server = loopBack(handler)) {
             KmipException refused = assertThrows(KmipException.class, () -> server.put(new PutRequest()
@@ -173,6 +162,52 @@ class SafetyTest {
         assertEquals(java.util.logging.Level.SEVERE, records.get(0).getLevel());
         assertEquals("a handler failed; the request is refused", records.get(0).getMessage());
         assertEquals("the database password is hunter2", records.get(0).getThrown().getMessage());
+    }
+
+    /** A handler of java.util.logging that keeps what it is told. */
+    private static java.util.logging.Handler keepingIn(List<java.util.logging.LogRecord> records) {
+        return new java.util.logging.Handler() {
+            @Override
+            public void publish(java.util.logging.LogRecord record) {
+                records.add(record);
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+    }
+
+    @Test
+    void whatATraceThrowsIsLoggedAndTheCallGoesOn() {
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger("io.github.kmipkit");
+        List<java.util.logging.LogRecord> records = new java.util.concurrent.CopyOnWriteArrayList<>();
+        java.util.logging.Handler capture = keepingIn(records);
+        try (Client client = Client.connect(TestServer.get().options())) {
+            client.setTrace(event -> {
+                throw new IllegalStateException("the file is gone");
+            });
+            log.addHandler(capture);
+            client.discoverVersions(new DiscoverVersionsRequest());
+        } finally {
+            log.removeHandler(capture);
+        }
+        assertFalse(records.isEmpty(), "it was not logged");
+        assertEquals(java.util.logging.Level.SEVERE, records.get(0).getLevel());
+        assertEquals("a trace failed; the call goes on", records.get(0).getMessage());
+        assertEquals("the file is gone", records.get(0).getThrown().getMessage());
+    }
+
+    // An empty text is the server's to refuse; a null is refused here.
+    @Test
+    void anEmptyIdentifierIsSentAsItIs() {
+        try (Client client = Client.connect(TestServer.get().options())) {
+            KmipException refused = assertThrows(KmipException.class, () -> client.destroy(Id.of("")).send());
+            assertTrue(refused.resultReason() != 0, "the server did not answer: " + refused);
+            assertThrows(NullPointerException.class, () -> client.destroy((Id) null).send());
+        }
     }
 
     // ---- Transports and events
@@ -249,6 +284,10 @@ class SafetyTest {
         assertThrows(IllegalArgumentException.class,
             () -> new Retry(1, Duration.ZERO, 0, Duration.ofSeconds(-1), null));
 
+        assertEquals(1, delay(Duration.ofNanos(1)), "less than a millisecond is one, not none");
+        assertEquals(0, delay(Duration.ZERO));
+        assertEquals(5, delay(Duration.ofMillis(5)));
+
         // As long as Java can say: no ArithmeticException, and it connects.
         ClientOptions longest = TestServer.get().options()
             .timeout(Duration.ofSeconds(Long.MAX_VALUE))
@@ -256,6 +295,14 @@ class SafetyTest {
             .retry(new Retry(1, Duration.ofSeconds(Long.MAX_VALUE), 0, Duration.ofSeconds(Long.MAX_VALUE), null));
         try (Client client = Client.connect(longest)) {
             assertEquals(KmipVersion.V2_1, client.version());
+        }
+    }
+
+    /** The delay of a retry, in milliseconds, as C is given it. */
+    private static long delay(Duration delay) {
+        try (Marshal marshal = new Marshal()) {
+            return Retry.of(1, delay).write(marshal)
+                .get(java.lang.foreign.ValueLayout.JAVA_LONG, Layouts.offset(Structs.KMIP_RETRY, "delay_ms"));
         }
     }
 

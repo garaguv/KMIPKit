@@ -156,6 +156,11 @@ func (a *arena) secrets(list []Secret) C.kmip_bytes_list {
 }
 
 func (a *arena) id(id ID) C.kmip_id {
+	if id.Kind == idMissing {
+		a.fail(argumentError("no identifier was given: in a batch, the object of an earlier request is " +
+			"PlaceholderID(UniqueIdentifierIDPlaceholder)"))
+		return C.kmip_id{}
+	}
 	out := C.kmip_id{kind: C.uint32_t(id.Kind), number: C.int32_t(id.Number)}
 	if id.Kind != IDText || id.Text != "" {
 		out.text = a.cText(id.Text)
@@ -457,6 +462,11 @@ const (
 	IDPlaceholder IDKind = C.KMIP_ID_PLACEHOLDER
 	// IDIndex is the nth identifier of the batch: Number.
 	IDIndex IDKind = C.KMIP_ID_INDEX
+
+	// idMissing is what a constructor was given no identifier for. The
+	// library has no such form: sending it fails, unless the program puts an
+	// identifier in its place first.
+	idMissing IDKind = 1 << 31
 )
 
 // ID is a Unique Identifier: almost always the text a server returned. The
@@ -491,7 +501,17 @@ func PlaceholderID(value UniqueIdentifier) ID {
 func IndexID(index int32) ID { return ID{Kind: IDIndex, Number: index} }
 
 // IsZero reports whether there is no identifier.
-func (id ID) IsZero() bool { return id == ID{} }
+func (id ID) IsZero() bool { return id == ID{} || id.Kind == idMissing }
+
+// given is id for the request of a constructor. Left out, a server would take
+// the object an earlier request of the batch left: that has to be asked for,
+// with PlaceholderID.
+func given(id ID) ID {
+	if id.IsZero() {
+		return ID{Kind: idMissing}
+	}
+	return id
+}
 
 // String is the text of the identifier, or its form.
 func (id ID) String() string {
@@ -532,7 +552,8 @@ type OperationData struct {
 	Number int32
 }
 
-// DataBytes is data given as bytes.
+// DataBytes is data given as bytes. Nil is no data, and the request is sent
+// without its Data; an empty slice that is not nil is sent, empty.
 func DataBytes(data []byte) OperationData { return OperationData{Bytes: data} }
 
 // DataOutputOf is the output of an earlier operation of the batch.

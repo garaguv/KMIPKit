@@ -106,6 +106,7 @@ from .client import (
 from .constants import Origin
 from .envelope import Envelope, RewrapReport, SealedInfo
 from .errors import (
+    ClosedError,
     ConfigurationError,
     ConnectionFailure,
     ErrorValues,
@@ -199,6 +200,7 @@ __all__ = [
     "Call",
     "Certificate",
     "Client",
+    "ClosedError",
     "ConfigurationError",
     "Connection",
     "ConnectionFailure",

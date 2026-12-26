@@ -229,7 +229,8 @@ const (
 // Retry says when a request is sent again after the connection failed
 // (Options.Retry), or when connecting is tried again (Options.ConnectRetry).
 type Retry struct {
-	// Attempts is how many times more, at most. 0: never.
+	// Attempts is how many times more, at most. 0: never, whatever the other
+	// fields say: if one is given, the library's logs warn of it.
 	Attempts uint32
 	// Delay is how long to wait before the first. Under a millisecond
 	// counts as one; negative is refused.

@@ -260,6 +260,7 @@ async fn open_once(
     config: &TlsConfig,
 ) -> Result<SslStream<TcpStream>, Error> {
     super::tls::check_address(host, port)?;
+    config.check_timeouts()?;
     let session = config.session(host)?;
     let timeout = config.time_allowed();
     let tcp = connect_tcp(host, port, config.time_to_connect()).await?;

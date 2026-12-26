@@ -24,6 +24,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
+  `Configuration` error that names it. It failed as the system said, or as a
+  connection refused.
 - A request whose *Credential* is of a type for which KMIP gives no structure (any
   but Username and Password, Device, Attestation, One Time Password, Hashed Password
   and Ticket) is read whatever its *Credential Value* is, and the value is kept as it

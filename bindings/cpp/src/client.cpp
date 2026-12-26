@@ -135,7 +135,7 @@ Client Client::connect(const ClientOptions& options) {
 Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Version> version) {
     check_abi();
     if (!transport) {
-        throw LibraryError(ErrorKind::InvalidArgument, "CustomTransport must not be null");
+        throw InvalidArgumentError("CustomTransport must not be null");
     }
     auto state = std::make_shared<detail::ClientState>();
     state->transport = std::move(transport);

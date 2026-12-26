@@ -70,6 +70,21 @@ transport used on its own; which one counts on a builder is in
 [Rust settings](rust/settings.md#tls-settings-and-the-builder)
 ([timeouts](connections.md#timeouts)).
 
+**Zero, and not given.** The field is what each language makes of it, and zero
+does not say the same in all:
+
+| | `timeout`, `connect_timeout` not given | The same, zero | `pool_wait` not given | `pool_wait` zero |
+|---|---|---|---|---|
+| Rust | The default; `None` is no limit | Refused when connecting (`Error::Configuration`, from 1.4.0 on) | For as long as it takes | Does not wait |
+| Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
+| C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
+
+In the last row a field left at 0 is one not given. To not wait for a
+connection, every language has `try_get` (`tryGet`, `TryGet`).
+
+A `delay` of a retry above zero and below a millisecond is one millisecond in
+every language that has a type for a time.
+
 ## Retries
 
 | Setting | Default | What it decides | Change it when |

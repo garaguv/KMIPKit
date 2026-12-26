@@ -1434,7 +1434,17 @@ fn shortcut_code(
     );
     let filled = |name: &str| shortcut.fills.iter().any(|(fill, _)| *fill == name);
     for name in shortcut.positional.iter().filter(|name| !filled(name)) {
-        let _ = writeln!(fills, "    {},", camel(name));
+        let _ = match python::refused_if_missing(name, fields) {
+            None => writeln!(fills, "    {},", camel(name)),
+            Some((function, instead)) => {
+                let mut given = camel(name);
+                for other in instead {
+                    let _ = write!(given, ", options.{}", camel(other));
+                }
+                let (name, function) = (camel(name), camel(function));
+                writeln!(fills, "    {name}: shortcuts.{function}({given}),")
+            }
+        };
     }
     let parameters: Vec<String> = given
         .iter()

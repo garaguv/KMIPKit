@@ -279,6 +279,10 @@ var (
 	// ErrServer is the target of errors.Is for an Error whose Origin is
 	// OriginServer.
 	ErrServer = errors.New("kmipkit: an error of the server")
+	// ErrClosed is the target of errors.Is for the error of an object used
+	// after its Close, whose Kind is StatusInvalidArgument as that of any wrong
+	// argument. From 1.4.0 on.
+	ErrClosed = errors.New("kmipkit: it is closed")
 )
 
 // Error is the failure of a call: its kind and what is known of it. It
@@ -320,6 +324,8 @@ type Error struct {
 	unread *UnreadAnswer
 	// detail is what Detail gives.
 	detail string
+	// closed is whether the object had been closed: ErrClosed.
+	closed bool
 }
 
 // ErrorValues is what an error knows as values, apart from its text
@@ -578,13 +584,16 @@ func (e *Error) Error() string {
 }
 
 // Is reports whether target is the Status of the error, or the one of
-// [ErrServer] and [ErrLibrary] that says where it comes from.
+// [ErrServer] and [ErrLibrary] that says where it comes from, or [ErrClosed]
+// for an object used after its Close.
 func (e *Error) Is(target error) bool {
 	switch target {
 	case ErrServer:
 		return e.Origin() == OriginServer
 	case ErrLibrary:
 		return e.Origin() == OriginLibrary
+	case ErrClosed:
+		return e.closed
 	}
 	status, ok := target.(Status)
 	return ok && status == e.Kind
@@ -664,7 +673,9 @@ func argumentError(format string, values ...any) *Error {
 
 // errClosed is the error of an object used after Close.
 func errClosed(what string) *Error {
-	return argumentError("the %s is closed", what)
+	err := argumentError("the %s is closed", what)
+	err.closed = true
+	return err
 }
 
 // goText is a C text as a Go string; "" for null.

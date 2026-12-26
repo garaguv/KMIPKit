@@ -811,17 +811,23 @@ void listeners_changed_at_once_leave_the_last_one_the_library_has() {
 
 void a_listener_uses_its_own_guard_or_store_but_does_not_change_itself() {
     std::vector<std::size_t> said;
+    std::vector<std::string> lines;
+    const ScopedLogger logger(
+        LogLevel::Error, [&](const LogRecord& record) { lines.push_back(record.message); });
     Guard guard(Policy::from_yaml(kPolicy), Mode::Warn);
     auto client = Client::connect(options(0, guard.hook()));
     guard.on_finding([&](const Finding&) {
         said.push_back(guard.policies().size());
         fails(Status::InvalidArgument, [&] { guard.on_finding({}); });
         said.push_back(100);
-        throw std::runtime_error("ignored");
+        throw std::runtime_error("of the listener");
     });
     (void)client.send(aes(128));
     (void)client.send(aes(128));
     KMIP_CHECK_EQ(said, (std::vector<std::size_t>{1, 100, 1, 100}));
+    KMIP_CHECK_EQ(lines.size(), std::size_t{2});
+    KMIP_CHECK_EQ(
+        lines[0], std::string("a listener of findings failed; the request goes on: of the listener"));
 
     said.clear();
     const Folder folder;
@@ -835,6 +841,9 @@ void a_listener_uses_its_own_guard_or_store_but_does_not_change_itself() {
     });
     (void)store.guard(Mode::Enforce);
     KMIP_CHECK_EQ(said, (std::vector<std::size_t>{0, 100}));
+    KMIP_CHECK_EQ(
+        lines.back(),
+        std::string("a listener of changes failed; the store goes on: not a std::exception"));
 }
 
 /// A change of the listener waits for the call in progress; one the listener asks for meanwhile is

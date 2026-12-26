@@ -75,6 +75,7 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
   client is disposed back to the pool.
 - `pool.Size` is the maximum capacity; `pool.Idle` is the number of currently
   open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones.
+  On a closed pool the three throw `ObjectDisposedException`.
 - `pool.Dispose()` closes the clients it lent, waiting for a call one of them is
   making, then the pool. Using such a client afterwards throws
   `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that

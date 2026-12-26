@@ -53,6 +53,7 @@ func example(ctx context.Context, source, target *kmipkit.Client, key string) er
 		WrappingKeyInSource: common.Variable("KMIP_WRAPPING_KEY"),
 		WrappingKeyInTarget: common.Variable("KMIP_TARGET_WRAPPING_KEY"),
 		Only:                []string{key}, // Without it, every object the client can see.
+		OnlyThese:           true,          // Were the list empty, none: not every object.
 		DryRun:              true,
 	}
 	rehearsal, err := kmipkit.Transfer(source, target, "old-kms", journal, options)
