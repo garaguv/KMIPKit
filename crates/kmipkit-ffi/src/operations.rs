@@ -958,7 +958,12 @@ mod tests {
     };
     use kmipkit::{Error, Version};
 
+    use kmipkit::protocol::as_received;
+    use kmipkit::protocol::message::ResponseMessage;
+    use kmipkit::protocol::operations::PollResponse;
+
     use super::*;
+    use crate::common;
     use crate::generated::locate::{kmip_locate_request, kmip_locate_response};
     use crate::generated::query::kmip_query_response;
     use crate::generated::register::kmip_register_request;
@@ -1036,6 +1041,120 @@ mod tests {
         structure.write(&asked, &mut owner, context).unwrap();
         let read = structure.read(context).unwrap();
         assert!(read.attributes[0].encode(Version::V2_1).is_err());
+    }
+
+    /// Reads a payload as the response of an operation twice: as if the
+    /// server had answered at once, in `version`, and through a *Poll*. The
+    /// same is in C both times: read as each version, it gives the same.
+    struct AtOnceAndPolled<'a> {
+        fields: &'a [Ttlv],
+        version: Version,
+    }
+
+    impl Visitor for AtOnceAndPolled<'_> {
+        type Output = Option<Result<(), String>>;
+
+        fn visit<Rq, Rs>(self) -> Self::Output
+        where
+            Rq: Structure,
+            Rs: Structure,
+            Rq::Rust: Operation<Response = Rs::Rust>,
+            Rs::Rust: Response,
+        {
+            let AtOnceAndPolled { fields, version } = self;
+            // What the operation itself would refuse is not compared.
+            let at_once = Rs::Rust::decode(fields, version).ok()?;
+            let context = Context { version };
+            let (mut owner, mut owner_of_poll) = (kmip_owner::default(), kmip_owner::default());
+            let mut direct = Rs::empty();
+            direct.write(&at_once, &mut owner, context).unwrap();
+            let mut polled = kmip_poll_response::empty();
+            polled.size = size_of::<kmip_poll_response>();
+            let answer = PollResponse::decode(fields, version).unwrap();
+            polled.write(&answer, &mut owner_of_poll, context).unwrap();
+            let mut read = Rs::empty();
+            let place = std::ptr::from_mut(&mut read);
+            // SAFETY: every response starts with its size.
+            unsafe { place.cast::<usize>().write(size_of::<Rs>()) };
+            let visitor = FromPoll {
+                polled: &raw const polled,
+                response: place.cast(),
+            };
+            if let Err(why) = visitor.visit::<Rq, Rs>() {
+                return Some(Err(format!("not read: {why:?}")));
+            }
+            let seen = |c: &Rs| {
+                Version::ALL.map(|version| {
+                    let read = c.read(Context { version }).ok()?;
+                    let written = as_received(|| Version::ALL.map(|v| read.encode(v).ok()));
+                    Some((written, read.extensions().to_vec()))
+                })
+            };
+            let expected = seen(&direct);
+            assert!(expected.iter().any(Option::is_some));
+            let same = expected == seen(&read);
+            // SAFETY: the response just filled.
+            unsafe { kmip_response_free(place.cast()) };
+            Some(same.then_some(()).ok_or_else(|| "another value".into()))
+        }
+    }
+
+    /// `kmip_from_poll` is not told the version of the connection, and reads
+    /// the answer in the first that can. Nothing is lost, changed or of
+    /// another type for it, whichever version the server wrote it in: every
+    /// response of the OASIS test cases, and every attribute there is.
+    #[test]
+    fn an_answer_polled_is_the_one_the_operation_gives_at_once() {
+        let vendors = Ttlv::new(
+            kmipkit::ttlv::TagId::new(0x54_0001).unwrap(),
+            Value::TextString("of a vendor".into()),
+        );
+        let mut compared = [0; 3];
+        let mut failures = Vec::new();
+        let mut compare = |name: &str, operation: u32, fields: &[Ttlv], version: Version| {
+            let mut fields = fields.to_vec();
+            fields.push(vendors.clone());
+            let visitor = AtOnceAndPolled {
+                fields: &fields,
+                version,
+            };
+            match dispatch(operation, visitor).unwrap() {
+                Some(Ok(())) => {
+                    let place = Version::ALL.iter().position(|v| *v == version);
+                    compared[place.unwrap()] += 1;
+                }
+                Some(Err(why)) => failures.push(format!("{name}, KMIP {version}: {why}")),
+                None => {}
+            }
+        };
+        common::for_each_message(|name, message| {
+            let Ok(tree) = kmipkit::codec::xml::decode(message) else {
+                return;
+            };
+            let Ok(response) = ResponseMessage::decode(&tree) else {
+                return;
+            };
+            for item in response.batch_items {
+                let operation = item.operation.and_then(|operation| operation.known());
+                if let (Some(operation), Some(fields)) = (operation, item.payload) {
+                    let version = response.header.version;
+                    compare(name, operation.value(), &fields, version);
+                }
+            }
+        });
+        for (line, attribute) in crate::samples::attributes() {
+            for version in Version::ALL {
+                let Ok(item) = attribute.encode(version) else {
+                    continue;
+                };
+                let id = Identifier::from("id").encode(Tag::UniqueIdentifier, version);
+                let fields = [id.unwrap(), Ttlv::structure(Tag::Attributes, vec![item])];
+                let get = OperationName::GetAttributes.value();
+                compare(line, get, &fields, version);
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+        assert!(compared.iter().all(|count| *count > 100), "{compared:?}");
     }
 
     #[test]
