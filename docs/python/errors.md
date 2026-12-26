@@ -325,8 +325,8 @@ ValueError: the client is closed
   `results.get(receipt)` raises that request's exception
   (`results.error(receipt)` gives it without raising:
   [batches](batches.md#each-request-has-its-own-outcome)).
-- An exception raised by a trace function: Python reports it through
-  `sys.unraisablehook`, and the request goes on
+- An exception raised by a trace function: it is logged on `kmipkit`, Python
+  reports it through `sys.unraisablehook`, and the request goes on
   ([diagnostics](diagnostics.md#tracing-every-exchange)).
 
 ## In a traceback and in a log

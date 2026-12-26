@@ -29,7 +29,7 @@ import {
 import { attempt, attemptOff, errorFrom, PoolTimeout, StateError, waitedValues } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
-import { keptBy, Life, tell } from './life.ts';
+import { keptBy, Life, tell, TRACE } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import {
   callback,
@@ -184,7 +184,7 @@ export class Pool {
     } finally {
       if (timer !== null) clearTimeout(timer);
       drop();
-      if (this.#trace) tell('the trace function', this.#trace, waited(performance.now() - started));
+      if (this.#trace) tell(TRACE, this.#trace, waited(performance.now() - started));
     }
   }
 

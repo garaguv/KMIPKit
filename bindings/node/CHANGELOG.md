@@ -75,6 +75,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
 
+### Changed
+
+- The warning of a trace that throws says `a trace failed; the call goes on`, as in
+  every language.
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

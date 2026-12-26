@@ -121,7 +121,12 @@ final class Upcalls {
             guarded(() -> {
                 Object target = target(user);
                 if (target instanceof java.util.function.Consumer<?> trace) {
-                    ((java.util.function.Consumer<Event>) trace).accept(Event.read(event));
+                    try {
+                        ((java.util.function.Consumer<Event>) trace).accept(Event.read(event));
+                    } catch (Throwable failure) {
+                        System.getLogger(Logs.LOGGER)
+                            .log(System.Logger.Level.ERROR, "a trace failed; the call goes on", failure);
+                    }
                 }
             });
         }

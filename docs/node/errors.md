@@ -188,7 +188,8 @@ give the rest. How to use it: [diagnostics](diagnostics.md#an-answer-that-cannot
 
 What a trace, a log function or a handler throws has nobody waiting for it:
 it is a warning of the process (`process.on('warning')`), named
-`KmipkitWarning`, and the call goes on.
+`KmipkitWarning`, and the call goes on. That of a trace says `a trace failed;
+the call goes on`, with what it threw.
 
 ## What is not an error
 

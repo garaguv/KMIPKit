@@ -79,6 +79,8 @@ of the package (docs/releases.md).
 
 ### Changed
 
+- What a trace raises is logged on `kmipkit` too, as `a trace failed; the call goes
+  on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
 

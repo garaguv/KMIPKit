@@ -523,6 +523,19 @@ int main() {
                         pool.reset();
                     }
                 });
+            // One that throws is said in the logs, and the call goes on.
+            std::vector<std::string> lines;
+            {
+                const ScopedLogger logger(LogLevel::Error, [&](const LogRecord& record) {
+                    lines.push_back(record.message);
+                });
+                client.set_trace([](const auto&) { throw std::runtime_error("the file is gone"); });
+                (void)client.discover_versions(DiscoverVersionsRequest{});
+            }
+            client.set_trace({});
+            KMIP_CHECK(!lines.empty());
+            KMIP_CHECK_EQ(
+                lines.front(), std::string("a trace failed; the call goes on: the file is gone"));
                 const auto client = pool->get();
                 KMIP_CHECK(moved.has_value() && client.is_open());
             }

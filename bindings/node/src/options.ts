@@ -16,7 +16,7 @@ import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
-import { reasonOf, tell } from './life.ts';
+import { reasonOf, tell, TRACE } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
 import { callback, lib, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
@@ -473,7 +473,7 @@ export function traceCallback(trace: Trace): Callback {
       const hint = readText(c.get('hint'));
       const errorKind = c.get('error_kind');
       const known = Object.values(Status).some((each) => each === errorKind);
-      tell('the trace function', trace, {
+      tell(TRACE, trace, {
         kind: c.get('kind'),
         text: eventText(readText(c.get('text')) ?? ''),
         message: readText(c.get('message')),

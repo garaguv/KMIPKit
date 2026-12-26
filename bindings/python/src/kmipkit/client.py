@@ -15,6 +15,7 @@ same time. `aio.AsyncPool` sends without blocking, with `asyncio`.
 from __future__ import annotations
 
 import dataclasses
+import logging
 import os
 import threading
 import weakref
@@ -39,6 +40,7 @@ if TYPE_CHECKING:
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
+_log = logging.getLogger("kmipkit")
 
 
 def _lib() -> Any:
@@ -893,28 +895,32 @@ def _trace_function(trace: Trace | None) -> Any:
             failed = Status(error_kind) if error_kind else None
         except ValueError:  # a kind of a newer library
             failed = Status.INTERNAL
-        # An exception is reported by ctypes (sys.unraisablehook) and goes
-        # no further: the client carries on.
-        trace(
-            Event(
-                kind=kind,  # type: ignore[arg-type]
-                text=_event_text(text(e.text) or ""),
-                message=text(e.message),
-                elapsed_us=e.elapsed_us,
-                host=text(e.host),
-                port=e.port,
-                attempt=e.attempt,
-                attempts=e.attempts,
-                error=text(e.error),
-                # The hint is the library's own words, written for C: with
-                # the Python names.
-                hint=None if hint is None else in_python(hint),
-                operation=text(e.operation) if call else None,
-                duration_us=e.duration_us if call else 0,
-                error_kind=failed,
-                result_reason=text(e.result_reason) if call else None,
+        try:
+            trace(
+                Event(
+                    kind=kind,  # type: ignore[arg-type]
+                    text=_event_text(text(e.text) or ""),
+                    message=text(e.message),
+                    elapsed_us=e.elapsed_us,
+                    host=text(e.host),
+                    port=e.port,
+                    attempt=e.attempt,
+                    attempts=e.attempts,
+                    error=text(e.error),
+                    # The hint is the library's own words, written for C: with
+                    # the Python names.
+                    hint=None if hint is None else in_python(hint),
+                    operation=text(e.operation) if call else None,
+                    duration_us=e.duration_us if call else 0,
+                    error_kind=failed,
+                    result_reason=text(e.result_reason) if call else None,
+                )
             )
-        )
+        except BaseException as error:
+            # It goes no further: the client carries on. ctypes reports it too
+            # (sys.unraisablehook).
+            _log.error("a trace failed; the call goes on", exc_info=error)
+            raise
 
     return _ffi.kmip_trace_function(called)
 

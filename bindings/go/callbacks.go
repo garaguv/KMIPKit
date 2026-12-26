@@ -22,7 +22,14 @@ import (
 
 //export goTrace
 func goTrace(user C.uintptr_t, event *C.kmip_event) {
-	defer func() { _ = recover() }()
+	defer func() {
+		if failure := recover(); failure != nil {
+			// A logger that panics does not cross into the library either.
+			defer func() { _ = recover() }()
+			slog.Error("a trace failed; the call goes on",
+				"package", "kmipkit", "panic", failure, "stack", string(debug.Stack()))
+		}
+	}()
 	trace, ok := cgo.Handle(user).Value().(func(Event))
 	if ok && trace != nil {
 		trace(getEvent(event))

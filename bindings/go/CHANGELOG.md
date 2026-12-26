@@ -20,6 +20,8 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
+  on`. It was dropped.
 - A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
   object, as the documentation says. Closing one freed what the other went on
   using, and freed again.

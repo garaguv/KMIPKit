@@ -190,7 +190,8 @@ An event of a newer native library that this package does not know has a
 - **What it may do.** It cannot use the client it traces: an error of kind
   `StatusInvalidArgument` (the trace of an
   `AsyncPool` may change the pool, not wait for it or close it); a panic in it is
-  recovered and dropped and the request goes on
+  recovered and the request goes on. The default `log/slog` logger gets it at
+  `Error`: `a trace failed; the call goes on`, with the panic and its stack
   ([safety](safety.md#functions-the-library-calls)).
 - **Changing it.** `client.SetTrace(function)` replaces it on a client that
   is connected, and `client.SetTrace(nil)` removes it. On a client lent by

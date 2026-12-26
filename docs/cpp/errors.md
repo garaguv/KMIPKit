@@ -122,4 +122,5 @@ made it. So is the `LibraryError` of a request to a closed pool, and the
 - A *Locate* that finds nothing: `unique_identifiers` is empty.
 - A request of a batch that failed: `send()` succeeds, and `results.get(receipt)`
   throws the error of that request ([batches](batches.md#sending-a-batch)).
-- What a trace function throws: it is dropped, and the request goes on.
+- What a trace function throws: it goes to the logger as `a trace failed; the
+  call goes on`, with its `what()`, and the request goes on.

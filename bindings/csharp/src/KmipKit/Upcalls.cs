@@ -127,7 +127,15 @@ internal static unsafe class Upcalls
                 ErrorKind = e.ErrorKind == 0 ? null : ErrorKindExtensions.FromStatus(e.ErrorKind),
                 ResultReason = NativeRead.Text(e.ResultReason),
             };
-            callback(ev);
+            try
+            {
+                callback(ev);
+            }
+            catch (Exception failure)
+            {
+                System.Diagnostics.Trace.WriteLine(
+                    $"[Error] KmipKit: a trace failed; the call goes on: {failure}");
+            }
         }, pool);
     }
 

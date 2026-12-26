@@ -145,18 +145,7 @@ class SafetyTest {
         // System.Logger goes by default.
         java.util.logging.Logger log = java.util.logging.Logger.getLogger("io.github.kmipkit");
         List<java.util.logging.LogRecord> records = new java.util.concurrent.CopyOnWriteArrayList<>();
-        java.util.logging.Handler capture = new java.util.logging.Handler() {
-            @Override
-            public void publish(java.util.logging.LogRecord record) {
-                records.add(record);
-            }
-
-            @Override
-            public void flush() {}
-
-            @Override
-            public void close() {}
-        };
+        java.util.logging.Handler capture = keepingIn(records);
         log.addHandler(capture);
         try (Client server = loopBack(handler)) {
             KmipException refused = assertThrows(KmipException.class, () -> server.put(new PutRequest()
@@ -173,6 +162,42 @@ class SafetyTest {
         assertEquals(java.util.logging.Level.SEVERE, records.get(0).getLevel());
         assertEquals("a handler failed; the request is refused", records.get(0).getMessage());
         assertEquals("the database password is hunter2", records.get(0).getThrown().getMessage());
+    }
+
+    /** A handler of java.util.logging that keeps what it is told. */
+    private static java.util.logging.Handler keepingIn(List<java.util.logging.LogRecord> records) {
+        return new java.util.logging.Handler() {
+            @Override
+            public void publish(java.util.logging.LogRecord record) {
+                records.add(record);
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+    }
+
+    @Test
+    void whatATraceThrowsIsLoggedAndTheCallGoesOn() {
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger("io.github.kmipkit");
+        List<java.util.logging.LogRecord> records = new java.util.concurrent.CopyOnWriteArrayList<>();
+        java.util.logging.Handler capture = keepingIn(records);
+        try (Client client = Client.connect(TestServer.get().options())) {
+            client.setTrace(event -> {
+                throw new IllegalStateException("the file is gone");
+            });
+            log.addHandler(capture);
+            client.discoverVersions(new DiscoverVersionsRequest());
+        } finally {
+            log.removeHandler(capture);
+        }
+        assertFalse(records.isEmpty(), "it was not logged");
+        assertEquals(java.util.logging.Level.SEVERE, records.get(0).getLevel());
+        assertEquals("a trace failed; the call goes on", records.get(0).getMessage());
+        assertEquals("the file is gone", records.get(0).getThrown().getMessage());
     }
 
     // ---- Transports and events

@@ -375,8 +375,9 @@ Rules for all of them:
   [library's logs](diagnostics.md#the-librarys-logs), which may run on it:
   `RuntimeError`. A trace of
   it may [change it](#changing-the-asynchronous-pool).
-- An exception a trace raises does not reach the client: Python reports it
-  through `sys.unraisablehook`, and the request goes on. An exception a
+- An exception a trace raises does not reach the client: it is logged on
+  `kmipkit` (`a trace failed; the call goes on`), Python reports it through
+  `sys.unraisablehook` too, and the request goes on. An exception a
   transport raises fails that request; one a handler raises refuses the
   server's request ([answering the server](server-requests.md#what-a-handler-does)).
 - A function given to a client lives as long as the client; one that refers

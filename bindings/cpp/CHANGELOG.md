@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- What a trace throws is given to the logger as `a trace failed; the call goes on`. It
+  was dropped.
 - An `Envelope` destroyed, or assigned to, in a function that one of its calls calls
   (a stream, the trace of the client) lives until that call ends, as the
   documentation says. The call went on with an envelope that was freed.

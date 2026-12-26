@@ -17,6 +17,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- What a trace throws is written to `System.Diagnostics.Trace` as `a trace failed; the
+  call goes on`. It was dropped.
 - A function that a call of an `Envelope` calls (a stream it reads or writes, the
   trace of the client) can use that envelope, and changing its settings from there
   fails with `InvalidOperationException`, as the documentation says. Both failed
