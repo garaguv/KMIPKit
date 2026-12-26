@@ -63,6 +63,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   the request goes on`, and that is what the request does: the panic went on to the program that
   sent it. One of changes was logged already, and now is as `a listener of changes failed; the
   store goes on`.
+- A central server is no longer told why a program cannot read its policies, only that it
+  cannot: the reason may be a text of the program's own, or name a file or a host of it.
+  It is still in the program's error and in its logs.
 
 ## [1.2.0] - 2026-12-24
 

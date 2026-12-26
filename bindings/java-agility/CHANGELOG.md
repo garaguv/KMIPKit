@@ -53,6 +53,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `Id.reference`, a *Reference* of KMIP 3.0 (`KeySignature`, `Encrypted`, `RenewOptions`,
   `Certificates.renew`), and what a task gives says whether it is one (`reference()`). The
   constructors of 1.3.0 stay. It needs `kmipkit_agility_c` 1.3.0.
+- A policy store takes a function that gives its connection: `Source.kmip`,
+  `Source.central` and `Store.checkWith` take a `Callable<Connection>` besides a
+  `Connection`. The store calls it for each connection it opens, so a password, a
+  certificate in memory or a host can change while the store lives. It needs
+  `kmipkit_agility_c` 1.5.0.
 
 ### Fixed
 

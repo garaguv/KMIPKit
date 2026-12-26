@@ -55,6 +55,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
   *Reference* of KMIP 3.0 (`KeySignature.Reference`, `Encrypted.Reference`,
   `RenewOptions.PublicKeyReference` and `CertificateReference`), and what a task gives says
   whether it is one. It needs `kmipkit_agility_c` 1.3.0.
+- A policy store takes a function that gives its connection: `SourceKMIPFunc`,
+  `SourceCentralFunc` and `Store.CheckWithFunc` take a `func() (Connection, error)`. The
+  store calls it for each connection it opens, so a password, a certificate in memory or
+  a host can change while the store lives. It needs `kmipkit_agility_c` 1.5.0.
 
 ### Fixed
 

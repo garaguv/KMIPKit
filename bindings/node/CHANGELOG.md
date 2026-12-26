@@ -87,6 +87,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
 - `missing` and `unexpected` in `ErrorValues`: whether the item `tag` is what the structure
   `parentTag` lacks, or what does not belong in it.
+- The addon answers `kmip_agility_connect_function`, with which a store of
+  `kmipkit-agility` 1.5.0 asks for each connection.
 
 ### Deprecated
 

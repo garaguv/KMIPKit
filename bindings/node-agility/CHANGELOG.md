@@ -52,6 +52,11 @@ follow [Semantic Versioning](https://semver.org/) as
   *Reference* of KMIP 3.0: the `reference` of a `KeySignature` and of an `Encrypted` says so,
   also in what a task gives, and `renewCertificate` takes an `Id.reference`. It needs
   `kmipkit_agility_c` 1.3.0.
+- A policy store takes a function that gives its connection: `Source.kmip`,
+  `Source.central` and `store.checkWith` take a `ConnectionFunction`, which may return a
+  promise, besides a connection. The store calls it for each connection it opens, so a
+  password, a certificate in memory or a host can change while the store lives. It
+  needs `kmipkit_agility_c` 1.5.0.
 
 ### Fixed
 

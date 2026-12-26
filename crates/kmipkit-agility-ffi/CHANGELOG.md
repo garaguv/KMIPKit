@@ -49,6 +49,12 @@ A change to the library adds a line under **Unreleased** in the same commit.
   *Reference* of KMIP 3.0: `identifier_kind` of `kmip_agility_encrypted`, `public_key_kind` of
   `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
   `kmip_agility_renewal`. The two first also say it of what a task gives.
+- `kmip_agility_connection.connect`, with its `connect_user`: a function of the program
+  that a store calls for each connection it opens, and that gives the options of that
+  moment with `kmip_agility_connecting_use`, or says with
+  `kmip_agility_connecting_fail` why there is none. A password, a certificate in memory
+  or a host can change while the store lives, and so can those of
+  `kmip_agility_store_check_with`.
 
 ### Fixed
 
@@ -78,6 +84,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
   valid. C and the languages over it read another name, U+FFFD in its place, which could be that
   of another recipe.
+- A central server is no longer told why a program cannot read its policies, only that it
+  cannot: the reason may be a text of the program's own, or name a file or a host of it.
+  It is still in the program's error and in its logs.
 
 ## [1.2.0] - 2026-12-24
 
