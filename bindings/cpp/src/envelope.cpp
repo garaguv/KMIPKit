@@ -65,7 +65,8 @@ extern "C" std::int32_t read_stream(void* context, std::uint8_t* buffer, std::si
     try {
         streams->in->read(reinterpret_cast<char*>(buffer), static_cast<std::streamsize>(capacity));
         *read = static_cast<std::size_t>(streams->in->gcount());
-        if (streams->in->bad()) {
+        // One that failed and is not at its end: a file that did not open, above all.
+        if (streams->in->bad() || (streams->in->fail() && !streams->in->eof())) {
             throw std::ios_base::failure("the input stream failed");
         }
         return 0;
@@ -89,7 +90,6 @@ extern "C" std::int32_t write_stream(void* context, const std::uint8_t* bytes, s
     }
 }
 
-} // namespace
 /// A time of the settings as C takes it: 0 is off, and a negative one a mistake.
 std::uint64_t not_negative(std::chrono::milliseconds time) {
     if (time.count() < 0) {
@@ -98,6 +98,7 @@ std::uint64_t not_negative(std::chrono::milliseconds time) {
     return static_cast<std::uint64_t>(time.count());
 }
 
+} // namespace
 
 namespace detail {
 struct EnvelopeState {

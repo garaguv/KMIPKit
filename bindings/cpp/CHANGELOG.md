@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `Envelope::seal_stream` and `open_stream` throw if the stream they read has failed,
+  as that of a file that did not open. It was sealed as an empty document.
 - `Envelope::reuse_data_key` and `cache_data_keys` refuse a negative time. It was
   taken for zero.
 - What a trace throws is given to the logger as `a trace failed; the call goes on`. It

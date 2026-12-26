@@ -109,7 +109,7 @@ public:
         Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const;
 
     /// Seals what `in` gives until its end to `out`, a segment at a time. What a stream
-    /// throws, or a stream that fails, makes this throw.
+    /// throws, or a stream that fails (a file that did not open), makes this throw.
     void seal_stream(Client& client, std::istream& in, std::ostream& out,
         std::string_view context) const;
     /// Opens what `in` gives to `out`, a segment at a time. **Bytes are written to `out`

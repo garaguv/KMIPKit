@@ -123,9 +123,16 @@ at the end: when `open_stream` throws, discard everything it wrote.
 ```cpp
 const kmipkit::Envelope envelope{key};
 std::ifstream in("report.pdf", std::ios::binary);
+if (!in) {
+    throw std::runtime_error("report.pdf cannot be opened");
+}
 std::ofstream out("report.sealed", std::ios::binary);
 envelope.seal_stream(client, in, out, "report");
 ```
+
+A stream that failed, as one whose file did not open, throws
+`std::ios_base::failure` (from 1.4.0 on; before, it was sealed as an empty
+document).
 
 ## Files
 
