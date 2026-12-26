@@ -117,7 +117,7 @@ fn printed(command: &mut Command, code: i32) -> String {
 }
 
 #[test]
-fn every_scenario_gives_what_its_file_says() {
+fn common_probe_scenarios() {
     let ground = Ground::new("probe-scenarios", "tests/c/probe.c");
     let mut count = 0;
     for entry in fs::read_dir(Path::new(PROBE).join("scenarios")).unwrap() {

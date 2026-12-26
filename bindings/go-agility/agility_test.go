@@ -1532,7 +1532,7 @@ func TestSignedPoliciesOfACentralServer(t *testing.T) {
 }
 
 // What a listener panics with is logged, and the request goes on.
-func TestAListenerThatPanicsIsLogged(t *testing.T) {
+func TestCommonAgilityListenerThatThrows(t *testing.T) {
 	s := needServer(t)
 	policy := must(agility.PolicyFromYAML(policyText))
 	defer policy.Close()

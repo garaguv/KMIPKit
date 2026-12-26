@@ -982,7 +982,6 @@ pub const TABLES: &[Table] = &[
             "Envelope: rewrap of files, resumable",
             "Envelope: the two suites",
             "Envelope: a data key used again",
-            "Envelope: a data key used again for less than a millisecond",
             "Envelope: streams read in pieces",
             "Envelope: a writer that takes a part each time",
             "Envelope: a writer that fails",

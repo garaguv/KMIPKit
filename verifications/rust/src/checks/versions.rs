@@ -57,7 +57,7 @@ pub fn run(s: &mut Session) {
 }
 
 /// Ends the check in a version before `first`, which does not have `what`.
-fn since(s: &Session, first: Version, what: &str) -> Checked {
+pub(super) fn since(s: &Session, first: Version, what: &str) -> Checked {
     if s.version() < first {
         return Err(Fail(Outcome::NotInVersion(format!(
             "{what} does not exist in KMIP {}",

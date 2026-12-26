@@ -115,7 +115,7 @@ public sealed class ProfilesAndProbeTest
     /// <summary>The probe finds what every language finds, and leaves the server as it was.</summary>
     [Theory]
     [MemberData(nameof(EveryScenario))]
-    public void ScenarioOfEveryLanguage(string file)
+    public void CommonProbeScenarios(string file)
     {
         var server = TestServer.Get();
         string[] parts = File.ReadAllText(Path.Combine(Scenarios, file))

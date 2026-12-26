@@ -112,6 +112,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         "certificates" => servers::serve_certificates(&certificates),
         _ => servers::serve(&certificates, 0),
     };
+    let references = servers::serve_references(&certificates);
     {
         let mut state = server.state.lock().unwrap();
         state.certifies = true; // answers Create Key Pair
@@ -149,6 +150,11 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         )
         .env("KMIP_TEST_SIGNING_KEY", write("signing.pem", signing))
         .env("KMIP_TEST_TRUSTED_KEY", write("trusted.pem", trusted))
+        .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
+        .env(
+            "KMIP_TEST_CASES",
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/common/cases.txt"),
+        )
         .env(
             "ASAN_OPTIONS",
             if cfg!(target_os = "linux") {
@@ -208,6 +214,13 @@ fn check(creates: &[String]) {
 fn the_two_shared_libraries_in_one_program() {
     let creates = creates("shared", &shared(&library_dir()));
     check(&creates);
+}
+
+/// The common tests of the agility functions (`tests/c/common_cases.c`).
+#[test]
+fn the_common_tests_pass_from_c() {
+    let (printed, _) = run("common_cases", "common", &shared(&library_dir()));
+    assert_eq!(printed, "ok\n");
 }
 
 /// `tests/c/<source>.c`, whose hook counted its requests: the server

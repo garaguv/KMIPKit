@@ -460,7 +460,7 @@ test('every request of a task is told in the context the task was started in', a
   assert.deepEqual([...new Set(calls)], ['task']);
 });
 
-test('a reference stays one', async () => {
+test('common_agility_reference_stays_one', async () => {
   // A server of KMIP 3.0 that names what it finds by reference wants it back so.
   const read = Policy.fromYaml(POLICY);
   const guard = new Guard(read);
@@ -510,7 +510,7 @@ test('what a step gives says if its key is a reference', () => {
   }
 });
 
-test('a name has no zero character', async () => {
+test('common_agility_name_with_a_zero', async () => {
   // Two recipes whose names C would cut into one.
   const error = await failed(
     () => Policy.fromYaml('format: 1\nname: "a\\0b"\n'),

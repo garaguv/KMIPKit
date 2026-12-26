@@ -173,7 +173,6 @@ impl fmt::Debug for Tracer {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::client::ErrorKind;
     use crate::protocol::operations::DiscoverVersionsRequest;
     use crate::transport::{Error, Transport};

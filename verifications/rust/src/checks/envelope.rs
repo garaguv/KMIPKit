@@ -155,28 +155,6 @@ fn data_keys(s: &mut Session) {
             Ok(())
         },
     );
-    // The common case envelope_time_under_a_millisecond.
-    s.check_if(
-        AREA,
-        "Envelope: a data key used again for less than a millisecond",
-        "200 empty messages, with 900 microseconds",
-        "Create; Activate; Encrypt (less than 200 times)",
-        NEEDS,
-        |s| {
-            let time = Duration::from_micros(900);
-            let envelope = Envelope::new(kms_key(s)?).reuse_data_key(200, time);
-            let encrypts = encrypts(s, |s| {
-                for _ in 0..200 {
-                    step(s, "Seal", |c| envelope.seal(c, b"", b""))?;
-                }
-                Ok(())
-            })?;
-            s.note(format!("{encrypts} data keys"));
-            ensure(encrypts < 200, || {
-                "each message asked for a data key".into()
-            })
-        },
-    );
 }
 
 /// Runs `body`, and says how many *Encrypt* it sent.

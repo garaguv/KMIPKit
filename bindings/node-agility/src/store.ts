@@ -8,7 +8,7 @@ import {
   fields,
   Life,
   list,
-  long,
+  milliseconds,
   number,
   optionsToC,
   Owned,
@@ -34,12 +34,12 @@ import { lend, Policy } from './policy.ts';
 
 /** `value`, in milliseconds, for the library; none is 0, its default. */
 export function duration(value: number | null | undefined, what: string): bigint {
-  return value === undefined || value === null ? 0n : long(value, 'uint64_t', what);
+  return value === undefined || value === null ? 0n : milliseconds(value, 'uint64_t', what);
 }
 
 /** The same of one that may have no limit, which is any negative number. */
 export function limit(value: number | null | undefined, what: string): bigint {
-  const given = long(value ?? 0, 'int64_t', what);
+  const given = milliseconds(value ?? 0, 'int64_t', what);
   return given < 0n ? -1n : given;
 }
 

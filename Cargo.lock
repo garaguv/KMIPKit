@@ -508,6 +508,7 @@ dependencies = [
  "kmipkit-agility",
  "log",
  "openssl",
+ "rustls",
  "tokio",
 ]
 

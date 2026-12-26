@@ -3,10 +3,12 @@
 
 use std::borrow::Cow;
 use std::fmt;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
 use super::Error;
 use crate::Version;
+use crate::logging;
 use crate::protocol::message::RequestMessage;
 use crate::protocol::{self, fields};
 use crate::spec::{self, Enumeration};
@@ -47,14 +49,22 @@ impl Hook {
 
     /// What the hook says of `message`, as the message to send. The hook is
     /// shown the message without the header's credentials: it decides on
-    /// what is asked, not on who asks.
+    /// what is asked, not on who asks. One that panics refuses the request: in
+    /// a task of several, the panic would lose what those before it made.
     pub(crate) fn apply<'m>(
         &self,
         message: &'m RequestMessage,
     ) -> Result<Cow<'m, RequestMessage>, Error> {
         let mut shown = message.clone();
         shown.header.credentials.clear();
-        match (self.0)(&shown) {
+        let verdict = catch_unwind(AssertUnwindSafe(|| (self.0)(&shown))).unwrap_or_else(|panic| {
+            log::error!(target: logging::CLIENT, "the request hook failed; the request is refused");
+            let why = (panic.downcast_ref::<&str>().copied())
+                .or_else(|| panic.downcast_ref::<String>().map(String::as_str));
+            let why = why.map_or_else(String::new, |why| format!(": {why}"));
+            Verdict::Refuse(format!("the request hook failed{why}"))
+        });
+        match verdict {
             Verdict::Send => Ok(Cow::Borrowed(message)),
             Verdict::Refuse(reason) => Err(Error::Refused(reason)),
             Verdict::Fill(filled) => {

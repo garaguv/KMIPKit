@@ -252,7 +252,7 @@ class EnvelopeTest {
     }
 
     @Test
-    void theVectorsSayWhatTheyAre() throws IOException {
+    void commonEnvelopeVectors() throws IOException {
         Path vectors = TestServer.repository().resolve("docs/envelope/vectors");
         int checked = 0;
         for (String line : Files.readAllLines(vectors.resolve("vectors.txt"))) {

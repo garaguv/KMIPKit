@@ -164,6 +164,9 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
+- `kmipkit.h` and the guide say that the function a stream is written with takes the whole
+  piece or fails: it has no way of saying that it took a part
+  ([docs/c/envelope.md](../../docs/c/envelope.md)). Nothing else changed in it.
 - A request of an asynchronous pool that is cancelled while it is under way
   (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
   `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it

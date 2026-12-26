@@ -121,7 +121,7 @@ public sealed class AsyncTest
     }
 
     [Fact]
-    public async Task ACancelledRotationDoesNotLoseTheNewKey()
+    public async Task CommonAgilityCancelledRotationKeepsTheNewKey()
     {
         using Connected on = RotationTest.On();
         on.Make("dek", "csharp-async-cancelled");

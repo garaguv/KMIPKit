@@ -223,7 +223,7 @@ test('the limits and the key are public', () => {
   );
 });
 
-test('the vectors say what they are', () => {
+test('common_envelope_vectors', () => {
   const vectors = join(ROOT, 'docs/envelope/vectors');
   let checked = 0;
   for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split(/\r?\n/)) {
@@ -334,6 +334,8 @@ test('what is given is checked before anything is sent', async () => {
   const envelope = closing(new Envelope(key));
   for (const wrong of [-1, 2 ** 64, 1.5]) {
     await assert.rejects(envelope.reuseDataKey(wrong, 60), RangeError);
+  }
+  for (const wrong of [-1, 2 ** 64, NaN]) {
     await assert.rejects(envelope.reuseDataKey(5, wrong), RangeError);
     await assert.rejects(envelope.cacheDataKeys(5, wrong), RangeError);
   }

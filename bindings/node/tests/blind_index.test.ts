@@ -36,7 +36,7 @@ async function kmsKey(): Promise<string> {
 
 const unhex = (digits: string) => Buffer.from(digits === '-' ? '' : digits, 'hex');
 
-test('the vectors', async () => {
+test('common_blind_index_vectors', async () => {
   const envelope = closing(new Envelope(await kmsKey()));
   let key: Buffer = Buffer.alloc(0);
   let checked = 0;
