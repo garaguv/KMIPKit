@@ -1472,7 +1472,7 @@ fn signatures(s: &mut Session) {
         ),
     ] {
         s.check(
-            Area::Signature,
+            Area::Tokens,
             row,
             "a pair the server generates",
             "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it",

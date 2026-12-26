@@ -9,13 +9,14 @@ use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::Operation;
 use kmipkit::protocol::{self, Identifier};
-use kmipkit::spec::{ResultReason, RevocationReasonCode, State, Tag};
+use kmipkit::spec::{QueryFunction, ResultReason, RevocationReasonCode, State, Tag};
 use kmipkit::transport::Encoding;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
-use crate::options::{self, option};
+use crate::catalogue::{SUITES, table};
+use crate::options::{self, asks_in, option};
 
 /// How messages travel to the server.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -285,7 +286,32 @@ pub enum Area {
     Wrapping,
     Attribute,
     Version,
-    Agility,
+    Rotation,
+    Policies,
+    Rotate,
+    Migrate,
+    Inventory,
+    Certificates,
+    Store,
+    Central,
+    Envelope,
+    Fields,
+    BlindIndex,
+    Secrets,
+    Tokens,
+    PlatformKeys,
+    Cloud,
+    Servers,
+    Pool,
+    Async,
+    Cancel,
+    Batches,
+    Retry,
+    Hooks,
+    Errors,
+    Calls,
+    Listener,
+    Profile,
 }
 
 /// What a check found.
@@ -310,6 +336,9 @@ pub enum Outcome {
     /// The check passes only the flexible way ([`Way::Flexible`]); the
     /// outcome of the standard way is kept.
     Flexible(Box<Outcome>),
+    /// Nothing was tried, and why: an option of the run, or something of the
+    /// server, that the check needs and is not there. It is no failure.
+    NotRun(String),
 }
 
 impl Outcome {
@@ -330,6 +359,12 @@ impl Outcome {
         matches!(self, Outcome::Refused { reason, .. } if reason == "Operation Not Supported")
     }
 
+    /// Whether it says something of the server: neither what was not run nor
+    /// what the version of KMIP does not have is in a total.
+    pub fn counts(&self) -> bool {
+        !matches!(self, Outcome::NotRun(_) | Outcome::NotInVersion(_))
+    }
+
     /// A short name of the kind of outcome.
     pub fn kind(&self) -> &'static str {
         match self {
@@ -340,6 +375,7 @@ impl Outcome {
             Outcome::NotInVersion(_) => "not in this version",
             Outcome::Transport { .. } => "transport error",
             Outcome::Flexible(_) => "pass, flexible only",
+            Outcome::NotRun(_) => "not run",
         }
     }
 }
@@ -356,6 +392,7 @@ impl fmt::Display for Outcome {
             Outcome::Library { step, error } => write!(f, "library error at {step}: {error}"),
             Outcome::Wrong(what) => write!(f, "wrong result: {what}"),
             Outcome::NotInVersion(what) => write!(f, "not in this version: {what}"),
+            Outcome::NotRun(why) => write!(f, "not run: {why}"),
             Outcome::Transport { step, error } => write!(f, "transport error at {step}: {error}"),
             Outcome::Flexible(standard) => {
                 write!(
@@ -479,8 +516,11 @@ pub struct Session {
     system: Vec<Identifier>,
     notes: Vec<String>,
     counter: u32,
-    /// Whether the last check ran (`--only` skips some).
+    /// Whether the last check ran (`--suite` and `--only` skip some).
     ran: bool,
+    /// The operations the server lists in *Query*, once asked: `None` inside
+    /// if it does not say.
+    operations: Option<Option<Vec<String>>>,
     /// Objects that could not be destroyed.
     pub left_behind: Vec<String>,
 }
@@ -498,6 +538,7 @@ impl Session {
             notes: Vec::new(),
             counter: 0,
             ran: false,
+            operations: None,
             left_behind: Vec::new(),
         }
     }
@@ -696,8 +737,27 @@ impl Session {
         sent: &str,
         body: impl Fn(&mut Session) -> Checked,
     ) {
-        self.ran = option("only").is_none_or(|only| row.contains(&only));
+        self.check_if(area, row, variant, sent, &[], body);
+    }
+
+    /// A check that cannot be done without some `needs`, each an option of
+    /// the run (`--to-host`) or an operation of the server (`Re-key`). If one
+    /// is not there it is not run, and the record says which.
+    pub fn check_if(
+        &mut self,
+        area: Area,
+        row: &str,
+        variant: &str,
+        sent: &str,
+        needs: &[&str],
+        body: impl Fn(&mut Session) -> Checked,
+    ) {
+        self.ran = options::asks(area, row);
         if !self.ran {
+            return;
+        }
+        if let Some(why) = self.lacks(needs) {
+            self.not_run(area, row, variant, sent, why);
             return;
         }
         self.notes.clear();
@@ -742,10 +802,80 @@ impl Session {
         self.clean_up();
     }
 
+    /// Records that a check was not run, and why.
+    pub fn not_run(
+        &mut self,
+        area: Area,
+        row: &str,
+        variant: &str,
+        sent: &str,
+        why: impl Into<String>,
+    ) {
+        self.ran = options::asks(area, row);
+        if !self.ran {
+            return;
+        }
+        let outcome = Outcome::NotRun(why.into());
+        println!("[{}] {row} / {variant}: {outcome}", self.config.label());
+        self.records.push(Record {
+            area,
+            row: row.into(),
+            variant: variant.into(),
+            sent: sent.into(),
+            config: self.config,
+            outcome,
+            notes: Vec::new(),
+        });
+    }
+
+    /// What is not there of what a check needs, as a sentence: the options
+    /// first, since whoever runs this can give them.
+    fn lacks(&mut self, needs: &[&str]) -> Option<String> {
+        let missing = |need: &&&str| {
+            need.strip_prefix("--")
+                .is_some_and(|name| option(name).is_none())
+        };
+        let options: Vec<&str> = needs.iter().filter(missing).copied().collect();
+        if !options.is_empty() {
+            return Some(format!("needs {}", options.join(" and ")));
+        }
+        let mut operations = needs.iter().filter(|need| !need.starts_with("--"));
+        let first = operations.next()?;
+        let listed = self.listed_operations()?;
+        let missing: Vec<&str> = std::iter::once(first)
+            .chain(operations)
+            .filter(|name| !listed.iter().any(|listed| listed == *name))
+            .copied()
+            .collect();
+        (!missing.is_empty())
+            .then(|| format!("the server has no {}, as Query says", missing.join(", no ")))
+    }
+
+    /// The operations of *Query*, by their names in KMIP; `None` if the
+    /// server does not say, and then everything is tried.
+    fn listed_operations(&mut self) -> Option<Vec<String>> {
+        if self.operations.is_none() {
+            let answer = self
+                .config
+                .connect(Way::Flexible, &Reach::default())
+                .and_then(|mut client| client.query([QueryFunction::QueryOperations]).send());
+            let listed = answer.ok().map(|answer| {
+                let names = answer.operations.iter().map(ToString::to_string);
+                names.collect::<Vec<String>>()
+            });
+            self.operations = Some(listed.filter(|listed| !listed.is_empty()));
+        }
+        self.operations.clone().flatten()
+    }
+
     /// Records, for another row, the outcome the last check had: one
     /// exchange can be the evidence for two tables.
     pub fn also(&mut self, area: Area, row: &str) {
-        if !self.ran {
+        if !self.ran
+            || !SUITES
+                .iter()
+                .any(|suite| asks_in(suite.key, table(area), row))
+        {
             return;
         }
         let last = self.records.last().expect("a check ran").clone();

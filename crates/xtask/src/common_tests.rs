@@ -4,6 +4,10 @@
 //! the source of the tests, line by line, and runs nothing: what that does not
 //! prove is in decision 0081.
 //!
+//! A case that runs against any server is a row of the verification programs, and
+//! not a test of a package: its `verify` says the table and the row, and
+//! `verifications.rs` looks for that row in every program (decision 0082).
+//!
 //! It also writes, in `docs/languages.md`, the cases that hold each row.
 
 use std::collections::BTreeMap;
@@ -73,6 +77,8 @@ struct Case {
     server: String,
     /// The languages without it, each with the note that says why.
     except: BTreeMap<String, String>,
+    /// The table and the row of the verification that a case for any server is.
+    verify: Option<(String, String)>,
     does: bool,
     expects: bool,
     /// What its test has to name: the case, whose data it reads, or the file
@@ -94,6 +100,10 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
     let cases = cases(&read(LIST)?)?;
     let page = read(PAGE)?;
     let mut found = against_the_page(&cases, &page);
+    found.extend(against_the_verification(
+        &cases,
+        &crate::verifications::reference(root)?,
+    ));
     for (language, folders) in LANGUAGES {
         let mut tests = Vec::new();
         for folder in folders {
@@ -155,6 +165,10 @@ fn cases(list: &str) -> Result<Vec<Case>, String> {
                     case.except.insert(language.into(), note.into());
                 }
             }
+            "verify" => {
+                let (table, row) = value.split_once(' ').ok_or_else(|| wrong("no row"))?;
+                case.verify = Some((table.into(), row.into()));
+            }
             "do" => case.does = true,
             "then" => case.expects = true,
             "data" => case.reads = Some(case.name.clone()),
@@ -163,11 +177,14 @@ fn cases(list: &str) -> Result<Vec<Case>, String> {
         }
     }
     let whole = |case: &&Case| {
-        !(case.rows.is_empty() || case.server.is_empty()) && case.does && case.expects
+        !(case.rows.is_empty() || case.server.is_empty())
+            && case.does
+            && case.expects
+            && (case.server == "any") == case.verify.is_some()
     };
     match cases.iter().find(|case| !whole(case)) {
         Some(case) => Err(format!(
-            "{LIST}: `{}` needs `row`, `server`, `do` and `then`",
+            "{LIST}: `{}` needs `row`, `server`, `do` and `then`, and `verify` if and only if the server is any",
             case.name
         )),
         None => Ok(cases),
@@ -202,7 +219,26 @@ fn against_the_page(cases: &[Case], page: &str) -> Vec<String> {
     found
 }
 
-fn walk(folder: &Path, visit: &mut impl FnMut(&Path, &str)) -> Result<(), String> {
+/// The rows of the verification that the cases name and its catalogue does not
+/// have.
+fn against_the_verification(cases: &[Case], tables: &[crate::verifications::Table]) -> Vec<String> {
+    let mut found = Vec::new();
+    for case in cases {
+        if let Some((key, row)) = &case.verify
+            && !tables
+                .iter()
+                .any(|table| table.key == *key && table.rows.contains(row))
+        {
+            found.push(format!(
+                "{LIST}: `{}`: the verification has no row `{row}` in `{key}`",
+                case.name
+            ));
+        }
+    }
+    found
+}
+
+pub(crate) fn walk(folder: &Path, visit: &mut impl FnMut(&Path, &str)) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("{}: {e}", folder.display());
     let mut entries = fs::read_dir(folder)
         .map_err(fail)?
@@ -334,17 +370,19 @@ fn name_of(extension: &str, line: &str) -> Option<String> {
     }
 }
 
-/// Whether the check looks for the test of `case`. One that runs against any
-/// server is a row of the verification programs, and not a test of the package:
-/// here is where to look for that row.
-fn is_looked_for(case: &Case) -> bool {
-    case.server != "any"
-}
-
 fn compare(language: &str, cases: &[Case], tests: &[Test]) -> Vec<String> {
     let mut found = Vec::new();
-    for case in cases.iter().filter(|case| is_looked_for(case)) {
+    for case in cases {
         let of: Vec<&Test> = tests.iter().filter(|test| test.name == case.name).collect();
+        if case.verify.is_some() {
+            for test in of {
+                found.push(format!(
+                    "{}: `{}` runs against any server: it is a row of the verification, and not a test here",
+                    test.file, case.name
+                ));
+            }
+            continue;
+        }
         let excepted = case.except.contains_key(language);
         match of[..] {
             [] if !excepted => found.push(format!("{language}: no test of `{}`", case.name)),

@@ -11,6 +11,10 @@
 //! prints with `--verbose`, one line for each check, is compared with the
 //! first: two libraries that say different things of one server are a defect
 //! of one of them ([decision 0020](../../../docs/decisions/0020-the-bindings.md)).
+//!
+//! What is tried is what `--suite` says, and `kmip` without it. A program that
+//! does not have the suites yet is said and left out: it is no failure of its
+//! language ([decision 0082](../../../docs/decisions/0082-the-verification-in-suites.md)).
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
@@ -30,14 +34,15 @@ server, and compares what they say.
   --output DIR      where the reports go, each in a directory with the name of its
                     language, next to comparison.md. Default: target/verify
   OPTIONS           those of the programs, the same for all: --host, --ca, --cert,
-                    --key, --transports... (verifications/README.md)
+                    --key, --suite, --transports... (verifications/README.md). With
+                    more than one language, --suite all is the suites the eight have
 
 The tools of each language are taken from PATH; GO, MVN and JAVA_HOME say others.
 It ends with an error if a program cannot be built or ends with one, or if two
 of them do not say the same of a check.";
 
 /// The outcomes a check may have, as the programs print them.
-const OUTCOMES: [&str; 7] = [
+const OUTCOMES: [&str; 8] = [
     "pass only the flexible way",
     "pass",
     "server refuses",
@@ -45,7 +50,16 @@ const OUTCOMES: [&str; 7] = [
     "wrong result",
     "not in this version",
     "transport error",
+    "not run",
 ];
+
+/// The suites the eight programs have: what `--suite all` is when more than one
+/// runs, so that they try the same.
+const SHARED_SUITES: &str = "kmip,post-quantum,agility,data,signing,transfer,client";
+
+/// How a program says that what a row tries does not exist in its language:
+/// a note of docs/languages.md, and nothing to compare.
+const NOT_IN_LANGUAGE: &str = "has no such thing";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Language {
@@ -128,18 +142,38 @@ pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
         println!("building the program in {}", language.key());
         programs.push((*language, tools.build(*language)?));
     }
+    // One left from before the suites would try other rows.
+    let (programs, waiting): (Vec<_>, Vec<_>) = programs
+        .into_iter()
+        .map(|(language, mut program)| {
+            let suites = has_suites(&mut program);
+            (language, program, suites)
+        })
+        .partition(|(_, _, suites)| *suites);
+    let waiting: Vec<&str> = waiting.iter().map(|(l, _, _)| l.key()).collect();
+    if !waiting.is_empty() {
+        println!(
+            "without the suites yet, and left out: {}",
+            waiting.join(", ")
+        );
+    }
     if asked.build_only {
         return Ok(());
     }
 
     let output = asked.output.unwrap_or_else(|| target.join("verify"));
     let output = std::path::absolute(&output).map_err(|e| format!("{}: {e}", output.display()))?;
+    let options = if programs.len() > 1 {
+        shared_suites(asked.options)
+    } else {
+        asked.options
+    };
     let mut runs = Vec::new();
     let mut failed = Vec::new();
-    for (language, program) in programs {
+    for (language, program, _) in programs {
         println!("\n=== {} ===", language.key());
         let directory = output.join(language.key());
-        let (said, ended_well) = execute(program, &asked.options, &directory)?;
+        let (said, ended_well) = execute(program, &options, &directory)?;
         if !ended_well {
             failed.push(language.key());
         }
@@ -178,6 +212,42 @@ pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
             comparison.len()
         ))
     }
+}
+
+/// Whether a program has the suites: `--list-suites` prints them.
+fn has_suites(program: &mut Command) -> bool {
+    let mut again = Command::new(program.get_program());
+    again.args(program.get_args()).arg("--list-suites");
+    for (name, value) in program.get_envs() {
+        if let Some(value) = value {
+            again.env(name, value);
+        }
+    }
+    let output = again.stderr(Stdio::null()).output();
+    output.is_ok_and(|output| output.status.success())
+}
+
+/// The options with `all` of `--suite` written as the suites every program has.
+fn shared_suites(options: Vec<String>) -> Vec<String> {
+    let mut value = false;
+    let shared = |list: &str| {
+        let suites = list.split(',').map(|suite| match suite.trim() {
+            "all" => SHARED_SUITES,
+            other => other,
+        });
+        suites.collect::<Vec<_>>().join(",")
+    };
+    options
+        .into_iter()
+        .map(|option| {
+            let is_value = std::mem::replace(&mut value, option == "--suite");
+            match option.strip_prefix("--suite=") {
+                _ if is_value => shared(&option),
+                Some(list) => format!("--suite={}", shared(list)),
+                None => option,
+            }
+        })
+        .collect()
 }
 
 fn asked(arguments: &[String]) -> Result<Asked, String> {
@@ -566,6 +636,10 @@ fn check(line: &str) -> Option<(String, String)> {
         // The first in the line, and of those the longest.
         .min_by_key(|(at, outcome)| (*at, std::cmp::Reverse(outcome.len())))?;
     let name = line[..at].to_string();
+    // Why, too: that two say another reason is a difference.
+    if *outcome == "not run" {
+        return Some((name, line[at + 2..].to_string()));
+    }
     if *outcome != "server refuses" {
         return Some((name, (*outcome).to_string()));
     }
@@ -612,7 +686,12 @@ fn compare(runs: &[(&str, Said)]) -> Vec<Difference> {
                 .iter()
                 .map(|run| run.get(name).map(|outcome| (*outcome).clone()))
                 .collect();
-            (!outcomes.windows(2).all(|pair| pair[0] == pair[1]))
+            let there = |outcome: &&Option<String>| {
+                let lacks = |text: &String| text.ends_with(NOT_IN_LANGUAGE);
+                !outcome.as_ref().is_some_and(lacks)
+            };
+            let compared: Vec<_> = outcomes.iter().filter(there).collect();
+            (!compared.windows(2).all(|pair| pair[0] == pair[1]))
                 .then(|| (name.0.clone(), outcomes))
         })
         .collect()
@@ -717,6 +796,27 @@ mod tests {
         let text = document(&runs, &found);
         assert!(text.contains("| [2.0 TTLV/TLS] Get / a | pass | wrong result |"));
         assert!(text.contains("did not run"));
+    }
+
+    #[test]
+    fn what_was_not_run_says_why_and_a_language_may_lack_it() {
+        let needs = "[2.1 T] Transfer: x / a: not run: needs --to-host";
+        assert_eq!(check(needs).unwrap().1, "not run: needs --to-host");
+        let query = "[2.1 T] Transfer: x / a: not run: the server has no Get, as Query says";
+        let runs = [("rust", said(&[needs])), ("c", said(&[query]))];
+        assert_eq!(compare(&runs).len(), 1);
+        let lacks = "[2.1 T] Transfer: x / a: not run: C has no such thing";
+        let runs = [("rust", said(&[needs])), ("c", said(&[lacks]))];
+        assert!(compare(&runs).is_empty());
+    }
+
+    #[test]
+    fn all_is_what_the_eight_have() {
+        let words = |text: &str| text.split(' ').map(String::from).collect::<Vec<_>>();
+        let all = format!("--suite {SHARED_SUITES} --only all");
+        assert_eq!(shared_suites(words("--suite all --only all")), words(&all));
+        let joined = format!("--suite=load,{SHARED_SUITES}");
+        assert_eq!(shared_suites(words("--suite=load,all")), [joined]);
     }
 
     #[test]

@@ -3,11 +3,14 @@
 
 use std::collections::BTreeMap;
 use std::env;
-use std::net::Ipv6Addr;
+use std::net::{Ipv6Addr, SocketAddr};
 use std::sync::OnceLock;
 
 use kmipkit::profiles::{self, Profile};
 use kmipkit::vendors::{self, Vendor};
+
+use crate::catalogue::{self, SUITES, Table};
+use crate::harness::Area;
 
 /// One option: its flag, the placeholder of its value (empty for a switch)
 /// and what it is for.
@@ -16,6 +19,13 @@ pub struct Flag {
     pub value: &'static str,
     pub help: &'static str,
 }
+
+/// What a run may ask of a machine or of a server: past it, an option is
+/// refused before anything is done.
+const MAX_FILE_SIZE: u64 = 1 << 30;
+const MAX_CONCURRENCY: u64 = 256;
+const MAX_DURATION: u64 = 60;
+const MAX_CONNECTIONS: u64 = 64;
 
 const fn flag(name: &'static str, value: &'static str, help: &'static str) -> Flag {
     Flag { name, value, help }
@@ -27,6 +37,18 @@ pub const FLAGS: &[Flag] = &[
         "host",
         "HOST",
         "The server. The only option that is required.",
+    ),
+    flag(
+        "suite",
+        "LIST",
+        "What is tried, separated by commas: kmip (the default), post-quantum, agility, data, \
+         signing, transfer, client, or a part of one (kmip:algorithms). all is every suite but \
+         load. --list-suites says what each one tries and needs.",
+    ),
+    flag(
+        "list-suites",
+        "",
+        "Print the suites, their parts, what each needs of the server and its options.",
     ),
     flag(
         "transports",
@@ -142,6 +164,128 @@ pub const FLAGS: &[Flag] = &[
         "TEXT",
         "Run only the rows whose name contains this. No report is written.",
     ),
+    flag(
+        "server-settings",
+        "",
+        "Also try what changes the whole server for a moment, for every client: Set Constraints \
+         and Set Defaults. What the server had is put back. Not on a server that others use.",
+    ),
+    flag(
+        "policy",
+        "PATH",
+        "agility: policies of your own, a file or a folder, in place of the program's. Keys are \
+         made by their recipes.",
+    ),
+    flag(
+        "policy-signers",
+        "FILE",
+        "agility: the public keys (PEM) that sign the policies of --policy.",
+    ),
+    flag(
+        "issuer",
+        "ID",
+        "agility: the certificate of the authority in the server that issues certificates.",
+    ),
+    flag(
+        "file-size",
+        "BYTES",
+        "data: the size of the large file. Default: 5242881, up to 1073741824.",
+    ),
+    flag(
+        "pkcs11-module",
+        "FILE",
+        "signing, tools: the PKCS#11 module of KMIPKit, for the TLS servers that need it.",
+    ),
+    flag(
+        "cloud-key",
+        "FILE",
+        "transfer: the public key of a real cloud (PEM or DER), to wrap with. Default: one made \
+         here, with which the result is opened and compared.",
+    ),
+    flag(
+        "to-host",
+        "HOST",
+        "transfer: the second server, which gets copies of keys that this program makes, and \
+         destroys them. KMIP in TTLV over TLS.",
+    ),
+    flag("to-port", "PORT", "transfer: its port. Default: 5696."),
+    flag(
+        "to-ca",
+        "FILE",
+        "transfer: the CA certificates it is verified with (PEM).",
+    ),
+    flag(
+        "to-cert",
+        "FILE",
+        "transfer: the client certificate for it (PEM), with --to-key.",
+    ),
+    flag(
+        "to-key",
+        "FILE",
+        "transfer: the client private key for it (PEM), with --to-cert.",
+    ),
+    flag(
+        "to-profile",
+        "FILE",
+        "transfer: its server profile, as --profile.",
+    ),
+    flag(
+        "concurrency",
+        "NUMBER",
+        "client: how many threads, or calls at once. Default: 8, up to 256.",
+    ),
+    flag(
+        "listen",
+        "ADDRESS:PORT",
+        "client: where to wait for the requests of the server, an address it can reach. The \
+         certificate shown there is that of --cert.",
+    ),
+    // Those of the suites that only this program has.
+    flag(
+        "oasis-profiles",
+        "LIST",
+        "oasis: only the cases of these profiles, by the start of their names, separated by \
+         commas: BL,SKLC. Default: all.",
+    ),
+    flag(
+        "other-cert",
+        "FILE",
+        "security: the client certificate (PEM) of another user of the server, with --other-key.",
+    ),
+    flag("other-key", "FILE", "security: its private key (PEM)."),
+    flag(
+        "connections",
+        "LIST",
+        "load: how many connections at once, separated by commas, up to 64. Default: 1,4,16.",
+    ),
+    flag(
+        "duration",
+        "SECONDS",
+        "load: how long each thing is measured. Default: 3, up to 60.",
+    ),
+    flag("cli", "FILE", "tools: the program kmipkit."),
+    flag("probe", "FILE", "tools: the program kmipkit-probe."),
+    flag(
+        "terraform",
+        "FILE",
+        "tools: the program terraform, or tofu.",
+    ),
+    flag(
+        "terraform-provider",
+        "FOLDER",
+        "tools: where the program of the Terraform provider is.",
+    ),
+    flag(
+        "operator",
+        "FILE",
+        "tools: the program of the operator of Kubernetes, which runs here.",
+    ),
+    flag(
+        "kube-context",
+        "NAME",
+        "tools: the cluster, by its context in the configuration of kubectl. The one that is \
+         active is never taken.",
+    ),
     flag("verbose", "", "Print the checks that pass too."),
     flag("help", "", "Print this."),
 ];
@@ -188,7 +332,13 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
             ));
         }
     }
-    for name in ["transports", "versions"] {
+    for name in [
+        "suite",
+        "transports",
+        "versions",
+        "connections",
+        "oasis-profiles",
+    ] {
         if let Some(value) = value_of(name)
             && list(name).is_none_or(|items| items.is_empty())
         {
@@ -221,7 +371,169 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
             })?;
         }
     }
+    suites()?;
+    for suite_option in options_of_suites() {
+        let of: Vec<&str> = SUITES
+            .iter()
+            .filter(|suite| suite.options.contains(&suite_option))
+            .map(|suite| suite.key)
+            .collect();
+        if option(suite_option).is_some() && !of.iter().any(|suite| asks_suite(suite)) {
+            return Err(format!(
+                "--{suite_option} is only for --suite {}",
+                of.join(",")
+            ));
+        }
+    }
+    for (name, most) in [
+        ("file-size", MAX_FILE_SIZE),
+        ("concurrency", MAX_CONCURRENCY),
+        ("duration", MAX_DURATION),
+    ] {
+        if let Some(value) = option(name)
+            && !value
+                .parse::<u64>()
+                .is_ok_and(|value| (1..=most).contains(&value))
+        {
+            return Err(format!("--{name} {value}: a number from 1 to {most}"));
+        }
+    }
+    for value in list("connections").unwrap_or_default() {
+        let number = value.parse::<u64>();
+        if !number.is_ok_and(|number| (1..=MAX_CONNECTIONS).contains(&number)) {
+            return Err(format!(
+                "--connections {value}: numbers from 1 to {MAX_CONNECTIONS}"
+            ));
+        }
+    }
+    if let Some(listen) = option("listen")
+        && !listen
+            .parse::<SocketAddr>()
+            .is_ok_and(|address| address.port() != 0)
+    {
+        return Err(format!("--listen {listen}: an IP address and a port"));
+    }
+    for (name, with) in [
+        ("policy-signers", "policy"),
+        ("to-port", "to-host"),
+        ("to-ca", "to-host"),
+        ("to-cert", "to-host"),
+        ("to-key", "to-host"),
+        ("to-profile", "to-host"),
+        ("to-cert", "to-key"),
+        ("other-cert", "other-key"),
+        ("other-key", "other-cert"),
+        ("to-key", "to-cert"),
+    ] {
+        if option(name).is_some() && option(with).is_none() {
+            return Err(format!("--{name} needs --{with}"));
+        }
+    }
     Ok(())
+}
+
+/// The options that are only for some suites, each once.
+fn options_of_suites() -> Vec<&'static str> {
+    let mut options: Vec<&str> = Vec::new();
+    for option in SUITES.iter().flat_map(|suite| suite.options) {
+        if !options.contains(option) {
+            options.push(option);
+        }
+    }
+    options
+}
+
+/// The suites `--suite` asks for, each with its part if it names one.
+fn suites() -> Result<Vec<(&'static str, Option<&'static str>)>, String> {
+    let mut asked = Vec::new();
+    for name in list("suite").unwrap_or_else(|| vec!["kmip".into()]) {
+        if name == "all" {
+            let all = SUITES.iter().filter(|suite| suite.key != "load");
+            asked.extend(all.map(|suite| (suite.key, None)));
+            continue;
+        }
+        let (key, part) = match name.split_once(':') {
+            Some((key, part)) => (key, Some(part)),
+            None => (name.as_str(), None),
+        };
+        let suite = SUITES.iter().find(|suite| suite.key == key);
+        let suite = suite.ok_or_else(|| {
+            let known: Vec<&str> = SUITES.iter().map(|suite| suite.key).collect();
+            format!("--suite {name}: it is one of {}, or all", known.join(", "))
+        })?;
+        let Some(part) = part else {
+            asked.push((suite.key, None));
+            continue;
+        };
+        let found = suite.parts.iter().find(|(key, _)| *key == part);
+        let (part, _) = found.ok_or_else(|| {
+            let known: Vec<&str> = suite.parts.iter().map(|(key, _)| *key).collect();
+            format!(
+                "--suite {name}: the parts of {key} are {}",
+                known.join(", ")
+            )
+        })?;
+        asked.push((suite.key, Some(*part)));
+    }
+    Ok(asked)
+}
+
+/// Whether the run is asked for something of this suite.
+pub fn asks_suite(suite: &str) -> bool {
+    suites().is_ok_and(|asked| asked.iter().any(|(key, _)| *key == suite))
+}
+
+/// Whether the run is asked for this part of a suite.
+fn asks_part(suite: &str, part: &str) -> bool {
+    suites().is_ok_and(|asked| {
+        asked
+            .iter()
+            .any(|(key, only)| *key == suite && only.is_none_or(|only| only == part))
+    })
+}
+
+/// Whether a row counts in this suite, in a part that the run asks for.
+pub fn asks_in(suite: &str, table: &Table, row: &str) -> bool {
+    let places = catalogue::places(table, row);
+    let mut places = places.into_iter();
+    places.any(|(key, part)| key == suite && asks_part(suite, part))
+}
+
+/// Whether the run is asked for a row: some suite of it is, and `--only`
+/// does not leave it out.
+pub fn asks(area: Area, row: &str) -> bool {
+    let table = catalogue::table(area);
+    option("only").is_none_or(|only| row.contains(&only))
+        && SUITES.iter().any(|suite| asks_in(suite.key, table, row))
+}
+
+/// A number given in an option, which was checked when they were read.
+pub fn number(name: &str, default: u64) -> u64 {
+    option(name).map_or(default, |value| value.parse().expect("checked"))
+}
+
+/// The text of `--list-suites`: the one of `verifications/suites.txt`, and
+/// after it that of the suites only this program has
+/// (`verifications/suites-rust.txt`).
+pub fn suites_text() -> String {
+    let mut text = String::from(
+        "The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n\
+         The default is kmip. all is every suite but load.\n",
+    );
+    for suite in SUITES {
+        text.push_str(&format!(
+            "\n{}\n  {}\n  Needs of the server: {}.\n",
+            suite.key, suite.tries, suite.needs
+        ));
+        if !suite.options.is_empty() {
+            let options: Vec<String> = suite.options.iter().map(|o| format!("--{o}")).collect();
+            text.push_str(&format!("  Options of its own: {}\n", options.join(" ")));
+        }
+        for (part, tries) in suite.parts {
+            text.push_str(&format!("    {part}: {tries}\n"));
+        }
+    }
+    text
 }
 
 /// What the value of a switch says, or `None` if it says nothing.
@@ -322,4 +634,17 @@ pub fn usage() -> String {
         text.push_str(&format!("  {left}\n      {}\n", flag.help));
     }
     text
+}
+
+#[cfg(test)]
+mod tests {
+    /// The texts the other languages print too (`check-options.sh`).
+    #[test]
+    fn the_suites_are_those_of_the_files() {
+        let files = concat!(
+            include_str!("../../suites.txt"),
+            include_str!("../../suites-rust.txt")
+        );
+        assert_eq!(super::suites_text(), files);
+    }
 }

@@ -37,7 +37,7 @@ use kmipkit::spec::{
 };
 use kmipkit::{Error, Secret};
 
-use super::operations::{expect_invalid, expect_link};
+use super::operations::{OF_THE_SERVER, expect_invalid, expect_link, keeping_defaults};
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
 use crate::kit::{self, cipher_usage};
 use crate::local;
@@ -400,11 +400,12 @@ fn since_2_1(s: &mut Session) {
         },
     );
 
-    s.check(
+    s.check_if(
         Area::Operation,
         "Set Defaults",
         "Query Defaults Information returns them",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of before, or none)",
+        OF_THE_SERVER,
         |s| {
             let defaults = DefaultsInformation {
                 object_defaults: vec![ObjectDefaults {
@@ -414,14 +415,12 @@ fn since_2_1(s: &mut Session) {
                     object_groups: None,
                 }],
             };
-            s.go("Set Defaults", |c| c.set_defaults(Some(defaults)))?;
-            let answer = s.go("Query", |c| {
-                c.query([QueryFunction::QueryDefaultsInformation])
-            });
-            // Whatever happened, the server must not keep the defaults.
-            let cleared = s.go("Set Defaults (none)", |c| c.set_defaults(None));
-            let answer = answer?;
-            cleared?;
+            let answer = keeping_defaults(s, |s| {
+                s.go("Set Defaults", |c| c.set_defaults(Some(defaults)))?;
+                s.go("Query", |c| {
+                    c.query([QueryFunction::QueryDefaultsInformation])
+                })
+            })?;
             let found = answer.defaults_information.is_some_and(|information| {
                 information.object_defaults.iter().any(|defaults| {
                     let of = defaults.object_types.iter().flat_map(|of| &of.object_types);

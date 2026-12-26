@@ -14,7 +14,7 @@ use kmipkit::{Error, ErrorKind};
 use crate::harness::{Area, Checked, Fail, Session, ensure};
 use crate::kit::{self, cipher_usage};
 
-const AREA: Area = Area::Agility;
+const AREA: Area = Area::Envelope;
 
 /// The data the checks seal.
 const PLAINTEXT: &[u8] = b"kmipkit envelope";

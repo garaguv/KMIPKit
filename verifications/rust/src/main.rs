@@ -19,6 +19,10 @@
 //! names by name). A check that passes either way passes, and the report
 //! says which; only one that fails both ways fails.
 //!
+//! `--suite` says what is tried (`--list-suites`): what KMIP defines, by
+//! default. Each suite has its own result. A check that needs an option or an
+//! operation that is not there is not run, which is no failure.
+//!
 //! A check never stops the run: its outcome is recorded (pass, the server
 //! refuses, the library fails, the result is wrong) and the next one starts.
 //! Every object a check creates has a name starting with `kmipkit-interop-`
@@ -130,11 +134,20 @@ fn command() -> String {
         "connection",
         "vendor",
         "name",
+        "suite",
+        "file-size",
+        "concurrency",
+        "oasis-profiles",
+        "connections",
+        "duration",
     ];
     let mut parts: Vec<String> = shown
         .iter()
         .filter_map(|name| option(name).map(|value| format!("--{name} {value}")))
         .collect();
+    if option("server-settings").is_some() {
+        parts.push("--server-settings".into());
+    }
     for name in ["profile", "claims"] {
         let Some(file) = option(name) else {
             continue;
@@ -150,10 +163,25 @@ fn command() -> String {
     parts.join(" ")
 }
 
+/// The result of a suite in a line.
+fn sentence(tally: &report::Tally) -> String {
+    format!(
+        "{} of {} checks pass, {} of them only the flexible way; {} not run",
+        tally.pass,
+        tally.tried(),
+        tally.flexible,
+        tally.not_run
+    )
+}
+
 fn run() -> Result<bool, String> {
     options::parse(std::env::args().skip(1))?;
     if option("help").is_some() {
         print!("{}", options::usage());
+        return Ok(true);
+    }
+    if option("list-suites").is_some() {
+        print!("{}", options::suites_text());
         return Ok(true);
     }
     if option("host").is_none() {
@@ -211,23 +239,18 @@ fn run() -> Result<bool, String> {
         checks::agility::run(&mut session);
         checks::policies::run(&mut session);
         checks::envelope::run(&mut session);
-        let passed = session
-            .records
-            .iter()
-            .filter(|r| r.outcome.is_pass())
-            .count();
-        let flexible = session
-            .records
-            .iter()
-            .filter(|r| r.outcome.is_pass() && !r.outcome.is_standard_pass())
-            .count();
-        println!(
-            "{}: {passed} of {} checks pass, {flexible} of them only the flexible way",
-            config.label(),
-            session.records.len()
-        );
+        for suite in report::asked_suites() {
+            let tally = report::Tally::of(&session.records, suite, Some(*config));
+            println!("{}, {}: {}", suite.key, config.label(), sentence(&tally));
+        }
         records.append(&mut session.records);
         left_behind.append(&mut session.left_behind);
+    }
+
+    println!("--- result of each suite ---");
+    for suite in report::asked_suites() {
+        let tally = report::Tally::of(&records, suite, None);
+        println!("{}: {}", suite.key, sentence(&tally));
     }
 
     let command = command();

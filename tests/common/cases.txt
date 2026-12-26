@@ -8,9 +8,11 @@
 #   row <text>      The row of docs/languages.md it holds: how its first cell
 #                   starts. As many as it holds.
 #   server <which>  none: it needs none. any: it runs against any KMIP server,
-#                   the one of KMIP_HOST and the variables of the examples, or
-#                   the test server without them. test: only against the test
+#                   so it is a row of the verification. test: only against the test
 #                   server, which cuts, delays or answers what no KMS does.
+#   verify <table> <row>   Only with `server any`: where the case is in the
+#                   verification programs (verifications/), which run it
+#                   against any server. The packages have no test of it.
 #   except <languages> <note>   The languages that cannot have it, and the note
 #                   of docs/languages.md that says why.
 #   do <text>       What the test does.
@@ -124,6 +126,7 @@ then None of the texts has `hunter2`, nor its bytes in hexadecimal, nor in Base6
 case hook_refuses
 row A hook that sees, fills or refuses each request
 server any
+verify client-hooks Hook: refuses a request
 do Makes a key; sets a hook that refuses every Destroy with the words `not on a friday`; destroys the key; takes the hook away; destroys the key again.
 then The first Destroy is an error of the kind Refused, with those words, which says that nothing was sent. The second one destroys the key.
 
@@ -158,6 +161,7 @@ case error_of_the_server
 row The kind of error, whose it is
 row Every detail as a field
 server any
+verify client-errors Error: what the server refuses
 do Asks for an object that is not there (Get).
 then It is an error of the kind Server, with the status Operation Failed, and the reason and the message that the server gave. It does not say that nothing was sent.
 
@@ -166,6 +170,7 @@ then It is an error of the kind Server, with the status Operation Failed, and th
 case batch_each_request_has_its_answer
 row Several requests in one message
 server any
+verify client-batches Batch: each request has its answer
 do Sends in one batch, told to continue on an error: a Create of an AES key of 256 bits, a Get of an object that is not there, and a Create of an AES key of 128 bits.
 then The two keys are other, and the lengths that the server says of each are 256 and 128, in this order. The one between them is an error of the kind Server.
 
@@ -217,13 +222,14 @@ then Both work, the text has `a-key`, and the pool has no connection in use and 
 case pool_shared_by_threads
 row A pool of connections
 server any
+verify client-pool Pool: shared by threads
 do With a pool of 2 connections, 8 threads each make an AES key, ask for it and destroy it, 3 times.
 then Every key asked for is the one of its thread, 24 other keys in all; then no connection is in use, and at most 2 are idle.
 
 case pool_closed_with_a_client_lent
 row Closing a pool closes the clients it lent
 server any
-except rust,c,go 39
+verify client-pool Pool: closed with a client lent
 do Takes a client of a pool, and closes the pool.
 then The client is closed: a request with it is the error of what is closed. So is taking another one.
 
@@ -231,6 +237,7 @@ case async_pool_with_many_at_once
 row An asynchronous pool
 row One call for each operation, with the client and with the asynchronous pool
 server any
+verify client-async Asynchronous pool: many calls at once
 do With an asynchronous pool of 2 connections, starts 8 Creates of an AES key at once and waits for them; does the same with a Get of each, and with a Destroy of each.
 then There are 8 other keys, each Get gives the key it asked for, and then no connection is in use and at most 2 are idle.
 
@@ -238,6 +245,7 @@ case async_pool_after_a_cancel
 row Cancelling a request that is under way
 row A cancelled call told from one that ran out of time
 server any
+verify client-cancel Cancel: the pool goes on after it
 do With an asynchronous pool of 1 connection, starts 6 Discover Versions, cancels 3 of them, one yes and one no, and waits for all. Then sends another.
 then Each that was cancelled ended as the language ends what is cancelled, and never as out of time, or has its answer if that came first. The others and the last one have their answers. Then no connection is in use.
 
@@ -250,6 +258,7 @@ then It says 2.0, and the transport was asked nothing.
 case closed_says_so
 row The kind of error, whose it is
 server any
+verify client-errors Error: what was closed
 except rust,c 43
 do Closes, twice each, a client, a pool, an asynchronous pool and an envelope, and uses each of them once more.
 then Closing again does nothing. Each use is the error the language has for what is closed.
@@ -264,8 +273,9 @@ do Reads what each file says of itself (`info`).
 then It is what its line says, and each invalid one is an error of the kind Integrity.
 
 case envelope_streams_in_pieces
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: streams read in pieces
 do For each line, the size of the segment, that of the data, the most bytes each read gives, and the context: seals a stream of the bytes 0, 1, 2... 255, 0... and opens the stream that comes out, read in the same pieces.
 then What is opened is what was sealed, and `info` says the sizes of the line. With the context and one byte more, it is an error of the kind Integrity.
 data 16 0 1 -
@@ -281,46 +291,53 @@ data 65536 65537 65537 -
 data 65536 200000 999 7461626c653d75736572733b636f6c756d6e3d6962616e
 
 case envelope_written_in_parts
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: a writer that takes a part each time
 except c,java,csharp,node 44
 do Seals 100000 bytes, and opens them, to a writer that takes at most 1000 bytes of what it is given each time, and says how many as the language has it.
 then Everything arrives, in its order; or the call is an error. It never ends well with less.
 
 case envelope_writer_that_fails
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: a writer that fails
 do Seals 100000 bytes to a writer that takes 1000 bytes and then fails with the words `the disk is full`.
 then It is an error, with those words in it or in its cause.
 
 case envelope_reader_that_fails
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: a reader that fails
 do Seals a stream that gives 1000 bytes and then fails with the words `the line was cut`.
 then It is an error, with those words in it or in its cause: what was read is not taken for the whole.
 
 case envelope_of_a_large_file
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: a large file
 do Seals a file of 5 MiB and 1 byte into another, and opens it into a third one; opens it with another context into a fourth one.
 then The third file is the first one. The last is an error of the kind Integrity, and leaves no file.
 
 case envelope_same_file_twice
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: the same file twice in a rewrap
 do Seals a file with one key; with an envelope of a second key that accepts the first one, changes the key of a list with that file twice and a file that is no sealed data twice.
 then The report says 1 changed, 0 that already had the key, and 1 failure.
 
 case envelope_cleared_from_a_stream
-row Envelope encryption
+row Envelope encryption: values
 server any
+verify data-envelope Envelope: data keys forgotten in the middle of a stream
 do Seals to a writer that forgets the data keys of the same envelope (`clear_data_keys`) each time it is called.
 then It works, and what it wrote opens.
 
 case envelope_time_under_a_millisecond
-row Envelope encryption
+row Envelope encryption: values
 server any
-except c,cpp,node 45
+verify data-envelope Envelope: a data key used again for less than a millisecond
+except c,cpp 45
 do Seals 200 empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds.
 then It asks the server to encrypt less than 200 data keys: a short time is not none.
 
@@ -353,6 +370,7 @@ then It is the one of the line.
 case blind_index_with_a_new_key
 row Blind index
 server any
+verify data-blind-index Blind index: a new key, opened twice
 do Makes a new key of an index, sealed; opens it twice; asks each for the fingerprint of the bytes 61 00 ff, and one of them for that of 61.
 then The two of the same value are the same, of 64 characters, and the other is another.
 
@@ -366,6 +384,7 @@ then The algorithm and the `kid` are those of the line. The signature is that of
 case transfer_of_a_key
 row Moving keys from a server to another
 server any
+verify transfer-servers Transfer: a key, within the server
 do Makes an AES key, and moves only that one to another server, in clear, with Register. A KMS that is given is the source and the target.
 then The report is complete and has that object only; the new one has the same bytes.
 

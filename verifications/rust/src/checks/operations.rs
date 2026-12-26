@@ -2308,20 +2308,78 @@ fn create_split_key(
 
 // --- Login, Logout, constraints, defaults -------------------------------------------
 
-/// *Set Constraints* with none, so that the server does not keep those of a
-/// check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-/// server refuses that, with an empty Constraints (2.1 Table 325 has the
-/// field REQUIRED).
-pub(super) fn clear_constraints(s: &mut Session) -> Checked {
-    if s.go("Set Constraints (none)", |c| c.set_constraints(None))
-        .is_ok()
-    {
-        return Ok(());
+/// What a check that changes the settings of the whole server needs: nobody
+/// runs it by accident where there are other clients.
+pub(super) const OF_THE_SERVER: &[&str] = &["--server-settings"];
+
+/// Why such a check is not run when what the server had cannot be read: it
+/// could not be put back.
+fn cannot_put_back(what: &str, failed: Fail) -> Fail {
+    if let Fail(Outcome::NotInVersion(_)) = failed {
+        return failed;
     }
-    s.go("Set Constraints (empty)", |c| {
-        c.set_constraints(Some(Constraints::default()))
-    })
-    .map(|_| ())
+    Fail(Outcome::NotRun(format!(
+        "the {what} of the server cannot be read, so they could not be put back ({})",
+        failed.0
+    )))
+}
+
+/// Runs `body`, which sets other constraints, and leaves the server with
+/// those it had, whatever happened. With none, they are taken away as the test
+/// cases TC-MD-22 to 24 do (no Constraints) and, if a server refuses that,
+/// with an empty Constraints (2.1 Table 325 has the field REQUIRED).
+pub(super) fn keeping_constraints<T>(
+    s: &mut Session,
+    body: impl FnOnce(&mut Session) -> Checked<T>,
+) -> Checked<T> {
+    let had = s
+        .go("Get Constraints", |c| c.get_constraints())
+        .map_err(|failed| cannot_put_back("constraints", failed))?
+        .constraints
+        .filter(|had| !had.constraints.is_empty());
+    let done = body(s);
+    let back = match &had {
+        Some(had) => {
+            let had = had.clone();
+            s.go("Set Constraints (those of before)", |c| {
+                c.set_constraints(Some(had))
+            })
+        }
+        None => s
+            .go("Set Constraints (none)", |c| c.set_constraints(None))
+            .or_else(|_| {
+                s.go("Set Constraints (empty)", |c| {
+                    c.set_constraints(Some(Constraints::default()))
+                })
+            }),
+    };
+    // Said even if the body failed: somebody has to look at the server.
+    if let Err(Fail(back)) = &back {
+        s.left_behind.push(format!("the constraints ({back})"));
+    }
+    let done = done?;
+    back.map(|_| done)
+}
+
+/// The same with the defaults, which *Query* says.
+pub(super) fn keeping_defaults<T>(
+    s: &mut Session,
+    body: impl FnOnce(&mut Session) -> Checked<T>,
+) -> Checked<T> {
+    let had = s
+        .go("Query", |c| {
+            c.query([QueryFunction::QueryDefaultsInformation])
+        })
+        .map_err(|failed| cannot_put_back("defaults", failed))?
+        .defaults_information
+        .filter(|had| !had.object_defaults.is_empty());
+    let done = body(s);
+    let back = s.go("Set Defaults (those of before)", |c| c.set_defaults(had));
+    if let Err(Fail(back)) = &back {
+        s.left_behind.push(format!("the defaults ({back})"));
+    }
+    let done = done?;
+    back.map(|_| done)
 }
 
 /// *Create* on a new connection whose requests carry `ticket` and not the
@@ -2407,11 +2465,12 @@ fn sessions(s: &mut Session) {
         },
     );
 
-    s.check(
+    s.check_if(
         OP,
         "Set Constraints",
-        "a constraint every object of this suite satisfies, then none",
-        "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else empty); Get Constraints",
+        "a constraint every object of this suite satisfies, then those of before",
+        "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (those of before, none or else empty); Get Constraints",
+        OF_THE_SERVER,
         |s| {
             let constraints = Constraints {
                 constraints: vec![Constraint {
@@ -2434,18 +2493,18 @@ fn sessions(s: &mut Session) {
                     attributes: None,
                 }],
             };
-            s.go("Set Constraints", |c| c.set_constraints(Some(constraints.clone())))?;
-            let set = s.go("Get Constraints", |c| c.get_constraints());
-            // Whatever happened, the server must not keep the constraints.
-            let cleared = clear_constraints(s);
-            let set = set?;
-            cleared?;
+            let before = s.go("Get Constraints", |c| c.get_constraints());
+            let set = keeping_constraints(s, |s| {
+                s.go("Set Constraints", |c| c.set_constraints(Some(constraints.clone())))?;
+                s.go("Get Constraints", |c| c.get_constraints())
+            })?;
             ensure(set.constraints.as_ref() == Some(&constraints), || {
                 format!("Get Constraints returned {:?}", set.constraints)
             })?;
-            let none = s.go("Get Constraints", |c| c.get_constraints())?;
-            ensure(none.constraints.as_ref().is_none_or(|c| c.constraints.is_empty()), || {
-                format!("after clearing, Get Constraints returned {:?}", none.constraints)
+            let some = |c: Option<Constraints>| c.filter(|c| !c.constraints.is_empty());
+            let after = some(s.go("Get Constraints", |c| c.get_constraints())?.constraints);
+            ensure(after == some(before?.constraints), || {
+                format!("after putting back those of before, Get Constraints returned {after:?}")
             })
         },
     );
@@ -2468,11 +2527,12 @@ fn sessions(s: &mut Session) {
         },
     );
 
-    s.check(
+    s.check_if(
         OP,
         "Set Defaults",
         "a default Cryptographic Length for symmetric keys",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (those of before, or none)",
+        OF_THE_SERVER,
         |s| {
             let defaults = DefaultsInformation {
                 object_defaults: vec![ObjectDefaults {
@@ -2482,10 +2542,10 @@ fn sessions(s: &mut Session) {
                     object_groups: None,
                 }],
             };
-            let set = s.go("Set Defaults", |c| c.set_defaults(Some(defaults)));
-            set?;
-            s.go("Set Defaults (none)", |c| c.set_defaults(None))
-                .map(|_| ())
+            keeping_defaults(s, |s| {
+                s.go("Set Defaults", |c| c.set_defaults(Some(defaults)))
+            })
+            .map(|_| ())
         },
     );
 }
@@ -2661,25 +2721,13 @@ fn unsupported(s: &mut Session) {
             .map(|_| ())
         },
     );
-    s.check(
+    // Never sent, whatever the options: the server that does it makes invalid
+    // the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+    s.not_run(
         OP,
         "Re-Provision",
-        "with a certificate request",
-        "Re-Provision (Certificate Request: PKCS#10)",
-        |s| {
-            let request = local::ok(local::certificate_request(
-                local::rsa(),
-                "kmipkit-interop-client",
-            ))?;
-            s.go("Re-Provision", |c| {
-                c.re_provision().with(|r| {
-                    r.certificate_request = Some(kmipkit::protocol::objects::CertificateRequest {
-                        certificate_request_type: CertificateRequestType::Pkcs10.into(),
-                        certificate_request_value: request,
-                    });
-                })
-            })
-            .map(|_| ())
-        },
+        "never sent",
+        "nothing",
+        "it would make the credential of this run invalid",
     );
 }

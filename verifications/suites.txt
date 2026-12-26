@@ -1,0 +1,76 @@
+The suites of --suite LIST, separated by commas. SUITE:PART runs one part.
+The default is kmip. all is every suite but load.
+
+kmip
+  What KMIP defines, each thing tried by itself, in each version.
+  Needs of the server: nothing but KMIP.
+  Options of its own: --server-settings
+    operations: Each operation of KMIP.
+    messages: Batches, the Asynchronous Indicator and the fields of a header.
+    connection: The versions of TLS, and IPv6.
+    objects: Each type of object, and each structure of the messages.
+    formats: The formats a key is registered in and read in.
+    algorithms: Each algorithm: making keys, encrypting, signing, MAC, hash, deriving and wrapping.
+    attributes: Each attribute: set, read and changed.
+    versions: What is of one version of KMIP.
+    rotation: What a server does by itself when a key or an algorithm changes.
+
+post-quantum
+  What resists a quantum computer. Its checks are of other suites: they run once, and count in both.
+  Needs of the server: KMIP 3.0, for most of it.
+    keys: Making ML-KEM, ML-DSA and SLH-DSA keys, and what the server says of them.
+    formats: Reading them, and registering them again, in their formats.
+    kem: Encapsulate and Decapsulate.
+    signatures: Signing and verifying.
+    migration: Two signatures of a document, one of them post-quantum.
+    connection: TLS with a post-quantum key exchange.
+
+agility
+  Crypto-agility: policies outside the program that say how keys are made.
+  Needs of the server: Create, Create Key Pair, Get Attributes, Locate and Re-key.
+  Options of its own: --policy --policy-signers --issuer
+    policies: Keys made by recipe, and requests that a rule refuses or fills in.
+    rotate: A new key in place of another, by its name.
+    migrate: A key of another algorithm, data encrypted again, and two signatures.
+    inventory: Every key with its policy, as CSV and as a CBOM.
+    certificates: The certificates that end soon, and having one issued again.
+    store: Policies in a folder or in the KMS, signed, and their new versions.
+    central: A central server of policies, which this program starts, and what it asks of the KMS.
+
+data
+  Data that the program encrypts with keys of its own, which a key of the KMS protects.
+  Needs of the server: Encrypt and Decrypt in AES-GCM.
+  Options of its own: --file-size
+    envelope: Envelope encryption of values, streams and files, and changing its key.
+    field-encryption: The encrypted columns of a database, without a database.
+    blind-index: Finding an encrypted value by a fingerprint.
+    secrets: A secret of a configuration, read from the KMS.
+
+signing
+  Signing with a key that does not leave the KMS.
+  Needs of the server: Create Key Pair, Get and Sign.
+  Options of its own: --pkcs11-module
+    tokens: JSON Web Tokens, and the public keys as a JWK Set.
+    platform-keys: A key of the KMS as a private key of the platform: certificates, decrypting and TLS.
+
+transfer
+  Taking keys to another place.
+  Needs of the server: Get with a Key Wrapping Specification.
+  Options of its own: --cloud-key --to-host --to-port --to-ca --to-cert --to-key --to-profile
+    cloud: A key wrapped as AWS, Azure and Google take it. No cloud is called.
+    servers: Keys moved to a second server, that of --to-host.
+
+client
+  What the library does between the program and the server.
+  Needs of the server: Create, Get and Destroy.
+  Options of its own: --concurrency --listen
+    pool: A pool of connections, and closing it.
+    async: The asynchronous pool.
+    cancel: A request that is cancelled.
+    batches: Several requests in one message, each with its answer.
+    retry: What is sent again when a connection is lost.
+    hooks: A hook that sees each request, events and the log.
+    errors: What an error says.
+    calls: Requests the program writes or shows, and retiring an object.
+    listener: What the server sends to the program at --listen.
+    profile: Whether KMIPKit has a profile for the server.

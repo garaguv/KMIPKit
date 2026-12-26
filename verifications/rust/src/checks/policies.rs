@@ -31,8 +31,6 @@ use crate::{kit, local};
 
 use super::operations::issued;
 
-const AREA: Area = Area::Agility;
-
 /// The plaintext the checks encrypt and sign.
 const PLAINTEXT: &[u8] = b"kmipkit crypto-agility";
 
@@ -191,7 +189,7 @@ fn expect_decrypts(s: &mut Session, encrypted: &Encrypted) -> Checked {
 
 fn recipes(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: a key by recipe",
         "AES-256, named by the program",
         "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic Length); Locate (Name)",
@@ -220,7 +218,7 @@ fn recipes(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: a key pair by recipe",
         "RSA-2048, each key with its Name",
         "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
@@ -246,7 +244,7 @@ fn recipes(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: whether the server can make its keys",
         "what the check says, and what the server does",
         "Query; Create and Create Key Pair (as each recipe says)",
@@ -287,7 +285,7 @@ fn recipes(s: &mut Session) {
 
 fn rules(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: what a rule refuses is not sent",
         "an AES-128 key, where the policy asks for 256 bits",
         "Create (AES-128, refused before it is sent); Locate (Name)",
@@ -315,7 +313,7 @@ fn rules(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: a field a rule fills in",
         "Contact Information",
         "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
@@ -331,7 +329,7 @@ fn rules(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: warn mode sends and reports",
         "a field it would fill in",
         "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
@@ -358,7 +356,7 @@ fn rules(s: &mut Session) {
 
 fn marks(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Policies,
         "Policy: the mark of the policies in a key",
         "Application Specific Information",
         "Create (as the recipe says, marked); Get Attributes (Application Specific Information); Locate (by it)",
@@ -390,7 +388,7 @@ fn marks(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Inventory,
         "Policy: the inventory",
         "a key made under the policy, and one the policy would refuse today; whether each resists a quantum computer; the inventory as CSV and as a CBOM",
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
@@ -448,7 +446,7 @@ fn marks(s: &mut Session) {
 
 fn new_versions(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Store,
         "Policy: a new version while the program runs",
         "from a folder",
         "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: AES-256); Get Attributes (Cryptographic Length)",
@@ -496,7 +494,7 @@ fn from_folder(s: &mut Session, folder: &std::path::Path) -> Checked {
 
 fn rotation(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Rotate,
         "Policy: a key rotated by its name",
         "AES-256, with what the old key encrypted",
         "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt with the old key; Encrypt and Decrypt with the new one",
@@ -516,7 +514,7 @@ fn rotation(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Rotate,
         "Policy: a key pair rotated by its name",
         "RSA-2048",
         "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
@@ -534,7 +532,7 @@ fn rotation(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Rotate,
         "Policy: a key that is not due is not rotated",
         "just made, with rotate_every 90 days",
         "Create (as the recipe says); Activate; Get Attributes (its dates)",
@@ -555,7 +553,7 @@ fn rotation(s: &mut Session) {
 
 fn migration(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Migrate,
         "Policy: a key migrated to what the recipe says now",
         "AES-128 to AES-256, with what the old key encrypted",
         "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create (AES-256); the links, the Name and Activate; the key by its name; Decrypt with the old key",
@@ -596,7 +594,7 @@ fn encrypting_again(s: &mut Session) {
         ),
     ] {
         s.check(
-            AREA,
+            Area::Migrate,
             row,
             variant,
             "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and Encrypt with the new one; Decrypt",
@@ -628,7 +626,7 @@ fn encrypting_again(s: &mut Session) {
 
 fn signatures(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Migrate,
         "Policy: two signatures of a document",
         "RSA-2048 and RSA-3072, PSS with SHA-256",
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same with one altered",
@@ -675,7 +673,7 @@ fn signatures(s: &mut Session) {
 /// (docs/certificates.md). They need no policy.
 fn certificates(s: &mut Session) {
     s.check(
-        AREA,
+        Area::Certificates,
         "Certificates: the one that ends soon",
         "of 30 days, asked for those that end within 60",
         "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
@@ -710,7 +708,7 @@ fn certificates(s: &mut Session) {
         },
     );
     s.check(
-        AREA,
+        Area::Certificates,
         "Certificates: one issued again",
         "a certificate the server issued",
         "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses without one; Get and Get Attributes of both; their links",
