@@ -287,6 +287,7 @@ void every_attribute_is_added_by_its_name_and_read_back() {
         });
 #define NUMBER(name, snake, type) ATTRIBUTE(name, snake, static_cast<Value>(std::stoll(text)))
 #define BOOLEAN(name, snake) ATTRIBUTE(name, snake, text == "true")
+#undef TEXT // One of windows.h.
 #define TEXT(name, snake) ATTRIBUTE(name, snake, text)
 #define BYTES(name, snake) ATTRIBUTE(name, snake, hex(text))
 #define STRUCTURE(name, snake, type) ATTRIBUTE(name, snake, Value::from_item(item))

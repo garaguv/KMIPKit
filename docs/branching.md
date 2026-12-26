@@ -330,7 +330,7 @@ maintainer applies them with GitHub's API.
 
 | What | Rules | Who may go around them |
 |---|---|---|
-| `main` | The check `branch names` passed (ruleset "main: branch names"). Nothing else **for now**: the maintainer commits to it directly ([decision 0026](decisions/0026-branches-and-contributions.md)). Planned: changes by pull request with one approval and the code owners' review, the checks below, no force push, no deletion. | The administrators (the maintainer), always: he pushes directly. Anyone else with write access can change `main` only by pull request, since a push cannot carry the check. |
+| `main` | Changed only by pull request, squashed or with a merge commit, with the checks below passed (ruleset "main: pull requests and checks", since 2026-12-26). Never force-pushed, never deleted. No approval is required while there is one maintainer: GitHub lets nobody approve their own pull request ([decision 0026](decisions/0026-branches-and-contributions.md)). | No one |
 | `release/**`, `hotfix/**` | Never force-pushed, never deleted. | No one |
 | `release/**`, `hotfix/**` | Changed by pull request: one approval, the code owners' review, approval after the last push, conversations resolved, the checks below passed with the branch up to date. | The administrators (the maintainer), who may push directly |
 | `fix/**`, `feature/**`, `chore/**`, `doc/**` and every other branch | None | |
@@ -338,8 +338,8 @@ maintainer applies them with GitHub's API.
 | The same tags | Not restricted on creation: in a repository of a personal account GitHub does not let GitHub Actions go around a ruleset, so a rule on who creates them would stop the release workflow too. Anyone with write access could create one; the release workflow and the maintainer are the only ones who should. | |
 | Branch names | Not restricted on creation: GitHub refuses a rule on branch names on this plan. Enforced on pull requests by the check `branch names` ([what checks the names](#what-checks-the-names)). | |
 
-**The checks** a pull request into `release/` or `hotfix/` needs (and
-that the planned rules of `main` will need): `CI passed`, `Java passed`,
+**The checks** a pull request into `main`, `release/` or `hotfix/`
+needs: `CI passed`, `Java passed`,
 `C# passed`, `C++ passed`, `Python passed`, `Go passed`, `Node passed` (each
 the last job of its workflow, which passes only when every other job of the
 workflow did), `cargo-deny`

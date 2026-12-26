@@ -404,11 +404,11 @@ and [decision 0027](docs/decisions/0027-branch-names-and-merges.md).
 - **Check before opening the pull request**:
   `cargo xtask branches check --head "$(git branch --show-current)" --base main`
   (after `git fetch --tags`, for a hotfix).
-- **The maintainer** still commits directly to `main` for now
+- **`main` changes only by pull request**, with its checks passed, for the
+  maintainer too
   ([decision 0026](docs/decisions/0026-branches-and-contributions.md));
-  the `release/` and `hotfix/` branches and the release tags are already
-  protected, and a pull request into `main` needs the check
-  `branch names`.
+  the `release/` and `hotfix/` branches and the release tags are
+  protected as well ([what GitHub enforces](docs/branching.md#what-github-enforces)).
 
 ### How a pull request is reviewed and merged
 

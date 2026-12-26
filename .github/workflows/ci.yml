@@ -350,6 +350,8 @@ jobs:
             echo "OPENSSL_CONF=$RUNNER_TEMP/fips.cnf"
             echo "OPENSSL_MODULES=$OPENSSL_DIR/lib/ossl-modules"
             echo "LD_LIBRARY_PATH=$OPENSSL_DIR/lib"
+            # For the C tests, which link with the static libraries.
+            echo "LIBRARY_PATH=$OPENSSL_DIR/lib"
             # The tests fail if they find that it is not on.
             echo "KMIPKIT_TESTS_FIPS=1"
           } >> "$GITHUB_ENV"

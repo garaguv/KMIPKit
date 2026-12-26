@@ -65,8 +65,8 @@ int main() {
                 }
                 return spec::ResultReason{};
             };
-            CallOptions small{};
-            small.header_fields.emplace().maximum_response_size = 64;
+            CallOptions tiny{}; // `small` is a macro of windows.h.
+            tiny.header_fields.emplace().maximum_response_size = 64;
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(says_hello(client.send_operation(echo, hello)));
             (void)error_of<InvalidRequestError>(
@@ -76,7 +76,7 @@ int main() {
                 reason([&] { (void)client.send_operation(unknown, {}); }) ==
                 spec::ResultReason::OperationNotSupported);
             KMIP_CHECK(
-                reason([&] { (void)client.send_operation(echo, hello, small); }) ==
+                reason([&] { (void)client.send_operation(echo, hello, tiny); }) ==
                 spec::ResultReason::ResponseTooLarge);
 
             QueryRequest q{};
@@ -95,7 +95,7 @@ int main() {
 
             // What the connection says, a call says over it.
             auto careful_options = server.tls_options();
-            careful_options.header_fields = small.header_fields;
+            careful_options.header_fields = tiny.header_fields;
             auto careful = Client::connect(careful_options);
             KMIP_CHECK(
                 reason([&] { (void)careful.send_operation(echo, hello); }) ==
