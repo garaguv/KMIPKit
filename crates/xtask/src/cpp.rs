@@ -1240,6 +1240,27 @@ fn generate_operations_cpp(
              \x20   return {method}(request, call, std::move(stop));\n\
              }}\n\n\
              template <>\n\
+             void AsyncPool::send_then(\n\
+             \x20   const {req_name}& request,\n\
+             \x20   const CallOptions& call,\n\
+             \x20   std::stop_token stop,\n\
+             \x20   std::function<void({res_name})> on_ok,\n\
+             \x20   std::function<void(std::exception_ptr)> on_err) {{\n\
+             \x20   detail::require_both(\"send_then\", on_err, static_cast<bool>(on_ok));\n\
+             \x20   submit_c(\n\
+             \x20       spec::to_raw(spec::Operation::{pascal}),\n\
+             \x20       [&](detail::Arena& arena) -> const void* {{ return detail::to_c(request, arena); }},\n\
+             \x20       call,\n\
+             \x20       std::move(stop),\n\
+             \x20       detail::parsed<{res_name}>(\n\
+             \x20           [](const void* raw) {{\n\
+             \x20               return detail::from_c(*static_cast<const kmip_{snake}_response*>(raw));\n\
+             \x20           }},\n\
+             \x20           std::move(on_ok),\n\
+             \x20           on_err),\n\
+             \x20       on_err);\n\
+             }}\n\n\
+             template <>\n\
              std::future<Item> AsyncPool::send_raw(\n\
              \x20   const {req_name}& request, const CallOptions& call, std::stop_token stop) {{\n\
              \x20   return send_raw_c(\n\

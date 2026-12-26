@@ -236,6 +236,9 @@ What to know of them
   does not know is its number. A field the structure has no place for, a
   required one that is absent or one repeated where it cannot be is an
   `InvalidArgumentError` that names it, and the item can still be read by tag.
+  One exception: an empty byte string of a `CryptographicParameters` (`p_source`,
+  `context_string`, `input_key_material`, `random`) is one that is absent, read
+  and written. The item has it.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
