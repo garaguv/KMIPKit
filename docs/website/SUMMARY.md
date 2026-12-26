@@ -1149,3 +1149,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0064. The PKCS#11 module is also a provider of OpenSSL](../decisions/0064-openssl-provider.md)
   - [0065. A type for every structure of KMIP, generated, in every language](../decisions/0065-a-type-for-every-structure.md)
   - [0068. The span of a call is under the span of the program, in every language](../decisions/0068-the-context-of-a-request.md)
+  - [0070. The same failure in every language](../decisions/0070-the-same-failure-in-every-language.md)
