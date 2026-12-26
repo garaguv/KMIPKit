@@ -96,7 +96,8 @@ kmip_attributes_free(attributes);
 - A vendor's value is always sent as the number given: the library does
   not check it against the KMIP version.
 - `extensions` belongs to one call of `kmip_send_with` (or
-  `kmip_async_send_with`): a request added to a batch does not carry it.
+  `kmip_async_send_with`). `kmip_batch_set_extensions` gives fields to one
+  request of a batch.
 - An attribute with a tag of the vendor is asked for and deleted by that
   tag, as a standard one is:
   `kmip_item_attribute_reference(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES)`.

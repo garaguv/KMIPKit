@@ -194,7 +194,9 @@ impl<O: Operation, C> Call<'_, O, C> {
     /// too.
     ///
     /// The field belongs to this call: [`request`](Call::request) and
-    /// [`into_request`](Call::into_request) do not have it.
+    /// [`into_request`](Call::into_request) do not have it. In a batch,
+    /// [`Batch::extensions`](super::Batch::extensions) gives it to one
+    /// request.
     pub fn extension_field(mut self, item: Ttlv) -> Self {
         self.options.extensions.push(item);
         self

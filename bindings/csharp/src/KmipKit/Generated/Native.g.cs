@@ -600,6 +600,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_batch_set_ephemeral(nint batchPointer, nuint receipt, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_set_extensions(nint batchPointer, nuint receipt, nint extensions, nuint count, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_send(nint batchPointer, nint results, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1273,6 +1276,7 @@ internal static unsafe partial class Native
         "kmip_batch_add",
         "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
+        "kmip_batch_set_extensions",
         "kmip_batch_send",
         "kmip_batch_get",
         "kmip_batch_get_payload",

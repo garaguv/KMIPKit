@@ -407,8 +407,9 @@ transport, the version and `Negotiation`.
 ## A batch
 
 A `Batch` is sent as one message, and says how that message is written
-with the same fields as `CallOptions` but `Extensions` and `ValuesAsGiven`,
-besides its own two ([batches](batches.md)):
+with the same fields as `CallOptions` but `ValuesAsGiven` and `Extensions`
+(a method, which gives them to one request), besides its own two
+([batches](batches.md)):
 
 | `Batch` | Default | What it decides |
 |---|---|---|

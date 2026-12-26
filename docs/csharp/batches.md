@@ -143,8 +143,11 @@ items; `Undo` asks the server to roll back earlier items where supported.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
   `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not
   part of `.Request`; configure batch-wide options on the `Batch` itself
-  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has no `WithExtension` and
-  no `WithValuesAsGiven`: send a request that needs one alone.
+  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has
+  no `WithValuesAsGiven`: send a request that needs it alone.
+- **Vendor fields** are given to one request: `batch.Extensions(receipt, [item])`
+  sends them after the fields of that request, and of no other. Called again, it
+  adds. From 1.4.0 on ([vendors](vendors.md#sending)).
 - **Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and
   `results.Raw(encoding)` return copies of the wire message even when items
   failed.

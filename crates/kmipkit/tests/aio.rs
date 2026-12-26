@@ -19,6 +19,7 @@ use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::transport::Encoding;
+use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, ErrorKind, Version};
 use servers::{Reply, Server, serve, serve_https, serve_talkative, serve_text};
 
@@ -151,6 +152,29 @@ async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     let opened = client.decrypt(key.clone(), again).send().await.unwrap();
     assert_eq!(opened.data.unwrap().to_vec(), b"secret");
     client.destroy(key).send().await.unwrap();
+}
+
+#[tokio::test]
+async fn a_field_of_a_vendor_goes_in_one_request_of_a_batch() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server)
+        .connect_async()
+        .await
+        .unwrap();
+    let create = client.create_aes_key(256).into_request();
+    let field = Ttlv::new(TagId::new(0x54_FFFF).unwrap(), Value::Integer(7));
+    let mut batch = client.batch();
+    let first = batch.add(&create).unwrap();
+    let second = batch.add(&create).unwrap();
+    batch.extensions(&second, vec![field.clone()]).unwrap();
+    let results = batch.send().await.unwrap();
+    results.get(&first).unwrap();
+    // The server of the tests has no such field.
+    assert!(matches!(results.get(&second), Err(Error::Server { .. })));
+    let state = server.state.lock().unwrap();
+    let sent = &state.received.last().unwrap().batch_items;
+    assert_eq!(sent[1].payload, [&sent[0].payload[..], &[field]].concat());
 }
 
 #[tokio::test]

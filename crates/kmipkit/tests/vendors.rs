@@ -129,6 +129,12 @@ fn a_response_keeps_the_fields_of_vendors() {
         Some(&[subject][..])
     );
     assert_eq!(response.extension_item(unlisted_tag()), Some(&unlisted));
+    // In a batch, too.
+    let create = client.create_aes_key(256).into_request();
+    let mut batch = client.batch();
+    let receipt = batch.add(&create).unwrap();
+    let inside = batch.send().unwrap().get(&receipt).unwrap();
+    assert_eq!(inside.extensions, response.extensions);
 
     // They are part of what the response says, and are written back.
     let mut fields = created();
@@ -259,6 +265,13 @@ fn what_the_product_does_not_have_is_not_sent() {
         client.create_aes_key(256).attribute(tenant()).send(),
         Err(Error::NotInProduct { .. })
     ));
+    // In a request of a batch, too.
+    let create = client.create_aes_key(256).into_request();
+    let mut batch = client.batch();
+    let receipt = batch.add(&create).unwrap();
+    batch.extensions(&receipt, vec![tenant()]).unwrap();
+    assert!(matches!(batch.send(), Err(Error::NotInProduct { .. })));
+    assert!(sent.lock().unwrap().is_empty(), "nothing was sent");
     client.create_aes_key(256).send().unwrap();
 
     // The version that has it; and a product whose version nobody said.

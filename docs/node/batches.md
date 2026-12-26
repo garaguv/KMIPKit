@@ -46,14 +46,12 @@ console.log(uniqueIdentifier, 'is Active');
 |---|---|
 | `new Batch(options?)` | [Its settings](settings.md#batch), and `errorContinuation`: what the server does after a failure |
 | the operations, `batch.add(request)` | Add one request; give its `Receipt`, whose `request` is what was added |
+| `batch.extensions(receipt, [item])` | Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. It needs kmipkit_c 1.4.0 ([vendors](vendors.md)). |
 | `batch.requests`, `batch.length` | What it has |
 | `client.sendBatch(batch)` | Sends it and gives its `BatchResults`. A request the library cannot write fails it before anything is sent. The batch can be sent again. |
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
 | `results.error(receipt)` | Its error, or `null` |
 | `results.rawTtlv`, `rawJson`, `rawXml` | The response message as it arrived |
-
-A request in a batch does not take a vendor's fields (`extensions` of a
-[`Call`](settings.md#call)): send one that needs them alone.
 
 A receipt of another batch, or of a request added after the batch was sent, is
 a `RangeError`.

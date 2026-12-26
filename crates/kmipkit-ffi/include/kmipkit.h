@@ -4030,9 +4030,9 @@ kmip_status kmip_batch_set_any_order(
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
- * those of the connection for the message of the batch. A batch has no fields of a
- * vendor of its own nor values sent as given: `extensions` and
- * `values_as_given` must be empty.
+ * those of the connection for the message of the batch. Its `extensions` and
+ * `values_as_given` must be empty: fields of a vendor are of one request
+ * (`kmip_batch_set_extensions`), and a batch has no values sent as given.
  */
 kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
@@ -4077,6 +4077,21 @@ kmip_status kmip_batch_add_operation(
 kmip_status kmip_batch_set_ephemeral(
     kmip_batch *batch_pointer,
     size_t receipt,
+    kmip_error **error);
+
+/**
+ * Adds `count` fields of a vendor to the payload of the request with
+ * receipt `receipt`, after the fields it has: what `kmip_call.extensions` is
+ * for a request sent alone. No other request of the batch has them. The items
+ * are copied, and are still the caller's. Called again for the same request,
+ * it adds after those of before. Fails if `receipt` is beyond the requests of
+ * this batch; a receipt of another batch is not detected.
+ */
+kmip_status kmip_batch_set_extensions(
+    kmip_batch *batch_pointer,
+    size_t receipt,
+    const kmip_item *const *extensions,
+    size_t count,
     kmip_error **error);
 
 /**

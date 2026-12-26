@@ -130,13 +130,16 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 - **Credentials** of the client are sent with the batch as with any
   request.
 - **Vendor fields.** A `kmip_call` belongs to one call of
-  `kmip_send_with`: a request added to a batch has no `extensions`.
+  `kmip_send_with`. In a batch, `kmip_batch_set_extensions(batch, receipt,
+  items, count, &error)` gives them to one request, after its own fields, and
+  to no other. The items are copied. Called again, it adds. From 1.4.0 on
+  ([vendors](vendors.md#sending)).
 - **Settings.** A batch is one message, written and read in one form.
   `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a
   `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its
   `asynchronous`, before those of the connection and its profile; the
   call's `extensions` and `values_as_given` must be empty: send a request
-  that needs them on its own, with `kmip_send_with`
+  that needs `values_as_given` on its own, with `kmip_send_with`
   ([options](options.md#one-request-kmip_call)).
 - **How many.** `kmip_batch_results_count` says how many requests the
   batch had.

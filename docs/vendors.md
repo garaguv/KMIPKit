@@ -52,7 +52,8 @@ profile is told the product as `.vendor(..)` would
   C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js,
   `kmip_attributes_add_item` in C), or as a field of the request payload.
   Such a field belongs to the call, not to the request: a request put in a
-  batch does not carry it.
+  batch does not carry it. In a batch it is given to one request, by its
+  receipt (`Batch::extensions`, `kmip_batch_set_extensions` in C).
 
 ### Vendor attributes by vendor and name
 

@@ -95,6 +95,16 @@ Batch& Batch::set_ephemeral(std::size_t receipt) {
     return *this;
 }
 
+Batch& Batch::set_extensions(std::size_t receipt, const std::vector<Item>& fields) {
+    auto function = KMIPKIT_C(kmip_batch_set_extensions);
+    auto* batch = static_cast<kmip_batch*>(require_handle());
+    detail::Arena arena;
+    const kmip_item_list items = arena.items(fields);
+    kmip_error* err = nullptr;
+    detail::check(function(batch, receipt, items.items, items.count, &err), &err);
+    return *this;
+}
+
 Batch& Batch::any_order() {
     auto* batch = static_cast<kmip_batch*>(require_handle());
     kmip_error* err = nullptr;

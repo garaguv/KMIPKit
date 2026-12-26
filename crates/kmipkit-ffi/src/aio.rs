@@ -1459,6 +1459,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
         }
         let waiting = std::mem::take(&mut batch.waiting);
         let ephemeral = std::mem::take(&mut batch.ephemeral);
+        let mut extensions = std::mem::take(&mut batch.extensions);
         let (on_error, asynchronous) = (batch.on_error, batch.asynchronous);
         let settings = batch.settings;
         let timeout = batch.timeout;
@@ -1488,7 +1489,12 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 }
                 let mut outcomes = Vec::with_capacity(waiting.len());
                 for (index, waiting) in waiting.iter().enumerate() {
-                    outcomes.push(waiting.add_async(&mut real, ephemeral.contains(&index))?);
+                    let fields = extensions.remove(&index).unwrap_or_default();
+                    outcomes.push(waiting.add_async(
+                        &mut real,
+                        ephemeral.contains(&index),
+                        fields,
+                    )?);
                 }
                 let results = real.send().await?;
                 Ok(kmip_batch_results {

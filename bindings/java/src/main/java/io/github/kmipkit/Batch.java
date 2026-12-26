@@ -384,15 +384,45 @@ public final class Batch implements AutoCloseable {
      */
     public synchronized Batch ephemeral(Receipt<?> receipt) {
         refuseReentry();
-        if (receipt.batch() != this || !waiting.contains(receipt)) {
-            throw new IllegalArgumentException("the receipt is not of a request of this batch");
-        }
+        requireWaiting(receipt);
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
             KmipException.check(
                 Native.kmip_batch_set_ephemeral(pointer(), receipt.number(), error), error);
         }
         return this;
+    }
+
+    /**
+     * Adds fields of a vendor to the request {@code receipt} was given for,
+     * after the fields it has: what {@link Call#extension(Item)} is for a
+     * request sent alone. No other request of the batch has them. Called
+     * again for the same request, it adds after those of before. From 1.4.0 on.
+     *
+     * @param receipt what {@link #add(Request)} or
+     *     {@link #addOperation(int, List)} gave for that request
+     * @param fields the fields; they are copied
+     * @return this batch
+     * @throws IllegalArgumentException if the receipt is not of a request
+     *     waiting in this batch
+     */
+    public synchronized Batch extensions(Receipt<?> receipt, List<Item> fields) {
+        refuseReentry();
+        // Before the receipt: a list of the program's, read here, could send the batch.
+        List<Item> given = List.copyOf(fields);
+        requireWaiting(receipt);
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_set_extensions(pointer(), receipt.number(),
+                marshal.items(given, given.size()), given.size(), error), error);
+        }
+        return this;
+    }
+
+    private void requireWaiting(Receipt<?> receipt) {
+        if (receipt.batch() != this || !waiting.contains(receipt)) {
+            throw new IllegalArgumentException("the receipt is not of a request of this batch");
+        }
     }
 
     /**

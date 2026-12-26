@@ -89,9 +89,10 @@ type Batch struct {
 }
 
 type batchEntry struct {
-	request   Request
-	response  Response
-	ephemeral bool
+	request    Request
+	response   Response
+	ephemeral  bool
+	extensions []*Item
 	// vendor says it is of an operation of a vendor (AddOperation), which
 	// has no request but these.
 	vendor    bool
@@ -139,6 +140,21 @@ func (b *Batch) Ephemeral(receipt Receipt) error {
 		return argumentError("the receipt is not of a request of this batch")
 	}
 	b.entries[receipt].ephemeral = true
+	return nil
+}
+
+// Extensions adds fields of a vendor to the request receipt was given for,
+// after the fields it has: what CallOptions.Extensions is for a request sent
+// alone. No other request of the batch has them. Called again for the same
+// request, it adds after those of before. It fails if receipt is beyond the
+// requests of this batch; a receipt of another batch is not detected. From
+// 1.4.0 on.
+func (b *Batch) Extensions(receipt Receipt, fields []*Item) error {
+	if receipt < 0 || int(receipt) >= len(b.entries) {
+		return argumentError("the receipt is not of a request of this batch")
+	}
+	entry := &b.entries[receipt]
+	entry.extensions = append(entry.extensions, fields...)
 	return nil
 }
 
@@ -253,6 +269,31 @@ type sentBatch struct {
 	receipts []C.size_t
 }
 
+// mark says of a request just added to a C batch what it was told besides:
+// ephemeral, and the fields of a vendor.
+func (e *batchEntry) mark(a *arena, batch *C.kmip_batch, receipt C.size_t) error {
+	var failure *C.kmip_error
+	if e.ephemeral {
+		if status := C.kmip_batch_set_ephemeral(batch, receipt, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+	}
+	if len(e.extensions) == 0 {
+		return nil
+	}
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return olderThan140("Batch.Extensions")
+	}
+	list := a.items(e.extensions)
+	if a.err != nil {
+		return a.err
+	}
+	if status := C.kmipkit_go_batch_set_extensions(batch, receipt, list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
+}
+
 // fill adds the requests of the batch to a C batch.
 func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 	if len(b.entries) == 0 {
@@ -318,10 +359,8 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 				return nil, newError(status, failure)
 			}
 		}
-		if entry.ephemeral {
-			if status := C.kmip_batch_set_ephemeral(batch, receipt, &failure); status != C.KMIP_STATUS_OK {
-				return nil, newError(status, failure)
-			}
+		if err := entry.mark(a, batch, receipt); err != nil {
+			return nil, err
 		}
 		sent.receipts = append(sent.receipts, receipt)
 	}

@@ -22,6 +22,7 @@ auto certified = client.certify(public_key).attribute(subject.to_item()).send();
 Cosmian KMS reads this structure among the attributes of *Certify*, and nowhere
 else. An item a vendor reads next to the fields of a request goes in
 `CallOptions::extensions` ([requests](requests.md#more-than-the-fields-a-call)).
+In a batch, `batch.extensions(receipt, {item})` gives them to one request.
 
 Register a vendor extension table on an open connection with
 `client.add_vendor(Vendor::of("cosmian"))` (or on `ClientOptions::vendors`).

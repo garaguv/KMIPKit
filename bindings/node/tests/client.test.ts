@@ -656,6 +656,52 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   await pool.close();
 });
 
+test('the fields of a vendor go in one request of a batch', async () => {
+  const sent: k.Item[] = [];
+  const field = (value: number) => Item.integer(0x54ffff, value);
+  const handler: k.Handler = {
+    onQuery: (_, _version, response) => {
+      // eslint-disable-next-line @typescript-eslint/no-misused-spread
+      return new k.QueryResponse({ ...response, extensions: [field(9)] });
+    },
+  };
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request));
+      return (await k.respond(handler, request)).response;
+    },
+  };
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const batch = new Batch();
+  const first = batch.add(query);
+  const second = batch.add(query);
+  const asked = batch.addOperation(0x80000001, [Item.text(Tag.COMMENT, 'hello')]);
+  batch.extensions(second, [field(1), field(2)]);
+  batch.extensions(second, [field(3)]); // Added after those of before.
+  batch.extensions(asked, [field(4)]);
+  batch.ephemeral(asked);
+  assert.throws(() => batch.extensions(new Batch().add(query), [field(5)]), RangeError);
+  assert.throws(() => batch.extensions(first, null as never), TypeError);
+  assert.throws(() => batch.extensions(first, [null] as never), TypeError);
+  const over = await Client.over(transport, Version.V2_1);
+  const results = await over.sendBatch(batch);
+  await over.close();
+  // Those of a response are read there too.
+  assert.deepEqual(
+    results.get(first).extensions.map((each) => each.value),
+    [9],
+  );
+  const items = sent[0]!.children(Tag.BATCH_ITEM);
+  const payloads = items.map((each) => each.child(Tag.REQUEST_PAYLOAD)!);
+  const fields = payloads.map((each) => each.children(0x54ffff).map((one) => one.value));
+  assert.deepEqual(fields, [[], [1, 2, 3], [4]]);
+  assert.deepEqual(
+    [...payloads[2]!].map((each) => each.tag),
+    [Tag.COMMENT, 0x54ffff],
+  );
+  assert.ok(items[2]!.child(Tag.EPHEMERAL));
+});
+
 test('the fields of the header a program says arrive', async () => {
   const sent: k.Item[] = [];
   const transport: k.Transport = {

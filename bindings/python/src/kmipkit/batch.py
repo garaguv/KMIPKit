@@ -118,6 +118,7 @@ class Batch(BatchOperations):
     ) -> None:
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
+        self._extensions: dict[int, tuple[Item, ...]] = {}
         # Which batch it is, in its receipts and its results.
         self._token = object()
         self.error_continuation = error_continuation
@@ -188,6 +189,16 @@ class Batch(BatchOperations):
         not of a request of this batch."""
         _of_this_batch(receipt, self._token)
         self._ephemeral.add(receipt.index)
+
+    def extensions(self, receipt: Receipt[Any], fields: Sequence[Item]) -> None:
+        """Adds fields of a vendor to the request `receipt` was given for,
+        after the fields it has: what `Call.extensions` is for a request sent
+        alone. No other request of the batch has them. Called again for the
+        same request, it adds after those of before. Raises `ValueError` if
+        `receipt` is not of a request of this batch. From 1.4.0 on."""
+        _of_this_batch(receipt, self._token)
+        given = _convert.vendor_payload(fields, "extensions")
+        self._extensions[receipt.index] = self._extensions.get(receipt.index, ()) + given
 
     def __len__(self) -> int:
         return len(self._requests)
@@ -295,6 +306,18 @@ def _fill(batch: Batch, handle: int) -> _Sent:
         if index in batch._ephemeral:
             error = c_void_p()
             check(c.kmip_batch_set_ephemeral(handle, receipt.value, byref(error)), error)
+        if extensions := batch._extensions.get(index):
+            library = _library.lib_since("1.4.0")
+            keep = _convert.Keep()
+            error = c_void_p()
+            try:
+                items = keep.array(c_void_p, [keep.item(each) for each in extensions])
+                status = library.kmip_batch_set_extensions(
+                    handle, receipt.value, items, len(extensions), byref(error)
+                )
+            finally:
+                keep.wipe()
+            check(status, error)
         receipts.append((receipt.value, request))
     return receipts, batch._token
 

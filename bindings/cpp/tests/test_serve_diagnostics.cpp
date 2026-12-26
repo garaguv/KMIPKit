@@ -554,6 +554,52 @@ int main() {
                 [&] { (void)newer.send(query_operations(), call); });
             KMIP_CHECK_EQ(sent.size(), std::size_t{3});
         }},
+        {"the_fields_of_a_vendor_go_in_one_request_of_a_batch", [&] {
+            constexpr auto tag = static_cast<Tag>(0x54FFFF);
+            const auto field = [](std::int32_t value) { return Item::integer(tag, value); };
+            struct Whole : CustomTransport {
+                Whole(Handler asked, std::vector<Item>& all) : handler(std::move(asked)), sent(all) {}
+                std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+                    sent.push_back(Item::decode(Encoding::Ttlv, request));
+                    return respond(handler, request).response;
+                }
+                Handler handler;
+                std::vector<Item>& sent;
+            };
+            Handler handler{};
+            handler.on_query = [&](const QueryRequest&, Version, QueryResponse& answer) {
+                answer.info.extensions = {field(9)};
+            };
+            std::vector<Item> sent;
+            auto client = Client::over(std::make_unique<Whole>(handler, sent), Version::V2_1);
+            auto batch = client.batch();
+            auto other = client.batch();
+            const auto first = batch.add(query_operations());
+            const auto second = batch.add(query_operations());
+            const auto asked =
+                batch.add_operation(0x80000001, {Item::text(Tag::Comment, "hello")});
+            // The second time, added after those of before.
+            batch.extensions(second, {field(1), field(2)}).extensions(second, {field(3)});
+            batch.extensions(asked, {field(4)}).ephemeral(asked);
+            const auto stray = other.add(query_operations());
+            (void)error_of<InvalidArgumentError>([&] { batch.extensions(stray, {field(5)}); });
+            const auto results = batch.send();
+            // Those of a response are read there too.
+            KMIP_CHECK(results.get(first).info.extensions == std::vector{field(9)});
+            (void)error_of<ClosedError>([&] { batch.extensions(first, {field(6)}); });
+
+            const auto items = sent.at(0).children_with(Tag::BatchItem);
+            KMIP_CHECK_EQ(items.size(), std::size_t{3});
+            const auto payload = [&](std::size_t i) { return items[i]->child(Tag::RequestPayload); };
+            KMIP_CHECK(payload(0)->children_with(tag).empty());
+            const auto& extended = payload(1)->children();
+            KMIP_CHECK_EQ(extended.size(), payload(0)->children().size() + 3);
+            KMIP_CHECK(std::vector(extended.end() - 3, extended.end()) ==
+                       std::vector({field(1), field(2), field(3)}));
+            KMIP_CHECK(payload(2)->children() ==
+                       std::vector({Item::text(Tag::Comment, "hello"), field(4)}));
+            KMIP_CHECK(items[2]->child(Tag::Ephemeral) != nullptr);
+        }},
         {"a_handler_knows_who_asks_and_cannot_use_or_close_its_connection", [&] {
             ListenerOptions opts{};
             opts.certificate_file = (server.dir / "server.pem").string();

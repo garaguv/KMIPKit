@@ -98,8 +98,11 @@ where the server can.
   alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)`
   gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the
   server may answer later, and the batch's own setters say how its message
-  is written ([below](#the-settings-of-a-batch)). A batch has no `extension` and
-  no `valuesAsGiven`: a request that needs one is sent alone.
+  is written ([below](#the-settings-of-a-batch)). A batch has
+  no `valuesAsGiven`: a request that needs it is sent alone.
+- **Vendor fields** are given to one request: `batch.extensions(receipt,
+  List.of(item))` sends them after the fields of that request, and of no
+  other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md#sending)).
 - **The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is
   the response message as it arrived, readable even when no request
   succeeded.

@@ -283,15 +283,44 @@ public sealed class Batch : IDisposable
         ArgumentNullException.ThrowIfNull(receipt);
         _lock.Use(h =>
         {
-            if (!_waiting.Contains(receipt))
-            {
-                throw new ArgumentException("the receipt is not of a request of this batch", nameof(receipt));
-            }
+            RequireWaiting(receipt);
             using var arena = new MarshalArena();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(Native.kmip_batch_set_ephemeral(h, receipt.Number, errPtr), errPtr);
         });
         return this;
+    }
+
+    /// <summary>
+    /// Adds fields of a vendor to the request <paramref name="receipt"/> was given for, after the fields it has: what
+    /// <see cref="Call.WithExtension"/> is for a request sent alone. No other request of the batch has them. Called
+    /// again for the same request, it adds after those of before. From 1.4.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is not of a request waiting in this batch.</exception>
+    public Batch Extensions(Receipt receipt, IReadOnlyList<Item> fields)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        ArgumentNullException.ThrowIfNull(fields);
+        Library.Require("kmip_batch_set_extensions", "kmipkit_c 1.4.0");
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            // Before the receipt: a list of the program's, read here, could send the batch.
+            var given = arena.WriteItems(fields);
+            RequireWaiting(receipt);
+            KmipException.Check(
+                Native.kmip_batch_set_extensions(h, receipt.Number, given.Items, given.Count, errPtr), errPtr);
+        });
+        return this;
+    }
+
+    private void RequireWaiting(Receipt receipt)
+    {
+        if (!_waiting.Contains(receipt))
+        {
+            throw new ArgumentException("the receipt is not of a request of this batch", nameof(receipt));
+        }
     }
 
     /// <summary>Sends the batch synchronously on its <see cref="Client"/> and empties the batch.</summary>

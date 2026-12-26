@@ -114,8 +114,8 @@ public:
     /// Says whether the server may answer later.
     Batch& asynchronous(spec::AsynchronousIndicator indicator);
 
-    /// Sets per-batch call options (settings, timeout). A batch takes no
-    /// `extensions` and no `values_as_given`: it throws `InvalidArgumentError`.
+    /// Sets per-batch call options (settings, timeout). `extensions`, which are of one request
+    /// (`Batch::extensions`), and `values_as_given` throw `InvalidArgumentError`.
     Batch& call_options(const CallOptions& call);
 
     /// Sets server-compatibility settings on this batch.
@@ -160,6 +160,19 @@ public:
         return set_ephemeral(receipt.index());
     }
 
+    /// Adds fields of a vendor to the request `receipt` was given for, after the fields it has:
+    /// what `CallOptions::extensions` is for a request sent alone. No other request of the batch
+    /// has them. Called again for the same request, it adds after those of before. From 1.4.0 on.
+    ///
+    /// Throws `InvalidArgumentError` if `receipt` is not of a request of this batch.
+    template <typename Response>
+    Batch& extensions(Receipt<Response> receipt, const std::vector<Item>& fields) {
+        if (receipt.batch_ != 0 && receipt.batch_ != number_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
+        return set_extensions(receipt.index(), fields);
+    }
+
     /// Sends the batch synchronously (for batches created from `Client::batch()`).
     [[nodiscard]] BatchResults send();
 
@@ -189,6 +202,7 @@ private:
         std::shared_ptr<detail::AsyncPoolState> pool) noexcept;
     void* require_handle() const;
     Batch& set_ephemeral(std::size_t receipt);
+    Batch& set_extensions(std::size_t receipt, const std::vector<Item>& fields);
     std::size_t add_c(std::uint32_t op, const void* c_request, Extractor extractor);
     template <typename Add>
     std::size_t add_with(Extractor extractor, Add add);

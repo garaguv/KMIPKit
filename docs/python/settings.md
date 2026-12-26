@@ -348,8 +348,9 @@ A call that keeps it while the connection does not, and what it prints:
 
 ## Batch
 
-It has the fields of a `Call` but `extensions` and `values_as_given`: a request
-that needs one of them is sent alone.
+It has the fields of a `Call` but `values_as_given` (a request that needs it is
+sent alone) and `extensions`, which the method `batch.extensions(receipt,
+items)` gives to one request.
 
 | Field | Default | Meaning |
 |---|---|---|

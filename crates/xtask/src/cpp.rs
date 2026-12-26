@@ -1557,6 +1557,7 @@ fn generate_c_names_cpp(
         ),
         ("kmip_batch_set_asynchronous", "Batch::asynchronous"),
         ("kmip_batch_set_ephemeral", "Batch::ephemeral"),
+        ("kmip_batch_set_extensions", "Batch::extensions"),
         ("kmip_listener_bind", "Listener::bind"),
         ("kmip_listener_accept", "Listener::accept"),
         ("kmip_listener_close", "Listener::close"),

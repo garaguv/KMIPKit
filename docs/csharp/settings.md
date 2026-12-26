@@ -264,7 +264,8 @@ methods:
 is reused ([batches](batches.md#the-settings-of-a-batch)). Here
 `WithKeepUnreadAnswer` takes an `int`, not null, and
 `WithClientCorrelationValue(null)` throws `ArgumentNullException`. It has no
-`WithExtension` and no `WithValuesAsGiven`: send a request that needs one alone.
+`WithValuesAsGiven`: send a request that needs it alone. `Extensions(receipt, items)`
+gives fields of a vendor to one of its requests.
 
 ## The fields of the request header
 

@@ -8,9 +8,10 @@ use kmipkit::client::{CallOptions, HeaderFields, TimeStamp};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
 use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::protocol::operations::Payload;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{AttestationType, Operation, ResultReason, Tag};
-use kmipkit::ttlv::{Ttlv, Value};
+use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
 const VERSIONS: [Version; 3] = [Version::V2_0, Version::V2_1, Version::V3_0];
@@ -122,6 +123,48 @@ fn a_batch_takes_operations_of_a_vendor_among_the_others() {
             field.tag == Tag::UniqueIdentifier && format!("{field:?}").contains(&id.to_string())
         });
         assert!(named, "{raw:?}");
+    }
+}
+
+#[test]
+fn a_field_of_a_vendor_goes_in_one_request_of_a_batch() {
+    for version in VERSIONS {
+        let (mut client, server) = connected(version);
+        let create = client.create_aes_key(256).into_request();
+        let field = |value| Ttlv::new(TagId::new(0x54_FFFF).unwrap(), Value::Integer(value));
+        let mut other = client.batch();
+        let stray = other.add(&create).unwrap();
+        drop(other);
+
+        let mut batch = client
+            .batch()
+            .on_error(kmipkit::spec::BatchErrorContinuationOption::Continue);
+        let first = batch.add(&create).unwrap();
+        let second = batch.add(&create).unwrap();
+        let own = text(Tag::Comment, "hello");
+        let asked = batch
+            .add_operation(VENDOR_OPERATION, vec![own.clone()])
+            .unwrap();
+        batch.extensions(&second, vec![field(1), field(2)]).unwrap();
+        // Again: added after those of before, as with a call of its own.
+        batch.extensions(&second, vec![field(3)]).unwrap();
+        batch.extensions(&asked, vec![field(4)]).unwrap();
+        let refused = batch.extensions(&stray, vec![field(5)]).unwrap_err();
+        assert!(matches!(refused, Error::InvalidRequest(_)), "{refused}");
+        let results = batch.send().unwrap();
+
+        let sent = last(&server).batch_items;
+        let fields = [field(1), field(2), field(3)];
+        assert_eq!(sent[0].payload, create.encode(version).unwrap());
+        assert_eq!(sent[1].payload, [&sent[0].payload[..], &fields].concat());
+        assert_eq!(sent[2].payload, [own.clone(), field(4)], "{version}");
+        results.get(&first).unwrap();
+        // The server of the tests has no such field.
+        let refused = results.get(&second).unwrap_err().to_string();
+        assert!(refused.contains("0x54FFFF"), "{refused}");
+        // The server answers its payload, the field of the vendor too.
+        let answer = results.payload(&asked).unwrap();
+        assert_eq!(answer.children(), [own, field(4)], "{version}");
     }
 }
 

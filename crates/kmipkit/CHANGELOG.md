@@ -67,6 +67,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
 - `Batch::any_order`: lets the server perform the requests of a batch in any
   order (KMIP 2.0 and 2.1).
+- `Batch::extensions(&receipt, fields)`: fields of a vendor for one request of a
+  batch, as `extension_field` gives them to one sent alone.
 - `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
 - `Credential::Password` and `Credential::Certificate`: the two types of credential of
   KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
