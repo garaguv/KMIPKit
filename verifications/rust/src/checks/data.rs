@@ -7,11 +7,19 @@ use kmipkit::blind_index::BlindIndex;
 use kmipkit::envelope::Envelope;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::{Identifier, attributes::Attribute, attributes::Name};
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, ObjectType, SecretDataType};
+use kmipkit::spec::{
+    CryptographicAlgorithm, CryptographicUsageMask, ObjectType, RevocationReasonCode,
+    SecretDataType,
+};
 
 use super::envelope::{NEEDS, kms_key, refused, step};
 use crate::harness::{Area, Checked, Fail, Session, ensure};
 use crate::kit;
+
+/// The program of the guide, whose function `secret` is the one to copy.
+#[allow(dead_code)]
+#[path = "../../../../crates/kmipkit/examples/config_secret.rs"]
+mod config_secret;
 
 pub fn run(s: &mut Session) {
     columns(s);
@@ -129,8 +137,8 @@ fn fingerprint(index: &BlindIndex, value: &[u8]) -> Checked<String> {
     made.map_err(|error| Session::fail("Make a fingerprint", error))
 }
 
-/// Rust reads them with the client: the library has nothing of its own for a
-/// configuration, but the command `kmipkit run` (docs/config-secrets.md).
+/// The first two read them with the client, as the function of the example
+/// does (docs/config-secrets.md); the third with that function.
 fn secrets(s: &mut Session) {
     s.check_if(
         Area::Secrets,
@@ -165,12 +173,24 @@ fn secrets(s: &mut Session) {
             is_the_password(s, &id)
         },
     );
-    s.not_run(
+    s.check_if(
         Area::Secrets,
         "Secrets: a revoked one is refused",
         "a password",
         "Register (Secret Data, Name); Activate; Revoke; Locate; Get Attributes (State)",
-        "Rust has no such thing",
+        &["Register", "Activate", "Revoke", "Locate", "Get Attributes"],
+        |s| {
+            let (id, name) = secret(s)?;
+            kit::activate(s, &id)?;
+            kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
+            let read = config_secret::secret(s.client()?, &format!("name={name}"));
+            let Err(why) = read else {
+                return Err(Fail::wrong("a revoked secret was given"));
+            };
+            ensure(why.to_string().contains("it was revoked"), || {
+                format!("refused, but for another reason: {why}")
+            })
+        },
     );
 }
 

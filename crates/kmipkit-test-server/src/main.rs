@@ -125,6 +125,11 @@
 //! `kek-target`, and nothing else. `holds <port>` is answered with `holds <n>`: how
 //! many objects one of them has.
 //!
+//! The line `suites` starts two new servers each time, of every version of
+//! KMIP, that do as much as this one can (`servers::serve_suites`), and is
+//! answered with `suites <port> <port of the second>`: what the programs of
+//! `verifications/` run against, the second one for `--to-host`.
+//!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
 //! which ends in 10 days, `shop`, in 200, and `broken`, which is none
@@ -356,6 +361,12 @@ fn main() {
                     signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
                 let stored = server.state.lock().unwrap().stored();
                 format!("signing {} {stored}", server.port)
+            }
+            _ if line == "suites" => {
+                let two = servers::serve_suites(&certificates);
+                let answer = format!("suites {} {}", two[0].port, two[1].port);
+                moving.extend(two);
+                answer
             }
             _ if line == "certificates" => {
                 let server = servers::serve_certificates(&certificates);
