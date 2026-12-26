@@ -513,7 +513,7 @@ async def _run(
                         stops.append(failure)
                 elif makes:
                     failure = stops[0]
-                    _tell(steps, None, failure)
+                    _tell(steps, None, failure, stopped=True)
                 else:
                     return None
             finally:
@@ -603,8 +603,15 @@ def _payload(response: Any) -> bytes:
     return Item.structure(Tag.RESPONSE_PAYLOAD, *items).encode()
 
 
-def _tell(steps: c_void_p, payload: bytes | None, failure: BaseException | None) -> None:
-    """Gives the library an answer, or why there is none."""
+def _tell(
+    steps: c_void_p,
+    payload: bytes | None,
+    failure: BaseException | None,
+    stopped: bool = False,
+) -> None:
+    """Gives the library an answer, or why there is none. After the failure of
+    a connection, or an order to stop (`stopped`), it asks for nothing more
+    than it has to."""
     told = None
     if failure is not None:
         try:
@@ -612,7 +619,7 @@ def _tell(steps: c_void_p, payload: bytes | None, failure: BaseException | None)
         except BaseException:  # noqa: BLE001 - the library has to be told all the same
             text = type(failure).__name__
         told = text.replace("\0", "").encode("utf-8", "replace")
-    lost = isinstance(failure, KmipError) and failure.is_connection_failure
+    lost = stopped or (isinstance(failure, KmipError) and failure.is_connection_failure)
     lib().kmip_agility_steps_answer(steps, payload, len(payload or b""), told, lost)
 
 

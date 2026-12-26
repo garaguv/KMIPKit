@@ -530,12 +530,12 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 			return C.kmip_agility_steps_next(steps, &step, e)
 		})
 		if err != nil {
-			if stopped != nil {
-				return result{}, stopped
-			}
 			var ended *Error
 			if failure != nil && errors.As(err, &ended) && ended.Kind == statusSending {
 				return result{}, failure
+			}
+			if stopped != nil {
+				return result{}, stopped
 			}
 			return result{}, err
 		}
@@ -545,15 +545,29 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 		}
 		failure = exchange(ctx, client, steps, &step)
 		// ctx may be nil, and the one that ended that of the client or the pool.
-		if errors.Is(failure, context.Canceled) || errors.Is(failure, context.DeadlineExceeded) {
+		// shortcut: that one is seen only by the next request, so a last one that
+		// failed otherwise hides it; look at it here if a view ever tells its context.
+		ended := failure
+		if failure != nil && !ofContext(failure) {
+			ended = nil
+			if ctx != nil && ctx.Err() != nil {
+				ended = errors.Join(ctx.Err(), failure)
+			}
+		}
+		if ended != nil {
 			// What makes a key goes on to its end, which knows whether there
 			// is one to tell; the library may take the failure for less.
-			stopped = failure
+			stopped = ended
 			if !makes {
 				return result{}, stopped
 			}
 		}
 	}
+}
+
+// ofContext reports whether failure is that of a context that ended.
+func ofContext(failure error) bool {
+	return errors.Is(failure, context.Canceled) || errors.Is(failure, context.DeadlineExceeded)
 }
 
 // exchange sends the request of step, which it frees, or all in one message
@@ -645,7 +659,8 @@ func tell(steps *C.kmip_agility_steps, payload []byte, failure error) {
 	if failure != nil {
 		why = texts.text(strings.ReplaceAll(failure.Error(), "\x00", ""))
 		var core *kmipkit.Error
-		lost = errors.As(failure, &core) && core.ConnectionFailure
+		// Nor is anything else asked once the context ended.
+		lost = ofContext(failure) || errors.As(failure, &core) && core.ConnectionFailure
 	}
 	C.kmip_agility_steps_answer(steps, (*C.uint8_t)(unsafe.SliceData(payload)), C.size_t(len(payload)), why, C.bool(lost))
 }

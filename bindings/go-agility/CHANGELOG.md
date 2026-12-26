@@ -49,6 +49,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A migration or a renewal whose `ctx` ends once the new key or certificate was made does
+  not say, one by one, what it did not read after that: it has one problem for it.
+- A task whose `ctx` ends while a request is on its way gives the error of `ctx` also if
+  that request fails: it could give half of an inventory, or `StatusNotFound`. The error of
+  the request comes with that of `ctx` (`errors.As`) in a task that makes nothing.
 - What a listener of findings or of changes panics with is logged (`log/slog`), as `a
   listener of findings failed; the request goes on` or `a listener of changes failed;
   the store goes on`. It was dropped.

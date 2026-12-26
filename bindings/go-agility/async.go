@@ -52,7 +52,11 @@ func ReadInventoryAsync(ctx context.Context, pool *kmipkit.AsyncPool, options *I
 // CheckAsync is Check over the connections of pool: the goroutine waits, and
 // no thread does. ctx may be nil.
 func (p *Policy) CheckAsync(ctx context.Context, pool *kmipkit.AsyncPool) (*KMSReport, error) {
-	return p.checkWith(ctx, byPool(pool))
+	if pool == nil {
+		return p.checkWith(ctx, nil)
+	}
+	// Not byPool: a Query names no new key, and is not waited for.
+	return p.checkWith(ctx, pool)
 }
 
 // byPool is the same for a pool.

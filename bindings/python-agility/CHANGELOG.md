@@ -47,6 +47,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A migration or a renewal that is stopped once the new key or certificate was made
+  (Ctrl+C) does not say, one by one, what it did not read after that: it has one problem
+  for it.
 - What a listener of findings or of changes raises is logged on `kmipkit_agility`, as
   `a listener of findings failed; the request goes on` or `a listener of changes
   failed; the store goes on`. It was dropped.

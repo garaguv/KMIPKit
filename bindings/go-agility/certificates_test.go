@@ -206,6 +206,25 @@ func TestAContextThatEndsAfterTheReCertifyLosesNothing(t *testing.T) {
 	}
 }
 
+// It asks for nothing more: it has one problem, and not one for each thing not read.
+func TestAContextThatEndsWhileTheNewCertificateIsReadIsOneProblem(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	made := false
+	client := authority(t, func(message *kmipkit.Item) kmipkit.Verdict {
+		operation := message.Find(kmipkit.TagOperation).Number
+		made = made || operation == int64(kmipkit.OperationReCertify)
+		if made && operation == int64(kmipkit.OperationGetAttributes) {
+			cancel()
+		}
+		return kmipkit.Send()
+	})
+	old := named(t, client, "web").UniqueIdentifier
+	if renewed := must(agility.RenewCertificate(ctx, client, old, nil)); len(renewed.Problems) != 1 {
+		t.Fatalf("%+v", renewed.Problems)
+	}
+}
+
 func hasProblem(renewed *agility.Renewed, kind agility.RotationProblemKind) bool {
 	for _, problem := range renewed.Problems {
 		if problem.Kind == kind {

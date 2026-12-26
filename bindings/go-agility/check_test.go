@@ -40,6 +40,29 @@ func checkReport(t *testing.T, report *agility.KMSReport) {
 	}
 }
 
+// The Query names no key: it is not waited for.
+func TestACheckWhoseContextEndsIsAbandoned(t *testing.T) {
+	policy := must(agility.PolicyFromYAML(asked))
+	defer policy.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ended := make(chan struct{})
+	pool := must(kmipkit.NewAsyncPool(needServer(t).options(func(*kmipkit.Item) kmipkit.Verdict {
+		cancel()
+		select {
+		case <-ended:
+		case <-time.After(20 * time.Second):
+		}
+		return kmipkit.Send()
+	}), 1))
+	defer pool.Close()
+	_, err := policy.CheckAsync(ctx, pool)
+	close(ended)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+}
+
 // The answer of a Query the program sent itself says the same.
 func TestAnAnswerTheProgramHas(t *testing.T) {
 	ctx, s := context.Background(), needServer(t)
