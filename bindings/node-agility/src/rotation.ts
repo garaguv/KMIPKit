@@ -46,7 +46,8 @@ import {
 } from 'kmipkit/internal';
 
 import type { CertificateInventory } from './certificates.ts';
-import { serials, word } from './checks.ts';
+import { certificatesJson } from './certificates.ts';
+import { serials, word, written } from './checks.ts';
 import type { SignatureCheck } from './errors.ts';
 import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
@@ -173,7 +174,7 @@ export class Inventory {
   readonly keys: readonly InventoryKey[];
   /** False if the server did not give every key it says it has. */
   readonly complete: boolean;
-  /** The library's JSON of it, which `csv` and `cbom` write out; null in one a program made. */
+  /** The library's JSON of it, as it was read; null in one a program made. */
   declare readonly json: string | null;
 
   constructor(keys: readonly InventoryKey[], complete: boolean, json: string | null = null) {
@@ -183,18 +184,18 @@ export class Inventory {
     Object.defineProperty(this, 'json', { value: json });
   }
 
-  /** The inventory as CSV: a header, then a row for each key. No request is sent. */
+  /** The `keys` there are now as CSV: a header, then a row for each. No request is sent. */
   csv(): string {
     return this.#export(ffi.KMIP_AGILITY_EXPORT_CSV);
   }
 
-  /** The inventory as a CycloneDX 1.6 CBOM in JSON, with the `certificates` of the same server if
-   * they are given (from 1.4.0 on, with kmipkit_agility_c 1.3.0). No request is sent. */
+  /** The `keys` there are now as a CycloneDX 1.6 CBOM in JSON, with the `certificates` of the same
+   * server if they are given (from 1.4.0 on, with kmipkit_agility_c 1.3.0). No request is sent. */
   cbom(certificates?: CertificateInventory | null): string {
     if (certificates === undefined || certificates === null) {
       return this.#export(ffi.KMIP_AGILITY_EXPORT_CBOM);
     }
-    const [keys, others] = [withJson(this), withJson(certificates)];
+    const [keys, others] = [this.#now(), certificatesJson(certificates)];
     return ownedText(
       made((arena, out, error) =>
         lib().kmip_agility_inventory_cbom(arena.text(keys), arena.text(others), out, error),
@@ -203,20 +204,39 @@ export class Inventory {
   }
 
   #export(format: number): string {
-    const json = withJson(this);
+    const json = this.#now();
     return ownedText(
       made((arena, out, error) =>
         lib().kmip_agility_inventory_export(arena.text(json), format, out, error),
       ),
     );
   }
+
+  #now(): string {
+    return written({ complete: this.complete, keys: this.keys.map(keyJson) });
+  }
 }
 
-function withJson({ json }: { readonly json?: string | null }): string {
-  if (typeof json !== 'string') {
-    throw new TypeError('an inventory made without its JSON cannot be written out');
-  }
-  return json;
+function keyJson(key: InventoryKey): KeyJson {
+  const its: KeyJson = {
+    unique_identifier: key.uniqueIdentifier,
+    object_type: key.objectType,
+    names: [...key.names],
+    state: key.state,
+    algorithm: key.algorithm,
+    length: key.length,
+    quantum_safe: key.quantumSafe,
+    error: key.error,
+  };
+  if (key.madeUnder === 'not asked') return its;
+  return {
+    ...its,
+    made_under: key.madeUnder,
+    policies: key.policies.map(({ name, version, serial }) => ({ name, version, serial })),
+    recipe: key.recipe,
+    today: { ...key.today },
+    due: key.due,
+  };
 }
 
 /** What a task gave: each field, of the tasks that have it. */
@@ -615,7 +635,7 @@ interface KeyJson {
   made_under?: string;
   policies?: { name: string; version: string; serial: bigint }[];
   recipe?: string | null;
-  today?: { rules: string; policy?: string; rule?: string; why?: string };
+  today?: { rules: string; policy?: string | null; rule?: string | null; why?: string | null };
   due?: boolean | null;
   error: string | null;
 }

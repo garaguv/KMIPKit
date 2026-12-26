@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+
+#include "detail/call.hpp"
 #include "kmipkit_agility.h"
 
 #ifdef _WIN32
@@ -65,6 +68,22 @@ inline bool is_reference(const kmip_agility_step& step) noexcept {
 /// that of the header.
 inline bool older_than_1_2() noexcept {
     return find("kmip_agility_abi_version") != nullptr && inventory_export() == nullptr;
+}
+
+/// Whether the library is older than 1.3.0, in the same way.
+inline bool older_than_1_3() noexcept {
+    return find("kmip_agility_abi_version") != nullptr &&
+        find("kmip_agility_status_has_trouble") == nullptr;
+}
+
+/// The kind of an identifier for the library, which one older than 1.3.0 does not look at.
+inline std::uint32_t c_kind(bool reference) {
+    if (reference && older_than_1_3()) {
+        fail(Status::Configuration,
+            "the kmipkit_agility_c library is older than a reference as a key, and would take it for "
+            "an identifier: use 1.3.0 or later");
+    }
+    return reference ? KMIP_ID_REFERENCE : KMIP_ID_TEXT;
 }
 
 }  // namespace kmipkit::agility::detail

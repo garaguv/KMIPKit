@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "detail/call.hpp"
+#include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/steps.hpp"
 
@@ -88,8 +89,12 @@ auto certificates_by(const By& by, std::chrono::seconds within, std::uint32_t pa
 }
 
 template <typename By>
-auto renew_by(const By& by, std::string_view certificate, const RenewOptions& options) {
-    const std::string id = detail::c_text(certificate);
+auto renew_by(const By& by, const Id& certificate, const RenewOptions& options) {
+    if (certificate.kind != IdKind::Text && certificate.kind != IdKind::Reference) {
+        detail::fail(
+            Status::InvalidArgument, "the certificate is an identifier or a reference, not another Id");
+    }
+    const std::string id = detail::c_text(certificate.text);
     const auto public_key = detail::c_text(options.public_key);
     const std::uint32_t offset = options.offset ? detail::c_offset(*options.offset) : 0;
     const auto attributes = options.attributes.empty()
@@ -97,6 +102,8 @@ auto renew_by(const By& by, std::string_view certificate, const RenewOptions& op
         : detail::c_item(Item::structure(Tag::Attributes, options.attributes.items()));
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
     renewal.certificate = id.c_str();
+    renewal.certificate_kind = detail::c_kind(certificate.kind == IdKind::Reference);
+    renewal.public_key_kind = detail::c_kind(options.public_key_reference);
     renewal.offset = options.offset ? &offset : nullptr;
     renewal.public_key = detail::c_str(public_key);
     renewal.certificate_request = detail::c_bytes(options.certificate_request);
@@ -125,12 +132,22 @@ std::future<CertificateInventory> certificates_async(
 
 Renewed renew_certificate(
     Client& client, std::string_view certificate, const RenewOptions& options) {
+    return renew_certificate(client, Id::of(std::string(certificate)), options);
+}
+
+Renewed renew_certificate(Client& client, const Id& certificate, const RenewOptions& options) {
     return renew_by(detail::Now{client}, certificate, options);
 }
 
 std::future<Renewed> renew_certificate_async(
     AsyncPool& pool, std::string_view certificate, const RenewOptions& options,
     std::stop_token stop) {
+    return renew_certificate_async(
+        pool, Id::of(std::string(certificate)), options, std::move(stop));
+}
+
+std::future<Renewed> renew_certificate_async(
+    AsyncPool& pool, const Id& certificate, const RenewOptions& options, std::stop_token stop) {
     return detail::later([&] {
         return renew_by(detail::Later{pool, std::move(stop)}, certificate, options);
     });

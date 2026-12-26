@@ -55,6 +55,9 @@ and `CSV`, the table of identifiers. Of each `TransferredObject`:
 | `Way` (`TransferWay`) | `TransferImport`, `TransferRegister` |
 | `Material` (`TransferMaterial`) | `TransferWrapped`, `TransferAsStored`, `TransferPublic`, `TransferClear` |
 
+A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. An object whose *Name* is an
+empty text looks the same as one with none: `JSON` has `null` for what there is not.
+
 | `Kind` of the error | What happened |
 |---|---|
 | `StatusInvalidArgument` | Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent |

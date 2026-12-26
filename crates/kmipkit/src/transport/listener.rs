@@ -274,6 +274,24 @@ impl ListenerConfig {
             .unwrap_or_else(|| self.timeout.map(|each| each.max(DEFAULT_MESSAGE_TIMEOUT)))
     }
 
+    /// A wait of zero is over before it starts: every connection would
+    /// fail, and what the system says of it names no setting. The time of
+    /// `accept` may be zero: it accepts who is already waiting.
+    fn check_timeouts(&self) -> Result<(), Error> {
+        for (name, timeout) in [
+            ("timeout", self.timeout),
+            ("handshake_timeout", self.handshake_timeout.flatten()),
+            ("message_timeout", self.message_timeout.flatten()),
+        ] {
+            if timeout == Some(Duration::ZERO) {
+                return Err(Error::Configuration(format!(
+                    "the {name} is zero: to wait for as long as it takes, it is None"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// How long [`Listener::accept`] waits for a server to connect before
     /// it fails with a timeout ([`is_accept_timeout`]): 5 minutes by
     /// default ([`DEFAULT_ACCEPT_TIMEOUT`]); `None` waits for as long as it
@@ -433,7 +451,12 @@ pub struct Listener {
 
 impl Listener {
     /// Starts listening on `address`, such as `"0.0.0.0:5696"`.
+    ///
+    /// A `timeout`, a `handshake_timeout` or a `message_timeout` of zero is
+    /// an [`Error::Configuration`], from 1.4.0 on: no connection could be
+    /// served.
     pub fn bind(address: impl ToSocketAddrs, config: &ListenerConfig) -> Result<Listener, Error> {
+        config.check_timeouts()?;
         let acceptor = config.acceptor()?;
         let tcp = TcpListener::bind(address)?;
         // The socket does not block, and `accept` polls it: the standard

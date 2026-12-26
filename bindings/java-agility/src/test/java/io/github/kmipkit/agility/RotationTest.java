@@ -176,6 +176,16 @@ class RotationTest {
         }
     }
 
+    /** What the library writes of its own JSON. */
+    private static String exported(String json, int format) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ValueLayout.ADDRESS);
+            Native.check(arena, error -> (int) Native.INVENTORY_EXPORT.invokeExact(
+                Native.c(arena, json), format, out, error));
+            return Native.owned(out.get(ValueLayout.ADDRESS, 0));
+        }
+    }
+
     private static InventoryKey one(Inventory inventory, String id) {
         List<InventoryKey> found = inventory.keys().stream()
             .filter(key -> key.uniqueIdentifier().equals(id)).toList();
@@ -358,7 +368,16 @@ class RotationTest {
             assertTrue(whole.csv().contains("," + "java-inventory,Active,AES,256,yes,"));
             assertTrue(whole.cbom().contains("\"specVersion\": \"1.6\""));
             assertTrue(whole.cbom().contains("\"bom-ref\": \"key:" + mine + "\""));
-            assertThrows(IllegalStateException.class, () -> new Inventory(List.of(), true).csv());
+            // What is written is the keys there are now: those of a server as it said them, and what a
+            // program left out or changed.
+            assertEquals(exported(whole.json(), 1), whole.csv());
+            assertEquals(exported(whole.json(), 2), whole.cbom());
+            InventoryKey changed = new InventoryKey(mine, key.objectType(), List.of("an \"other\" \u00e9"),
+                State.COMPROMISED, key.algorithm(), key.length(), key.madeUnder(), key.policies(), key.recipe(),
+                key.today(), key.due(), key.error(), key.quantumSafe());
+            List<String> lines = new Inventory(List.of(changed), true, whole.json()).csv().lines().toList();
+            assertEquals(2, lines.size());
+            assertTrue(lines.get(1).contains(",\"an \"\"other\"\" \u00e9\",Compromised,AES,256,yes,"), lines.get(1));
 
             try (Policy stricter = Policy.fromYaml("""
                     format: 1

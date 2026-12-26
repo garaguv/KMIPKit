@@ -1543,7 +1543,10 @@ func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
 	answer := &kmipkit.QueryResponse{}
 	first := batch.Add(query, answer)
 	second := batch.Add(query, nil)
-	asked := batch.AddOperation(0x80000001, []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")})
+	asked, err := batch.AddOperation(0x80000001, []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, err := range []error{
 		batch.Extensions(second, []*kmipkit.Item{field(1), field(2)}),
 		batch.Extensions(second, []*kmipkit.Item{field(3)}), // Added after those of before.
@@ -1628,8 +1631,15 @@ func TestAnOperationOfAVendor(t *testing.T) {
 	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large")
 
 	batch := &kmipkit.Batch{ErrorContinuation: kmipkit.BatchErrorContinuationOptionContinue}
-	first := batch.AddOperation(echo, hello)
-	refused := batch.AddOperation(unknown, nil)
+	first, err := batch.AddOperation(echo, hello)
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused, _ := batch.AddOperation(unknown, nil)
+	for _, standard := range []kmipkit.Operation{kmipkit.OperationGet, 0x7FFFFFFF, 0x90000000} {
+		none, err := batch.AddOperation(standard, nil)
+		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && none < 0 && batch.Len() == 2, "not of a vendor")
+	}
 	found := &kmipkit.QueryResponse{}
 	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found)
 	expect(t, strings.Contains(batch.String(), "80000001"), batch.String())
@@ -1638,6 +1648,8 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		t.Fatal(err)
 	}
 	says(results.Payload(first))
+	_, err = results.Payload(query)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && len(found.Operations) > 0, fmt.Sprint("read: ", err))
 	answered, _ := results.Payload(first)
 	kept := append(answered.Items, &kmipkit.Item{Bytes: []byte("secret")})
 	answered.Items = kept
@@ -1645,8 +1657,8 @@ func TestAnOperationOfAVendor(t *testing.T) {
 	expect(t, kept[0].Text == "" && bytes.Equal(kept[1].Bytes, make([]byte, 6)), "the payload is erased with the results")
 	_, err = results.Payload(refused)
 	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a batch")
-	_, err = results.Payload(query)
-	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && results.Err(query) == nil && len(found.Operations) > 0, "one of KMIP")
+	_, err = results.Payload(7)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, "a receipt of no request")
 
 	// What the connection says, a call says over it.
 	options := s.options()
@@ -1662,7 +1674,8 @@ func TestAnOperationOfAVendor(t *testing.T) {
 func vendorEphemeral(t *testing.T) *kmipkit.Batch {
 	t.Helper()
 	batch := kmipkit.NewBatch()
-	expect(t, batch.Ephemeral(batch.AddOperation(0x80000001, nil)) == nil, "ephemeral")
+	asked, err := batch.AddOperation(0x80000001, nil)
+	expect(t, err == nil && batch.Ephemeral(asked) == nil, "ephemeral")
 	return batch
 }
 

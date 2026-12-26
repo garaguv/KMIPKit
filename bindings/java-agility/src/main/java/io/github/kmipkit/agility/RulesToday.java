@@ -1,5 +1,7 @@
 package io.github.kmipkit.agility;
 
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -24,6 +26,16 @@ public record RulesToday(Answer answer, String policy, String rule, String why) 
         UNKNOWN,
         /** They were not asked, in an inventory without policies ({@link Inventory#read}). From 1.4.0 on. */
         NOT_ASKED
+    }
+
+    /** What {@link #of} reads. */
+    Map<String, Object> json() {
+        Map<String, Object> json = new HashMap<>();
+        json.put("rules", answer.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+        json.put("policy", policy);
+        json.put("rule", rule);
+        json.put("why", why);
+        return json;
     }
 
     static RulesToday of(Map<?, ?> json) {

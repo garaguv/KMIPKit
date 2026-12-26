@@ -226,7 +226,7 @@ export class Item {
 
   /** A Text String. */
   static text(tag: number, value: string): Item {
-    return Item.#ofText('kmip_item_text', tag, value, 'a Text String');
+    return Item.#ofText('kmip_item_text', ItemType.TEXT_STRING, tag, value, 'a Text String');
   }
 
   /** A Byte String. */
@@ -257,7 +257,7 @@ export class Item {
 
   /** An Identifier (KMIP 3.0). */
   static identifier(tag: number, value: string): Item {
-    return Item.#ofText('kmip_item_identifier', tag, value, 'an Identifier');
+    return Item.#ofText('kmip_item_identifier', ItemType.IDENTIFIER, tag, value, 'an Identifier');
   }
 
   /** The identifier of an object inside a structure built by hand, in the type the KMIP `version`
@@ -277,12 +277,18 @@ export class Item {
 
   /** A Reference (KMIP 3.0). */
   static reference(tag: number, value: string): Item {
-    return Item.#ofText('kmip_item_reference', tag, value, 'a Reference');
+    return Item.#ofText('kmip_item_reference', ItemType.REFERENCE, tag, value, 'a Reference');
   }
 
   /** A Name Reference (KMIP 3.0). */
   static nameReference(tag: number, value: string): Item {
-    return Item.#ofText('kmip_item_name_reference', tag, value, 'a Name Reference');
+    return Item.#ofText(
+      'kmip_item_name_reference',
+      ItemType.NAME_REFERENCE,
+      tag,
+      value,
+      'a Name Reference',
+    );
   }
 
   static #ofText(
@@ -291,10 +297,19 @@ export class Item {
       | 'kmip_item_identifier'
       | 'kmip_item_reference'
       | 'kmip_item_name_reference',
+    type: number,
     tag: number,
     value: string,
     what: string,
   ): Item {
+    if (typeof value === 'string' && value.includes('\0')) {
+      // C text would end there; an item that was read can have it.
+      text(value.replaceAll('\0', ''), what);
+      const utf8 = Buffer.from(value);
+      return withArena((arena) =>
+        Item.own(lib().kmip_item_text_of(tagOf(tag), type, arena.bytes(utf8), utf8.length)),
+      );
+    }
     const given = text(value, what);
     return withArena((arena) => Item.own(lib()[make](tagOf(tag), arena.text(given))));
   }

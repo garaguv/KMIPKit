@@ -1510,9 +1510,14 @@ fn abi(header: &Header) -> String {
     );
     for constant in &header.constants {
         javadoc(&mut out, "    ", &constant.docs);
+        // What an int does not hold (a `uint64_t` of the ABI).
+        let (kind, end) = match constant.value.parse::<u64>() {
+            Ok(value) if value > i32::MAX as u64 => ("long", "L"),
+            _ => ("int", ""),
+        };
         let _ = writeln!(
             out,
-            "    public static final int {} = {};\n",
+            "    public static final {kind} {} = {}{end};\n",
             constant.name, constant.value
         );
     }

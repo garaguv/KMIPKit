@@ -22,6 +22,40 @@ public sealed unsafe record Encrypted(
     byte[]? AuthenticatedEncryptionAdditionalData = null,
     Item? CryptographicParameters = null)
 {
+    /// <summary>With a key that may be a reference. From 1.4.0 on.</summary>
+    /// <param name="uniqueIdentifier"><see cref="Id.Of"/> or <see cref="Id.Reference"/>.</param>
+    /// <param name="data">The ciphertext.</param>
+    /// <param name="ivCounterNonce">Its <i>IV/Counter/Nonce</i>.</param>
+    /// <param name="authenticatedEncryptionTag">Its <i>Authenticated Encryption Tag</i>.</param>
+    /// <param name="authenticatedEncryptionAdditionalData">What was authenticated with it.</param>
+    /// <param name="cryptographicParameters">Those it was encrypted with; null for the key's own.</param>
+    public Encrypted(
+        Id uniqueIdentifier,
+        byte[] data,
+        byte[]? ivCounterNonce = null,
+        byte[]? authenticatedEncryptionTag = null,
+        byte[]? authenticatedEncryptionAdditionalData = null,
+        Item? cryptographicParameters = null)
+        : this(
+            uniqueIdentifier?.Text!,
+            data,
+            ivCounterNonce,
+            authenticatedEncryptionTag,
+            authenticatedEncryptionAdditionalData,
+            cryptographicParameters)
+    {
+        Reference = AgilityNative.IsReference(uniqueIdentifier!);
+    }
+
+    /// <summary>
+    /// Whether <see cref="UniqueIdentifier"/> is a <i>Reference</i> of KMIP 3.0, as a server that names its keys so gives it, and
+    /// not an <i>Identifier</i>. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public bool Reference { get; init; }
+
+    /// <summary>The key as a request of the core takes it: the identifier, or the reference. From 1.4.0 on.</summary>
+    public Id Id => Reference ? Id.Reference(UniqueIdentifier) : Id.Of(UniqueIdentifier);
+
     /// <summary>What <i>Encrypt</i> answered, with what an answer does not have.</summary>
     /// <param name="answer">The answer, which has to name the key.</param>
     /// <param name="additionalData">
@@ -47,7 +81,10 @@ public sealed unsafe record Encrypted(
         NativeRead.Bytes(lent.IvCounterNonce),
         NativeRead.Bytes(lent.AuthenticatedEncryptionTag),
         NativeRead.Bytes(lent.AuthenticatedEncryptionAdditionalData),
-        Steps.Parameters(lent.CryptographicParameters));
+        Steps.Parameters(lent.CryptographicParameters))
+    {
+        Reference = lent.IdentifierKind == 1,
+    };
 
     internal nint Write(MarshalArena arena)
     {
@@ -55,6 +92,7 @@ public sealed unsafe record Encrypted(
         made->Size = (nuint)sizeof(KmipAgilityEncrypted);
         made->UniqueIdentifier = arena.Required(UniqueIdentifier);
         made->Data = arena.WriteBytes(Data ?? throw new ArgumentNullException(nameof(Data)));
+        made->IdentifierKind = AgilityNative.Kind(Reference);
         made->IvCounterNonce = arena.WriteBytes(IvCounterNonce);
         made->AuthenticatedEncryptionTag = arena.WriteBytes(AuthenticatedEncryptionTag);
         made->AuthenticatedEncryptionAdditionalData = arena.WriteBytes(AuthenticatedEncryptionAdditionalData);
@@ -64,7 +102,7 @@ public sealed unsafe record Encrypted(
 
     /// <summary>Whether <paramref name="other"/> is the same data.</summary>
     public bool Equals(Encrypted? other) => other is not null
-        && UniqueIdentifier == other.UniqueIdentifier
+        && Id.Equals(other.Id)
         && Show.Same(Data, other.Data)
         && Show.Same(IvCounterNonce, other.IvCounterNonce)
         && Show.Same(AuthenticatedEncryptionTag, other.AuthenticatedEncryptionTag)
@@ -119,14 +157,37 @@ public sealed unsafe record SignWith(string Recipe, string Name, Item? Cryptogra
 /// </param>
 public sealed unsafe record KeySignature(string PublicKey, byte[] Signature, Item? CryptographicParameters = null)
 {
+    /// <summary>With a public key that may be a reference. From 1.4.0 on.</summary>
+    /// <param name="publicKey"><see cref="Id.Of"/> or <see cref="Id.Reference"/>.</param>
+    /// <param name="signature">The signature.</param>
+    /// <param name="cryptographicParameters">Those it was made with; null for the key's own.</param>
+    public KeySignature(Id publicKey, byte[] signature, Item? cryptographicParameters = null)
+        : this(publicKey?.Text!, signature, cryptographicParameters)
+    {
+        Reference = AgilityNative.IsReference(publicKey!);
+    }
+
+    /// <summary>
+    /// Whether <see cref="PublicKey"/> is a <i>Reference</i> of KMIP 3.0, as a server that names its keys so gives it, and
+    /// not an <i>Identifier</i>. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public bool Reference { get; init; }
+
+    /// <summary>The key as a request of the core takes it: the identifier, or the reference. From 1.4.0 on.</summary>
+    public Id Id => Reference ? Id.Reference(PublicKey) : Id.Of(PublicKey);
+
     internal static KeySignature Read(in KmipAgilitySignature lent) => new(
-        NativeRead.Text(lent.PublicKey)!, NativeRead.Bytes(lent.Signature)!, Steps.Parameters(lent.CryptographicParameters));
+        NativeRead.Text(lent.PublicKey)!, NativeRead.Bytes(lent.Signature)!, Steps.Parameters(lent.CryptographicParameters))
+    {
+        Reference = lent.PublicKeyKind == 1,
+    };
 
     internal nint Write(MarshalArena arena)
     {
         var made = (KmipAgilitySignature*)arena.Alloc((nuint)sizeof(KmipAgilitySignature));
         made->Size = (nuint)sizeof(KmipAgilitySignature);
         made->PublicKey = arena.Required(PublicKey);
+        made->PublicKeyKind = AgilityNative.Kind(Reference);
         made->Signature = arena.WriteBytes(Signature ?? throw new ArgumentNullException(nameof(Signature)));
         made->CryptographicParameters = Steps.Parameters(arena, CryptographicParameters);
         return (nint)made;
@@ -134,7 +195,7 @@ public sealed unsafe record KeySignature(string PublicKey, byte[] Signature, Ite
 
     /// <summary>Whether <paramref name="other"/> is the same signature.</summary>
     public bool Equals(KeySignature? other) => other is not null
-        && PublicKey == other.PublicKey
+        && Id.Equals(other.Id)
         && Show.Same(Signature, other.Signature)
         && Equals(CryptographicParameters, other.CryptographicParameters);
 

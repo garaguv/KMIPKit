@@ -63,6 +63,12 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - `pool.Get()` waits for an available connection; `pool.TryGet()` returns `null`
   immediately if all connections are busy. Exceeding `ClientOptions.PoolWait`
   throws `KmipLibraryException` with `ErrorKind.PoolTimeout`.
+- `pool.ValidateRequest(request)` and `pool.PreviewRequest(request)`
+  check and show a request without a client of the pool: they need no
+  connection, and send nothing. The request is checked for the KMIP version the
+  first connection agreed on; before there is one, for the newest of those the
+  options allow. From 1.4.0 on
+  ([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
 - Disposing a borrowed `Client` returns the connection to the pool without
   closing the TCP/TLS session.
 - The first connection negotiates the KMIP version; subsequent connections reuse
@@ -134,10 +140,13 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
 - **`CancellationToken` behavior.** `SendAsync`, `SendRawAsync`,
   `DetectProfileAsync`, every `*Async` operation method, `Send(cancellationToken)`
   of a shortcut and of `Retire`, and `Batch.SendAsync(cancellationToken)` take
-  one. When it is cancelled the task is cancelled at once, and the request is
-  abandoned: one that was waiting for a connection is not sent; the connection
+  one. When it is cancelled the request is abandoned, and with it the task: one
+  that was waiting for a connection is not sent; the connection
   of one already sent is closed, and the next request opens another. A
-  connection with nothing under way stays open. **The server
+  connection with nothing under way stays open. The `TaskCanceledException`
+  says which it was: its `InnerException` is a `KmipException` of the kind
+  `Cancelled`, whose `NothingWasSent` is true if the request had not left
+  (from 1.4.0 on). **The server
   may have done it all the same**: nothing is undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again

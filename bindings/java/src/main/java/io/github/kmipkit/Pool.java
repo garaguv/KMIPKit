@@ -199,6 +199,62 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
+     * {@link #validateRequest(Request, Call)} without a call.
+     *
+     * @param request the request
+     * @throws KmipException if it would be refused
+     */
+    public void validateRequest(Request<?> request) {
+        validateRequest(request, null);
+    }
+
+    /**
+     * {@link Client#validateRequest} for a request that would go through a
+     * client of the pool. It needs no connection: it neither opens one nor
+     * waits for one, and sends nothing. The request is checked for the
+     * version of KMIP the first connection agreed on; before the pool has
+     * opened one, for the newest of those {@link ClientOptions#versions}
+     * says. From 1.4.0 on.
+     *
+     * @param request the request
+     * @param call what it would be sent with, or null
+     * @throws KmipException if it would be refused
+     */
+    public void validateRequest(Request<?> request, Call call) {
+        shared(pool -> {
+            Sending.validate((marshal, error) -> Native.kmip_pool_request_validate(
+                pool, request.operation(), request.write(marshal), Call.write(marshal, call), error));
+            return null;
+        });
+    }
+
+    /**
+     * {@link #previewRequest(Request, Call)} without a call.
+     *
+     * @param request the request
+     * @return the message as text
+     * @throws KmipException if it would be refused
+     */
+    public String previewRequest(Request<?> request) {
+        return previewRequest(request, null);
+    }
+
+    /**
+     * {@link Client#previewRequest} for a request that would go through a
+     * client of the pool: like {@link #validateRequest}, it needs no
+     * connection. From 1.4.0 on.
+     *
+     * @param request the request
+     * @param call what it would be sent with, or null
+     * @return the message as text
+     * @throws KmipException if it would be refused
+     */
+    public String previewRequest(Request<?> request, Call call) {
+        return shared(pool -> Sending.preview((marshal, text, error) -> Native.kmip_pool_request_preview(
+            pool, request.operation(), request.write(marshal), Call.write(marshal, call), text, error)));
+    }
+
+    /**
      * Whether it is closed, or being closed. From 1.3.0 on.
      *
      * @return whether it is closed

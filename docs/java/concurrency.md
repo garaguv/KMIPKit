@@ -77,6 +77,12 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it,
   `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it
   waits for as long as it takes.
+- `pool.validateRequest(request)` and `pool.previewRequest(request)`
+  check and show a request without a client of the pool: they need no
+  connection, and send nothing. The request is checked for the KMIP version the
+  first connection agreed on; before there is one, for the newest of those the
+  options allow. From 1.4.0 on
+  ([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
 - A client of a pool is a `Client` like any other. Closing it gives the
   connection back; it does not close the connection.
 - The first connection agrees the KMIP version with the server; the others
@@ -234,7 +240,9 @@ static void createMany(ClientOptions options, CreateRequest request) {
   have done it all the same**: nothing is undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
-  ([was anything sent](errors.md#was-anything-sent)). Cancel the future that the
+  ([was anything sent](errors.md#was-anything-sent)). The `CancellationException`
+  is Java's own and does not say whether the request had left: take it as sent.
+  Cancel the future that the
   pool returned: `thenApply` and its like give another, whose `cancel` does not
   reach the request, and `orTimeout` stops the waiting, not the request. With a
   `kmipkit_c` older than 1.4.0 the request goes on and its answer is dropped.

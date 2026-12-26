@@ -153,11 +153,12 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries. |
 | `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
 | `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
-| `waited_ms` | Every connection of the pool was in use. | How long the call waited. |
+| `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: what is less than one is left out. |
 | `item_name`, `kmip_version` | The version of KMIP of the connection lacks something of the request. | What it lacks, and that version: `"2.1"`. Alone, `kmip_version` is one this library does not support. |
 | `item_name`, `product`, `product_version` | The version of the vendor's product lacks something of the request. | What it lacks, and the product. |
 | `product`, `product_version`, `product_versions` | There is no profile for that product, or for that version. | What was asked for, and the versions the profile knows. |
 | `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type` | A message is not as KMIP defines it. | The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected. |
+| `missing`, `unexpected` | A field of a structure is not there, or is there and should not be. | `missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure. |
 | `ttlv_problem`, `ttlv_offset`, `ttlv_value` | The TTLV is wrong. | What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have. |
 | `item_path` | The JSON or XML is wrong. | Where: `"ResponseMessage/BatchItem/Operation"`. |
 | `problem` | A value of an item, a JSON or XML document, or a profile is wrong. | What is wrong, without where. |

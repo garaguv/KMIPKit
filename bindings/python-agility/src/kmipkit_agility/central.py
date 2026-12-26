@@ -5,8 +5,8 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-from collections.abc import Sequence
-from ctypes import addressof, byref, c_size_t, c_void_p, sizeof
+from collections.abc import Mapping, Sequence
+from ctypes import addressof, byref, c_bool, c_size_t, c_void_p, sizeof
 from dataclasses import dataclass
 from datetime import timedelta
 from enum import Enum
@@ -119,6 +119,10 @@ class CentralServer(Owned):
         pkcs12_password: str | None = None,
         key_passphrase: str | None = None,
         ca_pem: bytes | bytearray | memoryview | None = None,
+        timeout: timedelta | None = None,
+        accept_timeout: timedelta | None = None,
+        max_message_size: int = 0,
+        max_depth: int = 0,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -143,7 +147,9 @@ class CentralServer(Owned):
         `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`);
         `message_timeout`: how long a whole message may take on a
         connection, from its first byte to its last, however its bytes are
-        spread (None: 120 seconds): past it the connection is closed, so
+        spread (None: 120 seconds, or `timeout` if that is longer or for
+        ever; negative: no bound beyond `timeout`, from 1.4.0 on): past it the
+        connection is closed, so
         that whoever sends a byte now and then cannot hold it. The last four
         are from 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, it
         raises `NotImplementedError`.
@@ -154,9 +160,22 @@ class CentralServer(Owned):
         authorities of the clients: `ca_file`, `ca_pem` or both.
         `key_passphrase` is that of an encrypted key: without it, one is an
         error. All but the files are from 1.4.0 on, with kmipkit_agility_c
-        1.3.0 or later."""
+        1.3.0 or later.
+
+        So are the rest of its listener's: `timeout`, how long to wait for
+        each read and write, and so for a client's next request (None: 30
+        seconds; negative: for ever); `accept_timeout`, how long each wait
+        for a connection lasts before it waits again (None: 5 minutes;
+        negative: for as long as it takes); `max_message_size`, in bytes (0:
+        16 MiB); and `max_depth`, the deepest nesting accepted (0: 64; at most
+        128).
+
+        A time or a number of zero is the default of each."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
+        whole_message = _ms(message_timeout, for_ever=True)
+        if whole_message < 0 or timeout or accept_timeout or max_message_size or max_depth:
+            needs_130("kmip_agility_status_has_trouble")
         options = _ffi.CentralOptions(
             size=sizeof(_ffi.CentralOptions),
             folder=_c(folder),
@@ -175,7 +194,11 @@ class CentralServer(Owned):
             cipher_list=_c(cipher_list),
             cipher_suites=_c(cipher_suites),
             minimum_tls_version=whole(minimum_tls_version, "minimum_tls_version", 32),
-            message_timeout_ms=_ms(message_timeout),
+            message_timeout_ms=whole_message % 2**64,
+            timeout_ms=_ms(timeout, for_ever=True),
+            accept_timeout_ms=_ms(accept_timeout, for_ever=True),
+            max_message_size=whole(max_message_size, "max_message_size", size_t),
+            max_depth=whole(max_depth, "max_depth", size_t),
         )
         ciphers = cipher_list is not None or cipher_suites is not None
         newer = ciphers or minimum_tls_version or message_timeout
@@ -217,18 +240,20 @@ class CentralServer(Owned):
         finally:
             for array in copies:
                 wipe(array)
+        with self._use() as handle:
+            self._address = str(lib().kmip_agility_central_address(handle).decode("utf-8"))
+            self._port = int(lib().kmip_agility_central_port(handle))
 
     @property
     def address(self) -> str:
-        """The address it listens on, as `host:port`."""
-        with self._use() as handle:
-            return str(lib().kmip_agility_central_address(handle).decode("utf-8"))
+        """The address it listens on, as `host:port`; once it is closed, the
+        one it had."""
+        return self._address
 
     @property
     def port(self) -> int:
-        """The port it listens on."""
-        with self._use() as handle:
-            return int(lib().kmip_agility_central_port(handle))
+        """The port it listens on; once it is closed, the one it had."""
+        return self._port
 
     def refresh(self) -> list[str]:
         """Reads the folder now, as it does every `every`, and pushes what
@@ -238,7 +263,8 @@ class CentralServer(Owned):
 
     def status(self) -> dict[str, Any]:
         """What it publishes and who is connected, as `kmip_agility_central_status`
-        says it (docs/c/agility.md)."""
+        says it (docs/c/agility.md). `status_has_trouble` says whether
+        something in it needs a person."""
         out = c_void_p()
         with self._use() as handle:
             check(lambda error: lib().kmip_agility_central_status(handle, byref(out), error))
@@ -301,6 +327,18 @@ class CentralServer(Owned):
     def close(self) -> None:
         """Stops it: it closes its connections and stops reading."""
         super().close()
+
+
+def status_has_trouble(status: Mapping[str, Any] | str) -> bool:
+    """Whether something in `status`, what `CentralServer.status` gave or the
+    text of a `status.json`, needs a person: a problem, a program that no line
+    of `clients.yaml` names, or a policy that a program refused. From 1.4.0
+    on, with kmipkit_agility_c 1.3.0 or later."""
+    needs_130("kmip_agility_status_has_trouble")
+    text = _c(status if isinstance(status, str) else json.dumps(status))
+    trouble = c_bool()
+    check(lambda error: lib().kmip_agility_status_has_trouble(text, byref(trouble), error))
+    return trouble.value
 
 
 def validate(

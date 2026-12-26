@@ -142,6 +142,11 @@ pub struct kmip_error_values {
     pub profile_column: usize,
     /// The key the problem is in: `"settings[2].value"`.
     pub profile_key: *const c_char,
+    /// Whether the item `tag` is missing in the structure `parent_tag`.
+    pub missing: bool,
+    /// Whether the item `tag` does not belong in the structure `parent_tag`, or
+    /// is in it more times than KMIP allows.
+    pub unexpected: bool,
 }
 
 /// The bytes end in the middle of an item (`kmip_error_values.ttlv_problem`).
@@ -220,6 +225,8 @@ impl Fields {
                 profile_line: 0,
                 profile_column: 0,
                 profile_key: ptr::null(),
+                missing: false,
+                unexpected: false,
             },
             texts: Vec::new(),
             lists: Vec::new(),
@@ -332,10 +339,12 @@ impl Details for protocol::Error {
             protocol::Error::Missing { parent, tag } => {
                 fields.c.parent_tag = parent.raw();
                 fields.c.tag = tag.value();
+                fields.c.missing = true;
             }
             protocol::Error::Unexpected { parent, tag } => {
                 fields.c.parent_tag = parent.raw();
                 fields.c.tag = tag.raw();
+                fields.c.unexpected = true;
             }
             protocol::Error::NotInVersion { what, version } => {
                 fields.c.item_name = fields.text(what);
@@ -1416,6 +1425,13 @@ mod tests {
             (missing.c.parent_tag, missing.c.tag),
             (kmipkit::spec::Tag::ResponsePayload.value(), tag.value())
         );
+        assert_eq!((missing.c.missing, missing.c.unexpected), (true, false));
+        let extra = fields(Error::InvalidResponse(protocol::Error::Unexpected {
+            parent: kmipkit::spec::Tag::ResponsePayload.into(),
+            tag: tag.into(),
+        }));
+        assert_eq!((extra.c.missing, extra.c.unexpected), (false, true));
+        assert_eq!(extra.c.tag, tag.value());
         let wrong = fields(Error::InvalidResponse(protocol::Error::WrongType {
             tag: tag.into(),
             expected: kmipkit::spec::ItemType::TextString,

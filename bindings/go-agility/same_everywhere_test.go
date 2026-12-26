@@ -93,6 +93,27 @@ func TestAReferenceStaysOne(t *testing.T) {
 	if key := must(guard.Key(t.Context(), client, "orders")); key != made.UniqueIdentifier {
 		t.Fatalf("%s is not %s", key, made.UniqueIdentifier)
 	}
+	// A key the program names so arrives so: the server wants no other.
+	other := must(guard.CreateKey(t.Context(), client, "dek", "others"))
+	for reference, expected := range map[bool]string{false: "given as a reference", true: "of one kind"} {
+		_, err := guard.VerifyDual(t.Context(), client, []byte{1}, [2]agility.KeySignature{
+			{PublicKey: made.UniqueIdentifier, Signature: []byte{1}, Reference: reference},
+			{PublicKey: other.UniqueIdentifier, Signature: []byte{2}, Reference: reference}}, nil)
+		if kindOf(err) != agility.StatusNotVerified || !strings.Contains(err.Error(), expected) {
+			t.Errorf("reference %v: %v", reference, err)
+		}
+	}
+	// Asked for so, the server answers, and it is not a certificate.
+	for _, reference := range []bool{false, true} {
+		_, err := agility.RenewCertificate(t.Context(), client, made.UniqueIdentifier,
+			&agility.RenewOptions{PublicKey: other.UniqueIdentifier, CertificateReference: reference, PublicKeyReference: true})
+		if err == nil || strings.Contains(err.Error(), "given as a reference") == reference {
+			t.Errorf("a renewal, reference %v: %v", reference, err)
+		}
+	}
+	if (agility.KeySignature{PublicKey: "a", Reference: true}).ID() != kmipkit.ReferenceID("a") || (agility.Encrypted{UniqueIdentifier: "a"}).ID() != kmipkit.TextID("a") {
+		t.Error("not the identifier a request takes")
+	}
 }
 
 // Two recipes whose names C would cut into one.

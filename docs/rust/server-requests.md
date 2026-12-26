@@ -141,9 +141,14 @@ of that authority gets in**: what arrives here is key material to trust.
 | `.accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`) | How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](#stopping)). |
 | `.minimum_version(TlsVersion::..)` | TLS 1.2 | The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake. |
 | `.cipher_list(list)`, `.cipher_suites(suites)` | Mozilla's "intermediate" list; the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`. |
-| `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed. The depth is at most `Limits::DEEPEST` (128). |
+| `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128). |
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
 | `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called. |
+
+A `timeout`, `handshake_timeout` or `message_timeout` of zero is refused by
+`Listener::bind`, with an `Error::Configuration` that names it (from 1.4.0
+on): no limit is `None`. An `accept_timeout` of zero does not wait: `accept`
+takes a server that has already connected, or fails with a timeout.
 
 Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's
 "intermediate" recommendation for servers (version 5), as the `openssl`

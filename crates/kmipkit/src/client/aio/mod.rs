@@ -435,6 +435,7 @@ impl Client {
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
+        core::check_limit(limit)?;
         let asked = self.core.ask_hook(message);
         // A hook may cancel its request, which then has not left, whatever
         // the hook said of it.

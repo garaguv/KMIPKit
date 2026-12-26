@@ -38,7 +38,7 @@ additional data of the KMS's encryption of the data key.
 | Field | Size | Bounds |
 |---|---|---|
 | Method | 1 | 1: the data key encrypted by the KMS with *Encrypt*, AES-GCM. Another is refused. |
-| Identifier length, identifier | 2, then that many | The *Unique Identifier* of the KMS key, 1 to 1024 bytes, UTF-8. |
+| Identifier length, identifier | 2, then that many | The *Unique Identifier* of the KMS key, 1 to 1024 bytes, UTF-8, without a zero byte. |
 | IV length, IV | 1, then that many | 1 to 64 bytes: the *IV/Counter/Nonce* of the KMS's *Encrypt* (12 bytes, chosen by the client). |
 | Tag length, tag | 1, then 16 | Always 16 bytes: its *Authenticated Encryption Tag*, whole. A shorter one is refused: a KMS may accept it, and it is easier to guess. |
 | Wrapped key length, wrapped key | 2, then that many | 1 to 1024 bytes: the data key as the KMS encrypted it (32 bytes with GCM). |
@@ -120,8 +120,9 @@ are the same each time:
   `vector-kms-key`, and their key part has a stand-in IV, tag and wrapped
   key: the data key is given instead.
 - `invalid <file> <what>`: a magic, a version, a suite, flags, a segment
-  size, a method, an identifier length or a tag length that are refused, a
-  header cut short, and a header with no payload.
+  size, a method, an identifier length, an identifier with a zero byte or a
+  tag length that are refused, a header cut short, and a header with no
+  payload.
 
 The Rust tests seal each valid vector again from its data key and salt and
 get the same bytes, and open it; the tests of every language read each

@@ -103,6 +103,7 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 |---|---|
 | `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`. |
 | `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
+| `pool.validate_request(request)`, `pool.preview_request(request)` | Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on: `NotImplementedError` with an older `kmipkit_c`. |
 | `client.close()`, or the end of its `with` | Gives the connection back. |
 | `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on: `NotImplementedError` with an older `kmipkit_c`). On a closed pool, a `ClosedError`. |
 | `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections. |
@@ -298,7 +299,8 @@ A connection with nothing under way stays open.
 **The server may have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)).
+([was anything sent](errors.md#was-anything-sent)). The `CancelledError` is
+Python's own and does not say whether the request had left: take it as sent.
 (With a kmipkit_c older than 1.4.0 the request is
 sent and answered all the same, and only the answer is dropped.)
 

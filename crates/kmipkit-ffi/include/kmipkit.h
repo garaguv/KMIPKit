@@ -667,6 +667,15 @@ typedef struct kmip_error_values {
      * The key the problem is in: `"settings[2].value"`.
      */
     const char *profile_key;
+    /**
+     * Whether the item `tag` is missing in the structure `parent_tag`.
+     */
+    bool missing;
+    /**
+     * Whether the item `tag` does not belong in the structure `parent_tag`, or
+     * is in it more times than KMIP allows.
+     */
+    bool unexpected;
 } kmip_error_values;
 
 /**
@@ -1136,6 +1145,16 @@ kmip_item *kmip_item_reference(uint32_t tag, const char *text);
  * A Name Reference (KMIP 3.0).
  */
 kmip_item *kmip_item_name_reference(uint32_t tag, const char *text);
+
+/**
+ * A text of `len` bytes, of the type `item_type` says:
+ * `KMIP_ITEM_TYPE_TEXT_STRING`, `KMIP_ITEM_TYPE_IDENTIFIER`,
+ * `KMIP_ITEM_TYPE_REFERENCE` or `KMIP_ITEM_TYPE_NAME_REFERENCE`. It may have
+ * zero bytes, which C text cannot hold: what `kmip_item_get_text` gives of an
+ * item that was read is written again as it was. Null if `text` is null or
+ * not UTF-8, or `item_type` is none of those. From 1.4.0 on.
+ */
+kmip_item *kmip_item_text_of(uint32_t tag, uint32_t item_type, const char *text, size_t len);
 
 /**
  * Adds `child` at the end of the structure `parent`, which becomes its
@@ -3977,6 +3996,37 @@ kmip_status kmip_request_preview(
     kmip_error **error);
 
 /**
+ * `kmip_request_validate` for a request that would go through a client of
+ * the pool. It needs no connection: it neither opens one nor waits for
+ * one, sends nothing, and may be called from any thread.
+ *
+ * The request is checked for the version of KMIP the pool speaks: the one
+ * its first connection agreed on. Before the pool has opened one, it is the
+ * newest of `kmip_options.versions`, or of all of them if it says none.
+ * From 1.4.0 on.
+ */
+kmip_status kmip_pool_request_validate(
+    const kmip_pool *pool_pointer,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    kmip_error **error);
+
+/**
+ * `kmip_request_preview` for a request that would go through a client of
+ * the pool: like `kmip_pool_request_validate`, it needs no connection.
+ * `text` receives the message, for the caller to free with
+ * `kmip_string_free`. From 1.4.0 on.
+ */
+kmip_status kmip_pool_request_preview(
+    const kmip_pool *pool_pointer,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    char **text,
+    kmip_error **error);
+
+/**
  * Frees what a response structure points to and clears its `owner`. The
  * other fields are left as they were and must not be used afterwards.
  * `response` is a pointer to any `kmip_*_response`; null, a structure
@@ -5317,6 +5367,40 @@ void kmip_detected_free(kmip_detected *detected);
 /* ---- envelope ---- */
 
 /**
+ * The size of the segments an envelope seals unless
+ * `kmip_envelope_set_segment_size` says another: 64 KiB.
+ */
+#define KMIP_ENVELOPE_SEGMENT_SIZE 65536u
+
+/**
+ * The smallest size `kmip_envelope_set_segment_size` takes: 16 bytes.
+ */
+#define KMIP_ENVELOPE_MIN_SEGMENT_SIZE 16u
+
+/**
+ * The largest size `kmip_envelope_set_segment_size` takes: 16 MiB.
+ */
+#define KMIP_ENVELOPE_MAX_SEGMENT_SIZE 16777216u
+
+/**
+ * How many bytes one reused data key seals unless
+ * `kmip_envelope_set_reuse_data_key_bytes` says another number: 1 GiB.
+ */
+#define KMIP_ENVELOPE_REUSE_BYTES 1073741824u
+
+/**
+ * The most messages one data key seals, whatever
+ * `kmip_envelope_set_reuse_data_key` is told: 2^32.
+ */
+#define KMIP_ENVELOPE_MAX_REUSE_MESSAGES 4294967296u
+
+/**
+ * The most bytes one reused data key seals, whatever
+ * `kmip_envelope_set_reuse_data_key_bytes` is told: 2^40 (1 TiB).
+ */
+#define KMIP_ENVELOPE_MAX_REUSE_BYTES 1099511627776u
+
+/**
  * The function a stream of the caller is read with: it fills `buffer`
  * with up to `capacity` bytes, says how many in `*read` (0 at the end) and
  * returns 0; any other number is a failure, and the call fails with
@@ -5341,6 +5425,13 @@ kmip_status kmip_envelope_new(const char *key, kmip_envelope **envelope, kmip_er
  * Frees an envelope, erasing the data keys it kept. Null is accepted.
  */
 void kmip_envelope_free(kmip_envelope *envelope);
+
+/**
+ * The *Unique Identifier* of the KMS key the envelope seals with, as
+ * `kmip_envelope_new` was given it: lent, valid until the envelope is freed.
+ * Null for null.
+ */
+const char *kmip_envelope_key(const kmip_envelope *envelope);
 
 /**
  * Also opens (and rewraps) data sealed with the KMS key `key`: an older
@@ -5536,7 +5627,8 @@ kmip_status kmip_envelope_rewrap_file(
  * accepts. The header of each file is read, every time, so a run that was
  * stopped goes on where it was when it is run again. A file that fails is
  * in the report with its error and the others go on; the call itself fails
- * only for its arguments. `report` receives the report.
+ * only for its arguments. A path given twice is done, and counted, once.
+ * `report` receives the report.
  */
 kmip_status kmip_envelope_rewrap_files(
     kmip_envelope *envelope_pointer,

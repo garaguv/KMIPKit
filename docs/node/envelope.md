@@ -44,6 +44,12 @@ calls running (`await envelope.accept(key)`):
 | `cacheDataKeys: { entries, ms }` | `cacheDataKeys(entries, ms)` | Keeps so many opened data keys, each for so long. Zero for either turns it off | Off |
 
 Reusing and caching save calls to the KMS.
+The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size
+of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
+`envelope.key` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+
+Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`.
+
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clearDataKeys()`
 erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
@@ -161,7 +167,8 @@ ibans.dispose(); // erases its key
 await envelope.close();
 ```
 
-It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous.
+It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous,
+and gives `null` for `null`.
 
 ## What sealed data says of itself
 

@@ -9,6 +9,12 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `BatchResults.payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/node/batches.md#each-request-has-its-own-outcome)).
+- The limits of an envelope as constants (`Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`,
+  `MAX_SEGMENT_SIZE`, `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`), and
+  `Envelope.key`, the identifier of the KMS key it seals with.
 - `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/node/operations/poll.md](../../docs/node/operations/poll.md#basic-example)).
@@ -39,6 +45,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
   central server.
 - The addon has the options of a connection of `kmipkit_agility_c` 1.3.0.
+- The addon has the settings of a listener for a central server of `kmipkit_agility_c` 1.3.0, its
+  function that says whether a status needs a person, and the kinds of the identifiers of a key.
 - The addon has the functions of `kmipkit_agility_c` 1.3.0 that say the policies of a central
   server and the kind of the identifier of a step, and ends the central server of a worker
   (`node:worker_threads`) that ended.
@@ -77,6 +85,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The trace of an `AsyncPool` runs in the asynchronous context (`AsyncLocalStorage`) of the
   code that made the request, so the span of the call is under that of the program. It had no
   parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
+- `missing` and `unexpected` in `ErrorValues`: whether the item `tag` is what the structure
+  `parentTag` lacks, or what does not belong in it.
+- `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/node/concurrency.md)).
 
 ### Deprecated
 
@@ -88,6 +101,15 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- `Batch.add` and the methods of the operations take a copy of the request: what the program changes
+  in it afterwards is not sent. One object changed and added again was sent as it was last. A
+  `Buffer` is not copied, for the program to erase it.
+- `Envelope.rewrapFiles`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was there with its last error only. With
+  `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data (`Integrity`),
+  and no envelope seals with such a key: C text cannot hold it, so what named the key
+  was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -136,6 +158,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- `Item.text`, `identifier`, `reference` and `nameReference` take a text with a zero character,
+  as an item that was read can have one. The text fields of a request still refuse it.
 
 ### Changed
 

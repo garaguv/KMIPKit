@@ -1,12 +1,14 @@
 // What a KMS can do of a policy: asked by the program, by a central server and through its state
 // folder.
 
+#include <array>
 #include <chrono>
 #include <future>
 #include <optional>
 #include <stop_token>
 #include <thread>
 #include <tuple>
+#include <vector>
 
 #include "agility_harness.hpp"
 #include "detail/read.hpp"
@@ -210,6 +212,32 @@ void a_reference_stays_one() {
     const std::string made = guard.create_key(client, "dek", "orders").unique_identifier;
     client.activate(made).send();
     KMIP_CHECK_EQ(guard.key(client, "orders"), made);
+    // A key the program names so arrives so: the server wants no other.
+    const std::string other = guard.create_key(client, "dek", "others").unique_identifier;
+    const auto refused = [&](bool reference) {
+        const std::array<KeySignature, 2> both{
+            KeySignature{.public_key = made, .signature = {1}, .reference = reference},
+            KeySignature{.public_key = other, .signature = {2}, .reference = reference}};
+        return std::string(fails(Status::NotVerified, [&] {
+            (void)guard.verify_dual(client, std::vector<std::uint8_t>{1}, both);
+        }).what());
+    };
+    KMIP_CHECK(contains(refused(false), "given as a reference"));
+    KMIP_CHECK(contains(refused(true), "of one kind"));
+    KMIP_CHECK((KeySignature{.public_key = made, .reference = true}.id() == Id::reference(made)));
+    // Asked for so, the server answers, and it is not a certificate.
+    const auto renewal = [&](const Id& id) {
+        try {
+            (void)renew_certificate(client, id, {.public_key = other, .public_key_reference = true});
+        } catch (const std::exception& error) {
+            return std::string(error.what());
+        }
+        return std::string();
+    };
+    KMIP_CHECK(contains(renewal(Id::of(made)), "given as a reference"));
+    const std::string answered = renewal(Id::reference(made));
+    KMIP_CHECK(!answered.empty() && !contains(answered, "given as a reference"));
+    fails(Status::InvalidArgument, [&] { (void)renew_certificate(client, Id::by_name("web")); });
 }
 
 void what_a_newer_library_answers_is_not_lost() {

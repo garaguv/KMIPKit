@@ -61,7 +61,7 @@ then the library is looked for by its name where the system's loader looks.
 | `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta` (one that does not fit in it is `INVALID_POLICY`). `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or None for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm. |
 | `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread. |
-| `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
+| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. `Guard(policy)` and `store.guard()` without a mode enforce, as they always did; every other language but Node.js asks for the mode, so give it, as the examples here do. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (a `FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; a plain number for a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created` | The key `create_key` made; `key_request` gives the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
@@ -166,7 +166,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size=500)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (None if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; None if it is not known; from 1.2.0 on), `made_under`, `policies` and `recipe` (those its mark names), `today`, `due` (None if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `keys` there are when they are called, so `dataclasses.replace(inventory, keys=[...])` writes only some, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; None if it is not known; from 1.2.0 on), `made_under`, `policies` and `recipe` (those its mark names), `today`, `due` (None if it is not known) and `error`, why it could not be read. |
 | `MadeUnder` | `IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday`, `Rules` | Whether the rules would allow the key today: `rules` (`ALLOWED`, `REFUSED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
@@ -332,7 +332,7 @@ policy nor a guard: a client is enough.
 | Item | What it is |
 |---|---|
 | `certificates(client, within, page_size=500)` | The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. |
-| `renew_certificate(client, certificate, *, offset, public_key, certificate_request, attributes)` | Has the server issue it again: a `Renewed`. All that is named may be left out: `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
+| `renew_certificate(client, certificate, *, offset, public_key, certificate_request, attributes)` | Has the server issue it again: a `Renewed`. All that is named may be left out: `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. `certificate` and `public_key` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before`, `not_after`, `public_key`, `replaced_by`, `expiring` (None if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
 
@@ -419,9 +419,9 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, *, cryptographic_parameters=None, through_the_client=False)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); None for the key's own. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, *, one_is_enough=False, accept_denied=False, without_private_key=False)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted.of(answer)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data`, `cryptographic_parameters` (an `Item`) and `reference` (as in `KeySignature`). `Encrypted.of(answer)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographic_parameters` if needed. |
-| `KeySignature` | `public_key`, `signature` and `cryptographic_parameters`. |
+| `KeySignature` | `public_key`, `signature`, `cryptographic_parameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `sign_dual` gives from a server that names its keys so; `False` by default (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(public_key)`. |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. What a later library says and this package does not know is `UNKNOWN`. |
 
 By default each is as safe as it can be. `through_the_client` lets the
@@ -997,10 +997,13 @@ if the folder or `clients.yaml` cannot be published. `every` (how often it reads
 the folder: 1 second by default), `ping_every` (10 seconds) and
 `handshake_timeout` (5 seconds) are `timedelta`; `handshakes` is two numbers, the
 most at once in all and from one address, `(64, 8)` by default; and
-`max_connections` is 2048 by default. It has `address`,
-`port`, `refresh()` (the names of the policies with a new version),
+`max_connections` is 2048 by default. Zero is the default of each. It has `address`
+and `port`, which a closed one still says, `refresh()` (the names of the policies with a new version),
 `policies()` (a `PublishedPolicy` for each it gives, its `name` and the
-`unique_identifier` of its version; from 1.4.0 on) and `status()` (its `status.json`, as a `dict`). `validate`, `deprecate` and
+`unique_identifier` of its version; from 1.4.0 on) and `status()` (its `status.json`, as a `dict`);
+`status_has_trouble(status)` says whether something in it, or in the text of a
+`status.json`, needs a person: a problem, a program that no line of
+`clients.yaml` names, or a policy that a program refused (from 1.4.0 on). `validate`, `deprecate` and
 `restore` are its commands, and need no server: `validate(folder,
 clients=None, keys=(), state=None)` gives a line for each mistake of the
 folder, none if it can be published; `deprecate(folder, name, signing=None)`
@@ -1034,7 +1037,11 @@ and how long a whole message may take:
 |---|---|---|
 | `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.constants.TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
 | `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving either raises `NotImplementedError`. |
-| `message_timeout` | unset: 120 seconds | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
+| `timeout` | unset: 30 seconds | A `timedelta`: how long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `accept_timeout` | unset: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
+| `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
 
 A central server and a program of the same process that listens to it
 ([`central.py`](../../bindings/python-agility/examples/central.py)):

@@ -451,8 +451,8 @@ func (a *arena) ownedItem(i *Item) *C.kmip_item {
 		item = C.kmip_item_enumeration(tag, C.uint32_t(i.Number))
 	case ItemTypeBoolean:
 		item = C.kmip_item_boolean(tag, C.bool(i.Bool))
-	case ItemTypeTextString:
-		item = C.kmip_item_text(tag, a.cText(i.Text))
+	case ItemTypeTextString, ItemTypeIdentifier, ItemTypeReference, ItemTypeNameReference:
+		item = a.textItem(i)
 	case ItemTypeByteString:
 		bytes := a.bytes(nonNil(i.Bytes))
 		item = C.kmip_item_bytes(tag, bytes.data, bytes.len)
@@ -462,12 +462,6 @@ func (a *arena) ownedItem(i *Item) *C.kmip_item {
 		item = C.kmip_item_interval(tag, C.uint32_t(i.Number))
 	case ItemTypeDateTimeExtended:
 		item = C.kmip_item_date_time_extended(tag, C.int64_t(i.Number))
-	case ItemTypeIdentifier:
-		item = C.kmip_item_identifier(tag, a.cText(i.Text))
-	case ItemTypeReference:
-		item = C.kmip_item_reference(tag, a.cText(i.Text))
-	case ItemTypeNameReference:
-		item = C.kmip_item_name_reference(tag, a.cText(i.Text))
 	default:
 		a.fail(argumentError("item %v has no type the library knows (%v)", i.Tag, i.Type))
 		return nil
@@ -476,6 +470,26 @@ func (a *arena) ownedItem(i *Item) *C.kmip_item {
 		a.fail(argumentError("cannot make an item of tag 0x%06X and type %v", uint32(i.Tag), i.Type))
 	}
 	return item
+}
+
+// textItem is ownedItem for the four types that are a text.
+func (a *arena) textItem(i *Item) *C.kmip_item {
+	tag := C.uint32_t(i.Tag)
+	// C text would end at a zero byte, which an item that was read can have.
+	if strings.IndexByte(i.Text, 0) >= 0 && C.kmipkit_go_since_1_4() != 0 {
+		text := a.bytes([]byte(i.Text))
+		return C.kmipkit_go_item_text_of(tag, C.uint32_t(i.Type), (*C.char)(unsafe.Pointer(text.data)), text.len)
+	}
+	text := a.cText(i.Text)
+	switch i.Type {
+	case ItemTypeIdentifier:
+		return C.kmip_item_identifier(tag, text)
+	case ItemTypeReference:
+		return C.kmip_item_reference(tag, text)
+	case ItemTypeNameReference:
+		return C.kmip_item_name_reference(tag, text)
+	}
+	return C.kmip_item_text(tag, text)
 }
 
 func nonNil(data []byte) []byte {

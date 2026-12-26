@@ -159,12 +159,14 @@ all.
 
 A request left without its identifier is about the ID Placeholder: in a batch,
 the object an earlier request made, and a *Destroy* destroys it. A
-[shortcut](shortcuts.md) that is given none, `ID{}` or `TextID("")`, which are
-the same in Go, is sent so, and the log (`slog.Default()`) has a warning each
+[shortcut](shortcuts.md) that is given none, `ID{}`, is sent so, and the log (`slog.Default()`) has a warning each
 time the request is written, to send it, validate it or preview it. The next
-MAJOR version refuses it: look at an identifier that may be empty before giving
-it, and write `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is
-what you mean.
+MAJOR version refuses it: write
+`PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is what you mean.
+An empty text, `TextID("")`, is an identifier: it is sent as it is, and the
+server says that there is no such object (from 1.4.0 on; before, it was none,
+the ID Placeholder). Make an `ID` with `TextID`: Go cannot tell the literal
+`ID{Text: ""}` from `ID{}`.
 The identifier may still be put in the request before it is sent, and
 `NewCertifyRequest` needs none with a `CertificateRequestValue`. A request
 written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written.
@@ -349,7 +351,9 @@ func typedStructures(ctx context.Context, client *kmipkit.Client) error {
 `Item` gives nil when a field the structure needs is left out (a
 `RevocationReason` without its code, a `KeyBlock` without its format or
 its material) or a text cannot be carried (a zero byte); a request whose
-required field is then nil is refused before anything is sent.
+required field is then nil is refused before anything is sent. The text of an
+`Item` can have a zero byte, from 1.4.0 on, so an item that was read is written
+again as it was, but in XML, which has no such character.
 
 `ItemType` names every type: `ItemTypeStructure`, `ItemTypeInteger`,
 `ItemTypeLongInteger`, `ItemTypeBigInteger`, `ItemTypeEnumeration`,
@@ -525,7 +529,10 @@ What to know of them
   cannot overwrite.
 - An optional field is a pointer, with a method that gives its value or zero
   (`GetCount`...), except those of the structures the package had before 1.4.0
-  whose zero is absent (`KeyBlock.CryptographicLength`).
+  whose zero is absent (`KeyBlock.CryptographicLength`,
+  `CryptographicDomainParameters.QLength`): a 0 is left out, and one that was
+  read cannot be told from none. A structure that has to have that 0 is made, or
+  read, as an item.
 - They need `kmipkit_c` 1.4.0 or later: with an older one, `ToItem` and
   `FromItem` return an error, and the `Item` of those the package had before
   works as it did.

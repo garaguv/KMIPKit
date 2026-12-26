@@ -170,7 +170,7 @@ export interface HeaderFields {
   /** *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the response.
    * A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is
    * never said from `Options.maxMessageSize`, which is what the library reads and not what the
-   * server writes. */
+   * server writes. 0 is refused. */
   maximumResponseSize?: number | null | undefined;
   /** *Attestation Capable Indicator*: whether the client is able to produce an attestation, should
    * the server ask for one. */

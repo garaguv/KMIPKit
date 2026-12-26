@@ -95,6 +95,10 @@ static Optional<List<Item>> ask(Client client, byte[] correlation) {
 
 [Cancel](cancel.md#advanced-example) shows what each result means.
 
+The answer of *Poll* does not say in which version it was written, so it is read
+in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
+came with it are in the response (`extensions`).
+
 <!-- generated: reference -->
 
 ## The request

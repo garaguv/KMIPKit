@@ -336,11 +336,21 @@ public sealed class AsyncChangesTest
         batch.Add(new DiscoverVersionsRequest());
         Task last = batch.SendAsync(waiting.Token);
         waiting.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => last);
+        // The error of the library inside says whether the request had left.
+        async Task<bool> NothingWasSent(Task task, CancellationToken token)
+        {
+            var canceled = await Assert.ThrowsAsync<TaskCanceledException>(() => task);
+            Assert.True(task.IsCanceled);
+            Assert.Equal(token, canceled.CancellationToken);
+            var inner = Assert.IsAssignableFrom<KmipException>(canceled.InnerException);
+            Assert.Equal(ErrorKind.Cancelled, inner.Kind);
+            return inner.NothingWasSent;
+        }
+        Assert.True(await NothingWasSent(queued, waiting.Token));
+        Assert.True(await NothingWasSent(last, waiting.Token));
         Assert.Equal(0, transport.Closed);
         underWay.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sent);
+        Assert.False(await NothingWasSent(sent, underWay.Token));
 
         // Nothing told the answer, and none is waited for.
         await pool.DisposeAsync();

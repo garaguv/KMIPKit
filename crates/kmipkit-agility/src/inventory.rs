@@ -19,6 +19,7 @@ use kmipkit::{Client, Error, Version};
 use crate::engine;
 use crate::policy::{Effect, Rule, SET_BY_THE_SERVER, Values};
 use crate::rotation::{AnyClient, Failed, TO_ROTATE, now, state, to_compare, would_rotate};
+use crate::store::or_default;
 use crate::{CertificateInventory, Guard, Makes, MarkedPolicy, Policy, PolicyTag, names, tag};
 
 /// How a [`Guard::inventory`], an [`inventory`] without policies, or the
@@ -27,14 +28,17 @@ use crate::{CertificateInventory, Guard, Makes, MarkedPolicy, Policy, PolicyTag,
 #[non_exhaustive]
 pub struct InventoryOptions {
     /// How many objects each *Locate* asks for (*Maximum Items*): 500 by
-    /// default. The server may give fewer. Zero is taken for 1, and
-    /// not for the default, as in the C library.
+    /// default, and with zero. The server may give fewer.
     pub page_size: u32,
 }
 
+const PAGE_SIZE: u32 = 500;
+
 impl Default for InventoryOptions {
     fn default() -> InventoryOptions {
-        InventoryOptions { page_size: 500 }
+        InventoryOptions {
+            page_size: PAGE_SIZE,
+        }
     }
 }
 
@@ -233,7 +237,7 @@ pub(crate) async fn locate(
     kinds: &[ObjectType],
     options: InventoryOptions,
 ) -> Result<(Vec<(ObjectType, Identifier)>, bool), Failed> {
-    let page_size = i32::try_from(options.page_size.max(1)).unwrap_or(i32::MAX);
+    let page_size = i32::try_from(or_default(options.page_size, PAGE_SIZE)).unwrap_or(i32::MAX);
     let mut found = Vec::new();
     let mut known = HashSet::new();
     let mut complete = true;

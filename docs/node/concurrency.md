@@ -85,6 +85,13 @@ gives `null` instead of waiting. A client that is never closed is never given
 back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
 
+`await pool.validateRequest(request)` and `await pool.previewRequest(request)`
+(from 1.4.0 on) check and show a request without a client of the pool: they
+need no connection, and send nothing. The request is checked for the KMIP
+version the first connection agreed on; before there is one, for the newest of
+`Options.versions`
+([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
+
 `pool.close()` closes the clients it lent, each after the call it is in, and
 waits for them. On a closed pool `size`, `idle` and `inUse` throw a
 `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
@@ -123,7 +130,9 @@ nothing under way stays open. **The server may
 have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)). `retire`, `sendBatch` and
+([was anything sent](errors.md#was-anything-sent)). What is thrown is the signal's
+`reason`, the program's own, and does not say whether the request had left: take
+it as sent. `retire`, `sendBatch` and
 `detectProfile` take the signal in an object of their own, as last argument:
 `asyncPool.sendBatch(batch, { signal })`. It needs kmipkit_c 1.4.0.
 

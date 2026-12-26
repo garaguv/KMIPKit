@@ -122,6 +122,25 @@ test('every type of item', () => {
   });
 });
 
+test('a text with a zero byte is written again as it was read', () => {
+  const made = [
+    [Item.text, ItemType.TEXT_STRING],
+    [Item.identifier, ItemType.IDENTIFIER],
+    [Item.reference, ItemType.REFERENCE],
+    [Item.nameReference, ItemType.NAME_REFERENCE],
+  ] as const;
+  for (const [make, type] of made) {
+    const item = make.call(Item, Tag.COMMENT, 'zero\0byte');
+    assert.equal(item.type, type);
+    for (const encoding of [Encoding.TTLV, Encoding.JSON]) {
+      const read = Item.decode(item.encode(encoding), encoding);
+      assert.equal(read.getText(), 'zero\0byte');
+      assert.deepEqual(read.encode(encoding), item.encode(encoding));
+    }
+  }
+  assert.throws(() => Item.text(Tag.COMMENT, '\0\ud800'), RangeError);
+});
+
 test('what does not fit is refused by its name, never cut', () => {
   assert.throws(() => Item.structure(0x12345678), RangeError);
   assert.throws(() => Item.integer(Tag.TAG_LENGTH, 2 ** 31), RangeError);
@@ -129,7 +148,6 @@ test('what does not fit is refused by its name, never cut', () => {
   assert.throws(() => Item.integer(Tag.TAG_LENGTH, '1' as never), TypeError);
   assert.throws(() => Item.longInteger(Tag.USAGE_LIMITS_TOTAL, 1n << 64n), RangeError);
   assert.throws(() => Item.boolean(Tag.SENSITIVE, 1 as never), TypeError);
-  assert.throws(() => Item.text(Tag.OBJECT_GROUP, 'zero\0byte'), RangeError);
   assert.throws(() => Item.bytes(Tag.KEY_MATERIAL, 'text' as never), TypeError);
   assert.throws(() => new (Item as never as new () => unknown)(), /static function/);
   assert.throws(() => new (k.Client as never as new (o: object) => unknown)({}), /static function/);

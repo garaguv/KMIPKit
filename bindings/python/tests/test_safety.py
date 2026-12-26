@@ -1198,8 +1198,6 @@ def test_a_text_with_a_zero_byte_is_refused_by_name() -> None:
         _convert.request_to_c(operations.GetRequest(unique_identifier=Id.name("a\0b")), keep)
     with pytest.raises(ValueError, match=r"Name"):
         Attributes().add_name("a\0b")
-    with pytest.raises(ValueError, match=r"Text String"):
-        Item.text(Tag.NAME_VALUE, "a\0b")
 
 
 MARKER = "MARKER-7f3a"

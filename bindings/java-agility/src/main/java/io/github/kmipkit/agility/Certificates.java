@@ -6,6 +6,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
@@ -114,6 +115,19 @@ public final class Certificates {
      *     what is asked cannot be done
      */
     public static Renewed renew(Client client, String certificate, RenewOptions options) {
+        return renew(client, Id.of(certificate), options);
+    }
+
+    /**
+     * {@link #renew(Client, String, RenewOptions)} of a certificate that may be a <em>Reference</em> of KMIP
+     * 3.0. From 1.4.0 on, a reference with {@code kmipkit_agility_c} 1.3.0.
+     *
+     * @param client the client
+     * @param certificate {@link Id#of} or {@link Id#reference}
+     * @param options how
+     * @return what was done
+     */
+    public static Renewed renew(Client client, Id certificate, RenewOptions options) {
         return Steps.now(renew(Steps.Sender.of(client), certificate, options));
     }
 
@@ -128,15 +142,31 @@ public final class Certificates {
      * @return what was done
      */
     public static CompletableFuture<Renewed> renewAsync(AsyncPool pool, String certificate, RenewOptions options) {
+        return renewAsync(pool, Id.of(certificate), options);
+    }
+
+    /**
+     * {@link #renew(Client, Id, RenewOptions)} over the connections of {@code pool}: no thread waits. From
+     * 1.4.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @param certificate {@link Id#of} or {@link Id#reference}
+     * @param options how
+     * @return what was done
+     */
+    public static CompletableFuture<Renewed> renewAsync(AsyncPool pool, Id certificate, RenewOptions options) {
         return renew(Steps.Sender.of(pool), certificate, options);
     }
 
-    private static CompletableFuture<Renewed> renew(Steps.Sender sender, String certificate, RenewOptions options) {
+    private static CompletableFuture<Renewed> renew(Steps.Sender sender, Id certificate, RenewOptions options) {
         Native.requireCertificates();
+        boolean reference = Native.isReference(certificate, "certificate");
         return Steps.start(sender, true, (arena, out) -> {
             MemorySegment renewal = arena.allocate(Native.RENEWAL);
             renewal.set(JAVA_LONG, 0, Native.RENEWAL.byteSize());
-            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "certificate"), Native.c(arena, certificate));
+            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "certificate"), Native.c(arena, certificate.text()));
+            Native.kind(renewal, Native.RENEWAL, "certificate_kind", reference);
+            Native.kind(renewal, Native.RENEWAL, "public_key_kind", options.reference());
             renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "public_key"),
                 Native.c(arena, options.publicKey()));
             if (options.offset() != null) {

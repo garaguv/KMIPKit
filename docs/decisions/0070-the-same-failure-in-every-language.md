@@ -23,8 +23,8 @@ last point):
   or null data is an error before anything is sent; an empty text or empty data
   is a value, and the server answers. The *ID Placeholder* is always said, never
   the meaning of a missing identifier. A request written field by field is sent
-  as written. Go cannot tell an empty text from a missing one in an `ID`, and
-  takes both as missing. C cannot tell either from a field not wanted, and its page says
+  as written. In Go `TextID("")` is an empty text, and `ID{}` is a missing one.
+  C cannot tell a missing one from a field not wanted, and its page says
   so.
 - **A closed object says so in a type of its own**, which is still of the type
   it had.

@@ -6,6 +6,7 @@ import "C"
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -81,6 +82,24 @@ func (c *InventoryCertificate) UnmarshalJSON(text []byte) error {
 	return nil
 }
 
+// written is the JSON the library reads, of the certificates there are now.
+func (i *CertificateInventory) written() (string, error) {
+	certificates := make([]map[string]json.RawMessage, len(i.Certificates))
+	for index, certificate := range i.Certificates {
+		var err error
+		if certificates[index], err = fieldsOf(certificate); err != nil {
+			return "", err
+		}
+		for name, date := range map[string]*time.Time{"not_before": certificate.NotBefore, "not_after": certificate.NotAfter} {
+			if date != nil {
+				certificates[index][name] = json.RawMessage(strconv.FormatInt(date.Unix(), 10))
+			}
+		}
+	}
+	text, err := json.Marshal(map[string]any{"complete": i.Complete, "certificates": certificates})
+	return string(text), err
+}
+
 // CertificateInventory is the certificates a client sees (Certificates).
 // From 1.2.0 on.
 type CertificateInventory struct {
@@ -88,8 +107,9 @@ type CertificateInventory struct {
 	// Complete is false if the server did not give every certificate it says
 	// it has.
 	Complete bool `json:"complete"`
-	// JSON is the library's JSON of it, for Inventory.CBOMWith (from 1.3.0
-	// on).
+	// JSON is the library's JSON of it, as it was read (from 1.3.0 on).
+	// Inventory.CBOMWith does not look at it: it writes the Certificates there
+	// are.
 	JSON string `json:"-"`
 }
 
@@ -121,6 +141,10 @@ type RenewOptions struct {
 	// Offset, without an Activation Date. If there are none, a Certify of a
 	// PublicKey has the subject of the old certificate.
 	Attributes []*kmipkit.Item
+	// CertificateReference and PublicKeyReference are whether the certificate
+	// to renew, and PublicKey, are a Reference of KMIP 3.0, and not an
+	// Identifier. From 1.3.0 on, with kmipkit_agility_c 1.3.0 or later.
+	CertificateReference, PublicKeyReference bool
 }
 
 func certificatesMissing() error {
@@ -199,6 +223,8 @@ func renewCertificateWith(ctx context.Context, client sender, certificate string
 	renewal.certificate = texts.text(certificate)
 	renewal.offset = texts.offset(options.Offset)
 	renewal.public_key = texts.of(options.PublicKey)
+	renewal.certificate_kind = texts.kind(options.CertificateReference)
+	renewal.public_key_kind = texts.kind(options.PublicKeyReference)
 	renewal.certificate_request = texts.bytes(options.CertificateRequest)
 	if len(options.Attributes) != 0 {
 		renewal.attributes = texts.item(kmipkit.Structure(kmipkit.TagAttributes, options.Attributes...))

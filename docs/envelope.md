@@ -243,6 +243,7 @@ rewrap.
 - A link in the list is followed: the file it points to moves. A file with
   several hard links stops being shared: give every name of it, and each
   gets a copy of its own under the new key.
+- A path given twice to the call that takes many files is done, and counted, once.
 - Do not rewrap a file while a program seals it again: the one that ends
   last wins, and that can be the old content.
 

@@ -227,9 +227,12 @@ void what_has_no_place_is_an_error_that_names_it() {
     item.add(Item::integer(static_cast<Tag>(0x540001), 7));
     const auto more = error_of<InvalidArgumentError>([&] { (void)types::UsageLimits::from_item(item); });
     KMIP_CHECK(std::string(more.what()).find("540001") != std::string::npos);
+    KMIP_CHECK(more.values().value().unexpected && !more.values().value().missing);
     const auto less = error_of<InvalidArgumentError>(
         [] { (void)types::UsageLimits::from_item(Item::structure(Tag::UsageLimits)); });
     KMIP_CHECK(std::string(less.what()).find("Usage Limits Total") != std::string::npos);
+    KMIP_CHECK(less.values().value().missing && !less.values().value().unexpected);
+    KMIP_CHECK(less.values().value().tag == Tag::UsageLimitsTotal);
     (void)error_of<InvalidArgumentError>([] { (void)types::UsageLimits::from_item(Item::structure(Tag::Name)); });
     (void)error_of<InvalidArgumentError>([] { (void)types::KeyInformation{}.to_item(); });
 }
@@ -331,12 +334,49 @@ void the_answer_of_poll_is_the_response_of_the_operation_polled() {
     KMIP_CHECK(std::string(refused.what()).find("Object Type") != std::string::npos);
 }
 
+/// An Operation in the answer of a Query is an Integer.
+class IntegerOperation : public LoopBack {
+public:
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        auto reply = LoopBack::exchange(request);
+        const std::uint8_t operation[] = {
+            0x42, 0, 0x5C, 5, 0, 0, 0, 4, 0, 0, 0,
+            static_cast<std::uint8_t>(spec::Operation::DiscoverVersions)};
+        const auto at = std::search(
+            reply.begin(), reply.end(), std::begin(operation), std::end(operation));
+        KMIP_CHECK(at != reply.end());
+        at[3] = 2;
+        return reply;
+    }
+};
+
+void the_payload_of_a_response_that_cannot_be_read() {
+    auto client = Client::over(std::make_unique<IntegerOperation>(), Version::V2_1);
+    auto batch = client.batch();
+    const auto query = batch.add(query_operations());
+    const auto read = batch.add(DiscoverVersionsRequest{});
+    const auto results = batch.send();
+    (void)error_of<InvalidResponseError>(
+        [&] { (void)results.get(query); }, ErrorKind::InvalidResponse);
+    KMIP_CHECK(!results.payload(query).children_with(Tag::Operation).empty());
+    (void)results.get(read);
+    (void)error_of<InvalidArgumentError>([&] { (void)results.payload(read); });
+}
+
 /// As in the other languages: it is the server that refuses it. `Id{}` is still no identifier.
-void an_empty_reference_or_name_is_sent() {
+void an_empty_identifier_is_sent() {
     auto client = Client::over(std::make_unique<LoopBack>(), Version::V3_0);
     for (const Id& id : {Id::reference(""), Id::by_name("")}) {
         KMIP_CHECK(!client.preview_request(GetRequest{.unique_identifier = id}).empty());
     }
+    // Left out, the server would take the object an earlier request of the batch made.
+    auto older = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
+    const auto with_empty = older.preview_request(DestroyRequest{.unique_identifier = Id::of("")});
+    KMIP_CHECK(with_empty.find("UniqueIdentifier") != std::string::npos);
+    KMIP_CHECK(
+        older.preview_request(DestroyRequest{}).find("UniqueIdentifier") == std::string::npos);
+    (void)error_of<InvalidArgumentError>(
+        [&] { (void)older.preview_request(DeactivateRequest{}); });
     (void)error_of<InvalidArgumentError>(
         [] { (void)types::Link{spec::LinkType::ParentLink, Id{}}.to_item(); });
 }
@@ -356,6 +396,8 @@ int main() {
         {"a wrapping specification", a_wrapping_specification},
         {"what has no place is an error that names it",
             what_has_no_place_is_an_error_that_names_it},
-        {"an empty reference or name is sent", an_empty_reference_or_name_is_sent},
+        {"an empty identifier is sent", an_empty_identifier_is_sent},
+        {"the payload of a response that cannot be read is given",
+            the_payload_of_a_response_that_cannot_be_read},
     });
 }

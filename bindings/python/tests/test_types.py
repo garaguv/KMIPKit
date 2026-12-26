@@ -174,10 +174,15 @@ def test_a_password_is_not_shown() -> None:
 def test_what_has_no_place_is_an_error_that_names_it() -> None:
     limits = UsageLimits(total=100, unit=UsageLimitsUnit.BYTE).to_item()
     more = Item.structure(Tag.USAGE_LIMITS, *limits, Item.integer(0x540001, 7))
-    with pytest.raises(InvalidArgument, match="540001"):
+    with pytest.raises(InvalidArgument, match="540001") as extra:
         UsageLimits.from_item(more)
-    with pytest.raises(InvalidArgument, match="Usage Limits Total"):
+    assert extra.value.values is not None
+    assert extra.value.values.unexpected and not extra.value.values.missing
+    with pytest.raises(InvalidArgument, match="Usage Limits Total") as less:
         UsageLimits.from_item(Item.structure(Tag.USAGE_LIMITS))
+    assert less.value.values is not None
+    assert less.value.values.missing and not less.value.values.unexpected
+    assert less.value.values.tag == Tag.USAGE_LIMITS_TOTAL
     with pytest.raises(InvalidArgument):
         UsageLimits.from_item(Item.structure(Tag.NAME))
     with pytest.raises(TypeError, match="expected an Item"):

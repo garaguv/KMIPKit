@@ -9,9 +9,10 @@ use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsVersion;
-use kmipkit_agility::{CentralServer, CheckAnswer, ClientReport, SigningKey};
+use kmipkit_agility::{CentralServer, CheckAnswer, ClientReport, SigningKey, Status};
 use zeroize::Zeroizing;
 
+use crate::options::{limits, wait};
 use crate::steps::kmip_bytes;
 use crate::store::optional;
 use crate::{
@@ -270,7 +271,10 @@ pub struct kmip_agility_central_options {
     pub cipher_suites: *const c_char,
     /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`; 0: TLS 1.2.
     pub minimum_tls_version: u32,
-    /// How long a whole message may take, in milliseconds; 0: 120 seconds.
+    /// How long a whole message may take, in milliseconds; 0: 120 seconds,
+    /// or `timeout_ms` if that is longer or for ever; negative
+    /// (`(uint64_t)-1`), from 1.3.0 on: no bound beyond `timeout_ms` for
+    /// each read and write.
     ///
     /// A library older than 1.1.0 ignores this field, `cipher_list`,
     /// `cipher_suites` and `minimum_tls_version`, and says nothing.
@@ -290,6 +294,17 @@ pub struct kmip_agility_central_options {
     pub key_passphrase: *const c_char,
     /// The authorities of the clients' certificates, PEM in memory.
     pub ca_pem: kmip_bytes,
+    /// How long to wait for each read and write on a connection, in
+    /// milliseconds; 0: 30 seconds; negative: for ever.
+    pub timeout_ms: i64,
+    /// How long each wait for a connection lasts, in milliseconds, before
+    /// the server waits again; 0: 5 minutes; negative: for as long as it
+    /// takes.
+    pub accept_timeout_ms: i64,
+    /// The largest message accepted, in bytes; 0: 16 MiB.
+    pub max_message_size: usize,
+    /// The deepest nesting accepted; 0: 64 levels; at most 128.
+    pub max_depth: usize,
 }
 
 /// The listener with the certificate of `options`, given in one of the three
@@ -415,19 +430,30 @@ pub unsafe extern "C" fn kmip_agility_central_start(
                 ));
             }
         };
-        if options.message_timeout_ms != 0 {
-            listener =
-                listener.message_timeout(Some(Duration::from_millis(options.message_timeout_ms)));
+        // A negative number, in the unsigned field of 1.1.0, is one past the
+        // largest of an `int64_t`.
+        if let Some(whole) = wait(options.message_timeout_ms.cast_signed()) {
+            listener = listener.message_timeout(whole);
         }
-        let mut builder = CentralServer::builder(folder, listener);
+        if let Some(each) = wait(options.timeout_ms) {
+            listener = listener.timeout(each);
+        }
+        if let Some(accept) = wait(options.accept_timeout_ms) {
+            listener = listener.accept_timeout(accept);
+        }
+        if let Some(limits) = limits(options.max_message_size, options.max_depth) {
+            listener = listener.limits(limits);
+        }
+        // An option at zero is its default.
+        let mut builder = CentralServer::builder(folder, listener)
+            .every(Duration::from_millis(options.every_ms))
+            .ping_every(Duration::from_millis(options.ping_ms))
+            .handshakes(options.handshakes)
+            .handshakes_per_address(options.handshakes_per_address)
+            .handshake_timeout(Duration::from_millis(options.handshake_timeout_ms))
+            .max_connections(options.max_connections);
         if let Some(address) = address {
             builder = builder.address(address);
-        }
-        if options.every_ms != 0 {
-            builder = builder.every(Duration::from_millis(options.every_ms));
-        }
-        if options.ping_ms != 0 {
-            builder = builder.ping_every(Duration::from_millis(options.ping_ms));
         }
         for key in keys {
             builder = builder.signed_by(key);
@@ -437,19 +463,6 @@ pub unsafe extern "C" fn kmip_agility_central_start(
         }
         if let Some(state) = state {
             builder = builder.state(state);
-        }
-        if options.handshakes != 0 {
-            builder = builder.handshakes(options.handshakes);
-        }
-        if options.handshakes_per_address != 0 {
-            builder = builder.handshakes_per_address(options.handshakes_per_address);
-        }
-        if options.handshake_timeout_ms != 0 {
-            builder =
-                builder.handshake_timeout(Duration::from_millis(options.handshake_timeout_ms));
-        }
-        if options.max_connections != 0 {
-            builder = builder.max_connections(options.max_connections);
         }
         let server = builder
             .start()
@@ -534,6 +547,25 @@ pub unsafe extern "C" fn kmip_agility_central_status(
         let status = unsafe { central_at(central) }?.server.status().to_json();
         // SAFETY: checked not null.
         unsafe { *json = text(status).into_raw() };
+        Ok(())
+    })
+}
+
+/// Whether something in `json`, a status of a central server
+/// (`kmip_agility_central_status`, or its `status.json`), needs a person.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_status_has_trouble(
+    json: *const c_char,
+    trouble: *mut bool,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(trouble, "trouble")?;
+        // SAFETY: the header's contract for `json`.
+        let status = Status::from_json(unsafe { str_at(json, "json") }?)
+            .map_err(|why| Failure::argument(format!("json is {why}")))?;
+        // SAFETY: checked not null.
+        unsafe { *trouble = status.has_trouble() };
         Ok(())
     })
 }

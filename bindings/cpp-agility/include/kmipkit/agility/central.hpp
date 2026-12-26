@@ -70,7 +70,7 @@ struct CentralOptions {
     /// however its bytes are spread; 120 seconds by default. Past it the connection is closed, so
     /// that whoever sends a byte now and then cannot hold it. From 1.2.0 on: with a
     /// kmipkit_agility_c older than 1.1.0, which would ignore it, `CentralServer::start` throws
-    /// `Status::Configuration`.
+    /// `Status::Configuration`. Negative: no bound beyond `timeout` (from 1.4.0 on).
     std::chrono::milliseconds message_timeout{0};
     /// The certificate, and the chain after it, in memory (PEM), with `key_pem`. From 1.4.0 on,
     /// with kmipkit_agility_c 1.3.0 or later, as every field after it.
@@ -86,6 +86,16 @@ struct CentralOptions {
     std::optional<Secret> key_passphrase{};
     /// The authorities of the clients' certificates, in memory (PEM).
     std::vector<std::uint8_t> ca_pem{};
+    /// How long to wait for each read and write on a connection, and so for the next request of a
+    /// program; 30 seconds by default. Negative: for ever.
+    std::chrono::milliseconds timeout{0};
+    /// How long each wait for a connection lasts before the server waits again; 5 minutes by
+    /// default. Negative: for as long as it takes.
+    std::chrono::milliseconds accept_timeout{0};
+    /// The largest message accepted, in bytes; 16 MiB by default.
+    std::size_t max_message_size{0};
+    /// The deepest nesting accepted, at most 128; 64 by default.
+    std::size_t max_depth{0};
 };
 
 /// The last version of a policy that a central server sent to a program, and its answer.
@@ -144,6 +154,89 @@ struct ClientReport {
     bool operator==(const ClientReport&) const = default;
 };
 
+/// A policy that a central server publishes (`CentralStatus`).
+struct PolicyStatus {
+    std::string name{};
+    /// The *Unique Identifier* of the version published.
+    std::string version{};
+    std::uint64_t serial{0};
+    /// Whether that version says `deprecated: true`.
+    bool deprecated{false};
+    /// When it was published.
+    std::chrono::sys_seconds since{};
+
+    bool operator==(const PolicyStatus&) const = default;
+};
+
+/// Where a program stands with a policy (`ClientStatus`).
+struct PolicyStanding {
+    enum class State {
+        /// The version published is in force there.
+        Applied,
+        /// The version published says `deprecated: true`, and the policy is no longer applied there.
+        Deprecated,
+        /// It refused the version published.
+        Refused,
+        /// It is no longer given it, and keeps it: signatures, or another policy needs it.
+        Kept,
+        /// It has not answered for the version published yet.
+        Pending,
+        /// A state of a newer library that this package does not know.
+        Other,
+    };
+
+    /// The name of the policy.
+    std::string policy{};
+    State state{State::Other};
+    /// Why, if it is `State::Refused` or `State::Kept`.
+    std::optional<std::string> why{};
+
+    bool operator==(const PolicyStanding&) const = default;
+};
+
+/// Its name: `"APPLIED"`.
+[[nodiscard]] std::string_view to_string(PolicyStanding::State state) noexcept;
+
+/// A program, as one of its connections shows it (`CentralStatus`).
+struct ClientStatus {
+    /// The number of the connection.
+    std::uint64_t number{0};
+    /// The subject of its certificate.
+    std::string identity{};
+    /// The Common Name of its certificate.
+    std::optional<std::string> cn{};
+    /// The line of `clients.yaml` that decides for it, from 1; none if no line matches: it is
+    /// refused.
+    std::optional<std::uint64_t> line{};
+    /// Whether the connection is open.
+    bool connected{false};
+    /// Since when it is connected or, once it ended, since when it is gone.
+    std::chrono::sys_seconds since{};
+    /// Each policy it is given, or keeps, and where it stands.
+    std::vector<PolicyStanding> policies{};
+
+    bool operator==(const ClientStatus&) const = default;
+};
+
+/// What a central server knows, read from the JSON of `CentralServer::status` or of its
+/// `status.json`. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+struct CentralStatus {
+    /// Each policy published, by name.
+    std::vector<PolicyStatus> policies{};
+    /// Each program that listens or listened, and each refused.
+    std::vector<ClientStatus> clients{};
+    /// What is wrong now: files left out, assignments not put in force.
+    std::vector<std::string> problems{};
+    /// Whether something needs a person, as the library says it: a problem, a program that no line
+    /// of `clients.yaml` names, or a policy that a program refused.
+    bool has_trouble{false};
+
+    /// The status that `json` says. Throws `Status::InvalidArgument` if it is not one.
+    [[nodiscard]] static CentralStatus of(std::string_view json);
+
+    bool operator==(const CentralStatus&) const = default;
+};
+
 /// A central server of policies (docs/agility/central-server.md): it serves the policies of its
 /// folder to the programs `clients.yaml` names, by the Common Name of their certificates, and
 /// pushes each new version. It serves on threads of its own until it is closed or destroyed.
@@ -164,7 +257,8 @@ public:
     /// nothing.
     void close() noexcept;
 
-    /// Where it listens (`127.0.0.1:5696`): with port 0 asked for, the port given.
+    /// Where it listens (`127.0.0.1:5696`): with port 0 asked for, the port given. A closed one
+    /// still says it, and its port (from 1.4.0 on).
     [[nodiscard]] std::string address() const;
     [[nodiscard]] std::uint16_t port() const;
 

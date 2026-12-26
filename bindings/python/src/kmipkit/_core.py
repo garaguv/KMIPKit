@@ -117,7 +117,7 @@ class HeaderFields:
             that would answer with more refuses instead
             (`ResultReason.RESPONSE_TOO_LARGE`). It is never said from
             `Options.max_message_size`, which is what the library reads and
-            not what the server writes. 0: not said.
+            not what the server writes. None: not said; 0 is refused.
         attestation_capable: *Attestation Capable Indicator*: whether the
             client is able to produce an attestation, should the server ask
             for one. None: not said.
@@ -133,7 +133,7 @@ class HeaderFields:
             epoch.
     """
 
-    maximum_response_size: int = 0
+    maximum_response_size: int | None = None
     attestation_capable: bool | None = None
     attestation_types: Sequence[int] = ()
     server_correlation_value: str | None = None

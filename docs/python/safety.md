@@ -132,7 +132,7 @@ TypeError: GetRequest.unique_identifier is a str or an Id, not int
 |---|---|---|
 | A number | an `int` (an `IntEnum` is one) within the range of its C type | a `bool`, a `float`, out of range |
 | A boolean | `True` or `False` | anything else, `0` and `1` too |
-| A text | a `str` without a zero byte | `bytes`, a zero byte |
+| A text | a `str` without a zero byte; that of an `Item` can have one | `bytes`, a zero byte |
 | Bytes | `bytes`, `bytearray`, `memoryview` (contiguous) | `str`, a list of numbers |
 | A path | a `str` or an `os.PathLike` | `bytes` |
 | An identifier | a `str` or an `Id` | a number |

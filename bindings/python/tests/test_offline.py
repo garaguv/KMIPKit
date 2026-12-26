@@ -66,6 +66,7 @@ NOT_WRAPPED = {
     "kmip_item_at_mut": "items read from an Item are copies",
     # What the binding knows without asking the library.
     "kmip_listener_is_closed": "Listener.closed says whether close was called",
+    "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
 }
@@ -324,10 +325,25 @@ def test_every_type_of_item() -> None:
     assert mask.value == CryptographicUsageMask.SIGN
     with pytest.raises(ValueError):
         Item.structure(0x12345678)
-    with pytest.raises(ValueError):
-        Item.text(Tag.OBJECT_GROUP, "zero\0byte")
     with pytest.raises(TypeError):
         Item()
+
+
+def test_a_text_with_a_zero_byte_is_written_again() -> None:
+    texts = (Item.text, Item.identifier, Item.reference, Item.name_reference)
+    kinds = [make(Tag.COMMENT, "zero\0byte").type for make in texts]
+    assert kinds == [
+        ItemType.TEXT_STRING,
+        ItemType.IDENTIFIER,
+        ItemType.REFERENCE,
+        ItemType.NAME_REFERENCE,
+    ]
+    for make in texts:
+        item = make(Tag.COMMENT, "zero\0byte")
+        for encoding in (Encoding.TTLV, Encoding.JSON):
+            read = Item.decode(item.encode(encoding), encoding)
+            assert read == item and read.get_text() == "zero\0byte"
+            assert read.encode(encoding) == item.encode(encoding)
 
 
 @pytest.mark.parametrize("encoding", [Encoding.TTLV, Encoding.JSON, Encoding.XML])
@@ -699,3 +715,37 @@ def test_a_certificate_has_no_key_bytes_and_the_error_says_what_to_read() -> Non
     assert raised.value.hint is not None and "Certificate Value" in raised.value.hint
     value = certificate.child(Tag.CERTIFICATE_VALUE)
     assert value is not None and value.get_bytes() == b"\x30\x00"
+
+
+def test_a_pool_checks_a_request_without_a_connection() -> None:
+    asked = []
+
+    def hook(message: Item) -> kmipkit.Verdict:
+        asked.append(message)
+        return kmipkit.Send()
+
+    # Nobody listens there.
+    given = Options(
+        host="localhost",
+        port=1,
+        versions=[constants.Version.V2_0, constants.Version.V2_1],
+        request_hook=hook,
+    )
+    ask = operations.GetRequest(unique_identifier="a-key")
+    with kmipkit.Pool(given, 1) as pool:
+        pool.validate_request(ask)
+        assert "a-key" in pool.preview_request(ask)
+        assert len(asked) == 2
+        with pytest.raises(kmipkit.InvalidRequest) as not_in:
+            pool.validate_request(operations.GetRequest(unique_identifier=Id.name("a-key")))
+        assert not_in.value.is_not_in_version
+        assert pool.idle == 0
+    with pytest.raises(kmipkit.ClosedError):
+        pool.preview_request(ask)
+
+
+def test_a_pool_of_an_older_library_checks_no_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    with kmipkit.Pool(Options(host="localhost"), 1) as pool:
+        monkeypatch.setattr(_library, "_missing", frozenset({"1.4.0"}))
+        with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+            pool.validate_request(operations.GetRequest())

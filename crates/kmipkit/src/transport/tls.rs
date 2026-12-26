@@ -409,6 +409,7 @@ impl TlsConfig {
         for (name, timeout) in [
             ("timeout", self.timeout),
             ("connect_timeout", self.time_to_connect()),
+            ("exchange_timeout", self.exchange_timeout),
         ] {
             if timeout == Some(Duration::ZERO) {
                 return Err(Error::Configuration(format!(

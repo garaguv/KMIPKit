@@ -89,6 +89,10 @@ func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.
 If the cancellation says *Completed*, the key was made after all:
 [Cancel](cancel.md#advanced-example) shows what to do then.
 
+The answer of *Poll* does not say in which version it was written, so it is read
+in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
+came with it are in the response (`Extensions`).
+
 <!-- generated: reference -->
 
 ## The request

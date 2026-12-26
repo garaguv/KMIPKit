@@ -181,12 +181,24 @@ unsafe fn values<T>(list: &kmip_list<T>) -> &[T] {
 }
 
 /// How long to wait: 0 is the default, negative no limit.
-fn wait(milliseconds: i64) -> Option<Option<Duration>> {
+pub(crate) fn wait(milliseconds: i64) -> Option<Option<Duration>> {
     match milliseconds {
         0 => None,
         ..0 => Some(None),
         1.. => Some(Some(Duration::from_millis(milliseconds.unsigned_abs()))),
     }
+}
+
+/// The limits of a message, if one is given; 0 is the default of each.
+pub(crate) fn limits(max_message_size: usize, max_depth: usize) -> Option<Limits> {
+    let mut limits = Limits::default();
+    if max_message_size != 0 {
+        limits.max_message_size = max_message_size;
+    }
+    if max_depth != 0 {
+        limits.max_depth = max_depth;
+    }
+    (max_message_size != 0 || max_depth != 0).then_some(limits)
 }
 
 fn not_one_of(field: &str, constants: &str) -> Failure {
@@ -522,14 +534,7 @@ pub(crate) unsafe fn builder(
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         builder = builder.exchange_timeout(timeout);
     }
-    if options.max_message_size != 0 || options.max_depth != 0 {
-        let mut limits = Limits::default();
-        if options.max_message_size != 0 {
-            limits.max_message_size = options.max_message_size;
-        }
-        if options.max_depth != 0 {
-            limits.max_depth = options.max_depth;
-        }
+    if let Some(limits) = limits(options.max_message_size, options.max_depth) {
         builder = builder.limits(limits);
     }
     let password = text(options.password, "password")?.map(Secret::new);

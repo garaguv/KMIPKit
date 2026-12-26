@@ -471,6 +471,8 @@ use std::time::Duration;
 client.ping().timeout(Some(Duration::from_secs(2))).send()?;
 ```
 
+`None` is no limit, and a time of zero is refused before anything is sent.
+
 When it passes the call fails with kind `Timeout` and the connection is
 closed; the server may still do what was asked. A transport of the program's
 own limits one exchange only if it implements

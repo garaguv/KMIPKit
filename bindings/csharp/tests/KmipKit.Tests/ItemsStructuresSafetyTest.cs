@@ -89,6 +89,27 @@ public sealed class ItemsStructuresSafetyTest
 
     /// <summary>An item read within limits of the program's own: its size in bytes, and how deep it nests.</summary>
     [Fact]
+    public void ATextWithANulIsWrittenAgain()
+    {
+        // An item that was read is written again, though C text cannot hold what is in it.
+        foreach (Item text in new[]
+                 {
+                     Item.Text(Tag.Comment, "a\0b"), Item.Identifier(Tag.Comment, "a\0b"),
+                     Item.Reference(Tag.Comment, "a\0b"), Item.NameReference(Tag.Comment, "\0"),
+                 })
+        {
+            Item item = Item.Structure(Tag.Attributes, text);
+            foreach (var encoding in new[] { Encoding.Ttlv, Encoding.Json })
+            {
+                byte[] bytes = item.Encode(encoding);
+                Item read = Item.Decode(encoding, bytes);
+                Assert.Equal(item, read);
+                Assert.Equal(bytes, read.Encode(encoding));
+            }
+        }
+    }
+
+    [Fact]
     public void AnItemIsReadWithinLimits()
     {
         TestServer.EnsureLibraryLoaded();

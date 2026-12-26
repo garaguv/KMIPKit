@@ -19,6 +19,7 @@ use kmipkit::protocol::message::{
 use kmipkit::protocol::operations::{Payload, QueryRequest};
 use kmipkit::spec::{Operation, ResultReason};
 use kmipkit::transport::Transport;
+use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsTransport;
 use kmipkit::{Client, Version, ttlv};
 use kmipkit_agility::{
@@ -1244,6 +1245,54 @@ fn the_assignments_and_the_state_may_be_outside_the_folder() {
     assert!(own.join("kept").join("journal.jsonl").exists());
     // The folder of the policies is only read.
     assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 2);
+}
+
+#[test]
+fn an_option_at_zero_is_one_not_given() {
+    let made = |builder: kmipkit_agility::CentralBuilder| format!("{builder:?}");
+    let builder = || CentralServer::builder("policies", ListenerConfig::new());
+    let (zero, short) = (Duration::ZERO, Duration::from_micros(1));
+    let zeros = builder()
+        .every(zero)
+        .ping_every(zero)
+        .handshakes(0)
+        .handshakes_per_address(0)
+        .handshake_timeout(zero)
+        .max_connections(0);
+    assert_eq!(made(zeros), made(builder()));
+    // Too short, and not zero: the shortest there is.
+    let shortest = kmipkit_agility::SHORTEST_INTERVAL;
+    assert_eq!(
+        made(builder().every(short).ping_every(short)),
+        made(builder().every(shortest).ping_every(shortest))
+    );
+}
+
+/// The listener's own times and limits are the server's.
+#[test]
+fn the_limits_of_its_listener_are_kept() {
+    let certificates = Certificates::new();
+    let folder = folder("listener-limits");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    everyone(&folder, &["payments"]);
+    let mut limits = kmipkit::ttlv::Limits::default();
+    limits.max_message_size = 32;
+    let listener = ListenerConfig::new()
+        .identity_pem(
+            certificates.server.certificate_pem(),
+            certificates.server.key_pem(),
+        )
+        .ca_pem(certificates.authority.certificate_pem())
+        .limits(limits);
+    let server = CentralServer::builder(&folder, listener)
+        .address("127.0.0.1:0")
+        .start()
+        .unwrap();
+    let connected = Client::builder("localhost")
+        .port(server.local_addr().port())
+        .tls(certificates.config())
+        .connect();
+    assert!(connected.is_err(), "a message past the limit was answered");
 }
 
 #[test]

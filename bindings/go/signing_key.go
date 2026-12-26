@@ -233,7 +233,6 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 		return nil, signingRefused("RSA-OAEP with another hash than SHA-1, SHA-256, SHA-384 and SHA-512")
 	}
 	if d.key.privateKey == "" {
-		// TextID("") is no identifier, and a server would take the last one of the connection.
 		return nil, signingRefused("the private key has an empty identifier")
 	}
 	parameters := &CryptographicParameters{

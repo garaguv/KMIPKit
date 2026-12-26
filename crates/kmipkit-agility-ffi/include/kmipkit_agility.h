@@ -978,6 +978,13 @@ typedef struct kmip_agility_encrypted {
      * TTLV (kmip_item_encode); null: the key's own.
      */
     kmip_bytes cryptographic_parameters;
+    /**
+     * What `unique_identifier` is, as the `kind` of a kmip_id: KMIP_ID_TEXT
+     * (0) or, of KMIP 3.0, KMIP_ID_REFERENCE. From 1.3.0 on: an older
+     * library refuses a kind that is not 0. In a structure of a step, look at
+     * it only if `size` reaches it; it is KMIP_ID_TEXT otherwise.
+     */
+    uint32_t identifier_kind;
 } kmip_agility_encrypted;
 
 /** A key to sign with: the one in use of a name, made by a recipe. */
@@ -1005,6 +1012,8 @@ typedef struct kmip_agility_signature {
      * identifier: somebody else may choose a weak hash.
      */
     kmip_bytes cryptographic_parameters;
+    /** What `public_key` is, as `identifier_kind` of kmip_agility_encrypted. */
+    uint32_t public_key_kind;
 } kmip_agility_signature;
 
 /** The three ready to be filled. */
@@ -1089,6 +1098,10 @@ typedef struct kmip_agility_renewal {
      * Activation Date.
      */
     kmip_bytes attributes;
+    /** What `certificate` is, as `identifier_kind` of kmip_agility_encrypted. */
+    uint32_t certificate_kind;
+    /** What `public_key` is, in the same way. */
+    uint32_t public_key_kind;
 } kmip_agility_renewal;
 
 /** A kmip_agility_renewal ready to be filled. */
@@ -2682,7 +2695,9 @@ typedef struct kmip_agility_central_options {
      * How long a whole message may take on a connection, in milliseconds,
      * however its bytes are spread, a client's or the server's to it: past
      * it, the connection is closed, so that whoever sends a byte now and
-     * then cannot hold it. 0: 120 seconds.
+     * then cannot hold it. 0: 120 seconds, or timeout_ms if that is longer
+     * or for ever; negative ((uint64_t)-1), from 1.3.0 on: no bound beyond
+     * timeout_ms for each read and write.
      */
     uint64_t message_timeout_ms;
     /**
@@ -2706,6 +2721,22 @@ typedef struct kmip_agility_central_options {
     const char *key_passphrase;
     /** The authorities of the clients' certificates, PEM in memory. */
     kmip_bytes ca_pem;
+    /**
+     * How long to wait for each read and write on a connection, in
+     * milliseconds, and so for a client's next request. 0: 30 seconds;
+     * negative: for ever.
+     */
+    int64_t timeout_ms;
+    /**
+     * How long each wait for a connection lasts, in milliseconds, before the
+     * server waits again: nothing else is seen of it. 0: 5 minutes;
+     * negative: for as long as it takes.
+     */
+    int64_t accept_timeout_ms;
+    /** The largest message accepted, in bytes. 0: 16 MiB. */
+    size_t max_message_size;
+    /** The deepest nesting accepted. 0: 64 levels. At most 128: more is taken as 128. */
+    size_t max_depth;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */
@@ -2757,13 +2788,32 @@ kmip_status kmip_agility_central_policies(
     kmip_agility_error **error);
 
 /**
- * What it knows now, in the JSON of its status.json (the policies, their
- * state, the clients and what each was sent), for the caller to free with
- * kmip_agility_string_free.
+ * What it knows now, in the JSON of its status.json, for the caller to free
+ * with kmip_agility_string_free: an object with "policies", "clients" and
+ * "problems", a list of texts. Each policy has its "name", the "version"
+ * published (its Unique Identifier), its "serial", its "state" ("in force" or
+ * "deprecated") and "since", in seconds since 1970. Each client has its
+ * "number", its "identity", its "cn", the "line" of clients.yaml that decides
+ * for it (null: none, and it is refused), "connected", "since" and "policies":
+ * for each, "policy", "state" ("applied", "deprecated", "refused", "kept" or
+ * "pending") and, if "refused" or "kept", "why". Another key, or another
+ * state, may be added.
  */
 kmip_status kmip_agility_central_status(
     const kmip_agility_central *central,
     char **json,
+    kmip_agility_error **error);
+
+/**
+ * Whether something in `json`, what kmip_agility_central_status gave or the
+ * text of a status.json, needs a person: `trouble` receives true if there is
+ * a problem, a program that no line of clients.yaml names, or a policy that a
+ * program refused. KMIP_STATUS_INVALID_ARGUMENT if `json` is not a status.
+ * From 1.3.0 on.
+ */
+kmip_status kmip_agility_status_has_trouble(
+    const char *json,
+    bool *trouble,
     kmip_agility_error **error);
 
 /**

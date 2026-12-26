@@ -382,6 +382,32 @@ test('a pool closed by the getters of its new settings is freed after they are s
   assert.equal(freed.mock.callCount(), 1);
 });
 
+test('a pool checks a request without a connection', async () => {
+  let asked = 0;
+  // Nobody listens there.
+  const pool = await Pool.connect(
+    {
+      host: 'localhost',
+      port: 1,
+      versions: [Version.V2_0, Version.V2_1],
+      requestHook: () => {
+        asked += 1;
+        return 'send';
+      },
+    },
+    1,
+  );
+  const ask = new k.GetRequest({ uniqueIdentifier: 'a-key' });
+  await pool.validateRequest(ask);
+  assert.match(await pool.previewRequest(ask), /a-key/);
+  assert.equal(asked, 2);
+  const byName = new k.GetRequest({ uniqueIdentifier: k.Id.byName('a-key') });
+  await assert.rejects(pool.validateRequest(byName), k.InvalidRequest);
+  assert.equal(pool.idle, 0);
+  await pool.close();
+  await assert.rejects(pool.validateRequest(ask), k.StateError);
+});
+
 test('the hook a check in progress asks is kept until it ends', async (t) => {
   const released = t.mock.method(addon(), 'release');
   const pool = closing(await AsyncPool.connect(server.options(), 1));
@@ -639,7 +665,19 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   const results = await client.sendBatch(batch);
   said(results.get(first));
   assert.ok(unsupported(results.error(unknown)));
-  assert.ok(results.get(query).operations!.length > 0);
+  const { operations } = results.get(query);
+  assert.ok(operations!.length > 0);
+  assert.throws(() => results.payload(query), /get gives it/);
+  said(results.payload(first));
+  assert.throws(() => results.payload(unknown), unsupported);
+  assert.throws(() => results.payload(new Batch().addOperation(ECHO)), RangeError);
+  for (const standard of [k.Operation.GET, 0x7fffffff, 0x90000000]) {
+    assert.throws(
+      () => batch.addOperation(standard),
+      (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
+    );
+  }
+  assert.equal(batch.length, 3);
 
   // What the connection says, a call says over it.
   const careful = await Client.connect(server.options({ headerFields }));
@@ -701,6 +739,70 @@ test('the fields of a vendor go in one request of a batch', async () => {
   assert.ok(items[2]!.child(Tag.EPHEMERAL));
 });
 
+test('the payload of a response that cannot be read', async () => {
+  const operation = (type: number) =>
+    Buffer.from([0x42, 0, 0x5c, type, 0, 0, 0, 4, 0, 0, 0, k.Operation.DISCOVER_VERSIONS]);
+  // An Operation in the answer of a Query is an Integer.
+  const transport: k.Transport = {
+    async exchange(request) {
+      const { response } = await k.respond({}, request);
+      operation(2).copy(response, response.indexOf(operation(5)));
+      return response;
+    },
+  };
+  const batch = new Batch();
+  const query = batch.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const read = batch.discoverVersions();
+  const over = await Client.over(transport, Version.V2_1);
+  const results = await over.sendBatch(batch);
+  await over.close();
+  assert.throws(() => results.get(query), k.InvalidResponse);
+  assert.ok([...results.payload(query)].some((each) => each.type === k.ItemType.INTEGER));
+  assert.throws(() => results.payload(read), /get gives it/);
+});
+
+test('a batch has a copy of what is added', async () => {
+  const sent: k.Item[] = [];
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request));
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const attributes = new k.Attributes().addName('first');
+  const queryFunctions: k.QueryFunction[] = [k.QueryFunction.QUERY_OPERATIONS];
+  const secret = Buffer.from('secret');
+  const field = Item.structure(0x54ffff, Item.integer(0x54fffe, 1));
+  const batch = new Batch();
+  const destroy = new k.DestroyRequest({ uniqueIdentifier: 'k1' });
+  const destroyed = batch.add(destroy);
+  batch.create(k.ObjectType.SYMMETRIC_KEY, { attributes });
+  batch.query({ queryFunctions });
+  const encrypted = batch.add(new k.EncryptRequest({ uniqueIdentifier: 'k1', data: secret }));
+  batch.extensions(destroyed, [field]);
+  batch.addOperation(0x80000001, [field]);
+  destroy.uniqueIdentifier = null;
+  attributes.addContactInformation('later');
+  queryFunctions.push(k.QueryFunction.QUERY_OBJECTS);
+  field.add(Item.integer(0x54fffe, 2));
+  const over = await Client.over(transport, Version.V2_1);
+  await over.sendBatch(batch);
+  await over.close();
+  const payloads = sent[0]!
+    .children(Tag.BATCH_ITEM)
+    .map((each) => each.child(Tag.REQUEST_PAYLOAD)!);
+  assert.equal(payloads[0]!.child(Tag.UNIQUE_IDENTIFIER)!.value, 'k1');
+  assert.equal(payloads[0]!.child(0x54ffff)!.length, 1);
+  assert.equal(payloads[1]!.child(Tag.ATTRIBUTES)!.length, 1);
+  assert.equal(payloads[2]!.length, 1);
+  assert.equal(payloads[4]!.child(0x54ffff)!.length, 1);
+  // But for a buffer, which is the program's to erase.
+  assert.equal((encrypted.request as unknown as { data: unknown }).data, secret);
+  // Its signal is the one of `AsyncPool.sendBatch`.
+  // @ts-expect-error It is not one of its options.
+  assert.throws(() => new Batch({ signal: AbortSignal.abort() }), TypeError);
+});
+
 test('the fields of the header a program says arrive', async () => {
   const sent: k.Item[] = [];
   const transport: k.Transport = {
@@ -741,6 +843,9 @@ test('the fields of the header a program says arrive', async () => {
   const newer = await Client.over(transport, Version.V3_0);
   await assert.rejects(newer.sendBatch(batch), k.InvalidRequest);
   await assert.rejects(newer.send(query, { headerFields: { nothing: 1 } as never }), TypeError);
+  for (const maximumResponseSize of [0, -1]) {
+    await assert.rejects(newer.send(query, { headerFields: { maximumResponseSize } }), RangeError);
+  }
   assert.equal(sent.length, 3);
   await newer.close();
 });

@@ -399,6 +399,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_listener_address
 #pragma weak kmip_item_decode_with
 #pragma weak kmip_item_describe_naming
+#pragma weak kmip_item_text_of
 #pragma weak kmip_listener_incoming
 #pragma weak kmip_message_length
 #pragma weak kmip_incoming_peer
@@ -797,6 +798,11 @@ int kmipkit_go_item_describe_naming_present(void)
 char *kmipkit_go_item_describe_naming(const kmip_item *item, const kmip_naming *names)
 {
     return KMIPKIT_GO_C(kmip_item_describe_naming)(item, names);
+}
+
+kmip_item *kmipkit_go_item_text_of(uint32_t tag, uint32_t item_type, const char *text, size_t len)
+{
+    return KMIPKIT_GO_C(kmip_item_text_of)(tag, item_type, text, len);
 }
 
 int kmipkit_go_listener_incoming_present(void)

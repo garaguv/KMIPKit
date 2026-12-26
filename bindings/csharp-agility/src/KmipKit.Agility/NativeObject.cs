@@ -226,4 +226,7 @@ internal static class Given
         ArgumentOutOfRangeException.ThrowIfLessThan(given, TimeSpan.Zero, name);
         return given == TimeSpan.Zero ? 0 : (ulong)Math.Max(1, given.Ticks / TimeSpan.TicksPerMillisecond);
     }
+
+    /// <summary>The same of one that may have no limit: any negative one is that.</summary>
+    internal static long Limit(TimeSpan? time) => time < TimeSpan.Zero ? -1 : (long)Millis(time);
 }

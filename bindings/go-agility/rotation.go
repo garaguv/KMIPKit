@@ -38,6 +38,7 @@ import "C"
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -249,18 +250,67 @@ type Inventory struct {
 	Keys []InventoryKey `json:"keys"`
 	// Complete is false if the server did not give every key it says it has.
 	Complete bool `json:"complete"`
-	// JSON is the library's JSON of it, which CSV and CBOM write out (from
-	// 1.1.0 on).
+	// JSON is the library's JSON of it, as it was read (from 1.1.0 on). CSV and
+	// CBOM do not look at it: they write the Keys there are.
 	JSON string `json:"-"`
 }
 
-// CSV is the inventory as CSV: a header, then a row for each key. No
+// written is the JSON the library reads, of the keys there are now.
+func (i *Inventory) written() (string, error) {
+	keys := make([]map[string]json.RawMessage, len(i.Keys))
+	for index, key := range i.Keys {
+		var err error
+		if keys[index], err = fieldsOf(key); err != nil {
+			return "", err
+		}
+		if key.MadeUnder == MadeUnderNotAsked {
+			for _, name := range []string{"made_under", "policies", "recipe", "today", "due"} {
+				delete(keys[index], name)
+			}
+			continue
+		}
+		today, err := fieldsOf(key.Today)
+		if err != nil {
+			return "", err
+		}
+		if keys[index]["today"], err = json.Marshal(today); err != nil {
+			return "", err
+		}
+	}
+	text, err := json.Marshal(map[string]any{"complete": i.Complete, "keys": keys})
+	return string(text), err
+}
+
+// fieldsOf are the fields of value in JSON, as the library writes them: null
+// for the text that is not known, which Go says with "", and an empty array for
+// a nil one.
+func fieldsOf(value any) (map[string]json.RawMessage, error) {
+	text, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(text, &fields); err != nil {
+		return nil, err
+	}
+	for name, field := range fields {
+		switch {
+		case string(field) == `""` && name != "unique_identifier":
+			fields[name] = json.RawMessage("null")
+		case string(field) == "null" && (name == "names" || name == "alternative_names" || name == "policies"):
+			fields[name] = json.RawMessage("[]")
+		}
+	}
+	return fields, nil
+}
+
+// CSV is the Keys as CSV: a header, then a row for each. No
 // request is sent. From 1.1.0 on.
 func (i *Inventory) CSV() (string, error) {
 	return i.export(C.KMIP_AGILITY_EXPORT_CSV)
 }
 
-// CBOM is the inventory as a CycloneDX 1.6 CBOM in JSON. No request is
+// CBOM is the Keys as a CycloneDX 1.6 CBOM in JSON. No request is
 // sent. From 1.1.0 on.
 func (i *Inventory) CBOM() (string, error) {
 	return i.export(C.KMIP_AGILITY_EXPORT_CBOM)
@@ -278,7 +328,15 @@ func (i *Inventory) CBOMWith(certificates *CertificateInventory) (string, error)
 	}
 	var texts cstrings
 	defer texts.free()
-	keys, others := texts.text(i.JSON), texts.text(certificates.JSON)
+	mine, err := i.written()
+	if err != nil {
+		return "", err
+	}
+	theirs, err := certificates.written()
+	if err != nil {
+		return "", err
+	}
+	keys, others := texts.text(mine), texts.text(theirs)
 	if texts.err != nil {
 		return "", texts.err
 	}
@@ -307,7 +365,11 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 	}
 	var texts cstrings
 	defer texts.free()
-	c := texts.text(i.JSON)
+	written, err := i.written()
+	if err != nil {
+		return "", err
+	}
+	c := texts.text(written)
 	if texts.err != nil {
 		return "", texts.err
 	}

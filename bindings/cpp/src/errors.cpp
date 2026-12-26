@@ -11,9 +11,6 @@ namespace kmipkit {
 
 namespace {
 
-/// The status of a request that was cancelled, thrown as a `CancelledError`.
-constexpr auto kCancelled = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
-
 std::string format_what(const Error::Fields& f) {
     std::string out = f.message;
     if (!f.hint.empty()) {
@@ -136,6 +133,8 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     values.profile_line = v->profile_line;
     values.profile_column = v->profile_column;
     values.profile_key = get_text(v->profile_key);
+    values.missing = v->missing;
+    values.unexpected = v->unexpected;
     return values;
 }
 
@@ -193,10 +192,6 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
 }
 
 [[noreturn]] void throw_fields(Error::Fields fields) {
-    if (fields.kind == kCancelled) {
-        fields.kind = ErrorKind::Timeout;
-        throw CancelledError(std::move(fields));
-    }
     switch (fields.kind) {
     case ErrorKind::Configuration: throw ConfigurationError(std::move(fields));
     case ErrorKind::Connection: throw ConnectionError(std::move(fields));
@@ -214,6 +209,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
     case ErrorKind::Refused: throw RefusedError(std::move(fields));
     case ErrorKind::Integrity: throw IntegrityError(std::move(fields));
     case ErrorKind::InvalidArgument: throw InvalidArgumentError(std::move(fields));
+    case ErrorKind::Cancelled: throw CancelledError(std::move(fields));
     case ErrorKind::Internal:
     case ErrorKind::Ok:
     default: throw InternalError(std::move(fields));
@@ -250,7 +246,7 @@ std::exception_ptr binding_error(ErrorKind kind, const std::string& message, std
 std::exception_ptr cancelled_error() {
     try {
         auto fields = make_library_fields(
-            kCancelled, "the request was cancelled before it was sent", {});
+            ErrorKind::Cancelled, "the request was cancelled before it was sent", {});
         fields.nothing_was_sent = true;
         throw_fields(std::move(fields));
     } catch (...) {

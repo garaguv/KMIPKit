@@ -79,11 +79,31 @@ does not say the same in all:
 | Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
 | C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
 
+`exchange_timeout`, of the connection, a batch or one call, follows the first
+two columns: Rust, Java, C# and C++ refuse zero (Rust from 1.4.0 on), and in C,
+Python, Go and Node.js it is not given. No limit is `None` in Rust and a
+negative number in the rest.
+
 In the last row a field left at 0 is one not given. To not wait for a
 connection, every language has `try_get` (`tryGet`, `TryGet`).
 
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.
+
+The longest wait of a retry (`max_delay`) of zero is no wait in Rust, one
+millisecond in Java and C#, and the default, 30 seconds, in C, C++, Python, Go
+and Node.js. To repeat without waiting, in every language, give no `delay`:
+that is the default.
+
+A pool of size zero has one connection in Rust; the other languages refuse it.
+
+The times of a [listener](#listeners):
+
+| | Zero in `timeout`, `handshake_timeout`, `message_timeout` | Zero in `accept_timeout` |
+|---|---|---|
+| Rust | Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on) | Does not wait: takes who has already connected |
+| Java, C#, C++ | Refused | Refused |
+| C, Python, Go, Node.js | The default | The default |
 
 ## Retries
 
@@ -117,7 +137,7 @@ it*: the library cannot know, so it does not assume it.
 |---|---|---|---|
 | `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. | The program must not speak one of them, for example 3.0 while it is a draft. |
 | `.version(v)` | agreed with the server | One KMIP version, without asking. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
-| `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
+| `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels; so is 0, in every language | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
 | `TlsConfig::minimum_version(TlsVersion::...)` | TLS 1.2 | The oldest TLS accepted. KMIP allows none older, so none is offered. | Only TLS 1.3 is allowed. |
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
 | `TlsConfig::cipher_list` / `cipher_suites` | OpenSSL's | The TLS 1.2 cipher suites and the TLS 1.3 ones. | A policy names the suites allowed. |
@@ -140,6 +160,9 @@ them, field by field (from 1.4.0 on).
 | `attestation_capable`, `attestation_type` | not sent | Whether the client can produce an attestation, and of which kinds. | The server asks for one. |
 | `server_correlation_value` | not sent | The text a server gave for its logs. | A request goes with an earlier answer. |
 | `time_stamp` | only in a *Put* and a *Notify* | The time of the request. | The server wants it, or its clock and the program's are to be compared. |
+
+A *Maximum Response Size* of 0 is refused before anything is sent. In C and Go,
+where a field left at 0 is one not given, it is not sent.
 
 *Maximum Response Size* is not taken from `.limits(...)`: `max_message_size`
 is what the library reads, a guard against a broken server, in the encoding
@@ -357,10 +380,17 @@ installs it; without it, nothing here exists. The Rust names, as in
 
 The settings of the central server, the program `kmipkit-agility-server`,
 are on [its page](agility/central-server.md#running-it). A central server
-inside a program also chooses its minimum TLS version, its cipher list and
-its cipher suites, with the names and the defaults of
+inside a program also chooses its minimum TLS version, its cipher list, its
+cipher suites, how long it waits for each read and write and for a connection,
+how long a whole message may take, and the largest message and the deepest
+nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
 the other languages, in its own options.
+
+**Zero, and not given**, are the same in these settings, in every language: a
+time, a number or a size of zero is the default, and an interval of zero for
+`StoreBuilder::every` is no periodic refresh. An interval above zero and under
+10 ms is 10 ms.
 
 In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`,
 `VerifyOptions` and `CentralOptions` ([the page](cpp/agility.md)).

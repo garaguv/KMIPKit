@@ -17,12 +17,12 @@ func TestRetryDelaysRoundUp(t *testing.T) {
 		{1500 * time.Microsecond, 1}, {2 * time.Second, 2000},
 	}
 	for _, c := range cases {
-		ms, err := retryMilliseconds("Retry.MaxDelay", c.delay)
+		ms, err := wholeMilliseconds("Retry.MaxDelay", c.delay)
 		if err != nil || ms != c.ms {
 			t.Errorf("%v: %d ms, %v; want %d ms", c.delay, ms, err, c.ms)
 		}
 	}
-	if _, err := retryMilliseconds("Retry.Delay", -time.Second); !errors.Is(err, StatusInvalidArgument) {
+	if _, err := wholeMilliseconds("Retry.Delay", -time.Second); !errors.Is(err, StatusInvalidArgument) {
 		t.Errorf("a negative delay: %v", err)
 	}
 }

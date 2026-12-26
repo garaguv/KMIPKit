@@ -1,14 +1,15 @@
 // The certificates of a server: which end soon, and their renewal
 // (docs/certificates.md). They need no `Guard`.
 
-import type { AsyncPool, Client, State } from 'kmipkit';
+import type { AsyncPool, Client, Identifier, State } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { fields, list, long, number, present, text } from 'kmipkit/internal';
+import { fields, list, long, number, present } from 'kmipkit/internal';
 
+import { written } from './checks.ts';
 import * as ffi from './ffi.ts';
 import { lib } from './library.ts';
-import { lendBytes } from './migration.ts';
+import { lendBytes, namedToC } from './migration.ts';
 import type { RotationProblem } from './rotation.ts';
 import { problemsOf, runSteps } from './rotation.ts';
 
@@ -56,7 +57,7 @@ export interface CertificateInventory {
   readonly certificates: readonly InventoryCertificate[];
   /** False if the server did not give every certificate it says it has. */
   readonly complete: boolean;
-  /** The library's JSON of it, for `Inventory.cbom` (from 1.4.0 on); a copy of this does not have it. */
+  /** The library's JSON of it, as it was read (from 1.4.0 on); a copy of this does not have it. */
   readonly json?: string | null;
 }
 
@@ -113,8 +114,9 @@ export interface RenewalOptions {
   /** After how many seconds the new one is *Active* in the server; at once by default. */
   offset?: number | null | undefined;
   /** The public key of a new pair in the server, for a certificate of another key (*Certify*); the
-   * same key by default (*Re-certify*). */
-  publicKey?: string | null | undefined;
+   * same key by default (*Re-certify*). An `Id.reference` if it is a *Reference* of KMIP 3.0, as the
+   * certificate may be (from 1.4.0 on). */
+  publicKey?: Identifier | null | undefined;
   /** A PKCS#10 request, DER or PEM; not together with `publicKey`. If its key is that of the
    * certificate it is a *Re-certify*, otherwise a *Certify*. */
   certificateRequest?: Uint8Array | null | undefined;
@@ -146,21 +148,24 @@ const RENEWAL: ReadonlySet<string> = new Set([
  */
 export async function renewCertificate(
   client: Client | AsyncPool,
-  certificate: string,
+  certificate: Identifier,
   options: RenewalOptions = {},
 ): Promise<Renewed> {
   const given = fields(options, RENEWAL, 'RenewalOptions');
   const attributes = present(given.attributes) ? list(given.attributes, 'attributes') : [];
   const start = (arena: Arena, out: Pointer, error: Pointer) => {
+    const [old, kind] = namedToC(certificate, arena, 'certificate');
     const c = arena
       .struct(ffi.kmip_agility_renewal)
-      .set('certificate', arena.text(text(certificate, 'certificate')));
+      .set('certificate', old)
+      .set('certificate_kind', kind);
     if (given.offset !== undefined && given.offset !== null) {
       const seconds = number(given.offset, 'uint32_t', 'offset');
       c.set('offset', arena.cell('u').set('value', seconds).address);
     }
     if (given.publicKey !== undefined && given.publicKey !== null) {
-      c.set('public_key', arena.text(text(given.publicKey, 'publicKey')));
+      const [key, what] = namedToC(given.publicKey, arena, 'publicKey');
+      c.set('public_key', key).set('public_key_kind', what);
     }
     lendBytes(given.certificateRequest, c.get('certificate_request'), arena, 'certificateRequest');
     if (attributes.length > 0) {
@@ -199,6 +204,32 @@ interface CertificateJson {
   signature_algorithm?: string | null;
   key_algorithm?: string | null;
   key_length?: number | null;
+}
+
+/** The JSON the library reads, of the certificates there are now. */
+export function certificatesJson({ certificates, complete }: CertificateInventory): string {
+  const seconds = (date: Date | null) => (date === null ? null : Math.floor(+date / 1000));
+  return written({
+    complete,
+    certificates: certificates.map((its): CertificateJson => ({
+      unique_identifier: its.uniqueIdentifier,
+      names: [...its.names],
+      state: its.state,
+      subject: its.subject,
+      alternative_names: [...its.alternativeNames],
+      issuer: its.issuer,
+      serial_number: its.serialNumber,
+      not_before: seconds(its.notBefore),
+      not_after: seconds(its.notAfter),
+      public_key: its.publicKey,
+      replaced_by: its.replacedBy,
+      expiring: its.expiring,
+      error: its.error,
+      signature_algorithm: its.signatureAlgorithm ?? null,
+      key_algorithm: its.keyAlgorithm ?? null,
+      key_length: its.keyLength ?? null,
+    })),
+  });
 }
 
 function certificateOf(value: CertificateJson): InventoryCertificate {

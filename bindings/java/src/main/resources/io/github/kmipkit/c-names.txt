@@ -1878,6 +1878,7 @@ kmip_envelope_accept_any_key	Envelope.acceptAnyKey()
 kmip_envelope_clear_data_keys	Envelope.clearDataKeys()
 kmip_envelope_info	Envelope.info
 kmip_envelope_info_file	Envelope.info
+kmip_envelope_key	Envelope.key()
 kmip_envelope_open	Envelope.open
 kmip_envelope_open_file	Envelope.openFile
 kmip_envelope_open_stream	Envelope.openStream
@@ -1907,6 +1908,7 @@ kmip_error_values.found_type	ErrorValues.foundType()
 kmip_error_values.item_name	ErrorValues.itemName()
 kmip_error_values.item_path	ErrorValues.itemPath()
 kmip_error_values.kmip_version	ErrorValues.kmipVersion()
+kmip_error_values.missing	ErrorValues.missing()
 kmip_error_values.parent_tag	ErrorValues.parentTag()
 kmip_error_values.problem	ErrorValues.problem()
 kmip_error_values.product	ErrorValues.product()
@@ -1923,6 +1925,7 @@ kmip_error_values.tag	ErrorValues.tag()
 kmip_error_values.ttlv_offset	ErrorValues.ttlvOffset()
 kmip_error_values.ttlv_problem	ErrorValues.ttlvProblem()
 kmip_error_values.ttlv_value	ErrorValues.ttlvValue()
+kmip_error_values.unexpected	ErrorValues.unexpected()
 kmip_error_values.unreadable_attributes	ErrorValues.unreadableAttributes()
 kmip_error_values.waited_ms	ErrorValues.waited()
 kmip_event	Event

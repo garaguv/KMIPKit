@@ -27,6 +27,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
@@ -198,6 +199,24 @@ class EnvelopeTest {
     }
 
     @Test
+    void theSettingsTheLimitsAndTheKey() {
+        try (Envelope envelope = new Envelope("a-key")) {
+            assertEquals("a-key", envelope.key());
+            Duration negative = Duration.ofNanos(-1);
+            for (Executable wrong : List.<Executable>of(() -> envelope.segmentSize(-1),
+                    () -> envelope.reuseDataKey(1, negative), () -> envelope.cacheDataKeys(1, negative))) {
+                assertThrows(IllegalArgumentException.class, wrong);
+            }
+        }
+        assertEquals(List.of(0L, 1L, 1500L), Stream.of(Duration.ZERO, Duration.ofNanos(500), Duration.ofMillis(1500))
+            .map(Envelope::millis).toList());
+        assertEquals(List.of(65536, 16, 16 << 20),
+            List.of(Envelope.SEGMENT_SIZE, Envelope.MIN_SEGMENT_SIZE, Envelope.MAX_SEGMENT_SIZE));
+        assertEquals(List.of(1L << 30, 1L << 32, 1L << 40),
+            List.of(Envelope.REUSE_BYTES, Envelope.MAX_REUSE_MESSAGES, Envelope.MAX_REUSE_BYTES));
+    }
+
+    @Test
     void filesMoveToTheNewKeyAndAStoppedRunGoesOn(@TempDir Path directory) throws IOException {
         try (Client client = Client.connect(options())) {
             String old = kmsKey(client);
@@ -216,6 +235,8 @@ class EnvelopeTest {
                 assertEquals(1, envelope.rewrapFiles(client, files.subList(0, 1)).rewrapped());
                 List<Path> all = new ArrayList<>(files);
                 all.add(1, broken);
+                // One given twice is done, and reported, once.
+                all.addAll(List.of(broken, files.get(0)));
                 RewrapReport report = envelope.rewrapFiles(client, all);
                 assertEquals(2, report.rewrapped());
                 assertEquals(1, report.already());

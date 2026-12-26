@@ -57,6 +57,15 @@ public class SameEverywhereTest
         string made = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
         client.Activate(made).Send();
         Assert.Equal(made, guard.Key(client, "orders"));
+        // A key the program names so arrives so: the server wants no other.
+        string other = guard.CreateKey(client, "dek", "others").UniqueIdentifier;
+        string Refused(Func<string, Id> name) => Connected.Fails(
+            AgilityStatus.NotVerified,
+            () => guard.VerifyDual(
+                client, [1], [new KeySignature(name(made), [1]), new KeySignature(name(other), [2])])).Message;
+        Assert.Contains("given as a reference", Refused(Id.Of));
+        Assert.Contains("of one kind", Refused(Id.Reference));
+        Assert.Throws<ArgumentException>(() => new KeySignature(Id.Name("orders"), [1]));
     }
 
     /// <summary>Two recipes whose names C would cut into one.</summary>

@@ -293,6 +293,31 @@ static void test_items(void)
         CHECK(encoded.data == NULL);
     }
 
+    /* A text with a zero byte is written again, of the four types that are text. */
+    static const uint32_t texts[] = {KMIP_ITEM_TYPE_TEXT_STRING, KMIP_ITEM_TYPE_IDENTIFIER,
+                                     KMIP_ITEM_TYPE_REFERENCE, KMIP_ITEM_TYPE_NAME_REFERENCE};
+    for (size_t i = 0; i < 4; i++) {
+        kmip_item *zero = kmip_item_text_of(KMIP_TAG_COMMENT, texts[i], "a\0b", 3);
+        CHECK(kmip_item_type(zero) == texts[i]);
+        kmip_buffer once = KMIP_BUFFER_INIT, twice = KMIP_BUFFER_INIT;
+        OK(kmip_item_encode(zero, KMIP_ENCODING_TTLV, &once, &error));
+        kmip_item_free(zero);
+        OK(kmip_item_decode(KMIP_ENCODING_TTLV, once.data, once.len, &zero, &error));
+        kmip_bytes read = kmip_item_get_text(zero);
+        CHECK(read.len == 3 && memcmp(read.data, "a\0b", 3) == 0);
+        kmip_item *again = kmip_item_text_of(KMIP_TAG_COMMENT, kmip_item_type(zero),
+                                             (const char *)read.data, read.len);
+        OK(kmip_item_encode(again, KMIP_ENCODING_TTLV, &twice, &error));
+        CHECK(twice.len == once.len && memcmp(twice.data, once.data, once.len) == 0);
+        kmip_item_free(zero);
+        kmip_item_free(again);
+        kmip_buffer_free(&once);
+        kmip_buffer_free(&twice);
+    }
+    CHECK(kmip_item_text_of(KMIP_TAG_COMMENT, KMIP_ITEM_TYPE_INTEGER, "a", 1) == NULL);
+    CHECK(kmip_item_text_of(KMIP_TAG_COMMENT, KMIP_ITEM_TYPE_TEXT_STRING, "\xff", 1) == NULL);
+    CHECK(kmip_item_text_of(KMIP_TAG_COMMENT, KMIP_ITEM_TYPE_TEXT_STRING, NULL, 0) == NULL);
+
     char *described = kmip_item_describe(parameters);
     CHECK(described != NULL && strstr(described, "GCM") != NULL);
     kmip_string_free(described);
@@ -1068,6 +1093,41 @@ static void test_pool(void)
     CHECK(kmip_pool_in_use(pool) == 2);
     kmip_client_free(one);
     kmip_client_free(two);
+    kmip_pool_free(pool);
+}
+
+/* A pool checks a request as a client of it would, without a connection. */
+static void test_pool_request(void)
+{
+    const uint32_t versions[] = {KMIP_VERSION_2_0, KMIP_VERSION_2_1};
+    kmip_options opts = options();
+    opts.port = 1; /* Nobody listens there. */
+    opts.versions.items = versions;
+    opts.versions.count = 2;
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+
+    kmip_get_request ask = KMIP_GET_REQUEST_INIT;
+    ask.unique_identifier.text = "a-key";
+    char *message = NULL;
+    OK(kmip_pool_request_validate(pool, KMIP_OPERATION_GET, &ask, NULL, &error));
+    OK(kmip_pool_request_preview(pool, KMIP_OPERATION_GET, &ask, NULL, &message, &error));
+    CHECK(message != NULL && strstr(message, "a-key") != NULL);
+    kmip_string_free(message);
+
+    kmip_error *refused = NULL;
+    ask.unique_identifier.kind = KMIP_ID_NAME; /* Of KMIP 3.0. */
+    CHECK(kmip_pool_request_validate(pool, KMIP_OPERATION_GET, &ask, NULL, &refused) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_error_is_not_in_version(refused));
+    kmip_error_free(refused);
+    refused = NULL;
+    CHECK(kmip_pool_request_preview(pool, KMIP_OPERATION_GET, &ask, NULL, NULL, &refused) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(refused);
+    CHECK(kmip_pool_request_validate(NULL, KMIP_OPERATION_GET, &ask, NULL, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_pool_idle(pool) == 0 && kmip_pool_in_use(pool) == 0);
     kmip_pool_free(pool);
 }
 
@@ -5467,6 +5527,26 @@ static void test_types(void)
     kmip_item_free(item);
     item = NULL;
 
+    /* A field that is missing is told from one that is not expected. */
+    for (int extra = 0; extra < 2; extra++) {
+        item = kmip_item_structure(KMIP_TAG_NAME);
+        if (extra) {
+            kmip_item_add(item, kmip_item_text(KMIP_TAG_NAME_VALUE, "a"));
+            kmip_item_add(item, kmip_item_enumeration(KMIP_TAG_NAME_TYPE, 1));
+            kmip_item_add(item, kmip_item_text(KMIP_TAG_COMMENT, "b"));
+        }
+        kmip_name of = KMIP_NAME_INIT;
+        CHECK(kmip_name_from_item(item, &of, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+        const kmip_error_values *values = kmip_error_get_values(why);
+        CHECK(values != NULL && values->parent_tag == KMIP_TAG_NAME);
+        CHECK(values->tag == (extra ? KMIP_TAG_COMMENT : KMIP_TAG_NAME_VALUE));
+        CHECK(values->missing == !extra && values->unexpected == extra);
+        kmip_error_free(why);
+        why = NULL;
+        kmip_item_free(item);
+        item = NULL;
+    }
+
     /* A text with a zero byte does not become a shorter one. */
     const char *zero = "{\"tag\":\"Name\",\"value\":["
                        "{\"tag\":\"NameValue\",\"type\":\"TextString\",\"value\":\"a\\u0000b\"},"
@@ -5874,6 +5954,7 @@ int main(void)
     test_kmip_3_0();
     test_batch();
     test_pool();
+    test_pool_request();
     test_connection_errors();
     test_transport_and_handler();
     test_transport_in_text();

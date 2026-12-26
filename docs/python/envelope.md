@@ -62,7 +62,7 @@ with ibans:  # at the end, its key is erased; or ibans.close()
 ```
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
-opened.
+opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`.
 
 ## Settings
 
@@ -73,14 +73,20 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(size)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `reuse_data_key(messages, seconds)` | One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off. | Off. |
+| `reuse_data_key(messages, seconds)` | One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
 | `reuse_data_key_bytes(size)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
-| `cache_data_keys(entries, seconds)` | Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off. | Off. |
+| `cache_data_keys(entries, seconds)` | Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
+
+A negative number or time is a `ValueError`.
+The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size
+of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
+`envelope.key` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
 erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
-not wait for the calls running. What
+not wait for the calls running, and a function that one of them calls (a stream, a
+trace, a request hook) may call it (from 1.4.0 on). What
 else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
@@ -100,6 +106,11 @@ What a stream raises, the call raises. A stream cannot use the client of the
 call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0,
 a change waited for the call for ever). So it is in a trace or a request hook of
 that client.
+
+`write` gives how many bytes it took, as in Python's `io`, and is called again with
+the rest until it has taken all (from 1.4.0 on; before, the rest was lost). One that
+takes none is an `OSError`. `None` from an `io.RawIOBase` says that it can take none now:
+`BlockingIOError`. `None` from any other object says nothing, and counts as all.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

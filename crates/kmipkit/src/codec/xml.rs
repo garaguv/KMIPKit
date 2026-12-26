@@ -70,10 +70,10 @@ pub fn decode_with(text: &str, limits: &Limits) -> Result<Ttlv, Error> {
 
 /// Like [`decode_with`], also reading the names of the vendors in `names`.
 pub fn decode_naming(text: &str, limits: &Limits, names: &Naming) -> Result<Ttlv, Error> {
-    if text.len() > limits.max_message_size {
+    if text.len() > limits.size() {
         return Err(Error::new(
             "",
-            format!("document is larger than {} bytes", limits.max_message_size),
+            format!("document is larger than {} bytes", limits.size()),
         ));
     }
     let document = roxmltree::Document::parse(text)

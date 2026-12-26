@@ -17,6 +17,14 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
+  millisecond is one millisecond. It was zero, which turns the setting off.
+- `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was there with its last error only. With
+  `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`ErrorKind.Integrity`), and no envelope seals with such a key: C text cannot hold it,
+  so what named the key was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -67,9 +75,20 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- An item that was read with a zero character in a text can be written again. It was refused,
+  as C text cannot hold it. The text fields of a request still refuse one.
 
 ### Added
 
+- `BatchResults.Payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).
+- `KmipRsa.DecryptOaep(data, hash, maskHash)`: decrypts what was encrypted with OAEP and
+  another hash in its mask, which `RSAEncryptionPadding` of .NET cannot say
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md)).
+- The limits of an envelope as constants (`Envelope.DefaultSegmentSize`,
+  `MinSegmentSize`, `MaxSegmentSize`, `DefaultReuseBytes`, `MaxReuseMessages` and
+  `MaxReuseBytes`), and `Envelope.Key`, the identifier of the KMS key it seals with.
 - `CreateResponse.FromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/csharp/operations/poll.md](../../docs/csharp/operations/poll.md#basic-example)).
@@ -134,11 +153,18 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   request, so the activity of the call is under that of the program, and every `AsyncLocal`
   is there. It had no parent. With `kmipkit_c` 1.4.0
   ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
+- `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
+  `ParentTag` lacks, or what does not belong in it.
+- `Pool.ValidateRequest` and `Pool.PreviewRequest`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/csharp/concurrency.md)).
 
 ### Changed
 
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
-  was not sent: its task is cancelled at once, and its connection closed.
+  was not sent: the request is abandoned, and its connection closed. The inner exception of the
+  `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
+  whether the request had not left.
 
 ## [1.3.0] - 2026-12-24
 

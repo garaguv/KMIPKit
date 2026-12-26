@@ -175,7 +175,7 @@ true
 | A structure, with copies of the items given | `Item.structure(tag, ...children)`; `item.add(...children)` adds more |
 | Integer, Long Integer, Big Integer | `Item.integer`, `Item.longInteger`, `Item.bigInteger` (a `bigint`, or the bytes of the two's complement) |
 | Enumeration, mask, Boolean | `Item.enumeration`, `Item.mask`, `Item.boolean` |
-| Text String, Byte String | `Item.text`, `Item.bytes` |
+| Text String, Byte String | `Item.text`, `Item.bytes`. The text of an item can have a zero character (`'\0'`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one |
 | Date Time, Date Time Extended, Interval | `Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds) |
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.nameReference` |
 | *Link* | `Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version |

@@ -173,6 +173,11 @@ export interface ErrorValues {
   profileColumn: number;
   /** The key the problem is in: `'settings[2].value'`. */
   profileKey: string | null;
+  /** Whether the item `tag` is missing in the structure `parentTag`. */
+  missing: boolean;
+  /** Whether the item `tag` does not belong in the structure `parentTag`, or is in it more times
+   * than KMIP allows. */
+  unexpected: boolean;
 }
 
 /** What a `KmipError` has besides its message. */
@@ -554,6 +559,8 @@ export function waitedValues(waitedMs: number): ErrorValues {
     profileLine: 0,
     profileColumn: 0,
     profileKey: null,
+    missing: false,
+    unexpected: false,
   });
 }
 
@@ -595,6 +602,8 @@ function readValues(handle: Pointer): ErrorValues | null {
     profileLine: c.get('profile_line'),
     profileColumn: c.get('profile_column'),
     profileKey: readText(c.get('profile_key')),
+    missing: c.get('missing'),
+    unexpected: c.get('unexpected'),
   });
 }
 

@@ -58,7 +58,10 @@ from kmipkit.constants import (
     Version,
 )
 from kmipkit.operations import (
+    CreateRequest,
+    DestroyRequest,
     DiscoverVersionsRequest,
+    EncryptRequest,
     NotifyRequest,
     PutRequest,
     QueryRequest,
@@ -919,8 +922,10 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
     with Client.over(LoopBack(Handler()), Version.V3_0) as client:
         with pytest.raises(kmipkit.InvalidRequest):
             client.send_batch(batch)  # 3.0 has no Batch Order Option
-        with pytest.raises(kmipkit.KmipError, match="Maximum Response Size"):
-            client.send(query, call=Call(header_fields=HeaderFields(maximum_response_size=-1)))
+        for size in (0, -1):
+            with pytest.raises(ValueError, match="maximum_response_size must be above 0"):
+                fields = HeaderFields(maximum_response_size=size)
+                client.send(query, call=Call(header_fields=fields))
         with pytest.raises(TypeError, match=r"Call\.header_fields"):
             client.send(query, call=Call(header_fields=cast(Any, {"time_stamp": 1})))
 
@@ -975,6 +980,64 @@ def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
     assert items[2].child(Tag.EPHEMERAL) is not None
 
 
+def test_a_batch_has_a_copy_of_what_is_added() -> None:
+    """What is changed after `add` is not sent."""
+    sent: list[Item] = []
+
+    class Recorder(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(Item.decode(request))
+            return super().exchange(request)
+
+    attributes = Attributes().add_name("first")
+    secret = bytearray(b"secret")
+    field = Item.structure(0x54FFFF, Item.integer(0x54FFFE, 1))
+    batch = Batch()
+    destroy = DestroyRequest(unique_identifier="k1")
+    create = CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes)
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    encrypt = EncryptRequest(unique_identifier="k1", data=secret)
+    receipts = [batch.add(each) for each in (destroy, create, query, encrypt)]
+    batch.extensions(receipts[0], [field])
+    batch.add_operation(VENDOR_OPERATION, [field])
+    destroy.unique_identifier = None
+    attributes.add_contact_information("later")
+    cast(list[int], query.query_functions).append(QueryFunction.QUERY_OBJECTS)
+    field.add(Item.integer(0x54FFFE, 2))
+    with Client.over(Recorder(Handler()), Version.V2_1) as client:
+        client.send_batch(batch)
+    payloads: list[Any] = [
+        each.child(Tag.REQUEST_PAYLOAD) for each in sent[0].children(Tag.BATCH_ITEM)
+    ]
+    assert value_of(payloads[0], Tag.UNIQUE_IDENTIFIER) == "k1"
+    assert len(payloads[0].child(0x54FFFF)) == 1
+    assert len(payloads[1].child(Tag.ATTRIBUTES)) == 1
+    assert len(payloads[2]) == 1
+    assert len(payloads[4].child(0x54FFFF)) == 1
+    # But for a buffer, which is the program's to erase.
+    assert cast(Any, receipts[3].request).data is secret
+
+
+def test_the_payload_of_a_response_that_cannot_be_read() -> None:
+    class Wrong(LoopBack):
+        """An Operation in the answer of a Query is an Integer."""
+
+        def exchange(self, request: bytes) -> bytes:
+            operation = b"\x42\x00\x5c%c\x00\x00\x00\x04\x00\x00\x00\x1e"
+            return super().exchange(request).replace(operation % 5, operation % 2, 1)
+
+    batch = Batch()
+    query = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    read = batch.discover_versions()
+    with Client.over(Wrong(Handler()), Version.V2_1) as client:
+        results = client.send_batch(batch)
+    with pytest.raises(kmipkit.InvalidResponse):
+        results.get(query)
+    assert any(each.type == ItemType.INTEGER for each in results.payload(query))
+    with pytest.raises(ValueError, match="get gives it"):
+        results.payload(read)
+
+
 def test_an_operation_of_a_vendor(servers: Servers) -> None:
     hello = Item.text(Tag.COMMENT, "hello")
     small = HeaderFields(maximum_response_size=64)
@@ -1003,7 +1066,20 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
         results = client.send_batch(batch)
         assert value_of(results.get(first), Tag.COMMENT) == "hello"
         assert isinstance(results.error(unknown), kmipkit.ServerError)
-        assert results.get(found).operations
+        operations = results.get(found).operations
+        assert operations
+        with pytest.raises(ValueError, match="get gives it"):
+            results.payload(found)
+        assert value_of(results.payload(first), Tag.COMMENT) == "hello"
+        with pytest.raises(kmipkit.ServerError):
+            results.payload(unknown)
+        with pytest.raises(ValueError, match="not of a request of this batch"):
+            results.payload(Batch().add_operation(VENDOR_OPERATION))
+        for number in (Operation.GET, 0x7FFF_FFFF, 0x9000_0000):
+            with pytest.raises(kmipkit.InvalidRequest, match="operation of a vendor") as wrong:
+                batch.add_operation(number)
+            assert wrong.value.nothing_was_sent
+        assert len(batch) == 3
 
     # What the connection says, a call says over it.
     large = Call(header_fields=HeaderFields(maximum_response_size=100_000))

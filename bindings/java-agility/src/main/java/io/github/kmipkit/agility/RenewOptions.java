@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import java.time.Duration;
 import java.util.List;
@@ -20,11 +21,26 @@ import java.util.List;
  *     and, with an {@code offset}, without an <em>Activation Date</em>.
  *     If there are none, a <em>Certify</em> of a {@code publicKey} has the
  *     subject of the old certificate
+ * @param reference whether {@code publicKey} is a <em>Reference</em> of KMIP 3.0. From 1.4.0 on, with
+ *     {@code kmipkit_agility_c} 1.3.0
  */
-public record RenewOptions(Duration offset, String publicKey, byte[] certificateRequest, List<Item> attributes) {
+public record RenewOptions(Duration offset, String publicKey, byte[] certificateRequest, List<Item> attributes,
+        boolean reference) {
     /** The same key, at once. */
     public RenewOptions() {
         this(null, null, null, List.of());
+    }
+
+    /**
+     * With the identifier of a public key, as before 1.4.0.
+     *
+     * @param offset after how long it is <em>Active</em>, or null
+     * @param publicKey the identifier of the public key, or null
+     * @param certificateRequest the PKCS#10 request, or null
+     * @param attributes the attributes
+     */
+    public RenewOptions(Duration offset, String publicKey, byte[] certificateRequest, List<Item> attributes) {
+        this(offset, publicKey, certificateRequest, attributes, false);
     }
 
     /**
@@ -34,7 +50,7 @@ public record RenewOptions(Duration offset, String publicKey, byte[] certificate
      * @return the options
      */
     public RenewOptions offset(Duration offset) {
-        return new RenewOptions(offset, publicKey, certificateRequest, attributes);
+        return new RenewOptions(offset, publicKey, certificateRequest, attributes, reference);
     }
 
     /**
@@ -48,13 +64,24 @@ public record RenewOptions(Duration offset, String publicKey, byte[] certificate
     }
 
     /**
+     * The same, for a public key that may be a reference. From 1.4.0 on.
+     *
+     * @param publicKey {@link Id#of} or {@link Id#reference}
+     * @return the options
+     */
+    public RenewOptions publicKey(Id publicKey) {
+        return new RenewOptions(offset, publicKey.text(), certificateRequest, attributes,
+            Native.isReference(publicKey, "publicKey"));
+    }
+
+    /**
      * The same, with this {@link #certificateRequest()}.
      *
      * @param request the PKCS#10 request, DER or PEM
      * @return the options
      */
     public RenewOptions certificateRequest(byte[] request) {
-        return new RenewOptions(offset, publicKey, request, attributes);
+        return new RenewOptions(offset, publicKey, request, attributes, reference);
     }
 
     /**
@@ -64,6 +91,6 @@ public record RenewOptions(Duration offset, String publicKey, byte[] certificate
      * @return the options
      */
     public RenewOptions attributes(List<Item> attributes) {
-        return new RenewOptions(offset, publicKey, certificateRequest, attributes);
+        return new RenewOptions(offset, publicKey, certificateRequest, attributes, reference);
     }
 }

@@ -28,7 +28,13 @@ more than 1 MiB is hashed in the program and sent as a digest too. `SignHash` of
 
 `VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is
 a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512); the mask (MGF1) has the same
-hash, because `RSAEncryptionPadding` of .NET has one for both. For Ed25519 there is [another type](#ed25519).
+hash, because `RSAEncryptionPadding` of .NET has one for both. For another in the mask, as Java
+puts SHA-1 there unless it is told, `KmipRsa` has a method of its own (from 1.4.0 on):
+`key.DecryptOaep(data, HashAlgorithmName.SHA256, HashAlgorithmName.SHA1)`.
+
+A signature of `ECDsa` is R and S, one after the other, as .NET has them. The other languages give
+DER, and so do OpenSSL and most programs that are not .NET: for them, say
+`DSASignatureFormat.Rfc3279DerSequence` to `SignData`. For Ed25519 there is [another type](#ed25519).
 
 ## Certificates and requests
 

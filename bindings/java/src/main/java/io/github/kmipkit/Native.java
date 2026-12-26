@@ -677,6 +677,25 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ITEM_TEXT_OF =
+        Library.function("kmip_item_text_of", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG));
+
+    /**
+     * A text of {@code len} bytes, of the type {@code item_type} says:
+     * {@code KMIP_ITEM_TYPE_TEXT_STRING}, {@code KMIP_ITEM_TYPE_IDENTIFIER},
+     * {@code KMIP_ITEM_TYPE_REFERENCE} or {@code KMIP_ITEM_TYPE_NAME_REFERENCE}. It may have
+     * zero bytes, which C text cannot hold: what {@code kmip_item_get_text} gives of an
+     * item that was read is written again as it was. Null if {@code text} is null or
+     * not UTF-8, or {@code item_type} is none of those. From 1.4.0 on.
+     */
+    static MemorySegment kmip_item_text_of(int tag, int itemType, MemorySegment text, long len) {
+        try {
+            return (MemorySegment) KMIP_ITEM_TEXT_OF.invokeExact(tag, itemType, text, len);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ITEM_ADD =
         Library.function("kmip_item_add", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
 
@@ -2952,6 +2971,44 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_POOL_REQUEST_VALIDATE =
+        Library.function("kmip_pool_request_validate", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_request_validate} for a request that would go through a client of
+     * the pool. It needs no connection: it neither opens one nor waits for
+     * one, sends nothing, and may be called from any thread.
+     *
+     * The request is checked for the version of KMIP the pool speaks: the one
+     * its first connection agreed on. Before the pool has opened one, it is the
+     * newest of {@code kmip_options.versions}, or of all of them if it says none.
+     * From 1.4.0 on.
+     */
+    static int kmip_pool_request_validate(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_REQUEST_VALIDATE.invokeExact(poolPointer, operation, request, call, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_REQUEST_PREVIEW =
+        Library.function("kmip_pool_request_preview", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_request_preview} for a request that would go through a client of
+     * the pool: like {@code kmip_pool_request_validate}, it needs no connection.
+     * {@code text} receives the message, for the caller to free with
+     * {@code kmip_string_free}. From 1.4.0 on.
+     */
+    static int kmip_pool_request_preview(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment text, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_REQUEST_PREVIEW.invokeExact(poolPointer, operation, request, call, text, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_RESPONSE_FREE =
         Library.function("kmip_response_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -4611,6 +4668,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ENVELOPE_KEY =
+        Library.function("kmip_envelope_key", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The <em>Unique Identifier</em> of the KMS key the envelope seals with, as
+     * {@code kmip_envelope_new} was given it: lent, valid until the envelope is freed.
+     * Null for null.
+     */
+    static MemorySegment kmip_envelope_key(MemorySegment envelope) {
+        try {
+            return (MemorySegment) KMIP_ENVELOPE_KEY.invokeExact(envelope);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ENVELOPE_ACCEPT =
         Library.function("kmip_envelope_accept", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -4868,7 +4941,8 @@ final class Native {
      * accepts. The header of each file is read, every time, so a run that was
      * stopped goes on where it was when it is run again. A file that fails is
      * in the report with its error and the others go on; the call itself fails
-     * only for its arguments. {@code report} receives the report.
+     * only for its arguments. A path given twice is done, and counted, once.
+     * {@code report} receives the report.
      */
     static int kmip_envelope_rewrap_files(MemorySegment envelopePointer, MemorySegment client, MemorySegment files, long count, MemorySegment report, MemorySegment error) {
         try {
@@ -6334,6 +6408,7 @@ final class Native {
         "kmip_item_mask",
         "kmip_item_reference",
         "kmip_item_name_reference",
+        "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
         "kmip_item_free",
@@ -6469,6 +6544,8 @@ final class Native {
         "kmip_send_operation",
         "kmip_request_validate",
         "kmip_request_preview",
+        "kmip_pool_request_validate",
+        "kmip_pool_request_preview",
         "kmip_response_free",
         "kmip_batch_new",
         "kmip_batch_free",
@@ -6556,6 +6633,7 @@ final class Native {
         "kmip_detected_free",
         "kmip_envelope_new",
         "kmip_envelope_free",
+        "kmip_envelope_key",
         "kmip_envelope_accept",
         "kmip_envelope_accept_any_key",
         "kmip_envelope_set_segment_size",

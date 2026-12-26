@@ -503,7 +503,7 @@ impl Head {
             return Ok(Body::Chunked);
         }
         match self.length {
-            Some(length) if length > limits.max_message_size => Err(too_large(limits)),
+            Some(length) if length > limits.size() => Err(too_large(limits)),
             Some(length) => Ok(Body::Sized(length)),
             None if to_the_end => {
                 self.keep_alive = false;
@@ -529,7 +529,7 @@ pub(super) fn chunk_size(line: &str, read: usize, limits: &Limits) -> Result<usi
     let size = line.split(';').next().unwrap_or_default().trim();
     let size =
         number(size, 16).ok_or_else(|| Error::Http(format!("invalid chunk size {line:?}")))?;
-    if size > limits.max_message_size - read {
+    if size > limits.size() - read {
         return Err(too_large(limits));
     }
     Ok(size)
@@ -557,7 +557,7 @@ pub(super) fn grow(body: &mut Zeroizing<Vec<u8>>, size: usize) -> std::ops::Rang
 pub(super) fn too_large(limits: &Limits) -> Error {
     Error::Http(format!(
         "the message is larger than {} bytes",
-        limits.max_message_size
+        limits.size()
     ))
 }
 
@@ -627,7 +627,7 @@ impl Rest {
                         }
                         Err(error) => return Err(error.into()),
                     };
-                    if read > limits.max_message_size - body.len() {
+                    if read > limits.size() - body.len() {
                         return Err(too_large(limits));
                     }
                     super::append_erasing(&mut body, &chunk[..read]);

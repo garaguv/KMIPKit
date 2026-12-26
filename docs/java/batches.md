@@ -68,6 +68,13 @@ throw: its error is what `results.get(receipt)` throws for that request.
 | throws one of the kind `INVALID_RESPONSE` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare. |
 | throws one of the kind `PENDING` | The server will perform it later ([below](#asynchronous-operations)). |
 
+**`results.payload(receipt)`** is the payload of an answer that could not be
+read, as an item with every field the server sent, and of the answer to an
+[operation of a vendor](vendors.md). The error of a request the server refused
+is thrown; for a response that was read it is an `IllegalArgumentException`: to
+see the payload of that request, send it alone with `client.sendRaw` (from 1.4.0
+on).
+
 `results.succeeded(receipt)` says which without throwing. What the server
 does with the rest of a batch when a request fails is said on the batch:
 

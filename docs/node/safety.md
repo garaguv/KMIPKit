@@ -25,7 +25,7 @@ erases, and what the program has to do.
 ## Values
 
 Every value is checked before it crosses to the native library: its type, its
-range, that a text has no zero byte. What fails is a `TypeError` or a
+range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a
 `RangeError` that names the field, and nothing was sent. A name that a type
 does not have is a `TypeError` as well, so a misspelled option is not
 ignored. An option that the library loaded is too old to know is a
@@ -43,7 +43,7 @@ reading of each value.
 |---|---|
 | The copies of keys, passwords, plaintext and messages that a call gives to the library | The package, when the call ends, whether it worked or not |
 | What the library had of them, and its copies of the answer | The library |
-| The key inside an `Item` | The library, when it is freed: `dispose()` does it now |
+| The key inside an `Item`, that of `results.payload` of a batch included | The library, when it is freed: `dispose()` does it now |
 | A `Buffer` of a response, of `keyBytes`, of `envelope.open` | **The program**: `buffer.fill(0)` when it is done. `rawTtlv` of a *Get* has the key too. |
 | A `string` | **Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate. |
 

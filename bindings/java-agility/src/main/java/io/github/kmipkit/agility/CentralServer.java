@@ -22,10 +22,12 @@ import java.util.Objects;
  */
 public final class CentralServer extends Owned {
     private final String address;
+    private final int port;
 
     private CentralServer(MemorySegment pointer) {
         super(pointer, Native.CENTRAL_FREE);
         this.address = Native.text((MemorySegment) Native.get(Native.CENTRAL_ADDRESS, pointer));
+        this.port = Short.toUnsignedInt((short) Native.get(Native.CENTRAL_PORT, pointer));
         // Until here the cleaner must not free the pointer read above.
         Reference.reachabilityFence(this);
     }
@@ -86,6 +88,10 @@ public final class CentralServer extends Owned {
         private long handshakesPerAddress;
         private Duration handshakeTimeout;
         private Duration messageTimeout;
+        private Duration timeout;
+        private Duration acceptTimeout;
+        private long maxMessageSize;
+        private long maxDepth;
         private long maxConnections;
         private TlsVersion minimumTlsVersion;
         private String cipherList;
@@ -303,6 +309,53 @@ public final class CentralServer extends Owned {
         }
 
         /**
+         * How long to wait for each read and write on a connection, and so for the next request of a program:
+         * 30 seconds by default. Negative, for ever. From 1.4.0 on, with {@code kmipkit_agility_c} 1.3.0, as
+         * the three that follow.
+         *
+         * @param timeout the time
+         * @return this
+         */
+        public Builder timeout(Duration timeout) {
+            this.timeout = timeout;
+            return this;
+        }
+
+        /**
+         * How long each wait for a connection lasts before the server waits again: 5 minutes by default.
+         * Negative, for as long as it takes.
+         *
+         * @param timeout the time
+         * @return this
+         */
+        public Builder acceptTimeout(Duration timeout) {
+            this.acceptTimeout = timeout;
+            return this;
+        }
+
+        /**
+         * The largest message accepted, in bytes: 16 MiB by default, and with 0.
+         *
+         * @param bytes the size
+         * @return this
+         */
+        public Builder maxMessageSize(long bytes) {
+            this.maxMessageSize = Native.count(bytes, "maxMessageSize");
+            return this;
+        }
+
+        /**
+         * The deepest nesting accepted, at most 128: 64 by default, and with 0.
+         *
+         * @param depth the depth
+         * @return this
+         */
+        public Builder maxDepth(long depth) {
+            this.maxDepth = Native.count(depth, "maxDepth");
+            return this;
+        }
+
+        /**
          * Connections open at once; 2048 by default.
          *
          * @param max how many
@@ -371,6 +424,11 @@ public final class CentralServer extends Owned {
             if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
                 Native.requireCentralSettings();
             }
+            if (Native.limit(timeout) != 0 || Native.limit(acceptTimeout) != 0 || maxMessageSize != 0
+                || maxDepth != 0 || Native.limit(messageTimeout) < 0) {
+                Native.require130("timeout, acceptTimeout, maxMessageSize, maxDepth and a negative messageTimeout "
+                    + "of a central server");
+            }
             if (certificatePem != null || keyPem != null || pkcs12 != null || pkcs12Password != null
                 || keyPassphrase != null || caPem != null) {
                 Native.requireCentralInMemory();
@@ -397,7 +455,11 @@ public final class CentralServer extends Owned {
                 set(options, "cipher_suites", Native.c(arena, cipherSuites));
                 options.set(JAVA_INT, Native.offset(Native.CENTRAL_OPTIONS, "minimum_tls_version"),
                     minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
-                set(options, "message_timeout_ms", Native.millis(messageTimeout, "the message timeout"));
+                set(options, "message_timeout_ms", Native.limit(messageTimeout));
+                set(options, "timeout_ms", Native.limit(timeout));
+                set(options, "accept_timeout_ms", Native.limit(acceptTimeout));
+                set(options, "max_message_size", maxMessageSize);
+                set(options, "max_depth", maxDepth);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "certificate_pem", certificatePem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "key_pem", keyPem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "pkcs12", pkcs12);
@@ -435,7 +497,7 @@ public final class CentralServer extends Owned {
      * @return the port
      */
     public int port() {
-        return holding(() -> Short.toUnsignedInt((short) Native.get(Native.CENTRAL_PORT, pointer())));
+        return port;
     }
 
     /**

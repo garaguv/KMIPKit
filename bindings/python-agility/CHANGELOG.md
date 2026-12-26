@@ -44,9 +44,22 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
   of each: `CentralServer.policies`. It needs `kmipkit_agility_c` 1.3.0.
 - `Policy.check_async` is `check` over an `AsyncPool`.
+- A central server takes the other settings of a listener (`CentralServer`: `timeout`,
+  `accept_timeout`, `max_message_size` and `max_depth`), and a negative `message_timeout` is no
+  bound for a whole message. They need `kmipkit_agility_c` 1.3.0.
+- `status_has_trouble` says whether something in the status of a central server needs a
+  person. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0: `KeySignature.reference` and `Encrypted.reference` say so, also in
+  what a task gives, and `renew_certificate` takes an `Id.reference`. It needs
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
+- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `json` was a `ValueError`.
+- `CentralServer.address` and `port` are read after `close()` too: they raised `ValueError`.
 - A migration or a renewal that is stopped once the new key or certificate was made
   (Ctrl+C) does not say, one by one, what it did not read after that: it has one problem
   for it.

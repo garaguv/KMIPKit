@@ -338,6 +338,35 @@ int main() {
                 [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
             KMIP_CHECK(!Client::over(std::make_unique<LoopBack>()).tls_details().has_value());
         }},
+        {"a_pool_checks_a_request_without_a_connection", [&] {
+            // Nobody listens there.
+            ClientOptions options;
+            options.host = "localhost";
+            options.port = 1;
+            options.versions = {Version::V2_0, Version::V2_1};
+            int asked = 0;
+            options.request_hook = [&](const Item&) {
+                ++asked;
+                return Verdict::send();
+            };
+            auto pool = Pool::open(options, 1);
+            GetRequest ask;
+            ask.unique_identifier = Id::of("a-key");
+            pool.validate_request(ask);
+            KMIP_CHECK(pool.preview_request(ask).find("a-key") != std::string::npos);
+            KMIP_CHECK_EQ(asked, 2);
+            ask.unique_identifier = Id::by_name("a-key");
+            (void)error_of<InvalidRequestError>([&] { pool.validate_request(ask); }, ErrorKind::InvalidRequest);
+            KMIP_CHECK_EQ(pool.idle(), std::size_t{0});
+            pool.close();
+            bool refused = false;
+            try {
+                pool.validate_request(ask);
+            } catch (const Error&) {
+                refused = true;
+            }
+            KMIP_CHECK(refused);
+        }},
         {"pool_threads_and_try_get", [&] {
             auto pool = Pool::open(server.tls_options(), 2);
             KMIP_CHECK_EQ(pool.size(), std::size_t{2});

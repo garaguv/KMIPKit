@@ -44,7 +44,9 @@ auto by_index = kmipkit::Id::at_index(0);
 
 An identifier that is missing cannot be written in a shortcut, and is never
 taken for the placeholder, which is said with `Id::placeholder()`; an empty text
-is sent as it is, and the server says that there is no such object.
+is sent as it is, and the server says that there is no such object. In a request
+written with its fields, a field that needs an `Id` and has an empty one
+(`Id{}`) is refused before it is sent.
 
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
 object that has that *Name*, and a reference.
@@ -193,8 +195,10 @@ in `naming.vendors` by its name instead of its number. Both from 1.4.0 on.
 
 An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is
-not UTF-8 or has a NUL character. A NUL in a text of a response is given as
-U+FFFD; an `Item` has the text whole.
+not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an
+item that was read is written again as it was, but in XML, which has no such
+character. A text field of a request or a structure still refuses one. In such a
+field of a response it is given as U+FFFD; an `Item` has the text whole.
 
 ### Every structure of KMIP by its fields
 

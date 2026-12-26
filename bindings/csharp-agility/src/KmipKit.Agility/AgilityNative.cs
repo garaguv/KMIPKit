@@ -87,6 +87,34 @@ internal static unsafe partial class AgilityNative
         }
     }
 
+    /// <summary>
+    /// The kind of an identifier for the library: 1, KMIP_ID_REFERENCE, if it is a <paramref name="reference"/>, which a
+    /// library from before 1.3.0 would take for an identifier.
+    /// </summary>
+    internal static uint Kind(bool reference)
+    {
+        if (reference)
+        {
+            // It came with them.
+            RequireFrom130("kmip_agility_status_has_trouble");
+        }
+        return reference ? 1u : 0;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="id"/> is a reference; one that is neither it nor what a server returned is refused.
+    /// </summary>
+    internal static bool IsReference(Id id, [CallerArgumentExpression(nameof(id))] string name = "")
+    {
+        ArgumentNullException.ThrowIfNull(id, name);
+        return id.Kind switch
+        {
+            IdKind.Reference => true,
+            IdKind.Text => false,
+            _ => throw new ArgumentException($"it is an identifier or a reference, not {id}", name),
+        };
+    }
+
     /// <summary>Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with
     /// certificates.</summary>
     internal static void RequireInventory() => RequireInventory(Loaded.Value);
@@ -536,6 +564,9 @@ internal static unsafe partial class AgilityNative
     }
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_status_has_trouble(nint json, out byte trouble, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_central_status(SafeHandle central, out nint json, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -596,6 +627,7 @@ internal struct KmipAgilityEncrypted
     public KmipBytes AuthenticatedEncryptionTag;
     public KmipBytes AuthenticatedEncryptionAdditionalData;
     public KmipBytes CryptographicParameters;
+    public uint IdentifierKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -614,6 +646,7 @@ internal struct KmipAgilitySignature
     public nint PublicKey;
     public KmipBytes Signature;
     public KmipBytes CryptographicParameters;
+    public uint PublicKeyKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -644,6 +677,8 @@ internal struct KmipAgilityRenewal
     public nint PublicKey;
     public KmipBytes CertificateRequest;
     public KmipBytes Attributes;
+    public uint CertificateKind;
+    public uint PublicKeyKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -744,4 +779,8 @@ internal struct KmipAgilityCentralOptions
     public nint Pkcs12Password;
     public nint KeyPassphrase;
     public KmipBytes CaPem;
+    public long TimeoutMs;
+    public long AcceptTimeoutMs;
+    public nuint MaxMessageSize;
+    public nuint MaxDepth;
 }

@@ -17,6 +17,12 @@ number KMIP_ENCODING_TTLV 0
 number KMIP_ENCODING_XML 2
 number KMIP_ENUMERATION_NAMES_BY_NAME 1
 number KMIP_ENUMERATION_NAMES_HEXADECIMAL 2
+number KMIP_ENVELOPE_MAX_REUSE_BYTES 1099511627776
+number KMIP_ENVELOPE_MAX_REUSE_MESSAGES 4294967296
+number KMIP_ENVELOPE_MAX_SEGMENT_SIZE 16777216
+number KMIP_ENVELOPE_MIN_SEGMENT_SIZE 16
+number KMIP_ENVELOPE_REUSE_BYTES 1073741824
+number KMIP_ENVELOPE_SEGMENT_SIZE 65536
 number KMIP_EVENT_CALL 6
 number KMIP_EVENT_FAILED 5
 number KMIP_EVENT_POOL_WAITED 7
@@ -930,6 +936,7 @@ function kmip_envelope_clear_data_keys(kmip_envelope *, kmip_error **) -> kmip_s
 function kmip_envelope_free(kmip_envelope *) -> void
 function kmip_envelope_info(const uint8_t *, size_t, kmip_sealed_info **, kmip_error **) -> kmip_status
 function kmip_envelope_info_file(const char *, kmip_sealed_info **, kmip_error **) -> kmip_status
+function kmip_envelope_key(const kmip_envelope *) -> const char *
 function kmip_envelope_new(const char *, kmip_envelope **, kmip_error **) -> kmip_status
 function kmip_envelope_open(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_envelope_open_file(kmip_envelope *, kmip_client *, const char *, const char *, const uint8_t *, size_t, kmip_error **) -> kmip_status
@@ -991,6 +998,8 @@ struct-sized kmip_error_values
     size_t profile_line
     size_t profile_column
     const char * profile_key
+    bool missing
+    bool unexpected
 struct-sized kmip_event
     size_t size
     uint32_t kind
@@ -1248,6 +1257,7 @@ function kmip_item_structure(uint32_t) -> kmip_item *
 function kmip_item_symmetric_key(kmip_item *) -> kmip_item *
 function kmip_item_tag(const kmip_item *) -> uint32_t
 function kmip_item_text(uint32_t, const char *) -> kmip_item *
+function kmip_item_text_of(uint32_t, uint32_t, const char *, size_t) -> kmip_item *
 function kmip_item_type(const kmip_item *) -> uint32_t
 function kmip_item_unique_identifier(uint32_t, const char *, uint32_t) -> kmip_item *
 struct-sized kmip_join_split_key_request
@@ -1695,6 +1705,8 @@ function kmip_pool_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip
 function kmip_pool_idle(const kmip_pool *) -> size_t
 function kmip_pool_in_use(const kmip_pool *) -> size_t
 function kmip_pool_new(const kmip_options *, size_t, kmip_pool **, kmip_error **) -> kmip_status
+function kmip_pool_request_preview(const kmip_pool *, uint32_t, const void *, const kmip_call *, char **, kmip_error **) -> kmip_status
+function kmip_pool_request_validate(const kmip_pool *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_pool_size(const kmip_pool *) -> size_t
 function kmip_pool_try_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status
 struct-sized kmip_private_key

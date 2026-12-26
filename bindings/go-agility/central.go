@@ -6,6 +6,7 @@ package agility
 import "C"
 
 import (
+	"encoding/json"
 	"time"
 	"unsafe"
 
@@ -67,8 +68,9 @@ type CentralOptions struct {
 	// MessageTimeout is how long a whole message may take on a connection,
 	// from its first byte to its last, however its bytes are spread; 0: 120
 	// seconds. Past it the connection is closed, so that whoever sends a
-	// byte now and then cannot hold it. From 1.1.0 on: with an older
-	// kmipkit_agility_c, which would ignore it, StartCentral fails.
+	// byte now and then cannot hold it. Negative: no bound beyond Timeout
+	// (from 1.3.0 on). From 1.1.0 on: with an older kmipkit_agility_c, which
+	// would ignore it, StartCentral fails.
 	MessageTimeout time.Duration
 	// CertificatePEM and KeyPEM are its certificate and key, in memory. From
 	// 1.3.0 on, with kmipkit_agility_c 1.3.0 or later, as the fields after
@@ -84,6 +86,16 @@ type CentralOptions struct {
 	KeyPassphrase kmipkit.SecretText
 	// CAPEM are the authorities of CAFile, in memory.
 	CAPEM []byte
+	// Timeout is how long to wait for each read and write on a connection, and
+	// so for the next request of a program; 0: 30 seconds. Negative: for ever.
+	Timeout time.Duration
+	// AcceptTimeout is how long each wait for a connection lasts before the
+	// server waits again; 0: 5 minutes. Negative: for as long as it takes.
+	AcceptTimeout time.Duration
+	// MaxMessageSize is the largest message accepted, in bytes; 0: 16 MiB.
+	MaxMessageSize int
+	// MaxDepth is the deepest nesting accepted, at most 128; 0: 64.
+	MaxDepth int
 }
 
 // CentralServer is a central server of policies
@@ -115,6 +127,20 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		return nil, &Error{Kind: StatusConfiguration,
 			Message: "the kmipkit_agility_c library is older than CertificatePEM, KeyPEM, PKCS12, PKCS12Password, " +
 				"KeyPassphrase and CAPEM of a central server, and would ignore them: use 1.3.0 or later"}
+	}
+	if (options.Timeout != 0 || options.AcceptTimeout != 0 || options.MaxMessageSize != 0 || options.MaxDepth != 0 ||
+		options.MessageTimeout < 0) && C.kmipkit_agility_go_from_130() == 0 {
+		return nil, &Error{Kind: StatusConfiguration,
+			Message: "the kmipkit_agility_c library is older than Timeout, AcceptTimeout, MaxMessageSize, MaxDepth and " +
+				"a negative MessageTimeout of a central server, and would ignore them: use 1.3.0 or later"}
+	}
+	messageSize, err := count("MaxMessageSize", options.MaxMessageSize)
+	if err != nil {
+		return nil, err
+	}
+	depth, err := count("MaxDepth", options.MaxDepth)
+	if err != nil {
+		return nil, err
 	}
 	handshakes, err := count("Handshakes", options.Handshakes)
 	if err != nil {
@@ -157,13 +183,17 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		cipher_list:            texts.of(options.CipherList),
 		cipher_suites:          texts.of(options.CipherSuites),
 		minimum_tls_version:    C.uint32_t(options.MinimumTLSVersion),
-		message_timeout_ms:     texts.milliseconds("MessageTimeout", options.MessageTimeout),
+		message_timeout_ms:     C.uint64_t(limit(options.MessageTimeout)),
 		certificate_pem:        texts.bytes(options.CertificatePEM),
 		key_pem:                texts.bytes(options.KeyPEM),
 		pkcs12:                 texts.bytes(options.PKCS12),
 		pkcs12_password:        texts.of(string(options.PKCS12Password)),
 		key_passphrase:         texts.of(string(options.KeyPassphrase)),
 		ca_pem:                 texts.bytes(options.CAPEM),
+		timeout_ms:             limit(options.Timeout),
+		accept_timeout_ms:      limit(options.AcceptTimeout),
+		max_message_size:       messageSize,
+		max_depth:              depth,
 	}
 	if texts.err != nil {
 		return nil, texts.err
@@ -254,6 +284,139 @@ func (s *CentralServer) Status() (string, error) {
 		return "", err
 	}
 	return taken(out), nil
+}
+
+// CentralStatus is what a central server knows (CentralStatusOf). From 1.3.0
+// on.
+type CentralStatus struct {
+	// Policies are those published, by name.
+	Policies []PolicyStatus `json:"policies"`
+	// Clients are the programs that listen or listened, and those refused.
+	Clients []ClientStatus `json:"clients"`
+	// Problems are what is wrong now: files left out, assignments not put in
+	// force.
+	Problems []string `json:"problems"`
+	// HasTrouble is whether something needs a person, as the library says it: a
+	// problem, a program that no line of clients.yaml names, or a policy that a
+	// program refused.
+	HasTrouble bool `json:"-"`
+}
+
+// PolicyStatus is a policy that a central server publishes.
+type PolicyStatus struct {
+	Name string
+	// Version is the Unique Identifier of the version published.
+	Version string
+	Serial  uint64
+	// Deprecated is whether that version says deprecated: true.
+	Deprecated bool
+	// Since is when it was published.
+	Since time.Time
+}
+
+// UnmarshalJSON reads what the library says, whose date is Unix seconds.
+func (p *PolicyStatus) UnmarshalJSON(text []byte) error {
+	var read struct {
+		Name    string `json:"name"`
+		Version string `json:"version"`
+		Serial  uint64 `json:"serial"`
+		State   string `json:"state"`
+		Since   int64  `json:"since"`
+	}
+	if err := json.Unmarshal(text, &read); err != nil {
+		return err
+	}
+	*p = PolicyStatus{read.Name, read.Version, read.Serial, read.State == "deprecated", time.Unix(read.Since, 0).UTC()}
+	return nil
+}
+
+// ClientStatus is a program, as one of its connections shows it.
+type ClientStatus struct {
+	// Number is that of the connection.
+	Number uint64
+	// Identity is the subject of its certificate, and CN its Common Name, or "".
+	Identity, CN string
+	// Line is the line of clients.yaml that decides for it, from 1; 0 if no
+	// line matches: it is refused.
+	Line uint64
+	// Connected is whether the connection is open.
+	Connected bool
+	// Since is since when it is connected or, once it ended, gone.
+	Since time.Time
+	// Policies are each policy it is given, or keeps, and where it stands.
+	Policies []PolicyStanding
+}
+
+// UnmarshalJSON reads what the library says, whose date is Unix seconds.
+func (c *ClientStatus) UnmarshalJSON(text []byte) error {
+	var read struct {
+		Number    uint64           `json:"number"`
+		Identity  string           `json:"identity"`
+		CN        string           `json:"cn"`
+		Line      uint64           `json:"line"`
+		Connected bool             `json:"connected"`
+		Since     int64            `json:"since"`
+		Policies  []PolicyStanding `json:"policies"`
+	}
+	if err := json.Unmarshal(text, &read); err != nil {
+		return err
+	}
+	*c = ClientStatus{read.Number, read.Identity, read.CN, read.Line, read.Connected, time.Unix(read.Since, 0).UTC(), read.Policies}
+	return nil
+}
+
+// PolicyStanding is where a program stands with a policy.
+type PolicyStanding struct {
+	// Policy is the name of the policy.
+	Policy string        `json:"policy"`
+	State  StandingState `json:"state"`
+	// Why is why, if it is StandingRefused or StandingKept; "" otherwise.
+	Why string `json:"why"`
+}
+
+// StandingState is the state of a PolicyStanding; a newer library may give
+// another.
+type StandingState string
+
+const (
+	// StandingApplied: the version published is in force there.
+	StandingApplied StandingState = "applied"
+	// StandingDeprecated: the version published says deprecated: true, and the
+	// policy is no longer applied there.
+	StandingDeprecated StandingState = "deprecated"
+	// StandingRefused: it refused the version published.
+	StandingRefused StandingState = "refused"
+	// StandingKept: it is no longer given it, and keeps it: signatures, or
+	// another policy needs it.
+	StandingKept StandingState = "kept"
+	// StandingPending: it has not answered for the version published yet.
+	StandingPending StandingState = "pending"
+)
+
+// CentralStatusOf reads the JSON of CentralServer.Status, or the text of a
+// status.json. A text that is not one is an *Error of StatusInvalidArgument.
+// From 1.3.0 on, with kmipkit_agility_c 1.3.0 or later.
+func CentralStatusOf(status string) (*CentralStatus, error) {
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return nil, before130()
+	}
+	var texts cstrings
+	defer texts.free()
+	c := texts.text(status)
+	if texts.err != nil {
+		return nil, texts.err
+	}
+	var trouble C.bool
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_status_has_trouble(c, &trouble, e)
+	}); err != nil {
+		return nil, err
+	}
+	read, err := readCheck[*CentralStatus](status)
+	if read != nil {
+		read.HasTrouble = bool(trouble)
+	}
+	return read, err
 }
 
 // ClientReport is what a central server knows of a connection

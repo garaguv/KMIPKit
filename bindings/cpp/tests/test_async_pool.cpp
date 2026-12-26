@@ -92,6 +92,14 @@ int main() {
                 reason([&] { (void)results.get(refused); }) ==
                 spec::ResultReason::OperationNotSupported);
             KMIP_CHECK(!results.get(query).operations.empty());
+            KMIP_CHECK(says_hello(results.payload(first)));
+            (void)error_of<InvalidArgumentError>([&] { (void)results.payload(query); });
+            KMIP_CHECK(
+                reason([&] { (void)results.payload(refused); }) ==
+                spec::ResultReason::OperationNotSupported);
+            auto another = client.batch();
+            const auto foreign = another.add_operation(echo, hello);
+            (void)error_of<InvalidArgumentError>([&] { (void)results.payload(foreign); });
 
             // What the connection says, a call says over it.
             auto careful_options = server.tls_options();
@@ -189,8 +197,8 @@ int main() {
             stopped.request_stop();
             const auto stop = stopped.get_token();
             (void)error_of<TimeoutError>(
-                [&] { (void)raw(query_operations(), stop); }, ErrorKind::Timeout);
-            (void)error_of<TimeoutError>([&] { (void)batched(stop); }, ErrorKind::Timeout);
+                [&] { (void)raw(query_operations(), stop); }, ErrorKind::Cancelled);
+            (void)error_of<TimeoutError>([&] { (void)batched(stop); }, ErrorKind::Cancelled);
             // What cannot be written, and a refusal of the server.
             const DestroyRequest unwritable{.unique_identifier = Id::of(std::string("a\0b", 3))};
             (void)error_of<Error>([&] { (void)raw(unwritable, {}); });
@@ -207,13 +215,13 @@ int main() {
             try {
                 (void)cancelled_future.get();
             } catch (const Error& err) {
-                threw_cancel = (err.kind() == ErrorKind::Timeout);
+                threw_cancel = (err.kind() == ErrorKind::Cancelled);
             }
             KMIP_CHECK(threw_cancel);
             // The token comes first, also when the request could not be written.
             const DestroyRequest unwritable{.unique_identifier = Id::of(std::string("a\0b", 3))};
             auto cancelled = pool.destroy(unwritable, {}, src.get_token());
-            KMIP_CHECK(error_of<TimeoutError>([&] { (void)cancelled.get(); }, ErrorKind::Timeout)
+            KMIP_CHECK(error_of<TimeoutError>([&] { (void)cancelled.get(); }, ErrorKind::Cancelled)
                            .nothing_was_sent());
 
             pool.close();
@@ -236,7 +244,7 @@ int main() {
             std::stop_source stopped;
             stopped.request_stop();
             (void)error_of<TimeoutError>(
-                [&] { (void)batch.send_async(stopped.get_token()).get(); }, ErrorKind::Timeout);
+                [&] { (void)batch.send_async(stopped.get_token()).get(); }, ErrorKind::Cancelled);
             KMIP_CHECK(!batch.send_async().get().get(receipt).operations.empty());
             (void)error_of([&] { (void)batch.send_async(); });
 

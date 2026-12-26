@@ -1,7 +1,10 @@
 package io.github.kmipkit.agility;
 
+import java.math.BigInteger;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -102,6 +105,28 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
                 default -> UNKNOWN;
             };
         }
+    }
+
+    /** What {@link #of} reads. */
+    Map<String, Object> json() {
+        Map<String, Object> json = new HashMap<>();
+        json.put("unique_identifier", uniqueIdentifier);
+        json.put("object_type", Json.number(objectType));
+        json.put("names", names);
+        json.put("state", Json.number(state));
+        json.put("algorithm", Json.number(algorithm));
+        json.put("length", Json.number(length));
+        json.put("error", error);
+        json.put("quantum_safe", quantumSafe);
+        if (madeUnder != MadeUnder.NOT_ASKED) {
+            json.put("made_under", madeUnder.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+            json.put("policies", policies.stream().map(policy -> Map.of("name", policy.name(), "version",
+                policy.version(), "serial", new BigInteger(Long.toUnsignedString(policy.serial())))).toList());
+            json.put("recipe", recipe);
+            json.put("today", today.json());
+            json.put("due", due);
+        }
+        return json;
     }
 
     static InventoryKey of(Map<?, ?> json) {

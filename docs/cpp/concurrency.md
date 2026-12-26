@@ -35,6 +35,13 @@ progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
 `get()` waits for a free connection; zero is one
 millisecond, and `try_get()` does not wait.
 
+`pool.validate_request(request)` and `pool.preview_request(request)` (from
+1.4.0 on) check and show a request without a client of the pool: they need no
+connection, and send nothing. The request is checked for the KMIP version the
+first connection agreed on; before there is one, for the newest of
+`options.versions`
+([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
+
 What is set on a borrowed client (`set_trace`, `set_request_hook`,
 `add_credential`...) lasts until it is returned: the next one gets the pool's.
 

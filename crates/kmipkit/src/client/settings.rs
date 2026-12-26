@@ -583,7 +583,8 @@ pub struct CallOptions {
     pub settings: Settings,
     /// How long the exchange of this call may take, instead of the
     /// connection's ([`Call::timeout`](super::Call::timeout)). `None`: the
-    /// connection's; `Some(None)`: no limit.
+    /// connection's; `Some(None)`: no limit; `Some(Some(Duration::ZERO))` is
+    /// refused.
     pub timeout: Option<Option<Duration>>,
     /// The *Client Correlation Value* of the request's header
     /// ([`Call::client_correlation_value`](super::Call::client_correlation_value)).

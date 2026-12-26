@@ -288,6 +288,15 @@ impl Pool {
         Ok(lent)
     }
 
+    /// The version of KMIP the pool speaks: the one its first connection
+    /// agreed on. Before the pool has opened one, it is the version the
+    /// builder names ([`ClientBuilder::version`]) or, if it allows several,
+    /// the newest of them, which is the one the agreement asks for first.
+    /// From 1.4.0 on.
+    pub fn version(&self) -> Version {
+        self.core().version
+    }
+
     /// The most connections the pool opens.
     pub fn size(&self) -> usize {
         self.shared.size

@@ -91,7 +91,9 @@ it changed, before you send it again
 three requests: those not sent yet are not sent, and the object may be left revoked (or
 deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave,
 which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
-still sent on `Done`, with an `Err` of kind `StatusCancelled`. With a kmipkit_c older
+still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose
+`NothingWasSent` says whether the request had not left. `ctx.Err()` does not say
+it: with a context, take the request as sent, or use `Go` and `Cancel`. With a kmipkit_c older
 than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
 false. The server's own *Cancel* is for asynchronous
 operations ([batches](batches.md#asynchronous-operations)).
@@ -223,8 +225,9 @@ takes the requests the others build, as a `Client` does.
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
   on a connection of the pool: each takes one, waiting as `Acquire` does,
   checks against its KMIP version without sending anything, and gives it
-  back. Java, C#, C++ and Python do the same on a client the pool lends; the
-  pools of Rust and Node.js do it without taking one.
+  back. The pools of the other languages do it without taking one, and
+  without a server: there, before the first connection, the request is checked
+  for the newest version the options allow.
 - **`Pool.Close`** closes the pool. A client still lent keeps working; the
   pool's memory goes when the last one is given back.
 - **What is changed on a lent client** (`SetSettings`, `SetTrace`,

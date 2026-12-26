@@ -406,6 +406,41 @@ class ClientTest {
         }
     }
 
+    /** Checking and previewing with a pool need no connection: nobody listens there. */
+    @Test
+    void aPoolChecksARequestWithoutAConnection() {
+        AtomicInteger asked = new AtomicInteger();
+        ClientOptions options = new ClientOptions().host("localhost").port(1)
+            .versions(KmipVersion.V2_0, KmipVersion.V2_1)
+            .requestHook(message -> {
+                asked.incrementAndGet();
+                return Verdict.send();
+            });
+        GetRequest ask = new GetRequest().uniqueIdentifier("a-key");
+        Pool pool = Pool.open(options, 1);
+        try (pool) {
+            pool.validateRequest(ask);
+            assertTrue(pool.previewRequest(ask).contains("a-key"));
+            assertEquals(2, asked.get());
+            KmipException notIn = assertThrows(KmipException.class,
+                () -> pool.validateRequest(new GetRequest().uniqueIdentifier(Id.name("a-key"))));
+            assertTrue(notIn.isNotInVersion());
+            assertEquals(0, pool.idle());
+        }
+        assertThrows(IllegalStateException.class, () -> pool.validateRequest(ask));
+    }
+
+    @Test
+    void optionsShowWhatTlsAndThePoolWereTold() {
+        String shown = new ClientOptions().host("h").cipherList("A").cipherSuites("B").groups("C")
+            .minimumTlsVersion(TlsVersion.TLS_1_2).maximumTlsVersion(TlsVersion.TLS_1_3)
+            .maxMessageSize(1000).maxDepth(9).poolWait(Duration.ofSeconds(3)).toString();
+        for (String each : List.of("cipherList=A", "cipherSuites=B", "groups=C", "minimumTlsVersion=",
+            "maximumTlsVersion=", "maxMessageSize=1000", "maxDepth=9", "poolWait=PT3S")) {
+            assertTrue(shown.contains(each), shown);
+        }
+    }
+
     @Test
     void optionsDoNotShowSecrets() {
         ClientOptions options = new ClientOptions().host("h").credential("user", "hunter2")

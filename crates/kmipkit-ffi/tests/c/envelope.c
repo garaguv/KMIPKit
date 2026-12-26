@@ -347,8 +347,9 @@ static void test_rewrap_files(kmip_client *client, const char *key, const char *
     CHECK(kmip_rewrap_report_rewrapped(report) == 1);
     kmip_rewrap_report_free(report);
     report = NULL;
-    const char *all[] = {first, broken, second};
-    OK(kmip_envelope_rewrap_files(envelope, client, all, 3, &report, &error));
+    /* One given twice is done, and reported, once. */
+    const char *all[] = {first, broken, second, broken, first};
+    OK(kmip_envelope_rewrap_files(envelope, client, all, 5, &report, &error));
     CHECK(kmip_rewrap_report_rewrapped(report) == 1);
     CHECK(kmip_rewrap_report_already(report) == 1);
     CHECK(kmip_rewrap_report_failed_count(report) == 1);
@@ -466,6 +467,8 @@ static void test_data_keys_kept(kmip_client *client, const char *key)
     kmip_error *error = NULL;
     kmip_envelope *envelope = NULL;
     OK(kmip_envelope_new(key, &envelope, &error));
+    CHECK(strcmp(kmip_envelope_key(envelope), key) == 0);
+    CHECK(kmip_envelope_key(NULL) == NULL);
     OK(kmip_envelope_set_reuse_data_key(envelope, 100, 3600000, &error));
     OK(kmip_envelope_set_reuse_data_key_bytes(envelope, 20, &error));
     OK(kmip_envelope_set_cache_data_keys(envelope, 100, 3600000, &error));

@@ -39,6 +39,13 @@ Each `results.get(receipt)` returns the typed response or rethrows the specific
 `kmipkit::Error` for that batch item if it failed while earlier or later items
 succeeded under `BatchErrorContinuationOption::Continue`.
 
+**`results.payload(receipt)`** is the payload of an answer that could not be
+read, as an item with every field the server sent, and of the answer to an
+[operation of a vendor](vendors.md). The error of a request the server refused
+is thrown; for a response that was read it is an `InvalidArgumentError`: to see
+the payload of that request, send it alone with `client.send_raw` (from 1.4.0
+on).
+
 `results.count()` is how many answers the batch has, and
 `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty
 for an encoding it did not arrive in.

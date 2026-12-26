@@ -9,6 +9,7 @@ import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.EventKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
@@ -75,6 +76,19 @@ class SameEverywhereTest {
             String made = guard.createKey(client, "dek", "orders").uniqueIdentifier();
             client.activate(made).send();
             assertEquals(made, guard.key(client, "orders"));
+            // A key the program names so arrives so: the server wants no other.
+            String other = guard.createKey(client, "dek", "others").uniqueIdentifier();
+            Function<Function<String, Id>, String> refused = name -> {
+                AgilityException why = assertThrows(AgilityException.class, () -> guard.verifyDual(client,
+                    new byte[] {1}, List.of(new KeySignature(name.apply(made), new byte[] {1}, null),
+                        new KeySignature(name.apply(other), new byte[] {2}, null))));
+                assertEquals(AgilityException.NOT_VERIFIED, why.status(), why.getMessage());
+                return why.getMessage();
+            };
+            assertTrue(refused.apply(Id::of).contains("given as a reference"));
+            assertTrue(refused.apply(Id::reference).contains("of one kind"));
+            assertThrows(IllegalArgumentException.class, 
+                () -> new KeySignature(Id.name("orders"), new byte[] {1}, null));
         }
     }
 

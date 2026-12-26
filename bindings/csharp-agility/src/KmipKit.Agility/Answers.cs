@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -38,6 +39,9 @@ internal static class Json
     /// <summary>A text that is always there.</summary>
     internal static string Word(this JsonElement json, string name) =>
         json.GetProperty(name).GetString() ?? throw new FormatException($"{name} is null");
+
+    /// <summary>The JSON of a list of texts.</summary>
+    internal static JsonArray Texts(IEnumerable<string> texts) => new([.. texts.Select(text => JsonValue.Create(text))]);
 
     internal static uint? Number(this JsonElement json, string name) => json.Value(name)?.GetUInt32();
 
@@ -294,6 +298,134 @@ public sealed record ClientReport(
         client.GetProperty("deliveries").All(Delivery.Of)));
 }
 
+/// <summary>
+/// What a central server knows, read from the JSON of <see cref="CentralServer.Status"/> or of its <c>status.json</c>
+/// (<see cref="Of"/>). From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+/// </summary>
+/// <param name="Policies">Each policy published, by name.</param>
+/// <param name="Clients">Each program that listens or listened, and each refused.</param>
+/// <param name="Problems">What is wrong now: files left out, assignments not put in force.</param>
+/// <param name="HasTrouble">
+/// Whether something needs a person, as the library says it: a problem, a program that no line of <c>clients.yaml</c>
+/// names, or a policy that a program refused.
+/// </param>
+public sealed record CentralStatus(
+    IReadOnlyList<PolicyStatus> Policies,
+    IReadOnlyList<ClientStatus> Clients,
+    IReadOnlyList<string> Problems,
+    bool HasTrouble)
+{
+    /// <summary>The status that <paramref name="json"/> says.</summary>
+    /// <param name="json">
+    /// What <see cref="CentralServer.Status"/> gave, or the text of a <c>status.json</c>.
+    /// </param>
+    /// <exception cref="AgilityException"><see cref="AgilityStatus.InvalidArgument"/> if it is not a status.</exception>
+    public static CentralStatus Of(string json)
+    {
+        AgilityNative.RequireFrom130("kmip_agility_status_has_trouble");
+        using var arena = new MarshalArena();
+        AgilityException.Check(
+            AgilityNative.kmip_agility_status_has_trouble(arena.Required(json), out byte trouble, out nint error), error);
+        return Json.Read(json, status => new CentralStatus(
+            status.GetProperty("policies").All(PolicyStatus.Of),
+            status.GetProperty("clients").All(ClientStatus.Of),
+            status.GetProperty("problems").All(problem => problem.GetString()!),
+            trouble != 0));
+    }
+
+    internal static DateTimeOffset Since(JsonElement json) =>
+        DateTimeOffset.FromUnixTimeSeconds(json.GetProperty("since").GetInt64());
+}
+
+/// <summary>A policy that a central server publishes. From 1.4.0 on.</summary>
+/// <param name="Name">Its name.</param>
+/// <param name="Version">The <i>Unique Identifier</i> of the version published.</param>
+/// <param name="Serial">Its serial.</param>
+/// <param name="Deprecated">Whether that version says <c>deprecated: true</c>.</param>
+/// <param name="Since">When it was published.</param>
+public sealed record PolicyStatus(string Name, string Version, ulong Serial, bool Deprecated, DateTimeOffset Since)
+{
+    internal static PolicyStatus Of(JsonElement json) => new(
+        json.Word("name"),
+        json.Word("version"),
+        json.GetProperty("serial").GetUInt64(),
+        json.Word("state") == "deprecated",
+        CentralStatus.Since(json));
+}
+
+/// <summary>A program, as one of its connections shows it to a central server. From 1.4.0 on.</summary>
+/// <param name="Number">The number of the connection.</param>
+/// <param name="Identity">The subject of its certificate.</param>
+/// <param name="Cn">The Common Name of its certificate, or null.</param>
+/// <param name="Line">
+/// The line of <c>clients.yaml</c> that decides for it, from 1; null if none matches: it is refused.
+/// </param>
+/// <param name="Connected">Whether the connection is open.</param>
+/// <param name="Since">Since when it is connected or, once it ended, since when it is gone.</param>
+/// <param name="Policies">Each policy it is given, or keeps, and where it stands.</param>
+public sealed record ClientStatus(
+    ulong Number,
+    string Identity,
+    string? Cn,
+    int? Line,
+    bool Connected,
+    DateTimeOffset Since,
+    IReadOnlyList<PolicyStanding> Policies)
+{
+    internal static ClientStatus Of(JsonElement json) => new(
+        json.GetProperty("number").GetUInt64(),
+        json.Word("identity"),
+        json.Text("cn"),
+        json.Value("line")?.GetInt32(),
+        json.GetProperty("connected").GetBoolean(),
+        CentralStatus.Since(json),
+        json.GetProperty("policies").All(PolicyStanding.Of));
+}
+
+/// <summary>Where a program stands with a policy. From 1.4.0 on.</summary>
+/// <param name="Policy">The name of the policy.</param>
+/// <param name="State">Where it stands.</param>
+/// <param name="Why">
+/// Why, if it is <see cref="PolicyStandingState.Refused"/> or <see cref="PolicyStandingState.Kept"/>; otherwise null.
+/// </param>
+public sealed record PolicyStanding(string Policy, PolicyStandingState State, string? Why)
+{
+    internal static PolicyStanding Of(JsonElement json) => new(
+        json.Word("policy"),
+        json.Word("state") switch
+        {
+            "applied" => PolicyStandingState.Applied,
+            "deprecated" => PolicyStandingState.Deprecated,
+            "refused" => PolicyStandingState.Refused,
+            "kept" => PolicyStandingState.Kept,
+            "pending" => PolicyStandingState.Pending,
+            _ => PolicyStandingState.Other,
+        },
+        json.Text("why"));
+}
+
+/// <summary>Where a program stands with a policy. From 1.4.0 on.</summary>
+public enum PolicyStandingState
+{
+    /// <summary>A state of a newer library that this package does not know.</summary>
+    Other,
+
+    /// <summary>The version published is in force there.</summary>
+    Applied,
+
+    /// <summary>The version published says <c>deprecated: true</c>, and the policy is no longer applied there.</summary>
+    Deprecated,
+
+    /// <summary>It refused the version published.</summary>
+    Refused,
+
+    /// <summary>It is no longer given it, and keeps it: signatures, or another policy needs it.</summary>
+    Kept,
+
+    /// <summary>It has not answered for the version published yet.</summary>
+    Pending,
+}
+
 // ---- rotation and migration
 
 /// <summary>What a <see cref="RotationProblem"/> is.</summary>
@@ -349,7 +481,7 @@ public enum RotationProblemKind
 
 /// <summary>
 /// Something that is not as it should be after a <see cref="Guard.Rotate"/>, a <see cref="Guard.Migrate"/> or a
-/// <see cref="Certificates.Renew"/>, although the new key or certificate was made.
+/// <see cref="Certificates.Renew(Client, string, RenewOptions?)"/>, although the new key or certificate was made.
 /// </summary>
 /// <param name="Kind">What it is, for a program to decide by.</param>
 /// <param name="Message">
@@ -458,6 +590,20 @@ public enum RulesAnswer
 /// <param name="Why">Why it is refused, or what is not known; null if it is allowed.</param>
 public sealed record RulesToday(RulesAnswer Answer, string? Policy, string? Rule, string? Why)
 {
+    /// <summary>What <see cref="Of"/> reads.</summary>
+    internal JsonObject Written() => new()
+    {
+        ["rules"] = Answer switch
+        {
+            RulesAnswer.Allowed => "allowed",
+            RulesAnswer.Refused => "refused",
+            _ => "unknown",
+        },
+        ["policy"] = Policy,
+        ["rule"] = Rule,
+        ["why"] = Why,
+    };
+
     internal static RulesToday Of(JsonElement json) => new(
         json.Word("rules") switch
         {
@@ -511,6 +657,43 @@ public sealed record InventoryKey(
     bool? Due,
     string? Error)
 {
+    /// <summary>What <see cref="Of"/> reads.</summary>
+    internal JsonObject Written()
+    {
+        var json = new JsonObject
+        {
+            ["unique_identifier"] = UniqueIdentifier,
+            ["object_type"] = ObjectType,
+            ["names"] = Json.Texts(Names),
+            ["state"] = State,
+            ["algorithm"] = Algorithm,
+            ["length"] = Length,
+            ["quantum_safe"] = QuantumSafe,
+            ["error"] = Error,
+        };
+        if (MadeUnder == MadeUnder.NotAsked)
+        {
+            return json;
+        }
+        json["made_under"] = MadeUnder switch
+        {
+            MadeUnder.InForce => "in force",
+            MadeUnder.Other => "other",
+            MadeUnder.Unmarked => "unmarked",
+            _ => "unknown",
+        };
+        json["policies"] = new JsonArray([.. Policies.Select(policy => new JsonObject
+        {
+            ["name"] = policy.Name,
+            ["version"] = policy.Version,
+            ["serial"] = policy.Serial,
+        })]);
+        json["recipe"] = Recipe;
+        json["today"] = Today.Written();
+        json["due"] = Due;
+        return json;
+    }
+
     internal static InventoryKey Of(JsonElement json) => new(
         json.Word("unique_identifier"),
         json.GetProperty("object_type").GetUInt32(),
@@ -588,7 +771,10 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
             Json = json.GetRawText(),
         };
 
-    /// <summary>The library's JSON of it, which <see cref="Csv"/> and <see cref="Cbom()"/> write out (from 1.2.0 on).</summary>
+    /// <summary>
+    /// The library's JSON of it, as it was read (from 1.2.0 on). <see cref="Csv"/> and <see cref="Cbom()"/> do not look at
+    /// it: they write the <see cref="Keys"/> there are.
+    /// </summary>
     public string? Json { get; init; }
 
     /// <summary>Whether they have the same keys and are as complete, as before 1.2.0: <see cref="Json"/> says the same
@@ -600,12 +786,10 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Keys, Complete);
 
-    /// <summary>The inventory as CSV: a header, then a row for each key. No request is sent. From 1.2.0 on.</summary>
-    /// <exception cref="InvalidOperationException">It has no <see cref="Json"/>.</exception>
+    /// <summary>The <see cref="Keys"/> as CSV: a header, then a row for each. No request is sent. From 1.2.0 on.</summary>
     public string Csv() => Export(1);
 
-    /// <summary>The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.</summary>
-    /// <exception cref="InvalidOperationException">It has no <see cref="Json"/>.</exception>
+    /// <summary>The <see cref="Keys"/> as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.</summary>
     public string Cbom() => Export(2);
 
     /// <summary>
@@ -613,7 +797,6 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on, with kmipkit_agility_c 1.3.0
     /// or later: with an older one it throws <see cref="NotSupportedException"/>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">One of the two has no <c>Json</c>.</exception>
     public string Cbom(CertificateInventory certificates)
     {
         AgilityNative.RequireInventory();
@@ -621,20 +804,24 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_inventory_cbom(
-                arena.Required(Written(Json)),
-                arena.Required(Written(certificates.Json)),
+                arena.Required(Written()),
+                arena.Required(certificates.Written()),
                 out nint written,
                 out nint error),
             error);
         return AgilityNative.Owned(written);
     }
 
-    private static string Written(string? json) =>
-        json ?? throw new InvalidOperationException("an inventory made without its JSON cannot be written out");
+    /// <summary>The JSON the library reads, of the keys there are now.</summary>
+    private string Written() => new JsonObject
+    {
+        ["complete"] = Complete,
+        ["keys"] = new JsonArray([.. Keys.Select(key => key.Written())]),
+    }.ToJsonString();
 
     private string Export(uint format)
     {
-        string json = Written(Json);
+        string json = Written();
         using var arena = new MarshalArena();
         try
         {

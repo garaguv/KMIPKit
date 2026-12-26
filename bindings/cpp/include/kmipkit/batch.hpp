@@ -6,6 +6,7 @@
 #include <exception>
 #include <functional>
 #include <future>
+#include <map>
 #include <memory>
 #include <stop_token>
 #include <variant>
@@ -66,6 +67,43 @@ public:
     /// `InvalidArgumentError` for a receipt of another batch (from 1.4.0 on).
     template <typename Response>
     [[nodiscard]] Response get(Receipt<Response> receipt) const {
+        const auto& val = given(receipt);
+        try {
+            return std::any_cast<Response>(val);
+        } catch (const std::bad_any_cast&) {
+            throw InvalidArgumentError("batch receipt type does not match operation");
+        }
+    }
+
+    /// The payload of a response that `get` cannot read, as the server sent it: a *Response
+    /// Payload* item with every field it has. Also what `get` gives of an operation of a vendor.
+    /// Rethrows the `Error` of a request the server refused, as `get`. A response that was read is
+    /// an `InvalidArgumentError`: `Client::send_raw` gives the payload of one request alone. From
+    /// 1.4.0 on.
+    template <typename Response>
+    [[nodiscard]] Item payload(Receipt<Response> receipt) const {
+        const auto kept = payloads_.find(receipt.index());
+        const bool ours = receipt.batch_ == 0 || receipt.batch_ == batch_;
+        if (ours && kept != payloads_.end()) {
+            return kept->second;
+        }
+        const auto* payload = std::any_cast<Item>(&given(receipt));
+        if (payload == nullptr) {
+            throw InvalidArgumentError(
+                "the response of the request was read: get gives it, and Client::send_raw the "
+                "payload of a request sent alone");
+        }
+        return *payload;
+    }
+
+private:
+    friend class Batch;
+    friend class AsyncPool;
+
+    using Slot = std::variant<std::any, std::exception_ptr>;
+
+    template <typename Response>
+    const std::any& given(Receipt<Response> receipt) const {
         if (receipt.batch_ != 0 && receipt.batch_ != batch_) {
             throw InvalidArgumentError("the receipt is not of a request of this batch");
         }
@@ -76,22 +114,12 @@ public:
         if (const auto* ex = std::get_if<std::exception_ptr>(&slot)) {
             std::rethrow_exception(*ex);
         }
-        const auto& val = std::get<std::any>(slot);
-        try {
-            return std::any_cast<Response>(val);
-        } catch (const std::bad_any_cast&) {
-            throw InvalidArgumentError("batch receipt type does not match operation");
-        }
+        return std::get<std::any>(slot);
     }
-
-private:
-    friend class Batch;
-    friend class AsyncPool;
-
-    using Slot = std::variant<std::any, std::exception_ptr>;
 
     std::uint64_t batch_{0};
     std::vector<Slot> items_{};
+    std::map<std::size_t, Item> payloads_{}; // of the responses that could not be read
     Secret raw_ttlv_{};
     Secret raw_json_{};
     Secret raw_xml_{};
