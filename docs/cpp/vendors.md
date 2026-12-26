@@ -66,9 +66,10 @@ if (const kmipkit::Item* comment = answer.child(kmipkit::Tag::Comment)) {
 It is a call as any other: the version, the credentials and the header of the
 connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
-sent. Any other number is an `ErrorKind::InvalidRequest` and nothing is sent:
-an operation of KMIP has its own request. In a batch it is
-`Batch::add_operation`, whose answer `BatchResults::get` gives. From 1.4.0 on.
+sent. In a batch it is `Batch::add_operation`, whose answer `BatchResults::get`
+gives. From 1.4.0 on. All of them take the number of an operation of KMIP too,
+for a payload of the program's own
+([requests](requests.md#a-payload-you-write-yourself)).
 
 ## Runtime vendor lookup
 

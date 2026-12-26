@@ -298,6 +298,57 @@ call.extensions.push_back(kmipkit::Item::text(kmipkit::Tag{0x54A001}, "ticket-47
 auto res = client.send(req, call);
 ```
 
+## A payload you write yourself
+
+`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```cpp
+kmipkit::Item answer = client.send_operation(
+    kmipkit::spec::to_raw(kmipkit::spec::Operation::Get),
+    {kmipkit::Item::text(kmipkit::Tag::UniqueIdentifier, key)});
+if (const kmipkit::Item* found = answer.child(kmipkit::Tag::SymmetricKey)) {
+    std::cout << found->describe() << '\n';
+}
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation`
+does it without waiting, and `Batch::add_operation` in a batch, whose answer
+`BatchResults::get` gives.
+
+## A message already encoded
+
+`client.exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```cpp
+kmipkit::Item send_kept(kmipkit::Client& client, std::span<const std::uint8_t> kept) {
+    kmipkit::CallOptions call{};
+    call.exchange_timeout = std::chrono::seconds(10);
+    const kmipkit::Secret answer = client.exchange(kept, call);
+    return kmipkit::Item::decode(kmipkit::Encoding::Ttlv, answer.span());
+}
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an exception. What is of the connection holds: its
+limits of size, its time limits (`CallOptions::exchange_timeout` for this
+message), its encoding (a connection in JSON or XML translates the two), opening
+it again when it was lost, and the trace. A message that may have reached the
+server is never sent again. The [request hook](request-hook.md) is shown it, and
+lets it go or refuses it. `AsyncPool::exchange` does it without waiting.
+
 ## Payloads the library does not read
 
 `client.send_raw(req)` and `client.send_raw(req, call)` execute any operation

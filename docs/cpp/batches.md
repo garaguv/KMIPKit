@@ -40,11 +40,13 @@ Each `results.get(receipt)` returns the typed response or rethrows the specific
 succeeded under `BatchErrorContinuationOption::Continue`.
 
 **`results.payload(receipt)`** is the payload of an answer that could not be
-read, as an item with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). The error of a request the server refused
-is thrown; for a response that was read it is an `InvalidArgumentError`: to see
-the payload of that request, send it alone with `client.send_raw` (from 1.4.0
-on).
+read, as an item with every field the server sent, and of the answer to a
+request of `add_operation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). The error of a request the
+server refused is thrown. For a response that was read it is an
+`InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before
+it was sent, from 1.5.0 on: then every answer has its payload, and is kept
+twice.
 
 `results.count()` is how many answers the batch has, and
 `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty

@@ -126,6 +126,10 @@ Per-request overrides passed to `client.send(req, call)`,
 - `header_fields` (`std::optional<HeaderFields>`): other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on.
 - All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`).
 
+A batch has one more of its own: `batch.keep_payloads(bool)`, off by default, says
+whether `BatchResults::payload` gives the payload of every answer, from 1.5.0 on
+([batches](batches.md#sending-a-batch)).
+
 ## The fields of the request header
 
 The library writes in the *Request Header* what is its own to know: the

@@ -12,6 +12,33 @@
 using namespace kmipkit;
 using namespace kmipkit::test;
 
+namespace {
+
+/// Whether the pool has all its connections: each can be had again.
+void all_back(const AsyncPool& pool) {
+    for (int i = 0; i < 3000 && pool.in_use() != 0; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    KMIP_CHECK_EQ(pool.in_use(), std::size_t{0});
+    std::vector<AsyncClient> all;
+    for (std::size_t i = 0; i < pool.size(); ++i) {
+        all.push_back(pool.get().get());
+    }
+    KMIP_CHECK_EQ(pool.in_use(), pool.size());
+}
+
+template <typename Call>
+ErrorKind kind_of(Call&& call) {
+    try {
+        call();
+    } catch (const Error& failure) {
+        return failure.kind();
+    }
+    return ErrorKind{};
+}
+
+} // namespace
+
 int main() {
     auto server = TestServer::start();
 
@@ -70,7 +97,7 @@ int main() {
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(says_hello(client.send_operation(echo, hello)));
             (void)error_of<InvalidRequestError>(
-                [&] { (void)client.send_operation(spec::to_raw(spec::Operation::Get), {}); },
+                [&] { (void)client.send_operation(0x7FFFFFFFu, {}); },
                 ErrorKind::InvalidRequest);
             KMIP_CHECK(
                 reason([&] { (void)client.send_operation(unknown, {}); }) ==
@@ -117,6 +144,140 @@ int main() {
             KMIP_CHECK(
                 reason([&] { (void)pool.send_operation(unknown, {}).get(); }) ==
                 spec::ResultReason::OperationNotSupported);
+        }},
+        {"a_payload_of_the_program_for_an_operation_of_kmip", [&] {
+            constexpr auto discover = spec::to_raw(spec::Operation::DiscoverVersions);
+            const auto versions = [](const Item& answer) {
+                return answer.child(Tag::ProtocolVersion) != nullptr;
+            };
+            auto client = Client::connect(server.tls_options());
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            KMIP_CHECK(versions(client.send_operation(discover, {})));
+            KMIP_CHECK(versions(pool.send_operation(discover, {}).get()));
+            auto batch = client.batch();
+            const auto asked = batch.add_operation(discover, {});
+            KMIP_CHECK(versions(batch.send().get(asked)));
+            // One the version of the connection does not have.
+            auto other = client.batch();
+            (void)other.add_operation(spec::to_raw(spec::Operation::Deactivate), {});
+            const auto refused = error_of<InvalidRequestError>(
+                [&] { (void)other.send(); }, ErrorKind::InvalidRequest);
+            KMIP_CHECK(refused.nothing_was_sent());
+        }},
+        {"the_payload_of_every_answer_when_asked", [&] {
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            auto batch = pool.batch();
+            batch.keep_payloads(true);
+            const auto asked = batch.add(DiscoverVersionsRequest{});
+            const auto results = batch.send_async().get();
+            KMIP_CHECK(!results.get(asked).protocol_versions.empty());
+            KMIP_CHECK(results.payload(asked).child(Tag::ProtocolVersion) != nullptr);
+        }},
+        {"a_message_already_encoded", [&] {
+            const auto query = Item::structure(Tag::RequestMessage, {
+                Item::structure(Tag::RequestHeader, {
+                    Item::structure(Tag::ProtocolVersion, {
+                        Item::integer(Tag::ProtocolVersionMajor, 2),
+                        Item::integer(Tag::ProtocolVersionMinor, 1)}),
+                    Item::integer(Tag::BatchCount, 1)}),
+                Item::structure(Tag::BatchItem, {
+                    Item::enumeration(Tag::Operation, spec::to_raw(spec::Operation::Query)),
+                    Item::structure(Tag::RequestPayload, {})})}).encode(Encoding::Ttlv);
+            const auto answered = [](const Secret& answer) {
+                return Item::decode(Encoding::Ttlv, answer.span()).tag() == Tag::ResponseMessage;
+            };
+            auto client = Client::connect(server.tls_options());
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            CallOptions limited{};
+            limited.exchange_timeout = std::chrono::seconds(30);
+            KMIP_CHECK(answered(client.exchange(query)));
+            KMIP_CHECK(answered(client.exchange(query, limited)));
+            KMIP_CHECK(answered(pool.exchange(query).get()));
+            CallOptions named{};
+            named.client_correlation_value = "order-1";
+            (void)error_of<InvalidRequestError>(
+                [&] { (void)client.exchange(query, named); }, ErrorKind::InvalidRequest);
+            client.set_request_hook([](const Item&) { return Verdict::refuse("nothing leaves"); });
+            KMIP_CHECK_EQ(kind_of([&] { (void)client.exchange(query); }), ErrorKind::Refused);
+        }},
+        {"one_connection_kept_for_several_requests", [&] {
+            QueryRequest q{};
+            q.query_functions = {spec::QueryFunction::QueryOperations};
+            auto options = server.tls_options();
+            options.pool_wait = std::chrono::milliseconds(50);
+            auto pool = AsyncPool::open(options, 1);
+            auto kept = pool.get().get();
+            KMIP_CHECK_EQ(pool.in_use(), std::size_t{1});
+            KMIP_CHECK_EQ(kept.size(), std::size_t{1});
+            KMIP_CHECK_EQ(kept.version(), pool.version());
+            // What is changed on it is its own.
+            std::atomic<int> traced{0};
+            kept.set_trace([&](const TraceEvent&) { ++traced; });
+            types::CredentialUsernameAndPassword eva{};
+            eva.username = "eva";
+            eva.password = Secret("hunter2");
+            kept.add_credential(eva.to_item());
+            auto first = kept.query(q);
+            auto second = kept.query(q);
+            KMIP_CHECK(!first.get().operations.empty());
+            KMIP_CHECK(!second.get().operations.empty());
+            auto batch = kept.batch();
+            const auto asked = batch.add(q);
+            KMIP_CHECK(!batch.send_async().get().get(asked).operations.empty());
+            KMIP_CHECK(kept.preview_request(q).find("Credential") != std::string::npos);
+            KMIP_CHECK(pool.preview_request(q).find("Credential") == std::string::npos);
+            KMIP_CHECK(traced > 0);
+
+            // The only connection is taken, for the pool and for the client.
+            KMIP_CHECK_EQ(kind_of([&] { (void)pool.get().get(); }), ErrorKind::PoolTimeout);
+            KMIP_CHECK_EQ(kind_of([&] { (void)kept.get().get(); }), ErrorKind::InvalidArgument);
+
+            kept.close();
+            kept.close();
+            KMIP_CHECK(!kept.is_open());
+            (void)error_of<ClosedError>([&] { (void)kept.query(q).get(); });
+            const int before = traced;
+            KMIP_CHECK(!pool.query(q).get().operations.empty());
+            KMIP_CHECK_EQ(traced.load(), before);
+            all_back(pool);
+
+            // From a function the library calls; and closing the pool closes those it lent.
+            auto ended = std::make_shared<std::promise<void>>();
+            auto wait = ended->get_future();
+            pool.get_then(
+                {},
+                [ended](AsyncClient client) {
+                    client.close();
+                    ended->set_value();
+                },
+                [ended](std::exception_ptr why) { ended->set_exception(why); });
+            wait.get();
+            all_back(pool);
+            auto last = pool.get().get();
+            auto under_way = last.query(q);
+            pool.close();
+            KMIP_CHECK(!last.is_open());
+            KMIP_CHECK(!under_way.get().operations.empty());
+            (void)error_of<ClosedError>([&] { (void)pool.get().get(); });
+        }},
+        {"a_client_nobody_waits_for_goes_back", [&] {
+            auto pool = AsyncPool::open(server.tls_options(), 2);
+            for (int turn = 0; turn < 200; ++turn) {
+                std::stop_source stop;
+                auto asked = pool.get(stop.get_token());
+                if (turn % 2 == 0) {
+                    std::this_thread::sleep_for(std::chrono::microseconds(turn));
+                }
+                stop.request_stop();
+                if (turn % 3 == 0) {
+                    continue; // The future is dropped, with what it is given.
+                }
+                try {
+                    KMIP_CHECK(asked.get().is_open());
+                } catch (const CancelledError&) { // It was still waiting.
+                }
+            }
+            all_back(pool);
         }},
         {"send_raw_validate_preview_detect_profile_and_async_batch", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 2);

@@ -28,13 +28,15 @@ namespace detail {
 class Arena;
 } // namespace detail
 
+class AsyncClient;
+
 /// Asynchronous KMIP connection pool backed by `kmip_async_pool`.
 ///
 /// Operations return `std::future<Response>` and accept an optional `std::stop_token`
 /// that cancels the request, whose future then throws `CancelledError`. One that waits for a
 /// connection is not sent (`nothing_was_sent`); one already sent is abandoned: its connection is
 /// closed, and the server may have done it. With a kmipkit_c older than 1.4.0 the token is looked
-/// at only before the request is sent.
+/// at only before the request is sent. `get` takes one of its connections for several requests.
 class AsyncPool {
 public:
     AsyncPool(const AsyncPool&) = delete;
@@ -52,7 +54,8 @@ public:
         std::unique_ptr<AsyncTransport> transport,
         std::optional<Version> version = Version::V2_1);
 
-    /// Waits until every request given has been answered, then closes the connections and
+    /// Closes the clients taken from the pool (`get`), waits until every request given has been
+    /// answered, then closes the connections and
     /// stops the library's thread. A request sent meanwhile fails. Closing twice does
     /// nothing; the second waits for the first. Throws `LibraryError` if called from a
     /// function that an asynchronous pool calls, this or another (its trace, its request hook,
@@ -155,8 +158,9 @@ public:
         std::function<void(Item)> on_ok,
         std::function<void(std::exception_ptr)> on_err);
 
-    /// `Client::send_operation` without waiting: asks for an operation of a vendor, 0x80000000 to
-    /// 0x8FFFFFFF, and gives the payload of the response as the server sent it. From 1.4.0 on.
+    /// `Client::send_operation` without waiting: asks for an operation by its number, with a
+    /// payload the program writes, and gives the payload of the response as the server sent it.
+    /// From 1.4.0 on; the number of an operation of KMIP, from 1.5.0 on.
     [[nodiscard]] std::future<Item> send_operation(
         std::uint32_t operation,
         const std::vector<Item>& payload,
@@ -170,6 +174,36 @@ public:
         const CallOptions& call,
         std::stop_token stop,
         std::function<void(Item)> on_ok,
+        std::function<void(std::exception_ptr)> on_err) const;
+
+    /// `Client::exchange` without waiting: sends a message the program encoded itself, in TTLV, as
+    /// it is, and gives the answer as it is. **The credentials of the pool are not added.** From
+    /// 1.5.0 on.
+    [[nodiscard]] std::future<Secret> exchange(
+        std::span<const std::uint8_t> message,
+        const CallOptions& call = {},
+        std::stop_token stop = {}) const;
+
+    /// `exchange` for a program that waits for no future, as `send_raw_then`. From 1.5.0 on.
+    void exchange_then(
+        std::span<const std::uint8_t> message,
+        const CallOptions& call,
+        std::stop_token stop,
+        std::function<void(Secret)> on_ok,
+        std::function<void(std::exception_ptr)> on_err) const;
+
+    /// Takes a connection of the pool for several requests that go over the same one, such as
+    /// those of a session the server ties to its connection. If all are in use it waits for one,
+    /// as long as `ClientOptions::pool_wait` says. The client goes back when it is closed or
+    /// destroyed, one whose future nobody waits for included. `stop` ends the waiting; if the
+    /// client was on its way already, the future has it. From an `AsyncClient` itself it is an
+    /// `ErrorKind::InvalidArgument`. From 1.5.0 on.
+    [[nodiscard]] std::future<AsyncClient> get(std::stop_token stop = {}) const;
+
+    /// `get` for a program that waits for no future, as `send_raw_then`. From 1.5.0 on.
+    void get_then(
+        std::stop_token stop,
+        std::function<void(AsyncClient)> on_ok,
         std::function<void(std::exception_ptr)> on_err) const;
 
     template <typename Request>
@@ -296,6 +330,7 @@ public:
 
 private:
     friend class Batch;
+    friend class AsyncClient;
     friend class detail::Bound<AsyncPool>;
 
     explicit AsyncPool(std::shared_ptr<detail::AsyncPoolState> state) noexcept;
@@ -357,6 +392,24 @@ private:
         std::uint32_t op, const void* c_request, const CallOptions& call) const;
 
     std::shared_ptr<detail::AsyncPoolState> state_;
+};
+
+/// One connection of an `AsyncPool`, kept for several requests (`kmip_async_client`): what
+/// `AsyncPool::get` gives. It has every function of the pool, and is used as a pool of one
+/// connection, until it is closed or destroyed. From 1.5.0 on.
+///
+/// Its requests go one after the other, however many are sent at once. What is changed on it (a
+/// credential, the settings, the trace, the request hook) is its own and ends when it goes back. If
+/// its connection is lost, or a request of it is cancelled half way, the next one opens another:
+/// what the server kept of the first, such as a session, is gone. `in_flight` counts the requests
+/// of the whole pool. `close` does not wait, and may be called from any function the library calls
+/// but the request hook its own `validate_request` or `preview_request` asks: the requests in
+/// flight end first. Closing the pool closes it.
+class AsyncClient : public AsyncPool {
+private:
+    friend class AsyncPool;
+
+    explicit AsyncClient(std::shared_ptr<detail::AsyncPoolState> state) noexcept;
 };
 
 } // namespace kmipkit
