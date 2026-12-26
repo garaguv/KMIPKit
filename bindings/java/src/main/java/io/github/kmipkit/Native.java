@@ -2886,6 +2886,34 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_SEND_OPERATION =
+        Library.function("kmip_send_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Asks for an operation of a vendor, one KMIP does not define: {@code operation}
+     * is its number, 0x80000000 to 0x8FFFFFFF, and {@code payload} a <em>Request</em>
+     * Payload* item with its fields ({@code kmip_item_structure}), or null if it
+     * has none. {@code response_payload} receives the payload of the response as the
+     * server sent it, a <em>Response Payload</em> item for the caller to free with
+     * {@code kmip_item_free}.
+     *
+     * It is a call as any other: the version, the credentials and the header
+     * of the connection, with what {@code call} says (it may be null), its errors,
+     * its trace. The payload is sent as given. The library cannot know what
+     * the operation does, so the request is only sent again
+     * ({@code kmip_options.retry}) if nothing of it had been sent. An operation of
+     * KMIP is not asked for here but with its own function or
+     * {@code kmip_send_raw}: another number fails with
+     * {@code KMIP_STATUS_INVALID_REQUEST} and nothing is sent.
+     */
+    static int kmip_send_operation(MemorySegment client, int operation, MemorySegment payload, MemorySegment call, MemorySegment responsePayload, MemorySegment error) {
+        try {
+            return (int) KMIP_SEND_OPERATION.invokeExact(client, operation, payload, call, responsePayload, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_REQUEST_VALIDATE =
         Library.function("kmip_request_validate", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -2999,14 +3027,32 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BATCH_SET_ANY_ORDER =
+        Library.function("kmip_batch_set_any_order", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the server may perform the requests in any order, and not in the
+     * one they were added in (the <em>Batch Order Option</em>, false): for requests
+     * that do not depend on one another. None of them may name the object of
+     * another by the <em>ID Placeholder</em>. KMIP 2.0 and 2.1 only: in 3.0, where the
+     * field does not exist, sending the batch fails before anything is sent.
+     */
+    static int kmip_batch_set_any_order(MemorySegment batchPointer, boolean anyOrder, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_SET_ANY_ORDER.invokeExact(batchPointer, anyOrder, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_SET_CALL =
         Library.function("kmip_batch_set_call", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Sends the batch as {@code call} says (from {@code KMIP_CALL_INIT}): its
-     * {@code asynchronous}, as {@code kmip_batch_set_asynchronous}, and its settings
-     * ({@code tag_names}, {@code mask_names}...), which come before those of the
-     * connection for the message of the batch. A batch has no fields of a
+     * {@code asynchronous}, as {@code kmip_batch_set_asynchronous}, its settings
+     * ({@code tag_names}, {@code mask_names}...) and its {@code header_fields}, which come before
+     * those of the connection for the message of the batch. A batch has no fields of a
      * vendor of its own nor values sent as given: {@code extensions} and
      * {@code values_as_given} must be empty.
      */
@@ -3029,6 +3075,23 @@ final class Native {
     static int kmip_batch_add(MemorySegment batchPointer, int operation, MemorySegment request, MemorySegment receipt, MemorySegment error) {
         try {
             return (int) KMIP_BATCH_ADD.invokeExact(batchPointer, operation, request, receipt, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BATCH_ADD_OPERATION =
+        Library.function("kmip_batch_add_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Adds a request of an operation of a vendor, as {@code kmip_send_operation}
+     * takes it: {@code operation} from 0x80000000 to 0x8FFFFFFF, and {@code payload} a
+     * <em>Request Payload</em> item, which is copied, or null. {@code receipt} receives what
+     * to give to {@code kmip_batch_get_payload}.
+     */
+    static int kmip_batch_add_operation(MemorySegment batchPointer, int operation, MemorySegment payload, MemorySegment receipt, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_ADD_OPERATION.invokeExact(batchPointer, operation, payload, receipt, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3084,6 +3147,25 @@ final class Native {
     static int kmip_batch_get(MemorySegment resultsPointer, long receipt, int operation, MemorySegment response, MemorySegment error) {
         try {
             return (int) KMIP_BATCH_GET.invokeExact(resultsPointer, receipt, operation, response, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BATCH_GET_PAYLOAD =
+        Library.function("kmip_batch_get_payload", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The payload of the response to the request with receipt {@code receipt}, as the
+     * server sent it, or why there is none, as {@code kmip_batch_get} says it: a
+     * <em>Response Payload</em> item for the caller to free with {@code kmip_item_free}. It
+     * is how the answer to an operation of a vendor is read
+     * ({@code kmip_batch_add_operation}); for any other request it is what
+     * {@code kmip_send_raw} is for one alone.
+     */
+    static int kmip_batch_get_payload(MemorySegment resultsPointer, long receipt, MemorySegment payload, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_GET_PAYLOAD.invokeExact(resultsPointer, receipt, payload, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3612,6 +3694,27 @@ final class Native {
     static int kmip_async_send_raw(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_SEND_RAW.invokeExact(poolPointer, operation, request, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_SEND_OPERATION =
+        Library.function("kmip_async_send_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_send_operation} without waiting: asks for an operation of a vendor,
+     * 0x80000000 to 0x8FFFFFFF, with the fields of {@code payload} (a <em>Request</em>
+     * Payload* item, which is copied, or null), and {@code completion} receives the
+     * payload of the response as its {@code response}: a {@code const kmip_item *} (a
+     * <em>Response Payload</em> item) that lives only during the call;
+     * {@code kmip_item_clone} keeps it. {@code call} may be null.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_send_operation(MemorySegment poolPointer, int operation, MemorySegment payload, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_SEND_OPERATION.invokeExact(poolPointer, operation, payload, call, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5978,7 +6081,8 @@ final class Native {
      * Called when a request is answered, on the thread of the pool, with the
      * {@code user} given with the request: {@code status} says how it went; if it went
      * well {@code response} points to the response structure of the operation (a
-     * {@code const kmip_item *}, the payload, for {@code kmip_async_send_raw}; a
+     * {@code const kmip_item *}, the payload, for {@code kmip_async_send_raw} and
+     * {@code kmip_async_send_operation}; a
      * {@code const kmip_detected *} for {@code kmip_async_detect_profile}), and if not
      * {@code error} has the details. Both live only during the call: what is
      * to be kept is copied ({@code kmip_item_clone} for a payload,
@@ -6334,6 +6438,7 @@ final class Native {
         "kmip_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
+        "kmip_send_operation",
         "kmip_request_validate",
         "kmip_request_preview",
         "kmip_response_free",
@@ -6341,11 +6446,14 @@ final class Native {
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
         "kmip_batch_set_asynchronous",
+        "kmip_batch_set_any_order",
         "kmip_batch_set_call",
         "kmip_batch_add",
+        "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
         "kmip_batch_send",
         "kmip_batch_get",
+        "kmip_batch_get_payload",
         "kmip_batch_results_count",
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
@@ -6372,6 +6480,7 @@ final class Native {
         "kmip_async_send",
         "kmip_async_send_with",
         "kmip_async_send_raw",
+        "kmip_async_send_operation",
         "kmip_async_request_validate",
         "kmip_async_request_preview",
         "kmip_async_retire",

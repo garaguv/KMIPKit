@@ -54,6 +54,15 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/java/operations/poll.md](../../docs/java/operations/poll.md#basic-example)).
+- `Client.sendOperation`, `AsyncPool.sendOperation` and `Batch.addOperation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
+  ([vendors](../../docs/java/vendors.md#operations-of-a-vendor)).
+- `HeaderFields`, in `ClientOptions`, `Call` and `Batch`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/java/settings.md#the-fields-of-the-request-header)).
+- `Batch.anyOrder`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`addActivationDate`, `addUsageLimits`...), and what reads it (`activationDate()`, `usageLimits()`...), with
   no tag

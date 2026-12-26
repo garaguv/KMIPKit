@@ -475,18 +475,29 @@ func (p *AsyncPool) GoRaw(request Request, options *CallOptions, done chan *Pend
 		return nil, err
 	}
 	pending := &Pending{Request: request, Done: pendingChannel(done), raw: true}
+	return p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
+		r := request.toC(a)
+		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_send_raw(pool, C.uint32_t(request.requestOf()), r, call, handle, failure)
+		}
+	})
+}
+
+// rawSend starts a request answered with its payload.
+type rawSend func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status
+
+func (p *AsyncPool) startRaw(pending *Pending, options *CallOptions, write func(*C.kmip_async_pool, *arena) rawSend) (*Pending, error) {
 	err := p.with(func(pool *C.kmip_async_pool) error {
 		a := newArena()
 		defer a.free()
-		r := request.toC(a)
+		send := write(pool, a)
 		call := a.call(options)
 		if a.err != nil {
 			return a.err
 		}
 		handle := p.handle(pending)
 		var failure *C.kmip_error
-		status := C.kmipkit_go_async_send_raw(pool, C.uint32_t(request.requestOf()), r, call,
-			C.uintptr_t(handle), &failure)
+		status := send(call, C.uintptr_t(handle), &failure)
 		if status != C.KMIP_STATUS_OK {
 			// The completion function is never called then.
 			handle.Delete()
@@ -510,6 +521,44 @@ func (p *AsyncPool) SendRaw(ctx context.Context, request Request, options *CallO
 		return nil, err
 	}
 	pending, err := p.WithContext(ctx).GoRaw(request, options, nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := wait(ctx, pending); err != nil {
+		return nil, err
+	}
+	return pending.Payload, nil
+}
+
+// GoOperation is Client.SendOperation without waiting, as GoRaw is SendRaw:
+// the Pending has no Request, and its Payload is that of the response. From
+// 1.4.0 on.
+func (p *AsyncPool) GoOperation(operation Operation, payload []*Item, options *CallOptions, done chan *Pending) (*Pending, error) {
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return nil, olderThan140("AsyncPool.GoOperation")
+	}
+	if _, err := contextOf(nil, p.ctx); err != nil {
+		return nil, err
+	}
+	pending := &Pending{Done: pendingChannel(done), raw: true}
+	return p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
+		request := a.vendorPayload(payload)
+		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_send_operation(pool, C.uint32_t(operation), request, call, handle, failure)
+		}
+	})
+}
+
+// SendOperation is Client.SendOperation through the pool: it asks for an
+// operation of a vendor and waits for the payload of the response, or for
+// the end of the context (then the request is abandoned: see AsyncPool).
+// From 1.4.0 on.
+func (p *AsyncPool) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return nil, err
+	}
+	pending, err := p.WithContext(ctx).GoOperation(operation, payload, options, nil)
 	if err != nil {
 		return nil, err
 	}

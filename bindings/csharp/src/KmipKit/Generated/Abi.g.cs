@@ -186,6 +186,21 @@ public static class Abi
     public const uint AbiVersion = 1u;
 
     /// <summary>
+    /// The header has no *Time Stamp*.
+    /// </summary>
+    public const uint TimeStampOmitted = 1u;
+
+    /// <summary>
+    /// The *Time Stamp* is the time of this machine when the message is made.
+    /// </summary>
+    public const uint TimeStampNow = 2u;
+
+    /// <summary>
+    /// The *Time Stamp* is <c>time_stamp_at</c>.
+    /// </summary>
+    public const uint TimeStampAt = 3u;
+
+    /// <summary>
     /// KMIP 2.0.
     /// </summary>
     public const uint Version2_0 = 0x0200u;

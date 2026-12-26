@@ -110,6 +110,10 @@ type CallOptions struct {
 	// an asynchronous operation. "": none is sent. From 1.2.0 on; an older
 	// kmipkit_c ignores it.
 	ClientCorrelationValue string
+	// HeaderFields are other fields of the request header, before those of
+	// Options.HeaderFields, field by field. Nil: those of the connection.
+	// From 1.4.0 on; an older kmipkit_c refuses them.
+	HeaderFields *HeaderFields
 }
 
 // callSettings are the settings a call and a batch share, as the fields of
@@ -129,13 +133,14 @@ type callSettings struct {
 	identifierCheck      IdentifierCheck
 	exchangeTimeout      time.Duration
 	clientCorrelation    string
+	headerFields         *HeaderFields
 }
 
 func (o *CallOptions) settings() callSettings {
 	return callSettings{o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames,
 		o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace, o.TextReading,
 		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck, o.ExchangeTimeout,
-		o.ClientCorrelationValue}
+		o.ClientCorrelationValue, o.HeaderFields}
 }
 
 // write puts the settings in c.
@@ -154,6 +159,7 @@ func (s callSettings) write(a *arena, c *C.kmip_call) {
 	c.identifier_check = C.uint32_t(s.identifierCheck)
 	c.exchange_timeout_ms = milliseconds(s.exchangeTimeout)
 	c.client_correlation_value = a.cTextOrNil(s.clientCorrelation)
+	c.header_fields = a.headerFields(s.headerFields)
 }
 
 func (a *arena) call(options *CallOptions) *C.kmip_call {
@@ -647,6 +653,49 @@ func (c *Client) SendRaw(ctx context.Context, request Request, options *CallOpti
 		return nil
 	})
 	return payload, err
+}
+
+// SendOperation asks for an operation of a vendor, one KMIP does not
+// define: operation is its number, 0x80000000 to 0x8FFFFFFF, and payload the
+// fields of its Request Payload, in order. It gives the payload of the
+// response as the server sent it: a Response Payload item with its fields.
+//
+// It is a call as any other: the version, the credentials and the header of
+// the connection, with what options says (it may be nil), its errors, its
+// trace. The library cannot know what the operation does, so the request is
+// only sent again (Options.Retry) if nothing of it had been sent. An
+// operation of KMIP is not asked for here but with its own method or
+// SendRaw: another number is an error of kind StatusInvalidRequest, and
+// nothing is sent. From 1.4.0 on.
+func (c *Client) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return nil, olderThan140("Client.SendOperation")
+	}
+	var answer *Item
+	err := c.run(ctx, func(client *C.kmip_client) error {
+		a := newArena()
+		defer a.free()
+		request := a.vendorPayload(payload)
+		call := a.call(options)
+		if a.err != nil {
+			return a.err
+		}
+		var out *C.kmip_item
+		var failure *C.kmip_error
+		status := C.kmipkit_go_send_operation(client, C.uint32_t(operation), request, call, &out, &failure)
+		if status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		defer C.kmip_item_free(out)
+		answer = getItem(out)
+		return nil
+	})
+	return answer, err
+}
+
+// vendorPayload is the Request Payload of an operation of a vendor.
+func (a *arena) vendorPayload(payload []*Item) *C.kmip_item {
+	return a.item(Structure(TagRequestPayload, payload...))
 }
 
 // ValidateRequest checks, without sending anything, everything about a request

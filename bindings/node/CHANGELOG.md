@@ -12,6 +12,15 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/node/operations/poll.md](../../docs/node/operations/poll.md#basic-example)).
+- `Client.sendOperation`, `AsyncPool.sendOperation` and `Batch.addOperation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
+  ([vendors](../../docs/node/vendors.md#operations-of-a-vendor)).
+- `headerFields`, in `Options`, `Call` and `BatchOptions`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/node/settings.md#the-fields-of-the-request-header)).
+- `BatchOptions.anyOrder`: lets the server perform the requests of a batch in
+  any order (KMIP 2.0 and 2.1).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`addActivationDate`, `addUsageLimits`...), and what reads it (the properties `activationDate`, `usageLimits`...), with
   no tag

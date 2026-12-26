@@ -16,6 +16,8 @@ import {
   settingsToC,
   specificationOf,
   takeResponse,
+  vendorPayload,
+  vendorPayloadToC,
 } from './convert.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
@@ -548,6 +550,36 @@ export class Client extends Operations<'client'> {
         off().kmip_send_raw(handle, operation, c, given, payload.address, error),
       );
       return Item.own(payload.get('value'));
+    });
+  }
+
+  /** Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
+   * 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order. Gives the
+   * payload of the response as the server wrote it, a *Response Payload* item.
+   *
+   * It is a call as any other: the version, the credentials and the header of the connection, with
+   * what `call` says, its errors, its trace. The library cannot know what the operation does, so the
+   * request is only sent again (`Options.retry`) if nothing of it had been sent. An operation of KMIP
+   * is not asked for here but with its own method or `sendRaw`: another number is an
+   * `InvalidRequest`, and nothing is sent. It needs kmipkit_c 1.4.0. */
+  async sendOperation(
+    operation: number,
+    payload: readonly Item[] = [],
+    call?: Call | null,
+  ): Promise<Item> {
+    needs('1.4.0', 'Client.sendOperation');
+    const code = number(operation, 'uint32_t', 'operation');
+    const given = vendorPayload(payload);
+    return await keeping(async (keep) => {
+      const c = vendorPayloadToC(given, keep);
+      const of = callToC(call, keep);
+      return await this.#call(async (handle) => {
+        const answer = keep.cell('p');
+        await attemptOff(keep, (error) =>
+          off().kmip_send_operation(handle, code, c, of, answer.address, error),
+        );
+        return Item.own(answer.get('value'));
+      });
     });
   }
 

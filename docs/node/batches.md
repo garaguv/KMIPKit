@@ -137,6 +137,13 @@ the new key opens it: the payroll of December
 as Cosmian KMS 5.30.0 does
 ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
 
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `BatchOptions.anyOrder`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on.
+
 ## Asynchronous operations
 
 This is KMIP's word for a server that answers later; it has nothing to do

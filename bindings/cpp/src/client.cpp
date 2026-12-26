@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <cstring>
@@ -365,6 +366,21 @@ Item Client::send_raw_c(std::uint32_t op, const void* c_request, const CallOptio
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
+    return detail::get_item(raw_item);
+}
+
+Item Client::send_operation(
+    std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call) {
+    auto function = KMIPKIT_C(kmip_send_operation);
+    const detail::Use use(state_);
+    auto* c = use.handle();
+    detail::Arena arena;
+    kmip_item* raw_item = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = function(
+        c, operation, arena.vendor_payload(payload), arena.call_options(call), &raw_item, &err);
+    const detail::ItemPtr owned(raw_item);
+    detail::check(st, &err);
     return detail::get_item(raw_item);
 }
 

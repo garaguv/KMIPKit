@@ -131,6 +131,7 @@ MESSAGE_ROWS = (
     "Asynchronous Indicator: Prohibited",
     "Asynchronous Indicator: Optional",
     "Asynchronous Indicator: Mandatory",
+    "Maximum Response Size",
 )
 
 CONNECTION_ROWS = ("TLS 1.2", "TLS 1.3", "TLS 1.3 with X25519MLKEM768", "IPv6")

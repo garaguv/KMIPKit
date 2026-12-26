@@ -1443,6 +1443,140 @@ func TestTheClientCorrelationValueArrives(t *testing.T) {
 	expect(t, strings.Contains(string(transport.last), "order-5678"), "of a batch")
 }
 
+// The fields of the header a program says, for a call and for a batch, are
+// in what is sent.
+func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
+	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatalf("client over: %v", err)
+	}
+	defer client.Close()
+	header := func() *kmipkit.Item {
+		t.Helper()
+		message, err := kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return message.Child(kmipkit.TagRequestHeader)
+	}
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	if err := client.Send(ctx, query, nil); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, header().Child(kmipkit.TagMaximumResponseSize) == nil && header().Child(kmipkit.TagTimeStamp) == nil, "none by itself")
+	fields := &kmipkit.HeaderFields{
+		MaximumResponseSize:    4096,
+		AttestationCapable:     ptr(false),
+		AttestationTypes:       []kmipkit.AttestationType{kmipkit.AttestationTypeTPMQuote},
+		ServerCorrelationValue: "answer-1",
+		TimeStamp:              kmipkit.TimeStampAt,
+		TimeStampAt:            time.Unix(7, 0),
+	}
+	says := func(what string) {
+		t.Helper()
+		size, _ := header().Child(kmipkit.TagMaximumResponseSize).AsInteger()
+		capable, said := header().Child(kmipkit.TagAttestationCapableIndicator).AsBoolean()
+		attestation, _ := header().Child(kmipkit.TagAttestationType).AsEnumeration()
+		value, _ := header().Child(kmipkit.TagServerCorrelationValue).AsText()
+		at, _ := header().Child(kmipkit.TagTimeStamp).AsDateTime()
+		expect(t, size == 4096 && said && !capable && value == "answer-1" && at.Unix() == 7 &&
+			attestation == uint32(kmipkit.AttestationTypeTPMQuote), what)
+	}
+	if err := client.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: fields}); err != nil {
+		t.Fatal(err)
+	}
+	says("of a call")
+	expect(t, header().Child(kmipkit.TagBatchOrderOption) == nil, "no order by itself")
+	batch := &kmipkit.Batch{HeaderFields: fields, AnyOrder: true}
+	batch.Add(query, nil)
+	if _, err := client.SendBatch(ctx, batch); err != nil {
+		t.Fatal(err)
+	}
+	says("of a batch")
+	ordered, said := header().Child(kmipkit.TagBatchOrderOption).AsBoolean()
+	expect(t, said && !ordered, "any order")
+
+	// KMIP 3.0 has no Batch Order Option.
+	newer, err := kmipkit.ClientOver(transport, kmipkit.Version30)
+	if err != nil {
+		t.Fatalf("client over: %v", err)
+	}
+	defer newer.Close()
+	sent := transport.exchanges
+	_, err = newer.SendBatch(ctx, batch)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "any order in 3.0")
+	err = newer.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: -1}})
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "a negative size")
+}
+
+// An operation of a vendor, alone, in a batch and through a pool: the
+// server of the tests answers the payload of one.
+func TestAnOperationOfAVendor(t *testing.T) {
+	const echo, unknown = kmipkit.Operation(0x80000001), kmipkit.Operation(0x80000002)
+	s := needServer(t)
+	client := s.connect(t, s.options())
+	hello := []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")}
+	reason := func(err error) kmipkit.ResultReason {
+		var failure *kmipkit.Error
+		errors.As(err, &failure)
+		if failure == nil {
+			return 0
+		}
+		return failure.ResultReason
+	}
+	says := func(answer *kmipkit.Item, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		said, _ := answer.Child(kmipkit.TagComment).AsText()
+		expect(t, answer.Tag == kmipkit.TagResponsePayload && said == "hello", "the answer")
+	}
+	says(client.SendOperation(ctx, echo, hello, nil))
+	_, err := client.SendOperation(ctx, kmipkit.OperationGet, nil, nil)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of KMIP")
+	_, err = client.SendOperation(ctx, unknown, nil, nil)
+	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one")
+	small := &kmipkit.HeaderFields{MaximumResponseSize: 64}
+	_, err = client.SendOperation(ctx, echo, hello, &kmipkit.CallOptions{HeaderFields: small})
+	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large")
+
+	batch := &kmipkit.Batch{ErrorContinuation: kmipkit.BatchErrorContinuationOptionContinue}
+	first := batch.AddOperation(echo, hello)
+	refused := batch.AddOperation(unknown, nil)
+	found := &kmipkit.QueryResponse{}
+	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found)
+	expect(t, strings.Contains(batch.String(), "80000001"), batch.String())
+	results, err := client.SendBatch(ctx, batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	says(results.Payload(first))
+	_, err = results.Payload(refused)
+	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a batch")
+	_, err = results.Payload(query)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && results.Err(query) == nil && len(found.Operations) > 0, "one of KMIP")
+
+	// What the connection says, a call says over it.
+	options := s.options()
+	options.HeaderFields = small
+	careful := s.connect(t, options)
+	_, err = careful.SendOperation(ctx, echo, hello, nil)
+	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large for the connection")
+	says(careful.SendOperation(ctx, echo, hello,
+		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 100_000}}))
+
+	pool, err := kmipkit.NewAsyncPool(s.options(), 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	says(pool.SendOperation(ctx, echo, hello, nil))
+	_, err = pool.SendOperation(ctx, unknown, nil, nil)
+	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a pool")
+}
+
 // A loop that serves goes on after accept timeouts and ends when the
 // listener is closed.
 func TestListenerServingLoop(t *testing.T) {

@@ -29,7 +29,7 @@ export * as byok from './byok.ts';
 export { Client } from './client.ts';
 export type { TlsDetails, Transport } from './client.ts';
 export * from './constants.ts';
-export type { Call, Identifier, ResponseValues, Settings } from './core.ts';
+export type { Call, HeaderFields, Identifier, ResponseValues, Settings } from './core.ts';
 export { DataSource, Id, Receipt, Request, Response, withSettings } from './core.ts';
 export { EncryptedBytes, EncryptedString } from './encrypted.ts';
 export { Envelope } from './envelope.ts';
