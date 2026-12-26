@@ -21,6 +21,7 @@ use openssl::pkey_ctx::PkeyCtx;
 use openssl::rsa::{Padding, Rsa};
 use openssl::sign::{RsaPssSaltlen, Signer, Verifier};
 use openssl::symm::{Cipher, Crypter, Mode};
+use openssl::x509::extension::{BasicConstraints, SubjectAlternativeName};
 use openssl::x509::{X509, X509Name, X509Req};
 
 use kmipkit::spec::HashingAlgorithm;
@@ -463,6 +464,37 @@ fn x509(key: &PKey<Private>, common_name: &str) -> Result<X509, ErrorStack> {
     Ok(builder.build())
 }
 
+/// Whether the certificate `der` is signed with the key of `authority`.
+pub fn issued_by(der: &[u8], authority: &[u8]) -> Result<bool, ErrorStack> {
+    let authority = X509::from_der(authority)?.public_key()?;
+    X509::from_der(der)?.verify(&authority)
+}
+
+/// A certificate of this machine alone (`127.0.0.1`) and its key, in PEM: its
+/// own authority, for a server and a client that this program starts.
+pub fn of_this_machine() -> Result<(Vec<u8>, Vec<u8>), ErrorStack> {
+    let key = ec(Nid::X9_62_PRIME256V1);
+    let name = subject("127.0.0.1")?;
+    let mut builder = X509::builder()?;
+    builder.set_version(2)?;
+    let serial = BigNum::from_u32(1)?.to_asn1_integer()?;
+    builder.set_serial_number(&serial)?;
+    builder.set_subject_name(&name)?;
+    builder.set_issuer_name(&name)?;
+    builder.set_pubkey(key)?;
+    builder.set_not_before(Asn1Time::days_from_now(0)?.as_ref())?;
+    builder.set_not_after(Asn1Time::days_from_now(1)?.as_ref())?;
+    let authority = BasicConstraints::new().critical().ca().build()?;
+    builder.append_extension(authority)?;
+    let context = builder.x509v3_context(None, None);
+    let address = SubjectAlternativeName::new()
+        .ip("127.0.0.1")
+        .build(&context)?;
+    builder.append_extension(address)?;
+    builder.sign(key, MessageDigest::sha256())?;
+    Ok((builder.build().to_pem()?, key.private_key_to_pem_pkcs8()?))
+}
+
 /// A PKCS#10 certificate request for `key`, DER encoded.
 pub fn certificate_request(key: &PKey<Private>, common_name: &str) -> Result<Vec<u8>, ErrorStack> {
     let mut builder = X509Req::builder()?;
@@ -532,4 +564,18 @@ pub fn unhex(text: &str) -> Vec<u8> {
     let text = if text == "-" { "" } else { text };
     let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).expect("hexadecimal");
     (0..text.len()).step_by(2).map(byte).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_certificate_is_of_who_signed_it() {
+        let ours = certificate(rsa(), "ours").unwrap();
+        let (other, _) = of_this_machine().unwrap();
+        let other = X509::from_pem(&other).unwrap().to_der().unwrap();
+        assert!(issued_by(&ours, &ours).unwrap());
+        assert!(!matches!(issued_by(&ours, &other), Ok(true)));
+    }
 }

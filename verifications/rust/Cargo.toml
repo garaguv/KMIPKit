@@ -16,7 +16,7 @@ publish = false
 # `tokio`: the suite `client` tries the asynchronous pool.
 kmipkit = { path = "../../crates/kmipkit", features = ["profile-files", "tokio"] }
 # The table of crypto-agility tries the package of policies too.
-kmipkit-agility = { path = "../../crates/kmipkit-agility" }
+kmipkit-agility = { path = "../../crates/kmipkit-agility", features = ["tokio"] }
 # `KMIPKIT_LOG`: the logger that writes the library's logs.
 log = "0.4"
 openssl = "0.10"

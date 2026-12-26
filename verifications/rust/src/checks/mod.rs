@@ -11,4 +11,5 @@ pub mod messages;
 pub mod objects;
 pub mod operations;
 pub mod policies;
+pub mod policy_places;
 pub mod versions;
