@@ -171,6 +171,10 @@ Step._fields_ = [
 ]
 
 
+#: With `connect_user`, and the kmip_agility_connecting to answer.
+ConnectFunction = CFUNCTYPE(None, c_void_p, c_void_p)
+
+
 class Connection(Structure):
     _fields_ = [
         ("size", c_size_t),
@@ -185,6 +189,8 @@ class Connection(Structure):
         ("timeout_ms", c_uint64),
         ("options", c_void_p),
         ("credentials", Bytes),
+        ("connect", ConnectFunction),
+        ("connect_user", c_void_p),
     ]
 
 
@@ -318,6 +324,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_steps_free": (None, (_P,)),
     "kmip_agility_profile_load_file": (_S, (c_char_p, _PP)),
     "kmip_agility_profile_load_text": (_S, (c_char_p, _PP)),
+    "kmip_agility_connecting_use": (_S, (_P, POINTER(Connection), _PP)),
+    "kmip_agility_connecting_fail": (_S, (_P, c_char_p, _PP)),
     "kmip_agility_source_folder": (_S, (c_char_p, _PP, _PP)),
     "kmip_agility_source_kmip": (_S, (POINTER(Connection), POINTER(c_char_p), c_size_t, _PP, _PP)),
     "kmip_agility_source_central": (_S, (POINTER(Connection), _PP, _PP)),
@@ -386,6 +394,8 @@ LATER = frozenset(
         "kmip_agility_signing_key_sign_with",
         "kmip_agility_status_has_trouble",
         "kmip_agility_step_identifier_kind",
+        "kmip_agility_connecting_use",
+        "kmip_agility_connecting_fail",
     }
 )
 
@@ -468,3 +478,9 @@ def needs_130(function: str) -> None:
     """Refuses a library that does not have `function`, added in its 1.3.0."""
     if not hasattr(lib(), function):
         raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
+
+
+def needs_150() -> None:
+    """Refuses a library that does not ask for a connection, as its 1.5.0 does."""
+    if not hasattr(lib(), "kmip_agility_connecting_use"):
+        raise NotImplementedError("the kmipkit_agility_c library is older than 1.5.0")

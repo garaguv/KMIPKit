@@ -1394,6 +1394,118 @@ def test_a_policy_kept_in_a_kms(server: Server) -> None:
         Source.central(nobody)
 
 
+def test_a_function_gives_each_connection(tmp_path: Path, server: Server) -> None:
+    text = version(5, "DES").replace("name: payments", "name: asked-each-time")
+    with Client(options(server)) as client:
+        client.send(
+            RegisterRequest(
+                object_type=ObjectType.OPAQUE_OBJECT,
+                attributes=Attributes().add_name("asked-each-time"),
+                object=Item.structure(
+                    Tag.OPAQUE_OBJECT,
+                    Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+                    Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
+                ),
+            )
+        )
+    good = Options(
+        host="localhost",
+        port=server.port,
+        ca_file=server.file("ca.pem"),
+        certificate_pem=server.file("client.pem").read_bytes(),
+        key_pem=server.file("client-encrypted.key").read_bytes(),
+        key_passphrase="kmipkit test passphrase",
+    )
+    nobody: Any = "kms.example.com"
+
+    def closed_vault() -> Options:
+        raise RuntimeError("the vault\0is closed")
+
+    def misuses() -> Options:
+        # It would wait for itself.
+        for use in (
+            store.refresh,
+            store.guard,
+            store.close,
+            lambda: store.check_with("x", good),
+            lambda: store.on_change(None),
+        ):
+            with pytest.raises(AgilityError) as refused:
+                use()
+            assert refused.value.status == agility.INVALID_ARGUMENT
+        return good
+
+    # What the program has each time: the password, the host and the certificate change.
+    turns: list[tuple[Callable[[], Any], str | None]] = [
+        (closed_vault, "the function that gives the connection failed: the vault is closed"),
+        (lambda: nobody, "expected Connection or Options, not str"),
+        (lambda: dataclasses.replace(good, key_passphrase="of yesterday"), "cannot connect"),
+        (lambda: connection(server, 1), "cannot connect"),
+        (lambda: dataclasses.replace(good, trace=lambda event: None), "trace"),
+        (misuses, None),
+    ]
+    calls = 0
+
+    def of_now() -> Options | Connection:
+        nonlocal calls
+        calls += 1
+        given: Options | Connection = turns[calls - 1][0]()
+        return given
+
+    with Store(Source.kmip(of_now, ["asked-each-time"])) as store:
+        assert calls == 0
+        for turn, (_, why) in enumerate(turns, 1):
+            if why is None:
+                with store.guard() as guard:
+                    assert serial(guard) == 5
+            else:
+                with pytest.raises(AgilityError, match=why) as failed:
+                    store.guard()
+                assert failed.value.status == agility.UNAVAILABLE
+            assert calls == turn
+    # A source no store took asks nothing.
+    Source.central(of_now).close()
+    assert calls == len(turns)
+
+
+def test_a_store_closed_while_it_asks_for_a_connection(tmp_path: Path, server: Server) -> None:
+    asked = threading.Event()
+    calls: list[str] = []
+
+    def of_now() -> Connection:
+        calls.append("in")
+        if len(calls) > 2:  # The one on which it listens, on a thread of the library.
+            asked.set()
+            time.sleep(0.3)
+        calls.append("out")
+        return connection(server, central.port)
+
+    with central_and_store(tmp_path, server) as (central, _):
+        store = Store(Source.central(of_now))
+        store.guard().close()
+        assert asked.wait(10)
+        store.close()
+        assert calls == ["in", "out"] * 2
+        time.sleep(0.1)
+        assert len(calls) == 4
+
+
+def test_a_library_that_does_not_ask_for_a_connection(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Library(ctypes.CDLL):
+        """One of 1.4.0."""
+
+        def __getattr__(self, name: str) -> Any:
+            if name.startswith("kmip_agility_connecting_"):
+                raise AttributeError(name)
+            return super().__getattr__(name)
+
+    monkeypatch.setattr(_ffi, "_library", None)
+    monkeypatch.setattr(ctypes, "CDLL", Library)
+    with pytest.raises(NotImplementedError, match=r"older than 1\.5\.0"):
+        Source.central(lambda: Connection("kms", certificate_file="c", key_file="k"))
+    Source.central(Connection("kms", certificate_file="c", key_file="k")).close()
+
+
 def test_each_change_of_a_folder_and_what_a_floor_refuses(tmp_path: Path, server: Server) -> None:
     write(tmp_path, version(1, "DES"))
     found: list[FindingKind | int] = []
