@@ -18,11 +18,11 @@ struct Lines(Mutex<Vec<String>>);
 static LINES: Lines = Lines(Mutex::new(Vec::new()));
 
 impl log::Log for Lines {
-    fn enabled(&self, _: &log::Metadata) -> bool {
+    fn enabled(&self, _: &log::Metadata<'_>) -> bool {
         true
     }
 
-    fn log(&self, record: &log::Record) {
+    fn log(&self, record: &log::Record<'_>) {
         if record.level() == log::Level::Error {
             self.0.lock().unwrap().push(record.args().to_string());
         }
