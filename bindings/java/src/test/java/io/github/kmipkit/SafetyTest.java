@@ -274,6 +274,10 @@ class SafetyTest {
         assertThrows(IllegalArgumentException.class,
             () -> new Retry(1, Duration.ZERO, 0, Duration.ofSeconds(-1), null));
 
+        assertEquals(1, delay(Duration.ofNanos(1)), "less than a millisecond is one, not none");
+        assertEquals(0, delay(Duration.ZERO));
+        assertEquals(5, delay(Duration.ofMillis(5)));
+
         // As long as Java can say: no ArithmeticException, and it connects.
         ClientOptions longest = TestServer.get().options()
             .timeout(Duration.ofSeconds(Long.MAX_VALUE))
@@ -281,6 +285,14 @@ class SafetyTest {
             .retry(new Retry(1, Duration.ofSeconds(Long.MAX_VALUE), 0, Duration.ofSeconds(Long.MAX_VALUE), null));
         try (Client client = Client.connect(longest)) {
             assertEquals(KmipVersion.V2_1, client.version());
+        }
+    }
+
+    /** The delay of a retry, in milliseconds, as C is given it. */
+    private static long delay(Duration delay) {
+        try (Marshal marshal = new Marshal()) {
+            return Retry.of(1, delay).write(marshal)
+                .get(java.lang.foreign.ValueLayout.JAVA_LONG, Layouts.offset(Structs.KMIP_RETRY, "delay_ms"));
         }
     }
 

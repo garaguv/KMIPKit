@@ -275,12 +275,12 @@ public sealed class Retry
     /// <summary>Retry up to <paramref name="attempts"/> times starting with <paramref name="delay"/>.</summary>
     public static Retry Of(uint attempts, TimeSpan delay) => new Retry(attempts).Delay(delay);
 
-    /// <summary>Sets the initial wait before the first retry.</summary>
+    /// <summary>Sets the initial wait before the first retry. Less than a millisecond is one.</summary>
     /// <exception cref="ArgumentOutOfRangeException">It is negative.</exception>
     public Retry Delay(TimeSpan delay)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
-        DelayMs = (ulong)delay.TotalMilliseconds;
+        DelayMs = delay == TimeSpan.Zero ? 0 : Math.Max(1, (ulong)delay.TotalMilliseconds);
         return this;
     }
 

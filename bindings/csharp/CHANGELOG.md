@@ -17,6 +17,7 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
 - What a trace throws is written to `System.Diagnostics.Trace` as `a trace failed; the
   call goes on`. It was dropped.
 - A function that a call of an `Envelope` calls (a stream it reads or writes, the
