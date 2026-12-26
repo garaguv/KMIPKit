@@ -22,7 +22,7 @@ class BlindIndexTest {
     }
 
     @Test
-    void theVectors() throws IOException {
+    void commonBlindIndexVectors() throws IOException {
         try (Client client = Client.connect(EnvelopeTest.options());
              Envelope envelope = new Envelope(EnvelopeTest.kmsKey(client))) {
             byte[] key = null;
