@@ -259,7 +259,11 @@ func TestTheCallsOfAPoolHaveTheirContext(t *testing.T) {
 	cancel()
 	_, err = pool.WithContext(ended).TryAcquire()
 	expect(t, errors.Is(err, context.Canceled), "ended")
+	// The mistakes of a view are those of what it is a view of.
+	err = view.Send(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}), nil)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && !errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
 	expect(t, view.Close() == nil && pool.Closed() && view.Closed(), "closed")
+	expect(t, errors.Is(view.Send(nil, query, nil), kmipkit.ErrClosed), "used after its Close")
 }
 
 func TestTheCallsOfASigningKeyHaveItsContext(t *testing.T) {
@@ -290,5 +294,8 @@ func TestTheCallsOfASigningKeyHaveItsContext(t *testing.T) {
 	_, err = key.WithContext(task("view")).Sign(nil, digest[:], crypto.SHA256)
 	expect(t, err == nil, fmt.Sprint("sign: ", err))
 	events.all(t, "sign of a view", "view")
+	pool.Close()
+	_, err = key.WithContext(task("view")).Sign(nil, digest[:], crypto.SHA256)
+	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("the pool is closed: ", err))
 	expect(t, (&kmipkit.SigningKey{}).WithContext(ctx) != nil, "a key that was not read")
 }
