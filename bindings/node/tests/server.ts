@@ -150,6 +150,12 @@ export class Server {
     return (await this.tell('certificates', 'certificates'))[0]!;
   }
 
+  /** The port of a new server of the kind of that command (`bindings/node/tests` and those of
+   * `kmipkit-agility` share it). */
+  async another(kind: string): Promise<number> {
+    return (await this.tell(kind, kind))[0]!;
+  }
+
   file(name: string): string {
     return join(this.folder, name);
   }

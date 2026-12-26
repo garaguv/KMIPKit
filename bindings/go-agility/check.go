@@ -220,6 +220,11 @@ func CheckAsks() []kmipkit.QueryFunction {
 // The Query passes the client's hook, as any other request. If it fails, the
 // client's own error, and an *Error if its answer cannot be read.
 func (p *Policy) Check(ctx context.Context, client *kmipkit.Client) (*KMSReport, error) {
+	return p.checkWith(ctx, byClient(client))
+}
+
+// checkWith is Check with either.
+func (p *Policy) checkWith(ctx context.Context, client sender) (*KMSReport, error) {
 	if client == nil {
 		return nil, argument("the client is nil")
 	}

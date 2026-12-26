@@ -664,11 +664,13 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                             Some("1.2.0")
                         }
                         "kmip_agility_central_clients"
+                        | "kmip_agility_central_policies"
                         | "kmip_agility_inventory_cbom"
                         | "kmip_agility_inventory_start"
                         | "kmip_agility_policy_recipe"
                         | "kmip_agility_policy_under"
-                        | "kmip_agility_signing_key_sign_with" => Some("1.3.0"),
+                        | "kmip_agility_signing_key_sign_with"
+                        | "kmip_agility_step_identifier_kind" => Some("1.3.0"),
                         _ => None,
                     }
                 } else {

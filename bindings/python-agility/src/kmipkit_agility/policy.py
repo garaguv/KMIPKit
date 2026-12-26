@@ -8,7 +8,7 @@ from contextlib import ExitStack, contextmanager
 from ctypes import byref, c_uint64, c_void_p, sizeof
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from kmipkit import Attributes, Client, Item
 from kmipkit.constants import QueryFunction, Version
@@ -19,7 +19,10 @@ from ._ffi import lib, needs_130
 from ._owned import Owned, c_bytes, expect, made, owned_text, read_item, whole, wipe
 from ._owned import c_text as _c
 from .checks import KmsReport, asked, report_of
-from .errors import INTERNAL, AgilityError, check
+from .errors import INTERNAL, INVALID_POLICY, AgilityError, check
+
+if TYPE_CHECKING:
+    from kmipkit.aio import AsyncPool
 
 
 def read_key_request(made_request: _ffi.KeyRequest) -> CreateRequest | CreateKeyPairRequest:
@@ -213,9 +216,14 @@ class Policy(Owned):
                 )
             )
         try:
-            # More than a timedelta holds (999 999 999 days) is that.
-            longest = timedelta.max // timedelta(seconds=1)
-            every = timedelta(seconds=min(seconds.value, longest)) if seconds.value else None
+            # Of more than 999 999 999 days: not said as a shorter one.
+            if seconds.value > timedelta.max // timedelta(seconds=1):
+                raise AgilityError(
+                    INVALID_POLICY,
+                    f"kmipkit-agility: the rotate_every of the recipe {name} "
+                    f"({seconds.value} seconds) does not fit in a timedelta",
+                )
+            every = timedelta(seconds=seconds.value) if seconds.value else None
             return Recipe(name, read_key_request(made_request), every)
         finally:
             lib().kmip_agility_key_request_free(byref(made_request))
@@ -247,12 +255,21 @@ class Policy(Owned):
             answer = client.send_raw(QueryRequest(query_functions=self.CHECK_ASKS))
             return copy.check_answer(answer, client.version)
 
+    async def check_async(self, pool: AsyncPool) -> KmsReport:
+        """`check` over the connections of `pool`, without blocking the event
+        loop. From 1.4.0 on."""
+        with self._use() as handle:
+            copy = Policy._copy(handle)
+        with copy:
+            answer = await pool.send_raw(QueryRequest(query_functions=self.CHECK_ASKS))
+            return copy.check_answer(answer, pool.version)
+
     def check_answer(self, answer: Item, version: Version | int) -> KmsReport:
         """The report of `check` from the answer of a server to a *Query* of
-        `CHECK_ASKS` that the program sent itself, with an `AsyncPool` for
-        example: nothing is sent. `answer` is its payload, as `send_raw` of a
-        client or of a pool gives it, and `version` that of KMIP it was asked
-        over. `AgilityError` if it cannot be read. From 1.3.0 on."""
+        `CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is
+        its payload, as `send_raw` of a client or of a pool gives it, and
+        `version` that of KMIP it was asked over. `AgilityError` if it cannot be
+        read. From 1.3.0 on."""
         payload, number = answer.encode(), whole(version, "version")
         with self._use() as handle:
             return report_of(

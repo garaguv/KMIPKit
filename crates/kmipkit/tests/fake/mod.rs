@@ -258,6 +258,9 @@ pub struct FakeServer {
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
     pub garbles: Vec<Tag>,
+    /// Whether *Locate* writes its identifiers as references, as KMIP 3.0
+    /// lets it, and *Get Attributes* wants them back so. False by default.
+    pub refers: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
     pub sends_names: bool,
@@ -475,6 +478,7 @@ impl FakeServer {
             keeps_names: false,
             hides: Vec::new(),
             garbles: Vec::new(),
+            refers: false,
             sends_names: false,
             longest_page: usize::MAX,
             ignores_offset_items: false,
@@ -690,7 +694,15 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
+            Some(Operation::GetAttributes) if self.refers => {
+                let asked = fields.iter().cloned().map(dereferred).collect();
+                let asked: Result<Vec<_>, _> = asked;
+                asked.and_then(|fields| self.get_attributes(&fields, version))
+            }
             Some(Operation::GetAttributes) => self.get_attributes(fields, version),
+            Some(Operation::Locate) if self.refers => self
+                .locate(fields, version)
+                .map(|found| found.into_iter().map(referred).collect()),
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -1814,6 +1826,26 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
     certificate.set_not_after(&day(1)).unwrap();
     certificate.sign(&key, MessageDigest::sha256()).unwrap();
     certificate.build().to_der().unwrap()
+}
+
+/// `field` with its identifier as a reference, and the other way round, which
+/// refuses what is not one: what [`Fake::refers`] says.
+fn referred(field: Ttlv) -> Ttlv {
+    match &field.value {
+        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
+        _ => field,
+    }
+}
+
+fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
+    match &field.value {
+        Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),
+        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => Err((
+            ResultReason::ItemNotFound,
+            "it was given as a reference".into(),
+        )),
+        _ => Ok(field),
+    }
 }
 
 /// Whether `reference` names `attribute`: a standard reference (or one with

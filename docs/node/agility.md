@@ -907,8 +907,11 @@ its serials in a file (`rememberSerials`).
 The [central server](../agility/central-server.md) serves the policies of its
 folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
-published. It **keeps the process running** until `close()`. It has `address`,
-`port`, `refresh()` (the names of the policies with a new version), `status()`
+published. It **keeps the process running** until `close()`; one started in a
+worker (`node:worker_threads`) ends with it. It has `address`,
+`port`, `refresh()` (the names of the policies with a new version), `policies()`
+(a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
+its version; from 1.4.0 on), `status()`
 (its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.

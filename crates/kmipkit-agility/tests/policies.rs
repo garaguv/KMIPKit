@@ -976,6 +976,39 @@ fn a_policy_has_a_name_and_so_does_a_recipe() {
     assert!(invalid("format: 1\nname: \"\"\n").contains("a policy has a name"));
 }
 
+/// C cannot hold it: two names would be one there.
+#[test]
+fn a_name_has_no_zero_character() {
+    let policy = |name: &str, recipe: &str, rule: &str| {
+        format!(
+            "format: 1
+name: {name}
+recipes:
+  {recipe}:
+    object_type: Symmetric Key
+rules:
+  - {{rule: {rule}, field: Cryptographic Algorithm, deny: DES}}
+"
+        )
+    };
+    Policy::from_yaml(&policy("a", "b", "c")).unwrap();
+    for (text, key, line) in [
+        (policy(r#""a\0b""#, "b", "c"), "name", 2),
+        (policy("a", r#""a\u0000b""#, "c"), "recipes", 4),
+        (policy("a", "b", r#""c\x00""#), "rules[0].rule", 7),
+    ] {
+        let Err(PolicyError::Invalid(problem)) = Policy::from_yaml(&text) else {
+            panic!("{text}")
+        };
+        assert_eq!(
+            (problem.key.as_str(), problem.line),
+            (key, line),
+            "{problem}"
+        );
+        assert!(problem.message.contains("zero character"), "{problem}");
+    }
+}
+
 #[test]
 fn a_deprecated_policy_given_to_a_guard_is_not_applied() {
     let deprecated = Policy::from_yaml(&PAYMENTS.replace(

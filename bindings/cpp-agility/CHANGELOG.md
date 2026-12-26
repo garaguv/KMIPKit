@@ -41,6 +41,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   reads its policies from a KMS, and checks one, over any connection (HTTPS,
   JSON, XML, a certificate from memory or in PKCS#12, credentials, a profile).
   It needs `kmipkit_agility_c` 1.3.0.
+- The policies that a central server gives, by name, and the *Unique Identifier* of the version
+  of each: `CentralServer::policies`. It needs `kmipkit_agility_c` 1.3.0.
+- `Policy::check_async` is `check` over an `AsyncPool`.
 
 ### Fixed
 
@@ -60,6 +63,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
   an `AgilityError`, `NotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate::error`:
   it was taken for one the server does not say. With `kmipkit_agility_c` 1.3.0.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
+- `Policy::check` of a policy that was moved from throws before it asks the server anything.
+- An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
+  not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 
 ## [1.3.0] - 2026-12-24
 

@@ -866,7 +866,8 @@ impl CentralBuilder {
     }
 
     /// How often the folder is read ([`DEFAULT_EVERY`] by default; at
-    /// least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL)).
+    /// least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL), which is what
+    /// zero is: not the default, as in the C library).
     pub fn every(mut self, interval: Duration) -> CentralBuilder {
         self.every = interval.max(crate::SHORTEST_INTERVAL);
         self
@@ -876,7 +877,8 @@ impl CentralBuilder {
     /// there (*Query*), when nothing else was sent to it ([`DEFAULT_PING`]
     /// by default). Keep it well under the time the stores' clients wait
     /// for a request (their timeout, 30 seconds by default): a store that
-    /// hears nothing for longer opens its connection again.
+    /// hears nothing for longer opens its connection again. Zero is
+    /// [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL), and not the default.
     pub fn ping_every(mut self, interval: Duration) -> CentralBuilder {
         self.ping = interval.max(crate::SHORTEST_INTERVAL);
         self
@@ -914,7 +916,8 @@ impl CentralBuilder {
     }
 
     /// How many TLS handshakes are made at once ([`DEFAULT_HANDSHAKES`] by
-    /// default, at least 1), each on a thread of its own, for at most the
+    /// default, at least 1: zero is that, and not the default), each on a
+    /// thread of its own, for at most the
     /// [`handshake_timeout`](CentralBuilder::handshake_timeout). A
     /// connection past it is closed at once.
     pub fn handshakes(mut self, handshakes: usize) -> CentralBuilder {
@@ -923,7 +926,8 @@ impl CentralBuilder {
     }
 
     /// How many of those may come from one address
-    /// ([`DEFAULT_HANDSHAKES_PER_ADDRESS`] by default, at least 1).
+    /// ([`DEFAULT_HANDSHAKES_PER_ADDRESS`] by default, at least 1: zero is
+    /// that, and not the default).
     pub fn handshakes_per_address(mut self, handshakes: usize) -> CentralBuilder {
         self.handshakes_per_address = handshakes.max(1);
         self
@@ -938,7 +942,8 @@ impl CentralBuilder {
     }
 
     /// How many connections are kept open at once
-    /// ([`DEFAULT_MAX_CONNECTIONS`] by default, at least 1): past it, new
+    /// ([`DEFAULT_MAX_CONNECTIONS`] by default, at least 1: zero is that, and
+    /// not the default): past it, new
     /// ones wait to be accepted until one ends. Each program that listens
     /// keeps two open; the system's limit of open files must allow them
     /// (`ulimit -n` on Linux and macOS).

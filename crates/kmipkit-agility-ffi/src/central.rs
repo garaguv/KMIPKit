@@ -499,6 +499,27 @@ pub unsafe extern "C" fn kmip_agility_central_refresh(
     })
 }
 
+/// The policies it gives: `names`, in order, and in `identifiers` the
+/// *Unique Identifier* of the version of each.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_central_policies(
+    central: *const kmip_agility_central,
+    names: *mut *mut kmip_agility_strings,
+    identifiers: *mut *mut kmip_agility_strings,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(names, "names")?;
+        required(identifiers, "identifiers")?;
+        // SAFETY: the header's contract for `central`.
+        let policies = unsafe { central_at(central) }?.server.policies();
+        let (named, versions) = policies.into_iter().unzip();
+        give_strings(named, names);
+        give_strings(versions, identifiers);
+        Ok(())
+    })
+}
+
 /// What it knows now, as its `status.json` says it: JSON, for the caller
 /// to free with `kmip_agility_string_free`.
 #[unsafe(no_mangle)]

@@ -376,3 +376,35 @@ test('what names no key is refused', () => {
   }
   assert.throws(() => encryptedOf(answer('k', null)), /has no data/);
 });
+
+test('two versions of the policies do not sign together', async () => {
+  // Each version has one of the two recipes, and none says to sign with both: a change between the
+  // two keys does not mix them.
+  const { guard, client } = await pairs();
+  await make(guard, client, 'signing', 'node-versions-one');
+  await make(guard, client, 'classic', 'node-versions-two');
+  const only = (recipe: string) => {
+    guard.setPolicy(
+      Policy.fromYaml(
+        `format: 1\nname: payments\nrecipes:\n  ${recipe}:\n    object_type: Key Pair\n`,
+      ),
+    );
+  };
+  only('signing');
+  const between = new Between(client, () => {
+    only('classic');
+  });
+  await failed(
+    () =>
+      guard.signDual(
+        between.client,
+        [
+          { recipe: 'signing', name: 'node-versions-one' },
+          { recipe: 'classic', name: 'node-versions-two' },
+        ],
+        Buffer.from('contract'),
+      ),
+    AgilityStatus.REFUSED,
+  );
+  assert.ok(between.sent.length > 0 && !between.sent.includes(Operation.SIGN));
+});

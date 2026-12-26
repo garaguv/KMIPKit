@@ -138,7 +138,7 @@ public sealed class AgilityTest
         Assert.Null(policy.Recipe("other"));
         Assert.Throws<ArgumentNullException>(() => policy.Recipe(null!));
 
-        // More time than a TimeSpan holds is the longest one.
+        // More time than a TimeSpan holds is not said as another.
         using Policy slow = Policy.FromYaml("""
             format: 1
             name: slow
@@ -151,7 +151,7 @@ public sealed class AgilityTest
                 rotate_every: 4000000000 days
 
             """);
-        Assert.Equal(TimeSpan.MaxValue, slow.Recipe("dek")!.RotateEvery);
+        Connected.Fails(AgilityStatus.InvalidPolicy, () => slow.Recipe("dek"));
         slow.Dispose();
         Assert.Throws<ObjectDisposedException>(() => slow.Recipe("other"));
     }
@@ -393,6 +393,7 @@ public sealed class AgilityTest
             central,
             client => client.Deliveries.Count > 0 && central.Status().Contains(client.Deliveries[0].Object)).Deliveries[0];
         Assert.Equal(("payments", DeliveryAnswer.Applied, null), (delivery.Policy, delivery.Answer, delivery.Why));
+        Assert.Equal([new PublishedPolicy("payments", delivery.Object)], central.Policies());
 
         Fails(AgilityStatus.Failed, () => Admin.Deprecate(folder.Path, "nothing"));
         string status = central.Status();

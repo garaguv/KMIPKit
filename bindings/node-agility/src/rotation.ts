@@ -19,6 +19,7 @@ import {
   EncryptRequest,
   GetAttributesRequest,
   GetRequest,
+  Id,
   Item,
   ItemType,
   KmipError,
@@ -50,7 +51,7 @@ import type { SignatureCheck } from './errors.ts';
 import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { made, ownedText, readItem } from './held.ts';
-import { lib } from './library.ts';
+import { lib, library } from './library.ts';
 import type { Encrypted, KeySignature } from './migration.ts';
 import { encryptedFromC, signatureFromC } from './migration.ts';
 
@@ -425,7 +426,11 @@ function notKnown(operation: number): AgilityError {
  * `secrets`. A field this package does not know is an error, and not lost. */
 export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
   const operation = step.get('operation');
-  const key = readText(step.get('unique_identifier'));
+  const named = readText(step.get('unique_identifier'));
+  // An older library does not say it. 1 is KMIP_ID_REFERENCE.
+  const reference =
+    library().has('1.3.0') && lib().kmip_agility_step_identifier_kind(step.address) === 1;
+  const key = named !== null && reference ? Id.reference(named) : named;
   const childrenOf = (value: ByValue): Item[] => {
     const whole = readItem(value);
     if (whole === null) return [];

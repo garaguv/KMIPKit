@@ -65,6 +65,7 @@ from kmipkit_agility import (
     Mode,
     Policy,
     PolicyTag,
+    PublishedPolicy,
     SigningKey,
     Source,
     Store,
@@ -221,12 +222,13 @@ def test_what_is_inside_a_recipe() -> None:
     ]
     assert key.makes.attributes[1].value == 256
     assert pair.rotate_every is None
-    # A time that a timedelta cannot hold is its longest, not an OverflowError.
-    with Policy.from_yaml(text.replace("90 days", "4000000000 days")) as slow:
-        longest = slow.recipe("payments-dek")
-    assert longest is not None and longest.rotate_every == timedelta.max - timedelta(
-        microseconds=999999
-    )
+    # A time that a timedelta cannot hold is not said as another, nor an OverflowError.
+    with (
+        Policy.from_yaml(text.replace("90 days", "4000000000 days")) as slow,
+        pytest.raises(AgilityError, match="does not fit") as longest,
+    ):
+        slow.recipe("payments-dek")
+    assert longest.value.status == agility.INVALID_POLICY
     assert isinstance(pair.makes, CreateKeyPairRequest)
     for attributes, mask in (
         (pair.makes.private_key_attributes, CryptographicUsageMask.SIGN),
@@ -514,6 +516,7 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         version = central.status()["policies"][0]["version"]
         applied = Delivery("payments", version, DeliveryAnswer.APPLIED, None)
         assert client_of(central, lambda client: applied in client.deliveries).listening
+        assert central.policies() == [PublishedPolicy("payments", version)]
 
         with pytest.raises(AgilityError) as failed:
             agility.deprecate(tmp_path, "nothing")

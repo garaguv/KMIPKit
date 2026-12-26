@@ -580,6 +580,7 @@ fn parse(text: &str) -> Result<Policy, Problem> {
     if name.is_empty() {
         return Err(problem(name_at, "name", "a policy has a name"));
     }
+    whole(&name, name_at, "name")?;
     // Every rule, recipe and finding has a copy of it.
     if name.len() > MAX_NAME {
         let why = format!("the name of a policy has at most {MAX_NAME} bytes");
@@ -647,10 +648,20 @@ fn parse(text: &str) -> Result<Policy, Problem> {
     Ok(policy)
 }
 
+/// Refuses a name with a zero character, which the text of C cannot hold: a
+/// program that is not in Rust would read another name, and it may be there.
+fn whole(name: &str, at: Position, key: &str) -> Result<(), Problem> {
+    if name.contains('\0') {
+        return Err(problem(at, key, "a name has no zero character (\"\\0\")"));
+    }
+    Ok(())
+}
+
 fn read_recipe(name: String, at: Position, node: Node) -> Result<Recipe, Problem> {
     if name.is_empty() {
         return Err(problem(at, "recipes", "a recipe has a name"));
     }
+    whole(&name, at, "recipes")?;
     let key = format!("recipes.{name}");
     let mut fields = Fields::new(node, &key, "a recipe")?;
     let (made, made_at) = fields.required_text("object_type")?;
@@ -818,6 +829,7 @@ fn read_rule(node: Node, key: &str) -> Result<Rule, Problem> {
     if id.is_empty() {
         return Err(problem(id_at, &fields.key("rule"), "a rule has a name"));
     }
+    whole(&id, id_at, &fields.key("rule"))?;
     let mut operations = Vec::new();
     for (name, at) in fields.texts("operations")? {
         operations.push(Operation::from_name(&name).ok_or_else(|| {

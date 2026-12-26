@@ -371,6 +371,41 @@ static void zero_byte(kmip_client *client, const kmip_agility_guard *guard)
     kmip_agility_steps_free(rotation);
 }
 
+/* The identifier of a Locate that a server of KMIP 3.0 wrote as a reference:
+ * the next step says so, and it is what the program sends. */
+static void by_reference(kmip_client *client, const kmip_agility_guard *guard)
+{
+    static const uint8_t answer[] = {
+        0x42, 0x00, 0x7C, 0x01, 0, 0, 0, 16, /* Response Payload */
+        0x42, 0x00, 0x94, 0x0D, 0, 0, 0, 1, '7', 0, 0, 0, 0, 0, 0, 0,
+    };
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_KEY;
+    task.name = "k";
+    kmip_agility_steps *key = NULL;
+    CHECK(kmip_agility_guard_start(guard, &task, KMIP_VERSION_3_0, &key, NULL) == KMIP_STATUS_OK);
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_steps_next(key, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(step.operation == KMIP_OPERATION_LOCATE);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_answer(key, answer, sizeof answer, NULL, false);
+    CHECK(kmip_agility_steps_next(key, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(step.operation == KMIP_OPERATION_GET_ATTRIBUTES);
+    CHECK(step.unique_identifier != NULL && strcmp(step.unique_identifier, "7") == 0);
+    CHECK(kmip_agility_step_identifier_kind(&step) == KMIP_ID_REFERENCE);
+    /* This client speaks 2.1, which has none: it is not sent as an identifier. */
+    kmip_error *why = NULL;
+    kmip_agility_way_ way = {client, NULL, 0, NULL};
+    const int before = requests;
+    CHECK(kmip_agility_send_(&way, &step, NULL, NULL, &why) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(requests == before);
+    kmip_error_free(why);
+    kmip_agility_step_free(&step);
+    CHECK(kmip_agility_step_identifier_kind(&step) == KMIP_ID_TEXT);
+    CHECK(kmip_agility_step_identifier_kind(NULL) == KMIP_ID_TEXT);
+    kmip_agility_steps_free(key);
+}
+
 int main(void)
 {
     kmip_agility_policy *policy = NULL;
@@ -400,6 +435,7 @@ int main(void)
     stopped(client, guard, "signing");
     inventory(client, guard);
     zero_byte(client, guard);
+    by_reference(client, guard);
     kmip_client_free(client);
     kmip_agility_guard_free(guard);
     if (failures != 0) {

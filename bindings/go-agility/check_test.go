@@ -55,6 +55,12 @@ func TestAnAnswerTheProgramHas(t *testing.T) {
 	if sent := must(policy.Check(ctx, client)); !reflect.DeepEqual(sent, report) {
 		t.Fatalf("%+v is not %+v", report, sent)
 	}
+	if sent := must(policy.CheckAsync(ctx, pool)); !reflect.DeepEqual(sent, report) {
+		t.Fatalf("over the pool: %+v is not %+v", report, sent)
+	}
+	if _, err := policy.CheckAsync(ctx, nil); kindOf(err) != agility.StatusInvalidArgument {
+		t.Fatalf("no pool: %v", err)
+	}
 	// The version is that of the call.
 	if newer := must(policy.CheckAnswer(answer, kmipkit.Version30)); newer.Version != kmipkit.Version30 {
 		t.Fatalf("over KMIP 3.0: %+v", newer)
