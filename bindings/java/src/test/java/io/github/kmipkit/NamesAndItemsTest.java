@@ -163,6 +163,24 @@ class NamesAndItemsTest {
         assertFalse(garbage.getMessage().isEmpty());
     }
 
+    /** What was read deeper than a message is sent is handed back to the library all the same. */
+    @Test
+    void anItemReadDeepIsUsed() {
+        String xml = "<SymmetricKey><KeyBlock><KeyFormatType type=\"Enumeration\" value=\"Raw\"/><KeyValue>"
+            + "<KeyMaterial type=\"ByteString\" value=\"010203\"/><Attributes><Attribute>"
+            + "<VendorIdentification type=\"TextString\" value=\"acme\"/>"
+            + "<AttributeName type=\"TextString\" value=\"deep\"/>"
+            + "<AttributeValue>".repeat(70) + "</AttributeValue>".repeat(70)
+            + "</Attribute></Attributes></KeyValue></KeyBlock></SymmetricKey>";
+        Item key = Item.decode(Encoding.XML, xml.getBytes(StandardCharsets.UTF_8), null, 0, 100);
+        assertTrue(key.describe().startsWith("SymmetricKey\n"), key.describe());
+        assertTrue(key.toString().contains("Symmetric"), key.toString());
+        assertTrue(key.asLink().isEmpty());
+        assertEquals(ObjectType.SYMMETRIC_KEY, Starts.register(key).objectType());
+        assertArrayEquals(new byte[] {1, 2, 3}, Kmip.objectKeyBytes(key, KmipVersion.V2_1));
+        assertEquals("deep", io.github.kmipkit.types.VendorAttribute.of(key.find(Tag.ATTRIBUTE)).attributeName());
+    }
+
     @Test
     void itemsAreValues() {
         Item key = Item.bytes(Tag.KEY_MATERIAL, new byte[] {1, 2, 3});

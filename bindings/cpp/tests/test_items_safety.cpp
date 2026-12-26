@@ -185,6 +185,26 @@ int main() {
                     [&] { (void)Item::decode_with(enc, whole, 0, 1); }, ErrorKind::InvalidArgument);
             }
         }},
+        {"an_item_read_deep_is_used", [&] {
+            // Deeper than a message is sent: handed back to the library all the same.
+            std::string xml =
+                "<SymmetricKey><KeyBlock><KeyFormatType type=\"Enumeration\" value=\"Raw\"/><KeyValue>"
+                "<KeyMaterial type=\"ByteString\" value=\"010203\"/><Attributes><Attribute>"
+                "<VendorIdentification type=\"TextString\" value=\"acme\"/>"
+                "<AttributeName type=\"TextString\" value=\"deep\"/>";
+            for (int level = 0; level < 70; ++level) xml += "<AttributeValue>";
+            for (int level = 0; level < 70; ++level) xml += "</AttributeValue>";
+            xml += "</Attribute></Attributes></KeyValue></KeyBlock></SymmetricKey>";
+            const std::vector<std::uint8_t> bytes(xml.begin(), xml.end());
+            const Item key = Item::decode_with(Encoding::Xml, bytes, 0, 100);
+            KMIP_CHECK(key.describe().starts_with("SymmetricKey\n"));
+            KMIP_CHECK(!Structures::link_type_of(key).has_value());
+            KMIP_CHECK(Structures::object_type_of(key) == spec::ObjectType::SymmetricKey);
+            KMIP_CHECK(Structures::key_bytes(key, Version::V2_1).size() == 3);
+            const Item* attribute = key.find(Tag::Attribute);
+            KMIP_CHECK(attribute != nullptr);
+            KMIP_CHECK(types::VendorAttribute::from_item(*attribute).attribute_name == "deep");
+        }},
         {"an_item_is_described_with_the_names_of_a_vendor", [&] {
             const Item theirs = Item::structure(
                 static_cast<Tag>(vendor_tag("Cosmian KMS", "CertificateAttributes")));

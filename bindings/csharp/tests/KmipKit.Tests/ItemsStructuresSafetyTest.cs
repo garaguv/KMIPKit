@@ -104,6 +104,27 @@ public sealed class ItemsStructuresSafetyTest
         }
     }
 
+    /// <summary>What was read deeper than a message is sent is handed back to the library all the same.</summary>
+    [Fact]
+    public void AnItemReadDeepIsUsed()
+    {
+        TestServer.EnsureLibraryLoaded();
+        string xml = "<SymmetricKey><KeyBlock><KeyFormatType type=\"Enumeration\" value=\"Raw\"/><KeyValue>"
+            + "<KeyMaterial type=\"ByteString\" value=\"010203\"/><Attributes><Attribute>"
+            + "<VendorIdentification type=\"TextString\" value=\"acme\"/>"
+            + "<AttributeName type=\"TextString\" value=\"deep\"/>"
+            + string.Concat(System.Linq.Enumerable.Repeat("<AttributeValue>", 70))
+            + string.Concat(System.Linq.Enumerable.Repeat("</AttributeValue>", 70))
+            + "</Attribute></Attributes></KeyValue></KeyBlock></SymmetricKey>";
+        Item key = Item.Decode(Encoding.Xml, System.Text.Encoding.UTF8.GetBytes(xml), null, 0, 100);
+        Assert.StartsWith("SymmetricKey\n", key.Describe());
+        Assert.Contains("Symmetric", key.ToString());
+        Assert.Null(key.AsLink());
+        Assert.Equal(ObjectType.SymmetricKey, ShortcutStarts.Register(key).ObjectType);
+        Assert.Equal(new byte[] { 1, 2, 3 }, key.KeyBytes(KmipVersion.V2_1));
+        Assert.Equal("deep", KmipKit.Types.VendorAttribute.Of(key.Find(Tag.Attribute)!).AttributeName);
+    }
+
     /// <summary>The text for a person names what is a vendor's only when told whose.</summary>
     [Fact]
     public void AnItemIsDescribedWithTheNamesOfAVendor()

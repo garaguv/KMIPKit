@@ -21,8 +21,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
-- An item nested deeper than a message can be, 64 levels, is refused before the request is
-  written, with an error that names it.
+- An item nested deeper than 128 levels, the most an item is read with, is refused before
+  the request is written, with an error that names it.
 - A `Retry` whose delay is above zero and below a millisecond waits one, not none.
 - What a trace throws is logged on `io.github.kmipkit` as `a trace failed; the call
   goes on`. It was dropped.

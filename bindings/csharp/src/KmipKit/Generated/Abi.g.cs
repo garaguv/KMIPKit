@@ -420,7 +420,7 @@ public static class Abi
 
     /// <summary>
     /// The TLS version of the connection, as OpenSSL names it (<c>"TLSv1.3"</c>):
-    /// for <c>kmip_client_copy_tls_detail</c> and <c>kmip_async_pool_copy_tls_details</c>.
+    /// for <c>kmip_client_copy_tls_detail</c>.
     /// </summary>
     public const uint TlsDetailVersion = 1u;
 
