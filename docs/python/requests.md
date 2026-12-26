@@ -151,7 +151,7 @@ first *Name*). What is read is a copy: changing it does not change the list.
 
 ### Every attribute by its name
 
-Each attribute of KMIP also has a method that adds it, with the type of its
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
 value, and a property that reads it, so that no tag is needed:
 
 ```python
@@ -336,7 +336,7 @@ The `repr` of a `KeyBlock` leaves the key material out.
 
 ### Every structure as a class
 
-`kmipkit.structures` has a class for each structure of KMIP the Rust API has
+From 1.4.0 on, `kmipkit.structures` has a class for each structure of KMIP the Rust API has
 as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`,
 `Digest`, `SplitKey`, `OpaqueObject`... and those of the table above, which
 are in `kmipkit` too. `to_item()` gives the item and `from_item(item)` reads

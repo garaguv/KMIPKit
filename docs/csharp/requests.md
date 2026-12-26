@@ -155,7 +155,7 @@ Responses return the same `Attributes` class: inspect it with `First(tag)`,
 
 ### Every attribute by its name
 
-Each attribute of KMIP also has a method that adds it, with the type of its
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
 value, and one of the same name that reads it, so that no tag is needed:
 
 ```csharp
@@ -257,7 +257,7 @@ Every builder returns a standard `Item` that can be inspected, extended with
 
 ### Every structure as a class
 
-Each structure of KMIP the Rust API has as a type is a class of
+From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of
 `KmipKit.Types`, with the same fields as properties: `UsageLimits`,
 `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock`
 and the rest. `ToItem()` makes the item that a request, a list of attributes

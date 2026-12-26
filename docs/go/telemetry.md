@@ -122,6 +122,5 @@ The context of a view also cancels, as one given to the call does:
 `kmipkit_c` older than 1.4.0. It is there for a trace of your own as well, to
 log the identifier of a request, for one.
 
-
 [`examples/telemetry`](../../bindings/go/examples/telemetry/main.go)
 prints the events of a pool without OpenTelemetry.

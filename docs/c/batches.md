@@ -280,7 +280,7 @@ the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
 sending the batch is a `KMIP_STATUS_INVALID_REQUEST`, with nothing sent. From 1.4.0 on.
 
 Each answer then has to say which request it is of (the *Unique Batch Item
-ID*). If one of several does not, sending the batch is an `KMIP_STATUS_INVALID_RESPONSE`, with
+ID*). If one of several does not, sending the batch is a `KMIP_STATUS_INVALID_RESPONSE`, with
 `KMIP_IDENTIFIER_CHECK_OFF` too: the order of the answers says nothing here.
 
 ## Asynchronous operations

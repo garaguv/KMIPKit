@@ -113,9 +113,10 @@ request while diagnosing ([diagnostics](diagnostics.md#an-answer-that-cannot-be-
 
 The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
-program can say, for a connection (`ClientBuilder::header_fields`), for a call (`Call::header_fields` (or `CallOptions::header_fields`))
-or for a batch (`Batch::header_fields`); the nearest that says one is heard, field by
-field. From 1.4.0 on.
+program can say, for a connection (`ClientBuilder::header_fields`), for a call
+(`Call::header_fields`, or `CallOptions::header_fields`) or for a batch
+(`Batch::header_fields`); the nearest that says one is heard, field by field.
+From 1.4.0 on.
 
 | Field | Not said | What it is |
 |---|---|---|
