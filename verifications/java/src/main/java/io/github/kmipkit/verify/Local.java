@@ -1244,10 +1244,33 @@ public final class Local {
 
     /** A PKCS#10 certificate request for {@code key}, DER encoded. By hand: the JDK cannot make them. */
     public static byte[] certificateRequest(KeyPair key, String commonName) throws Fail {
-        byte[] info = Der.sequence(Der.integer(0), subject(commonName), key.getPublic().getEncoded(),
-            Der.tlv(0xA0));
+        byte[] info = requestToSign(key.getPublic(), commonName);
         byte[][] signed = signSha256(key.getPrivate(), info);
         return Der.sequence(info, signed[0], Der.bitString(signed[1]));
+    }
+
+    /** What a certificate request for {@code key} signs. */
+    public static byte[] requestToSign(PublicKey key, String commonName) {
+        return Der.sequence(Der.integer(0), subject(commonName), key.getEncoded(), Der.tlv(0xA0));
+    }
+
+    /** The certificate request of an EC key, with its signature of {@link #requestToSign}: ECDSA with SHA-256. */
+    public static byte[] signedRequest(byte[] toSign, byte[] signature) {
+        return Der.sequence(toSign, Der.sequence(Der.oid("1.2.840.10045.4.3.2")), Der.bitString(signature));
+    }
+
+    /** Whether a certificate request (ECDSA with SHA-256) is signed with the key it is for. */
+    public static boolean isSignedRequest(byte[] request) throws Fail {
+        List<Der.Node> parts = Der.parse(request).children();
+        PublicKey key = publicKeyFromDer(parts.get(0).children().get(2).encoded());
+        byte[] signature = parts.get(2).bits();
+        return verify(key, HashingAlgorithm.SHA_256, null, parts.get(0).encoded(),
+            signature);
+    }
+
+    /** A certificate for {@code key} and {@code host}, DER encoded, of an authority that nobody has. */
+    public static byte[] certificateFor(PublicKey key, String host) throws Fail {
+        return certificate(ec(Ec.Curve.P256).getPrivate(), key, host, alternativeName(0x82, Kit.text(host)));
     }
 
     /** A PKCS#12 archive with {@code key} and a self-signed certificate for it, with the JDK's KeyStore. */

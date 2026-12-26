@@ -23,6 +23,7 @@ import io.github.kmipkit.verify.checks.Messages;
 import io.github.kmipkit.verify.checks.Objects;
 import io.github.kmipkit.verify.checks.Operations;
 import io.github.kmipkit.verify.checks.Policies;
+import io.github.kmipkit.verify.checks.Signing;
 import io.github.kmipkit.verify.checks.Versions;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -320,6 +321,7 @@ public final class Main {
             Envelopes.run(s);
             Data.run(s);
             Clients.run(s);
+            Signing.run(s);
             for (Catalogue.Suite suite : Report.askedSuites()) {
                 System.out.println(suite.key() + ", " + c.label() + ": " + Report.tallyOf(s.records(), suite, c));
             }
