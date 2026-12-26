@@ -316,14 +316,30 @@ interface KeyPair {
 
 // How the SubjectPublicKeyInfo of a key starts, up to the key, and the bytes of
 // the key: FIPS 203, 204 and 205, with the object identifiers NIST gives them.
-const SPKI = new Map<number, readonly [Buffer, number]>([
+export const SPKI = new Map<number, readonly [Buffer, number]>([
+  [
+    CryptographicAlgorithm.ML_KEM_512,
+    [Buffer.from('30820332300B06096086480165030404010382032100', 'hex'), 800],
+  ],
   [
     CryptographicAlgorithm.ML_KEM_768,
     [Buffer.from('308204B2300B0609608648016503040402038204A100', 'hex'), 1184],
   ],
   [
+    CryptographicAlgorithm.ML_KEM_1024,
+    [Buffer.from('30820632300B06096086480165030404030382062100', 'hex'), 1568],
+  ],
+  [
+    CryptographicAlgorithm.ML_DSA_44,
+    [Buffer.from('30820532300B06096086480165030403110382052100', 'hex'), 1312],
+  ],
+  [
     CryptographicAlgorithm.ML_DSA_65,
     [Buffer.from('308207B2300B0609608648016503040312038207A100', 'hex'), 1952],
+  ],
+  [
+    CryptographicAlgorithm.ML_DSA_87,
+    [Buffer.from('30820A32300B060960864801650304031303820A2100', 'hex'), 2592],
   ],
   [
     CryptographicAlgorithm.SLH_DSA_SHA2_128S,
@@ -558,6 +574,26 @@ const KEY_PAIRS = [
     expected: 2048,
   },
   {
+    row: 'ML-KEM-512',
+    variant: 'by name',
+    algorithm: A.ML_KEM_512,
+    byValue: false,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
+    row: 'ML-KEM-512',
+    variant: BY_VALUE,
+    algorithm: A.ML_KEM_512,
+    byValue: true,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
     row: 'ML-KEM-768',
     variant: 'by name',
     algorithm: A.ML_KEM_768,
@@ -578,6 +614,46 @@ const KEY_PAIRS = [
     expected: 0,
   },
   {
+    row: 'ML-KEM-1024',
+    variant: 'by name',
+    algorithm: A.ML_KEM_1024,
+    byValue: false,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
+    row: 'ML-KEM-1024',
+    variant: BY_VALUE,
+    algorithm: A.ML_KEM_1024,
+    byValue: true,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
+    row: 'ML-DSA-44',
+    variant: 'by name',
+    algorithm: A.ML_DSA_44,
+    byValue: false,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
+    row: 'ML-DSA-44',
+    variant: BY_VALUE,
+    algorithm: A.ML_DSA_44,
+    byValue: true,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
     row: 'ML-DSA-65',
     variant: 'by name',
     algorithm: A.ML_DSA_65,
@@ -591,6 +667,26 @@ const KEY_PAIRS = [
     row: 'ML-DSA-65',
     variant: BY_VALUE,
     algorithm: A.ML_DSA_65,
+    byValue: true,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
+    row: 'ML-DSA-87',
+    variant: 'by name',
+    algorithm: A.ML_DSA_87,
+    byValue: false,
+    bits: 0,
+    curve: 0,
+    kind: PairKind.SPKI,
+    expected: 0,
+  },
+  {
+    row: 'ML-DSA-87',
+    variant: BY_VALUE,
+    algorithm: A.ML_DSA_87,
     byValue: true,
     bits: 0,
     curve: 0,
@@ -643,7 +739,7 @@ async function createKeyPair(s: Session, pair: KeyPair): Promise<boolean> {
   } else if (pair.kind === PairKind.DH) {
     privateUsage = CryptographicUsageMask.KEY_AGREEMENT;
     publicUsage = CryptographicUsageMask.KEY_AGREEMENT;
-  } else if (pair.algorithm === A.ML_KEM_768) {
+  } else if (([A.ML_KEM_512, A.ML_KEM_768, A.ML_KEM_1024] as number[]).includes(pair.algorithm)) {
     [privateUsage, publicUsage] = kit.KEM_USAGE;
   }
   const made = pair.byValue
@@ -2043,7 +2139,7 @@ const EDWARDS = [
   },
 ];
 
-const ML_DSA = [
+const POST_QUANTUM = [
   {
     row: 'ML-DSA-65',
     variant: 'by name',
@@ -2056,6 +2152,22 @@ const ML_DSA = [
     row: 'ML-DSA-65',
     variant: BY_VALUE,
     algorithm: A.ML_DSA_65,
+    bits: 0,
+    here: false,
+    byValue: true,
+  },
+  {
+    row: 'SLH-DSA-SHA2-128s',
+    variant: 'by name',
+    algorithm: A.SLH_DSA_SHA2_128S,
+    bits: 0,
+    here: false,
+    byValue: false,
+  },
+  {
+    row: 'SLH-DSA-SHA2-128s',
+    variant: BY_VALUE,
+    algorithm: A.SLH_DSA_SHA2_128S,
     bits: 0,
     here: false,
     byValue: true,
@@ -2179,12 +2291,12 @@ async function signatures(s: Session): Promise<void> {
     digestedEc,
   );
 
-  for (const signer of ML_DSA) {
+  for (const signer of POST_QUANTUM) {
     await s.check(
       Area.SIGNATURE,
       signer.row,
       signer.variant,
-      'Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; ' +
+      `Create Key Pair (${signer.row}); Activate; Sign with no Cryptographic Parameters; ` +
         'Signature Verify (valid, then other data)',
       signWithServerKey,
       signer,

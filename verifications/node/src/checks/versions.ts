@@ -42,6 +42,7 @@ import {
   HashingAlgorithm,
   Id,
   Item,
+  ItemType,
   KemAlgorithm,
   KeyFormatType,
   KmipError,
@@ -72,7 +73,7 @@ import * as local from '../local.ts';
 import { Area } from '../catalogue.ts';
 import { type Session, versionLabel } from '../harness.ts';
 import { CIPHER_USAGE } from '../kit.ts';
-import { validityText } from './algorithms.ts';
+import { SPKI, validityText } from './algorithms.ts';
 import {
   createAes,
   expectInvalid,
@@ -1393,22 +1394,116 @@ async function decapsulateTheSameSecret(s: Session, mechanism: Mechanism): Promi
   );
 }
 
-async function seedPrivateKey(s: Session): Promise<boolean> {
-  if (!since(s, Version.V3_0, 'Seed Private Key')) {
-    return false;
+/** A key of a post-quantum pair in a format of KMIP 3.0. */
+interface PostQuantumFormat {
+  readonly row: string;
+  readonly name: string;
+  readonly algorithm: CryptographicAlgorithm;
+  /** What FIPS 203 and 204 say that the seed of a private key has. */
+  readonly seedLength: number;
+  readonly usage: readonly [number, number];
+  readonly private_: boolean;
+  readonly keyFormatType: KeyFormatType;
+  readonly title: string;
+}
+
+const OF_ML_KEM = {
+  name: 'ML-KEM-768',
+  algorithm: CryptographicAlgorithm.ML_KEM_768,
+  seedLength: 64,
+  usage: kit.KEM_USAGE,
+};
+const OF_ML_DSA = {
+  name: 'ML-DSA-65',
+  algorithm: CryptographicAlgorithm.ML_DSA_65,
+  seedLength: 32,
+  usage: [SIGN, VERIFY],
+} as const;
+const IN_SEED = {
+  private_: true,
+  keyFormatType: KeyFormatType.SEED_PRIVATE_KEY,
+  title: 'Seed Private Key',
+};
+const IN_PKCS_8 = { private_: true, keyFormatType: KeyFormatType.PKCS_8, title: 'PKCS#8' };
+const IN_X_509 = { private_: false, keyFormatType: KeyFormatType.X_509, title: 'X.509' };
+
+const POST_QUANTUM_FORMATS: readonly PostQuantumFormat[] = [
+  { row: 'ML-KEM Private Key: Seed Private Key', ...OF_ML_KEM, ...IN_SEED },
+  { row: 'ML-KEM Private Key: PKCS#8', ...OF_ML_KEM, ...IN_PKCS_8 },
+  { row: 'ML-KEM Public Key: X.509', ...OF_ML_KEM, ...IN_X_509 },
+  { row: 'ML-DSA Private Key: Seed Private Key', ...OF_ML_DSA, ...IN_SEED },
+  { row: 'ML-DSA Private Key: PKCS#8', ...OF_ML_DSA, ...IN_PKCS_8 },
+  { row: 'ML-DSA Public Key: X.509', ...OF_ML_DSA, ...IN_X_509 },
+];
+
+/** The key block that the server gives of a key it generated. */
+async function madeInFormat(s: Session, wanted: PostQuantumFormat): Promise<Item | null> {
+  const { name, algorithm, usage, private_, keyFormatType } = wanted;
+  if (!since(s, Version.V3_0, name)) return null;
+  const pair = await kit.keyPair(s, algorithm, 0, 0, ...usage);
+  if (pair === null) return null;
+  const block = await kit.getBlock(s, pair[private_ ? 0 : 1], keyFormatType);
+  if (block === null) return null;
+  const came = kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+  const right =
+    s.ensure(came === keyFormatType, `the key came as ${s.enumName(Tag.KEY_FORMAT_TYPE, came)}`) &&
+    isThatKey(s, block, wanted);
+  return right ? block : null;
+}
+
+/** Whether a key block has a key of this kind: the Seed or the Key of a Seed Private Key, a PrivateKeyInfo
+ * of the algorithm, or its SubjectPublicKeyInfo. */
+function isThatKey(s: Session, block: Item, wanted: PostQuantumFormat): boolean {
+  const material = kit.keyMaterial(block);
+  if (
+    wanted.keyFormatType === KeyFormatType.SEED_PRIVATE_KEY &&
+    material?.type === ItemType.STRUCTURE
+  ) {
+    const seed = kit.childBytes(material, Tag.SEED);
+    return s.ensure(
+      seed === null
+        ? (kit.childBytes(material, Tag.KEY)?.length ?? 0) > 0
+        : seed.length === wanted.seedLength,
+      'the Seed Private Key has neither a Seed as long as the standard says nor a Key',
+    );
   }
-  const pair = await kemPair(s, CryptographicAlgorithm.ML_KEM_768, 0);
-  if (pair === null) {
-    return false;
+  const der = kit.blockBytes(s, block);
+  if (der === null) return false;
+  const [start, length] = SPKI.get(wanted.algorithm)!;
+  if (!wanted.private_) {
+    return s.ensure(
+      der.subarray(0, start.length).equals(start) && der.length === start.length + length,
+      'it is not a SubjectPublicKeyInfo of the algorithm',
+    );
   }
-  const block = await kit.getBlock(s, pair[0], KeyFormatType.SEED_PRIVATE_KEY);
-  if (block === null) {
-    return false;
-  }
-  const formatType = kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+  // SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in
+  // the public key.
   return s.ensure(
-    formatType === KeyFormatType.SEED_PRIVATE_KEY,
-    `the key came as ${s.enumName(Tag.KEY_FORMAT_TYPE, formatType)}`,
+    der[0] === 0x30 && der.subarray(0, 28).includes(start.subarray(4, 17)),
+    'it is not a PrivateKeyInfo of the algorithm',
+  );
+}
+
+async function keyInFormat(s: Session, wanted: PostQuantumFormat): Promise<boolean> {
+  return (await madeInFormat(s, wanted)) !== null;
+}
+
+async function registeredInFormat(s: Session, wanted: PostQuantumFormat): Promise<boolean> {
+  const block = await madeInFormat(s, wanted);
+  if (block === null) return false;
+  const attributes = new Attributes()
+    .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, wanted.algorithm)
+    .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, wanted.usage[wanted.private_ ? 0 : 1]);
+  const key = kit.makeKey(wanted.private_ ? Tag.PRIVATE_KEY : Tag.PUBLIC_KEY, block);
+  const identifier = await kit.register(s, key, attributes);
+  if (identifier === null) return false;
+  const again = await kit.getBlock(s, identifier, wanted.keyFormatType);
+  return (
+    again !== null &&
+    s.ensure(
+      kit.itemEqual(kit.keyMaterial(again), kit.keyMaterial(block)),
+      'Get returned another key than the one registered',
+    )
   );
 }
 
@@ -1482,13 +1577,15 @@ async function encapsulation(s: Session): Promise<void> {
       mechanism,
     );
   }
-  await s.check(
-    Area.KEY_FORMAT,
-    'ML-KEM Private Key: Seed Private Key',
-    'generated by the server',
-    'Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed ' + 'Private Key)',
-    seedPrivateKey,
-  );
+  for (const wanted of POST_QUANTUM_FORMATS) {
+    const { row, name, private_, title } = wanted;
+    const got =
+      `Create Key Pair (${name}); Get the ${private_ ? 'private' : 'public'} key ` +
+      `(Key Format Type: ${title})`;
+    await s.check(Area.KEY_FORMAT, row, 'generated by the server', got, keyInFormat, wanted);
+    const sent = `${got}; Register what came; Get it (the same)`;
+    await s.check(Area.KEY_FORMAT, row, 'registered', sent, registeredInFormat, wanted);
+  }
   await s.check(
     Area.SIGNATURE,
     'ML-DSA-65',
