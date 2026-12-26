@@ -25,6 +25,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
   central server.
 - The addon has the options of a connection of `kmipkit_agility_c` 1.3.0.
+- The addon has the functions of `kmipkit_agility_c` 1.3.0 that say the policies of a central
+  server and the kind of the identifier of a step, and ends the central server of a worker
+  (`node:worker_threads`) that ended.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.

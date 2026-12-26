@@ -610,6 +610,7 @@ test('the central server gives its policies to a store', async () => {
     answer: 'applied',
     why: null,
   });
+  assert.deepEqual(await central.policies(), [{ name: 'payments', uniqueIdentifier: object }]);
 
   await failed(() => agility.deprecate(where, 'nothing'), AgilityStatus.FAILED);
   // A serial is exact, however large.
@@ -1144,4 +1145,65 @@ test('a central server that the program does not keep goes on until it is closed
     { timeout: 60_000 },
   );
   assert.equal(stdout.trim(), 'it listens');
+});
+
+test('a central server ends with the worker that started it', async () => {
+  const where = folder();
+  await write(where, POLICY);
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const given = { folder: where, ...files(), address: '127.0.0.1:0' };
+  const module = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
+  // The first worker ends while it serves; the others, at any moment of the start of one.
+  const worker = `
+    import { parentPort } from 'node:worker_threads';
+    const { CentralServer } = await import(${JSON.stringify(module)});
+    const started = CentralServer.start(${JSON.stringify(given)});
+    parentPort.postMessage(0);
+    parentPort.postMessage((await started).port);
+  `;
+  const code = `
+    import { readdirSync, readlinkSync } from 'node:fs';
+    import { connect } from 'node:net';
+    import { setTimeout as sleep } from 'node:timers/promises';
+    import { Worker } from 'node:worker_threads';
+    const url = new URL('data:text/javascript,' + encodeURIComponent(${JSON.stringify(worker)}));
+    const start = (whole) => new Promise((resolve, reject) => {
+      const worker = new Worker(url);
+      worker.on('error', reject).on('message', (port) => {
+        if (port !== 0 || !whole) resolve([worker, port]);
+      });
+    });
+    const answers = (port) => new Promise((resolve) => {
+      const socket = connect(port, '127.0.0.1');
+      socket.on('connect', () => { socket.destroy(); resolve(true); });
+      socket.on('error', () => resolve(false));
+    });
+    const sockets = () => process.platform !== 'linux' ? 0
+      : readdirSync('/proc/self/fd').filter((fd) => {
+          try {
+            return readlinkSync('/proc/self/fd/' + fd).startsWith('socket:');
+          } catch {
+            return false;
+          }
+        }).length;
+    const before = sockets();
+    const [first, port] = await start(true);
+    console.log(await answers(port));
+    await first.terminate();
+    for (let i = 0; i < 100 && await answers(port); i += 1) await sleep(50);
+    console.log(await answers(port));
+    for (let i = 0; i < 6; i += 1) {
+      const [each] = await start(false);
+      await sleep(i * 2);
+      await each.terminate();
+    }
+    for (let i = 0; i < 200 && sockets() > before; i += 1) await sleep(50);
+    console.log(sockets() <= before);
+  `;
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    ['--input-type=module', '-e', code],
+    { timeout: 90_000 },
+  );
+  assert.deepEqual(stdout.trim().split('\n'), ['true', 'false', 'true']);
 });

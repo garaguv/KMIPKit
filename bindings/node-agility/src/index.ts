@@ -17,6 +17,7 @@
 export type {
   CentralOptions,
   ClientReport,
+  PublishedPolicy,
   Delivery,
   DeliveryAnswer,
   ValidateOptions,

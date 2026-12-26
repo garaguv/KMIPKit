@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { after, before, test } from 'node:test';
 
-import type { Client, Request, Response } from 'kmipkit';
+import type { Request, Response } from 'kmipkit';
 import {
+  Client,
   CryptographicAlgorithm,
   DecryptRequest,
   EncryptRequest,
@@ -19,14 +20,25 @@ import {
   SignRequest,
   State,
   Tag,
+  Version,
 } from 'kmipkit';
 import { addon, Arena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
-import type { Guard, Rotated } from '../src/index.ts';
-import { AgilityError, AgilityStatus, Inventory, Policy } from '../src/index.ts';
+import type { Rotated } from '../src/index.ts';
+import { AgilityError, AgilityStatus, Guard, Inventory, Policy } from '../src/index.ts';
 import { exchange, inventoryOf, requestOf, rotatedOf } from '../src/rotation.ts';
-import { Between, connected, count, failed, make, Server, withoutLength } from './helpers.ts';
+import {
+  Between,
+  closing,
+  connected,
+  count,
+  failed,
+  make,
+  options,
+  Server,
+  withoutLength,
+} from './helpers.ts';
 
 const POLICY = `\
 format: 1
@@ -421,4 +433,28 @@ test('every request of a task is told in the context the task was started in', a
   await task.run('task', () => guard.rotate(client, 'dek', 'node-traced'));
   assert.ok(calls.length > 1);
   assert.deepEqual([...new Set(calls)], ['task']);
+});
+
+test('a reference stays one', async () => {
+  // A server of KMIP 3.0 that names what it finds by reference wants it back so.
+  const read = Policy.fromYaml(POLICY);
+  const guard = new Guard(read);
+  read.dispose();
+  const client = closing(
+    await Client.connect(
+      options(server, { port: await server.another('references'), versions: [Version.V3_0] }),
+    ),
+  );
+  const made = (await guard.createKey(client, 'dek', 'node-referred')).uniqueIdentifier;
+  await client.activate(made);
+  assert.equal(await guard.key(client, 'node-referred'), made);
+});
+
+test('a name has no zero character', async () => {
+  // Two recipes whose names C would cut into one.
+  const error = await failed(
+    () => Policy.fromYaml('format: 1\nname: "a\\0b"\n'),
+    AgilityStatus.INVALID_POLICY,
+  );
+  assert.match(error.message, /zero character/);
 });

@@ -216,12 +216,41 @@ struct environment {
      * gone, left them: the last one that ends frees it. */
     int running;
     struct block *left;
+    /* What the library runs for it, to be freed after those calls. */
+    struct slot *slots;
     struct owed *owed;
     napi_threadsafe_function queue;
     napi_ref dispatcher;
     /* What keeps the event loop alive. Only the thread of JavaScript. */
     uint32_t held;
 };
+
+/* A handle of what goes on by itself, as a server, and what ends it: the
+ * library puts the handle here, and it is ended with the JavaScript that has
+ * it, which may end (a worker, at any moment) without having closed it. */
+struct slot {
+    void *handle;
+    void (*free)(void *);
+    struct slot *next;
+};
+
+/* Those to free now, with the lock: none until JavaScript has gone and no call
+ * uses them. */
+static struct slot *orphans(struct environment *owner) {
+    if (!owner->closed || owner->running > 0) return NULL;
+    struct slot *first = owner->slots;
+    owner->slots = NULL;
+    return first;
+}
+
+static void free_slots(struct slot *slot) {
+    while (slot != NULL) {
+        struct slot *next = slot->next;
+        if (slot->handle != NULL) slot->free(slot->handle);
+        free(slot);
+        slot = next;
+    }
+}
 
 static void release_environment(struct environment *environment) {
     lock(&environment->lock);
@@ -324,6 +353,7 @@ static void run_job(struct job *job) {
         left = owner->left;
         owner->left = NULL;
     }
+    struct slot *slots = orphans(owner);
     /* Without memory for the message the promise never settles: there is
      * nothing left to say it with. */
     if (message != NULL && !owner->closed) {
@@ -337,6 +367,7 @@ static void run_job(struct job *job) {
     unlock(&owner->lock);
     free(message);
     free(job);
+    free_slots(slots);
     while (left != NULL) {
         struct block *next = left->next;
         free_block(left);
@@ -851,6 +882,38 @@ static napi_value js_drop(napi_env env, napi_callback_info info) {
     return NULL;
 }
 
+/* slot(free): where the library puts a handle that `free` ends, which this
+ * does if JavaScript ends before unslot(slot). */
+static napi_value js_slot(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    void *ends = NULL;
+    if (!pointer_from_js(env, given[0], &ends) || ends == NULL)
+        return fail(env, "not a function");
+    struct slot *slot = calloc(1, sizeof *slot);
+    if (slot == NULL) return fail(env, "out of memory");
+    memcpy(&slot->free, &ends, sizeof ends);
+    lock(&owner->lock);
+    slot->next = owner->slots;
+    owner->slots = slot;
+    unlock(&owner->lock);
+    return pointer_to_js(env, &slot->handle);
+}
+
+/* unslot(slot): JavaScript ends what it has, or there is nothing in it. */
+static napi_value js_unslot(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    void *pointer = NULL;
+    if (!pointer_from_js(env, given[0], &pointer)) return fail(env, "not a slot");
+    lock(&owner->lock);
+    struct slot **at = &owner->slots;
+    while (*at != NULL && (void *)&(*at)->handle != pointer) at = &(*at)->next;
+    struct slot *found = *at;
+    if (found != NULL) *at = found->next;
+    unlock(&owner->lock);
+    free(found);
+    return NULL;
+}
+
 /* callbacks(): [name, function of C] of each, by its index. */
 static napi_value js_callbacks(napi_env env, napi_callback_info info) {
     ARGUMENTS(0);
@@ -1071,9 +1134,11 @@ static void close_environment(void *data) {
     owner->closed = true;
     struct owed *owed = owner->owed;
     owner->owed = NULL;
+    struct slot *slots = orphans(owner);
     wake_all(&owner->answered);
     unlock(&owner->lock);
     fail_owed(owed);
+    free_slots(slots);
     release_environment(owner);
 }
 
@@ -1128,7 +1193,7 @@ NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
         {"functions", js_functions}, {"listen", js_listen},     {"open", js_open},
         {"symbol", js_symbol},       {"call", js_call},         {"start", js_start},
         {"hold", js_hold},           {"drop", js_drop},         {"callback", js_callback},
-        {"callbacks", js_callbacks},
+        {"callbacks", js_callbacks}, {"slot", js_slot},         {"unslot", js_unslot},
         {"release", js_release},     {"answer", js_answer},     {"address", js_address},
         {"memory", js_memory},       {"done", js_done},         {"read", js_read},           {"write", js_write},       {"text", js_text},
     };
