@@ -85,6 +85,7 @@ under the table says so.
 | [0080](0080-the-safe-way-beside-the-old-one.md) | The safe way beside the old one, until the next major version | Accepted |
 | [0081](0081-one-list-of-tests-for-every-language.md) | One list of tests for every language | Accepted |
 | [0082](0082-the-verification-in-suites.md) | The verification in suites: every function of KMIPKit against a server, a result for each, and nothing of the server changed | Accepted |
+| [0083](0083-the-verification-with-the-published-packages.md) | The verification with the published packages: the program of the same tag, out of the repository, and a job after each release | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -223,6 +224,7 @@ and not one.
 | Why are there two ways of making a batch, or of closing a pool, and which one is to be used? | [0080](0080-the-safe-way-beside-the-old-one.md) |
 | How is it known that the eight languages do the same? | [0081](0081-one-list-of-tests-for-every-language.md) |
 | Which suite of the verification tries each function, why has a function none, and what is never sent to a server? | [0082](0082-the-verification-in-suites.md) |
+| How is it known that what the registries serve works, and which program goes with which package? | [0083](0083-the-verification-with-the-published-packages.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |

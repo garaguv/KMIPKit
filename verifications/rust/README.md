@@ -12,7 +12,8 @@ added here first.
 
 ## Running it
 
-From anywhere in the repository; it needs what the library needs
+With the published crates: [the page of the eight](../README.md#with-the-published-packages).
+With the sources, from anywhere in the repository; it needs what the library needs
 ([platforms](../../docs/platforms.md)):
 
 ```bash

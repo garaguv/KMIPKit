@@ -14,6 +14,9 @@ makes with the Rust API is made here with the binding. The binding's guide is
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi            # the libraries, in target/debug
 mvn -B -f bindings/java/pom.xml install -DskipTests          # the binding, into the local Maven repository

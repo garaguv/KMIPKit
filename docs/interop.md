@@ -161,7 +161,8 @@ furthest the check got, with the standard way's failure as a note.
 The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each
 language's library, with the same options and the same report:
 [`verifications/`](../verifications/README.md) has them all, and
-`cargo xtask verify` with the same options runs the eight and compares them.
+`cargo xtask verify` with the same options runs the eight and compares them; with
+`--published`, on the packages that the registries serve.
 
 With `--profile FILE`, it takes the flexible way from a profile instead
 ([how](../verifications/rust/README.md#with-a-profile)). The whole way with a

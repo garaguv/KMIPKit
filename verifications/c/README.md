@@ -14,6 +14,9 @@ the package of crypto-agility with `kmipkit_agility.h`
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi   # the libraries, in target/debug
 make -C verifications/c             # ./kmipkit-verify-c

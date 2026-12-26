@@ -46,6 +46,111 @@ libraries, or something one of them cannot do.
 
 ## Running it
 
+One language is enough to know a server. There are two ways, and the report is the same:
+
+| | With | For whom |
+|---|---|---|
+| [The published packages](#with-the-published-packages) | The library as the registries serve it | Who has a server to try. Only the program of Rust needs Rust |
+| [The sources](#with-the-sources) | The library built from this repository | Who changes KMIPKit, or needs a function that is not published yet |
+
+### With the published packages
+
+Take the programs of a release, and give them the packages of that release. A program uses the
+functions of its own version of the library: one of another version may not build
+([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
+
+```bash
+V=1.5.0
+curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
+cd KMIPKit-$V/verifications
+```
+
+`$V` is also the version of each package, unless the table *Packages* of [its
+release](https://github.com/garaguv/KMIPKit/releases) says another one. Then, in one language, from
+that folder. The options are [below](#the-options); here `OPTIONS` stands for them, and
+the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`.
+
+**Rust**, with [Rust](../docs/platforms.md) and OpenSSL 3 with its headers:
+
+```bash
+cargo add --package kmipkit-verify kmipkit@=$V kmipkit-agility@=$V
+cargo run -p kmipkit-verify -- OPTIONS
+```
+
+**C**, with `make`, a C compiler and OpenSSL 3 with its headers. The archives are for each platform
+([which](../docs/releases.md#what-a-release-contains), and [how to check
+them](../docs/releases.md#checking-a-download)):
+
+```bash
+mkdir kmipkit
+for library in kmipkit_c kmipkit_agility_c; do
+    curl -LO https://github.com/garaguv/KMIPKit/releases/download/v$V/$library-$V-linux-x86_64.tar.gz
+    tar -xzf $library-$V-linux-x86_64.tar.gz --strip-components=1 -C kmipkit
+done
+make -C c KMIPKIT_INC=$PWD/kmipkit/include AGILITY_INC=$PWD/kmipkit/include KMIPKIT_LIB=$PWD/kmipkit/lib
+c/kmipkit-verify-c OPTIONS
+```
+
+**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:
+
+```bash
+mvn -f java/pom.xml package
+java -jar java/target/kmipkit-verify.jar OPTIONS
+```
+
+**C#**, with the .NET 8 SDK:
+
+```bash
+cd csharp/KmipKit.Verify
+dotnet remove reference ../../../bindings/csharp/src/KmipKit/KmipKit.csproj \
+    ../../../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj
+dotnet add package KmipKit --version $V
+dotnet add package KmipKit.Agility --version $V
+dotnet run -- OPTIONS
+```
+
+**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is
+published as sources, which are those of this folder; CMake downloads the C libraries:
+
+```bash
+cmake -S cpp -B build -DKMIPKIT_AGILITY_CPP_FETCH_C=ON
+cmake --build build --parallel
+build/kmipkit-verify-cpp OPTIONS
+```
+
+**Python**, 3.10 or later:
+
+```bash
+python3 -m venv venv
+venv/bin/pip install --require-hashes -r python/requirements.txt
+venv/bin/pip install kmipkit==$V kmipkit-agility==$V
+PYTHONPATH=python/src venv/bin/python -m kmipkit_verify OPTIONS
+```
+
+**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the
+module downloads the C libraries, which a Go module cannot carry:
+
+```bash
+cd go
+M=github.com/garaguv/KMIPKit/bindings
+go mod edit -dropreplace=$M/go -dropreplace=$M/go-agility \
+    -require=$M/go@v$V -require=$M/go-agility@v$V
+go mod tidy
+eval "$(go run $M/go/cmd/kmipkit-library@v$V -agility)"
+go build -o kmipkit-verify-go .
+./kmipkit-verify-go OPTIONS
+```
+
+**Node.js**, 22.18 or later:
+
+```bash
+cd node
+npm install --omit=dev --ignore-scripts kmipkit@$V kmipkit-agility@$V
+node src/main.ts OPTIONS
+```
+
+### With the sources
+
 ```bash
 cargo run -p kmipkit-verify -- --host kms.example.com \
     --ca ca.pem --cert client-cert.pem --key client-key.pem
@@ -70,7 +175,9 @@ In Java, C#, C++, Python, Go and Node.js the options are the same too; the READM
 says how it is built and run. For a server nobody has tried yet, start with
 [adding-a-server.md](../docs/adding-a-server.md).
 
-That verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0)
+### The options
+
+With only the server and who the client is, it verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0)
 over TTLV on TLS, port 5696, and writes `<server name and version>-results.md`
 in the current directory. The options, which `--help` lists:
 
@@ -133,6 +240,35 @@ time, because some checks change what the whole server does for a moment.
 
 `--languages rust,c` runs only those, and `--build-only` only builds.
 
+### The eight with the published packages
+
+```bash
+cargo xtask verify --published --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem
+```
+
+The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy
+and the releases of GitHub. It is the proof that a release works, and it does by itself what is
+[above](#with-the-published-packages).
+
+- **The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that
+  this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version.
+- **It is copied to `~/.cache/kmipkit-verify/<language>/`**, without the sources of the library, and
+  built there with nothing left from another time: a new environment of Python, a new
+  repository of Maven, a new folder of packages of NuGet.
+- **A registry that does not have the version yet** is named, with what it has: "its program needs
+  kmipkit 1.5.0, and the newest of Maven Central is 1.4.0". `--wait 60` asks again for an hour.
+- **One language that fails does not stop the others**: they run, and the command ends with an
+  error that names it.
+- Each report, and `comparison.md`, says that it was with the published packages, and which. The
+  command fails if the program says another version of the library than the one of its package.
+
+It needs `curl`, `tar`, `git` and [the tools above](#the-eight-at-once), and for Python `uv`
+(`UV` says another). Linux and macOS; tried on Linux.
+
+The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults*
+without being asked, and leave the server with none: the command says so before it starts.
+
 ## What a run does
 
 Every check is one thing tried in one configuration (a KMIP version over a
@@ -181,6 +317,18 @@ The workflow `interop.yml` runs the eight programs against Cosmian KMS
 5.30.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
 same of every check, and the summary of the Rust report must be the one
 published in `docs/interop/`.
+
+## After each release
+
+The workflow `interop-published.yml` runs the eight [with the published
+packages](#the-eight-with-the-published-packages), against the same server, when the workflow of a
+release ends, and by hand with a version:
+
+```bash
+gh workflow run interop-published.yml -f version=1.5.0
+```
+
+It waits up to two hours for the registries. One that is late is an error that names it.
 
 ## The connection
 

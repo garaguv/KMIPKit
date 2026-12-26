@@ -12,6 +12,9 @@ makes with the Rust API is made here with the package's types and methods.
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 It is a module of its own, which uses the package of this repository
 and the one of crypto-agility (`replace ... => ../../bindings/go` and
 `../../bindings/go-agility` in `go.mod`), so the C libraries are found as they
