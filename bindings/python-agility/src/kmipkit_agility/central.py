@@ -59,6 +59,16 @@ class Delivery:
 
 
 @dataclass(frozen=True)
+class PublishedPolicy:
+    """A policy that a central server gives: its `name`, and the
+    `unique_identifier` of the version it gives, the `object` of a `Delivery`.
+    From 1.4.0 on."""
+
+    name: str
+    unique_identifier: str
+
+
+@dataclass(frozen=True)
 class ClientReport:
     """What a central server knows of a connection: its `number`, from 1, in
     the order they were accepted; `identity`, the subject of the client's
@@ -234,6 +244,20 @@ class CentralServer(Owned):
             check(lambda error: lib().kmip_agility_central_status(handle, byref(out), error))
         result: dict[str, Any] = json.loads(owned_text(out))
         return result
+
+    def policies(self) -> list[PublishedPolicy]:
+        """The policies it gives, by name, the deprecated ones too. From 1.4.0
+        on, with kmipkit_agility_c 1.3.0 or later."""
+        needs_130("kmip_agility_central_policies")
+        names, versions = c_void_p(), c_void_p()
+        with self._use() as handle:
+            check(
+                lambda error: lib().kmip_agility_central_policies(
+                    handle, byref(names), byref(versions), error
+                )
+            )
+        given = strings(names), strings(versions)
+        return [PublishedPolicy(*one) for one in zip(*given, strict=True)]
 
     def clients(self) -> list[ClientReport]:
         """What it knows of each connection, those open and the last 256 that

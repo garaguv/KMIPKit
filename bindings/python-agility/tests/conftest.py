@@ -68,10 +68,14 @@ class Server:
         """The port of a server that is an authority, a new one each time: two
         certificates it signed, the first of which ends in 10 days, and one
         that cannot be read."""
+        return self.another("certificates")
+
+    def another(self, kind: str) -> int:
+        """The port of a new server of `kind`."""
         assert self.process.stdin is not None and self.process.stdout is not None
-        self.process.stdin.write("certificates\n")
+        self.process.stdin.write(kind + "\n")
         self.process.stdin.flush()
-        return int(self.process.stdout.readline().removeprefix("certificates "))
+        return int(self.process.stdout.readline().removeprefix(kind))
 
 
 @pytest.fixture(scope="session")

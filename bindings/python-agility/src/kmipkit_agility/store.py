@@ -33,7 +33,8 @@ def _ms(duration: timedelta | None) -> int:
         return 0
     if duration < timedelta(0):
         raise ValueError(f"a duration is negative: {duration}")
-    return max(1, int(duration.total_seconds() * 1000))
+    # In whole numbers: seconds as a float are one less now and then.
+    return max(1, duration // timedelta(milliseconds=1))
 
 
 @dataclass(frozen=True)

@@ -41,6 +41,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `Options` of `kmipkit`: a store reads its policies from a KMS, and checks
   one, over any connection (HTTPS, JSON, XML, a certificate from memory or in
   PKCS#12, credentials, a profile). It needs `kmipkit_agility_c` 1.3.0.
+- The policies that a central server gives, by name, and the *Unique Identifier* of the version
+  of each: `policies` (`Policies` in C#).
+- `check_async` of a policy is `check` over an `AsyncPool`.
 
 ### Fixed
 
@@ -64,6 +67,16 @@ A change to the package adds a line under **Unreleased** in the same commit.
   an `AgilityError`, `NOT_KNOWN`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate.error`:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
+- An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
+  not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- A duration of a store or of a central server that is a whole number of milliseconds is that
+  number: now and then it was one less (1.001 seconds, 1000).
 
 ## [1.3.0] - 2026-12-24
 
