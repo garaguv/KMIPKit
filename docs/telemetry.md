@@ -12,10 +12,11 @@ It is in two parts:
   `PoolWaited` event when a call had to wait for a connection. They are
   there in every language, C and C++ included, with no other dependency.
   A pool also says how many of its connections are in use.
-- **An adapter for OpenTelemetry**, optional, in each language but C and
-  C++: it turns those events into metrics and spans with the language's
-  standard OpenTelemetry API, and reads the pools' connections. A program
-  that does not use OpenTelemetry does not get its dependency.
+- **An adapter for OpenTelemetry**, optional, in every language: it turns
+  those events into metrics and spans with the language's standard
+  OpenTelemetry API, and reads the pools' connections. A program that does
+  not use OpenTelemetry does not get its dependency. C and C++ have theirs
+  from 1.4.0 on, over opentelemetry-cpp.
 
 How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 [Java](java/telemetry.md), [C#](csharp/telemetry.md),
@@ -29,6 +30,17 @@ How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 |---|---|---|
 | `Call` | Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call. | The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](diagnostics.md#error-kinds)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why. |
 | `PoolWaited` | When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`. | How long it waited. |
+
+**A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool
+that the program cancels while it is under way ends as a `Call` whose kind of
+error is `CANCELLED`. In Rust, where cancelling is dropping the future of the
+call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the
+operation and the time. Before 1.4.0 such a call left no event, and so no
+measure and no span.
+
+**A call that never had a connection has no `Call` event**: one that fails
+with `PoolTimeout`, one whose connection cannot be opened by a pool, and one
+cancelled while it still waited. A `PoolWaited` says how long it waited.
 
 The *Discover Versions* a client sends while it connects is not a call of
 the program, and has no `Call` event. A call that is only checked or
@@ -50,11 +62,13 @@ every language.
 | `kmip.client.connection.count` | Gauge (an up-down counter read when exported) | `{connection}` | `kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle` |
 | `kmip.client.connection.max` | The same | `{connection}` | `kmip.pool.name` |
 
-The two histograms ask the SDK for buckets in seconds, from 0.1 ms to one
-minute, those the conventions give for `rpc.client.call.duration`: 0.0001,
+The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001,
 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1,
-2.5, 5, 10, 30, 60. A view of the program's own comes before them. In C#
-the program gives them, with a view ([C#](csharp/telemetry.md)).
+2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the
+library asks the SDK for them, and a view of the program's own comes before. In
+[C](c/telemetry.md#opentelemetry), [C#](csharp/telemetry.md) and
+[C++](cpp/telemetry.md#opentelemetry), OpenTelemetry has no way to ask: the
+program gives them, with a view.
 
 The number of calls, and of failures, is the count of the histogram: a
 backend counts its measures (in Prometheus,
@@ -64,23 +78,47 @@ backend counts its measures (in Prometheus,
 **Spans.** Each call is a span of kind *client* named `KMIP` and the
 operation (`KMIP Create`), with the attributes of the measure, and the
 status *error* with the kind of error when it failed. It is made when the
-call ends, with its start time set back, so its parent is the span current
-in the thread that calls the trace function: with a synchronous client, or a
-pool of them, the one that made the call. In Node.js it is the span active
-where the call was made. **The span of a call of an asynchronous pool has no
-parent** in the bindings, whose trace is called in a thread of the library (in
-Rust it is called in the task that made the call), and in Go no span of a call
-has one: its event carries no context.
-The meter and the tracer are named `kmipkit`.
+call ends, with its start time set back. The meter and the tracer are named
+`kmipkit`.
+
+**The parent of the span is the span that was current where the call was
+made**, in every language, from 1.4.0 on:
+
+- A call of a client, of a pool of clients, a batch, and what makes calls
+  through them (the envelope, moving keys, a signing key, a crypto-agility
+  task): the trace function is called by the thread that makes the call, and
+  the adapter finds the span of the program there. In Go it is the span of the
+  `ctx` the call was given, or that of `WithContext`
+  ([Go](go/telemetry.md#the-parent-of-a-span)).
+- A request of an asynchronous pool: its events are told on a thread of the
+  library, so each binding takes the context where the request is made, keeps
+  it with the request until its answer is delivered, and runs the trace
+  function in it. Nothing is kept after the answer, and nothing is taken when
+  no trace is set. In C, `kmip_otel_call` does it, which the program calls for
+  each request ([C](c/telemetry.md#the-parent-of-a-span)). It needs `kmipkit_c`
+  1.4.0: with an older library the span has no parent. In Rust the trace is
+  called in the task that made the call.
+
+How each language takes the context, and what a program that wraps the adapter
+in its own trace function does to keep it, is on its page.
+
+**Known differences from the conventions of OpenTelemetry** for the spans of
+an RPC client, kept because the names were released in 1.2.0:
+
+- The name of the span is `KMIP` and the operation. The conventions ask for
+  the method alone (`Create`), which `rpc.method` has.
+- The spans and the measures have no `server.address` nor `server.port`, which
+  the conventions ask for when they are available: the events do not say which
+  server the call went to.
 
 The pool's gauges are given the name the program gives the pool, so that
 several pools can be told apart: give each its own, since a backend adds up
-those of one name. A pool is reported once: observed again, under its last
-name. In Java, C#, Python, Go and Node.js, what `observePool` returns
-stops them, to put another pool under a name; in Rust, dropping the pool
-does. They do not keep the pool open, except in
-Go, which holds it until it is closed or the function `ObservePool` returned
-is called.
+those of one name. What `observePool` returns stops them, to put another pool
+under a name; in Rust, dropping the pool does. In C and C++ it must be stopped
+before the pool goes, and each time a pool is observed it is reported; in the
+others a pool is reported once: observed again, under its last name. They do not
+keep the pool open, except in Go, which holds it until it is closed or the
+function `ObservePool` returned is called.
 
 ## The calls an envelope makes
 

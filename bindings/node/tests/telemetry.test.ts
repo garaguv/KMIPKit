@@ -2,9 +2,12 @@
 // exporter.
 
 import assert from 'node:assert/strict';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { after, before, test } from 'node:test';
 
 import type { Meter, ObservableCallback } from '@opentelemetry/api';
+import { context } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import type { HistogramMetricData } from '@opentelemetry/sdk-metrics';
 import {
   AggregationTemporality,
@@ -18,12 +21,23 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
 
-import { closing, Server } from './server.ts';
-import { AsyncPool, Pool } from '../src/index.ts';
+import { closing, IDENTITIES, Server } from './server.ts';
+import {
+  AsyncPool,
+  Batch,
+  Client,
+  CryptographicUsageMask,
+  Envelope,
+  Pool,
+  QueryRequest,
+  Version,
+} from '../src/index.ts';
 import { Telemetry } from '../src/telemetry.ts';
 
 let server: Server;
 before(async () => {
+  // As the SDK of Node.js does.
+  context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
   server = await Server.start();
 });
 after(() => server.stop());
@@ -119,4 +133,105 @@ test('a pool is reported once, under its last name, until it is closed or stoppe
   assert.deepEqual(names(), ['kept']);
   stop();
   assert.deepEqual(names(), []);
+});
+
+/** An adapter whose spans, and those of the program, are kept; `task` runs `body` in a span and gives
+ * its identifier; `under` are the spans of the library under each, and their errors. */
+function traced() {
+  const spans = new InMemorySpanExporter();
+  const tracers = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(spans)] });
+  return {
+    telemetry: new Telemetry({ tracerProvider: tracers }),
+    spans,
+    task: (body: () => Promise<unknown>) =>
+      tracers.getTracer('program').startActiveSpan('task', async (span) => {
+        await body();
+        span.end();
+        return span.spanContext().spanId;
+      }),
+    under: (parent: string) =>
+      spans
+        .getFinishedSpans()
+        .filter((span) => span.parentSpanContext?.spanId === parent)
+        .map(({ name, attributes }) =>
+          [name.slice(5), attributes['error.type']].filter(Boolean).join(' '),
+        )
+        .sort(),
+  };
+}
+
+function batchOfOne(): Batch {
+  const batch = new Batch();
+  void batch.query();
+  return batch;
+}
+
+test('the span of a call is under the span it was made in', async () => {
+  const { telemetry, task, under, spans } = traced();
+  const port = server.identity[IDENTITIES.indexOf('acme|Acme KMS|1.0.0')]!;
+  const client = closing(
+    await Client.connect({ ...server.options({ trace: telemetry.trace }), port }),
+  );
+  const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
+  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  await client.activate(uniqueIdentifier);
+  const envelope = closing(new Envelope(String(uniqueIdentifier)));
+  spans.reset();
+  const id = await task(async () => {
+    await client.query();
+    await client.sendBatch(batchOfOne());
+    await envelope.seal(client, Buffer.from('data'), Buffer.alloc(0));
+  });
+  assert.deepEqual(under(id), ['Batch', 'Encrypt', 'Query']);
+});
+
+test('the span of a request of an AsyncPool is under the span it was made in', async () => {
+  const { telemetry, task, under } = traced();
+  const pool = closing(await AsyncPool.connect(server.options({ trace: telemetry.trace }), 2));
+  const work = () =>
+    task(async () => {
+      // In flight at once, those of the other task too.
+      await Promise.all([
+        pool.query(),
+        pool.sendRaw(new QueryRequest()),
+        pool.sendBatch(batchOfOne()),
+      ]);
+      await pool.query();
+    });
+  const ids = await Promise.all([work(), work()]);
+  assert.notEqual(ids[0], ids[1]);
+  for (const id of ids) assert.deepEqual(under(id), ['Batch', 'Query', 'Query', 'Query']);
+});
+
+test('a request that is cancelled is a span with its error', { timeout: 30_000 }, async () => {
+  const { telemetry, task, under } = traced();
+  const sent = Promise.withResolvers<void>();
+  const pool = closing(
+    await AsyncPool.over(
+      {
+        exchange: () => {
+          sent.resolve();
+          return new Promise(() => {});
+        },
+      },
+      Version.V2_1,
+    ),
+  );
+  const values = new AsyncLocalStorage<string>();
+  const seen = new Set<string | undefined>();
+  pool.setTrace((event) => {
+    seen.add(values.getStore());
+    telemetry.trace(event);
+  });
+  const stop = new AbortController();
+  const id = await values.run('here', () =>
+    task(async () => {
+      const query = pool.query({ call: { signal: stop.signal } });
+      await sent.promise;
+      stop.abort();
+      await assert.rejects(query, { name: 'AbortError' });
+    }),
+  );
+  assert.deepEqual(under(id), ['Query CANCELLED']);
+  assert.deepEqual([...seen], ['here']);
 });

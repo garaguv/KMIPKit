@@ -2289,6 +2289,17 @@ typedef struct kmip_event {
      * or null (`KMIP_EVENT_CALL`). From 1.2.0 on.
      */
     const char *result_reason;
+    /**
+     * The request of an asynchronous pool the event is of: the `user`
+     * given with its completion function (`kmip_async_send`,
+     * `kmip_async_batch_send`...), in every event of that request, its
+     * wait for a connection included. Null in the events of a client,
+     * which the thread that makes the call is told. What the program keeps
+     * by that `user` until the completion function is called says which
+     * request it was: where it was made, and under which span. From 1.4.0
+     * on.
+     */
+    void *call_user;
 } kmip_event;
 
 /**

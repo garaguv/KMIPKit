@@ -94,7 +94,6 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * request that could call it, and no list of them grows.
      */
     private static final class Registered {
-        @SuppressWarnings("unused")
         private final Upcalls.Given function;
         private final MemorySegment user;
         private final Cleaner.Cleanable registration;
@@ -124,6 +123,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         /** Null before the library is given the request and once it answers: until then its pool lives. */
         private MemorySegment pool;
         private MemorySegment user;
+        /** What was current where the request was made: it ends with that current too. */
+        private Upcalls.Made made = Upcalls.Made.NOTHING;
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
             this.pool = pool;
@@ -146,7 +147,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     private MemorySegment pending(InFlight<?> future, Upcalls.Completion completion) {
         Registered trace = functions.trace;
         Registered hook = functions.hook;
-        return Upcalls.register((Upcalls.Completion) (status, response, error) -> {
+        future.made = Upcalls.Made.now(trace.function.function());
+        return Upcalls.register(new Upcalls.Pending(future.made, (status, response, error) -> {
             future.given(null, null);
             try {
                 completion.complete(status, response, error);
@@ -154,7 +156,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
                 Reference.reachabilityFence(trace);
                 Reference.reachabilityFence(hook);
             }
-        });
+        }));
     }
 
     /**
@@ -280,14 +282,14 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * common pool: what is chained to it may wait for this thread. Here only
      * if that fails too, for a future always ends.
      */
-    private <T> void deliver(CompletableFuture<T> future, T value, Throwable failure) {
-        Runnable complete = () -> {
+    private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
+        Runnable complete = () -> future.made.run(() -> {
             if (failure != null) {
                 future.completeExceptionally(failure);
             } else {
                 future.complete(value);
             }
-        };
+        });
         for (Executor each : List.of(executor, ForkJoinPool.commonPool(), (Executor) Runnable::run)) {
             try {
                 each.execute(complete);
@@ -705,6 +707,10 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * library's thread, which every answer needs: it must not block, and must
      * not close the pool. The requests sent before may still call the old
      * function until they are answered; then it is let go.
+     *
+     * <p>Nothing of the program is current on that thread. A function that
+     * needs what was current where the request was made, as that of
+     * OpenTelemetry does, implements {@link TraceContext} too.
      *
      * @param trace the function, or null for none
      */

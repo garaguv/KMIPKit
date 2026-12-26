@@ -88,7 +88,7 @@ func (p onPool) SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.B
 
 func untilAnswered(ctx context.Context) (context.Context, error) {
 	if ctx == nil {
-		return context.Background(), nil
+		return nil, nil // that of the pool, if it is one WithContext gave
 	}
 	return context.WithoutCancel(ctx), ctx.Err()
 }

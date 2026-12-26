@@ -7,6 +7,7 @@
 
 use std::fmt::Write as _;
 
+use crate::attributes::{Attribute, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Type};
 use crate::ident;
@@ -230,14 +231,67 @@ fn value(
     }))
 }
 
+/// A line of `attributes()` for each attribute.
+fn attribute_samples(attributes: &[Attribute], spec: &Spec) -> Result<String, String> {
+    let mut out = String::new();
+    for (index, each) in attributes.iter().enumerate() {
+        let number = (index + 1).to_string();
+        let plain = |kind: &'static str| (kind, number.clone(), number.clone());
+        let text = format!("{} \u{e9}", each.snake);
+        let id = format!("id-{number}");
+        let (kind, value, rust) = match &each.kind {
+            Kind::Text => ("text", text.clone(), format!("{text:?}.into()")),
+            Kind::Identifier => ("text", id.clone(), format!("Identifier::Id({id:?}.into())")),
+            Kind::Reference => (
+                "text",
+                id.clone(),
+                format!("Identifier::Reference({id:?}.into())"),
+            ),
+            Kind::DateTime => plain("date"),
+            Kind::Integer => plain("integer"),
+            Kind::LongInteger => plain("long"),
+            Kind::Interval => plain("interval"),
+            Kind::Number => plain("number"),
+            Kind::Boolean => ("boolean", "true".into(), "true".into()),
+            Kind::Bytes => ("bytes", "0102FF".into(), "vec![1, 2, 255]".into()),
+            // Two bits.
+            Kind::Mask(name) => (
+                "mask",
+                "3".into(),
+                format!("<kmipkit::spec::{name} as kmipkit::spec::Mask>::from_bits(3)"),
+            ),
+            Kind::Enumeration(name) => {
+                let value = enumeration(spec, name)?.to_string();
+                let rust = format!("Enumerated::from_value({value})");
+                ("number", value, rust)
+            }
+            Kind::Structure(name) => (
+                "structure",
+                format!("{name} full"),
+                format!("{}_full().try_into().unwrap()", ffi::snake(name)),
+            ),
+        };
+        let name = &each.name;
+        let line = format!("{name}\t{}\t{kind}\t{value}", each.snake);
+        let _ = writeln!(out, "({line:?}, Attribute::{name}({rust})),");
+    }
+    Ok(out)
+}
+
 /// `src/samples.rs` of `kmipkit-ffi`.
-pub fn rust(types: &[Type], spec: &Spec, notice: &str) -> Result<String, String> {
+pub fn rust(
+    types: &[Type],
+    attributes: &[Attribute],
+    spec: &Spec,
+    notice: &str,
+) -> Result<String, String> {
     let mut out = format!(
         "// {notice}\n\n\
          //! A value of every structure of `types.rs`, built as a program does,\n\
          //! with its fields as `tests/types.txt` lists them.\n\n\
          #![allow(clippy::useless_conversion)]\n\n\
          use kmipkit::Secret;\n\
+         use kmipkit::protocol::attributes::Attribute;\n\
          use kmipkit::protocol::{{Enumerated, Identifier}};\n\n\
          use crate::generated::types;\n\
          use crate::types::tests::{{Sample, attribute, item, sample}};\n\n"
@@ -289,7 +343,12 @@ pub fn rust(types: &[Type], spec: &Spec, notice: &str) -> Result<String, String>
     let _ = writeln!(
         out,
         "/// Every sample, one a structure has inside before it.\n\
-         pub(crate) fn all() -> Vec<Sample> {{\nvec![\n{all}]\n}}"
+         pub(crate) fn all() -> Vec<Sample> {{\nvec![\n{all}]\n}}\n\n\
+         /// A value of every attribute, and the start of its line in `tests/attributes.txt`:\n\
+         /// its name, that name in small letters, the kind of its value and that value.\n\
+         pub(crate) fn attributes() -> Vec<(&'static str, Attribute)> \
+         {{\nvec![\n{}]\n}}",
+        attribute_samples(attributes, spec)?
     );
     Ok(out)
 }

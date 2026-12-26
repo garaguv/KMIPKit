@@ -4,14 +4,15 @@ loop goes on meanwhile, and that a task cancelled does not lose the new key."""
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import sys
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 from typing import Any
 
 import pytest
-from kmipkit import AsyncPool, Client, Item, KmipError, Verdict
-from kmipkit.constants import Operation, Tag
+from kmipkit import AsyncPool, Client, Event, Item, KmipError, Verdict
+from kmipkit.constants import EventKind, Operation, Tag
 
 import kmipkit_agility as agility
 from kmipkit_agility import AgilityError, Created, Guard, Rotated, SignWith
@@ -215,3 +216,25 @@ def test_a_timeout_carries_the_new_key(server: Server) -> None:
     with connected(server) as (guard, client):
         make(guard, client, "dek", "python-late")
         asyncio.run(tasks(guard, client))
+
+
+def test_every_request_of_a_task_is_of_where_it_was_started(server: Server) -> None:
+    """Those after the first too: the span of each is under that of the program."""
+    now: contextvars.ContextVar[str] = contextvars.ContextVar("now", default="none")
+    calls: list[str] = []
+
+    def trace(event: Event) -> None:
+        if event.kind == EventKind.CALL:
+            calls.append(now.get())
+
+    async def tasks(guard: Guard, client: Client) -> None:
+        make(guard, client, "dek", "python-async-traced")
+        async with pooled(server, guard) as pool:
+            pool.set_trace(trace)
+            now.set("task")
+            rotated = await guard.rotate_async(pool, "dek", "python-async-traced")
+            assert rotated.problems == []
+
+    with connected(server) as (guard, client):
+        asyncio.run(tasks(guard, client))
+    assert len(calls) > 1 and set(calls) == {"task"}

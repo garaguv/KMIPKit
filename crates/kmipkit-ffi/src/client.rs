@@ -139,6 +139,15 @@ pub struct kmip_event {
     /// The server's *Result Reason* as KMIP names it (`Item Not Found`),
     /// or null (`KMIP_EVENT_CALL`). From 1.2.0 on.
     pub result_reason: *const c_char,
+    /// The request of an asynchronous pool the event is of: the `user`
+    /// given with its completion function (`kmip_async_send`,
+    /// `kmip_async_batch_send`...), in every event of that request, its
+    /// wait for a connection included. Null in the events of a client,
+    /// which the thread that makes the call is told. What the program keeps
+    /// by that `user` until the completion function is called says which
+    /// request it was: where it was made, and under which span. From 1.4.0
+    /// on.
+    pub call_user: *mut c_void,
 }
 
 /// The trace function: called with the `trace_user` given with it and an
@@ -561,6 +570,62 @@ fn product(vendor: &kmip_vendor) -> Result<Product, Failure> {
     })
 }
 
+thread_local! {
+    /// The `user` of the request of an asynchronous pool this thread works
+    /// for now; null outside one.
+    static CALL_USER: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// While it lives, the events this thread tells are of the request given
+/// with `user`.
+struct OfRequest(usize);
+
+impl OfRequest {
+    fn enter(user: usize) -> OfRequest {
+        OfRequest(CALL_USER.replace(user))
+    }
+}
+
+impl Drop for OfRequest {
+    fn drop(&mut self) {
+        CALL_USER.set(self.0);
+    }
+}
+
+/// `work`, the request of an asynchronous pool given with the `user` of
+/// this address: every event it makes says so (`kmip_event.call_user`),
+/// those of dropping it too.
+#[cfg(feature = "async")]
+pub(crate) fn of_request<W: Future>(user: usize, work: W) -> impl Future<Output = W::Output> {
+    struct Scoped<W>(usize, Option<std::pin::Pin<Box<W>>>);
+
+    impl<W: Future> Future for Scoped<W> {
+        type Output = W::Output;
+
+        fn poll(
+            mut self: std::pin::Pin<&mut Self>,
+            context: &mut std::task::Context<'_>,
+        ) -> std::task::Poll<W::Output> {
+            let _request = OfRequest::enter(self.0);
+            let work = self.1.as_mut().expect("polled after it ended");
+            let done = work.as_mut().poll(context);
+            if done.is_ready() {
+                self.1 = None;
+            }
+            done
+        }
+    }
+
+    impl<W> Drop for Scoped<W> {
+        fn drop(&mut self) {
+            let _request = OfRequest::enter(self.0);
+            self.1 = None;
+        }
+    }
+
+    Scoped(user, Some(Box::pin(work)))
+}
+
 /// What a trace function of C needs to be called from a closure.
 struct Tracer {
     function: unsafe extern "C" fn(*mut c_void, *const kmip_event),
@@ -609,6 +674,7 @@ impl Tracer {
             duration_us: 0,
             error_kind: 0,
             result_reason: ptr::null(),
+            call_user: ptr::with_exposed_provenance_mut(CALL_USER.get()),
         };
         match event {
             Event::Request { message: sent } => {
@@ -657,6 +723,16 @@ impl Tracer {
                 told.duration_us = duration.as_micros() as u64;
                 told.error_kind = kind.map_or(0, kmipkit::ErrorKind::code);
                 reason = optional(why.as_deref());
+            }
+            // What C calls a request that was cancelled.
+            Event::Cancelled {
+                operation: called,
+                duration,
+            } => {
+                told.kind = KMIP_EVENT_CALL;
+                operation = optional(Some(called));
+                told.duration_us = duration.as_micros() as u64;
+                told.error_kind = crate::status::KMIP_STATUS_CANCELLED;
             }
             Event::PoolWaited { waited } => {
                 told.kind = KMIP_EVENT_POOL_WAITED;

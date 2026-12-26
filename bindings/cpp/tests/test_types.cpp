@@ -234,12 +234,93 @@ void what_has_no_place_is_an_error_that_names_it() {
     (void)error_of<InvalidArgumentError>([] { (void)types::KeyInformation{}.to_item(); });
 }
 
+/// Checks an attribute by its name against its line of tests/attributes.txt, which Rust wrote:
+/// `add` gives a list its value, and `read` says it back (nothing if there is none).
+template <typename Add, typename Read>
+void attribute_is(std::string_view name, Add add, Read read) {
+    static const auto lines = [] {
+        std::ifstream in("crates/kmipkit-ffi/tests/attributes.txt", std::ios::binary);
+        std::map<std::string, std::pair<std::string, std::string>, std::less<>> all;
+        for (std::string line; std::getline(in, line);) {
+            if (!line.empty() && line.back() == '\r') {
+                line.pop_back();
+            }
+            if (line.starts_with('#')) {
+                continue;
+            }
+            const auto ttlv = line.rfind('\t');
+            const auto value = line.rfind('\t', ttlv - 1);
+            all[line.substr(0, line.find('\t'))] = {
+                line.substr(value + 1, ttlv - value - 1), line.substr(ttlv + 1)};
+        }
+        return all;
+    }();
+    const auto line = lines.find(name);
+    if (line == lines.end()) {
+        throw AssertionFailed("no line of " + std::string(name));
+    }
+    const Item expected = item_of(line->second.second);
+    Attributes attributes;
+    const bool none = !read(std::as_const(attributes)).has_value();
+    const auto value = add(attributes, line->second.first, expected);
+    if (!none || attributes.size() != 1 || !(attributes.at(0) == expected) ||
+        !(read(std::as_const(attributes)) == value)) {
+        throw AssertionFailed("not as Rust writes it, or read otherwise: " + std::string(name));
+    }
+}
+
+void every_attribute_is_added_by_its_name_and_read_back() {
+#define ATTRIBUTE(name, snake, make)                                                              \
+    attribute_is(                                                                                 \
+        #name,                                                                                    \
+        [](Attributes& list, [[maybe_unused]] const std::string& text,                            \
+            [[maybe_unused]] const Item& item) {                                                  \
+            using Value = decltype(std::as_const(list).snake())::value_type;                      \
+            Value value = make;                                                                   \
+            list.snake(value);                                                                    \
+            return std::optional<Item>(list.at(0));                                               \
+        },                                                                                        \
+        [](const Attributes& list) {                                                              \
+            const auto value = list.snake();                                                      \
+            /* What was read, given to another list, is the same item. */                         \
+            return value ? std::optional<Item>(Attributes().snake(*value).at(0)) : std::nullopt;  \
+        });
+#define NUMBER(name, snake, type) ATTRIBUTE(name, snake, static_cast<Value>(std::stoll(text)))
+#define BOOLEAN(name, snake) ATTRIBUTE(name, snake, text == "true")
+#define TEXT(name, snake) ATTRIBUTE(name, snake, text)
+#define BYTES(name, snake) ATTRIBUTE(name, snake, hex(text))
+#define STRUCTURE(name, snake, type) ATTRIBUTE(name, snake, Value::from_item(item))
+#include "../../../crates/kmipkit-ffi/tests/c/attributes.inc"
+#undef ATTRIBUTE
+#undef NUMBER
+#undef BOOLEAN
+#undef TEXT
+#undef BYTES
+#undef STRUCTURE
+}
+
+void the_first_attribute_is_read_and_one_of_another_type_is_not() {
+    Attributes attributes;
+    attributes.comment("one").comment("two").add_text(Tag::ActivationDate, "soon");
+    attributes.add_item(Item::structure(Tag::Digest));
+    KMIP_CHECK_EQ(attributes.comment().value(), "one");
+    KMIP_CHECK(!attributes.activation_date());
+    const auto refused = error_of<InvalidArgumentError>([&] { (void)attributes.digest(); });
+    KMIP_CHECK(std::string(refused.what()).find("Hashing Algorithm") != std::string::npos);
+    (void)error_of<InvalidArgumentError>([&] { attributes.usage_limits(types::UsageLimits{}); });
+    KMIP_CHECK_EQ(attributes.size(), 4u);
+}
+
 } // namespace
 
 int main() {
     return run_suite("test_types", {
         {"every structure is written as Rust does and read back",
             every_structure_is_written_as_rust_does_and_read_back},
+        {"every attribute is added by its name and read back",
+            every_attribute_is_added_by_its_name_and_read_back},
+        {"the first attribute is read, and one of another type is not",
+            the_first_attribute_is_read_and_one_of_another_type_is_not},
         {"a wrapping specification", a_wrapping_specification},
         {"what has no place is an error that names it",
             what_has_no_place_is_an_error_that_names_it},

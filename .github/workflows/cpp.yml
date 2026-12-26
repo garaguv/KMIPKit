@@ -141,12 +141,42 @@ jobs:
           fi
           verifications/check-options.sh "$PWD/build-verify/kmipkit-verify-cpp"
 
+  # The adapters for OpenTelemetry (kmipkit/telemetry.hpp, kmipkit_otel.h),
+  # against opentelemetry-cpp, whose version is that of the baseline of its
+  # vcpkg.json.
+  telemetry:
+    name: OpenTelemetry / Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Build the library and the test server
+        run: cargo build -p kmipkit-ffi -p kmipkit-test-server --locked
+      - name: Build opentelemetry-cpp
+        run: |
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install --triplet=x64-linux-release --host-triplet=x64-linux-release \
+            --x-manifest-root=bindings/cpp/tests/opentelemetry --x-install-root="$RUNNER_TEMP/opentelemetry"
+          echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/opentelemetry/x64-linux-release" >> "$GITHUB_ENV"
+      - name: Test the adapters, and build the examples in C and C++
+        run: |
+          export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/debug${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          cmake -S bindings/cpp -B build-telemetry -DKMIPKIT_CPP_OPENTELEMETRY=ON
+          cmake --build build-telemetry --parallel --target test_telemetry example_otel
+          ctest --test-dir build-telemetry -R '^test_telemetry$' --no-tests=error --output-on-failure
+          cmake -S crates/kmipkit-ffi/examples/otel -B build-otel
+          cmake --build build-otel --parallel
+
   # One check that stands for every job above: the one the rulesets
   # require (docs/branching.md), so that a job added, renamed or with
   # another matrix needs no change there. A job skipped counts as passed.
   passed:
     name: C++ passed
-    needs: [checks, test, verifier]
+    needs: [checks, test, verifier, telemetry]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
