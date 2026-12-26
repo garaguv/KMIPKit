@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KmipKit;
+using KmipKit.Examples;
 using KmipKit.Spec;
 using KmipAttributes = KmipKit.Attributes;
 
@@ -17,8 +18,8 @@ namespace KmipKit.Verify.Checks;
 ///
 /// The counterpart of verifications/rust/src/checks/data.rs. The columns of Entity
 /// Framework Core and the secrets of IConfiguration are in the package KmipKit.AspNetCore,
-/// which has its own tests: here the column is the context of the envelope, and a secret
-/// is read with the client by the rules of that page.
+/// which has its own tests: here the column is the context of the envelope, and a revoked
+/// secret is asked for with the function to copy of docs/csharp/keys.md.
 /// </summary>
 public static class DataChecks
 {
@@ -133,13 +134,22 @@ public static class DataChecks
         Session.Ensure(Kit.BytesOf(s, id, ObjectType.SecretData).AsSpan().SequenceEqual(Password),
             "the secret read is not the one registered");
 
-    /// <summary>What was revoked is found by its State, and is not read.</summary>
     private static void Revoked(Session s)
     {
         (string id, string name) = NewSecret(s);
         Kit.Activate(s, id);
         Kit.Revoke(s, id, RevocationReasonCode.CessationOfOperation);
-        uint state = Kit.GetState(s, IdOf(s, name));
-        Session.Ensure(state is not (State.PreActive or State.Active), "a secret that was revoked was read");
+        Client client = s.Client();
+        try
+        {
+            ConfigSecretExample.Secret(client, "name=" + name);
+        }
+        catch (InvalidOperationException e)
+        {
+            Session.Ensure(e.Message.Contains("it was revoked", StringComparison.Ordinal),
+                () => $"refused, but for another reason: {e.Message}");
+            return;
+        }
+        throw Fail.Wrong("a revoked secret was given");
     }
 }
