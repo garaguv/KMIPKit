@@ -159,6 +159,52 @@ public sealed class AsyncTest
             () => on.Guard.InventoryAsync(pool, cancellationToken: cancelled.Token));
     }
 
+    /// <summary>Not as a key that is not there: the second <i>Locate</i> only says more of it.</summary>
+    [Fact]
+    public async Task ACancelledRotationEndsAsCancelledWhateverItsRequestFailsWith()
+    {
+        using Connected on = RotationTest.On();
+        var cancelled = new CancellationTokenSource();
+        int asked = 0;
+        await using AsyncPool pool = await Pool(on, TestServer.Get().Port, _ =>
+        {
+            if (++asked == 2)
+            {
+                cancelled.Cancel();
+                throw new InvalidOperationException("the hook failed");
+            }
+        });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => on.Guard.RotateAsync(pool, "dek", "csharp-async-nobody", cancellationToken: cancelled.Token));
+        Assert.Equal(2, asked);
+    }
+
+    /// <summary>It asks for nothing more: it has one problem, and not one for each thing not read.</summary>
+    [Fact]
+    public async Task ACancelledRenewalDoesNotLoseTheNewCertificate()
+    {
+        ClientOptions options = TestServer.Get().Options(TestServer.Get().Certificates());
+        using Client client = Client.Connect(options);
+        string old = Certificates.List(client, Month).Certificates.Single(one => one.Names.Contains("web")).UniqueIdentifier;
+        var cancelled = new CancellationTokenSource();
+        bool made = false;
+        await using AsyncPool pool = await AsyncPool.OpenAsync(
+            options.WithRequestHook(message =>
+            {
+                uint operation = message.Find(Tag.Operation)!.EnumerationValue!.Value;
+                made |= operation == Operation.ReCertify;
+                if (made && operation == Operation.GetAttributes)
+                {
+                    cancelled.Cancel();
+                }
+                return Verdict.Send();
+            }),
+            1);
+        Renewed renewed = await Certificates.RenewAsync(pool, old, cancellationToken: cancelled.Token);
+        Assert.Single(renewed.Problems);
+        Assert.Equal(renewed.Created.UniqueIdentifier, Certificates.Renew(client, old).Created.UniqueIdentifier);
+    }
+
     /// <summary>Every request of a task, those after the first too, is told as where the task was started.</summary>
     [Fact]
     public async Task EveryRequestOfATaskIsOfWhereItWasStarted()

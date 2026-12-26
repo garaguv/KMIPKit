@@ -112,7 +112,7 @@ std::future<KmsReport> Policy::check_async(AsyncPool& pool, std::stop_token stop
         auto promise = std::make_shared<std::promise<KmsReport>>();
         auto future = promise->get_future();
         pool.send_raw_then(
-            query, {}, detail::before(stop),
+            query, {}, stop, // it names no new key, and is not waited for
             [promise, policy = *this, version = pool.version()](Item answer) {
                 try {
                     promise->set_value(policy.check_answer(answer, version));

@@ -2,7 +2,9 @@
 // folder.
 
 #include <chrono>
+#include <future>
 #include <optional>
+#include <stop_token>
 #include <thread>
 #include <tuple>
 
@@ -144,6 +146,30 @@ void an_answer_the_program_has() {
     KMIP_CHECK(refused);
 }
 
+/// The Query names no key: it is not waited for.
+void a_stopped_check_is_abandoned() {
+    std::promise<void> asked;
+    std::promise<void> release;
+    auto pool = AsyncPool::open(
+        options(server().port, [&, held = release.get_future().share()](const Item&) {
+            asked.set_value();
+            held.wait_for(std::chrono::seconds(20));
+            return Verdict::send();
+        }), 1);
+    std::stop_source stop;
+    auto report = Policy::from_yaml(kAsked).check_async(pool, stop.get_token());
+    asked.get_future().wait();
+    stop.request_stop();
+    release.set_value();
+    bool cancelled = false;
+    try {
+        (void)report.get();
+    } catch (const CancelledError&) {
+        cancelled = true;
+    }
+    KMIP_CHECK(cancelled);
+}
+
 /// Nothing is sent for a policy that was moved from.
 void a_moved_policy_asks_nothing() {
     int sent = 0;
@@ -256,6 +282,7 @@ int main() {
         "check",
         {{"whether_a_kms_can_make_the_keys", whether_a_kms_can_make_the_keys},
          {"an_answer_the_program_has", an_answer_the_program_has},
+         {"a_stopped_check_is_abandoned", a_stopped_check_is_abandoned},
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},

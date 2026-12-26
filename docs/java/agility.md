@@ -321,8 +321,11 @@ What follows runs on the thread of the pool, which must not wait there.
 To cancel the future stops the task before its next request: the one under way is
 waited for, because its answer may name a new key. The future then fails with a
 `CancellationException`; if there is a new key, it gives the result instead, with
-what was not done in its `problems()`. So `cancel` returns `false` until the task
-has ended. An `orTimeout` does not stop the task and loses its result: to give up
+what was not done in its `problems()`. If it is that request that fails in a
+task that makes a key or a certificate, the future fails with its error: the
+server may have made it. So `cancel` returns `false` until the task
+has ended. `policy.checkAsync`, whose one request makes nothing, does not wait
+for it. An `orTimeout` does not stop the task and loses its result: to give up
 waiting, do it on a `copy()` of the future and keep the first.
 
 ## Certificates that expire, and their renewal

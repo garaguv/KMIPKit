@@ -25,9 +25,9 @@ struct Failure {
     std::exception_ptr thrown{};
     std::string message{};
     bool connection_lost{false};
-    /// Of the machine, or not a std::exception: what makes no key ends with it at once, and the
-    /// library does not take it for a key that cannot be read.
-    bool serious{false};
+    /// What ends at once what makes no key, and is not taken by the library for a key that cannot
+    /// be read: `thrown` if it is of the machine, a stop or not a std::exception.
+    std::exception_ptr serious{};
 };
 
 /// That of the exception being handled.
@@ -35,17 +35,21 @@ Failure current_failure() {
     Failure failure{std::current_exception()};
     try {
         throw;
+    } catch (const CancelledError& why) {
+        failure.message = why.what();
+        failure.connection_lost = true; // nor is anything else asked once it is stopped
+        failure.serious = failure.thrown;
     } catch (const kmipkit::Error& why) {
         failure.message = why.what();
         failure.connection_lost = why.is_connection_failure();
     } catch (const std::bad_alloc& why) {
         failure.message = why.what();
-        failure.serious = true;
+        failure.serious = failure.thrown;
     } catch (const std::exception& why) {
         failure.message = why.what();
     } catch (...) {
         failure.message = "a request threw what is not a std::exception";
-        failure.serious = true;
+        failure.serious = failure.thrown;
     }
     std::erase(failure.message, '\0');
     return failure;
@@ -168,9 +172,8 @@ public:
         const kmip_status status = kmip_agility_steps_next(steps_.get(), &step.value, &error);
         if (status != KMIP_STATUS_OK) {
             // The library may take a serious failure for less than it is.
-            const std::exception_ptr own = stopped_ != nullptr ? stopped_
-                : status == KMIP_AGILITY_STATUS_SENDING        ? failure_.thrown
-                                                               : nullptr;
+            const std::exception_ptr own =
+                status == KMIP_AGILITY_STATUS_SENDING ? failure_.thrown : stopped_;
             if (own != nullptr) {
                 kmip_agility_error_free(error);
                 std::rethrow_exception(own);
@@ -181,7 +184,8 @@ public:
     }
 
     /// Tells the library the answers of a step. Throws what is serious if no key is lost by it.
-    void tell(const std::vector<Answer>& answers) {
+    /// With `stop`, the task was told to stop: any failure is.
+    void tell(const std::vector<Answer>& answers, bool stop = false) {
         failure_ = {};
         for (const Answer& answer : answers) {
             detail::tell(steps_.get(), answer);
@@ -190,11 +194,17 @@ public:
                 failure_ = *failure;
             }
         }
-        if (failure_.serious) {
+        if (stop && failure_.thrown != nullptr && failure_.serious == nullptr) {
+            kmipkit::Error::Fields why;
+            why.kind = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
+            why.message = "the task was cancelled: " + failure_.message;
+            failure_.serious = std::make_exception_ptr(CancelledError(std::move(why)));
+        }
+        if (failure_.serious != nullptr) {
             if (!makes_) {
-                std::rethrow_exception(failure_.thrown);
+                std::rethrow_exception(failure_.serious);
             }
-            stopped_ = failure_.thrown;
+            stopped_ = failure_.serious;
         }
     }
 
@@ -235,7 +245,7 @@ public:
                 if (!here_.exchange(true)) {
                     return;
                 }
-                progress_.tell(std::exchange(answers_, {}));
+                progress_.tell(std::exchange(answers_, {}), sender_.stop.stop_requested());
             }
         } catch (...) {
             on_error_(std::current_exception());
@@ -254,8 +264,6 @@ private:
             } catch (...) {
                 failure = current_failure();
             }
-            // An order to stop ends what makes no key.
-            failure.serious = failure.serious || self->sender_.stop.stop_requested();
             self->arrived(failed(std::move(failure)));
         };
         try {
@@ -297,7 +305,7 @@ private:
             return;
         }
         try {
-            progress_.tell(std::exchange(answers_, {}));
+            progress_.tell(std::exchange(answers_, {}), sender_.stop.stop_requested());
         } catch (...) {
             on_error_(std::current_exception());
             return;

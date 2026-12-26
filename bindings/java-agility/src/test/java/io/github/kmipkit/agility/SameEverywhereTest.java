@@ -8,15 +8,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.RequestHook;
+import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.Tag;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.function.IntPredicate;
 import org.junit.jupiter.api.Test;
 
@@ -129,9 +135,17 @@ class SameEverywhereTest {
     /** Cancels a rotation of {@code name} while the request that {@code at} chooses is on its way. */
     private static CompletableFuture<Rotated> cancelled(RotationTest.Connected on, String name, IntPredicate at)
             throws Exception {
+        return cancelled(TestServer.get().port, on.guard.hook(), at,
+            pool -> on.guard.rotateAsync(pool, "dek", name, null));
+    }
+
+    /** Cancels what {@code start} begins while the request that {@code at} chooses is on its way. */
+    private static <T> CompletableFuture<T> cancelled(
+            int port, RequestHook hook, IntPredicate at, Function<AsyncPool, CompletableFuture<T>> start)
+            throws Exception {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch go = new CountDownLatch(1);
-        AsyncPool pool = AsyncPool.open(TestServer.get().options().requestHook(message -> {
+        AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).requestHook(message -> {
             if (at.test(message.find(Tag.OPERATION).enumerationValue())) {
                 reached.countDown();
                 try {
@@ -140,16 +154,96 @@ class SameEverywhereTest {
                     throw new IllegalStateException(why);
                 }
             }
-            return on.guard.hook().check(message);
+            return hook.check(message);
         }), 1);
         try (pool) {
-            CompletableFuture<Rotated> rotation = on.guard.rotateAsync(pool, "dek", name, null);
+            CompletableFuture<T> task = start.apply(pool);
             assertTrue(reached.await(20, TimeUnit.SECONDS));
-            assertFalse(rotation.cancel(true));
-            assertFalse(rotation.isDone());
+            assertFalse(task.cancel(true));
+            assertFalse(task.isDone());
             go.countDown();
-            rotation.handle((rotated, why) -> null).get(30, TimeUnit.SECONDS);
-            return rotation;
+            task.handle((given, why) -> null).get(30, TimeUnit.SECONDS);
+            return task;
+        }
+    }
+
+    /** The {@code number}th request of {@code operation}. */
+    private static IntPredicate nth(int number, int operation) {
+        AtomicInteger asked = new AtomicInteger();
+        return each -> each == operation && asked.incrementAndGet() == number;
+    }
+
+    /** Not as half an inventory, nor as a key that is not there. */
+    @Test
+    void aCancelledTaskEndsAsCancelled() throws Exception {
+        int port = TestServer.get().port;
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            on.make("dek", "java-cancelled-read");
+            RequestHook hook = on.guard.hook();
+            IntPredicate reading = asked -> asked == Operation.GET_ATTRIBUTES;
+            assertTrue(cancelled(port, hook, reading, pool -> on.guard.inventoryAsync(pool, 0)).isCancelled());
+            assertTrue(cancelled(port, hook, reading, pool -> Inventory.readAsync(pool, 0)).isCancelled());
+            assertTrue(cancelled(TestServer.get().certificates(), hook, reading,
+                pool -> Certificates.listAsync(pool, Duration.ZERO, 0)).isCancelled());
+            assertTrue(cancelled(port, hook, nth(1, Operation.LOCATE),
+                pool -> on.guard.keyAsync(pool, "java-nobody")).isCancelled());
+            // Whatever the request on its way fails with: here it is the second Locate, which only says more.
+            for (Function<AsyncPool, CompletableFuture<?>> task : List.<Function<AsyncPool, CompletableFuture<?>>>of(
+                    pool -> on.guard.keyAsync(pool, "java-nobody"),
+                    pool -> on.guard.rotateAsync(pool, "dek", "java-nobody", null))) {
+                AtomicInteger asked = new AtomicInteger();
+                CompletableFuture<?> ended = cancelled(port, message -> {
+                    if (asked.incrementAndGet() == 2) {
+                        throw new IllegalStateException("the hook failed");
+                    }
+                    return hook.check(message);
+                }, nth(2, Operation.LOCATE), task::apply);
+                assertTrue(ended.isCancelled());
+            }
+        }
+    }
+
+    /** A renewal that is cancelled asks for nothing more: it has one problem, and not one for each thing not read. */
+    @Test
+    void aCancelledRenewalDoesNotLoseTheNewCertificate() throws Exception {
+        int port = TestServer.get().certificates();
+        try (Client client = Client.connect(TestServer.get().options().port(port))) {
+            String old = Certificates.list(client, Duration.ZERO, 0).certificates().stream()
+                .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
+            AtomicBoolean made = new AtomicBoolean();
+            Renewed renewed = cancelled(port, message -> Verdict.send(), asked -> {
+                made.compareAndSet(false, asked == Operation.RE_CERTIFY);
+                return made.get() && asked == Operation.GET_ATTRIBUTES;
+            }, pool -> Certificates.renewAsync(pool, old, new RenewOptions())).join();
+            assertEquals(1, renewed.problems().size(), renewed.problems().toString());
+            assertEquals(renewed.created().uniqueIdentifier(),
+                Certificates.renew(client, old).created().uniqueIdentifier());
+        }
+    }
+
+    /** The Query names no key: it is not waited for, and the policy can be closed. */
+    @Test
+    void aCancelledCheckIsAbandoned() throws Exception {
+        CountDownLatch reached = new CountDownLatch(1);
+        CountDownLatch go = new CountDownLatch(1);
+        AsyncPool pool = AsyncPool.open(TestServer.get().options().requestHook(message -> {
+            reached.countDown();
+            try {
+                go.await(20, TimeUnit.SECONDS);
+            } catch (InterruptedException why) {
+                throw new IllegalStateException(why);
+            }
+            return Verdict.send();
+        }), 1);
+        try (pool) {
+            Policy policy = only("signing");
+            CompletableFuture<KmsReport> check = policy.checkAsync(pool);
+            assertTrue(reached.await(20, TimeUnit.SECONDS));
+            assertTrue(check.cancel(true));
+            assertTrue(check.isCancelled());
+            policy.close();
+            assertEquals(1, go.getCount());
+            go.countDown();
         }
     }
 
