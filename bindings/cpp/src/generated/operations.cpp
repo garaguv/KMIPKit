@@ -1871,7 +1871,7 @@ Receipt<ActivateResponse> Batch::add_activate(const ActivateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ActivateResponse>{index};
+    return Receipt<ActivateResponse>{index, number_};
 }
 
 template <>
@@ -2003,7 +2003,7 @@ Receipt<AddAttributeResponse> Batch::add_add_attribute(const AddAttributeRequest
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<AddAttributeResponse>{index};
+    return Receipt<AddAttributeResponse>{index, number_};
 }
 
 template <>
@@ -2138,7 +2138,7 @@ Receipt<AdjustAttributeResponse> Batch::add_adjust_attribute(const AdjustAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<AdjustAttributeResponse>{index};
+    return Receipt<AdjustAttributeResponse>{index, number_};
 }
 
 template <>
@@ -2269,7 +2269,7 @@ Receipt<ArchiveResponse> Batch::add_archive(const ArchiveRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ArchiveResponse>{index};
+    return Receipt<ArchiveResponse>{index, number_};
 }
 
 template <>
@@ -2400,7 +2400,7 @@ Receipt<CancelResponse> Batch::add_cancel(const CancelRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CancelResponse>{index};
+    return Receipt<CancelResponse>{index, number_};
 }
 
 template <>
@@ -2534,7 +2534,7 @@ Receipt<CertifyResponse> Batch::add_certify(const CertifyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CertifyResponse>{index};
+    return Receipt<CertifyResponse>{index, number_};
 }
 
 template <>
@@ -2665,7 +2665,7 @@ Receipt<CheckResponse> Batch::add_check(const CheckRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CheckResponse>{index};
+    return Receipt<CheckResponse>{index, number_};
 }
 
 template <>
@@ -2797,7 +2797,7 @@ Receipt<CreateResponse> Batch::add_create(const CreateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateResponse>{index};
+    return Receipt<CreateResponse>{index, number_};
 }
 
 template <>
@@ -2930,7 +2930,7 @@ Receipt<CreateCredentialResponse> Batch::add_create_credential(const CreateCrede
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateCredentialResponse>{index};
+    return Receipt<CreateCredentialResponse>{index, number_};
 }
 
 template <>
@@ -3062,7 +3062,7 @@ Receipt<CreateGroupResponse> Batch::add_create_group(const CreateGroupRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateGroupResponse>{index};
+    return Receipt<CreateGroupResponse>{index, number_};
 }
 
 template <>
@@ -3205,7 +3205,7 @@ Receipt<CreateKeyPairResponse> Batch::add_create_key_pair(const CreateKeyPairReq
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateKeyPairResponse>{index};
+    return Receipt<CreateKeyPairResponse>{index, number_};
 }
 
 template <>
@@ -3337,7 +3337,7 @@ Receipt<CreateSplitKeyResponse> Batch::add_create_split_key(const CreateSplitKey
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateSplitKeyResponse>{index};
+    return Receipt<CreateSplitKeyResponse>{index, number_};
 }
 
 template <>
@@ -3469,7 +3469,7 @@ Receipt<CreateUserResponse> Batch::add_create_user(const CreateUserRequest& requ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateUserResponse>{index};
+    return Receipt<CreateUserResponse>{index, number_};
 }
 
 template <>
@@ -3603,7 +3603,7 @@ Receipt<DeactivateResponse> Batch::add_deactivate(const DeactivateRequest& reque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeactivateResponse>{index};
+    return Receipt<DeactivateResponse>{index, number_};
 }
 
 template <>
@@ -3741,7 +3741,7 @@ Receipt<DecapsulateResponse> Batch::add_decapsulate(const DecapsulateRequest& re
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DecapsulateResponse>{index};
+    return Receipt<DecapsulateResponse>{index, number_};
 }
 
 template <>
@@ -3881,7 +3881,7 @@ Receipt<DecryptResponse> Batch::add_decrypt(const DecryptRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DecryptResponse>{index};
+    return Receipt<DecryptResponse>{index, number_};
 }
 
 template <>
@@ -4020,7 +4020,7 @@ Receipt<DelegatedLoginResponse> Batch::add_delegated_login(const DelegatedLoginR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DelegatedLoginResponse>{index};
+    return Receipt<DelegatedLoginResponse>{index, number_};
 }
 
 template <>
@@ -4157,7 +4157,7 @@ Receipt<DeleteAttributeResponse> Batch::add_delete_attribute(const DeleteAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeleteAttributeResponse>{index};
+    return Receipt<DeleteAttributeResponse>{index, number_};
 }
 
 template <>
@@ -4290,7 +4290,7 @@ Receipt<DeriveKeyResponse> Batch::add_derive_key(const DeriveKeyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeriveKeyResponse>{index};
+    return Receipt<DeriveKeyResponse>{index, number_};
 }
 
 template <>
@@ -4421,7 +4421,7 @@ Receipt<DestroyResponse> Batch::add_destroy(const DestroyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DestroyResponse>{index};
+    return Receipt<DestroyResponse>{index, number_};
 }
 
 template <>
@@ -4558,7 +4558,7 @@ Receipt<DiscoverVersionsResponse> Batch::add_discover_versions(const DiscoverVer
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DiscoverVersionsResponse>{index};
+    return Receipt<DiscoverVersionsResponse>{index, number_};
 }
 
 template <>
@@ -4696,7 +4696,7 @@ Receipt<EncapsulateResponse> Batch::add_encapsulate(const EncapsulateRequest& re
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<EncapsulateResponse>{index};
+    return Receipt<EncapsulateResponse>{index, number_};
 }
 
 template <>
@@ -4836,7 +4836,7 @@ Receipt<EncryptResponse> Batch::add_encrypt(const EncryptRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<EncryptResponse>{index};
+    return Receipt<EncryptResponse>{index, number_};
 }
 
 template <>
@@ -4972,7 +4972,7 @@ Receipt<ExportResponse> Batch::add_export_object(const ExportRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ExportResponse>{index};
+    return Receipt<ExportResponse>{index, number_};
 }
 
 template <>
@@ -5107,7 +5107,7 @@ Receipt<GetResponse> Batch::add_get(const GetRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetResponse>{index};
+    return Receipt<GetResponse>{index, number_};
 }
 
 template <>
@@ -5241,7 +5241,7 @@ Receipt<GetAttributeListResponse> Batch::add_get_attribute_list(const GetAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetAttributeListResponse>{index};
+    return Receipt<GetAttributeListResponse>{index, number_};
 }
 
 template <>
@@ -5376,7 +5376,7 @@ Receipt<GetAttributesResponse> Batch::add_get_attributes(const GetAttributesRequ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetAttributesResponse>{index};
+    return Receipt<GetAttributesResponse>{index, number_};
 }
 
 template <>
@@ -5510,7 +5510,7 @@ Receipt<GetConstraintsResponse> Batch::add_get_constraints(const GetConstraintsR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetConstraintsResponse>{index};
+    return Receipt<GetConstraintsResponse>{index, number_};
 }
 
 template <>
@@ -5641,7 +5641,7 @@ Receipt<GetUsageAllocationResponse> Batch::add_get_usage_allocation(const GetUsa
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetUsageAllocationResponse>{index};
+    return Receipt<GetUsageAllocationResponse>{index, number_};
 }
 
 template <>
@@ -5779,7 +5779,7 @@ Receipt<HashResponse> Batch::add_hash(const HashRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<HashResponse>{index};
+    return Receipt<HashResponse>{index, number_};
 }
 
 template <>
@@ -5912,7 +5912,7 @@ Receipt<ImportResponse> Batch::add_import_object(const ImportRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ImportResponse>{index};
+    return Receipt<ImportResponse>{index, number_};
 }
 
 template <>
@@ -6043,7 +6043,7 @@ Receipt<InteropResponse> Batch::add_interop(const InteropRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<InteropResponse>{index};
+    return Receipt<InteropResponse>{index, number_};
 }
 
 template <>
@@ -6177,7 +6177,7 @@ Receipt<JoinSplitKeyResponse> Batch::add_join_split_key(const JoinSplitKeyReques
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<JoinSplitKeyResponse>{index};
+    return Receipt<JoinSplitKeyResponse>{index, number_};
 }
 
 template <>
@@ -6309,7 +6309,7 @@ Receipt<LocateResponse> Batch::add_locate(const LocateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LocateResponse>{index};
+    return Receipt<LocateResponse>{index, number_};
 }
 
 template <>
@@ -6440,7 +6440,7 @@ Receipt<LogResponse> Batch::add_log(const LogRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LogResponse>{index};
+    return Receipt<LogResponse>{index, number_};
 }
 
 template <>
@@ -6578,7 +6578,7 @@ Receipt<LoginResponse> Batch::add_login(const LoginRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LoginResponse>{index};
+    return Receipt<LoginResponse>{index, number_};
 }
 
 template <>
@@ -6710,7 +6710,7 @@ Receipt<LogoutResponse> Batch::add_logout(const LogoutRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LogoutResponse>{index};
+    return Receipt<LogoutResponse>{index, number_};
 }
 
 template <>
@@ -6847,7 +6847,7 @@ Receipt<MACResponse> Batch::add_mac(const MACRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<MACResponse>{index};
+    return Receipt<MACResponse>{index, number_};
 }
 
 template <>
@@ -6984,7 +6984,7 @@ Receipt<MACVerifyResponse> Batch::add_mac_verify(const MACVerifyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<MACVerifyResponse>{index};
+    return Receipt<MACVerifyResponse>{index, number_};
 }
 
 template <>
@@ -7119,7 +7119,7 @@ Receipt<ModifyAttributeResponse> Batch::add_modify_attribute(const ModifyAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ModifyAttributeResponse>{index};
+    return Receipt<ModifyAttributeResponse>{index, number_};
 }
 
 template <>
@@ -7256,7 +7256,7 @@ Receipt<NotifyResponse> Batch::add_notify(const NotifyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<NotifyResponse>{index};
+    return Receipt<NotifyResponse>{index, number_};
 }
 
 template <>
@@ -7387,7 +7387,7 @@ Receipt<ObliterateResponse> Batch::add_obliterate(const ObliterateRequest& reque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ObliterateResponse>{index};
+    return Receipt<ObliterateResponse>{index, number_};
 }
 
 template <>
@@ -7518,7 +7518,7 @@ Receipt<ObtainLeaseResponse> Batch::add_obtain_lease(const ObtainLeaseRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ObtainLeaseResponse>{index};
+    return Receipt<ObtainLeaseResponse>{index, number_};
 }
 
 template <>
@@ -7649,7 +7649,7 @@ Receipt<PingResponse> Batch::add_ping(const PingRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PingResponse>{index};
+    return Receipt<PingResponse>{index, number_};
 }
 
 template <>
@@ -7786,7 +7786,7 @@ Receipt<PKCS11Response> Batch::add_pkcs11(const PKCS11Request& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PKCS11Response>{index};
+    return Receipt<PKCS11Response>{index, number_};
 }
 
 template <>
@@ -7920,7 +7920,7 @@ Receipt<PollResponse> Batch::add_poll(const PollRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PollResponse>{index};
+    return Receipt<PollResponse>{index, number_};
 }
 
 template <>
@@ -8051,7 +8051,7 @@ Receipt<ProcessResponse> Batch::add_process(const ProcessRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ProcessResponse>{index};
+    return Receipt<ProcessResponse>{index, number_};
 }
 
 template <>
@@ -8186,7 +8186,7 @@ Receipt<PutResponse> Batch::add_put(const PutRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PutResponse>{index};
+    return Receipt<PutResponse>{index, number_};
 }
 
 template <>
@@ -8344,7 +8344,7 @@ Receipt<QueryResponse> Batch::add_query(const QueryRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<QueryResponse>{index};
+    return Receipt<QueryResponse>{index, number_};
 }
 
 template <>
@@ -8484,7 +8484,7 @@ Receipt<QueryAsynchronousRequestsResponse> Batch::add_query_asynchronous_request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<QueryAsynchronousRequestsResponse>{index};
+    return Receipt<QueryAsynchronousRequestsResponse>{index, number_};
 }
 
 template <>
@@ -8618,7 +8618,7 @@ Receipt<ReCertifyResponse> Batch::add_re_certify(const ReCertifyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReCertifyResponse>{index};
+    return Receipt<ReCertifyResponse>{index, number_};
 }
 
 template <>
@@ -8752,7 +8752,7 @@ Receipt<ReKeyResponse> Batch::add_re_key(const ReKeyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReKeyResponse>{index};
+    return Receipt<ReKeyResponse>{index, number_};
 }
 
 template <>
@@ -8892,7 +8892,7 @@ Receipt<ReKeyKeyPairResponse> Batch::add_re_key_key_pair(const ReKeyKeyPairReque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReKeyKeyPairResponse>{index};
+    return Receipt<ReKeyKeyPairResponse>{index, number_};
 }
 
 template <>
@@ -9029,7 +9029,7 @@ Receipt<ReProvisionResponse> Batch::add_re_provision(const ReProvisionRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReProvisionResponse>{index};
+    return Receipt<ReProvisionResponse>{index, number_};
 }
 
 template <>
@@ -9160,7 +9160,7 @@ Receipt<RecoverResponse> Batch::add_recover(const RecoverRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RecoverResponse>{index};
+    return Receipt<RecoverResponse>{index, number_};
 }
 
 template <>
@@ -9293,7 +9293,7 @@ Receipt<RegisterResponse> Batch::add_register_object(const RegisterRequest& requ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RegisterResponse>{index};
+    return Receipt<RegisterResponse>{index, number_};
 }
 
 template <>
@@ -9427,7 +9427,7 @@ Receipt<RevokeResponse> Batch::add_revoke(const RevokeRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RevokeResponse>{index};
+    return Receipt<RevokeResponse>{index, number_};
 }
 
 template <>
@@ -9559,7 +9559,7 @@ Receipt<RNGRetrieveResponse> Batch::add_rng_retrieve(const RNGRetrieveRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RNGRetrieveResponse>{index};
+    return Receipt<RNGRetrieveResponse>{index, number_};
 }
 
 template <>
@@ -9691,7 +9691,7 @@ Receipt<RNGSeedResponse> Batch::add_rng_seed(const RNGSeedRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RNGSeedResponse>{index};
+    return Receipt<RNGSeedResponse>{index, number_};
 }
 
 template <>
@@ -9823,7 +9823,7 @@ Receipt<SetAttributeResponse> Batch::add_set_attribute(const SetAttributeRequest
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetAttributeResponse>{index};
+    return Receipt<SetAttributeResponse>{index, number_};
 }
 
 template <>
@@ -9957,7 +9957,7 @@ Receipt<SetConstraintsResponse> Batch::add_set_constraints(const SetConstraintsR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetConstraintsResponse>{index};
+    return Receipt<SetConstraintsResponse>{index, number_};
 }
 
 template <>
@@ -10091,7 +10091,7 @@ Receipt<SetDefaultsResponse> Batch::add_set_defaults(const SetDefaultsRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetDefaultsResponse>{index};
+    return Receipt<SetDefaultsResponse>{index, number_};
 }
 
 template <>
@@ -10222,7 +10222,7 @@ Receipt<SetEndpointRoleResponse> Batch::add_set_endpoint_role(const SetEndpointR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetEndpointRoleResponse>{index};
+    return Receipt<SetEndpointRoleResponse>{index, number_};
 }
 
 template <>
@@ -10359,7 +10359,7 @@ Receipt<SignResponse> Batch::add_sign(const SignRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SignResponse>{index};
+    return Receipt<SignResponse>{index, number_};
 }
 
 template <>
@@ -10499,7 +10499,7 @@ Receipt<SignatureVerifyResponse> Batch::add_signature_verify(const SignatureVeri
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SignatureVerifyResponse>{index};
+    return Receipt<SignatureVerifyResponse>{index, number_};
 }
 
 template <>
@@ -10633,7 +10633,7 @@ Receipt<ValidateResponse> Batch::add_validate(const ValidateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ValidateResponse>{index};
+    return Receipt<ValidateResponse>{index, number_};
 }
 
 template <>

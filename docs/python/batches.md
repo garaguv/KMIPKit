@@ -126,6 +126,23 @@ fake-31 fake-31
 2 results; 264 bytes of TTLV
 ```
 
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And a request object is read when the batch
+is sent, not when it is added, so each `add` needs one of its own:
+
+<!-- python-example: bindings/python/tests/guide.py#batch-loop -->
+```python
+batch = Batch()
+# Wrong: one object, added three times. key-3 is destroyed three times, the others never.
+#
+#   request = DestroyRequest()
+#   for key in ["key-1", "key-2", "key-3"]:
+#       request.unique_identifier = key
+#       batch.add(request)
+for key in ["key-1", "key-2", "key-3"]:
+    batch.add(DestroyRequest(unique_identifier=key))  # or batch.destroy(key)
+```
+
 | | |
 |---|---|
 | `Batch(error_continuation=0, asynchronous=0)` | What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it. |

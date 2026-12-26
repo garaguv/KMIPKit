@@ -61,13 +61,29 @@ One call can have its own `exchange_timeout`, instead of the connection's:
 `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout`
 in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that
 must end in two seconds on a client whose other calls may take minutes, or
-for one slow operation. A transport of the program's own cannot limit one
-exchange: a call that asks for it fails before it is sent.
+for one slow operation. A transport of the program's own limits one exchange
+only if it can (`limit_next_exchange`, with the case of each language): over
+another, a call that asks for it fails before it is sent.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in
 [Rust settings](rust/settings.md#tls-settings-and-the-builder)
 ([timeouts](connections.md#timeouts)).
+
+**Zero, and not given.** The field is what each language makes of it, and zero
+does not say the same in all:
+
+| | `timeout`, `connect_timeout` not given | The same, zero | `pool_wait` not given | `pool_wait` zero |
+|---|---|---|---|---|
+| Rust | The default; `None` is no limit | Refused when connecting (`Error::Configuration`, from 1.4.0 on) | For as long as it takes | Does not wait |
+| Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
+| C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
+
+In the last row a field left at 0 is one not given. To not wait for a
+connection, every language has `try_get` (`tryGet`, `TryGet`).
+
+A `delay` of a retry above zero and below a millisecond is one millisecond in
+every language that has a type for a time.
 
 ## Retries
 

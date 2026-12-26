@@ -13,6 +13,7 @@ import {
   closeTransport,
   exchangeWith,
   retireToC,
+  sayCarried,
   settingsStruct,
   tlsDetailsOf,
   transportOf,
@@ -23,6 +24,7 @@ import {
   callToC,
   keeping,
   keepingNow,
+  loose,
   needs,
   requestToC,
   responseFromC,
@@ -33,7 +35,7 @@ import {
 import { attempt, attemptOff, errorFrom, PoolTimeout, StateError, waitedValues } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
-import { keptBy, Life, tell } from './life.ts';
+import { keptBy, Life, tell, TRACE } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import {
   callback,
@@ -189,7 +191,7 @@ export class Pool {
     } finally {
       if (timer !== null) clearTimeout(timer);
       drop();
-      if (this.#trace) tell('the trace function', this.#trace, waited(performance.now() - started));
+      if (this.#trace) tell(TRACE, this.#trace, waited(performance.now() - started));
     }
   }
 
@@ -432,6 +434,7 @@ export class AsyncPool extends Operations<'client'> {
         .set('close', called.function('kmip_async_transport.close'));
       const out = keep.cell('p');
       try {
+        sayCarried(transport, keep, loose(c));
         await attemptOff(keep, (error) =>
           off().kmip_async_pool_over(c.address, of, out.address, error),
         );

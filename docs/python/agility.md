@@ -622,7 +622,8 @@ guard.mode = Mode.WARN
 
 It is called on the thread that sends the request, maybe several at once:
 it must be quick, must not block, and must be safe to call from several
-threads. What it raises is ignored. `on_finding(None)` stops it: once that
+threads. What it raises is logged (`kmipkit_agility`), and the request goes on.
+`on_finding(None)` stops it: once that
 returns, or once the guard is closed, it is called no more. It may use its
 guard (a request of its own is decided, and its findings told, on the same
 thread), but not change any listener nor close its guard

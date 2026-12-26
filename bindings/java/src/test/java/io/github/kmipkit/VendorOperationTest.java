@@ -78,6 +78,8 @@ class VendorOperationTest {
             assertEquals("hello", answer.child(Tag.COMMENT).textValue());
             assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
                 () -> client.sendOperation(Operation.GET, List.of())).kind());
+            // What is missing is refused, and what is empty is sent.
+            assertThrows(NullPointerException.class, () -> client.sendOperation(VENDOR_OPERATION, null));
             assertEquals(ResultReason.OPERATION_NOT_SUPPORTED, assertThrows(KmipServerException.class,
                 () -> client.sendOperation(UNKNOWN, List.of())).resultReason());
             assertEquals(ResultReason.RESPONSE_TOO_LARGE, assertThrows(KmipServerException.class,

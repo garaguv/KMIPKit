@@ -666,7 +666,8 @@ guard.set_mode(agility::Mode::Warn);
 
 It is called on the thread that sends the request, maybe several at once:
 it must be quick, must not block, and must be safe to call from several
-threads. What it throws is ignored. `on_finding({})` stops it: once that
+threads. What it throws goes to the logger, and the request goes on.
+`on_finding({})` stops it: once that
 returns, or once the guard is closed, it is called no more, so what it refers
 to may go then; only from inside a listener, of any guard or store, do these
 not wait for the calls in progress on other threads. It may use its guard (a request of its own is decided, and its

@@ -121,10 +121,15 @@ final class Upcalls {
             guarded(() -> {
                 Object target = target(user);
                 if (target instanceof java.util.function.Consumer<?> trace) {
-                    // The request of an asynchronous pool it is of: its trace runs as where it was made.
-                    Made made = TARGETS.get(Event.request(event)) instanceof Pending request
-                        ? request.made : Made.NOTHING;
-                    made.run(() -> ((java.util.function.Consumer<Event>) trace).accept(Event.read(event)));
+                    try {
+                        // The request of an asynchronous pool it is of: its trace runs as where it was made.
+                        Made made = TARGETS.get(Event.request(event)) instanceof Pending request
+                            ? request.made : Made.NOTHING;
+                        made.run(() -> ((java.util.function.Consumer<Event>) trace).accept(Event.read(event)));
+                    } catch (Throwable failure) {
+                        System.getLogger(Logs.LOGGER)
+                            .log(System.Logger.Level.ERROR, "a trace failed; the call goes on", failure);
+                    }
                 }
             });
         }
@@ -273,6 +278,11 @@ final class Upcalls {
         static final MemorySegment EXCHANGE =
             stub("exchange", Native.KMIP_TRANSPORT_EXCHANGE, Transports.class);
         static final MemorySegment CLOSE = stub("close", Native.KMIP_TRANSPORT_CLOSE, Transports.class);
+        static final MemorySegment LIMIT =
+            stub("limit", Native.KMIP_TRANSPORT_LIMIT_NEXT_EXCHANGE, Transports.class);
+        static final MemorySegment RECEIVE =
+            stub("receive", Native.KMIP_TRANSPORT_RECEIVE, Transports.class);
+        static final MemorySegment REPLY = stub("reply", Native.KMIP_TRANSPORT_REPLY, Transports.class);
 
         private Transports() {}
 
@@ -294,7 +304,7 @@ final class Upcalls {
                 } catch (Throwable failure) {
                     // An Error too (out of memory, a stack overflow): the
                     // library learns that the exchange failed, and why.
-                    fail(reply, failure.getMessage() != null ? failure.getMessage() : failure.toString());
+                    fail(reply, failure);
                     return;
                 } finally {
                     java.util.Arrays.fill(message, (byte) 0);
@@ -303,6 +313,47 @@ final class Upcalls {
                     Native.kmip_reply_set(reply, marshal.cBytes(answer), answer.length);
                 }
             });
+        }
+
+        static boolean limit(MemorySegment user, long milliseconds) {
+            boolean[] can = {false};
+            guarded(() -> can[0] = ((Transport) target(user))
+                .limitNextExchange(java.time.Duration.ofMillis(milliseconds)));
+            return can[0];
+        }
+
+        static void receive(MemorySegment user, MemorySegment reply) {
+            guarded(() -> {
+                byte[] request;
+                try {
+                    request = ((Responder) target(user)).receive();
+                } catch (Throwable failure) {
+                    fail(reply, failure);
+                    return;
+                }
+                if (request != null) {
+                    try (Marshal marshal = new Marshal()) {
+                        Native.kmip_reply_set(reply, marshal.cBytes(request), request.length);
+                    }
+                }
+            });
+        }
+
+        static void reply(MemorySegment user, MemorySegment response, long length, MemorySegment failed) {
+            guarded(() -> {
+                byte[] message = response.reinterpret(length).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
+                try {
+                    ((Responder) target(user)).reply(message);
+                } catch (Throwable failure) {
+                    fail(failed, failure);
+                } finally {
+                    java.util.Arrays.fill(message, (byte) 0);
+                }
+            });
+        }
+
+        private static void fail(MemorySegment reply, Throwable failure) {
+            fail(reply, failure.getMessage() != null ? failure.getMessage() : failure.toString());
         }
 
         private static void fail(MemorySegment reply, String reason) {
@@ -435,6 +486,8 @@ final class Upcalls {
         static final MemorySegment NOTIFY = stub("notify", Native.KMIP_HANDLER_ON_NOTIFY, Handlers.class);
         static final MemorySegment QUERY = stub("query", Native.KMIP_HANDLER_ON_QUERY, Handlers.class);
         static final MemorySegment MESSAGE = stub("message", Native.KMIP_HANDLER_ON_MESSAGE, Handlers.class);
+        static final MemorySegment MESSAGE_EXTENSION =
+            stub("extension", Native.KMIP_HANDLER_ON_MESSAGE_EXTENSION, Handlers.class);
 
         private Handlers() {}
 
@@ -449,6 +502,12 @@ final class Upcalls {
         static int query(MemorySegment user, MemorySegment request, int version, MemorySegment response,
                          MemorySegment refusal) {
             return reason(() -> ((Handler.Session) target(user)).query(request, version, response, refusal));
+        }
+
+        static int extension(MemorySegment user, int operation, MemorySegment extension, int version,
+                             MemorySegment answer, MemorySegment refusal) {
+            return reason(() ->
+                ((Handler.Session) target(user)).extension(operation, extension, version, answer, refusal));
         }
 
         static void message(MemorySegment user, int version) {

@@ -86,7 +86,7 @@ What each kind of field of KMIP is in Go:
 
 | In the specification | In Go | Absent |
 |---|---|---|
-| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` |
+| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, an error](#identifiers)) |
 | Data of a cryptographic operation | `kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)` | the zero value |
 | Byte String | `[]byte`; `kmipkit.Secret` if it may be secret | `nil` |
 | Text String | `string`; `*string` if optional | `""` / `nil` |
@@ -106,7 +106,8 @@ refused before anything is sent, with `StatusInvalidArgument`
 What a request holds is read when it is sent; the request can be changed
 and sent again, and the library keeps nothing of it. What a response holds
 is Go memory: it stays valid after the client is closed, and is the
-caller's to keep, change or erase.
+caller's to keep, change or erase. A zero byte in a text of the server is
+U+FFFD here; an `Item` gives the text whole.
 
 An optional value is given through a pointer. The package has no helper
 for it; a function of your own of one line does it:
@@ -156,8 +157,18 @@ an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`,
 `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at
 all.
 
+A request left without its identifier is about the ID Placeholder: in a batch,
+the object an earlier request made. So a [shortcut](shortcuts.md) that is given
+none, `ID{}` or `TextID("")`, which are the same in Go, is refused when it is
+sent (`StatusInvalidArgument`, and nothing is sent): say
+`PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` if that is what you mean.
+The identifier may still be put in the request before it is sent, and
+`NewCertifyRequest` needs none with a `CertificateRequestValue`. A request
+written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written.
+
 The *Data* of a cryptographic operation has the same shape:
-`kmipkit.DataBytes(b)` is the bytes, and `DataIndex` and `DataOutputOf`
+`kmipkit.DataBytes(b)` is the bytes (a `nil` is no data, and the request is sent
+without its *Data*; an empty slice that is not `nil` is sent), and `DataIndex` and `DataOutputOf`
 (whose `Kind`, a `DataKind`, is `DataKindIndex` and `DataKindOutputOf`;
 `DataKindBytes` otherwise) take what an earlier request of the batch produced.
 

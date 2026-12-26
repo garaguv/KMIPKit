@@ -53,8 +53,9 @@ print(health(client))
 
 The limit covers sending the request and reading the answer. Opening a lost
 connection again has the limits of the connection (`connect_timeout_ms`). A
-client over a transport of the program's own (`Client.over`) cannot limit
-one exchange: the call fails before anything is sent.
+client over a transport of the program's own (`Client.over`) limits one
+exchange only if it has `limit_next_exchange`: without it the call fails before
+anything is sent.
 
 <!-- generated: reference -->
 

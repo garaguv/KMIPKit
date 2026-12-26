@@ -74,7 +74,7 @@ public record Retry(int attempts, Duration delay, int backoff, Duration maxDelay
     MemorySegment write(Marshal marshal) {
         MemorySegment structure = marshal.sized(Structs.KMIP_RETRY);
         structure.set(JAVA_INT, ATTEMPTS, attempts);
-        structure.set(JAVA_LONG, DELAY, millis(delay));
+        structure.set(JAVA_LONG, DELAY, delay.isZero() ? 0 : Math.max(millis(delay), 1));
         structure.set(JAVA_INT, BACKOFF, backoff);
         // 0 is the default there: a max delay of zero is sent as 1 ms.
         structure.set(JAVA_LONG, MAX_DELAY, maxDelay == null ? 0 : Math.max(millis(maxDelay), 1));

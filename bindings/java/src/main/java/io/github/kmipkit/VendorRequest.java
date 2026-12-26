@@ -4,6 +4,7 @@ import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.StructLayout;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * A request of an operation of a vendor in a batch: it has no structure in C,
@@ -18,7 +19,7 @@ final class VendorRequest extends Request<Response> {
 
     /** The <em>Request Payload</em> with these fields. */
     static MemorySegment payload(Marshal marshal, List<Item> fields) {
-        return marshal.cItem(Item.structure(Tag.REQUEST_PAYLOAD, fields));
+        return marshal.cItem(Item.structure(Tag.REQUEST_PAYLOAD, Objects.requireNonNull(fields, "payload")));
     }
 
     @Override

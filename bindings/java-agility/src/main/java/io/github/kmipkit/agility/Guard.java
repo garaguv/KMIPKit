@@ -227,8 +227,8 @@ public final class Guard extends Owned {
                 text(finding, "message"),
                 Native.fits(finding, Native.FINDING, "enforced")
                     && finding.get(JAVA_BOOLEAN, Native.offset(Native.FINDING, "enforced"))));
-        } catch (Throwable ignored) {
-            // An exception must not cross into the library.
+        } catch (Throwable failure) {
+            Listening.failed("a listener of findings failed; the request goes on", failure);
         }
     }
 

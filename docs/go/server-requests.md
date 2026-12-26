@@ -20,9 +20,32 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `OnMessageExtension` of the `Handler`. It is
+called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (a
+`MessageExtension`: *Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or nil. If
+not, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`: that
+extension is ignored, or the message refused if it is critical. Any other
+refusal refuses the whole message.
+
+```go
+var handler = &kmipkit.Handler{OnMessageExtension: onExtension}
+
+func onExtension(operation kmipkit.Operation, extension *kmipkit.MessageExtension,
+	version kmipkit.Version) (*kmipkit.MessageExtension, *kmipkit.Refusal) {
+	if extension.VendorIdentification != "acme" {
+		return nil, &kmipkit.Refusal{Reason: kmipkit.ResultReasonUnknownMessageExtension}
+	}
+	fmt.Println(extension.VendorExtension)
+	return nil, nil // no extension in the response
+}
+```
 
 A `*kmipkit.Handler` says what to do with them. It serves in one of three
 places: connections a server opens to a `Listener`, the client's own
@@ -415,8 +438,8 @@ func serveOnClient(client *kmipkit.Client, handler *kmipkit.Handler) error {
 
 It needs a connection straight over TLS that stays open (the default):
 over HTTPS, with a connection per request (`ConnectionPerRequest`) or over
-a [transport of the program's](connecting.md#custom-transports), it fails
-with `StatusConfiguration` before anything is sent. Waiting for each
+a [transport of the program's](connecting.md#custom-transports) that is no
+`Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each
 request is subject to the client's timeout: make the client with
 `Timeout: -1` to wait for as long as it takes. The client is busy
 meanwhile: its other methods and `Close` wait for `Serve` to return.

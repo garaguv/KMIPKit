@@ -324,6 +324,27 @@ final class Library {
     }
 
     /**
+     * The number of the encoding of a transport of the program. Fails if the
+     * library is from before 1.4.0 and it is not TTLV: it would give the
+     * transport TTLV, without a word.
+     */
+    static int encodingOfTransport(Encoding encoding) {
+        if (encoding != Encoding.TTLV) {
+            needs140("give the transport TTLV, not its encoding()");
+        }
+        return encoding.number();
+    }
+
+    /** Fails if the library is from before 1.4.0, which {@code would} do something else without a word. */
+    static void needs140(String would) {
+        // It came with that release.
+        if (!has("kmip_error_get_values")) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than 1.4.0 and would " + would
+                + ": use kmipkit_c 1.4.0 or later");
+        }
+    }
+
+    /**
      * The function {@code name} of the library, to call as {@code descriptor}
      * says. A function the library does not export gives a handle that fails
      * with {@link UnsupportedOperationException} when it is called; every

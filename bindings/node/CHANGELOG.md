@@ -59,12 +59,22 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
   `detectProfile` take one too.
+- A `Transport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tlsDetails`), limit one exchange (`limitNextExchange`) and carry the requests of the server for
+  `Client.serve` (`receive`, `reply`). They need kmipkit_c 1.4.0.
+- `messageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.onMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - The trace of an `AsyncPool` runs in the asynchronous context (`AsyncLocalStorage`) of the
   code that made the request, so the span of the call is under that of the program. It had no
   parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
 
 ### Fixed
 
+- `null` or `undefined` as the identifier of a shortcut is a `TypeError`, and so is as
+  its data unless the call gives a digest or says that it is a part. In a batch the
+  server took the object of the request before. The placeholder is `Id.placeholder()`.
 - A `Worker` that ends while a connection it serves answers a *Query*
   (`Handler.onQuery`) no longer frees the answer the library is reading.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
@@ -93,6 +103,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
   request fails at once. It waited for its time limit, 120 seconds by default, or for ever
   without one, with its threads and its memory.
+
+### Changed
+
+- The warning of a trace that throws says `a trace failed; the call goes on`, as in
+  every language.
 
 ## [1.3.0] - 2026-12-24
 

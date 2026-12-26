@@ -20,6 +20,9 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- `None` as the identifier of a shortcut is a `TypeError`, and so is `None` as its
+  data unless the call gives a digest or says that it is a part. In a batch the server
+  took the object of the request before. The placeholder is `Id.placeholder()`.
 - A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
   closed, or that refuses it, is not kept.
 - `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
@@ -60,6 +63,7 @@ of the package (docs/releases.md).
   ([settings](../../docs/python/settings.md#the-fields-of-the-request-header)).
 - `Batch(any_order=True)`: lets the server perform the requests of a batch in
   any order (KMIP 2.0 and 2.1).
+- `ClosedError`, a `ValueError`: an object used after its `close()`.
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with
   no tag
@@ -89,12 +93,21 @@ of the package (docs/releases.md).
 - `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
   server holds no other; and `Listener.address`, the whole address a listener is at
   ([docs/python/server-requests.md](../../docs/python/server-requests.md)).
+- A `Transport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tls_details`), limit one exchange (`limit_next_exchange`) and carry the requests of the server for
+  `Client.serve` (`receive`, `reply`). `AsyncTransport` has the first two. They need kmipkit_c 1.4.0.
+- `message_length`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.on_message_extension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - The trace of an `AsyncPool` runs in the context (`contextvars`) of the task that made the
   request, so the span of the call is under that of the program. It had no parent. With
   `kmipkit_c` 1.4.0 ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
 
 ### Changed
 
+- What a trace raises is logged on `kmipkit` too, as `a trace failed; the call goes
+  on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
 

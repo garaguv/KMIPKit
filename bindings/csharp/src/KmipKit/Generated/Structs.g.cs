@@ -356,6 +356,13 @@ internal unsafe struct KmipTransport
     public nint User;
     public nint Exchange;
     public nint Close;
+    public uint Encoding;
+    public nint TlsVersion;
+    public nint TlsCipherSuite;
+    public nint TlsGroup;
+    public nint LimitNextExchange;
+    public nint Receive;
+    public nint Reply;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -404,6 +411,10 @@ internal unsafe struct KmipAsyncTransport
     public nint User;
     public nint Exchange;
     public nint Close;
+    public uint Encoding;
+    public nint TlsVersion;
+    public nint TlsCipherSuite;
+    public nint TlsGroup;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -415,6 +426,7 @@ internal unsafe struct KmipHandler
     public nint OnNotify;
     public nint OnQuery;
     public nint OnMessage;
+    public nint OnMessageExtension;
 }
 
 [StructLayout(LayoutKind.Sequential)]

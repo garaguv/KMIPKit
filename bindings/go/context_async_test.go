@@ -97,7 +97,11 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 	expect(t, errors.Is(err, context.Canceled), "ended: GoBatch")
 	expect(t, errors.Is(of.Send(nil, serverQuery, nil), context.Canceled), "ended: Send")
 	expect(t, len(events.taken()) == 0, "nothing sent")
+	// The mistakes of a view are those of what it is a view of.
+	err = view.Send(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}), nil)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && !errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
 	expect(t, view.Close() == nil && pool.Closed() && view.Closed(), "closed")
+	expect(t, errors.Is(view.Send(nil, serverQuery, nil), kmipkit.ErrClosed), "used after its Close")
 }
 
 // A request abandoned under way is told as cancelled, with its context.

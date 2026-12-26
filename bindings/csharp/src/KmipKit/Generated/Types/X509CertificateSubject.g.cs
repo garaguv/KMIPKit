@@ -48,7 +48,7 @@ public sealed class X509CertificateSubject : KmipStructure
     {
         var native = (NativeStruct*)pointer;
         native->SubjectDistinguishedName = arena.WriteBytes(SubjectDistinguishedName);
-        native->SubjectAlternativeNames = arena.WriteBytesList(SubjectAlternativeNames);
+        native->SubjectAlternativeNames = arena.WriteBytesList(SubjectAlternativeNames, "X509CertificateSubject.SubjectAlternativeNames");
     }
 
     private protected override unsafe void ReadFields(nint pointer)

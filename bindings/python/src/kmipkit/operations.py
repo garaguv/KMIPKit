@@ -3120,7 +3120,7 @@ class Operations:
 
         Rust: `client.activate(id)`.
         """
-        return self.send(ActivateRequest(unique_identifier=unique_identifier), call)
+        return self.send(ActivateRequest(unique_identifier=_shortcuts.given(unique_identifier)), call)
 
     def add_attribute(
         self,
@@ -3133,7 +3133,7 @@ class Operations:
 
         Rust: `client.add_attribute(id, attribute)`.
         """
-        return self.send(AddAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute), call)
+        return self.send(AddAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute), call)
 
     def adjust_attribute(
         self,
@@ -3181,7 +3181,7 @@ class Operations:
         Rust: `client.certify(id)`.
         `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
         """
-        return self.send(CertifyRequest(unique_identifier=unique_identifier, certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
+        return self.send(CertifyRequest(unique_identifier=_shortcuts.given(unique_identifier, certificate_request_value), certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
 
     def check(
         self,
@@ -3363,7 +3363,7 @@ class Operations:
 
         Rust: `client.decrypt(id, data)`.
         """
-        return self.send(DecryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag), call)
+        return self.send(DecryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag), call)
 
     def delegated_login(
         self,
@@ -3391,7 +3391,7 @@ class Operations:
         `attribute_reference` is an *Attribute Reference*, or the tag of an
         attribute, standard (`Tag.STATE`) or a vendor's.
         """
-        return self.send(DeleteAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
+        return self.send(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
 
     def derive_key(
         self,
@@ -3416,7 +3416,7 @@ class Operations:
 
         Rust: `client.destroy(id)`.
         """
-        return self.send(DestroyRequest(unique_identifier=unique_identifier), call)
+        return self.send(DestroyRequest(unique_identifier=_shortcuts.given(unique_identifier)), call)
 
     def discover_versions(
         self,
@@ -3455,7 +3455,7 @@ class Operations:
 
         Rust: `client.encrypt(id, data)`.
         """
-        return self.send(EncryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data), call)
+        return self.send(EncryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data), call)
 
     def export(
         self,
@@ -3484,7 +3484,7 @@ class Operations:
 
         Rust: `client.get(id)`.
         """
-        return self.send(GetRequest(unique_identifier=unique_identifier, key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification), call)
+        return self.send(GetRequest(unique_identifier=_shortcuts.given(unique_identifier), key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification), call)
 
     def get_attribute_list(
         self,
@@ -3508,7 +3508,7 @@ class Operations:
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
         an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
         """
-        return self.send(GetAttributesRequest(unique_identifier=unique_identifier, attribute_references=_shortcuts.references(attribute_references)), call)
+        return self.send(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)), call)
 
     def get_constraints(
         self,
@@ -3641,7 +3641,7 @@ class Operations:
 
         Rust: `client.mac(id, data)`.
         """
-        return self.send(MacRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return self.send(MacRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     def mac_verify(
         self,
@@ -3659,7 +3659,7 @@ class Operations:
 
         Rust: `client.mac_verify(id, data, mac)`.
         """
-        return self.send(MacVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return self.send(MacVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     def modify_attribute(
         self,
@@ -3673,7 +3673,7 @@ class Operations:
 
         Rust: `client.modify_attribute(id, attribute)`.
         """
-        return self.send(ModifyAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, new_attribute=new_attribute), call)
+        return self.send(ModifyAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, new_attribute=new_attribute), call)
 
     def notify(
         self,
@@ -3805,7 +3805,7 @@ class Operations:
         Rust: `client.re_key(id)`.
         `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
         """
-        return self.send(ReKeyRequest(unique_identifier=unique_identifier, offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
+        return self.send(ReKeyRequest(unique_identifier=_shortcuts.given(unique_identifier), offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
 
     def re_key_key_pair(
         self,
@@ -3824,7 +3824,7 @@ class Operations:
 
         Rust: `client.re_key_key_pair(private_key_id)`.
         """
-        return self.send(ReKeyKeyPairRequest(private_key_unique_identifier=private_key_unique_identifier, offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks), call)
+        return self.send(ReKeyKeyPairRequest(private_key_unique_identifier=_shortcuts.given(private_key_unique_identifier), offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks), call)
 
     def re_provision(
         self,
@@ -3878,7 +3878,7 @@ class Operations:
 
         Rust: `client.revoke(id, reason)`.
         """
-        return self.send(RevokeRequest(unique_identifier=unique_identifier, revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date), call)
+        return self.send(RevokeRequest(unique_identifier=_shortcuts.given(unique_identifier), revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date), call)
 
     def rng_retrieve(
         self,
@@ -3909,7 +3909,7 @@ class Operations:
 
         Rust: `client.set_attribute(id, attribute)`.
         """
-        return self.send(SetAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute), call)
+        return self.send(SetAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute), call)
 
     def set_constraints(
         self,
@@ -3954,7 +3954,7 @@ class Operations:
 
         Rust: `client.sign(id, data)`.
         """
-        return self.send(SignRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return self.send(SignRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     def signature_verify(
         self,
@@ -3973,7 +3973,7 @@ class Operations:
 
         Rust: `client.signature_verify(id, data, signature)`.
         """
-        return self.send(SignatureVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return self.send(SignatureVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     def validate(
         self,
@@ -4003,7 +4003,7 @@ class AsyncOperations:
 
         Rust: `client.activate(id)`.
         """
-        return await self.send(ActivateRequest(unique_identifier=unique_identifier), call)
+        return await self.send(ActivateRequest(unique_identifier=_shortcuts.given(unique_identifier)), call)
 
     async def add_attribute(
         self,
@@ -4016,7 +4016,7 @@ class AsyncOperations:
 
         Rust: `client.add_attribute(id, attribute)`.
         """
-        return await self.send(AddAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute), call)
+        return await self.send(AddAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute), call)
 
     async def adjust_attribute(
         self,
@@ -4064,7 +4064,7 @@ class AsyncOperations:
         Rust: `client.certify(id)`.
         `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
         """
-        return await self.send(CertifyRequest(unique_identifier=unique_identifier, certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
+        return await self.send(CertifyRequest(unique_identifier=_shortcuts.given(unique_identifier, certificate_request_value), certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
 
     async def check(
         self,
@@ -4246,7 +4246,7 @@ class AsyncOperations:
 
         Rust: `client.decrypt(id, data)`.
         """
-        return await self.send(DecryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag), call)
+        return await self.send(DecryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag), call)
 
     async def delegated_login(
         self,
@@ -4274,7 +4274,7 @@ class AsyncOperations:
         `attribute_reference` is an *Attribute Reference*, or the tag of an
         attribute, standard (`Tag.STATE`) or a vendor's.
         """
-        return await self.send(DeleteAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
+        return await self.send(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
 
     async def derive_key(
         self,
@@ -4299,7 +4299,7 @@ class AsyncOperations:
 
         Rust: `client.destroy(id)`.
         """
-        return await self.send(DestroyRequest(unique_identifier=unique_identifier), call)
+        return await self.send(DestroyRequest(unique_identifier=_shortcuts.given(unique_identifier)), call)
 
     async def discover_versions(
         self,
@@ -4338,7 +4338,7 @@ class AsyncOperations:
 
         Rust: `client.encrypt(id, data)`.
         """
-        return await self.send(EncryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data), call)
+        return await self.send(EncryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data), call)
 
     async def export(
         self,
@@ -4367,7 +4367,7 @@ class AsyncOperations:
 
         Rust: `client.get(id)`.
         """
-        return await self.send(GetRequest(unique_identifier=unique_identifier, key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification), call)
+        return await self.send(GetRequest(unique_identifier=_shortcuts.given(unique_identifier), key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification), call)
 
     async def get_attribute_list(
         self,
@@ -4391,7 +4391,7 @@ class AsyncOperations:
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
         an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
         """
-        return await self.send(GetAttributesRequest(unique_identifier=unique_identifier, attribute_references=_shortcuts.references(attribute_references)), call)
+        return await self.send(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)), call)
 
     async def get_constraints(
         self,
@@ -4524,7 +4524,7 @@ class AsyncOperations:
 
         Rust: `client.mac(id, data)`.
         """
-        return await self.send(MacRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return await self.send(MacRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     async def mac_verify(
         self,
@@ -4542,7 +4542,7 @@ class AsyncOperations:
 
         Rust: `client.mac_verify(id, data, mac)`.
         """
-        return await self.send(MacVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return await self.send(MacVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     async def modify_attribute(
         self,
@@ -4556,7 +4556,7 @@ class AsyncOperations:
 
         Rust: `client.modify_attribute(id, attribute)`.
         """
-        return await self.send(ModifyAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, new_attribute=new_attribute), call)
+        return await self.send(ModifyAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, new_attribute=new_attribute), call)
 
     async def notify(
         self,
@@ -4688,7 +4688,7 @@ class AsyncOperations:
         Rust: `client.re_key(id)`.
         `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
         """
-        return await self.send(ReKeyRequest(unique_identifier=unique_identifier, offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
+        return await self.send(ReKeyRequest(unique_identifier=_shortcuts.given(unique_identifier), offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks), call)
 
     async def re_key_key_pair(
         self,
@@ -4707,7 +4707,7 @@ class AsyncOperations:
 
         Rust: `client.re_key_key_pair(private_key_id)`.
         """
-        return await self.send(ReKeyKeyPairRequest(private_key_unique_identifier=private_key_unique_identifier, offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks), call)
+        return await self.send(ReKeyKeyPairRequest(private_key_unique_identifier=_shortcuts.given(private_key_unique_identifier), offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks), call)
 
     async def re_provision(
         self,
@@ -4761,7 +4761,7 @@ class AsyncOperations:
 
         Rust: `client.revoke(id, reason)`.
         """
-        return await self.send(RevokeRequest(unique_identifier=unique_identifier, revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date), call)
+        return await self.send(RevokeRequest(unique_identifier=_shortcuts.given(unique_identifier), revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date), call)
 
     async def rng_retrieve(
         self,
@@ -4792,7 +4792,7 @@ class AsyncOperations:
 
         Rust: `client.set_attribute(id, attribute)`.
         """
-        return await self.send(SetAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute), call)
+        return await self.send(SetAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute), call)
 
     async def set_constraints(
         self,
@@ -4837,7 +4837,7 @@ class AsyncOperations:
 
         Rust: `client.sign(id, data)`.
         """
-        return await self.send(SignRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return await self.send(SignRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     async def signature_verify(
         self,
@@ -4856,7 +4856,7 @@ class AsyncOperations:
 
         Rust: `client.signature_verify(id, data, signature)`.
         """
-        return await self.send(SignatureVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
+        return await self.send(SignatureVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator), call)
 
     async def validate(
         self,
@@ -4885,7 +4885,7 @@ class BatchOperations:
 
         Rust: `client.activate(id)`.
         """
-        return self.add(ActivateRequest(unique_identifier=unique_identifier))
+        return self.add(ActivateRequest(unique_identifier=_shortcuts.given(unique_identifier)))
 
     def add_attribute(
         self,
@@ -4896,7 +4896,7 @@ class BatchOperations:
 
         Rust: `client.add_attribute(id, attribute)`.
         """
-        return self.add(AddAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute))
+        return self.add(AddAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute))
 
     def adjust_attribute(
         self,
@@ -4940,7 +4940,7 @@ class BatchOperations:
         Rust: `client.certify(id)`.
         `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
         """
-        return self.add(CertifyRequest(unique_identifier=unique_identifier, certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks))
+        return self.add(CertifyRequest(unique_identifier=_shortcuts.given(unique_identifier, certificate_request_value), certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks))
 
     def check(
         self,
@@ -5110,7 +5110,7 @@ class BatchOperations:
 
         Rust: `client.decrypt(id, data)`.
         """
-        return self.add(DecryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag))
+        return self.add(DecryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag))
 
     def delegated_login(
         self,
@@ -5136,7 +5136,7 @@ class BatchOperations:
         `attribute_reference` is an *Attribute Reference*, or the tag of an
         attribute, standard (`Tag.STATE`) or a vendor's.
         """
-        return self.add(DeleteAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)))
+        return self.add(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)))
 
     def derive_key(
         self,
@@ -5158,7 +5158,7 @@ class BatchOperations:
 
         Rust: `client.destroy(id)`.
         """
-        return self.add(DestroyRequest(unique_identifier=unique_identifier))
+        return self.add(DestroyRequest(unique_identifier=_shortcuts.given(unique_identifier)))
 
     def discover_versions(
         self,
@@ -5194,7 +5194,7 @@ class BatchOperations:
 
         Rust: `client.encrypt(id, data)`.
         """
-        return self.add(EncryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data))
+        return self.add(EncryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data))
 
     def export(
         self,
@@ -5221,7 +5221,7 @@ class BatchOperations:
 
         Rust: `client.get(id)`.
         """
-        return self.add(GetRequest(unique_identifier=unique_identifier, key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification))
+        return self.add(GetRequest(unique_identifier=_shortcuts.given(unique_identifier), key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification))
 
     def get_attribute_list(
         self,
@@ -5243,7 +5243,7 @@ class BatchOperations:
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
         an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
         """
-        return self.add(GetAttributesRequest(unique_identifier=unique_identifier, attribute_references=_shortcuts.references(attribute_references)))
+        return self.add(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)))
 
     def get_constraints(
         self,
@@ -5364,7 +5364,7 @@ class BatchOperations:
 
         Rust: `client.mac(id, data)`.
         """
-        return self.add(MacRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
+        return self.add(MacRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
 
     def mac_verify(
         self,
@@ -5381,7 +5381,7 @@ class BatchOperations:
 
         Rust: `client.mac_verify(id, data, mac)`.
         """
-        return self.add(MacVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
+        return self.add(MacVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
 
     def modify_attribute(
         self,
@@ -5394,7 +5394,7 @@ class BatchOperations:
 
         Rust: `client.modify_attribute(id, attribute)`.
         """
-        return self.add(ModifyAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, new_attribute=new_attribute))
+        return self.add(ModifyAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, new_attribute=new_attribute))
 
     def notify(
         self,
@@ -5513,7 +5513,7 @@ class BatchOperations:
         Rust: `client.re_key(id)`.
         `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
         """
-        return self.add(ReKeyRequest(unique_identifier=unique_identifier, offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks))
+        return self.add(ReKeyRequest(unique_identifier=_shortcuts.given(unique_identifier), offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks))
 
     def re_key_key_pair(
         self,
@@ -5531,7 +5531,7 @@ class BatchOperations:
 
         Rust: `client.re_key_key_pair(private_key_id)`.
         """
-        return self.add(ReKeyKeyPairRequest(private_key_unique_identifier=private_key_unique_identifier, offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks))
+        return self.add(ReKeyKeyPairRequest(private_key_unique_identifier=_shortcuts.given(private_key_unique_identifier), offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks))
 
     def re_provision(
         self,
@@ -5581,7 +5581,7 @@ class BatchOperations:
 
         Rust: `client.revoke(id, reason)`.
         """
-        return self.add(RevokeRequest(unique_identifier=unique_identifier, revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date))
+        return self.add(RevokeRequest(unique_identifier=_shortcuts.given(unique_identifier), revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date))
 
     def rng_retrieve(
         self,
@@ -5608,7 +5608,7 @@ class BatchOperations:
 
         Rust: `client.set_attribute(id, attribute)`.
         """
-        return self.add(SetAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute))
+        return self.add(SetAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute))
 
     def set_constraints(
         self,
@@ -5649,7 +5649,7 @@ class BatchOperations:
 
         Rust: `client.sign(id, data)`.
         """
-        return self.add(SignRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
+        return self.add(SignRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
 
     def signature_verify(
         self,
@@ -5667,7 +5667,7 @@ class BatchOperations:
 
         Rust: `client.signature_verify(id, data, signature)`.
         """
-        return self.add(SignatureVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
+        return self.add(SignatureVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator))
 
     def validate(
         self,
@@ -5694,7 +5694,7 @@ def activate_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return ActivateRequest(unique_identifier=unique_identifier)
+    return ActivateRequest(unique_identifier=_shortcuts.given(unique_identifier))
 
 
 def add_attribute_request(
@@ -5708,7 +5708,7 @@ def add_attribute_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return AddAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute)
+    return AddAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute)
 
 
 def certify_request(
@@ -5729,7 +5729,7 @@ def certify_request(
 
     `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
     """
-    return CertifyRequest(unique_identifier=unique_identifier, certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks)
+    return CertifyRequest(unique_identifier=_shortcuts.given(unique_identifier, certificate_request_value), certificate_request_type=certificate_request_type, certificate_request_value=certificate_request_value, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks)
 
 
 def create_request(
@@ -5847,7 +5847,7 @@ def decrypt_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return DecryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag)
+    return DecryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data, authenticated_encryption_tag=authenticated_encryption_tag)
 
 
 def delete_attribute_request(
@@ -5866,7 +5866,7 @@ def delete_attribute_request(
     `attribute_reference` is an *Attribute Reference*, or the tag of an
     attribute, standard (`Tag.STATE`) or a vendor's.
     """
-    return DeleteAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference))
+    return DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference))
 
 
 def destroy_request(
@@ -5879,7 +5879,7 @@ def destroy_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return DestroyRequest(unique_identifier=unique_identifier)
+    return DestroyRequest(unique_identifier=_shortcuts.given(unique_identifier))
 
 
 def encrypt_request(
@@ -5900,7 +5900,7 @@ def encrypt_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return EncryptRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data)
+    return EncryptRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), iv_counter_nonce=iv_counter_nonce, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator, authenticated_encryption_additional_data=authenticated_encryption_additional_data)
 
 
 def get_request(
@@ -5918,7 +5918,7 @@ def get_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return GetRequest(unique_identifier=unique_identifier, key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification)
+    return GetRequest(unique_identifier=_shortcuts.given(unique_identifier), key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification)
 
 
 def get_attributes_request(
@@ -5936,7 +5936,7 @@ def get_attributes_request(
     Each of `attribute_references` is an *Attribute Reference*, or the tag of
     an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
     """
-    return GetAttributesRequest(unique_identifier=unique_identifier, attribute_references=_shortcuts.references(attribute_references))
+    return GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references))
 
 
 def locate_request(
@@ -5977,7 +5977,7 @@ def mac_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return MacRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
+    return MacRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
 
 
 def mac_verify_request(
@@ -5997,7 +5997,7 @@ def mac_verify_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return MacVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
+    return MacVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, correlation_value, init_indicator, final_indicator), mac_data=mac_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
 
 
 def modify_attribute_request(
@@ -6013,7 +6013,7 @@ def modify_attribute_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return ModifyAttributeRequest(unique_identifier=unique_identifier, current_attribute=current_attribute, new_attribute=new_attribute)
+    return ModifyAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, new_attribute=new_attribute)
 
 
 def re_key_request(
@@ -6033,7 +6033,7 @@ def re_key_request(
 
     `name=` is Rust's `.name(text)`: a *Name*, before the `attributes`.
     """
-    return ReKeyRequest(unique_identifier=unique_identifier, offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks)
+    return ReKeyRequest(unique_identifier=_shortcuts.given(unique_identifier), offset=offset, attributes=_shortcuts.attributes(attributes, name=name), protection_storage_masks=protection_storage_masks)
 
 
 def re_key_key_pair_request(
@@ -6054,7 +6054,7 @@ def re_key_key_pair_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return ReKeyKeyPairRequest(private_key_unique_identifier=private_key_unique_identifier, offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks)
+    return ReKeyKeyPairRequest(private_key_unique_identifier=_shortcuts.given(private_key_unique_identifier), offset=offset, common_attributes=common_attributes, private_key_attributes=private_key_attributes, public_key_attributes=public_key_attributes, common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks)
 
 
 def register_request(
@@ -6094,7 +6094,7 @@ def revoke_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return RevokeRequest(unique_identifier=unique_identifier, revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date)
+    return RevokeRequest(unique_identifier=_shortcuts.given(unique_identifier), revocation_reason=revocation_reason, compromise_occurrence_date=compromise_occurrence_date)
 
 
 def set_attribute_request(
@@ -6108,7 +6108,7 @@ def set_attribute_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return SetAttributeRequest(unique_identifier=unique_identifier, new_attribute=new_attribute)
+    return SetAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), new_attribute=new_attribute)
 
 
 def sign_request(
@@ -6128,7 +6128,7 @@ def sign_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return SignRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
+    return SignRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
 
 
 def signature_verify_request(
@@ -6149,7 +6149,7 @@ def signature_verify_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
     """
-    return SignatureVerifyRequest(unique_identifier=unique_identifier, cryptographic_parameters=cryptographic_parameters, data=data, digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
+    return SignatureVerifyRequest(unique_identifier=_shortcuts.given(unique_identifier), cryptographic_parameters=cryptographic_parameters, data=_shortcuts.given_data(data, digested_data, correlation_value, init_indicator, final_indicator), digested_data=digested_data, signature_data=signature_data, correlation_value=correlation_value, init_indicator=init_indicator, final_indicator=final_indicator)
 
 __all__ = [
     "AsyncOperations",

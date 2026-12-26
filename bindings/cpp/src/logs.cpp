@@ -201,8 +201,11 @@ extern "C" void kmipkit_cpp_trace(void* user, const kmip_event* ev) {
     const Inside inside(&kCallback);
     try {
         callback(event_from_c(*ev));
-    } catch (...) {
+    } catch (const std::exception& failure) {
         // Never allow C++ exceptions to unwind across C callbacks.
+        log_failure("a trace failed; the call goes on", failure.what());
+    } catch (...) {
+        log_failure("a trace failed; the call goes on", "not a std::exception");
     }
 }
 

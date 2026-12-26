@@ -292,14 +292,77 @@ func Connect(options *Options) (*Client, error) {
 
 // Transport is a way of the caller's own to carry messages: a tunnel, a test
 // double, for ClientOver and AsyncPoolOver. Exchange is given one request
-// message in TTLV, erased when it returns, and returns the
-// whole response message in TTLV. If the value is also an io.Closer, Close
+// message, erased when it returns, and returns the whole response message,
+// both in TTLV or in the Encoding of the transport. If the value is also an io.Closer, Close
 // is called once, and may use the client: when an exchange fails (Exchange returns an error or
 // panics), since a late answer must not be read as the answer to the next
 // request, or else when the client or the pool is closed. A response that comes back
 // keeps the transport, even one that cannot be read.
+//
+// The value may have these methods too, from 1.4.0 on:
+//
+//   - Encoding() Encoding: what the messages are written in, asked once, by
+//     ClientOver or AsyncPoolOver. TTLV without it. With JSON or XML the
+//     library translates. With a kmipkit_c older than 1.4.0 another than
+//     TTLV is an error.
+//   - TLSDetails() (TLSDetails, bool): what TLS agreed on for the connection
+//     the messages travel on, asked once too, for the TLSDetails of the
+//     client or the pool.
+//   - LimitNextExchange(timeout time.Duration) bool: called before Exchange
+//     for a call of a Client with an ExchangeTimeout of its own, with what
+//     the next exchange, and only that one, may take (negative: no limit).
+//     The transport keeps it: the library cannot interrupt Exchange. If it
+//     returns false, or is not there, the call fails with an error of kind
+//     StatusConfiguration and nothing is sent. A pool keeps the time itself
+//     and does not call it.
+//   - Those of a Responder, for Client.Serve.
 type Transport interface {
 	Exchange(request []byte) ([]byte, error)
+}
+
+// Responder is a Transport on which the server can send requests, once the
+// two ends have exchanged roles: what Client.Serve asks of a transport of the
+// caller. The messages are in the Encoding of the transport. An error or a
+// panic ends Serve with an error of kind StatusConnection that says it. From
+// 1.4.0 on.
+type Responder interface {
+	// Receive waits for the next request message of the server; nil if it
+	// closed the connection.
+	Receive() ([]byte, error)
+	// Reply sends the response to the request just received, erased when it
+	// returns.
+	Reply(response []byte) error
+}
+
+// carried is what a transport says of itself, for the library. The one of
+// an asynchronous pool has the first four fields alone.
+func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
+	c := (*C.kmipkit_go_carried)(a.alloc(C.sizeof_kmipkit_go_carried))
+	if in, ok := transport.(interface{ Encoding() Encoding }); ok {
+		c.encoding = C.uint32_t(in.Encoding())
+	}
+	if c.encoding != C.KMIP_ENCODING_TTLV && C.kmipkit_go_since_1_4() == 0 {
+		// It would give the transport TTLV, without a word.
+		a.fail(argumentError("the encoding of a transport needs kmipkit_c 1.4.0 or later"))
+	}
+	if over, ok := transport.(interface{ TLSDetails() (TLSDetails, bool) }); ok {
+		if details, known := over.TLSDetails(); known {
+			c.tls_version = a.cText(details.Version)
+			c.tls_cipher_suite = a.cTextOrNil(details.CipherSuite)
+			c.tls_group = a.cTextOrNil(details.Group)
+		}
+	}
+	if _, ok := transport.(limiter); ok {
+		c.limits = 1
+	}
+	if _, ok := transport.(Responder); ok {
+		c.responds = 1
+	}
+	return c
+}
+
+type limiter interface {
+	LimitNextExchange(timeout time.Duration) bool
 }
 
 // ClientOver is a client whose messages go through a transport of the
@@ -314,11 +377,17 @@ func ClientOver(transport Transport, version Version) (*Client, error) {
 	if transport == nil {
 		return nil, argumentError("no transport")
 	}
+	a := newArena()
+	defer a.free()
+	carried := a.carried(transport)
+	if a.err != nil {
+		return nil, a.err
+	}
 	held := &clientHeld{transport: &callerTransport{Transport: transport}}
 	handle := cgo.NewHandle(held.transport)
 	var client *C.kmip_client
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_client_over(C.uintptr_t(handle), C.uint32_t(version), &client, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmipkit_go_client_over(C.uintptr_t(handle), carried, C.uint32_t(version), &client, &failure); status != C.KMIP_STATUS_OK {
 		// The library has called close, which deleted the handle: it does so
 		// as soon as it has read the transport, whether the client is made
 		// or not.

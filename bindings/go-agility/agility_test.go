@@ -4,6 +4,7 @@ package agility_test
 // kmipkit-agility-ffi and the Java and Python ones do.
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -15,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"os"
 	"path/filepath"
@@ -1368,5 +1370,28 @@ func TestSignedPoliciesOfACentralServer(t *testing.T) {
 	write(t, folder, must(signing.Sign(version(1, "DES"))))
 	if mistakes := must(agility.Validate(folder, clients, trusted, state)); len(mistakes) != 1 || !strings.Contains(mistakes[0], "serial 1 is not above 3") {
 		t.Fatalf("mistakes %q", mistakes)
+	}
+}
+
+// What a listener panics with is logged, and the request goes on.
+func TestAListenerThatPanicsIsLogged(t *testing.T) {
+	s := needServer(t)
+	policy := must(agility.PolicyFromYAML(policyText))
+	defer policy.Close()
+	guard := must(agility.NewGuard(policy, agility.ModeWarn))
+	defer guard.Close()
+	client := must(kmipkit.Connect(s.options(guard.Hook())))
+	defer client.Close()
+
+	var lines bytes.Buffer
+	before := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&lines, nil)))
+	defer slog.SetDefault(before)
+	check(t, guard.OnFinding(func(agility.Finding) { panic("of the listener") }))
+	check(t, client.Send(context.Background(), aes(128), &kmipkit.CreateResponse{}))
+	for _, text := range []string{"a listener of findings failed; the request goes on", "of the listener", "kmipkit-agility"} {
+		if !strings.Contains(lines.String(), text) {
+			t.Fatalf("no %q in: %s", text, lines.String())
+		}
 	}
 }

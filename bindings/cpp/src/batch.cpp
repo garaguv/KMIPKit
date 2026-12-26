@@ -7,6 +7,7 @@
 #include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
+#include <atomic>
 #include <utility>
 
 #include "kmipkit.h"
@@ -17,10 +18,14 @@ Batch::Batch(
     void* raw_batch,
     std::shared_ptr<detail::ClientState> client,
     std::shared_ptr<detail::AsyncPoolState> pool) noexcept
-    : handle_(raw_batch), client_(std::move(client)), async_pool_(std::move(pool)) {}
+    : handle_(raw_batch), client_(std::move(client)), async_pool_(std::move(pool)) {
+    static std::atomic<std::uint64_t> last{0};
+    number_ = ++last;
+}
 
 Batch::Batch(Batch&& other) noexcept
     : handle_(std::exchange(other.handle_, nullptr)),
+      number_(other.number_),
       client_(std::move(other.client_)),
       async_pool_(std::move(other.async_pool_)),
       extractors_(std::move(other.extractors_)) {}
@@ -28,6 +33,7 @@ Batch::Batch(Batch&& other) noexcept
 Batch& Batch::operator=(Batch&& other) noexcept {
     Batch taken(std::move(other));
     std::swap(handle_, taken.handle_);
+    std::swap(number_, taken.number_);
     client_.swap(taken.client_);
     async_pool_.swap(taken.async_pool_);
     extractors_.swap(taken.extractors_);
@@ -40,7 +46,7 @@ Batch::~Batch() noexcept {
 
 void* Batch::require_handle() const {
     if (handle_ == nullptr) {
-        throw LibraryError(ErrorKind::InvalidArgument, "Batch has already been sent or closed");
+        throw ClosedError("Batch has already been sent or closed");
     }
     return handle_;
 }
@@ -113,7 +119,8 @@ Receipt<Item> Batch::add_operation(std::uint32_t operation, const std::vector<It
         },
         [&](kmip_batch* batch, std::size_t* receipt, kmip_error** err) {
             return function(batch, operation, c_payload, receipt, err);
-        }));
+        }),
+        number_);
 }
 
 std::size_t Batch::add_c(std::uint32_t op, const void* c_request, Extractor extractor) {
@@ -139,9 +146,10 @@ std::size_t Batch::add_with(Extractor extractor, Add add) {
 }
 
 BatchResults Batch::materialize_c(
-    const void* c_results_raw, const std::vector<Extractor>& extractors) {
+    const void* c_results_raw, const std::vector<Extractor>& extractors, std::uint64_t number) {
     const auto* c_results = static_cast<const kmip_batch_results*>(c_results_raw);
     BatchResults out{};
+    out.batch_ = number;
     if (c_results == nullptr) {
         return out;
     }
@@ -169,9 +177,7 @@ BatchResults Batch::materialize_c(
 BatchResults Batch::send() {
     auto* batch = static_cast<kmip_batch*>(require_handle());
     if (client_ == nullptr) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument,
-            "this Batch belongs to an AsyncPool; call send_async() instead");
+        throw InvalidArgumentError("this Batch belongs to an AsyncPool; call send_async() instead");
     }
     const detail::Use client(client_);
     (void)client.handle();
@@ -183,7 +189,7 @@ BatchResults Batch::send() {
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
-    return materialize_c(results, sent.extractors_);
+    return materialize_c(results, sent.extractors_, sent.number_);
 }
 
 } // namespace kmipkit

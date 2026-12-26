@@ -902,7 +902,11 @@ fn go_structure(
     // writes only the fields that fit in it).
     let _ = writeln!(out, "\tc.size = C.sizeof_kmip_{}_{kind}", operation.snake);
     for field in fields {
-        let value = format!("r.{}", field.go_name);
+        let value = match (name, field.go_name.as_str()) {
+            // What a certificate request in it may stand for (shortcuts.go).
+            ("CertifyRequest", "UniqueIdentifier") => "r.certified()".to_string(),
+            (_, field) => format!("r.{field}"),
+        };
         let _ = writeln!(
             out,
             "\tc.{} = {}",

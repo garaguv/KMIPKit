@@ -414,7 +414,14 @@ final class Structs {
         JAVA_LONG.withName("size"),
         ADDRESS.withName("user"),
         ADDRESS.withName("exchange"),
-        ADDRESS.withName("close"));
+        ADDRESS.withName("close"),
+        JAVA_INT.withName("encoding"),
+        ADDRESS.withName("tls_version"),
+        ADDRESS.withName("tls_cipher_suite"),
+        ADDRESS.withName("tls_group"),
+        ADDRESS.withName("limit_next_exchange"),
+        ADDRESS.withName("receive"),
+        ADDRESS.withName("reply"));
 
     /**
      * One tag, or one enumeration value, that a vendor's product adds to KMIP.
@@ -465,7 +472,11 @@ final class Structs {
         JAVA_LONG.withName("size"),
         ADDRESS.withName("user"),
         ADDRESS.withName("exchange"),
-        ADDRESS.withName("close"));
+        ADDRESS.withName("close"),
+        JAVA_INT.withName("encoding"),
+        ADDRESS.withName("tls_version"),
+        ADDRESS.withName("tls_cipher_suite"),
+        ADDRESS.withName("tls_group"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept
@@ -478,7 +489,8 @@ final class Structs {
         ADDRESS.withName("on_put"),
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
-        ADDRESS.withName("on_message"));
+        ADDRESS.withName("on_message"),
+        ADDRESS.withName("on_message_extension"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.

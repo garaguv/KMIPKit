@@ -75,6 +75,8 @@ public sealed class VendorOperationTest
             Assert.Equal(
                 ErrorKind.InvalidRequest,
                 Assert.ThrowsAny<KmipException>(() => client.SendOperation(Operation.Get, [])).Kind);
+            // What is missing is refused, and what is empty is sent.
+            Assert.Throws<ArgumentNullException>(() => client.SendOperation(VendorOperation, null!));
             Assert.Equal(
                 ResultReason.OperationNotSupported,
                 Assert.Throws<KmipServerException>(() => client.SendOperation(Unknown, [])).ResultReason);

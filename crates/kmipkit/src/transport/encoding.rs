@@ -55,7 +55,8 @@ impl Encoding {
     ///
     /// `names` says how the items of vendors are written in JSON and XML.
     /// The limits of the connection are about what is received, not this.
-    pub(super) fn write(self, message: &[u8], names: &Naming) -> Result<Zeroizing<Vec<u8>>, Error> {
+    #[doc(hidden)]
+    pub fn write(self, message: &[u8], names: &Naming) -> Result<Zeroizing<Vec<u8>>, Error> {
         let name = self.name();
         let text = |encode: fn(&ttlv::Ttlv, &Naming) -> Result<String, codec::Error>| {
             let unwritable = |error: &dyn std::fmt::Display| {
@@ -88,7 +89,8 @@ impl Encoding {
     /// Reads a message in this encoding and returns it in TTLV.
     /// The text of a JSON or XML message is erased here; the TTLV returned
     /// is the caller's to erase.
-    pub(super) fn read(
+    #[doc(hidden)]
+    pub fn read(
         self,
         message: Zeroizing<Vec<u8>>,
         limits: &Limits,
@@ -116,7 +118,8 @@ impl Encoding {
     /// message. It is erased here only if it cannot be read; then its start,
     /// up to [`UnreadAnswer::MAX`](super::UnreadAnswer::MAX) bytes, is in
     /// the error, for the client to keep or erase as its setting says.
-    pub(super) fn read_keeping_text(
+    #[doc(hidden)]
+    pub fn read_keeping_text(
         self,
         mut message: Zeroizing<Vec<u8>>,
         limits: &Limits,

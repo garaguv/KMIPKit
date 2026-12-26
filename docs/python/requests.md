@@ -50,7 +50,8 @@ is in the `repr` of the response.
 
 What a request holds is read when it is sent: the same request can be
 changed and sent again. What a response holds was copied into Python when
-it arrived, so it stays valid after the client is closed.
+it arrived, so it stays valid after the client is closed. A zero byte in a
+text of the server is U+FFFD there; an `Item` has the text whole.
 
 ## Identifiers
 
@@ -64,6 +65,17 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch. |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
+
+An identifier that is missing (`None`) is a `TypeError` in a
+[shortcut](shortcuts.md) (`client.destroy(None)`, `batch.get(None)`): it is never
+taken for the placeholder, which is said with `Id.placeholder()`. An empty text is sent as
+it is, and the server says that there is no such object. `certify` takes `None`
+with a `certificate_request_value`, which has the key in it. A request object
+is sent as written, and so is an operation whose fields are all optional
+(`client.archive()`): without an identifier, the server uses the placeholder. Data is as strict: `None` is a `TypeError`, and `b""` is
+sent, unless the call gives a digest (`digested_data`) or says that it is a part
+of a longer operation (`correlation_value`, `init_indicator`,
+`final_indicator`).
 
 An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`,
 `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`),

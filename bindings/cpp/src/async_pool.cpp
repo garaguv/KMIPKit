@@ -324,8 +324,7 @@ void require_both(
     const std::function<void(std::exception_ptr)>& on_err,
     bool has_on_ok) {
     if (!has_on_ok || !on_err) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument, std::string(what) + " needs on_ok and on_err");
+        throw InvalidArgumentError(std::string(what) + " needs on_ok and on_err");
     }
 }
 
@@ -539,7 +538,7 @@ AsyncPool AsyncPool::over(
     std::unique_ptr<AsyncTransport> transport, std::optional<Version> version) {
     check_abi();
     if (!transport) {
-        throw LibraryError(ErrorKind::InvalidArgument, "AsyncTransport must not be null");
+        throw InvalidArgumentError("AsyncTransport must not be null");
     }
     auto state = new_state({}, {});
     state->transport = std::move(transport);
@@ -549,6 +548,8 @@ AsyncPool AsyncPool::over(
     c_transport.user = state->transport.get();
     c_transport.exchange = &async_exchange_trampoline;
     c_transport.close = &async_close_trampoline;
+    detail::Arena arena;
+    detail::say_carried(c_transport, *state->transport, arena);
 
     kmip_error* err = nullptr;
     const kmip_status st = kmip_async_pool_over(
@@ -869,9 +870,7 @@ void Batch::send_async_then(
     std::function<void(std::exception_ptr)> on_err) {
     auto* batch = static_cast<kmip_batch*>(require_handle());
     if (async_pool_ == nullptr) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument,
-            "this Batch belongs to a synchronous Client; call send() instead");
+        throw InvalidArgumentError("this Batch belongs to a synchronous Client; call send() instead");
     }
     require_both("send_async_then", on_err, static_cast<bool>(on_ok));
     const auto state = async_pool_;
@@ -879,7 +878,9 @@ void Batch::send_async_then(
         state,
         stop,
         parsed<BatchResults>(
-            [extractors = extractors_](const void* raw) { return materialize_c(raw, extractors); },
+            [extractors = extractors_, number = number_](const void* raw) {
+                return materialize_c(raw, extractors, number);
+            },
             std::move(on_ok),
             on_err),
         on_err,

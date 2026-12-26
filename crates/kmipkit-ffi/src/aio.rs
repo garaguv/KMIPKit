@@ -17,6 +17,7 @@ use std::thread;
 use std::time::Duration;
 
 use kmipkit::aio::{AsyncTransport, Exchange, Pool, PooledClient};
+use kmipkit::codec::Naming;
 use kmipkit::protocol::operations::{Operation, Response};
 use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Received, tls};
@@ -28,7 +29,7 @@ use zeroize::Zeroizing;
 
 use crate::batch::{self, kmip_batch, kmip_batch_results};
 use crate::client::{
-    self, kmip_options, kmip_request_hook, kmip_settings, kmip_trace_function, kmip_vendor,
+    self, Carried, kmip_options, kmip_request_hook, kmip_settings, kmip_trace_function, kmip_vendor,
 };
 use crate::convert::Context;
 use crate::item::kmip_item;
@@ -799,8 +800,8 @@ pub struct kmip_async_transport {
     pub size: usize,
     /// Given to the functions as their first argument.
     pub user: *mut c_void,
-    /// Starts sending one request message (TTLV) and returns without waiting
-    /// for the answer: it is called on the thread of the pool, where every
+    /// Starts sending one request message (in TTLV, or in `encoding`) and
+    /// returns without waiting for the answer: it is called on the thread of the pool, where every
     /// request of the pool advances. The answer is given with
     /// `kmip_async_reply_set`, or the reason there is none with
     /// `kmip_async_reply_fail`: inside this function or later, from any
@@ -825,10 +826,23 @@ pub struct kmip_async_transport {
     /// refused (a `size` not set, no `exchange`). A reply not given yet is
     /// still to be given after it. May be null.
     pub close: Option<unsafe extern "C" fn(*mut c_void)>,
+    /// As the `encoding` of `kmip_transport`: 0 is TTLV; with JSON or XML
+    /// the library translates each message. From 1.4.0 on, as every field
+    /// that follows: an earlier library does not look at them, and gives
+    /// TTLV.
+    pub encoding: u32,
+    /// As the `tls_version` of `kmip_transport`, for
+    /// `kmip_async_pool_copy_tls_detail`. Null: not TLS, or not said.
+    pub tls_version: *const c_char,
+    /// As the `tls_cipher_suite` of `kmip_transport`. May be null.
+    pub tls_cipher_suite: *const c_char,
+    /// As the `tls_group` of `kmip_transport`. May be null.
+    pub tls_group: *const c_char,
 }
 
 struct Foreign {
     transport: kmip_async_transport,
+    carried: Carried,
     /// The time of the next exchange, if its call says one.
     limit: Option<Option<Duration>>,
 }
@@ -838,9 +852,12 @@ struct Foreign {
 unsafe impl Send for Foreign {}
 
 impl AsyncTransport for Foreign {
-    /// The functions of the caller exchange TTLV.
     fn encoding(&self) -> Option<Encoding> {
-        Some(Encoding::Ttlv)
+        Some(self.carried.encoding)
+    }
+
+    fn tls_details(&self) -> Option<TlsDetails> {
+        self.carried.tls.clone()
     }
 
     fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
@@ -849,36 +866,48 @@ impl AsyncTransport for Foreign {
     }
 
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {
-        Box::pin(async move {
-            let limit = self.limit.take();
-            let (reply, answered) = oneshot::channel();
-            if let Some(exchange) = self.transport.exchange {
-                let reply = Box::into_raw(Box::new(kmip_async_reply(reply)));
-                // SAFETY: the function the caller gave, with the user it
-                // gave; the reply is the caller's from here.
-                unsafe { exchange(self.transport.user, request.as_ptr(), request.len(), reply) };
-            }
-            let answer = match limit.unwrap_or(Some(tls::DEFAULT_EXCHANGE_TIMEOUT)) {
-                None => answered.await,
-                Some(limit) => tokio::time::timeout(limit, answered)
-                    .await
-                    .map_err(|_| transport::Error::Io(io::ErrorKind::TimedOut.into()))?,
-            };
-            match answer {
-                // Moved out without a copy; the client erases it once read.
-                Ok(Ok(mut message)) => Ok(Received {
-                    ttlv: std::mem::take(&mut *message),
-                    text: None,
-                }),
-                failed => Err(transport::Error::Io(io::Error::other(
-                    failed
-                        .ok()
-                        .and_then(Result::err)
-                        .flatten()
-                        .unwrap_or_else(|| "the transport gave no response".into()),
-                ))),
-            }
-        })
+        Box::pin(async move { self.exchange_as(request, &Naming::default()).await })
+    }
+
+    fn exchange_naming<'a>(&'a mut self, request: &'a [u8], naming: &'a Naming) -> Exchange<'a> {
+        Box::pin(self.exchange_as(request, naming))
+    }
+}
+
+impl Foreign {
+    /// One exchange, writing and reading JSON and XML as `naming` says.
+    async fn exchange_as(
+        &mut self,
+        request: &[u8],
+        naming: &Naming,
+    ) -> Result<Received, transport::Error> {
+        let limit = self.limit.take();
+        let request = self.carried.encoding.write(request, naming)?;
+        let (reply, answered) = oneshot::channel();
+        if let Some(exchange) = self.transport.exchange {
+            let reply = Box::into_raw(Box::new(kmip_async_reply(reply)));
+            // SAFETY: the function the caller gave, with the user it
+            // gave; the reply is the caller's from here.
+            unsafe { exchange(self.transport.user, request.as_ptr(), request.len(), reply) };
+        }
+        let answer = match limit.unwrap_or(Some(tls::DEFAULT_EXCHANGE_TIMEOUT)) {
+            None => answered.await,
+            Some(limit) => tokio::time::timeout(limit, answered)
+                .await
+                .map_err(|_| transport::Error::Io(io::ErrorKind::TimedOut.into()))?,
+        };
+        match answer {
+            // In TTLV, moved out without a copy; the client erases it once
+            // read.
+            Ok(Ok(message)) => self.carried.read(message, naming),
+            failed => Err(transport::Error::Io(io::Error::other(
+                failed
+                    .ok()
+                    .and_then(Result::err)
+                    .flatten()
+                    .unwrap_or_else(|| "the transport gave no response".into()),
+            ))),
+        }
     }
 }
 
@@ -926,8 +955,18 @@ pub unsafe extern "C" fn kmip_async_pool_over(
                 "a transport with an exchange function is required",
             ));
         }
+        // SAFETY: C text of the caller (kmipkit.h).
+        let carried = unsafe {
+            Carried::of(
+                transport.encoding,
+                transport.tls_version,
+                transport.tls_cipher_suite,
+                transport.tls_group,
+            )
+        }?;
         let transport = Foreign {
             transport,
+            carried,
             limit: None,
         };
         let version = match version_number {

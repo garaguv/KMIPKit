@@ -336,7 +336,7 @@ impl TlsConfig {
     /// How long to wait for each read and write, and for the connection to
     /// open unless [`connect_timeout`](TlsConfig::connect_timeout) says
     /// otherwise; `None` waits for ever. The default is
-    /// [`DEFAULT_TIMEOUT`], 30 seconds.
+    /// [`DEFAULT_TIMEOUT`], 30 seconds. Zero is refused when connecting.
     pub fn timeout(mut self, timeout: Option<Duration>) -> TlsConfig {
         self.timeout = timeout;
         self
@@ -403,6 +403,22 @@ impl TlsConfig {
         self.connect_timeout.unwrap_or(self.timeout)
     }
 
+    /// A wait of zero is over before it starts: no connection could be
+    /// opened, and what the system says of it names no setting.
+    pub(super) fn check_timeouts(&self) -> Result<(), Error> {
+        for (name, timeout) in [
+            ("timeout", self.timeout),
+            ("connect_timeout", self.time_to_connect()),
+        ] {
+            if timeout == Some(Duration::ZERO) {
+                return Err(Error::Configuration(format!(
+                    "the {name} is zero: to wait for as long as it takes, it is None"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// The largest response accepted.
     pub(crate) fn response_limits(&self) -> Limits {
         self.limits
@@ -417,6 +433,7 @@ impl TlsConfig {
 
     fn open_once(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
         check_address(host, port)?;
+        self.check_timeouts()?;
         let connector = self.connector()?;
         let tcp = connect_tcp(host, port, self.time_to_connect())?;
         tcp.set_read_timeout(self.timeout)?;
@@ -1119,6 +1136,17 @@ pub struct TlsDetails {
 }
 
 impl TlsDetails {
+    /// Those of a connection a program opened itself, for the
+    /// [`Transport::tls_details`] of its own transport: the version alone.
+    /// The other two are `None` until set.
+    pub fn new(version: impl Into<String>) -> TlsDetails {
+        TlsDetails {
+            version: version.into(),
+            cipher_suite: None,
+            group: None,
+        }
+    }
+
     pub(crate) fn of(ssl: &SslRef) -> TlsDetails {
         // The crate openssl has no call for the negotiated group, and the
         // library has no unsafe code: OpenSSL (3.0 and later) writes it in

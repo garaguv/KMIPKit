@@ -16,7 +16,7 @@ import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
-import { reasonOf, tell } from './life.ts';
+import { reasonOf, tell, TRACE } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
 import { asWhereMade, callback, lib, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
@@ -37,7 +37,8 @@ import {
 
 /** When to send a request again after the connection failed. */
 export interface Retry {
-  /** How many times more, at most. 0: never. */
+  /** How many times more, at most. 0: never, whatever the other fields say: if one is given, the
+   * logs warn of it. */
   attempts?: number | undefined;
   /** How long to wait before the first, in milliseconds. */
   delayMs?: number | bigint | undefined;
@@ -497,7 +498,7 @@ export function traceCallback(trace: Trace): Callback {
         errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
         resultReason: readText(c.get('result_reason')),
       };
-      asWhereMade(c.get('call_user'), () => tell('the trace function', trace, event));
+      asWhereMade(c.get('call_user'), () => tell(TRACE, trace, event));
     },
     true,
   );

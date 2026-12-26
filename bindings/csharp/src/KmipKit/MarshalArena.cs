@@ -95,7 +95,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         return new KmipBytes { Data = ptr, Len = (nuint)data.Length };
     }
 
-    internal KmipBytesList WriteBytesList(IReadOnlyList<byte[]>? list)
+    internal KmipBytesList WriteBytesList(IReadOnlyList<byte[]>? list, string field)
     {
         if (list is null)
         {
@@ -109,10 +109,14 @@ internal sealed unsafe class MarshalArena : IDisposable
         var arr = AllocArray<KmipBytes>(count);
         for (int i = 0; i < count; i++)
         {
-            arr[i] = WriteBytes(list[i] ?? Array.Empty<byte>());
+            arr[i] = WriteBytes(list[i] ?? throw NullIn(field));
         }
         return new KmipBytesList { Items = (nint)arr, Count = (nuint)count };
     }
+
+    /// <summary>A null in a list: sent as an empty value, the server would take it for one.</summary>
+    private static KmipException NullIn(string field) =>
+        KmipException.OfBinding(ErrorKind.InvalidArgument, $"{field}: null in the list");
 
     internal KmipTextList WriteTexts(IReadOnlyList<string>? list, string field)
     {
@@ -128,7 +132,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         var arr = AllocArray<nint>(count);
         for (int i = 0; i < count; i++)
         {
-            arr[i] = WriteText(list[i] ?? string.Empty, field);
+            arr[i] = WriteText(list[i] ?? throw NullIn(field), field);
         }
         return new KmipTextList { Items = (nint)arr, Count = (nuint)count };
     }

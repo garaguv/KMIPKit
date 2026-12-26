@@ -99,7 +99,9 @@ type batchEntry struct {
 	payload   []*Item
 }
 
-// Receipt is what a request added to a batch is asked for with.
+// Receipt is what a request added to a batch is asked for with. It is the place
+// of the request in its batch: with the results of another batch, it gives those
+// of the request in the same place there, and that is not detected.
 type Receipt int
 
 // NewBatch is an empty batch.

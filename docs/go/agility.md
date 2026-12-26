@@ -734,7 +734,8 @@ func report(guard *agility.Guard) error {
 
 It is called on the goroutine that sends the request, maybe several at
 once: it must be quick, must not block, and must be safe to call from
-several goroutines. A panic of it is ignored. `OnFinding(nil)` stops it:
+several goroutines. A panic of it is logged (`log/slog`), and the request goes
+on. `OnFinding(nil)` stops it:
 once that returns, or once the guard is closed, it is called no more. It
 may use its guard (a request of its own is decided, and its findings
 told, on the same goroutine), but not change any listener nor close

@@ -275,12 +275,12 @@ public sealed class Retry
     /// <summary>Retry up to <paramref name="attempts"/> times starting with <paramref name="delay"/>.</summary>
     public static Retry Of(uint attempts, TimeSpan delay) => new Retry(attempts).Delay(delay);
 
-    /// <summary>Sets the initial wait before the first retry.</summary>
+    /// <summary>Sets the initial wait before the first retry. Less than a millisecond is one.</summary>
     /// <exception cref="ArgumentOutOfRangeException">It is negative.</exception>
     public Retry Delay(TimeSpan delay)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
-        DelayMs = (ulong)delay.TotalMilliseconds;
+        DelayMs = delay == TimeSpan.Zero ? 0 : Math.Max(1, (ulong)delay.TotalMilliseconds);
         return this;
     }
 
@@ -672,15 +672,62 @@ public abstract class Response
 
 /// <summary>
 /// Custom transport for <see cref="Client.Over(ITransport, KmipVersion?)"/>:
-/// carries TTLV request messages and returns TTLV response messages.
+/// carries request messages and returns response messages, in TTLV or in its <see cref="Encoding"/>. One that is also
+/// an <see cref="IResponder"/> carries the requests of the server too, for <see cref="Client.Serve"/>.
 /// </summary>
 public interface ITransport : IDisposable
 {
-    /// <summary>Sends one TTLV request message and returns the complete TTLV response message.</summary>
+    /// <summary>
+    /// Sends one request message, in TTLV or in <see cref="Encoding"/>, and returns the complete response message, in
+    /// the same.
+    /// </summary>
     byte[] Exchange(byte[] request);
+
+    /// <summary>
+    /// What the messages are written in: TTLV by default. With JSON or XML, the bytes given to this transport are
+    /// that text, and what it returns is read as it: the library translates. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. From
+    /// 1.4.0 on: with an older kmipkit_c another than TTLV is a <see cref="NotSupportedException"/>.
+    /// </summary>
+    Encoding Encoding => Encoding.Ttlv;
+
+    /// <summary>
+    /// What TLS agreed on for the connection the messages travel on, for <see cref="Client.TlsDetails"/>, if this
+    /// transport opened one. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. Null by default: not TLS, or not said. From
+    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// </summary>
+    TlsDetails? TlsDetails => null;
+
+    /// <summary>
+    /// Called before <see cref="Exchange"/> for a call with a time limit of its own
+    /// (<see cref="Call.WithExchangeTimeout"/>): what the next exchange, and only that one, may take; negative is no
+    /// limit. The transport keeps it: the library cannot interrupt <see cref="Exchange"/>. Returns whether it can.
+    /// False, the default: the call fails with <see cref="ErrorKind.Configuration"/> and nothing is sent. From 1.4.0
+    /// on.
+    /// </summary>
+    bool LimitNextExchange(TimeSpan timeout) => false;
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
+}
+
+/// <summary>
+/// An <see cref="ITransport"/> on which the server can send requests, once the two ends have exchanged roles: what
+/// <see cref="Client.Serve"/> asks of the transport of the program. The messages are in the transport's
+/// <see cref="ITransport.Encoding"/>.
+/// </summary>
+/// <remarks>
+/// What either method throws ends <see cref="Client.Serve"/> with <see cref="ErrorKind.Connection"/> and its message.
+/// From 1.4.0 on; with an older kmipkit_c <see cref="Client.Serve"/> fails as over a transport that is none.
+/// </remarks>
+public interface IResponder
+{
+    /// <summary>Waits for the next request message of the server; null if it closed the connection.</summary>
+    byte[]? Receive();
+
+    /// <summary>
+    /// Sends the response to the request just received. The array is filled with zeros as soon as this returns.
+    /// </summary>
+    void Reply(byte[] response);
 }
 
 /// <summary>
@@ -696,8 +743,9 @@ public interface ITransport : IDisposable
 public interface IAsyncTransport : IDisposable
 {
     /// <summary>
-    /// Starts sending one TTLV request message, and returns at once with the task of the complete TTLV response
-    /// message. It must not block: every answer of the pool waits for the thread it runs on.
+    /// Starts sending one request message, in TTLV or in <see cref="Encoding"/>, and returns at once with the task of
+    /// the complete response message, in the same. It must not block: every answer of the pool waits for the thread it
+    /// runs on.
     /// </summary>
     /// <remarks>
     /// An exception, a task that fails or is cancelled, or a null fails the request with
@@ -710,6 +758,20 @@ public interface IAsyncTransport : IDisposable
     /// transport is closed: copy what is to be kept after it (erasing that copy is then the program's).
     /// </param>
     Task<byte[]> ExchangeAsync(byte[] request);
+
+    /// <summary>
+    /// What the messages are written in: TTLV by default. With JSON or XML, the bytes given to this transport are
+    /// that text, and what it returns is read as it: the library translates. Asked once, by <see cref="AsyncPool.Over"/>. From
+    /// 1.4.0 on: with an older kmipkit_c another than TTLV is a <see cref="NotSupportedException"/>.
+    /// </summary>
+    Encoding Encoding => Encoding.Ttlv;
+
+    /// <summary>
+    /// What TLS agreed on for the connection the messages travel on, for <see cref="AsyncPool.TlsDetails"/>, if this
+    /// transport opened one. Asked once, by <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. From
+    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// </summary>
+    TlsDetails? TlsDetails => null;
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
@@ -891,4 +953,10 @@ public sealed record TlsDetails(string Version, string? CipherSuite, string? Gro
             ? new TlsDetails(version, Detail(Abi.TlsDetailCipherSuite), Detail(Abi.TlsDetailGroup))
             : null;
     }
+
+    /// <summary>The texts of what a transport of the program says; null pointers without <paramref name="details"/>.</summary>
+    internal static (nint Version, nint CipherSuite, nint Group) Write(TlsDetails? details, MarshalArena arena) => (
+        arena.WriteText(details?.Version, "TlsDetails.Version"),
+        arena.WriteText(details?.CipherSuite, "TlsDetails.CipherSuite"),
+        arena.WriteText(details?.Group, "TlsDetails.Group"));
 }

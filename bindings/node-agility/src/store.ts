@@ -325,6 +325,7 @@ export class Store {
     this.#listening = new Listening(
       'kmip_agility_change_listener',
       'the listener of a store',
+      'a listener of changes failed; the store goes on',
       changeOf,
       last,
     );

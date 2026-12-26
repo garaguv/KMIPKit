@@ -31,11 +31,17 @@ struct AsyncPoolState;
 template <typename Response>
 class Receipt {
 public:
-    explicit constexpr Receipt(std::size_t index) noexcept : index_(index) {}
+    /// `batch` is the number of the batch it is of. 0: any, and it is not checked.
+    explicit constexpr Receipt(std::size_t index, std::uint64_t batch = 0) noexcept
+        : index_(index), batch_(batch) {}
     [[nodiscard]] constexpr std::size_t index() const noexcept { return index_; }
 
 private:
+    friend class Batch;
+    friend class BatchResults;
+
     std::size_t index_{0};
+    std::uint64_t batch_{0};
 };
 
 /// Materialized results of a sent `Batch` (pure C++ values, safe for both sync and async).
@@ -56,11 +62,15 @@ public:
         return {};
     }
 
-    /// Extracts the typed response for `receipt`, or rethrows the per-item `Error`.
+    /// Extracts the typed response for `receipt`, or rethrows the per-item `Error`. Throws
+    /// `InvalidArgumentError` for a receipt of another batch (from 1.4.0 on).
     template <typename Response>
     [[nodiscard]] Response get(Receipt<Response> receipt) const {
+        if (receipt.batch_ != 0 && receipt.batch_ != batch_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
         if (receipt.index() >= items_.size()) {
-            throw LibraryError(ErrorKind::InvalidArgument, "batch receipt index out of range");
+            throw InvalidArgumentError("batch receipt index out of range");
         }
         const auto& slot = items_[receipt.index()];
         if (const auto* ex = std::get_if<std::exception_ptr>(&slot)) {
@@ -70,8 +80,7 @@ public:
         try {
             return std::any_cast<Response>(val);
         } catch (const std::bad_any_cast&) {
-            throw LibraryError(
-                ErrorKind::InvalidArgument, "batch receipt type does not match operation");
+            throw InvalidArgumentError("batch receipt type does not match operation");
         }
     }
 
@@ -81,6 +90,7 @@ private:
 
     using Slot = std::variant<std::any, std::exception_ptr>;
 
+    std::uint64_t batch_{0};
     std::vector<Slot> items_{};
     Secret raw_ttlv_{};
     Secret raw_json_{};
@@ -141,10 +151,12 @@ public:
     /// the new one of the output of that *Decrypt*. The response of that request then has no
     /// data.
     ///
-    /// Throws `InvalidArgumentError` if `receipt` is beyond the requests of this batch; a receipt
-    /// of another batch is not detected.
+    /// Throws `InvalidArgumentError` if `receipt` is not of a request of this batch.
     template <typename Response>
     Batch& ephemeral(Receipt<Response> receipt) {
+        if (receipt.batch_ != 0 && receipt.batch_ != number_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
         return set_ephemeral(receipt.index());
     }
 
@@ -181,9 +193,10 @@ private:
     template <typename Add>
     std::size_t add_with(Extractor extractor, Add add);
     static BatchResults materialize_c(
-        const void* c_results, const std::vector<Extractor>& extractors);
+        const void* c_results, const std::vector<Extractor>& extractors, std::uint64_t number);
 
     void* handle_{nullptr};
+    std::uint64_t number_{0}; // Which batch of the process it is, in its receipts and its results.
     std::shared_ptr<detail::ClientState> client_;
     std::shared_ptr<detail::AsyncPoolState> async_pool_;
     std::vector<Extractor> extractors_{};

@@ -1842,6 +1842,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_locate_request", "LocateRequest"},
     {"kmip_login_response", "LoginResponse"},
     {"kmip_logout_request", "LogoutRequest"},
+    {"kmip_message_length", "message_length"},
     {"kmip_name_from_item", "types::Name::from_item"},
     {"kmip_notify_request", "NotifyRequest"},
     {"kmip_otp_credential", "types::OtpCredential"},

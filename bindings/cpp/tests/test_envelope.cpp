@@ -147,6 +147,23 @@ int main() {
             std::ostringstream opened;
             envelope.open_stream(client, again, opened, kContext);
             KMIP_CHECK(opened.str() == std::string(data.begin(), data.end()));
+            // A file that is not there is not an empty document.
+            std::ifstream missing("no-such-file.pdf", std::ios::binary);
+            std::ostringstream nothing;
+            bool said = false;
+            try {
+                envelope.seal_stream(client, missing, nothing, kContext);
+            } catch (const std::ios_base::failure&) {
+                said = true;
+            }
+            KMIP_CHECK(said);
+            // And one that has nothing is.
+            std::istringstream empty;
+            envelope.seal_stream(client, empty, nothing, kContext);
+            (void)error_of<InvalidArgumentError>(
+                [&] { envelope.reuse_data_key(5, std::chrono::milliseconds(-1)); });
+            (void)error_of<InvalidArgumentError>(
+                [&] { envelope.cache_data_keys(5, std::chrono::milliseconds(-1)); });
             Broken broken;
             std::ostream nowhere(&broken);
             std::istringstream third(sealed.str());

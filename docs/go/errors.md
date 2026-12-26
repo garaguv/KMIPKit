@@ -278,6 +278,10 @@ error: KMIPKit: a text holds a zero byte, which C cannot carry
 error: KMIPKit: the client is closed
 ```
 
+An object used after its `Close` is of kind `StatusInvalidArgument`, as every
+mistake of the program. `errors.Is(err, kmipkit.ErrClosed)` (from 1.4.0 on) tells it
+from the others.
+
 and a request the connection's version does not have, refused before it is
 sent (`NotInVersion` is true):
 
@@ -335,7 +339,7 @@ names its profile, built in or loaded
 - *Locate* that finds nothing: an empty `UniqueIdentifiers`.
 - A request of a batch that failed: `SendBatch` succeeds, and
   `results.Err(receipt)` returns that request's error.
-- A panic in a trace function: it is recovered and dropped, and the request
+- A panic in a trace function: it is recovered and logged, and the request
   goes on ([safety](safety.md#functions-the-library-calls)).
 
 ## In a log

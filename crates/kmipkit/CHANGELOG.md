@@ -24,6 +24,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
+  `Configuration` error that names it. It failed as the system said, or as a
+  connection refused.
 - A request whose *Credential* is of a type for which KMIP gives no structure (any
   but Username and Password, Device, Attestation, One Time Password, Hashed Password
   and Ticket) is read whatever its *Credential Value* is, and the value is kept as it
@@ -70,6 +73,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   program that acts as the server.
 - `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `TlsDetails::new`: a transport of the program can say what TLS agreed on
+  (`Transport::tls_details`), with the fields it knows set after.
 
 ## [1.3.0] - 2026-12-24
 

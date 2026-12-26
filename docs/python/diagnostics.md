@@ -162,9 +162,10 @@ what the examples above write.
 - The function runs on the thread that made the call, or on the thread of
   an `AsyncPool` ([concurrency](concurrency.md#which-thread-runs-your-functions)).
   It should be quick: the request waits for it.
-- An exception it raises does not reach the call: Python reports it through
-  `sys.unraisablehook` (by default, printed to standard error), and the
-  request goes on.
+- An exception it raises does not reach the call, which goes on: it is logged
+  at `ERROR` on `kmipkit`, as `a trace failed; the call goes on`, and Python
+  reports it through `sys.unraisablehook` too (by default, printed to standard
+  error).
 - `set_trace(None)` stops tracing. A pool's clients have the pool's trace;
   `set_trace` on a lent client lasts until it is given back. `set_trace` of
   an `AsyncPool` holds for the requests sent from then on; those sent before

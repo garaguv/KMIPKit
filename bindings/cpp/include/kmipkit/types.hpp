@@ -244,7 +244,8 @@ struct ResponseInfo {
 /// When to send a request again after the connection failed, or to try to
 /// connect again. The defaults are those of the library, as in C.
 struct RetryPolicy {
-    /// How many times more, at most. 0: never.
+    /// How many times more, at most. 0: never, whatever the other fields say: if one is given, the
+    /// logs warn of it.
     std::uint32_t attempts{0};
     /// How long to wait before the first.
     std::chrono::milliseconds delay{0};

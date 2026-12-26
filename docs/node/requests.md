@@ -44,7 +44,8 @@ lenient client could not read: [settings](settings.md#server-compatibility)).
 `console.log` of a response does not show the first three.
 
 What a request holds is read when it is sent. A response is a copy: it stays
-valid after the client is closed.
+valid after the client is closed. A zero byte in a text of the server is U+FFFD
+there; an `Item` has the text whole.
 
 ## Identifiers
 
@@ -57,6 +58,18 @@ forms:
 | Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
+
+An identifier that is missing (`null`, `undefined`) is a `TypeError` in a
+[shortcut](shortcuts.md) (`client.destroy(id)`, `batch.get(id)`): it is never
+taken for the placeholder, which is said with `Id.placeholder()`. An empty text
+is sent as it is, and the server says that there is no such object. `certify`
+takes `null` with a `certificateRequestValue`, which has the key in it. A
+request object is sent as written, and so is an operation whose fields are all
+optional (`client.archive()`): one with no identifier is about the
+placeholder. Data is as strict: `null` is a `TypeError`, and an empty
+`Uint8Array` is sent, unless the call gives a digest (`digestedData`) or says
+that it is a part of a longer operation (`correlationValue`, `initIndicator`,
+`finalIndicator`).
 
 `id.kind` is a member of `IdKind`. A form the KMIP version of the connection
 does not have is refused before it is sent. Inside an item built by hand,

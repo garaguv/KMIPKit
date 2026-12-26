@@ -124,7 +124,7 @@ struct Functions {
 
 const kmip_probe_stop* c_stop(const void* handle) {
     if (handle == nullptr) {
-        throw LibraryError(ErrorKind::InvalidArgument, "the ProbeStop was moved from");
+        throw InvalidArgumentError("the ProbeStop was moved from");
     }
     return static_cast<const kmip_probe_stop*>(handle);
 }

@@ -322,7 +322,8 @@ func (a *arena) cBytes(data []byte) (*C.uint8_t, C.size_t) {
 	return b.data, b.len
 }
 
-// Seal seals data, bound to context, with one Encrypt of client.
+// Seal seals data, bound to context, with one Encrypt of client. Nil is
+// sealed as empty data: look first at the error of what read it.
 func (e *Envelope) Seal(client *Client, data, context []byte) ([]byte, error) {
 	e = original(e.self, e)
 	var sealed []byte

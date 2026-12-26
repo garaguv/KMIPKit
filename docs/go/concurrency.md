@@ -215,8 +215,8 @@ takes the requests the others build, as a `Client` does.
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
   many are open and free, and **`InUse`** (from 1.2.0 on; -1 with an older
-  `kmipkit_c`) how many are lent. **`Closed`** (from 1.3.0 on) is whether
-  the pool is closed.
+  `kmipkit_c`) how many are lent. All three are 0 once the pool is closed.
+  **`Closed`** (from 1.3.0 on) is whether it is.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
   on a connection of the pool: each takes one, waiting as `Acquire` does,

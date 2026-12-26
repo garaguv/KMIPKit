@@ -596,8 +596,10 @@ def test_rusts_arguments_are_required() -> None:
         Batch().create_key_pair()  # type: ignore[call-arg]
     with pytest.raises(TypeError):
         operations.encrypt_request("key-1")  # type: ignore[call-arg]
-    # None leaves the field out, as in the request form.
-    assert operations.activate_request(None).unique_identifier is None
+    # None is not the placeholder: only a request written as such leaves it out.
+    with pytest.raises(TypeError, match=r"Id\.placeholder\(\)"):
+        operations.activate_request(None)
+    assert ActivateRequest().unique_identifier is None
 
 
 def test_a_name_without_its_type_is_the_name_of_the_shortcuts(client: Client) -> None:

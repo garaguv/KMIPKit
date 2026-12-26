@@ -741,3 +741,30 @@ fn an_example_that_stops_leaves_no_key() {
     assert_eq!(output.status.code(), Some(1), "{error}");
     assert_eq!(server.state.lock().unwrap().stored(), 0);
 }
+
+/// Every wait of zero is over before it starts: said before the system is
+/// asked, whose own words name no setting.
+#[test]
+fn a_timeout_of_zero_is_refused_when_connecting() {
+    use std::time::Duration;
+
+    let certificates = Certificates::new();
+    let zero = Some(Duration::ZERO);
+    let builder = || {
+        // Nothing listens there: it does not get that far.
+        Client::builder("localhost")
+            .port(1)
+            .tls(certificates.config())
+    };
+    for (name, builder) in [
+        ("timeout", builder().timeout(zero)),
+        ("connect_timeout", builder().connect_timeout(zero)),
+    ] {
+        let error = builder.connect().unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");
+        assert!(
+            error.to_string().contains(&format!("{name} is zero")),
+            "{error}"
+        );
+    }
+}
