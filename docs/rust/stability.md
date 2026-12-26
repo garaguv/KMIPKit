@@ -10,8 +10,8 @@ is what they mean for a Rust program.
 
 | | Today |
 |---|---|
-| Version | `1.3.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0 and 1.3.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
+| Version | `1.4.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0 and 1.4.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
 | Changelog | [`crates/kmipkit/CHANGELOG.md`](../../crates/kmipkit/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). On `main`, between two releases, the interface can change from one commit to the next. |
 

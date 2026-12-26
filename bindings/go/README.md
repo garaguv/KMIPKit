@@ -84,7 +84,7 @@ reference of every type and function.
 
 Two parts: the Go package, which `go get` fetches, and the native library
 `kmipkit_c`, of ABI 1: the archive of a release of the C library
-(`c-v1.3.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and
+(`c-v1.4.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and
 Windows x86-64), or built from a clone of the repository (Rust 1.94 and
 OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`),
 or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C
@@ -97,8 +97,8 @@ platform, checks it against the release's `SHA256SUMS`, unpacks it in your
 cache and prints what to set (it needs neither cgo nor the library):
 
 ```bash
-go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.3.0)"
+go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.4.0)"
 go run .
 ```
 
@@ -107,7 +107,7 @@ The archive can also be taken by hand
 
 This is the path from 1.0.0 on. Version 0.4.0 and the older ones have
 `github.com/NeverWe1come/KMIPKit/bindings/go`
-([moving from it](../../docs/go/stability.md#from-04-to-10)). `go get` fetches the tag `bindings/go/v1.3.0`, through the default module
+([moving from it](../../docs/go/stability.md#from-04-to-10)). `go get` fetches the tag `bindings/go/v1.4.0`, through the default module
 proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It
 brings only the Go package: `go build` needs the native library above,
 found with pkg-config. The library built from source, and a clone with a
@@ -137,11 +137,11 @@ workspace's `crates/kmipkit-test-server`, which they build with cargo.
 ## Versions
 
 The module has its own version, `ModuleVersion` in
-[`version.go`](version.go) (1.3.0), released as a tag `bindings/go/vX.Y.Z`
+[`version.go`](version.go) (1.4.0), released as a tag `bindings/go/vX.Y.Z`
 (the form Go requires of a module in a subdirectory of the repository) by
 CI ([releases](../../docs/releases.md)); what changes is in the
 [changelog](CHANGELOG.md). The first release was 0.1.0, the latest is
-1.3.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 1): a program
+1.4.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 1): a program
 run with a library of another ABI stops when it starts
 ([stability](../../docs/go/stability.md)). Apache-2.0, by the KMIPKit
 contributors ([`LICENSE`](LICENSE)).

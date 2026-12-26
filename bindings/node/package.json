@@ -1,6 +1,6 @@
 {
   "name": "kmipkit",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "A KMIP 2.0, 2.1 and 3.0 client: every operation, over TLS or HTTPS, in TTLV, JSON or XML (the KMIPKit C library through Node-API).",
   "license": "Apache-2.0",
   "author": "The KMIPKit contributors",

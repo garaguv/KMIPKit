@@ -14,6 +14,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27
+
 ### Added
 
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
@@ -21,81 +23,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   its operation and how long it had taken. Such a call left no event before, and so no
   measure and no span: `telemetry::Telemetry` now records it as a call with `error.type`
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
-- `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
-  reported no more, while it lives and the others go on, as in the other languages.
-- `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
-  other languages.
-
-### Fixed
-
-- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
-  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
-  for that header, or with no name, a line that goes on with the one before, a carriage
-  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
-  reads and in the requests a listener reads.
-- The depth and the number of attributes of an XML are looked at before it is parsed.
-- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
-  The panic went up through it once the server had answered, and the answer was lost: the
-  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
-  as in the other languages.
-- A time limit of zero for the exchange, of the connection, a batch or one call, is refused
-  before anything is sent, as the other times are, and as Java, C# and C++ do.
-- A header whose KMS key identifier has a zero byte is not sealed data
-  (`Error::Integrity`), and no envelope seals with such a key: C text cannot hold it, so
-  what named the key was another text there.
-- `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
-  counts of the report, or its failure was in its list twice.
-- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
-  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
-  was refused before.
-- An asynchronous call lets other tasks run before each of its requests, and after its
-  request hook: one that is dropped there (a hook that cancels it, a `retire` between two
-  requests) sends nothing more, even when every answer is ready at once.
-- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
-  `Configuration` error that names it. It failed as the system said, or as a
-  connection refused.
-- A request whose *Credential* is of a type for which KMIP gives no structure (any
-  but Username and Password, Device, Attestation, One Time Password, Hashed Password
-  and Ticket) is read whatever its *Credential Value* is, and the value is kept as it
-  came, in `Credential::Other`: one that was not a structure was refused, and the whole
-  request with it.
-- `Listener::incoming` and `Listener::accept` do not fail with `Error::Io` when the
-  system refuses to set the timeouts of a connection whose other end is already gone
-  (macOS does): the handshake of that connection fails, `Error::Handshake`, as on the
-  other systems, and a loop that goes on after it keeps serving.
-- `Client::tls_details` and `aio::Client::tls_details`, with a connection for each
-  request (`Connection::PerRequest`), give what TLS agreed on for the last one, closed
-  after its request: they gave `None`, because no connection is open between requests.
-- `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
-  be read: it took the key for an *Active* one. The report says it of an object that
-  was not moved too, and of the *State* in the target.
-- The hint of a connection that is refused said that HTTPS usually has another
-  port than 5696. The KMIP Profiles ask for 5696 for HTTPS too, so it says that
-  HTTPS may be on another.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- A `ttlv::Value` with thousands of structures one inside another, which a program can
-  build, is freed without using up the stack: the program ended.
-- When OpenSSL cannot check here a signature that the server made, the error says so
-  (`Error::Key`), and not that the server's signature is wrong. The signature is not
-  given, as before.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
-- `ttlv::decode` reads an item of any size, as the other languages do: its bytes are in memory
-  already. One of more than 16 MiB was refused. `ttlv::decode_with` is for bytes the program
-  does not trust, and JSON and XML keep their 16 MiB.
-- A field of `ttlv::Limits` that is 0 is its default, 16 MiB or 64 levels, as in the other
-  languages. Nothing at all was read with it.
-- `Listener::bind` refuses a `timeout`, a `handshake_timeout` or a `message_timeout` of zero,
-  with an `Error::Configuration` that names it: no server could be served with one, and nothing
-  said why. No limit is `None`. An `accept_timeout` of zero goes on accepting who has already
-  connected.
-
-### Added
-
 - `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
   an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
   fields of its payload
@@ -123,6 +50,77 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `TlsDetails::new`: a transport of the program can say what TLS agreed on
   (`Transport::tls_details`), with the fields it knows set after.
+- `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
+  reported no more, while it lives and the others go on, as in the other languages.
+- `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
+  other languages.
+
+### Fixed
+
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
+- An asynchronous call lets other tasks run before each of its requests, and after its
+  request hook: one that is dropped there (a hook that cancels it, a `retire` between two
+  requests) sends nothing more, even when every answer is ready at once.
+- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
+  `Configuration` error that names it. It failed as the system said, or as a
+  connection refused.
+- A request whose *Credential* is of a type for which KMIP gives no structure (any
+  but Username and Password, Device, Attestation, One Time Password, Hashed Password
+  and Ticket) is read whatever its *Credential Value* is: one that is not a structure is
+  kept as it came, in `Credential::Other`. It was refused, and the whole request with it.
+- `Listener::incoming` and `Listener::accept` do not fail with `Error::Io` when the
+  system refuses to set the timeouts of a connection whose other end is already gone
+  (macOS does): the handshake of that connection fails, `Error::Handshake`, as on the
+  other systems, and a loop that goes on after it keeps serving.
+- `Client::tls_details` and `aio::Client::tls_details`, with a connection for each
+  request (`Connection::PerRequest`), give what TLS agreed on for the last one, closed
+  after its request: they gave `None`, because no connection is open between requests.
+- `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
+  be read: it took the key for an *Active* one. The report says it of an object that
+  was not moved too, and of the *State* in the target.
+- The hint of a connection that is refused said that HTTPS usually has another
+  port than 5696. The KMIP Profiles ask for 5696 for HTTPS too, so it says that
+  HTTPS may be on another.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- A `ttlv::Value` with thousands of structures one inside another, which a program can
+  build, is freed without using up the stack: the program ended.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`Error::Key`), and not that the server's signature is wrong. The signature is not
+  given, as before.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
+- A time limit of zero for the exchange, of the connection, a batch or one call, is refused
+  before anything is sent, as the other times are, and as Java, C# and C++ do.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`Error::Integrity`), and no envelope seals with such a key: C text cannot hold it, so
+  what named the key was another text there.
+- `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was in its list twice.
+- `ttlv::decode` reads an item of any size, as the other languages do: its bytes are in memory
+  already. One of more than 16 MiB was refused. `ttlv::decode_with` is for bytes the program
+  does not trust, and JSON and XML keep their 16 MiB.
+- A field of `ttlv::Limits` that is 0 is its default, 16 MiB or 64 levels, as in the other
+  languages. Nothing at all was read with it.
+- `Listener::bind` refuses a `timeout`, a `handshake_timeout` or a `message_timeout` of zero,
+  with an `Error::Configuration` that names it: no server could be served with one, and nothing
+  said why. No limit is `None`. An `accept_timeout` of zero goes on accepting who has already
+  connected.
+- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
+  The panic went up through it once the server had answered, and the answer was lost: the
+  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
+  as in the other languages.
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
+- The depth and the number of attributes of an XML are looked at before it is parsed.
 
 ## [1.3.0] - 2026-12-24
 
@@ -988,7 +986,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.1.0

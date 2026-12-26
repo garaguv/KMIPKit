@@ -10,6 +10,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-27
+
 ### Added
 
 - `Inventory.CBOMWith` writes the CBOM with the certificates that `Certificates` gave, each
@@ -101,6 +103,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
   of another recipe.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+  With `kmipkit_agility_c` 1.3.0.
 - `Inventory.CSV`, `CBOM` and `CBOMWith` write the keys, and the certificates, there are when
   they are called: what a program left out or changed was written as the server had said it,
   and an inventory without its `JSON` was an error.
@@ -201,7 +207,8 @@ of those ABIs.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `*Error`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.0.1

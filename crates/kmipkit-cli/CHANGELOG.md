@@ -11,6 +11,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27
+
 ### Added
 
 - `kmipkit inventory`: the keys of the server, compared with no policies, as text, JSON,
@@ -21,9 +23,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
   `key_algorithm` and `key_length` of each certificate.
 
+### Changed
+
+- The policies for NIST SP 800-57 and PCI DSS of the archives (`policies/`) refuse new DSA
+  keys: FIPS 186-5 approves DSA only to verify what was signed before. To register an old
+  DSA public key, add DSA to your copy (docs/agility/packs.md).
+
 ### Fixed
 
-- `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
   printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,
   where the plaintext goes only to the file, a line on standard error says so.
@@ -33,14 +40,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   configuration file.
 - The text of `kmipkit policy inventory` writes a line break in the name of a key as `\n`:
   a name could look like the line of another key.
-- The `serial` of the policies for NIST SP 800-57 and PCI DSS is 2. What they refuse has changed
-  since 1.3.0, and a store that asks for signed policies takes a new version only with a higher
-  serial.
 - `kmipkit key create` and `kmipkit key import` with an algorithm of key pairs that they do
   not make (`Ed25519`, `ML-DSA-65`) are wrong usage (exit status 2). They asked the server
   for a symmetric key of it.
-- The policies for NIST SP 800-57 and PCI DSS refuse new DSA keys: FIPS 186-5 no longer
-  approves DSA to sign (docs/agility/packs.md).
+- `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
+- The `serial` of the policies for NIST SP 800-57 and PCI DSS is 2. What they refuse has changed
+  since 1.3.0, and a store that asks for signed policies takes a new version only with a higher
+  serial.
 
 ## [1.3.0] - 2026-12-24
 
@@ -142,7 +148,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.1.0
