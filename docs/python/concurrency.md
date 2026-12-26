@@ -13,6 +13,7 @@ again) is the same in every language and is in
 | How to serve many threads | [Several threads: a pool](#several-threads-a-pool) |
 | Whether the settings of a client in use can change | [Changing the settings of a client](#changing-the-settings-of-a-client) |
 | How to use it from `asyncio` | [asyncio: the asynchronous pool](#asyncio-the-asynchronous-pool) |
+| How to send several requests over the same connection | [Keeping one connection](#keeping-one-connection) |
 | How to change an `AsyncPool` in use: a new ticket, its settings, its trace | [Changing the asynchronous pool](#changing-the-asynchronous-pool) |
 | How to carry its messages over something else than TLS | [The asynchronous pool over a transport of your own](#the-asynchronous-pool-over-a-transport-of-your-own) |
 | What a cancelled coroutine does to its request | [Cancelling](#cancelling) |
@@ -164,9 +165,11 @@ blocked meanwhile.
 | `await pool.retire(unique_identifier, reason)` | [`Client.retire`](shortcuts.md#retiring-an-object) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool. |
 | `await pool.detect_profile()` | Which profile the server needs: [`Client.detect_profile`](connecting.md#detecting-a-servers-profile) without blocking. Only a suggestion: the pool goes on as it was. |
 | `await pool.send_raw(request)` | The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](requests.md#requests-as-objects) without blocking. |
+| `await pool.send_operation(number, fields)`, `await pool.exchange(message)` | [A payload you write yourself](requests.md#a-payload-you-write-yourself) and [a message already encoded](requests.md#a-message-already-encoded), without blocking. |
+| `await pool.acquire()` | [One connection to keep](#keeping-one-connection) for several requests. |
 | `await pool.validate_request(request)`, `await pool.preview_request(request)` | As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once. |
 | `pool.version`, `pool.size`, `pool.idle`, `pool.in_use`, `pool.in_flight` | The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on: `NotImplementedError` with an older `kmipkit_c`); the requests taken and not yet finished with. |
-| `await pool.aclose()`, or the end of `async with` | Waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking. |
+| `await pool.aclose()`, or the end of `async with` | Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking. |
 
 - A pool can be used from several threads and several event loops at once.
 - `in_flight` counts a request until its answer has been handed over, and
@@ -203,6 +206,41 @@ the loop for the whole run.
 
 [`examples/async_pool.py`](../../bindings/python/examples/async_pool.py) is
 a complete program.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives
+the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on.
+
+```python
+from kmipkit import AsyncPool
+from kmipkit.constants import QueryFunction
+
+
+async def over_one_connection(pool: AsyncPool, key: str) -> None:
+    async with await pool.acquire() as client:
+        await client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+        answer = await client.get(key)
+        print(answer.object)
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `acquire` waits for one, as long as `Options.pool_wait_ms` says.
+- **A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no
+  connection: a client that was already on its way goes back by itself.
+- **What you change on it is its own** (a credential, the settings, the trace,
+  the request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the
+  next one opens another, as in a pool. What the server kept of the first is
+  gone.
+- **Closing it does not wait**, and may be done in a function the library calls,
+  but for the request hook that its own `validate_request` or `preview_request`
+  asks: its requests in flight end first. One that is lost without closing goes
+  back when the garbage collector takes it.
 
 ### Changing the asynchronous pool
 

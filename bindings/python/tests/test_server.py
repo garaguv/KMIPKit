@@ -1047,7 +1047,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
         assert value_of(answer, Tag.COMMENT) == "hello"
         assert len(client.send_operation(VENDOR_OPERATION)) == 0
         with pytest.raises(kmipkit.InvalidRequest):
-            client.send_operation(Operation.GET)
+            client.send_operation(0x7FFF_FFFF)
         with pytest.raises(TypeError, match="payload"):
             client.send_operation(VENDOR_OPERATION, cast(Any, ["hello"]))
         with pytest.raises(TypeError, match="payload"):
@@ -1075,8 +1075,8 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
             results.payload(unknown)
         with pytest.raises(ValueError, match="not of a request of this batch"):
             results.payload(Batch().add_operation(VENDOR_OPERATION))
-        for number in (Operation.GET, 0x7FFF_FFFF, 0x9000_0000):
-            with pytest.raises(kmipkit.InvalidRequest, match="operation of a vendor") as wrong:
+        for number in (0x7FFF_FFFF, 0x9000_0000):
+            with pytest.raises(kmipkit.InvalidRequest, match="nor of a vendor") as wrong:
                 batch.add_operation(number)
             assert wrong.value.nothing_was_sent
         assert len(batch) == 3
@@ -1093,7 +1093,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
             answer = await pool.send_operation(VENDOR_OPERATION, [hello])
             assert value_of(answer, Tag.COMMENT) == "hello"
             with pytest.raises(kmipkit.InvalidRequest):
-                await pool.send_operation(Operation.GET)
+                await pool.send_operation(0x7FFF_FFFF)
             batch = Batch()
             asked = batch.add_operation(VENDOR_OPERATION, [hello])
             assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"

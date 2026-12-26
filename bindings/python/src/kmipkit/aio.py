@@ -16,7 +16,8 @@ connection is not sent, and the connection of one already sent is closed; the
 server may have done it. With a kmipkit_c older than 1.4.0 it is still sent and
 answered, and only its answer is dropped.
 
-`AsyncPool.over` carries the messages through a transport of the program
+`AsyncPool.acquire` takes one of its connections for several requests
+(`AsyncClient`), and `AsyncPool.over` carries the messages through a transport of the program
 (`AsyncTransport`), whose `exchange` is a coroutine.
 """
 
@@ -50,7 +51,7 @@ from .client import (
     say_carried,
 )
 from .constants import Version
-from .errors import KmipError, check, error_from
+from .errors import ClosedError, KmipError, check, error_from
 from .item import Item, _take_string
 from .operations import AsyncOperations, DestroyResponse
 
@@ -93,6 +94,8 @@ _numbers = itertools.count(1)
 
 def _settle(future: asyncio.Future[Any], outcome: Any) -> None:
     if future.cancelled():
+        if isinstance(outcome, AsyncClient):
+            outcome.close()  # Nobody waits for it: back to its pool.
         return
     if isinstance(outcome, BaseException):
         future.set_exception(outcome)
@@ -151,9 +154,12 @@ def _deliver(user: int | None, read: Any) -> None:
             outcome = read(how)
         except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
             outcome = error
-        # A loop that was closed has nobody waiting any more.
-        with contextlib.suppress(RuntimeError):
+        try:
             loop.call_soon_threadsafe(_settle, future, outcome)
+        except RuntimeError:
+            # A loop that was closed has nobody waiting any more.
+            if isinstance(outcome, AsyncClient):
+                outcome.close()
     except BaseException:  # noqa: BLE001
         return
     finally:
@@ -162,6 +168,8 @@ def _deliver(user: int | None, read: Any) -> None:
 
 # What a raw send waits for, in place of a response class: the payload.
 _RAW = object()
+# What an exchange waits for: the `kmip_bytes` lent to the completion.
+_MESSAGE = object()
 # What a detection waits for: the `kmip_detected` lent to the completion.
 _DETECTED = object()
 
@@ -174,6 +182,9 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
             # The payload of kmip_async_send_raw or of kmip_async_send_operation,
             # lent for this call: copied.
             return Item._copy_of(response)
+        if response_class is _MESSAGE:
+            answer = _ffi.kmip_bytes.from_address(response or 0)
+            return string_at(answer.data, answer.len)
         if response_class is _DETECTED:
             # The detection of kmip_async_detect_profile, lent: copied.
             from .client import _read_detected
@@ -197,9 +208,19 @@ def _on_batch(user: int | None, status: int, results: int | None, error: int | N
     _deliver(user, read)
 
 
+def _on_client(user: int | None, status: int, client: int | None, error: int | None) -> None:
+    def read(made: Any) -> Any:
+        if status != 0:
+            return error_from(status, error)
+        return made(client)
+
+    _deliver(user, read)
+
+
 # The functions C calls, alive as long as the module.
 _COMPLETION = _ffi.kmip_completion(_on_completion)
 _BATCH_COMPLETION = _ffi.kmip_batch_completion(_on_batch)
+_CLIENT_COMPLETION = _ffi.kmip_async_client_completion(_on_client)
 
 
 def _free_pool(handle: int) -> None:
@@ -270,6 +291,9 @@ class _Given:
     def __init__(self, given: Any, caller: Callable[[weakref.ref[_Given] | None], Any]) -> None:
         self.given = given
         self.next: _Given | None = None
+        # The one of the pool that a client taken from it starts with, which C
+        # calls: what replaces it in the client is another chain.
+        self.of_pool: _Given | None = None
         self.function = caller(None if given is None else weakref.ref(self))
 
 
@@ -530,6 +554,9 @@ class AsyncPool(_Changeable, AsyncOperations):
     What the options said can be changed while it is used
     (`add_credential`, `set_settings`, `set_trace`, `set_request_hook`...):
     these are not coroutines, as they neither send anything nor wait.
+
+    `await pool.acquire()` takes one of its connections, for several requests
+    that go over the same one (`AsyncClient`).
     """
 
     _CHANGES: ClassVar[dict[str, str]] = {
@@ -540,6 +567,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         "set_settings": "kmip_async_pool_set_settings",
         "settings": "kmip_async_pool_settings",
     }
+
+    _carrier: _Carrier | None = None
 
     def __init__(self, options: Options, size: int) -> None:
         if not _library.has_async():
@@ -568,16 +597,33 @@ class AsyncPool(_Changeable, AsyncOperations):
         carrier: _Carrier | None,
         functions: Any,
     ) -> None:
+        life = Life(handle, _free_pool, "pool")
+        self._keep(life, _finalize, handle, traced, hooked)
+        self._carrier = carrier
+        self._held.append(functions)
+
+    def _keep(
+        self,
+        life: Life,
+        finalizer: Callable[[Life, list[Any]], None],
+        requests: int,
+        traced: _Given,
+        hooked: _Given,
+    ) -> None:
         self._traced = traced
         self._hooked = hooked
         self._given_lock = threading.Lock()
-        self._carrier = carrier
+        # The pool C cancels the requests of this one in: itself, or the one
+        # a client was taken from.
+        self._requests = requests
+        self._lent: weakref.WeakSet[AsyncClient] = weakref.WeakSet()
+        self._lent_lock = threading.Lock()
         # What C calls lives as long as the object and, after it, until the
         # finalizer's free returns: it refers to what the program gave
         # only weakly, so the finalizer can hold it.
-        self._held = [traced.function, hooked.function, functions]
-        self._life = Life(handle, _free_pool, "pool")
-        self._finalizer = weakref.finalize(self, _finalize, self._life, self._held)
+        self._held: list[Any] = [traced.function, hooked.function]
+        self._life = life
+        self._finalizer = weakref.finalize(self, finalizer, life, self._held)
 
     @classmethod
     async def connect(cls, options: Options, size: int) -> AsyncPool:
@@ -625,8 +671,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         return self._life.closed
 
     def close(self) -> None:
-        """Waits until every request has been answered, closes the
-        connections and stops the thread. It blocks while it waits: in a
+        """Closes the clients taken from it (`acquire`), waits until every
+        request has been answered, closes the connections and stops the
+        thread. It blocks while it waits: in a
         coroutine, `aclose` waits on another thread instead. Calls that start
         meanwhile raise `ValueError`. Not on the pool's own thread (in a
         function that runs while an answer is delivered), nor in a handler of
@@ -638,10 +685,20 @@ class AsyncPool(_Changeable, AsyncOperations):
                 "the pool cannot be closed on the event loop that runs its transport, "
                 "which its requests wait for: use `await pool.aclose()`"
             )
+        # First: a client on its way finds the pool closing, and goes back.
+        self._life.stop()
+        with self._lent_lock:
+            lent = list(self._lent)
+        for client in lent:
+            client.close()
         self._life.close()
         self._finalizer.detach()
-        # C calls them no more, and a closed pool keeps nothing. After a
-        # `set_trace` that found it closing has taken its own away.
+        self._let_go()
+
+    def _let_go(self) -> None:
+        """C calls them no more, but for a request in flight, which keeps its
+        own (`_pending`), and what is closed keeps nothing. After a
+        `set_trace` that found it closing has taken its own away."""
         with self._given_lock:
             self._held.clear()
             self._traced = _Given(None, _trace_caller)
@@ -806,7 +863,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             with self._life.call() as handle:
                 given = True
                 status = give(handle, ticket, byref(error))
-                future.add_done_callback(functools.partial(_abandon, handle, ticket))
+                future.add_done_callback(functools.partial(_abandon, self._requests, ticket))
         except BaseException:
             # Ctrl+C comes as C returns: the request may be in flight, and then
             # its entry keeps the functions it may call until it is answered.
@@ -876,10 +933,11 @@ class AsyncPool(_Changeable, AsyncOperations):
     async def send_operation(
         self, operation: int, payload: Sequence[Item] = (), call: Call | None = None
     ) -> Item:
-        """`Client.send_operation` without blocking: asks for an operation of
-        a vendor, 0x80000000 to 0x8FFFFFFF, with the fields of its payload,
-        and gives the payload of the response as the server wrote it. From
-        1.4.0 on; an older kmipkit_c raises `NotImplementedError`."""
+        """`Client.send_operation` without blocking: asks for an operation by
+        its number, with the fields of a payload the program writes, and gives
+        the payload of the response as the server wrote it. From 1.4.0 on, and
+        the number of an operation of KMIP from 1.5.0 on; an older kmipkit_c
+        raises `NotImplementedError`."""
         given = _convert.vendor_payload(payload)
         library = _library.lib_since("1.4.0", "async 1.4.0")
         code = number(operation, c_uint32, "operation")
@@ -898,6 +956,61 @@ class AsyncPool(_Changeable, AsyncOperations):
             keep.wipe()
         answer: Item = await future
         return answer
+
+    async def exchange(
+        self, message: bytes | bytearray | memoryview, call: Call | None = None
+    ) -> bytes:
+        """`Client.exchange` without blocking: sends a message the program
+        encoded itself, in TTLV, as it is, and gives the answer as it is.
+        **The credentials of the pool are not added.** From 1.5.0 on; an older
+        kmipkit_c raises `NotImplementedError`."""
+        library = _library.lib_since("1.5.0", "async 1.5.0")
+        data, length = buffer(message, "message")
+        keep = _convert.Keep()
+        try:
+            c_call = _convert.call_to_c(call, keep)
+            future = self._submit(
+                _MESSAGE,
+                lambda pool, ticket, error: library.kmip_async_exchange(
+                    pool, data, length, c_call, _COMPLETION, ticket, error
+                ),
+            )
+        finally:
+            # The library copied what it needs: nothing given is kept.
+            wipe(data)
+            keep.wipe()
+        answer: bytes = await future
+        return answer
+
+    async def acquire(self) -> AsyncClient:
+        """Takes a connection of the pool, for several requests that go over
+        the same one, such as those of a session the server ties to its
+        connection:
+
+            async with await pool.acquire() as client:
+                await client.query(...)
+
+        If all are in use it waits for one, as long as `Options.pool_wait_ms`
+        says. A wait that is cancelled loses no connection: a client that was
+        on its way goes back. `get` is the operation *Get* of KMIP. From an
+        `AsyncClient` itself it is an `InvalidArgument`. From 1.5.0 on; an
+        older kmipkit_c raises `NotImplementedError`."""
+        library = _library.lib_since("1.5.0", "async 1.5.0")
+        # Those its connection may have, or those that replace them.
+        traced, hooked = self._traced, self._hooked
+        future = self._submit(
+            lambda client: AsyncClient._taken(self, client, traced, hooked),
+            lambda pool, ticket, error: library.kmip_async_pool_get(
+                pool, _CLIENT_COMPLETION, ticket, error
+            ),
+        )
+        try:
+            client: AsyncClient = await future
+        except BaseException:
+            if future.done() and not future.cancelled() and future.exception() is None:
+                future.result().close()  # The task was cancelled as it came.
+            raise
+        return client
 
     async def retire(
         self, unique_identifier: str, reason: Item, state: int | None = None
@@ -1025,4 +1138,87 @@ class AsyncPool(_Changeable, AsyncOperations):
         return self._preview(request, call)
 
 
-__all__ = ["AsyncPool", "AsyncTransport"]
+def _give_back(life: Life, _: list[Any]) -> None:
+    """The finalizer of a client nobody refers to any more: it waits for
+    nothing, and so frees where it runs."""
+    life.finalize()
+
+
+def _of_pool(given: _Given, caller: Callable[[weakref.ref[_Given] | None], Any]) -> _Given:
+    """What a client taken from a pool starts with: `given`, which C calls."""
+    mine = _Given(None, caller)
+    mine.of_pool = given
+    while given.next is not None:
+        given = given.next
+    mine.given = given.given  # Whether there is one: `_register` asks.
+    return mine
+
+
+class AsyncClient(AsyncPool):
+    """One connection of an `AsyncPool`, kept for several requests: what
+    `await pool.acquire()` gives. It is a pool of one connection, with every
+    method of one, until it is closed: at the end of an `async with` block, or
+    with `close()`. One that is lost goes back when it is collected. From 1.5.0
+    on.
+
+    Its requests go one after the other, however many are sent at once. What is
+    changed on it (a credential, the settings, the trace, the request hook) is
+    its own, and ends when it goes back. If its connection is lost, or a
+    request of it is cancelled half way, the next one opens another: what the
+    server kept of the first, such as a session, is gone. `in_flight` counts
+    the requests of the whole pool. Closing the pool closes it.
+    """
+
+    _pool: AsyncPool
+
+    def __init__(self, *_: object) -> None:
+        raise TypeError("an AsyncClient is what `await pool.acquire()` gives")
+
+    @classmethod
+    def _taken(cls, pool: AsyncPool, client: int, traced: _Given, hooked: _Given) -> AsyncClient:
+        """The owner of `client`, on the thread of the pool."""
+        library = _lib()
+
+        def free(_: int) -> None:
+            library.kmip_async_client_free(client)
+
+        life = Life(library.kmip_async_client_pool(client), free, "client")
+        try:
+            self = cls.__new__(cls)
+            self._keep(
+                life,
+                _give_back,
+                pool._requests,
+                _of_pool(traced, _trace_caller),
+                _of_pool(hooked, _hook_caller),
+            )
+            self._pool = pool  # Freed after it.
+            with pool._lent_lock:
+                if pool._life.closed:
+                    raise ClosedError("the pool is closed")
+                pool._lent.add(self)
+        except BaseException:
+            life.close()
+            raise
+        return self
+
+    def close(self) -> None:
+        """Gives the connection back to the pool, for others to use, once the
+        requests of the client in flight have been answered: it does not wait
+        for them. From any thread, a function the library calls included, but
+        for the request hook that `validate_request` or `preview_request` of
+        this client asks: `RuntimeError`. Then every method raises
+        `ValueError`."""
+        if self._life.close():
+            self._finalizer.detach()
+            self._let_go()
+
+    async def aclose(self) -> None:
+        """`close`, which does not wait."""
+        self.close()
+
+    async def __aenter__(self) -> AsyncClient:
+        return self
+
+
+__all__ = ["AsyncClient", "AsyncPool", "AsyncTransport"]

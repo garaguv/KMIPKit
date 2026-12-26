@@ -53,6 +53,8 @@ from typing import Any
 
 # kmip_async_pool: an opaque handle, a c_void_p.
 
+# kmip_async_client: an opaque handle, a c_void_p.
+
 # kmip_async_reply: an opaque handle, a c_void_p.
 
 # kmip_refusal: an opaque handle, a c_void_p.
@@ -492,6 +494,8 @@ class kmip_call(Structure):
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
 
 kmip_batch_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
+
+kmip_async_client_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
 
 
 class kmip_async_transport(Structure):
@@ -3147,6 +3151,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_send_raw": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_from_poll": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(c_void_p))),
     "kmip_send_operation": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_client_exchange": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_call), POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_request_validate": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
     "kmip_request_preview": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_response_free": (None, (c_void_p,)),
@@ -3183,6 +3188,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_pool_set_trace": (c_uint32, (c_void_p, kmip_trace_function, c_void_p, POINTER(c_void_p))),
     "kmip_async_pool_set_request_hook": (c_uint32, (c_void_p, kmip_request_hook, c_void_p, POINTER(c_void_p))),
     "kmip_async_pool_free": (None, (c_void_p,)),
+    "kmip_async_pool_get": (c_uint32, (c_void_p, kmip_async_client_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_client_pool": (c_void_p, (c_void_p,)),
+    "kmip_async_client_free": (None, (c_void_p,)),
     "kmip_async_reply_set": (None, (c_void_p, c_void_p, c_size_t)),
     "kmip_async_reply_fail": (None, (c_void_p, c_char_p)),
     "kmip_async_pool_over": (c_uint32, (POINTER(kmip_async_transport), c_uint32, POINTER(c_void_p), POINTER(c_void_p))),
@@ -3190,6 +3198,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_send_with": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_send_raw": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_send_operation": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_exchange": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_request_validate": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
     "kmip_async_request_preview": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_retire": (c_uint32, (c_void_p, c_char_p, c_void_p, c_uint32, kmip_completion, c_void_p, POINTER(c_void_p))),
@@ -3342,6 +3351,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_vendor_value_at": "1.4.0",
     "kmip_from_poll": "1.4.0",
     "kmip_send_operation": "1.4.0",
+    "kmip_client_exchange": "1.5.0",
     "kmip_batch_set_any_order": "1.4.0",
     "kmip_batch_add_operation": "1.4.0",
     "kmip_batch_set_extensions": "1.4.0",
@@ -3363,6 +3373,9 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_pool_set_trace": "async",
     "kmip_async_pool_set_request_hook": "async",
     "kmip_async_pool_free": "async",
+    "kmip_async_pool_get": "async 1.5.0",
+    "kmip_async_client_pool": "async 1.5.0",
+    "kmip_async_client_free": "async 1.5.0",
     "kmip_async_reply_set": "async",
     "kmip_async_reply_fail": "async",
     "kmip_async_pool_over": "async",
@@ -3370,6 +3383,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_send_with": "async",
     "kmip_async_send_raw": "async",
     "kmip_async_send_operation": "async 1.4.0",
+    "kmip_async_exchange": "async 1.5.0",
     "kmip_async_request_validate": "async",
     "kmip_async_request_preview": "async",
     "kmip_async_retire": "async",
