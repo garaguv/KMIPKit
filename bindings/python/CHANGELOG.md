@@ -103,6 +103,21 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `AsyncPool.acquire` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/python/concurrency.md#keeping-one-connection)).
+- `Client.exchange` and `AsyncPool.exchange`: send a message that the program encoded
+  itself, in TTLV, through the connection of the library, and give the answer as it is.
+  The credentials of the client are not added
+  ([requests](../../docs/python/requests.md#a-message-already-encoded)).
+- `send_operation` and `Batch.add_operation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/python/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch(keep_payloads=True)`: `BatchResults.payload` gives the payload of every answer of
+  the batch, those that were read too. Off by default
+  ([batches](../../docs/python/batches.md)).
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).

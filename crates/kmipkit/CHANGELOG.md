@@ -16,6 +16,16 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `Client::exchange_message` and `aio::Client::exchange_message`: send a message that the
+  program encoded itself, in TTLV, with the time limit, the size limits, the trace and the
+  request hook of the client, and give the answer as it is. The credentials of the client
+  are not added
+  ([docs/rust/requests.md](../../docs/rust/requests.md#a-message-already-encoded)).
+- `send_operation` of both clients and `Batch::add_operation` take the number of an
+  operation of KMIP too, for a payload the program writes itself: it is sent again, and
+  the identifier of its answer checked, as for its own request
+  ([docs/rust/requests.md](../../docs/rust/requests.md#a-payload-you-write-yourself)). It
+  was refused before.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no

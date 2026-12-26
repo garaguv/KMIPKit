@@ -71,6 +71,18 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_async_pool_get`, `kmip_async_client_pool` and `kmip_async_client_free`: one
+  connection of an asynchronous pool, for several requests that go over the same one. Its
+  pool, of that connection alone, goes in every function that takes one
+  ([docs/c/pools.md](../../docs/c/pools.md#keeping-one-connection)).
+- `kmip_client_exchange` and `kmip_async_exchange`: send a message that the program
+  encoded itself, in TTLV, through the connection of the library, and give the answer as
+  it is. The credentials of the client are not added
+  ([docs/c/messages.md](../../docs/c/messages.md#a-message-already-encoded)).
+- `kmip_send_operation`, `kmip_async_send_operation` and `kmip_batch_add_operation` take
+  the number of an operation of KMIP too, for a payload the program writes itself
+  ([docs/c/messages.md](../../docs/c/messages.md#a-payload-you-write-yourself)). It was
+  refused before.
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
   `KMIP_ENVELOPE_MAX_REUSE_BYTES` and four more), and `kmip_envelope_key`, the
   identifier of the KMS key it seals with.

@@ -79,6 +79,21 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `AsyncPool.get()` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/java/concurrency.md#keeping-one-connection)).
+- `Client.exchange` and `AsyncPool.exchange`: send a message that the program encoded
+  itself, in TTLV, through the connection of the library, and give the answer as it is.
+  The credentials of the client are not added
+  ([requests](../../docs/java/requests.md#a-message-already-encoded)).
+- `sendOperation` and `Batch.addOperation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/java/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch.keepPayloads(true)`: `BatchResults.payload` gives the payload of every answer of
+  the batch, those that were read too. Off by default
+  ([batches](../../docs/java/batches.md)).
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).

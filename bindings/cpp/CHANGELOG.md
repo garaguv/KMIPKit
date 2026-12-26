@@ -73,6 +73,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `AsyncPool::get`, `get_then` and `AsyncClient`: one connection of an `AsyncPool`, for
+  several requests that go over the same one. It is a pool of one connection, with every
+  method of one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/cpp/concurrency.md#keeping-one-connection)).
+- `Client::exchange` and `AsyncPool::exchange` (and `exchange_then`): send a message that
+  the program encoded itself, in TTLV, through the connection of the library, and give the
+  answer as it is. The credentials of the client are not added
+  ([requests](../../docs/cpp/requests.md#a-message-already-encoded)).
+- `send_operation` and `Batch::add_operation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/cpp/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch::keep_payloads(true)`: `BatchResults::payload` gives the payload of every answer
+  of the batch, those that were read too. Off by default
+  ([batches](../../docs/cpp/batches.md)).
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/cpp/batches.md)).

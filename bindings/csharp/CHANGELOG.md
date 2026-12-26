@@ -80,6 +80,21 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `AsyncPool.GetAsync` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/csharp/concurrency.md#keeping-one-connection)).
+- `Client.Exchange` and `AsyncPool.ExchangeAsync`: send a message that the program encoded
+  itself, in TTLV, through the connection of the library, and give the answer as it is.
+  The credentials of the client are not added
+  ([requests](../../docs/csharp/requests.md#a-message-already-encoded)).
+- `SendOperation`, `SendOperationAsync` and `Batch.AddOperation` take the number of an
+  operation of KMIP too, for a payload the program writes itself
+  ([requests](../../docs/csharp/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch.WithKeepPayloads(true)`: `BatchResults.Payload` gives the payload of every answer
+  of the batch, those that were read too. Off by default
+  ([batches](../../docs/csharp/batches.md)).
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).
