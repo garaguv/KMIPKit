@@ -51,6 +51,13 @@ namespace KmipKit;
 /// <param name="ProfileLine">The line, from 1; 0 when it is about the whole profile.</param>
 /// <param name="ProfileColumn">The column, from 1; 0 with no line.</param>
 /// <param name="ProfileKey">The key the problem is in: <c>"settings[2].value"</c>.</param>
+/// <param name="Missing">
+/// Whether the item <paramref name="Tag"/> is missing in the structure <paramref name="ParentTag"/>.
+/// </param>
+/// <param name="Unexpected">
+/// Whether the item <paramref name="Tag"/> does not belong in the structure <paramref name="ParentTag"/>, or is in it
+/// more times than KMIP allows.
+/// </param>
 public sealed record ErrorValues(
     string? RequestedIdentifier,
     string? AnsweredIdentifier,
@@ -76,7 +83,9 @@ public sealed record ErrorValues(
     string? ProfileFile,
     int ProfileLine,
     int ProfileColumn,
-    string? ProfileKey)
+    string? ProfileKey,
+    bool Missing,
+    bool Unexpected)
 {
     /// <summary>A copy of the values the error has, or null: also with a library older than 1.4.0.</summary>
     internal static unsafe ErrorValues? Of(nint error)
@@ -113,6 +122,8 @@ public sealed record ErrorValues(
             NativeRead.Text(v.ProfileFile),
             (int)v.ProfileLine,
             (int)v.ProfileColumn,
-            NativeRead.Text(v.ProfileKey));
+            NativeRead.Text(v.ProfileKey),
+            v.Missing != 0,
+            v.Unexpected != 0);
     }
 }

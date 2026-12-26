@@ -126,6 +126,11 @@ final class Marshal implements AutoCloseable {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
                 field + " has a NUL character (U+0000), which a C text cannot hold");
         }
+        return utf8(arena, text, field);
+    }
+
+    /** The same for a function that takes the length too, all but the last byte: a NUL is a character more. */
+    static MemorySegment utf8(Arena arena, String text, String field) {
         checkSurrogates(text, field);
         byte[] utf8 = text.getBytes(StandardCharsets.UTF_8);
         try {

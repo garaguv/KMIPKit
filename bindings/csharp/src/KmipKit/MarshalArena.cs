@@ -49,6 +49,12 @@ internal sealed unsafe class MarshalArena : IDisposable
                 ErrorKind.InvalidArgument,
                 $"{field}: contains a NUL byte, which C strings cannot carry");
         }
+        return WriteUtf8(text, field);
+    }
+
+    /// <summary>The same for a function that takes the length too: a NUL is one character more.</summary>
+    internal nint WriteUtf8(string text, string field)
+    {
         try
         {
             return WriteTextUnchecked(text, Strict);

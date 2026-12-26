@@ -67,6 +67,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- An item that was read with a zero character in a text can be written again. It was refused,
+  as C text cannot hold it. The text fields of a request still refuse one.
 
 ### Added
 
@@ -134,6 +136,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   request, so the activity of the call is under that of the program, and every `AsyncLocal`
   is there. It had no parent. With `kmipkit_c` 1.4.0
   ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
+- `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
+  `ParentTag` lacks, or what does not belong in it.
 
 ### Changed
 

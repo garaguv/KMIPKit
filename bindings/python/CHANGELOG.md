@@ -79,6 +79,8 @@ of the package (docs/releases.md).
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- `Item.text`, `identifier`, `reference` and `name_reference` take a text with a zero character,
+  as an item that was read can have one. The text fields of a request still refuse it.
 
 ### Added
 
@@ -136,6 +138,8 @@ of the package (docs/releases.md).
 - The trace of an `AsyncPool` runs in the context (`contextvars`) of the task that made the
   request, so the span of the call is under that of the program. It had no parent. With
   `kmipkit_c` 1.4.0 ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
+- `ErrorValues.missing` and `unexpected`: whether the item `tag` is what the structure
+  `parent_tag` lacks, or what does not belong in it.
 
 ### Changed
 

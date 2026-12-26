@@ -25,7 +25,7 @@ erases, and what the program has to do.
 ## Values
 
 Every value is checked before it crosses to the native library: its type, its
-range, that a text has no zero byte. What fails is a `TypeError` or a
+range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a
 `RangeError` that names the field, and nothing was sent. A name that a type
 does not have is a `TypeError` as well, so a misspelled option is not
 ignored. An option that the library loaded is too old to know is a

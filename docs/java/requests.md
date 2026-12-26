@@ -223,6 +223,10 @@ System.out.println(Kmip.maskDescribe(Tag.CRYPTOGRAPHIC_USAGE_MASK, 12)); // "Enc
   within limits: the most bytes, in the three encodings, and the deepest
   nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels.
   What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on.
+- The text of an item can have a zero character (`"\0"`), so an item that was
+  read is written again as it was, but in XML, which has no such character. A
+  text field of a request or a structure, and the methods of `Attributes`, still
+  refuse one before anything is sent. From 1.4.0 on.
 - An identifier inside an item is written with
   `client.uniqueIdentifier(tag, text)`, which gives it the type the
   connection's KMIP version uses (a Text String before 3.0, an Identifier

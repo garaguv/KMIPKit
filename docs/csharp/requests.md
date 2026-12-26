@@ -221,6 +221,10 @@ Console.WriteLine(Kmip.MaskDescribe(Tag.CryptographicUsageMask, 12)); // "Encryp
   limits: the most bytes, in the three encodings, and the deepest nesting (at
   most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one
   is `ErrorKind.InvalidArgument`. From 1.4.0 on.
+- The text of an item can have a zero character (`"\0"`), so an item that was
+  read is written again as it was, but in XML, which has no such character. A
+  text field of a request or a structure, and the methods of `Attributes`, still
+  refuse one before anything is sent. From 1.4.0 on.
 - Inside a hand-built structure, build identifiers with
   `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`)
   so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0.

@@ -218,7 +218,7 @@ Encrypt | Decrypt
 | A structure, with copies of the items given | `Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item |
 | Integer, Long Integer, Big Integer | `Item.integer`, `Item.long_integer`, `Item.big_integer` (bytes of the two's complement, or an `int`) |
 | Enumeration, mask, Boolean | `Item.enumeration`, `Item.mask`, `Item.boolean` |
-| Text String, Byte String | `Item.text`, `Item.bytes` (read with `get_bytes()`) |
+| Text String, Byte String | `Item.text`, `Item.bytes` (read with `get_bytes()`). The text of an item can have a zero character (`"\0"`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure cannot have one |
 | Date Time, Date Time Extended, Interval | `Item.date_time` (seconds), `Item.date_time_extended` (microseconds), `Item.interval` (seconds) |
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.name_reference` |
 | An object's identifier, typed as a version writes it | `Item.unique_identifier(tag, text, version)` |
@@ -402,7 +402,9 @@ What to know of them
   `InvalidArgument` of `from_item` that names it, and the item can still be
   read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
 - **What is absent** is `None`, 0 for an enumeration and an empty tuple for
-  several values; an absent `cryptographic_length` or `qlength` is 0 too.
+  several values; an absent `cryptographic_length` or `qlength` is 0 too, and
+  one given as 0 is left out, as before 1.4.0. A structure that has to have
+  that 0 is made, or read, as an item.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read

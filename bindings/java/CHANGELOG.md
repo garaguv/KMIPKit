@@ -63,6 +63,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- An item that was read with a zero character in a text can be written again. It was refused,
+  as C text cannot hold it. The text fields of a request still refuse one.
 
 ### Added
 
@@ -130,6 +132,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   trace of your own does the same for something else by implementing the new
   `TraceContext`; `telemetry.andThen(...)` keeps it. With `kmipkit_c` 1.4.0
   ([docs/java/telemetry.md](../../docs/java/telemetry.md#the-parent-of-a-span)).
+- `ErrorValues.missing()` and `unexpected()`: whether the item `tag` is what the structure
+  `parentTag` lacks, or what does not belong in it.
 
 ### Changed
 

@@ -63,6 +63,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md). With `kmipkit_c`
   1.4.0.
+- An item that was read with a zero character in a text can be written again. It was refused,
+  as C text cannot hold it. The text fields of a request still refuse one.
 
 ### Added
 
@@ -136,6 +138,8 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([docs/cpp/telemetry.md](../../docs/cpp/telemetry.md#opentelemetry)).
 - `set_trace_context`: what the program keeps of where a request of an `AsyncPool` was made
   and puts back while its trace runs. `Telemetry` sets it.
+- `ErrorValues::missing` and `unexpected`: whether the item `tag` is what the structure
+  `parent_tag` lacks, or what does not belong in it.
 
 ### Changed
 

@@ -86,6 +86,8 @@ its shared library: the notes of each release say which release of
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md). With the shared
   library 1.4.0.
+- An item that was read with a zero character in a text can be written again. It was refused,
+  as C text cannot hold it. The text fields of a request still refuse one.
 
 ### Added
 
@@ -158,6 +160,8 @@ its shared library: the notes of each release say which release of
   `-version` and `-agility-version`, when its number is not theirs. From 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package), and the
   command looks there for the C libraries.
+- `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
+  `ParentTag` lacks, or what does not belong in it.
 
 ### Changed
 
