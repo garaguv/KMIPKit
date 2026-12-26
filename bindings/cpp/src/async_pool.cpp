@@ -200,6 +200,8 @@ extern "C" void async_exchange_trampoline(
 detail::Captured captured_of(const void* user);
 
 extern "C" void async_trace_trampoline(void* user, const kmip_event* event) {
+    // `enter`, and what it returns, may destroy this pool.
+    const detail::Inside inside(&detail::kCallback);
     const detail::Inside pool(&detail::kPoolCallback);
     // The request the event is of, which a library older than 1.4.0 does not say: its trace runs
     // as where it was made. Every request of this pool was given with a `Completion`.
@@ -319,16 +321,6 @@ extern "C" void completion_trampoline(
     }
 }
 
-/// Fails if one of the two functions of `what` is empty: the answer would have nowhere to go.
-void require_both(
-    const char* what,
-    const std::function<void(std::exception_ptr)>& on_err,
-    bool has_on_ok) {
-    if (!has_on_ok || !on_err) {
-        throw InvalidArgumentError(std::string(what) + " needs on_ok and on_err");
-    }
-}
-
 extern "C" void batch_completion_trampoline(
     void* user, kmip_status status, const kmip_batch_results* results, const kmip_error* err) {
     completion_trampoline(user, status, results, err);
@@ -358,6 +350,9 @@ void launch(
         }
         completion->functions = state->functions_now();
         if (completion->functions.trace && completion->functions.trace->function) {
+            // `capture` runs with the pool shared: closing it there would wait for itself.
+            const detail::Inside inside(&detail::kCallback);
+            const detail::Inside in_pool(&detail::kPoolCallback);
             if (auto how = detail::trace_context_now()) {
                 try {
                     completion->made_in = {how, how->capture()};
@@ -401,25 +396,6 @@ std::future<Response> launch_future(
         [promise](std::exception_ptr ex) { promise->set_exception(std::move(ex)); },
         start);
     return future;
-}
-
-/// What gives `on_ok` what `parse` makes of a response, or `on_err` why it cannot be read.
-template <typename Response, typename Parse>
-std::function<void(const void*)> parsed(
-    Parse parse,
-    std::function<void(Response)> on_ok,
-    std::function<void(std::exception_ptr)> on_err) {
-    return [parse = std::move(parse), on_ok = std::move(on_ok), on_err = std::move(on_err)](
-               const void* raw) {
-        std::optional<Response> response;
-        try {
-            response.emplace(parse(raw));
-        } catch (...) {
-            on_err(std::current_exception());
-            return;
-        }
-        on_ok(std::move(*response));
-    };
 }
 
 /// A future of what `send(on_ok, on_err)` gives one of them.
@@ -708,12 +684,12 @@ void AsyncPool::send_raw_then_c(
     std::stop_token stop,
     std::function<void(Item)> on_ok,
     std::function<void(std::exception_ptr)> on_err) const {
-    require_both("send_raw_then", on_err, static_cast<bool>(on_ok));
+    detail::require_both("send_raw_then", on_err, static_cast<bool>(on_ok));
     detail::Arena arena;
     launch(
         state_,
         stop,
-        parsed<Item>(
+        detail::parsed<Item>(
             [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
             std::move(on_ok),
             on_err),
@@ -747,13 +723,13 @@ void AsyncPool::send_operation_then(
     std::stop_token stop,
     std::function<void(Item)> on_ok,
     std::function<void(std::exception_ptr)> on_err) const {
-    require_both("send_operation_then", on_err, static_cast<bool>(on_ok));
+    detail::require_both("send_operation_then", on_err, static_cast<bool>(on_ok));
     auto function = KMIPKIT_C(kmip_async_send_operation);
     detail::Arena arena;
     launch(
         state_,
         stop,
-        parsed<Item>(
+        detail::parsed<Item>(
             [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
             std::move(on_ok),
             on_err),
@@ -874,14 +850,14 @@ void Batch::send_async_then(
     if (async_pool_ == nullptr) {
         throw InvalidArgumentError("this Batch belongs to a synchronous Client; call send() instead");
     }
-    require_both("send_async_then", on_err, static_cast<bool>(on_ok));
+    detail::require_both("send_async_then", on_err, static_cast<bool>(on_ok));
     const auto state = async_pool_;
     const auto number = number_;
     const auto count = extractors_.size();
     launch(
         state,
         stop,
-        parsed<BatchResults>(
+        detail::parsed<BatchResults>(
             [extractors = extractors_, number = number_](const void* raw) {
                 return materialize_c(raw, extractors, number);
             },

@@ -239,6 +239,15 @@ private:
 
     Observation observe(std::string name, std::function<Usage()> read) {
         auto entry = std::make_shared<Observed>(Observed{std::move(name), std::move(read)});
+        const std::weak_ptr<State> weak = state_;
+        // Made before the pool is among those read: if it cannot be, none is left there.
+        Observation observation([weak, entry] {
+            if (const auto state = weak.lock()) {
+                // Under the lock a collection reads with: after this the pool is not read.
+                const std::lock_guard<std::mutex> lock(state->mutex);
+                std::erase(state->pools, entry);
+            }
+        });
         {
             const std::lock_guard<std::mutex> lock(state_->mutex);
             // Made once: each instrument reads every pool observed.
@@ -256,14 +265,7 @@ private:
             }
             state_->pools.push_back(entry);
         }
-        const std::weak_ptr<State> weak = state_;
-        return Observation([weak, entry] {
-            if (const auto state = weak.lock()) {
-                // Under the lock a collection reads with: after this the pool is not read.
-                const std::lock_guard<std::mutex> lock(state->mutex);
-                std::erase(state->pools, entry);
-            }
-        });
+        return observation;
     }
 
     using Int64Result = opentelemetry::nostd::shared_ptr<

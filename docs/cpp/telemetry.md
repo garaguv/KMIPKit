@@ -147,7 +147,8 @@ Making a `Telemetry` sets this up for the whole program, with
 `kmipkit::set_trace_context(kmipkit::Telemetry::context())`. A program with
 another tracing library calls `set_trace_context` with its own `TraceContext`:
 `capture` takes what is active, and `enter` makes it active until what it
-returns is destroyed.
+returns is destroyed. Neither can close an `AsyncPool`
+([callbacks](safety.md#raii-and-ownership)).
 
 ## Example
 

@@ -133,6 +133,15 @@ public:
         const CallOptions& call = {},
         std::stop_token stop = {});
 
+    /// `send` for a program that waits for no future, as `send_raw_then`. From 1.4.0 on.
+    template <typename Request>
+    void send_then(
+        const Request& request,
+        const CallOptions& call,
+        std::stop_token stop,
+        std::function<void(typename OperationTraits<Request>::response_type)> on_ok,
+        std::function<void(std::exception_ptr)> on_err);
+
     /// `send_raw` for a program that waits for no future: the payload is given to `on_ok`, or what
     /// was wrong to `on_err`. One of them is called, once: on the library's thread, or on this one
     /// before it returns if the request was not sent. What one of them throws on the library's

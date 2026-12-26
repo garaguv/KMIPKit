@@ -670,44 +670,80 @@ void what_cannot_cross_is_refused() {
     });
 }
 
+/// The answer to a Create, with this payload.
+std::vector<std::uint8_t> created_with(std::vector<Item> payload) {
+    const auto answer = Item::structure(
+        Tag::ResponseMessage,
+        {Item::structure(
+             Tag::ResponseHeader,
+             {Item::structure(
+                  Tag::ProtocolVersion,
+                  {Item::integer(Tag::ProtocolVersionMajor, 2),
+                   Item::integer(Tag::ProtocolVersionMinor, 1)}),
+              Item::date_time(Tag::TimeStamp, std::int64_t{1'700'000'000}),
+              Item::integer(Tag::BatchCount, 1)}),
+         Item::structure(
+             Tag::BatchItem,
+             {Item::enumeration(Tag::Operation, spec::Operation::Create),
+              Item::enumeration(Tag::ResultStatus, spec::ResultStatus::Success),
+              Item::structure(Tag::ResponsePayload, std::move(payload))})});
+    const auto bytes = answer.encode(Encoding::Ttlv);
+    return {bytes.begin(), bytes.end()};
+}
+
+class Answering : public CustomTransport {
+public:
+    explicit Answering(std::vector<Item> payload) : answer(created_with(std::move(payload))) {}
+
+private:
+    std::vector<std::uint8_t> answer;
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t>) override { return answer; }
+};
+
+class AnsweringAsync : public AsyncTransport {
+public:
+    explicit AnsweringAsync(std::vector<Item> payload)
+        : answer(created_with(std::move(payload))) {}
+
+private:
+    std::vector<std::uint8_t> answer;
+    void exchange(std::span<const std::uint8_t>, AsyncReply reply) override { reply.set(answer); }
+};
+
+/// An answer to Create without its Object Type, which is required.
+void an_answer_that_cannot_be_read_is_an_error() {
+    const Guard guard(Policy::from_yaml(kPolicy), Mode::Enforce);
+    const std::vector<Item> payload{Item::text(Tag::UniqueIdentifier, "K")};
+    const auto unread = [](const auto& body) {
+        try {
+            body();
+        } catch (const kmipkit::Error& why) {
+            KMIP_CHECK(why.kind() == ErrorKind::InvalidResponse);
+            return;
+        }
+        throw kmipkit::test::AssertionFailed("a key was made");
+    };
+    auto client = Client::over(std::make_unique<Answering>(payload));
+    unread([&] { (void)guard.create_key(client, "payments-dek", "cpp-untyped"); });
+    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+    unread([&] { (void)guard.create_key_async(pool, "payments-dek", "cpp-untyped").get(); });
+}
+
 /// A server that names the key it made with no identifier.
 void a_key_without_an_identifier_is_an_error() {
-    class Answering : public CustomTransport {
-    public:
-        explicit Answering(Item named) : id(std::move(named)) {}
-
-    private:
-        Item id;
-        std::vector<std::uint8_t> exchange(std::span<const std::uint8_t>) override {
-            const auto answer = Item::structure(
-                Tag::ResponseMessage,
-                {Item::structure(
-                     Tag::ResponseHeader,
-                     {Item::structure(
-                          Tag::ProtocolVersion,
-                          {Item::integer(Tag::ProtocolVersionMajor, 2),
-                           Item::integer(Tag::ProtocolVersionMinor, 1)}),
-                      Item::date_time(Tag::TimeStamp, std::int64_t{1'700'000'000}),
-                      Item::integer(Tag::BatchCount, 1)}),
-                 Item::structure(
-                     Tag::BatchItem,
-                     {Item::enumeration(Tag::Operation, spec::Operation::Create),
-                      Item::enumeration(Tag::ResultStatus, spec::ResultStatus::Success),
-                      Item::structure(
-                          Tag::ResponsePayload,
-                          {Item::enumeration(Tag::ObjectType, spec::ObjectType::SymmetricKey),
-                           id})})});
-            const auto bytes = answer.encode(Encoding::Ttlv);
-            return {bytes.begin(), bytes.end()};
-        }
-    };
     const Guard guard(Policy::from_yaml(kPolicy), Mode::Enforce);
     for (const Item& id :
          {Item::enumeration(Tag::UniqueIdentifier, spec::UniqueIdentifier::IDPlaceholder),
           Item::text(Tag::UniqueIdentifier, "")}) {
-        auto client = Client::over(std::make_unique<Answering>(id));
+        const std::vector<Item> payload{
+            Item::enumeration(Tag::ObjectType, spec::ObjectType::SymmetricKey), id};
+        auto client = Client::over(std::make_unique<Answering>(payload));
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key(client, "payments-dek", "cpp-unnamed");
+        });
+        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+        (void)fails(Status::Internal, [&] {
+            (void)guard.create_key_async(pool, "payments-dek", "cpp-unnamed").get();
         });
     }
     EncryptResponse answer{};
@@ -1376,6 +1412,7 @@ int main() {
           a_central_server_gives_a_whole_message_a_deadline},
 #endif
          {"what_cannot_cross_is_refused", what_cannot_cross_is_refused},
+         {"an_answer_that_cannot_be_read_is_an_error", an_answer_that_cannot_be_read_is_an_error},
          {"a_key_without_an_identifier_is_an_error", a_key_without_an_identifier_is_an_error},
          {"what_a_newer_library_says_is_not_lost", what_a_newer_library_says_is_not_lost},
          {"an_object_the_program_marked_itself_is_found_not_marked",

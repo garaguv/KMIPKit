@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <exception>
 #include <memory>
-#include <type_traits>
 #include <utility>
 
 #include "detail/access.hpp"
@@ -349,24 +348,6 @@ Created created(const CreateKeyPairResponse& response) {
         made(response.private_key_unique_identifier), made(response.public_key_unique_identifier)};
 }
 
-/// The same from the payload of the answer to a `Request`.
-template <typename Request>
-Created created_of(const Item& payload) {
-    const auto id = [&](Tag tag) {
-        const Item* field = payload.child(tag);
-        // A name or a reference, sent back as a text, could lead to another object.
-        const bool assigned = field != nullptr && (field->type() == ItemType::TextString ||
-                                                      field->type() == ItemType::Identifier);
-        const auto identifier = assigned ? field->as_text() : std::nullopt;
-        return made(Id::of(std::string(identifier.value_or(""))));
-    };
-    if constexpr (std::is_same_v<Request, CreateRequest>) {
-        return Created{id(Tag::UniqueIdentifier), std::nullopt};
-    } else {
-        return Created{id(Tag::PrivateKeyUniqueIdentifier), id(Tag::PublicKeyUniqueIdentifier)};
-    }
-}
-
 } // namespace
 
 Created Guard::create_key(
@@ -385,14 +366,12 @@ std::future<Created> Guard::create_key_async(
         auto promise = std::make_shared<std::promise<Created>>();
         auto future = promise->get_future();
         std::visit(
-            [&]<typename Request>(const Request& request) {
-                // The typed answer is read from the payload: no other call of the pool gives it to a
-                // function.
-                pool.send_raw_then(
+            [&](const auto& request) {
+                pool.send_then(
                     request, {}, detail::before(stop),
-                    [promise](Item payload) {
+                    [promise](const auto& response) {
                         try {
-                            promise->set_value(created_of<Request>(payload));
+                            promise->set_value(created(response));
                         } catch (...) {
                             promise->set_exception(std::current_exception());
                         }

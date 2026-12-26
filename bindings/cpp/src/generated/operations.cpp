@@ -1840,6 +1840,28 @@ std::future<ActivateResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ActivateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ActivateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Activate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ActivateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_activate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ActivateRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -1974,6 +1996,28 @@ template <>
 std::future<AddAttributeResponse> AsyncPool::send(
     const AddAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return add_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const AddAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(AddAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::AddAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<AddAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_add_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2117,6 +2161,28 @@ std::future<AdjustAttributeResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const AdjustAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(AdjustAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::AdjustAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<AdjustAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_adjust_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const AdjustAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -2253,6 +2319,28 @@ std::future<ArchiveResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ArchiveRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ArchiveResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Archive),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ArchiveResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_archive_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ArchiveRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -2386,6 +2474,28 @@ template <>
 std::future<CancelResponse> AsyncPool::send(
     const CancelRequest& request, const CallOptions& call, std::stop_token stop) {
     return cancel(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CancelRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CancelResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Cancel),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CancelResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_cancel_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2528,6 +2638,28 @@ std::future<CertifyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const CertifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CertifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Certify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CertifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_certify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const CertifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -2661,6 +2793,28 @@ template <>
 std::future<CheckResponse> AsyncPool::send(
     const CheckRequest& request, const CallOptions& call, std::stop_token stop) {
     return check(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CheckRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CheckResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Check),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CheckResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_check_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2798,6 +2952,28 @@ template <>
 std::future<CreateResponse> AsyncPool::send(
     const CreateRequest& request, const CallOptions& call, std::stop_token stop) {
     return create(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Create),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2939,6 +3115,28 @@ std::future<CreateCredentialResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const CreateCredentialRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateCredentialResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateCredential),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateCredentialResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_credential_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const CreateCredentialRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -3073,6 +3271,28 @@ template <>
 std::future<CreateGroupResponse> AsyncPool::send(
     const CreateGroupRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_group(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateGroupRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateGroupResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateGroup),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateGroupResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_group_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3224,6 +3444,28 @@ std::future<CreateKeyPairResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const CreateKeyPairRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateKeyPairResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateKeyPair),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateKeyPairResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_key_pair_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const CreateKeyPairRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -3358,6 +3600,28 @@ template <>
 std::future<CreateSplitKeyResponse> AsyncPool::send(
     const CreateSplitKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_split_key(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateSplitKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateSplitKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateSplitKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateSplitKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_split_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3498,6 +3762,28 @@ std::future<CreateUserResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const CreateUserRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateUserResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateUser),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateUserResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_user_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const CreateUserRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -3634,6 +3920,28 @@ template <>
 std::future<DeactivateResponse> AsyncPool::send(
     const DeactivateRequest& request, const CallOptions& call, std::stop_token stop) {
     return deactivate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DeactivateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DeactivateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Deactivate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DeactivateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_deactivate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3777,6 +4085,28 @@ template <>
 std::future<DecapsulateResponse> AsyncPool::send(
     const DecapsulateRequest& request, const CallOptions& call, std::stop_token stop) {
     return decapsulate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DecapsulateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DecapsulateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Decapsulate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DecapsulateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_decapsulate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3925,6 +4255,28 @@ std::future<DecryptResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const DecryptRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DecryptResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Decrypt),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DecryptResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_decrypt_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const DecryptRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -4066,6 +4418,28 @@ template <>
 std::future<DelegatedLoginResponse> AsyncPool::send(
     const DelegatedLoginRequest& request, const CallOptions& call, std::stop_token stop) {
     return delegated_login(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DelegatedLoginRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DelegatedLoginResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DelegatedLogin),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DelegatedLoginResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_delegated_login_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4211,6 +4585,28 @@ std::future<DeleteAttributeResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const DeleteAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DeleteAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DeleteAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DeleteAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_delete_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const DeleteAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -4349,6 +4745,28 @@ std::future<DeriveKeyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const DeriveKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DeriveKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DeriveKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DeriveKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_derive_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const DeriveKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -4482,6 +4900,28 @@ template <>
 std::future<DestroyResponse> AsyncPool::send(
     const DestroyRequest& request, const CallOptions& call, std::stop_token stop) {
     return destroy(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DestroyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DestroyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Destroy),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DestroyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_destroy_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4627,6 +5067,28 @@ std::future<DiscoverVersionsResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const DiscoverVersionsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DiscoverVersionsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DiscoverVersions),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DiscoverVersionsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_discover_versions_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const DiscoverVersionsRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -4767,6 +5229,28 @@ template <>
 std::future<EncapsulateResponse> AsyncPool::send(
     const EncapsulateRequest& request, const CallOptions& call, std::stop_token stop) {
     return encapsulate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const EncapsulateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(EncapsulateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Encapsulate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<EncapsulateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_encapsulate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4915,6 +5399,28 @@ std::future<EncryptResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const EncryptRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(EncryptResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Encrypt),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<EncryptResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_encrypt_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const EncryptRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -5053,6 +5559,28 @@ template <>
 std::future<ExportResponse> AsyncPool::send(
     const ExportRequest& request, const CallOptions& call, std::stop_token stop) {
     return export_object(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ExportRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ExportResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Export),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ExportResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_export_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5196,6 +5724,28 @@ std::future<GetResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const GetRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Get),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const GetRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -5332,6 +5882,28 @@ template <>
 std::future<GetAttributeListResponse> AsyncPool::send(
     const GetAttributeListRequest& request, const CallOptions& call, std::stop_token stop) {
     return get_attribute_list(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetAttributeListRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetAttributeListResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetAttributeList),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetAttributeListResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_attribute_list_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5475,6 +6047,28 @@ std::future<GetAttributesResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const GetAttributesRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetAttributesResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetAttributes),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetAttributesResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_attributes_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const GetAttributesRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -5614,6 +6208,28 @@ std::future<GetConstraintsResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const GetConstraintsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetConstraintsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetConstraints),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetConstraintsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_constraints_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const GetConstraintsRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -5747,6 +6363,28 @@ template <>
 std::future<GetUsageAllocationResponse> AsyncPool::send(
     const GetUsageAllocationRequest& request, const CallOptions& call, std::stop_token stop) {
     return get_usage_allocation(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetUsageAllocationRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetUsageAllocationResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetUsageAllocation),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetUsageAllocationResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_usage_allocation_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5893,6 +6531,28 @@ std::future<HashResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const HashRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(HashResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Hash),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<HashResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_hash_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const HashRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -6031,6 +6691,28 @@ std::future<ImportResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ImportRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ImportResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Import),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ImportResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_import_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ImportRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -6164,6 +6846,28 @@ template <>
 std::future<InteropResponse> AsyncPool::send(
     const InteropRequest& request, const CallOptions& call, std::stop_token stop) {
     return interop(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const InteropRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(InteropResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Interop),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<InteropResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_interop_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6306,6 +7010,28 @@ std::future<JoinSplitKeyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const JoinSplitKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(JoinSplitKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::JoinSplitKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<JoinSplitKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_join_split_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const JoinSplitKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -6443,6 +7169,28 @@ std::future<LocateResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const LocateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LocateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Locate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LocateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_locate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const LocateRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -6576,6 +7324,28 @@ template <>
 std::future<LogResponse> AsyncPool::send(
     const LogRequest& request, const CallOptions& call, std::stop_token stop) {
     return log(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const LogRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LogResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Log),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LogResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_log_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6722,6 +7492,28 @@ std::future<LoginResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const LoginRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LoginResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Login),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LoginResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_login_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const LoginRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -6856,6 +7648,28 @@ template <>
 std::future<LogoutResponse> AsyncPool::send(
     const LogoutRequest& request, const CallOptions& call, std::stop_token stop) {
     return logout(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const LogoutRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LogoutResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Logout),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LogoutResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_logout_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7001,6 +7815,28 @@ std::future<MACResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const MACRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(MACResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::MAC),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<MACResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_mac_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const MACRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -7143,6 +7979,28 @@ std::future<MACVerifyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const MACVerifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(MACVerifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::MACVerify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<MACVerifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_mac_verify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const MACVerifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -7280,6 +8138,28 @@ template <>
 std::future<ModifyAttributeResponse> AsyncPool::send(
     const ModifyAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return modify_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ModifyAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ModifyAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ModifyAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ModifyAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_modify_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7425,6 +8305,28 @@ std::future<NotifyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const NotifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(NotifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Notify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<NotifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_notify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const NotifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -7558,6 +8460,28 @@ template <>
 std::future<ObliterateResponse> AsyncPool::send(
     const ObliterateRequest& request, const CallOptions& call, std::stop_token stop) {
     return obliterate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ObliterateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ObliterateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Obliterate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ObliterateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_obliterate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7697,6 +8621,28 @@ std::future<ObtainLeaseResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ObtainLeaseRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ObtainLeaseResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ObtainLease),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ObtainLeaseResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_obtain_lease_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ObtainLeaseRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -7830,6 +8776,28 @@ template <>
 std::future<PingResponse> AsyncPool::send(
     const PingRequest& request, const CallOptions& call, std::stop_token stop) {
     return ping(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const PingRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PingResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Ping),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PingResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_ping_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7975,6 +8943,28 @@ std::future<PKCS11Response> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const PKCS11Request& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PKCS11Response)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::PKCS11),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PKCS11Response>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_pkcs11_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const PKCS11Request& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -8106,6 +9096,28 @@ template <>
 std::future<PollResponse> AsyncPool::send(
     const PollRequest& request, const CallOptions& call, std::stop_token stop) {
     return poll(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const PollRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PollResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Poll),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PollResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_poll_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8242,6 +9254,28 @@ template <>
 std::future<ProcessResponse> AsyncPool::send(
     const ProcessRequest& request, const CallOptions& call, std::stop_token stop) {
     return process(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ProcessRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ProcessResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Process),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ProcessResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_process_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8382,6 +9416,28 @@ template <>
 std::future<PutResponse> AsyncPool::send(
     const PutRequest& request, const CallOptions& call, std::stop_token stop) {
     return put(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const PutRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PutResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Put),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PutResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_put_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8548,6 +9604,28 @@ std::future<QueryResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const QueryRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(QueryResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Query),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<QueryResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_query_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const QueryRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -8693,6 +9771,28 @@ std::future<QueryAsynchronousRequestsResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const QueryAsynchronousRequestsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(QueryAsynchronousRequestsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::QueryAsynchronousRequests),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<QueryAsynchronousRequestsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_query_asynchronous_requests_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const QueryAsynchronousRequestsRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -8832,6 +9932,28 @@ std::future<ReCertifyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ReCertifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReCertifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReCertify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReCertifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_certify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ReCertifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -8968,6 +10090,28 @@ template <>
 std::future<ReKeyResponse> AsyncPool::send(
     const ReKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return re_key(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ReKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9116,6 +10260,28 @@ std::future<ReKeyKeyPairResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ReKeyKeyPairRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReKeyKeyPairResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReKeyKeyPair),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReKeyKeyPairResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_key_key_pair_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ReKeyKeyPairRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -9258,6 +10424,28 @@ std::future<ReProvisionResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const ReProvisionRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReProvisionResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReProvision),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReProvisionResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_provision_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const ReProvisionRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -9391,6 +10579,28 @@ template <>
 std::future<RecoverResponse> AsyncPool::send(
     const RecoverRequest& request, const CallOptions& call, std::stop_token stop) {
     return recover(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RecoverRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RecoverResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Recover),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RecoverResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_recover_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9529,6 +10739,28 @@ template <>
 std::future<RegisterResponse> AsyncPool::send(
     const RegisterRequest& request, const CallOptions& call, std::stop_token stop) {
     return register_object(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RegisterRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RegisterResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Register),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RegisterResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_register_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9671,6 +10903,28 @@ std::future<RevokeResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const RevokeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RevokeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Revoke),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RevokeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_revoke_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const RevokeRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -9805,6 +11059,28 @@ template <>
 std::future<RNGRetrieveResponse> AsyncPool::send(
     const RNGRetrieveRequest& request, const CallOptions& call, std::stop_token stop) {
     return rng_retrieve(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RNGRetrieveRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RNGRetrieveResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::RNGRetrieve),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RNGRetrieveResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_rng_retrieve_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9945,6 +11221,28 @@ std::future<RNGSeedResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const RNGSeedRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RNGSeedResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::RNGSeed),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RNGSeedResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_rng_seed_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const RNGSeedRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -10079,6 +11377,28 @@ template <>
 std::future<SetAttributeResponse> AsyncPool::send(
     const SetAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return set_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SetAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10221,6 +11541,28 @@ std::future<SetConstraintsResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const SetConstraintsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetConstraintsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetConstraints),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetConstraintsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_constraints_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const SetConstraintsRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -10360,6 +11702,28 @@ std::future<SetDefaultsResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const SetDefaultsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetDefaultsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetDefaults),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetDefaultsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_defaults_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const SetDefaultsRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -10493,6 +11857,28 @@ template <>
 std::future<SetEndpointRoleResponse> AsyncPool::send(
     const SetEndpointRoleRequest& request, const CallOptions& call, std::stop_token stop) {
     return set_endpoint_role(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SetEndpointRoleRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetEndpointRoleResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetEndpointRole),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetEndpointRoleResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_endpoint_role_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10635,6 +12021,28 @@ template <>
 std::future<SignResponse> AsyncPool::send(
     const SignRequest& request, const CallOptions& call, std::stop_token stop) {
     return sign(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SignRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SignResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Sign),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SignResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_sign_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10783,6 +12191,28 @@ std::future<SignatureVerifyResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const SignatureVerifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SignatureVerifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SignatureVerify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SignatureVerifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_signature_verify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const SignatureVerifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -10919,6 +12349,28 @@ template <>
 std::future<ValidateResponse> AsyncPool::send(
     const ValidateRequest& request, const CallOptions& call, std::stop_token stop) {
     return validate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ValidateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ValidateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Validate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ValidateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_validate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>

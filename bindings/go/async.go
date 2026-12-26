@@ -219,6 +219,7 @@ func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
 	if pending.ctx == nil {
 		pending.ctx = p.ctx
 	}
+	pending.self = pending
 	pending.functions = held.functions
 	pending.pool = held.pool
 	pending.user = cgo.NewHandle(pending)
@@ -241,8 +242,12 @@ type Pending struct {
 	// Done receives the Pending when it is answered.
 	Done chan *Pending
 
+	// self is itself: a copy of the struct, which go vet reports, cancels the same request.
+	self  *Pending
 	batch *sentBatch
 	raw   bool
+	// operation is that of GoOperation, which has no Request.
+	operation Operation
 	// into is the response the answer is written in, of the operation that
 	// was sent: not Response, which the program can change meanwhile. Nil if
 	// only the success matters.
@@ -280,6 +285,8 @@ func (p *Pending) String() string {
 	switch {
 	case p.Request != nil:
 		what = describeOperation(p.Request)
+	case p.operation != 0:
+		what = p.operation.String()
 	case p.retire:
 		what = "Retire"
 	case p.detected != nil:
@@ -349,6 +356,7 @@ func (p *Pending) madeIn() context.Context { return p.ctx }
 // the server may have done it. From 1.4.0 on: with an older kmipkit_c it does
 // nothing and returns false.
 func (p *Pending) Cancel() bool {
+	p = original(p.self, p)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	// The completion waits for mu, and so the pool is not freed meanwhile.
@@ -540,7 +548,7 @@ func (p *AsyncPool) GoOperation(operation Operation, payload []*Item, options *C
 	if _, err := contextOf(nil, p.ctx); err != nil {
 		return nil, err
 	}
-	pending := &Pending{Done: pendingChannel(done), raw: true}
+	pending := &Pending{Done: pendingChannel(done), raw: true, operation: operation}
 	return p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
 		request := a.vendorPayload(payload)
 		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {

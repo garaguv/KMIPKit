@@ -565,6 +565,56 @@ int main() {
             const std::lock_guard<std::mutex> lock(mutex);
             KMIP_CHECK_EQ(calls.back(), 0);
         }},
+        {"a_trace_context_may_destroy_the_pool_and_not_close_it", [&] {
+            Held held;
+            std::unique_ptr<AsyncPool> pool;
+            bool refused = false;
+            std::atomic<bool> destroy{false};
+            std::atomic<int> destroyed{0};
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     (void)error_of<InvalidArgumentError>([&] { pool->close(); });
+                     refused = true;
+                     return nullptr;
+                 },
+                 [&](const std::shared_ptr<void>&) -> std::shared_ptr<void> {
+                     if (destroy.exchange(false)) {
+                         pool.reset();
+                         destroyed.fetch_add(1);
+                     }
+                     return nullptr;
+                 }});
+            const auto seen = std::make_shared<Seen>();
+            pool = std::make_unique<AsyncPool>(
+                AsyncPool::over(std::make_unique<Carried>(seen, held.answer)));
+            pool->set_trace([](const TraceEvent&) {});
+            auto query = pool->query(query_operations());
+            set_trace_context({});
+            KMIP_CHECK(refused);
+            KMIP_CHECK(pool->is_open());
+            auto [request, reply] = held.asked.get_future().get();
+            // The next event is told on the thread of the library.
+            destroy = true;
+            answer_now(request, reply);
+            KMIP_CHECK(query.wait_for(std::chrono::seconds(20)) == std::future_status::ready);
+            (void)query.get();
+            KMIP_CHECK_EQ(destroyed.load(), 1);
+            for (int n = 0; n < 2000 && seen->destroyed == 0; ++n) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+            KMIP_CHECK_EQ(seen->destroyed.load(), 1);
+        }},
+        {"what_answers_a_function_is_the_typed_response", [&] {
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            std::promise<QueryResponse> answered;
+            pool.send_then(
+                query_operations(), {}, {},
+                [&](QueryResponse response) { answered.set_value(std::move(response)); },
+                [&](const std::exception_ptr& why) { answered.set_exception(why); });
+            KMIP_CHECK(!answered.get_future().get().operations.empty());
+            (void)error_of<InvalidArgumentError>(
+                [&] { pool.send_then(query_operations(), {}, {}, {}, {}); });
+        }},
         {"a_stop_token_abandons_a_request_in_flight", [&] {
             Held held;
             const auto seen = std::make_shared<Seen>();

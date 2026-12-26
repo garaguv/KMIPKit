@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -287,5 +288,34 @@ Settings get_settings(const kmip_settings& c);
 TraceEvent event_from_c(const kmip_event& ev);
 Profile profile_from_c(const kmip_profile* p);
 DetectedProfile detected_from_c(const kmip_detected* d);
+
+/// Fails if one of the two functions of `what` is empty: the answer would have nowhere to go.
+inline void require_both(
+    const char* what,
+    const std::function<void(std::exception_ptr)>& on_err,
+    bool has_on_ok) {
+    if (!has_on_ok || !on_err) {
+        throw InvalidArgumentError(std::string(what) + " needs on_ok and on_err");
+    }
+}
+
+/// What gives `on_ok` what `parse` makes of a response, or `on_err` why it cannot be read.
+template <typename Response, typename Parse>
+std::function<void(const void*)> parsed(
+    Parse parse,
+    std::function<void(Response)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    return [parse = std::move(parse), on_ok = std::move(on_ok), on_err = std::move(on_err)](
+               const void* raw) {
+        std::optional<Response> response;
+        try {
+            response.emplace(parse(raw));
+        } catch (...) {
+            on_err(std::current_exception());
+            return;
+        }
+        on_ok(std::move(*response));
+    };
+}
 
 } // namespace kmipkit::detail
