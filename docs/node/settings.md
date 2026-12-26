@@ -225,7 +225,8 @@ await client.createAesKey(256, {
 `new Batch({ ... })` takes the fields of a `Call` but `extensions` and
 `valuesAsGiven`, for its whole message, and `errorContinuation`: what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
-`CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
+`CONTINUE` or `UNDO`; KMIP's default is to stop). `once: true` refuses to send it a second time (from
+1.5.0 on). `batch.extensions(receipt,
 items)` gives fields of a vendor to one request. [Batches](batches.md).
 
 ## The fields of the request header

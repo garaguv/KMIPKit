@@ -64,7 +64,7 @@ import {
 } from 'kmipkit';
 
 async function keyToEncrypt(name: string): Promise<Buffer | null> {
-  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.STOP });
+  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.STOP, once: true });
   const located = batch.locate({ name });
   const checked = batch.check({
     uniqueIdentifier: Id.placeholder(),
