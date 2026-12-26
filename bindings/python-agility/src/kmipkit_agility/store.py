@@ -26,12 +26,14 @@ from .guard import Guard, Mode, fits
 from .policy import Policy, TrustedKey, keys_array
 
 
-def _ms(duration: timedelta | None) -> int:
+def _ms(duration: timedelta | None, *, for_ever: bool = False) -> int:
     """Milliseconds for the library; None and zero are 0, its default. A
-    negative duration is a `ValueError`."""
+    negative duration is a `ValueError` or, if it says `for_ever`, -1."""
     if not duration:
         return 0
     if duration < timedelta(0):
+        if for_ever:
+            return -1
         raise ValueError(f"a duration is negative: {duration}")
     # In whole numbers: seconds as a float are one less now and then.
     return max(1, duration // timedelta(milliseconds=1))
@@ -309,7 +311,8 @@ class Store(Owned):
             return out.value
 
     def guard(self, mode: Mode = Mode.ENFORCE) -> Guard:
-        """A guard of every policy of the store, in `mode`, which follows it."""
+        """A guard of every policy of the store, in `mode`, which follows it.
+        Without a mode it enforces; the other languages ask for it: give it."""
         number = whole(mode, "mode")
         with self._use() as handle:
             return Guard._of(made(lib().kmip_agility_store_guard, handle, number), self)

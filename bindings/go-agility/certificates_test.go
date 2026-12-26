@@ -102,8 +102,13 @@ func TestTheCBOMHasThemAndNeedsNoPolicy(t *testing.T) {
 			t.Errorf("no %s in %s", expected, cbom)
 		}
 	}
-	if _, err := keys.CBOMWith(&agility.CertificateInventory{}); !is(err, agility.StatusInvalidArgument) {
-		t.Errorf("certificates without their JSON: %v", err)
+	// Those there are now, and not those that were read.
+	found := must(agility.Certificates(ctx, client, 0, nil))
+	if again := must(keys.CBOMWith(&agility.CertificateInventory{Certificates: found.Certificates, Complete: true})); again != cbom {
+		t.Errorf("%s\nis not\n%s", again, cbom)
+	}
+	if none := must(keys.CBOMWith(&agility.CertificateInventory{Complete: true})); none != alone {
+		t.Errorf("%s\nis not\n%s", none, alone)
 	}
 	if _, err := keys.CBOMWith(nil); !is(err, agility.StatusInvalidArgument) {
 		t.Errorf("no certificates: %v", err)

@@ -2,6 +2,7 @@ package io.github.kmipkit.agility;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -81,6 +82,28 @@ public record InventoryCertificate(String uniqueIdentifier, List<String> names, 
     private List<Object> compared() {
         return Arrays.asList(uniqueIdentifier, names, state, subject, alternativeNames, issuer, serialNumber,
             notBefore, notAfter, publicKey, replacedBy, expiring, error);
+    }
+
+    /** What {@link #of} reads. */
+    Map<String, Object> json() {
+        Map<String, Object> json = new HashMap<>();
+        json.put("unique_identifier", uniqueIdentifier);
+        json.put("names", names);
+        json.put("state", Json.number(state));
+        json.put("subject", subject);
+        json.put("alternative_names", alternativeNames);
+        json.put("issuer", issuer);
+        json.put("serial_number", serialNumber);
+        json.put("not_before", notBefore == null ? null : notBefore.getEpochSecond());
+        json.put("not_after", notAfter == null ? null : notAfter.getEpochSecond());
+        json.put("public_key", publicKey);
+        json.put("replaced_by", replacedBy);
+        json.put("expiring", expiring);
+        json.put("error", error);
+        json.put("signature_algorithm", signatureAlgorithm);
+        json.put("key_algorithm", keyAlgorithm);
+        json.put("key_length", Json.number(keyLength));
+        return json;
     }
 
     static InventoryCertificate of(Map<?, ?> json) {

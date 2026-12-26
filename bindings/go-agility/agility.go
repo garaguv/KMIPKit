@@ -242,6 +242,14 @@ func (t *cstrings) milliseconds(name string, d time.Duration) C.uint64_t {
 	return milliseconds(d)
 }
 
+// limit is one that may have no limit, any negative one, which is -1 for C.
+func limit(d time.Duration) C.int64_t {
+	if d < 0 {
+		return -1
+	}
+	return C.int64_t(milliseconds(d))
+}
+
 func milliseconds(d time.Duration) C.uint64_t {
 	if d <= 0 {
 		return 0

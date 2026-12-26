@@ -227,7 +227,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `kmip_agility_rotate(client, guard, recipe, name, offset, &rotated, &agility_error, &error)` | Gives it new material. `offset` is null, or the seconds until the new key is *Active*. `rotated` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new key and, for a pair, its `public_key`; the `problems`; and the `json`, with the key replaced and the states. |
 | `kmip_agility_rotate_if_due(...)`, with the same arguments | The same if the key is older than the `rotate_every` of its recipe. If not, `KMIP_STATUS_OK` and `rotated.unique_identifier` is null. |
 | `kmip_agility_inventory(client, guard, page_size, &json, &agility_error, &error)` | Every key the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
-| `kmip_agility_inventory_export(json, format, &out, &agility_error)` | That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](../agility.md#the-inventory)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. From 1.1.0 on. |
+| `kmip_agility_inventory_export(json, format, &out, &agility_error)` | That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](../agility.md#the-inventory)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. The JSON is the program's: what it takes out of `keys`, or changes, is what is written. From 1.1.0 on. |
 
 They send with the program's client, so each request goes through its hook
 once. One of the two errors is set when they fail: `error` if sending failed,
@@ -401,7 +401,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `kmip_agility_certificates(client, within_seconds, page_size, &json, &agility_error, &error)` | The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
 | `kmip_agility_renew_certificate(client, &renewal, &renewed, &agility_error, &error)` | Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. A new certificate made by a *Certify* is named with `KMIP_AGILITY_RENEWING_SUFFIX` until it takes the name. |
-| `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server; the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
+| `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server; what each of the two is, if it is a *Reference* of KMIP 3.0 (`certificate_kind`, `public_key_kind`: `KMIP_ID_REFERENCE`, from 1.3.0 on); the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
 | `kmip_agility_certificates_start`, `kmip_agility_renewal_start` | The same a request at a time, for another client: go on with `kmip_agility_steps_next`. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -521,7 +521,7 @@ structures go in and out, each from its `_INIT` macro:
 | Structure | What it has |
 |---|---|
 | `kmip_agility_encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters`. Store all of it, and the old one until then. |
-| `kmip_agility_signature` | `public_key`, `signature` and `cryptographic_parameters`. |
+| `kmip_agility_signature` | `public_key`, `signature` and `cryptographic_parameters`; and `public_key_kind` (from 1.3.0 on): `KMIP_ID_REFERENCE` if the public key is a *Reference* of KMIP 3.0, 0 if not. `kmip_agility_encrypted` has `identifier_kind`. In a structure of a step, look at it only if its `size` reaches it. |
 
 Their parameters are a structure in TTLV, from `kmip_item_encode`: bytes to
 store as they are. Bytes that are null are not there.
@@ -1235,7 +1235,8 @@ Common Name of their certificates, and pushes each new version.
 | `kmip_agility_central_address`, `kmip_agility_central_port` | Where it listens: with port 0 asked for, the port given. |
 | `kmip_agility_central_refresh(central, &names, &error)` | Reads the folder now, as it does every `every_ms`, and pushes what changed; `names` (a `kmip_agility_strings`) are the policies with a new version. |
 | `kmip_agility_central_policies(central, &names, &identifiers, &error)` | The policies it gives, by name, and in the same places of the other `kmip_agility_strings` the *Unique Identifier* of the version of each. From 1.3.0 on. |
-| `kmip_agility_central_status(central, &json, &error)` | What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. |
+| `kmip_agility_central_status(central, &json, &error)` | What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. The header says its keys. |
+| `kmip_agility_status_has_trouble(json, &trouble, &error)` | Whether something in that JSON, or in the text of a `status.json`, needs a person: a problem, a program that no line of `clients.yaml` names, or a policy that a program refused. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not a status. From 1.3.0 on. |
 | `kmip_agility_central_clients(central, &json, &error)` | What it knows of each connection, those open and the last 256 that ended, a JSON array: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`, the last version of each policy sent: `policy`, `object` (its *Unique Identifier*), `answer` (`applied`, `refused`, `failed` or `kept`) and `why`. From 1.3.0 on. |
 | `kmip_agility_central_free(central)` | Stops it: the port is released, the connections that listen are closed. It does not wait for the threads of the other connections, which end at their next request or when their wait ends. |
 | `kmip_agility_validate(folder, clients_file, keys, count, state_folder, &mistakes, &error)` | Checks a folder as the server would publish it, without starting anything: one line per mistake, as a compiler writes them. |
@@ -1255,15 +1256,19 @@ once, or none, are `KMIP_STATUS_INVALID_ARGUMENT`:
 The library copies what it is given, and erases its copies of a key. One older
 than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`).
 
-Four more fields are those of [a listener](server-requests.md): which
-TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
-and how long a whole message may take:
+The others are those of [a listener](server-requests.md): which TLS it
+accepts (unset, TLS 1.2 or later with the default cipher suites), how long it
+waits, and how large a message may be:
 
 | Field | Default | What it does |
 |---|---|---|
 | `minimum_tls_version` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on. An older library ignores it and says nothing. |
 | `cipher_list`, `cipher_suites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `KMIP_STATUS_CONFIGURATION` from `kmip_agility_central_start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. An older library ignores both and says nothing. |
-| `message_timeout_ms` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.1.0 on. An older library ignores it and says nothing. |
+| `message_timeout_ms` | 0: 120 seconds, or `timeout_ms` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative, `(uint64_t)-1`, is no bound beyond `timeout_ms` for each read and write: from 1.3.0 on. The field is from 1.1.0 on: an older library ignores it and says nothing. |
+| `timeout_ms` | 0: 30 seconds | How long to wait for each read and write on a connection, and so for a program's next request. Negative: for ever. From 1.3.0 on, as the rows below: an older library refuses them. |
+| `accept_timeout_ms` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
+| `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
 
 A central server and a program of the same process that listens to it
 ([`central.c`](../../crates/kmipkit-agility-ffi/examples/central.c)):

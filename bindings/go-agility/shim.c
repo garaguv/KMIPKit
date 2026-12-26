@@ -39,6 +39,7 @@ static void *symbol(const char *name) {
 #pragma weak kmip_agility_central_policies
 #pragma weak kmip_agility_signing_key_sign_with
 #pragma weak kmip_agility_step_identifier_kind
+#pragma weak kmip_agility_status_has_trouble
 #define IF_PRESENT(name) (&name)
 #endif
 
@@ -67,7 +68,13 @@ int kmipkit_agility_go_from_130(void) {
            IF_PRESENT(kmip_agility_central_clients) != NULL &&
            IF_PRESENT(kmip_agility_central_policies) != NULL &&
            IF_PRESENT(kmip_agility_signing_key_sign_with) != NULL &&
-           IF_PRESENT(kmip_agility_step_identifier_kind) != NULL;
+           IF_PRESENT(kmip_agility_step_identifier_kind) != NULL &&
+           IF_PRESENT(kmip_agility_status_has_trouble) != NULL;
+}
+
+kmip_status kmipkit_agility_go_status_has_trouble(const char *json, bool *trouble,
+                                                  kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_status_has_trouble)(json, trouble, error);
 }
 
 kmip_status kmipkit_agility_go_inventory_start(uint32_t page_size, uint32_t version,

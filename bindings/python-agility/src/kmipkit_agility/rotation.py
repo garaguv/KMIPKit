@@ -278,8 +278,9 @@ class InventoryKey:
 @dataclass(frozen=True)
 class Inventory:
     """The `keys` a client sees; not `complete` if the server did not give
-    every key it says it has. `json` is the library's JSON of it, which
-    `csv()` and `cbom()` write out (from 1.2.0 on)."""
+    every key it says it has. `csv()` and `cbom()` write the `keys` there are
+    now, those a program left out or changed too (`dataclasses.replace`);
+    `json` is the library's JSON of it, as it was read (from 1.2.0 on)."""
 
     keys: list[InventoryKey]
     complete: bool
@@ -298,27 +299,32 @@ class Inventory:
         sent. From 1.2.0 on."""
         if certificates is None:
             return self._export(2)
-        from .renewal import CertificateInventory  # Here: it imports this module.
+        from .renewal import (  # Here: it imports this module.
+            CertificateInventory,
+            certificates_json,
+        )
 
         if not isinstance(certificates, CertificateInventory):
             raise TypeError(
                 f"certificates is a CertificateInventory, not {type(certificates).__name__}"
             )
-        if self.json is None or certificates.json is None:
-            raise ValueError("an inventory made without its JSON cannot be written out")
         needs_130("kmip_agility_inventory_cbom")
-        out, keys, others = c_void_p(), c_text(self.json), c_text(certificates.json)
+        out, keys, others = c_void_p(), c_text(self._now()), c_text(certificates_json(certificates))
         check(lambda error: lib().kmip_agility_inventory_cbom(keys, others, byref(out), error))
         return owned_text(out)
 
     def _export(self, format: int) -> str:
-        if self.json is None:
-            raise ValueError("an inventory made without its JSON cannot be written out")
         if not hasattr(lib(), "kmip_agility_inventory_export"):
             raise NotImplementedError("the kmipkit_agility_c library is older than 1.1.0")
-        out, given = c_void_p(), c_text(self.json)
+        out, given = c_void_p(), c_text(self._now())
         check(lambda error: lib().kmip_agility_inventory_export(given, format, byref(out), error))
         return owned_text(out)
+
+    def _now(self) -> str:
+        """The JSON the library reads, of the keys there are now."""
+        return json.dumps(
+            {"complete": self.complete, "keys": [_key_json(key) for key in self.keys]}
+        )
 
 
 def inventory(client: Client, page_size: int = 500) -> Inventory:
@@ -799,6 +805,18 @@ def inventory_of(value: dict[str, Any]) -> Inventory:
     return Inventory(
         [_inventory_key(key) for key in value["keys"]], value["complete"], json.dumps(value)
     )
+
+
+def _key_json(key: InventoryKey) -> dict[str, Any]:
+    said = {**vars(key)}
+    if key.made_under is MadeUnder.NOT_ASKED:
+        for name in ("made_under", "policies", "recipe", "today", "due"):
+            del said[name]
+        return said
+    said["made_under"] = key.made_under.value
+    said["policies"] = [vars(policy) for policy in key.policies]
+    said["today"] = {**vars(key.today), "rules": key.today.rules.value}
+    return said
 
 
 def _inventory_key(key: dict[str, Any]) -> InventoryKey:

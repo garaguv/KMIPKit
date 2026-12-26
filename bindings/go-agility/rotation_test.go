@@ -434,8 +434,13 @@ func TestTheInventory(t *testing.T) {
 		!strings.Contains(cbom, `"specVersion": "1.6"`) || !strings.Contains(cbom, `"bom-ref": "key:`+mine+`"`) {
 		t.Fatalf("%s\n%s", csv, cbom)
 	}
-	if _, err := (&agility.Inventory{}).CSV(); err == nil {
-		t.Fatal("an inventory without its JSON was written out")
+	// What is written is the Keys there are now, those a program left out or changed.
+	compromised := kmipkit.StateCompromised
+	changed := key
+	changed.Names, changed.State = []string{`an "other" é`}, &compromised
+	if csv := must((&agility.Inventory{Keys: []agility.InventoryKey{changed}, Complete: true}).CSV()); strings.Count(csv, "\n") != 2 ||
+		!strings.Contains(csv, `,"an ""other"" é",Compromised,AES,256,yes,`) {
+		t.Fatalf("%s", csv)
 	}
 	on.sent = nil
 	paged := must(on.guard.Inventory(on.ctx, on.client, &agility.InventoryOptions{PageSize: 1}))

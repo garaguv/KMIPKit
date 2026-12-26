@@ -28,6 +28,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 - A limit of 0 in the `ListenerConfig` of a central server is its default, as in the
   options of a `Client`: it refused every message.
+- Zero is the default of each time and number, as in the other languages, and not the smallest
+  value: `StoreBuilder::every` (no periodic refresh; it was one every 10 ms) and
+  `reconnect_between`, `CentralBuilder::every`, `ping_every`, `handshakes`,
+  `handshakes_per_address`, `handshake_timeout` and `max_connections`, and
+  `InventoryOptions::page_size` (500; it was 1).
 - The limit of TLS handshakes from one address of a central server counts an IPv6 one by
   its network of 64 bits: a machine has all the addresses of its own, and with them could
   take every handshake.

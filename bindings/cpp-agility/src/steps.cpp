@@ -347,14 +347,20 @@ Done done_of(const kmip_agility_step& step) {
             bytes_of(data->iv_counter_nonce),
             bytes_of(data->authenticated_encryption_tag),
             bytes_of(data->authenticated_encryption_additional_data),
-            item_of(data->cryptographic_parameters)};
+            item_of(data->cryptographic_parameters),
+            // An older library's has no kind.
+            fits<std::uint32_t>(data->size, offsetof(kmip_agility_encrypted, identifier_kind)) &&
+                data->identifier_kind == KMIP_ID_REFERENCE};
     }
     for (std::size_t index = 0; index < 2; ++index) {
         if (const kmip_agility_signature* signature = step.signatures[index]) {
             done.signatures[index] = KeySignature{
                 text(signature->public_key),
                 bytes_of(signature->signature).value_or(std::vector<std::uint8_t>{}),
-                item_of(signature->cryptographic_parameters)};
+                item_of(signature->cryptographic_parameters),
+                fits<std::uint32_t>(
+                    signature->size, offsetof(kmip_agility_signature, public_key_kind)) &&
+                    signature->public_key_kind == KMIP_ID_REFERENCE};
         }
         done.checks[index] = signature_check_of(step.checks[index], step.check_whys[index]);
     }
@@ -670,6 +676,7 @@ CEncrypted::CEncrypted(const Encrypted& data)
     : unique_identifier(c_text(data.unique_identifier)),
       parameters(c_item(data.cryptographic_parameters)) {
     c.unique_identifier = unique_identifier.c_str();
+    c.identifier_kind = c_kind(data.reference);
     c.data = c_bytes(std::span(data.data));
     c.iv_counter_nonce = c_bytes(data.iv_counter_nonce);
     c.authenticated_encryption_tag = c_bytes(data.authenticated_encryption_tag);

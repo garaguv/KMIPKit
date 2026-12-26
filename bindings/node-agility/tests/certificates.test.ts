@@ -102,7 +102,9 @@ test('the CBOM has them and needs no policy', async () => {
   const { subjectName, subjectPublicKeyRef } = its.certificateProperties as Record<string, string>;
   assert.equal(subjectName, 'CN=web.example.com, O=Example');
   assert.equal(subjectPublicKeyRef, `key:${web.publicKey}`);
-  assert.throws(() => keys.cbom({ ...found }), /without its JSON/);
+  // Those there are now, and not those that were read.
+  assert.equal(keys.cbom({ ...found }), keys.cbom(found));
+  assert.equal(keys.cbom({ ...found, certificates: [] }), alone);
   await assert.rejects(inventory(client, -1), RangeError);
 });
 

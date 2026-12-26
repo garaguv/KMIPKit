@@ -48,6 +48,7 @@ import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
@@ -626,6 +627,7 @@ class AgilityTest {
         write(policies, version(1, "DES"));
         Path clients = elsewhere.resolve("who.yaml");
         Files.writeString(clients, "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        CentralServer closed;
         try (CentralServer central = CentralServer.builder(policies, server.file("server.pem"),
                  server.file("server.key"), server.file("ca.pem"))
                  .address("127.0.0.1:0")
@@ -636,10 +638,42 @@ class AgilityTest {
                  .handshakes(4, 2)
                  .handshakeTimeout(Duration.ofSeconds(2))
                  .maxConnections(8)
+                 .messageTimeout(Duration.ofSeconds(-1))
+                 .timeout(Duration.ofSeconds(-1))
+                 .acceptTimeout(Duration.ofSeconds(-1))
+                 .maxMessageSize(1 << 20)
+                 .maxDepth(32)
                  .start()) {
-            assertFalse(central.status().isEmpty());
+            try (Client client = Client.connect(server.options().port(central.port()))) {
+                CentralStatus status = CentralStatus.of(central.status());
+                assertFalse(status.hasTrouble());
+                assertEquals("payments", status.policies().get(0).name());
+                assertEquals(1, status.policies().get(0).serial());
+                assertFalse(status.policies().get(0).deprecated());
+                assertEquals(List.of(), status.problems());
+                assertNotNull(client);
+            }
+            closed = central;
         }
-        assertTrue(Files.isRegularFile(elsewhere.resolve("state").resolve("status.json")));
+        // Of a server that is closed, those it had.
+        assertEquals("127.0.0.1:" + closed.port(), closed.address());
+        String written = Files.readString(elsewhere.resolve("state").resolve("status.json"));
+        assertFalse(CentralStatus.of(written).hasTrouble());
+        CentralStatus refused = CentralStatus.of("""
+            {"policies": [], "problems": [], "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": 3,
+             "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}
+            """);
+        assertTrue(refused.hasTrouble());
+        assertEquals(List.of(new CentralStatus.ClientStatus(1, "CN=a", "a", 3L, true, Instant.ofEpochSecond(10),
+            List.of(new CentralStatus.PolicyStanding("p", CentralStatus.State.REFUSED, "old")))), refused.clients());
+        assertEquals(AgilityException.INVALID_ARGUMENT,
+            assertThrows(AgilityException.class, () -> CentralStatus.of("{}")).status());
+        // A message too large for it: the limits are the listener's.
+        try (CentralServer small = CentralServer.builder(policies, server.file("server.pem"),
+                 server.file("server.key"), server.file("ca.pem"))
+                 .address("127.0.0.1:0").clients(clients).maxMessageSize(32).start()) {
+            assertThrows(KmipException.class, () -> Client.connect(server.options().port(small.port())));
+        }
     }
 
     /**

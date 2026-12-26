@@ -14,8 +14,9 @@ from itertools import count
 from typing import Any, NoReturn
 
 from kmipkit import Id, Item
+from kmipkit.constants import IdKind
 
-from ._ffi import lib
+from ._ffi import lib, needs_130
 from .errors import INVALID_ARGUMENT, AgilityError
 
 #: Whether this thread is in a listener, of whatever guard or store: `depth`.
@@ -236,6 +237,18 @@ def identifier_text(identifier: str | Id | None) -> str | None:
     """The identifier a server gave an object, or None: a reference, a name, a
     placeholder or an index is not one, nor is an empty text."""
     return identifier if isinstance(identifier, str) and identifier else None
+
+
+def named(identifier: str | Id | None, what: str) -> tuple[bytes | None, int]:
+    """`identifier` for the library: its text, and its `KMIP_ID_*`, 1 if it is
+    a *Reference* of KMIP 3.0. Another form of `Id` is a `ValueError`."""
+    if not isinstance(identifier, Id):
+        return c_text(identifier), IdKind.TEXT
+    if identifier.kind not in (IdKind.TEXT, IdKind.REFERENCE):
+        raise ValueError(f"{what} is an identifier or a reference, not a {identifier.kind.name}")
+    if identifier.kind == IdKind.REFERENCE:
+        needs_130("kmip_agility_status_has_trouble")  # an older one would take it for a text
+    return c_text(identifier.text), identifier.kind
 
 
 def read_item(address: int, length: int) -> Item:

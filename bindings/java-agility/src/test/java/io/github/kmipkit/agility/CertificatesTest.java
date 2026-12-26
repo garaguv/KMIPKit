@@ -98,8 +98,11 @@ class CertificatesTest {
             assertTrue(cbom.contains("\"subjectPublicKeyRef\": \"key:" + web.publicKey() + "\""), cbom);
             CertificateInventory made = new CertificateInventory(found.certificates(), true);
             assertEquals(found, made);
-            assertThrows(IllegalStateException.class, () -> keys.cbom(made));
+            // Those there are now, and not those that were read.
+            assertEquals(cbom, keys.cbom(made));
+            assertEquals(keys.cbom(), keys.cbom(new CertificateInventory(List.of(), true)));
         }
+        assertThrows(UnsupportedOperationException.class, () -> Native.require130(name -> Optional.empty(), "this"));
         assertThrows(UnsupportedOperationException.class, () -> Native.requireInventory(name -> Optional.empty()));
         assertThrows(UnsupportedOperationException.class, () -> Native.requireRecipe(name -> Optional.empty()));
     }

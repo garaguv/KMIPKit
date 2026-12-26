@@ -60,6 +60,9 @@ test('whether the KMS of a client can make the keys', async () => {
   const client = closing(await Client.connect(options(server)));
   const policy = Policy.fromYaml(ASKED);
   checkReport(await policy.check(client));
+  // It is sent with what the call says.
+  checkReport(await policy.check(client, { clientCorrelationValue: 'a check' }));
+  await assert.rejects(policy.check(client, { nope: 1 } as object), /has no field nope/);
   // The request passes the hook of the client, and its error is the client's.
   await client.setRequestHook(() => ({ refuse: 'not now' }));
   await assert.rejects(policy.check(client), (error) => {

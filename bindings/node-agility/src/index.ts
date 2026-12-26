@@ -22,7 +22,14 @@ export type {
   DeliveryAnswer,
   ValidateOptions,
 } from './central.ts';
-export { CentralServer, checkWithServer, deprecate, restore, validate } from './central.ts';
+export {
+  CentralServer,
+  checkWithServer,
+  deprecate,
+  restore,
+  statusHasTrouble,
+  validate,
+} from './central.ts';
 export type {
   CertificateInventory,
   CertificatesOptions,

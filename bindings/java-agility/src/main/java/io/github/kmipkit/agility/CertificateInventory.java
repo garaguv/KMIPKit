@@ -9,12 +9,13 @@ import java.util.Objects;
  *
  * @param certificates the certificates
  * @param complete false if the server did not give every certificate it says it has
- * @param json the library's JSON of it, for {@link Inventory#cbom(CertificateInventory)}; null if it was made
- *     without one (from 1.4.0 on)
+ * @param json the library's JSON of it, as it was read; null if it was made without one (from 1.4.0 on).
+ *     {@link Inventory#cbom(CertificateInventory)} does not look at it: it writes the {@code certificates}
+ *     there are
  */
 public record CertificateInventory(List<InventoryCertificate> certificates, boolean complete, String json) {
     /**
-     * An inventory without its JSON, as before 1.4.0: no CBOM can have it.
+     * An inventory of these certificates: some of those read, or as the program changed them.
      *
      * @param certificates the certificates
      * @param complete false if the server did not give every certificate it says it has
@@ -39,6 +40,12 @@ public record CertificateInventory(List<InventoryCertificate> certificates, bool
     @Override
     public int hashCode() {
         return Objects.hash(certificates, complete);
+    }
+
+    /** The JSON the library reads, of the certificates there are now. */
+    String written() {
+        return Json.write(Map.of("complete", complete, "certificates",
+            certificates.stream().map(InventoryCertificate::json).toList()));
     }
 
     static CertificateInventory of(String text) {

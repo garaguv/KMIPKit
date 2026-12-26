@@ -40,6 +40,15 @@ A change to the library adds a line under **Unreleased** in the same commit.
   policy it was sent, with its answer.
 - `kmip_agility_central_policies` gives the policies of a central server, by name, and the
   *Unique Identifier* of the version of each.
+- A central server takes the other settings of a listener (`kmip_agility_central_options`:
+  `timeout_ms`, `accept_timeout_ms`, `max_message_size` and `max_depth`), and a negative
+  `message_timeout_ms` is no bound for a whole message.
+- `kmip_agility_status_has_trouble` says whether something in the status of a central server
+  needs a person.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0: `identifier_kind` of `kmip_agility_encrypted`, `public_key_kind` of
+  `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
+  `kmip_agility_renewal`. The two first also say it of what a task gives.
 
 ### Fixed
 

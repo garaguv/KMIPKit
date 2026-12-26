@@ -178,7 +178,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client)`, `inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created()` and `replaced()`, a `Created` each; `state()`, `publicState()`, `replacedState()` and `replacedPublicState()`, read afterwards (null if one could not be read, or there is no public key); and `problems()`. |
 | `RotationProblem` | The `message()`, with the identifier of the key, and the `kind()`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys()`, and whether they are `complete()`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `uniqueIdentifier()`, `objectType()`, `names()`, `state()`, `algorithm()`, `length()`, `quantumSafe()` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `madeUnder()` (`IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), `policies()` and `recipe()` (those its mark names), `today()`, `due()` (null if it is not known) and `error()`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys()`, and whether they are `complete()`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `keys()` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier()`, `objectType()`, `names()`, `state()`, `algorithm()`, `length()`, `quantumSafe()` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `madeUnder()` (`IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), `policies()` and `recipe()` (those its mark names), `today()`, `due()` (null if it is not known) and `error()`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer()` (`ALLOWED`, `REFUSED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), the `policy()` and the `rule()` that refuse it, and `why()`. |
 | `MarkedPolicy` | The `name()`, `version()` and `serial()` (unsigned) of a policy in a mark. |
 
@@ -336,7 +336,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `Certificates.list(client, within)`, `list(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
 | `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name. |
-| `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
+| `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`; from 1.4.0 on, `signatureAlgorithm()` (its name in OpenSSL), `keyAlgorithm()` (that of its public key, its name in KMIP) and `keyLength()` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created()` and `replaced()`, an `InventoryCertificate` each, read afterwards; and the `problems()`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
 
@@ -435,7 +435,7 @@ What each does, and what to be careful with, in every language:
 | `guard.verifyDual(client, data, signatures)`, with a `VerifyOptions` too | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
 | `Encrypted` | All that *Decrypt* needs: `uniqueIdentifier()` of the key, `data()`, `ivCounterNonce()`, `authenticatedEncryptionTag()`, `authenticatedEncryptionAdditionalData()` and `cryptographicParameters()` (an `Item`). `Encrypted.of(answer, additionalData, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
 | `SignWith` | A `recipe()`, a `name()`, and `cryptographicParameters()` if needed. |
-| `KeySignature` | `publicKey()`, `signature()` and `cryptographicParameters()`. |
+| `KeySignature` | `publicKey()`, `signature()` and `cryptographicParameters()`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference()` says so, `id()` is the key as a request takes it, and `new KeySignature(Id.reference(key), signature, parameters)` makes one. An `Encrypted` has the same three. |
 | `SignatureCheck` | The `state()` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why()`. What a later library says and this package does not know is `UNKNOWN`. |
 
 Without options each is as safe as it can be:
@@ -1026,7 +1026,12 @@ version. `CentralServer.builder(folder, certificate, key, caFile)` sets
 the folder or `clients.yaml` cannot be published. It has `address()`,
 `port()`, `refresh()` (the names of the policies with a new version),
 `policies()` (a `PublishedPolicy` for each it gives, its `name()` and the
-`uniqueIdentifier()` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `Admin.validate`,
+`uniqueIdentifier()` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`).
+`CentralStatus.of(json)` reads it, or the text of a `status.json`: its
+`policies()`, its `clients()`, the `problems()`, and `hasTrouble()`, whether
+something needs a person: a problem, a program that no line of `clients.yaml`
+names (its `line()` is null), or a policy that a program refused (from 1.4.0
+on). A server that was closed still says its `address()` and its `port()`. `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands, and need no server:
 `Admin.validate(folder, clients, keys, state)` gives a line for each mistake
 of the folder, none if it can be published (`clients` and `state` may be
@@ -1054,15 +1059,20 @@ clients:
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
-Four more options are those of [a listener](server-requests.md): which
+The other options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
-and how long a whole message may take:
+and the limits of a message. Zero is the default of each, and of the durations
+and numbers above:
 
 | Setting | Default | What it does |
 |---|---|---|
 | `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if it is set. |
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if either is set. |
-| `messageTimeout(Duration)` | null: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if it is set. |
+| `timeout(Duration)` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `acceptTimeout(Duration)` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
+| `maxMessageSize(long)` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `maxDepth(long)` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if it is set. |
 
 A central server and a program of the same process that listens to it
 ([`CentralExample.java`](../../bindings/java-agility/examples/CentralExample.java)):
