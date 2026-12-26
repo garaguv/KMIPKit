@@ -5,7 +5,6 @@
 #include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
-#include <algorithm>
 #include <exception>
 #include <istream>
 #include <ostream>
@@ -91,6 +90,14 @@ extern "C" std::int32_t write_stream(void* context, const std::uint8_t* bytes, s
 }
 
 } // namespace
+/// A time of the settings as C takes it: 0 is off, and a negative one a mistake.
+std::uint64_t not_negative(std::chrono::milliseconds time) {
+    if (time.count() < 0) {
+        throw InvalidArgumentError("the time is negative");
+    }
+    return static_cast<std::uint64_t>(time.count());
+}
+
 
 namespace detail {
 struct EnvelopeState {
@@ -187,7 +194,7 @@ Envelope& Envelope::reuse_data_key(std::uint64_t messages, std::chrono::millisec
     auto function = KMIPKIT_C(kmip_envelope_set_reuse_data_key);
     const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
-    const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
+    const std::uint64_t ms = not_negative(time);
     check(function(open_handle(state_), messages, ms, &error), &error);
     return *this;
 }
@@ -204,7 +211,7 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
     auto function = KMIPKIT_C(kmip_envelope_set_cache_data_keys);
     const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
-    const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
+    const std::uint64_t ms = not_negative(time);
     check(function(open_handle(state_), entries, ms, &error), &error);
     return *this;
 }
