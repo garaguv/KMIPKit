@@ -3996,6 +3996,37 @@ kmip_status kmip_request_preview(
     kmip_error **error);
 
 /**
+ * `kmip_request_validate` for a request that would go through a client of
+ * the pool. It needs no connection: it neither opens one nor waits for
+ * one, sends nothing, and may be called from any thread.
+ *
+ * The request is checked for the version of KMIP the pool speaks: the one
+ * its first connection agreed on. Before the pool has opened one, it is the
+ * newest of `kmip_options.versions`, or of all of them if it says none.
+ * From 1.4.0 on.
+ */
+kmip_status kmip_pool_request_validate(
+    const kmip_pool *pool_pointer,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    kmip_error **error);
+
+/**
+ * `kmip_request_preview` for a request that would go through a client of
+ * the pool: like `kmip_pool_request_validate`, it needs no connection.
+ * `text` receives the message, for the caller to free with
+ * `kmip_string_free`. From 1.4.0 on.
+ */
+kmip_status kmip_pool_request_preview(
+    const kmip_pool *pool_pointer,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    char **text,
+    kmip_error **error);
+
+/**
  * Frees what a response structure points to and clears its `owner`. The
  * other fields are left as they were and must not be used afterwards.
  * `response` is a pointer to any `kmip_*_response`; null, a structure

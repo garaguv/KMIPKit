@@ -1541,6 +1541,8 @@ fn generate_c_names_cpp(
         ("kmip_async_detect_profile", "AsyncPool::detect_profile"),
         ("kmip_async_request_validate", "AsyncPool::validate_request"),
         ("kmip_async_request_preview", "AsyncPool::preview_request"),
+        ("kmip_pool_request_validate", "Pool::validate_request"),
+        ("kmip_pool_request_preview", "Pool::preview_request"),
         ("kmip_async_retire", "AsyncPool::retire"),
         ("kmip_async_batch_send", "Batch::send_async"),
         ("kmip_retire", "Client::retire"),

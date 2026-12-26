@@ -573,6 +573,12 @@ internal static unsafe partial class Native
     internal static partial uint kmip_request_preview(nint client, uint operation, nint request, nint call, nint text, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_request_validate(nint poolPointer, uint operation, nint request, nint call, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_request_preview(nint poolPointer, uint operation, nint request, nint call, nint text, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_response_free(nint response);
 
     [LibraryImport(LibraryName)]
@@ -1273,6 +1279,8 @@ internal static unsafe partial class Native
         "kmip_send_operation",
         "kmip_request_validate",
         "kmip_request_preview",
+        "kmip_pool_request_validate",
+        "kmip_pool_request_preview",
         "kmip_response_free",
         "kmip_batch_new",
         "kmip_batch_free",
