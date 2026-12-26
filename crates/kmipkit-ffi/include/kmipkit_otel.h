@@ -190,6 +190,9 @@ struct kmip_otel {
     opentelemetry::nostd::shared_ptr<opentelemetry::trace::Tracer> tracer;
     opentelemetry::nostd::unique_ptr<opentelemetry::metrics::Histogram<double>> calls;
     opentelemetry::nostd::unique_ptr<opentelemetry::metrics::Histogram<double>> waits;
+    /* While the two instruments are made. Not `mutex`: a collection takes that one with the lock of
+     * the meter, which adding a callback takes too. */
+    std::mutex making;
     std::mutex mutex;
     std::vector<kmip_otel_observation *> pools;
     opentelemetry::nostd::shared_ptr<opentelemetry::metrics::ObservableInstrument> count;
@@ -247,18 +250,23 @@ inline kmip_otel_observation *observe(
     try {
         auto observation = std::make_unique<kmip_otel_observation>(
             kmip_otel_observation{telemetry, name, pool, used, idle, most});
-        const std::lock_guard<std::mutex> lock(telemetry->mutex);
-        /* Made once: each instrument reads every pool observed. */
-        if (!telemetry->count) {
-            telemetry->count = telemetry->meter->CreateInt64ObservableUpDownCounter(
-                "kmip.client.connection.count",
-                "Connections of a pool, used or idle.",
-                "{connection}");
-            telemetry->most = telemetry->meter->CreateInt64ObservableUpDownCounter(
-                "kmip.client.connection.max", "The most connections a pool opens.", "{connection}");
-            telemetry->count->AddCallback(&observe_count, telemetry);
-            telemetry->most->AddCallback(&observe_most, telemetry);
+        {
+            const std::lock_guard<std::mutex> lock(telemetry->making);
+            /* Made once: each instrument reads every pool observed. */
+            if (!telemetry->count) {
+                telemetry->count = telemetry->meter->CreateInt64ObservableUpDownCounter(
+                    "kmip.client.connection.count",
+                    "Connections of a pool, used or idle.",
+                    "{connection}");
+                telemetry->most = telemetry->meter->CreateInt64ObservableUpDownCounter(
+                    "kmip.client.connection.max",
+                    "The most connections a pool opens.",
+                    "{connection}");
+                telemetry->count->AddCallback(&observe_count, telemetry);
+                telemetry->most->AddCallback(&observe_most, telemetry);
+            }
         }
+        const std::lock_guard<std::mutex> lock(telemetry->mutex);
         telemetry->pools.push_back(observation.get());
         return observation.release();
     } catch (...) {

@@ -169,6 +169,9 @@ private:
         opentelemetry::nostd::shared_ptr<opentelemetry::trace::Tracer> tracer;
         opentelemetry::nostd::unique_ptr<opentelemetry::metrics::Histogram<double>> calls;
         opentelemetry::nostd::unique_ptr<opentelemetry::metrics::Histogram<double>> waits;
+        /// While the two instruments are made. Not `mutex`: a collection takes that one with the lock
+        /// of the meter, which adding a callback takes too.
+        std::mutex making;
         std::mutex mutex;
         std::vector<std::shared_ptr<Observed>> pools;
         opentelemetry::nostd::shared_ptr<opentelemetry::metrics::ObservableInstrument> count;
@@ -249,7 +252,7 @@ private:
             }
         });
         {
-            const std::lock_guard<std::mutex> lock(state_->mutex);
+            const std::lock_guard<std::mutex> lock(state_->making);
             // Made once: each instrument reads every pool observed.
             if (!state_->count) {
                 state_->count = state_->meter->CreateInt64ObservableUpDownCounter(
@@ -263,8 +266,9 @@ private:
                 state_->count->AddCallback(&Telemetry::observe_count, state_.get());
                 state_->most->AddCallback(&Telemetry::observe_most, state_.get());
             }
-            state_->pools.push_back(entry);
         }
+        const std::lock_guard<std::mutex> lock(state_->mutex);
+        state_->pools.push_back(entry);
         return observation;
     }
 
