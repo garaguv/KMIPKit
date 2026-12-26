@@ -537,9 +537,7 @@ export function responseFromPoll<R extends Response>(
         .set('count', unread.length);
     }
     const response = keep.struct(SPECIFICATION.struct);
-    attempt(keep, (error) =>
-      lib().kmip_from_poll(c.address, operation, response.address, error),
-    );
+    attempt(keep, (error) => lib().kmip_from_poll(c.address, operation, response.address, error));
     const raw: Raw = [polled.rawTtlv, polled.rawJson, polled.rawXml];
     return takeResponse(Class, response, raw);
   });

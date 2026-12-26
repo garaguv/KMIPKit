@@ -315,8 +315,7 @@ void the_answer_of_poll_is_the_response_of_the_operation_polled() {
     constexpr auto vendor = static_cast<Tag>(0x540001);
     PollResponse polled{};
     polled.fields.push_back(Item::text(Tag::UniqueIdentifier, "made-1"));
-    polled.fields.push_back(Item::enumeration(
-        Tag::ObjectType, static_cast<std::uint32_t>(ObjectType::SymmetricKey)));
+    polled.fields.push_back(Item::enumeration(Tag::ObjectType, spec::ObjectType::SymmetricKey));
     polled.info.extensions.push_back(Item::integer(vendor, 7));
     polled.info.unread_attributes.push_back(Item::integer(Tag::State, 1));
     polled.info.raw_ttlv = Secret(std::vector<std::uint8_t>{1, 2});

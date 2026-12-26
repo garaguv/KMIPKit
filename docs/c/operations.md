@@ -209,6 +209,7 @@ if a `kmip_<operation>` function of the header is missing from the guide.
 | Taking an object out of use whatever its state | `kmip_retire`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, each in a message of its own ([shortcuts](shortcuts.md#retiring-an-object-kmip_retire)) |
 | A request with an *Asynchronous Indicator*, or with fields of a vendor | `kmip_send_with` and a `kmip_call` ([more than the fields of a request](messages.md#more-than-the-fields-of-a-request)) |
 | A check or a preview without sending | `kmip_request_validate`, `kmip_request_preview` ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
+| The answer of *Poll*, read as the response of the operation polled | `kmip_<operation>_from_poll` ([poll](operations/poll.md#basic-example)) |
 | The response as the server wrote it, unread | `kmip_send_raw`, or `kmip_async_send_raw` through an asynchronous pool ([diagnostics](diagnostics.md#the-payload-as-the-server-wrote-it)) |
 | An operation of a vendor, which has no structure in the header | Not possible through this header: `kmip_send` takes only the operations above. What a vendor adds *to* a standard operation is sent with `kmip_call.extensions` ([vendors](vendors.md)). |
 
