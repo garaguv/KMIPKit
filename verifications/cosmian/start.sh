@@ -20,6 +20,13 @@ answers() {
     timeout 3 bash -c "exec 3<>/dev/tcp/$1/$2" 2>/dev/null
 }
 
+# The port is open some seconds before the server speaks TLS: it is ready when
+# it gives its certificate.
+speaks_tls() {
+    timeout 3 openssl s_client -connect "$1:$2" </dev/null 2>/dev/null |
+        grep -q "BEGIN CERTIFICATE"
+}
+
 if [ -n "${KMIPKIT_START_UNLESS:-}" ]; then
     if answers "${KMIPKIT_START_UNLESS%:*}" "${KMIPKIT_START_UNLESS##*:}"; then
         echo "$KMIPKIT_START_UNLESS answers: stop that server before this one" >&2
@@ -36,7 +43,7 @@ docker run -d --name cosmian-kms \
     "$image" >/dev/null
 
 tries=0
-until answers 127.0.0.1 5696 && answers 127.0.0.1 9998; do
+until speaks_tls 127.0.0.1 5696 && speaks_tls 127.0.0.1 9998; do
     tries=$((tries + 1))
     if [ "$tries" -ge 60 ]; then
         echo "Cosmian KMS did not start:" >&2

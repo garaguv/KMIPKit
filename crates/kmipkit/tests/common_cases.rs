@@ -26,11 +26,12 @@ use kmipkit::protocol::operations::{
     DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item, message::RequestMessage};
-use kmipkit::spec::{CryptographicUsageMask, QueryFunction, SecretDataType, Tag};
+use kmipkit::spec::{CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
 use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
+use std::time::Duration;
 
 /// The fields of each `data` line of the case `name`.
 fn rows(name: &str) -> Vec<Vec<&'static str>> {
@@ -473,6 +474,28 @@ fn common_envelope_vectors() {
         valid += 1;
     }
     assert!(valid >= 8 && invalid >= 11, "{valid} {invalid}");
+}
+
+#[test]
+fn common_envelope_time_under_a_millisecond() {
+    let (mut client, shared) = in_memory();
+    shared.0.lock().unwrap().authenticates = true;
+    let created = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .send()
+        .unwrap();
+    let key = created.unique_identifier;
+    client.activate(&key).send().unwrap();
+    let envelope = Envelope::new(key.to_string()).reuse_data_key(200, Duration::from_micros(900));
+    for _ in 0..200 {
+        envelope.seal(&mut client, b"", b"").unwrap();
+    }
+    let encrypts = received(&shared)
+        .iter()
+        .filter(|message| message.batch_items[0].operation == Operation::Encrypt)
+        .count();
+    assert!((1..200).contains(&encrypts), "{encrypts}");
 }
 
 #[test]

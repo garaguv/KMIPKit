@@ -335,8 +335,7 @@ then It works, and what it wrote opens.
 
 case envelope_time_under_a_millisecond
 row Envelope encryption: values
-server any
-verify data-envelope Envelope: a data key used again for less than a millisecond
+server test
 except c,cpp 45
 do Seals 200 empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds.
 then It asks the server to encrypt less than 200 data keys: a short time is not none.

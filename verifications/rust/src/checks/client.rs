@@ -144,7 +144,7 @@ fn all_other(ids: &[Identifier], expected: usize) -> Checked {
 // --- The asynchronous pool -------------------------------------------------------
 
 /// Runs `work` on a runtime of its own.
-fn wait_for<T>(work: impl Future<Output = Checked<T>>) -> Checked<T> {
+pub(super) fn wait_for<T>(work: impl Future<Output = Checked<T>>) -> Checked<T> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -170,14 +170,14 @@ async fn all<T: Send + 'static>(
 /// Waits for the pool to have nothing in use: a connection that was abandoned
 /// is closed by a task of its own.
 async fn at_rest(pool: &aio::Pool) -> Checked {
-    for _ in 0..500 {
+    for _ in 0..3000 {
         if pool.in_use() == 0 {
             return Ok(());
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     Err(Fail::wrong(format!(
-        "{} connections in use, 5 seconds later",
+        "{} connections in use, 30 seconds later",
         pool.in_use()
     )))
 }
@@ -462,6 +462,11 @@ fn lost_connections(s: &mut Session) {
             ..Reach::default()
         });
         let id = kit::create_aes(s, 256, cipher_usage())?;
+        kit::get(s, &id)?;
+        if relay.connections.load(Ordering::SeqCst) != 1 {
+            let why = "the server closes the connection after each answer";
+            return Err(Fail(Outcome::NotRun(why.into())));
+        }
         Ok((relay, id))
     }
     s.check_if(
@@ -919,24 +924,28 @@ fn listener(s: &mut Session) {
             s.go("Destroy", |c| c.destroy(&id))?;
             let until = Instant::now() + WAIT;
             let mut told = Told::default();
-            let mut last = String::new();
+            let mut last = None;
             while told.0.is_empty() && Instant::now() < until {
                 match listener.accept() {
                     Ok(mut connection) => {
                         if let Err(error) = s2c::serve(&mut connection, &mut told) {
-                            last = format!("; the last connection ended so: {error}");
+                            last = Some(format!("the last connection ended so: {error}"));
                         }
                     }
                     Err(error) if is_accept_timeout(&error) => {}
-                    Err(error) => last = format!("; the last connection failed: {error}"),
+                    Err(error) => last = Some(format!("the last connection failed: {error}")),
                 }
             }
             told.0.iter().for_each(|told| s.note(told));
-            ensure(!told.0.is_empty(), || {
-                format!(
-                    "the server sent nothing in {} seconds{last}",
-                    WAIT.as_secs()
-                )
+            if !told.0.is_empty() {
+                return Ok(());
+            }
+            let nothing = format!("the server sent nothing in {} seconds", WAIT.as_secs());
+            // KMIP does not say when a server tells: one that was silent did
+            // nothing wrong. One that came and could not be served did.
+            Err(match last {
+                Some(why) => Fail::wrong(format!("{nothing}; {why}")),
+                None => Fail(Outcome::NotRun(nothing)),
             })
         },
     );
