@@ -20,13 +20,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
+([the list](../../docs/cpp/stability.md)).
+
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`comment(text)`, `usage_limits(value)`...), and what reads it (`comment()`, `usage_limits()`...), with
   no tag
   ([docs/cpp/requests.md](../../docs/cpp/requests.md#every-attribute-by-its-name)).
-What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
-([the list](../../docs/cpp/stability.md)).
-
 - `Item::decode_with`: an item read within limits of the program's own, the most bytes and
   the deepest nesting; `Item::describe(const Naming&)`: the text of an item with what is a
   vendor's by its name; and `ListenerOptions::verifies_clients()`, whether the options ask
