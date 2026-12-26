@@ -70,9 +70,10 @@ a certificate of CN=web.example.com, issued by CN=Example CA
 gunicorn, `requests` or `httpx`: `SSLContext.load_cert_chain` reads the key from a file, and
 there is no other way in. pyOpenSSL copies the key, and cannot either.
 
-The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux. `ssl` is OpenSSL, so
-what [nginx](../pkcs11.md#nginx) needs is enough: `openssl.cnf` with the provider, and the PEM file that
-has the address of the key.
+The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows.
+`ssl` is OpenSSL, and the module is [a provider of OpenSSL](../pkcs11.md#as-a-provider-of-openssl) from
+1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of
+the key.
 
 ```python
 import ssl
@@ -82,7 +83,10 @@ context.load_cert_chain("web.pem", "web.key")  # web.key has the address, not th
 ```
 
 Start Python with the variables `KMIP_CONFIG` and `OPENSSL_CONF`. Nothing of the package `kmipkit` is used.
-It needs a Python that uses the OpenSSL 3 of the system, as those of a Linux distribution and the
-official images of Docker do. [A whole server](../../crates/kmipkit-pkcs11/tests/servers/server.py) is tried in every change of the module, with keys of RSA and of EC.
+It needs a Python with OpenSSL 3 or later: those of a Linux distribution, the official images of Docker,
+and those of python.org from 3.11 on. **The Python 3.10 of python.org cannot**: it has OpenSSL 1.1.1.
+`python -c "import ssl; print(ssl.OPENSSL_VERSION)"` says it. [A whole server](../../crates/kmipkit-pkcs11/tests/servers/server.py) is tried in every change of the module, with keys of RSA and of EC.
 
-On Windows and macOS the project has not tried it. The other way is a proxy in front that ends TLS.
+On Windows and macOS it is tried in every change too, with the Python of python.org
+([`provider.rs`](../../crates/kmipkit-pkcs11/tests/provider.rs)). The other way is a proxy in front that
+ends TLS.

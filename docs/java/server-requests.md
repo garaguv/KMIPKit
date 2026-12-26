@@ -280,7 +280,8 @@ class HandshakeApart {
 `accept()` that waits is interrupted within a few milliseconds (the library
 looks every 10 ms), whatever the accept timeout, and throws a
 `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after
-it. `close()` waits for that `accept()` to return, then releases the port.
+it. `close()` waits for that `accept()` to return, then releases the port,
+and `listener.isClosed()` is true from then on.
 The connections already accepted are not touched: `connection.close()`,
 from another thread, ends its `serve`, which throws a `KmipException` of the
 kind `CONNECTION` at once (or when the handler's function it is in returns),

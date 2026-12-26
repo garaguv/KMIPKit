@@ -8,17 +8,17 @@ KMIP is there, and **each signature is one *Sign***.
 | Language | What you get | TLS with it |
 |---|---|---|
 | [Rust](rust/platform-keys.md) | `SigningKey`, and an example with the traits of rustls to copy | Yes: rustls |
-| [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | With GnuTLS, Mbed TLS, BoringSSL, AWS-LC or s2n; OpenSSL, with [PKCS#11](#openssl-and-what-uses-it) |
+| [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](#openssl-and-what-uses-it) |
 | [Java](java/platform-keys.md) | A `PrivateKey`, a JCA provider and a `KeyManager` | Yes: `SSLContext` |
-| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa` | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `SslStream` does not take these classes |
+| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa` | Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](#openssl-and-what-uses-it) |
 | [C++](cpp/platform-keys.md) | `KmipKey`, as in C | As in C |
 | [Python](python/platform-keys.md) | The private keys of `cryptography`, with `kmipkit[cryptography]` | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `ssl` does not take these objects |
 | [Go](go/platform-keys.md) | A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter` | Yes: `crypto/tls` |
 | [Node.js](node/platform-keys.md) | `KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `node:tls` does not take it |
 
 In all of them certificates, certificate requests and revocation lists can be signed,
-if there is a library that makes them. The examples of Rust, Java and Go are a TLS
-server, and print this:
+if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called
+`tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:
 
 <!-- output: tls_key -->
 ```text
@@ -131,12 +131,16 @@ OpenSSL takes no key from a program: its keys come from a *provider*. Everything
 it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on
 Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`.
 
-The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`, from 1.3.0 on) with the
-[provider of PKCS#11 for OpenSSL](https://github.com/latchset/pkcs11-provider). The key
-is an address, `pkcs11:token=default;object=web;type=private`, and also a PEM file that
-has that address, which any program that reads its key from a file takes without
-knowing. It has RSA and EC keys, and not Ed25519. It is all configuration, and works on
-the systems that have the provider: on Linux it is a package of the distribution.
+The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a
+[provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl), on Linux, macOS and Windows. The key is then
+a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that
+reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all
+configuration.
+
+.NET and the command `openssl` want the address and not the file. They need
+[pkcs11-provider](https://github.com/latchset/pkcs11-provider) between OpenSSL and the module, on Linux,
+where it is a package of the distribution. [Which one takes each
+program](pkcs11.md#which-provider).
 
 Each guide says how: [Python](python/platform-keys.md#tls), [Node.js](node/platform-keys.md#tls),
 [C#](csharp/platform-keys.md#tls-on-linux) and [nginx](pkcs11.md#nginx).

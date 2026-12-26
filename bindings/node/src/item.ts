@@ -59,6 +59,14 @@ export function withBuffer(fill: (buffer: Pointer, arena: Arena) => void): Buffe
   });
 }
 
+/** The limits `Item.decode` reads within: 0, or left out, is the default of each. */
+export interface DecodeLimits {
+  /** The most bytes read, in the three encodings. Default: 16 MiB. */
+  maxMessageSize?: number | undefined;
+  /** The deepest nesting. Default: 64 levels; at most 128, more is taken as 128. */
+  maxDepth?: number | undefined;
+}
+
 /** How names are written and read in JSON and XML, besides those of the specification. */
 export interface Naming {
   /** The products (`vendorProduct`) whose names are understood when reading. */
@@ -327,25 +335,44 @@ export class Item {
     );
   }
 
-  /** Reads an item from TTLV, or from the text of JSON or XML in UTF-8. */
-  static decode(data: Uint8Array, encoding: Encoding = Encoding.TTLV, naming?: Naming): Item {
+  /** Reads an item from TTLV, or from the text of JSON or XML in UTF-8: TTLV of any size, and JSON
+   * and XML up to 16 MiB, nested up to 64 levels.
+   *
+   * For data the program does not trust, `limits` says the most bytes read, in the three encodings,
+   * and the deepest nesting (at most 128): what is beyond either fails with `InvalidArgument`, as
+   * anything else that cannot be read. One of the two left out, or 0, is its default: 16 MiB, 64
+   * levels. It needs kmipkit_c 1.4.0. */
+  static decode(
+    data: Uint8Array,
+    encoding: Encoding = Encoding.TTLV,
+    naming?: Naming,
+    limits?: DecodeLimits,
+  ): Item {
     const given = bytes(data, 'the data');
     const as = number(encoding, 'uint32_t', 'the encoding');
+    const size = number(limits?.maxMessageSize ?? 0, 'size_t', 'maxMessageSize');
+    const depth = number(limits?.maxDepth ?? 0, 'size_t', 'maxDepth');
     return withArena((arena) => {
       const out = arena.cell('p');
       const at = arena.bytes(given);
-      attempt(arena, (error) =>
-        naming === undefined
+      const names = naming === undefined ? null : namingToC(naming, arena);
+      attempt(arena, (error) => {
+        if (size !== 0 || depth !== 0) {
+          return lib().kmip_item_decode_with(
+            as,
+            at,
+            given.length,
+            names,
+            size,
+            depth,
+            out.address,
+            error,
+          );
+        }
+        return names === null
           ? lib().kmip_item_decode(as, at, given.length, out.address, error)
-          : lib().kmip_item_decode_naming(
-              as,
-              at,
-              given.length,
-              namingToC(naming, arena),
-              out.address,
-              error,
-            ),
-      );
+          : lib().kmip_item_decode_naming(as, at, given.length, names, out.address, error);
+      });
       return Item.own(out.get('value'));
     });
   }
@@ -500,9 +527,21 @@ export class Item {
   /** The item as text for a person: names instead of numbers, one item per line (a line break in a
    * text is written `\n`). What may be a secret is hidden: every Byte String and Big Integer, what
    * a credential holds but for who it is for, and the texts and numbers that stand where a secret
-   * goes. */
-  describe(): string {
-    return takeText(lib().kmip_item_describe(this.handle)) ?? '';
+   * goes.
+   *
+   * With `naming`, what is of the products in its `vendors` is written by its name instead of its
+   * number; nothing else of it is looked at. That needs kmipkit_c 1.4.0, and a product the library
+   * does not know is a `TypeError`. */
+  describe(naming?: Naming): string {
+    if (naming === undefined) return takeText(lib().kmip_item_describe(this.handle)) ?? '';
+    return withArena((arena) => {
+      const names = namingToC(naming, arena);
+      const described = takeText(lib().kmip_item_describe_naming(this.handle, names));
+      if (described === null) {
+        throw new TypeError('Naming.vendors: the library knows no product called so');
+      }
+      return described;
+    });
   }
 
   /** The item in TTLV, or the text of JSON or XML in UTF-8. */

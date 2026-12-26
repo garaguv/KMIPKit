@@ -1146,3 +1146,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0061. Bring your own key: the KMS wraps it for the cloud, in one function without options](../decisions/0061-bring-your-own-key.md)
   - [0062. Moving the keys of a server to another: a transfer, in one function of the core](../decisions/0062-moving-keys-between-servers.md)
   - [0063. The Node.js binding: an addon in C that loads the C library, and promises](../decisions/0063-the-node-binding.md)
+  - [0064. The PKCS#11 module is also a provider of OpenSSL](../decisions/0064-openssl-provider.md)

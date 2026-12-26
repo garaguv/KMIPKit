@@ -55,7 +55,9 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
     //    stored.
     let plaintext = b"the payroll of December";
     let stored = client.encrypt(old, &plaintext[..]).send()?;
-    let ciphertext = stored.data.expect("the server returns the ciphertext");
+    let ciphertext = stored
+        .data
+        .ok_or_else(|| common::missing("the ciphertext"))?;
 
     // 2. One message: decrypt with the old key, and encrypt with the new one
     //    what that decrypt produced. `Data::OutputOf` names the output of
@@ -83,7 +85,9 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
     println!("the plaintext came back: {}", came_back.is_some());
     // Store what decrypting it needs: the ciphertext, its IV and its tag.
     let rewrapped = results.get(&encrypted)?;
-    let new_ciphertext = rewrapped.data.expect("the new ciphertext");
+    let new_ciphertext = rewrapped
+        .data
+        .ok_or_else(|| common::missing("the new ciphertext"))?;
     println!(
         "encrypted again with the new key: {} bytes",
         new_ciphertext.len()
@@ -98,8 +102,12 @@ fn example(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<()
             request.authenticated_encryption_tag = rewrapped.authenticated_encryption_tag;
         })
         .send()?;
-    let opened = opened.data.expect("the server returns the plaintext");
-    assert_eq!(&opened[..], plaintext);
+    let opened = opened
+        .data
+        .ok_or_else(|| common::missing("the plaintext"))?;
+    if opened[..] != plaintext[..] {
+        return Err(common::missing("the same plaintext"));
+    }
     println!("the new key opens it: {}", String::from_utf8_lossy(&opened));
     Ok(())
 }

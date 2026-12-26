@@ -577,6 +577,35 @@ public final class Item {
     }
 
     /**
+     * {@link #describe()} with the items and values of the products in the
+     * vendors of {@code naming} by their names instead of their numbers;
+     * nothing else of it is looked at, and null is {@link #describe()}. From
+     * 1.4.0 on.
+     *
+     * @param naming whose names, or null
+     * @return the text
+     * @throws IllegalArgumentException if the library knows no product called
+     *     as one of the vendors
+     * @throws UnsupportedOperationException with a native library older than
+     *     1.4.0
+     */
+    public String describe(Naming naming) {
+        if (naming == null) {
+            return describe();
+        }
+        MemorySegment pointer = toNative();
+        try (Marshal marshal = new Marshal()) {
+            String described = Read.ownedText(Native.kmip_item_describe_naming(pointer, naming.write(marshal)));
+            if (described == null) {
+                throw new IllegalArgumentException("Naming.vendors: the library knows no product called so");
+            }
+            return described;
+        } finally {
+            Native.kmip_item_free(pointer);
+        }
+    }
+
+    /**
      * The item in an encoding: the bytes of TTLV, or the UTF-8 text of JSON or
      * XML, with the names of the specification only.
      *
@@ -644,6 +673,41 @@ public final class Item {
             MemorySegment names = naming == null ? MemorySegment.NULL : naming.write(marshal);
             int status = Native.kmip_item_decode_naming(
                 encoding.number(), marshal.cBytes(bytes), bytes.length, names, out, error);
+            KmipException.check(status, error);
+            return owned(out.get(ADDRESS, 0), "the decoded item");
+        }
+    }
+
+    /**
+     * Reads an item from an encoding within limits, for bytes the program
+     * does not trust. {@link #decode(Encoding, byte[])} reads TTLV of any
+     * size, and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0
+     * on.
+     *
+     * @param encoding the encoding
+     * @param bytes the bytes of TTLV, or the UTF-8 text of JSON or XML
+     * @param naming the names, or null for those of the specification only
+     * @param maxMessageSize the most bytes read, in the three encodings; 0:
+     *     the default, 16 MiB
+     * @param maxDepth the deepest nesting; 0: the default, 64 levels. At most
+     *     128: more is taken as 128
+     * @return the item
+     * @throws KmipException if it is not an item in that encoding, or is
+     *     beyond a limit
+     * @throws IllegalArgumentException if a limit is negative
+     * @throws UnsupportedOperationException with a native library older than
+     *     1.4.0
+     */
+    public static Item decode(Encoding encoding, byte[] bytes, Naming naming, long maxMessageSize, long maxDepth) {
+        if (maxMessageSize < 0 || maxDepth < 0) {
+            throw new IllegalArgumentException("a limit is not negative: 0 is its default");
+        }
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment out = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            MemorySegment names = naming == null ? MemorySegment.NULL : naming.write(marshal);
+            int status = Native.kmip_item_decode_with(
+                encoding.number(), marshal.cBytes(bytes), bytes.length, names, maxMessageSize, maxDepth, out, error);
             KmipException.check(status, error);
             return owned(out.get(ADDRESS, 0), "the decoded item");
         }
