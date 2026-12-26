@@ -53,7 +53,7 @@ import java.util.List;
 public final class Agility {
     private Agility() {}
 
-    private static final Area AREA = Area.AGILITY;
+    private static final Area AREA = Area.ROTATION;
 
     /** The plaintext the checks encrypt. */
     private static final byte[] PLAINTEXT = Kit.text("kmipkit crypto-agility");

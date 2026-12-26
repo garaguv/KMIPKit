@@ -11,10 +11,12 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.ObliterateRequest;
+import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.RecoverRequest;
 import io.github.kmipkit.Request;
 import io.github.kmipkit.Response;
 import io.github.kmipkit.RevokeRequest;
+import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.State;
@@ -55,8 +57,10 @@ public final class Session {
     private List<String> notes = new ArrayList<>();
     /** For names. */
     private int counter;
-    /** Whether the last check ran (--only skips some). */
+    /** Whether the last check ran (--suite and --only skip some). */
     private boolean ran;
+    /** The operations the server lists in Query, by their names, once asked. */
+    private List<String> operations;
     /** Objects that could not be destroyed. */
     private final List<String> leftBehind = new ArrayList<>();
 
@@ -412,21 +416,37 @@ public final class Session {
      * way's failure is a note if it was another.
      *
      * @param area the table
-     * @param row its row; --only skips the checks whose row does not contain it
+     * @param row its row; --suite and --only skip some
      * @param variant what is tried for that row
      * @param sent the requests of the check, for the detail list
      * @param body the check
      */
     public void check(Area area, String row, String variant, String sent, Body body) {
-        String only = Options.option("only");
-        ran = only == null || row.contains(only);
+        checkIf(area, row, variant, sent, List.of(), body);
+    }
+
+    /**
+     * A check that cannot be done without {@code needs}, each an option of the
+     * run (--to-host) or an operation of the server (Re-key). If one is not
+     * there it is not run, and the record says which.
+     */
+    public void checkIf(Area area, String row, String variant, String sent, List<String> needs, Body body) {
+        ran = Options.asks(area, row);
         if (!ran) {
             return;
         }
+        String why = lacks(needs);
+        if (why != null) {
+            notRun(area, row, variant, sent, why);
+            return;
+        }
         notes = new ArrayList<>();
+        int left = leftBehind.size();
         Outcome result = attempt(body);
-        // What the standard does not have in this version, no option adds.
-        if (!result.isPass() && result.kind() != Outcome.Kind.NOT_IN_VERSION) {
+        // What the standard does not have in this version, no option adds; nor
+        // what the server lacks. Nor what was left other than it was: a second
+        // time would take it for what there was.
+        if (!result.isPass() && result.counts() && leftBehind.size() == left) {
             cleanUp();
             notes = new ArrayList<>();
             way = Way.FLEXIBLE;
@@ -456,12 +476,58 @@ public final class Session {
         cleanUp();
     }
 
+    /** Records that a check was not run, and why. */
+    public void notRun(Area area, String row, String variant, String sent, String why) {
+        ran = Options.asks(area, row);
+        if (!ran) {
+            return;
+        }
+        Outcome result = Outcome.notRun(why);
+        System.out.println("[" + config.label() + "] " + row + " / " + variant + ": " + result.text());
+        records.add(new Record(area, row, variant, sent, config, result, List.of()));
+    }
+
+    /**
+     * What is not there of what a check needs, as a sentence; null if nothing
+     * is. The options first, since whoever runs this can give them.
+     */
+    private String lacks(List<String> needs) {
+        List<String> options = needs.stream()
+            .filter(need -> need.startsWith("--") && Options.option(need.substring(2)) == null).toList();
+        if (!options.isEmpty()) {
+            return "needs " + String.join(" and ", options);
+        }
+        List<String> operations = needs.stream().filter(need -> !need.startsWith("--")).toList();
+        if (operations.isEmpty()) {
+            return null;
+        }
+        List<String> listed = listedOperations();
+        List<String> missing = operations.stream().filter(name -> !listed.contains(name)).toList();
+        // The server does not say: everything is tried.
+        return listed.isEmpty() || missing.isEmpty() ? null
+            : "the server has no " + String.join(", no ", missing) + ", as Query says";
+    }
+
+    /** The operations of Query, by their names in KMIP; none if the server does not say. */
+    private List<String> listedOperations() {
+        if (operations == null) {
+            operations = List.of();
+            try (Client asking = config.connect(Way.FLEXIBLE, Reach.RUN)) {
+                operations = asking.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)))
+                    .operations().stream().map(operation -> Kit.enumName(Tag.OPERATION, operation)).toList();
+            } catch (KmipException e) {
+                // It does not say.
+            }
+        }
+        return operations;
+    }
+
     /**
      * Records, for another row, the outcome the last check had: one exchange
      * can be the evidence for two tables.
      */
     public void also(Area area, String row) {
-        if (!ran || records.isEmpty()) {
+        if (!ran || records.isEmpty() || !Options.asksRow(Catalogue.tableOf(area), row)) {
             return;
         }
         Record last = records.get(records.size() - 1);

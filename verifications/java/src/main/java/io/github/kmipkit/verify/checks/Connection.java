@@ -32,10 +32,6 @@ import java.util.Optional;
  */
 public final class Connection {
     private static final Area AREA = Area.CONNECTION;
-    /** Whether the line that the IPv6 check is not tried was printed. */
-    private static boolean said;
-    /** The same, for the check of X25519MLKEM768. */
-    private static boolean saidPq;
 
     private Connection() {}
 
@@ -65,19 +61,15 @@ public final class Connection {
                         () -> "the connection agreed on " + agreed);
                 });
         } else {
-            String only = Options.option("only");
-            if ((only == null || "TLS 1.3 with X25519MLKEM768".contains(only)) && !saidPq) {
-                saidPq = true;
-                System.out.println("TLS 1.3 with X25519MLKEM768: not tried: this OpenSSL is older than 3.5");
-            }
+            s.notRun(AREA, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
+                "Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only",
+                "the OpenSSL of this program is older than 3.5");
         }
         String address = ipv6Address();
         if (address == null) {
-            String only = Options.option("only");
-            if ((only == null || "IPv6".contains(only)) && !said) {
-                said = true;
-                System.out.println("IPv6: not tried: --host has no IPv6 address, and --ipv6-host gives none");
-            }
+            s.notRun(AREA, "IPv6", "an IPv6 address of the server",
+                "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)",
+                "needs --ipv6-host");
             return;
         }
         s.check(AREA, "IPv6", "an IPv6 address of the server",

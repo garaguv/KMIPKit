@@ -62,7 +62,6 @@ import io.github.kmipkit.ReCertifyRequest;
 import io.github.kmipkit.ReKeyKeyPairRequest;
 import io.github.kmipkit.ReKeyKeyPairResponse;
 import io.github.kmipkit.ReKeyRequest;
-import io.github.kmipkit.ReProvisionRequest;
 import io.github.kmipkit.RecoverRequest;
 import io.github.kmipkit.RevokeRequest;
 import io.github.kmipkit.RngRetrieveRequest;
@@ -2117,14 +2116,6 @@ public final class Operations {
         }
     }
 
-    private static void reProvision(Session s) throws Fail {
-        byte[] der = Local.certificateRequest(Local.rsa(), "kmipkit-interop-client");
-        Item certificateRequest = Item.structure(Tag.CERTIFICATE_REQUEST,
-            Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
-            Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, der));
-        s.go("Re-Provision", new ReProvisionRequest().certificateRequest(certificateRequest));
-    }
-
     /** A request about an asynchronous request nobody made. */
     private interface Asking {
         void ask() throws Fail;
@@ -2195,7 +2186,8 @@ public final class Operations {
             x -> x.go("PKCS#11", new Pkcs11Request().function(io.github.kmipkit.spec.Pkcs11Function.C_INITIALIZE).inputParameters(new byte[] {1})));
         s.check(OP, "Interop", "Begin", "Interop (Begin, an identifier)", x -> x.go("Interop",
             new InteropRequest().interopFunction(InteropFunction.BEGIN).interopIdentifier("kmipkit-interop")));
-        s.check(OP, "Re-Provision", "with a certificate request", "Re-Provision (Certificate Request: PKCS#10)",
-            Operations::reProvision);
+        // Never sent, whatever the options: the server that does it makes invalid
+        // the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+        s.notRun(OP, "Re-Provision", "never sent", "nothing", "it would make the credential of this run invalid");
     }
 }

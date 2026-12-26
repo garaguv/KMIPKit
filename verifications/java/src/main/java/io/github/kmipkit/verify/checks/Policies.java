@@ -74,7 +74,6 @@ import java.util.Locale;
 public final class Policies {
     private Policies() {}
 
-    private static final Area AREA = Area.AGILITY;
 
     /** The plaintext the checks encrypt and sign. */
     private static final byte[] PLAINTEXT = Kit.text("kmipkit crypto-agility");
@@ -304,14 +303,14 @@ public final class Policies {
     }
 
     private static void recipes(Session s) {
-        s.check(AREA, "Policy: a key by recipe", "AES-256, named by the program",
+        s.check(Area.POLICIES, "Policy: a key by recipe", "AES-256, named by the program",
             "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic Length); "
                 + "Locate (Name)",
             underPolicy(Policies::keyByRecipe));
-        s.check(AREA, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
+        s.check(Area.POLICIES, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
             "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
             underPolicy(Policies::pairByRecipe));
-        s.check(AREA, "Policy: whether the server can make its keys",
+        s.check(Area.POLICIES, "Policy: whether the server can make its keys",
             "what the check says, and what the server does",
             "Query; Create and Create Key Pair (as each recipe says)",
             underPolicy(Policies::whetherItCan));
@@ -361,14 +360,14 @@ public final class Policies {
     }
 
     private static void rules(Session s) {
-        s.check(AREA, "Policy: what a rule refuses is not sent",
+        s.check(Area.POLICIES, "Policy: what a rule refuses is not sent",
             "an AES-128 key, where the policy asks for 256 bits",
             "Create (AES-128, refused before it is sent); Locate (Name)",
             underPolicy(Policies::refusedBeforeSent));
-        s.check(AREA, "Policy: a field a rule fills in", "Contact Information",
+        s.check(Area.POLICIES, "Policy: a field a rule fills in", "Contact Information",
             "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
             underPolicy(Policies::filledIn));
-        s.check(AREA, "Policy: warn mode sends and reports", "a field it would fill in",
+        s.check(Area.POLICIES, "Policy: warn mode sends and reports", "a field it would fill in",
             "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
             underPolicy(256, Mode.WARN, Policies::warned));
     }
@@ -430,11 +429,11 @@ public final class Policies {
     }
 
     private static void marks(Session s) {
-        s.check(AREA, "Policy: the mark of the policies in a key", "Application Specific Information",
+        s.check(Area.POLICIES, "Policy: the mark of the policies in a key", "Application Specific Information",
             "Create (as the recipe says, marked); Get Attributes (Application Specific Information); "
                 + "Locate (by it)",
             underPolicy(Policies::mark));
-        s.check(AREA, "Policy: the inventory",
+        s.check(Area.INVENTORY, "Policy: the inventory",
             "a key made under the policy, and one the policy would refuse today; whether each resists a quantum "
                 + "computer; the inventory as CSV and as a CBOM",
             "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of "
@@ -477,7 +476,7 @@ public final class Policies {
     }
 
     private static void newVersions(Session s) {
-        s.check(AREA, "Policy: a new version while the program runs", "from a folder",
+        s.check(Area.STORE, "Policy: a new version while the program runs", "from a folder",
             "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: AES-256); "
                 + "Get Attributes (Cryptographic Length)",
             Policies::fromFolder);
@@ -513,14 +512,14 @@ public final class Policies {
     }
 
     private static void rotation(Session s) {
-        s.check(AREA, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
+        s.check(Area.ROTATE, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
             "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt with the old "
                 + "key; Encrypt and Decrypt with the new one",
             underPolicy(Policies::rotated));
-        s.check(AREA, "Policy: a key pair rotated by its name", "RSA-2048",
+        s.check(Area.ROTATE, "Policy: a key pair rotated by its name", "RSA-2048",
             "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
             underPolicy(Policies::pairRotated));
-        s.check(AREA, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
+        s.check(Area.ROTATE, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
             "Create (as the recipe says); Activate; Get Attributes (its dates)",
             underPolicy(Policies::notDue));
     }
@@ -545,7 +544,7 @@ public final class Policies {
     }
 
     private static void migration(Session s) {
-        s.check(AREA, "Policy: a key migrated to what the recipe says now",
+        s.check(Area.MIGRATE, "Policy: a key migrated to what the recipe says now",
             "AES-128 to AES-256, with what the old key encrypted",
             "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create (AES-256); "
                 + "the links, the Name and Activate; the key by its name; Decrypt with the old key",
@@ -572,10 +571,10 @@ public final class Policies {
     private static void encryptingAgain(Session s) {
         String sent = "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and "
             + "Encrypt with the new one; Decrypt";
-        s.check(AREA, "Policy: data encrypted again inside the server",
+        s.check(Area.MIGRATE, "Policy: data encrypted again inside the server",
             "in one batch, without giving the plaintext", sent,
             underPolicy((session, guard) -> encryptedAgain(session, guard, false)));
-        s.check(AREA, "Policy: data encrypted again through the program",
+        s.check(Area.MIGRATE, "Policy: data encrypted again through the program",
             "the plaintext comes and goes back", sent,
             underPolicy((session, guard) -> encryptedAgain(session, guard, true)));
     }
@@ -616,7 +615,7 @@ public final class Policies {
     }
 
     private static void signatures(Session s) {
-        s.check(AREA, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
+        s.check(Area.MIGRATE, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
             "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same "
                 + "with one altered",
             underPolicy(Policies::twoSignatures));
@@ -681,10 +680,10 @@ public final class Policies {
     }
 
     private static void certificates(Session s) {
-        s.check(AREA, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
+        s.check(Area.CERTIFICATES, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
             "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
             Policies::certificateEndsSoon);
-        s.check(AREA, "Certificates: one issued again", "a certificate the server issued",
+        s.check(Area.CERTIFICATES, "Certificates: one issued again", "a certificate the server issued",
             "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "
                 + "without one; Get and Get Attributes of both; their links",
             Policies::certificateIssuedAgain);

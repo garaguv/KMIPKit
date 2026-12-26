@@ -33,7 +33,7 @@ import java.util.stream.Stream;
 public final class Envelopes {
     private Envelopes() {}
 
-    private static final Area AREA = Area.AGILITY;
+    private static final Area AREA = Area.ENVELOPE;
 
     /** The data the checks seal. */
     private static final byte[] PLAINTEXT = Kit.text("kmipkit envelope");

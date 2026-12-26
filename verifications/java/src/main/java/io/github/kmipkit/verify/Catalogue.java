@@ -1,5 +1,6 @@
 package io.github.kmipkit.verify;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,20 +12,157 @@ import java.util.List;
  * <p>The rows a product adds to KMIP are here too: a server that does not
  * have them refuses the check, and the report says so.
  *
- * <p>The same tables and rows as verifications/rust/src/catalogue.rs (this
- * file was generated from verifications/c/catalogue.c, its C copy): a claims
- * file names them, and the reports are compared row by row.
+ * <p>The same suites, tables and rows as
+ * verifications/rust/src/catalogue.rs: a claims file names them, and the
+ * reports are compared row by row.
  */
 public final class Catalogue {
     private Catalogue() {}
 
-    /** One table of the report. */
-    public record Table(Area area, String key, String title, String heading, List<String> rows) {
+    /** A suite of --suite, or a part of it: null for all of it. */
+    public record Place(String suite, String part) {}
+
+    /** A part of a suite, and what it tries. */
+    public record Part(String key, String tries) {}
+
+    /**
+     * One suite of --suite (docs/decisions/0082-the-verification-in-suites.md).
+     *
+     * @param tries what it tries
+     * @param needs what it needs of the server
+     * @param options those that are only for it
+     */
+    public record Suite(String key, String tries, String needs, List<String> options, List<Part> parts) {}
+
+    /**
+     * One table of the report.
+     *
+     * @param suite the suite it is of, and its part
+     * @param key the name of the table in a claims file
+     * @param heading of the column of row names
+     */
+    public record Table(Area area, String suite, String part, String key, String title, String heading,
+            List<String> rows) {
         /** Whether the table has this row. */
         public boolean hasRow(String row) {
             return rows.contains(row);
         }
+
+        /** Where a row counts: its own suite, and post-quantum if it is one of its views. */
+        public List<Place> places(String row) {
+            List<Place> found = new ArrayList<>();
+            found.add(new Place(suite, part));
+            for (String view : VIEWS) {
+                String[] of = view.split("\\|", 2);
+                if (of[1].equals(key + "|" + row)) {
+                    found.add(new Place("post-quantum", of[0]));
+                }
+            }
+            return found;
+        }
     }
+
+    /** The table of an area. */
+    public static Table tableOf(Area area) {
+        return TABLES.stream().filter(table -> table.area() == area).findFirst().orElseThrow();
+    }
+
+    /** Every suite but those that only the program of Rust has, in the order of the report. */
+    public static final List<Suite> SUITES = List.of(
+        new Suite("kmip", "What KMIP defines, each thing tried by itself, in each version.",
+            "nothing but KMIP", List.of("server-settings"),
+            List.of(
+                new Part("operations", "Each operation of KMIP."),
+                new Part("messages", "Batches, the Asynchronous Indicator and the fields of a header."),
+                new Part("connection", "The versions of TLS, and IPv6."),
+                new Part("objects", "Each type of object, and each structure of the messages."),
+                new Part("formats", "The formats a key is registered in and read in."),
+                new Part("algorithms", "Each algorithm: making keys, encrypting, signing, MAC, hash, deriving and wrapping."),
+                new Part("attributes", "Each attribute: set, read and changed."),
+                new Part("versions", "What is of one version of KMIP."),
+                new Part("rotation", "What a server does by itself when a key or an algorithm changes."))),
+        new Suite("post-quantum", "What resists a quantum computer. Its checks are of other suites: they run once, and count in both.",
+            "KMIP 3.0, for most of it", List.of(),
+            List.of(
+                new Part("keys", "Making ML-KEM, ML-DSA and SLH-DSA keys, and what the server says of them."),
+                new Part("formats", "Reading them, and registering them again, in their formats."),
+                new Part("kem", "Encapsulate and Decapsulate."),
+                new Part("signatures", "Signing and verifying."),
+                new Part("migration", "Two signatures of a document, one of them post-quantum."),
+                new Part("connection", "TLS with a post-quantum key exchange."))),
+        new Suite("agility", "Crypto-agility: policies outside the program that say how keys are made.",
+            "Create, Create Key Pair, Get Attributes, Locate and Re-key", List.of("policy", "policy-signers", "issuer"),
+            List.of(
+                new Part("policies", "Keys made by recipe, and requests that a rule refuses or fills in."),
+                new Part("rotate", "A new key in place of another, by its name."),
+                new Part("migrate", "A key of another algorithm, data encrypted again, and two signatures."),
+                new Part("inventory", "Every key with its policy, as CSV and as a CBOM."),
+                new Part("certificates", "The certificates that end soon, and having one issued again."),
+                new Part("store", "Policies in a folder or in the KMS, signed, and their new versions."),
+                new Part("central", "A central server of policies, which this program starts, and what it asks of the KMS."))),
+        new Suite("data", "Data that the program encrypts with keys of its own, which a key of the KMS protects.",
+            "Encrypt and Decrypt in AES-GCM", List.of("file-size"),
+            List.of(
+                new Part("envelope", "Envelope encryption of values, streams and files, and changing its key."),
+                new Part("field-encryption", "The encrypted columns of a database, without a database."),
+                new Part("blind-index", "Finding an encrypted value by a fingerprint."),
+                new Part("secrets", "A secret of a configuration, read from the KMS."))),
+        new Suite("signing", "Signing with a key that does not leave the KMS.",
+            "Create Key Pair, Get and Sign", List.of("pkcs11-module"),
+            List.of(
+                new Part("tokens", "JSON Web Tokens, and the public keys as a JWK Set."),
+                new Part("platform-keys", "A key of the KMS as a private key of the platform: certificates, decrypting and TLS."))),
+        new Suite("transfer", "Taking keys to another place.",
+            "Get with a Key Wrapping Specification", List.of("cloud-key", "to-host", "to-port", "to-ca", "to-cert", "to-key", "to-profile"),
+            List.of(
+                new Part("cloud", "A key wrapped as AWS, Azure and Google take it. No cloud is called."),
+                new Part("servers", "Keys moved to a second server, that of --to-host."))),
+        new Suite("client", "What the library does between the program and the server.",
+            "Create, Get and Destroy", List.of("concurrency", "listen"),
+            List.of(
+                new Part("pool", "A pool of connections, and closing it."),
+                new Part("async", "The asynchronous pool."),
+                new Part("cancel", "A request that is cancelled."),
+                new Part("batches", "Several requests in one message, each with its answer."),
+                new Part("retry", "What is sent again when a connection is lost."),
+                new Part("hooks", "A hook that sees each request, events and the log."),
+                new Part("errors", "What an error says."),
+                new Part("calls", "Requests the program writes or shows, and retiring an object."),
+                new Part("listener", "What the server sends to the program at --listen."),
+                new Part("profile", "Whether KMIPKit has a profile for the server."))));
+
+    /**
+     * The suites that only the program of Rust has: they measure the server, or
+     * one program of KMIPKit, and not a library.
+     */
+    public static final List<String> ONLY_RUST = List.of("oasis", "security", "load", "tools");
+
+    /**
+     * The rows of the suite post-quantum, which are of other suites: the part,
+     * the key of the table and the row.
+     */
+    private static final List<String> VIEWS = List.of(
+        "keys|key-pairs|ML-KEM-512",
+        "keys|key-pairs|ML-KEM-768",
+        "keys|key-pairs|ML-KEM-1024",
+        "keys|key-pairs|ML-DSA-44",
+        "keys|key-pairs|ML-DSA-65",
+        "keys|key-pairs|ML-DSA-87",
+        "keys|key-pairs|SLH-DSA-SHA2-128s",
+        "keys|attributes|NIST Security Category",
+        "keys|attributes|Quantum Safe",
+        "formats|key-formats|ML-KEM Private Key: Seed Private Key",
+        "formats|key-formats|ML-KEM Private Key: PKCS#8",
+        "formats|key-formats|ML-KEM Public Key: X.509",
+        "formats|key-formats|ML-DSA Private Key: Seed Private Key",
+        "formats|key-formats|ML-DSA Private Key: PKCS#8",
+        "formats|key-formats|ML-DSA Public Key: X.509",
+        "kem|operations|Encapsulate",
+        "kem|operations|Decapsulate",
+        "signatures|signatures|ML-DSA-65",
+        "signatures|signatures|SLH-DSA-SHA2-128s",
+        "migration|agility-migrate|Policy: two signatures, one of them post-quantum",
+        "connection|connection|TLS 1.3 with X25519MLKEM768");
 
     private static final List<String> OPERATION_ROWS = List.of(
         "Activate",
@@ -94,8 +232,6 @@ public final class Catalogue {
         "Signature Verify",
         "Validate");
 
-    private static final List<String> CONNECTION_ROWS = List.of("TLS 1.2", "TLS 1.3", "TLS 1.3 with X25519MLKEM768", "IPv6");
-
     private static final List<String> MESSAGE_ROWS = List.of(
         "Batch: several operations in one message",
         "Batch: ID Placeholder",
@@ -105,7 +241,14 @@ public final class Catalogue {
         "Asynchronous Indicator: Prohibited",
         "Asynchronous Indicator: Optional",
         "Asynchronous Indicator: Mandatory",
-        "Maximum Response Size");
+        "Maximum Response Size",
+        "Client Correlation Value");
+
+    private static final List<String> CONNECTION_ROWS = List.of(
+        "TLS 1.2",
+        "TLS 1.3",
+        "TLS 1.3 with X25519MLKEM768",
+        "IPv6");
 
     private static final List<String> OBJECT_TYPE_ROWS = List.of(
         "Certificate",
@@ -184,6 +327,11 @@ public final class Catalogue {
         "Certificate Request: PKCS#10",
         "Private Key: PKCS#12",
         "ML-KEM Private Key: Seed Private Key",
+        "ML-KEM Private Key: PKCS#8",
+        "ML-KEM Public Key: X.509",
+        "ML-DSA Private Key: Seed Private Key",
+        "ML-DSA Private Key: PKCS#8",
+        "ML-DSA Public Key: X.509",
         "Key Compression Type: EC Public Key Type Uncompressed",
         "Key Compression Type: EC Public Key Type X9.62 Compressed Prime");
 
@@ -226,8 +374,12 @@ public final class Catalogue {
         "Ed448",
         "DSA-2048",
         "DH-2048",
+        "ML-KEM-512",
         "ML-KEM-768",
+        "ML-KEM-1024",
+        "ML-DSA-44",
         "ML-DSA-65",
+        "ML-DSA-87",
         "SLH-DSA-SHA2-128s");
 
     private static final List<String> ENCRYPTION_ROWS = List.of(
@@ -270,10 +422,7 @@ public final class Catalogue {
         "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
         "Digested Data (ECDSA P-256, SHA-256)",
         "ML-DSA-65",
-        "JWS: RS256",
-        "JWS: PS256",
-        "JWS: ES256",
-        "JWS: EdDSA (Ed25519)");
+        "SLH-DSA-SHA2-128s");
 
     private static final List<String> MAC_ROWS = List.of(
         "HMAC-MD5",
@@ -415,7 +564,7 @@ public final class Catalogue {
         "Groups: Object Group (2.0, 2.1), Group Link (3.0)",
         "Unique Identifier: a Name Reference (3.0)");
 
-    private static final List<String> AGILITY_ROWS = List.of(
+    private static final List<String> ROTATION_ROWS = List.of(
         "Re-key: the Name moves to the new key",
         "Re-key: the old key still decrypts",
         "Re-key: a new Cryptographic Length",
@@ -432,48 +581,229 @@ public final class Catalogue {
         "Application Specific Information: 1024 characters of Application Data",
         "Application Specific Information: in the common attributes of Create Key Pair",
         "Application Specific Information: kept by Register",
-        "Application Specific Information: Re-key gives it to the new key",
+        "Application Specific Information: Re-key gives it to the new key");
+
+    private static final List<String> POLICIES_ROWS = List.of(
         "Policy: a key by recipe",
         "Policy: a key pair by recipe",
         "Policy: whether the server can make its keys",
         "Policy: what a rule refuses is not sent",
         "Policy: a field a rule fills in",
         "Policy: warn mode sends and reports",
-        "Policy: the mark of the policies in a key",
-        "Policy: the inventory",
-        "Policy: a new version while the program runs",
+        "Policy: the mark of the policies in a key");
+
+    private static final List<String> ROTATE_ROWS = List.of(
         "Policy: a key rotated by its name",
         "Policy: a key pair rotated by its name",
         "Policy: a key that is not due is not rotated",
+        "Policy: a key rotated over the asynchronous pool");
+
+    private static final List<String> MIGRATE_ROWS = List.of(
         "Policy: a key migrated to what the recipe says now",
         "Policy: data encrypted again inside the server",
         "Policy: data encrypted again through the program",
         "Policy: two signatures of a document",
+        "Policy: two signatures, one of them post-quantum");
+
+    private static final List<String> INVENTORY_ROWS = List.of(
+        "Policy: the inventory",
+        "Inventory: without policies, with the certificates");
+
+    private static final List<String> CERTIFICATES_ROWS = List.of(
+        "Certificates: the one that ends soon",
+        "Certificates: one issued again",
+        "Certificates: one of the authority of --issuer");
+
+    private static final List<String> STORE_ROWS = List.of(
+        "Policy: a new version while the program runs",
+        "Store: a policy kept in the KMS, and its new version",
+        "Store: signed policies only",
+        "Store: the policies of --policy are signed");
+
+    private static final List<String> CENTRAL_ROWS = List.of(
+        "Central: a policy and its new version reach the program",
+        "Central: what the KMS of a program can make");
+
+    private static final List<String> ENVELOPE_ROWS = List.of(
         "Envelope: seal and open",
         "Envelope: a changed byte or another context is refused",
         "Envelope: rewrap to another key",
         "Envelope: rewrap of files, resumable",
-        "Certificates: the one that ends soon",
-        "Certificates: one issued again");
+        "Envelope: the two suites",
+        "Envelope: a data key used again",
+        "Envelope: streams read in pieces",
+        "Envelope: a writer that takes a part each time",
+        "Envelope: a writer that fails",
+        "Envelope: a reader that fails",
+        "Envelope: a large file",
+        "Envelope: the same file twice in a rewrap",
+        "Envelope: data keys forgotten in the middle of a stream");
+
+    private static final List<String> FIELDS_ROWS = List.of(
+        "Columns: a value opens in its column and in no other",
+        "Columns: values moved to another KMS key");
+
+    private static final List<String> BLIND_INDEX_ROWS = List.of(
+        "Blind index: a new key, opened twice",
+        "Blind index: its key moved to another KMS key");
+
+    private static final List<String> SECRETS_ROWS = List.of(
+        "Secrets: one by its Name",
+        "Secrets: one by its identifier",
+        "Secrets: a revoked one is refused");
+
+    private static final List<String> TOKENS_ROWS = List.of(
+        "JWS: RS256",
+        "JWS: PS256",
+        "JWS: ES256",
+        "JWS: EdDSA (Ed25519)",
+        "JWK Set: the old key and the new one after a change");
+
+    private static final List<String> PLATFORM_KEYS_ROWS = List.of(
+        "Platform key: RSA, PKCS#1 v1.5 and PSS",
+        "Platform key: EC P-256",
+        "Platform key: Ed25519",
+        "Platform key: decrypts RSA-OAEP",
+        "Platform key: a certificate request",
+        "Platform key: a TLS server");
+
+    private static final List<String> CLOUD_ROWS = List.of(
+        "Cloud: an AES key for AWS",
+        "Cloud: a private key for AWS",
+        "Cloud: a private key for Azure",
+        "Cloud: an AES key for Google",
+        "Cloud: a private key for Google");
+
+    private static final List<String> SERVERS_ROWS = List.of(
+        "Transfer: a key, within the server",
+        "Transfer: a rehearsal writes nothing",
+        "Transfer: a key, a pair and a secret to another server",
+        "Transfer: a second run makes nothing again",
+        "Transfer: a key that goes wrapped");
+
+    private static final List<String> POOL_ROWS = List.of(
+        "Pool: shared by threads",
+        "Pool: closed with a client lent");
+
+    private static final List<String> ASYNC_ROWS = List.of(
+        "Asynchronous pool: many calls at once",
+        "Asynchronous pool: one client kept for several calls");
+
+    private static final List<String> CANCEL_ROWS = List.of("Cancel: the pool goes on after it");
+
+    private static final List<String> BATCHES_ROWS = List.of("Batch: each request has its answer");
+
+    private static final List<String> RETRY_ROWS = List.of(
+        "Retry: a connection that was closed is opened again",
+        "Retry: a Get whose answer was lost is sent again",
+        "Retry: a Create that may have arrived is not sent again");
+
+    private static final List<String> HOOKS_ROWS = List.of(
+        "Hook: refuses a request",
+        "Hook: fills a field",
+        "Telemetry: an event for each call",
+        "Log: no secret in it");
+
+    private static final List<String> ERRORS_ROWS = List.of(
+        "Error: what the server refuses",
+        "Error: what was closed");
+
+    private static final List<String> CALLS_ROWS = List.of(
+        "Call: what is shown is what is sent",
+        "Call: a message already encoded",
+        "Call: the answer as the server wrote it",
+        "Call: an object retired");
+
+    private static final List<String> LISTENER_ROWS = List.of("Listener: a Notify or a Put of the server");
+
+    private static final List<String> PROFILE_ROWS = List.of("Profile: the one that fits", "Profile: a key with it");
 
     /** Every table, in the order of the report. */
     public static final List<Table> TABLES = List.of(
-        new Table(Area.OPERATION, "operations", "Operations by KMIP version", "Operation", OPERATION_ROWS),
-        new Table(Area.MESSAGE, "messages", "Messages: batches and the Asynchronous Indicator", "Feature", MESSAGE_ROWS),
-        new Table(Area.CONNECTION, "connection", "Connection: TLS and the network", "Connection", CONNECTION_ROWS),
-        new Table(Area.OBJECT_TYPE, "managed-objects", "Managed objects", "Managed object", OBJECT_TYPE_ROWS),
-        new Table(Area.BASE_OBJECT, "base-objects", "Base objects", "Base object", BASE_OBJECT_ROWS),
-        new Table(Area.TRANSPARENT_KEY, "transparent-keys", "Transparent key structures", "Structure", TRANSPARENT_KEY_ROWS),
-        new Table(Area.KEY_FORMAT, "key-formats", "Key format types", "Object: Key Format Type", KEY_FORMAT_ROWS),
-        new Table(Area.KEY_GENERATION, "key-generation", "Algorithms: symmetric key generation (Create)", "Key", KEY_GENERATION_ROWS),
-        new Table(Area.KEY_PAIR, "key-pairs", "Algorithms: key pairs (Create Key Pair)", "Key pair", KEY_PAIR_ROWS),
-        new Table(Area.ENCRYPTION, "encryption", "Algorithms and modes: Encrypt and Decrypt", "Algorithm", ENCRYPTION_ROWS),
-        new Table(Area.SIGNATURE, "signatures", "Algorithms: Sign and Signature Verify", "Algorithm", SIGNATURE_ROWS),
-        new Table(Area.MAC, "macs", "Algorithms: MAC and MAC Verify", "Algorithm", MAC_ROWS),
-        new Table(Area.HASH, "hashes", "Algorithms: Hash", "Algorithm", HASH_ROWS),
-        new Table(Area.DERIVATION, "derivations", "Algorithms: Derive Key", "Method", DERIVATION_ROWS),
-        new Table(Area.WRAPPING, "wrapping", "Algorithms: key wrapping (Get, Export, Register, Import)", "Scheme", WRAPPING_ROWS),
-        new Table(Area.ATTRIBUTE, "attributes", "Attributes", "Attribute", ATTRIBUTE_ROWS),
-        new Table(Area.VERSION, "versions", "What each KMIP version defines", "Rule", VERSION_ROWS),
-        new Table(Area.AGILITY, "agility", "Crypto-agility: changing keys and algorithms", "Behaviour", AGILITY_ROWS));
+        new Table(Area.OPERATION, "kmip", "operations", "operations", "Operations by KMIP version", "Operation",
+            OPERATION_ROWS),
+        new Table(Area.MESSAGE, "kmip", "messages", "messages", "Messages: batches and the Asynchronous Indicator", "Feature",
+            MESSAGE_ROWS),
+        new Table(Area.CONNECTION, "kmip", "connection", "connection", "Connection: TLS and the network", "Connection",
+            CONNECTION_ROWS),
+        new Table(Area.OBJECT_TYPE, "kmip", "objects", "managed-objects", "Managed objects", "Managed object",
+            OBJECT_TYPE_ROWS),
+        new Table(Area.BASE_OBJECT, "kmip", "objects", "base-objects", "Base objects", "Base object",
+            BASE_OBJECT_ROWS),
+        new Table(Area.TRANSPARENT_KEY, "kmip", "formats", "transparent-keys", "Transparent key structures", "Structure",
+            TRANSPARENT_KEY_ROWS),
+        new Table(Area.KEY_FORMAT, "kmip", "formats", "key-formats", "Key format types", "Object: Key Format Type",
+            KEY_FORMAT_ROWS),
+        new Table(Area.KEY_GENERATION, "kmip", "algorithms", "key-generation", "Algorithms: symmetric key generation (Create)", "Key",
+            KEY_GENERATION_ROWS),
+        new Table(Area.KEY_PAIR, "kmip", "algorithms", "key-pairs", "Algorithms: key pairs (Create Key Pair)", "Key pair",
+            KEY_PAIR_ROWS),
+        new Table(Area.ENCRYPTION, "kmip", "algorithms", "encryption", "Algorithms and modes: Encrypt and Decrypt", "Algorithm",
+            ENCRYPTION_ROWS),
+        new Table(Area.SIGNATURE, "kmip", "algorithms", "signatures", "Algorithms: Sign and Signature Verify", "Algorithm",
+            SIGNATURE_ROWS),
+        new Table(Area.MAC, "kmip", "algorithms", "macs", "Algorithms: MAC and MAC Verify", "Algorithm",
+            MAC_ROWS),
+        new Table(Area.HASH, "kmip", "algorithms", "hashes", "Algorithms: Hash", "Algorithm",
+            HASH_ROWS),
+        new Table(Area.DERIVATION, "kmip", "algorithms", "derivations", "Algorithms: Derive Key", "Method",
+            DERIVATION_ROWS),
+        new Table(Area.WRAPPING, "kmip", "algorithms", "wrapping", "Algorithms: key wrapping (Get, Export, Register, Import)", "Scheme",
+            WRAPPING_ROWS),
+        new Table(Area.ATTRIBUTE, "kmip", "attributes", "attributes", "Attributes", "Attribute",
+            ATTRIBUTE_ROWS),
+        new Table(Area.VERSION, "kmip", "versions", "versions", "What each KMIP version defines", "Rule",
+            VERSION_ROWS),
+        new Table(Area.ROTATION, "kmip", "rotation", "rotation", "Changing keys and algorithms: what the server does by itself", "Behaviour",
+            ROTATION_ROWS),
+        new Table(Area.POLICIES, "agility", "policies", "agility-policies", "Crypto-agility: what recipes make and rules refuse", "Function",
+            POLICIES_ROWS),
+        new Table(Area.ROTATE, "agility", "rotate", "agility-rotate", "Crypto-agility: rotating keys", "Function",
+            ROTATE_ROWS),
+        new Table(Area.MIGRATE, "agility", "migrate", "agility-migrate", "Crypto-agility: moving to another algorithm", "Function",
+            MIGRATE_ROWS),
+        new Table(Area.INVENTORY, "agility", "inventory", "agility-inventory", "Crypto-agility: the inventory", "Function",
+            INVENTORY_ROWS),
+        new Table(Area.CERTIFICATES, "agility", "certificates", "agility-certificates", "Crypto-agility: certificates", "Function",
+            CERTIFICATES_ROWS),
+        new Table(Area.STORE, "agility", "store", "agility-store", "Crypto-agility: where policies are kept", "Function",
+            STORE_ROWS),
+        new Table(Area.CENTRAL, "agility", "central", "agility-central", "Crypto-agility: the central server", "Function",
+            CENTRAL_ROWS),
+        new Table(Area.ENVELOPE, "data", "envelope", "data-envelope", "Data: envelope encryption", "Function",
+            ENVELOPE_ROWS),
+        new Table(Area.FIELDS, "data", "field-encryption", "data-field-encryption", "Data: encrypted columns", "Function",
+            FIELDS_ROWS),
+        new Table(Area.BLIND_INDEX, "data", "blind-index", "data-blind-index", "Data: the blind index", "Function",
+            BLIND_INDEX_ROWS),
+        new Table(Area.SECRETS, "data", "secrets", "data-secrets", "Data: secrets of a configuration", "Function",
+            SECRETS_ROWS),
+        new Table(Area.TOKENS, "signing", "tokens", "signing-tokens", "Signing: tokens", "Function",
+            TOKENS_ROWS),
+        new Table(Area.PLATFORM_KEYS, "signing", "platform-keys", "signing-platform-keys", "Signing: a key of the KMS as a private key of the platform", "Function",
+            PLATFORM_KEYS_ROWS),
+        new Table(Area.CLOUD, "transfer", "cloud", "transfer-cloud", "Transfer: a key for a cloud", "Function",
+            CLOUD_ROWS),
+        new Table(Area.SERVERS, "transfer", "servers", "transfer-servers", "Transfer: keys to another server", "Function",
+            SERVERS_ROWS),
+        new Table(Area.POOL, "client", "pool", "client-pool", "Client: the pool", "Function",
+            POOL_ROWS),
+        new Table(Area.ASYNC, "client", "async", "client-async", "Client: the asynchronous pool", "Function",
+            ASYNC_ROWS),
+        new Table(Area.CANCEL, "client", "cancel", "client-cancel", "Client: cancelling", "Function",
+            CANCEL_ROWS),
+        new Table(Area.BATCHES, "client", "batches", "client-batches", "Client: batches", "Function",
+            BATCHES_ROWS),
+        new Table(Area.RETRY, "client", "retry", "client-retry", "Client: a connection that is lost", "Function",
+            RETRY_ROWS),
+        new Table(Area.HOOKS, "client", "hooks", "client-hooks", "Client: hooks, events and the log", "Function",
+            HOOKS_ROWS),
+        new Table(Area.ERRORS, "client", "errors", "client-errors", "Client: errors", "Function",
+            ERRORS_ROWS),
+        new Table(Area.CALLS, "client", "calls", "client-calls", "Client: calls written by the program", "Function",
+            CALLS_ROWS),
+        new Table(Area.LISTENER, "client", "listener", "client-listener", "Client: requests of the server", "Function",
+            LISTENER_ROWS),
+        new Table(Area.PROFILE, "client", "profile", "client-profile", "Client: the profile of the server", "Function",
+            PROFILE_ROWS));
 }

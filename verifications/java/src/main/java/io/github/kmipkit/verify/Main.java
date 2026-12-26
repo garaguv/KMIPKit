@@ -53,6 +53,10 @@ import java.util.Locale;
  * A check that passes either way passes, and the report says which; only one
  * that fails both ways fails.
  *
+ * <p>--suite says what is tried (--list-suites): what KMIP defines, by default.
+ * Each suite has its own result. A check that needs an option or an operation
+ * that is not there is not run, which is no failure.
+ *
  * <p>A check never stops the run: its outcome is recorded and the next one
  * starts. Every object a check creates has a name starting with
  * {@code kmipkit-interop-} and is destroyed when the check ends.
@@ -194,12 +198,16 @@ public final class Main {
      * no secrets, so that the report can show it.
      */
     private static String command() {
-        String[] shown = {"host", "transports", "versions", "tls-port", "https-port", "https-path", "connection", "vendor", "name"};
+        String[] shown = {"host", "transports", "versions", "tls-port", "https-port", "https-path", "connection", "vendor", "name",
+            "suite", "file-size", "concurrency"};
         List<String> parts = new ArrayList<>();
         for (String name : shown) {
             if (Options.option(name) != null) {
                 parts.add("--" + name + " " + Options.option(name));
             }
+        }
+        if (Options.option("server-settings") != null) {
+            parts.add("--server-settings");
         }
         for (String name : new String[] {"profile", "claims"}) {
             String path = Options.option(name);
@@ -218,6 +226,10 @@ public final class Main {
     private static int run() throws Problem {
         if (Options.option("help") != null) {
             System.out.print(Options.usage());
+            return 0;
+        }
+        if (Options.option("list-suites") != null) {
+            System.out.print(Options.suitesText());
             return 0;
         }
         if (Options.option("host") == null) {
@@ -297,14 +309,17 @@ public final class Main {
             Agility.run(s);
             Policies.run(s);
             Envelopes.run(s);
-            long passed = s.records().stream().filter(x -> x.outcome().isPass()).count();
-            long flexible = s.records().stream().filter(x -> x.outcome().isPass() && !x.outcome().isStandardPass())
-                .count();
-            System.out.println(c.label() + ": " + passed + " of " + s.records().size() + " checks pass, " + flexible
-                + " of them only the flexible way");
+            for (Catalogue.Suite suite : Report.askedSuites()) {
+                System.out.println(suite.key() + ", " + c.label() + ": " + Report.tallyOf(s.records(), suite, c));
+            }
             all.addAll(s.records());
             leftBehind.addAll(s.leftBehind());
             s.close();
+        }
+
+        System.out.println("--- result of each suite ---");
+        for (Catalogue.Suite suite : Report.askedSuites()) {
+            System.out.println(suite.key() + ": " + Report.tallyOf(all, suite, null));
         }
 
         String document;

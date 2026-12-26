@@ -1107,7 +1107,7 @@ public final class Algorithms {
             new JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm.ED25519, 256, 0),
         };
         for (JwsSigner signer : jws) {
-            s.check(Area.SIGNATURE, signer.row(), "a pair the server generates",
+            s.check(Area.TOKENS, signer.row(), "a pair the server generates",
                 "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
                     + "verify with OpenSSL the signature as JWS writes it",
                 x -> signToken(x, signer));
