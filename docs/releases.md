@@ -142,6 +142,9 @@ it is right before and after the change.
 | A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | A new batch for each sending |
 | A request is read when the batch is sent | It is read when it is added | Python, Go, Node.js | A request object of its own for each `add` |
 | `clientCorrelationValue` is ignored by a `kmipkit_c` older than 1.2.0 | It is an error | Java, C#, C++, Python, Go | Use the library that comes with the package, or look at its version |
+| `Guard.SignDual` and `Guard.VerifyDual` of crypto-agility take nil data, and a nil signature, as no bytes | It is an error | Go | `[]byte{}` for no bytes, and a look at the error of what gave the data |
+| An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |
+| `Mode` and `Tag` of a closed `Guard` give what it had | They give `ErrClosed` | Go | A look at them before `Close` |
 | A negative time turns the reuse of data keys, or their cache, off | It is an error, as in the others | Go | Zero |
 
 ## The ABI of the C library
