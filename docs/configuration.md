@@ -84,8 +84,13 @@ two columns: Rust, Java, C# and C++ refuse zero (Rust from 1.4.0 on), and in C,
 Python, Go and Node.js it is not given. No limit is `None` in Rust and a
 negative number in the rest.
 
+`validate_request` of Rust does not look at the time limit of the call: a zero is
+refused when the request is sent.
+
 In the last row a field left at 0 is one not given. To not wait for a
-connection, every language has `try_get` (`tryGet`, `TryGet`).
+connection of the blocking pool, every language has `try_get` (`tryGet`,
+`TryGet`). The asynchronous pool has none: in Rust give a `pool_wait` of zero,
+and in the others one of a millisecond, the shortest there is.
 
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.

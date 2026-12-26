@@ -31,7 +31,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port. |
 | `port` | 5696 | Its port |
-| `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory |
+| `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. |
 | `certificateFile`, `keyFile` | none | The client's certificate (with its chain) and private key, as PEM files |
 | `certificatePem`, `keyPem` | none | The same, in memory |
 | `pkcs12`, `pkcs12Password` | none | The same, as the bytes of a PKCS #12 archive, and its password |
@@ -64,7 +64,7 @@ In milliseconds. A negative number is no limit.
 | `timeoutMs` | 30 seconds | How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. |
 | `connectTimeoutMs` | `timeoutMs` | How long to wait for the connection to open, for each address the host has |
 | `exchangeTimeoutMs` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer |
-| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout` |
+| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout`. A `Pool` waits 24 days at most: for longer, give no limit. |
 | `retry` | once more, at once, what only reads | When to send again after the connection failed ([`Retry`](#retry)) |
 | `connectRetry` | one attempt | How to try again to open the first connection; its `also` means nothing |
 | `headerFields` | none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -111,7 +111,8 @@ An answer that arrives whole but is not KMIP is an `InvalidResponse`, whose
 message says why and where. `keepUnreadAnswer` keeps the start of the answer
 in the error, as `error.unreadAnswer`: a positive number is how many bytes at
 most (never more than `UnreadAnswer.MAX`, 1 MiB); a negative one, in a call,
-turns off what the connection keeps. It is off by default because the answer
+turns off what the connection keeps; and 0 in a call is as not given: the
+connection decides. It is off by default because the answer
 may hold a key or a password. The bytes are in no message, hint, trace or
 log. Use it to diagnose a server, not in production
 ([errors](errors.md#an-answer-that-cannot-be-read)).

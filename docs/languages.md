@@ -269,6 +269,68 @@ What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 [secrets of a configuration](config-secrets.md).
 
+## What is done in another way
+
+Every language does what the tables above say. Here is where the same setting, or
+the same call, does not behave the same in all, and what to do about it.
+
+What a value at the edge means. The times of a connection, the wait for a pool,
+the size of a pool and the times of a listener are in
+[Zero, and not given](configuration.md#timeouts).
+
+| Value | Rust | Java, C# | C++ | C | Python, Node.js | Go |
+|---|---|---|---|---|---|---|
+| A `port` of 0 | Refused when connecting | 5696 | 5696 | 5696 | 5696 | 5696 |
+| One version in the list of versions | The server is asked, and connecting fails if it does not have it. `version(v)` does not ask. | Spoken without asking | Spoken without asking | Spoken without asking | Spoken without asking | Spoken without asking |
+| No version for a client, or an asynchronous pool, over a transport of the program | It has to be given; `negotiate` asks the server | `null` asks the server | 2.1; `std::nullopt` asks the server | 0 asks the server | Asks the server | 0 asks the server |
+| `keep_unread_answer` of 0, for a call or a batch | Keeps nothing | Keeps nothing | Keeps nothing | What the connection says | What the connection says | What the connection says |
+| The same, negative | Cannot be written | Refused | Keeps nothing | Keeps nothing | Keeps nothing | Keeps nothing |
+| `maximum_response_size` of 0 | Refused | Refused | Refused | Not given | Refused | Not given |
+| `backoff` of 0, in a retry | Waits `delay` once, and then not at all | The default, 2 | The default, 2 | The default, 2 | The default, 2 | The default, 2 |
+| A retry without its `attempts` | Cannot be written | Cannot be written | Never tries again | Never tries again | Never tries again | Never tries again |
+| An empty text in the options, a call or the fields of the header | It is given, as it is | It is given | It is given | It is given; null is not given | It is given | Not given |
+| An empty `https_path`, in a client over HTTPS | Refused, nothing sent | Refused, nothing sent | Refused, nothing sent | Refused, nothing sent | Refused, nothing sent | `/kmip` |
+| No address for a listener | It has to be given | It has to be given | `127.0.0.1:0`: this machine only, any free port | Refused | Refused | Refused |
+
+An answer that is kept can hold secrets. To be sure that a call keeps nothing,
+give 0 in Rust, Java, C# and C++, and -1 in C, Python, Go and Node.js.
+
+The other differences:
+
+| What | Which languages | What to do instead |
+|---|---|---|
+| Enumeration values sent as given (`values_as_given`) in a batch | All but Rust refuse it. Rust has no such option: `protocol::as_received` around `Batch::add`, or around a call of the blocking client. | Send that request alone, with the option of its call. In Rust with the asynchronous client, put it in a batch. |
+| An empty *Client Correlation Value*, *Server Correlation Value* or password | Go cannot send one: `""` is not given | For the password, a *Credential* item in `Credentials`. For the other two there is no way: give a text. |
+| When a batch refuses a request that the version does not have | Rust, in `add`: the batch keeps the others. The rest, when it is sent: nothing goes out. C, Java and C# leave the batch empty, C++ leaves it spent, and Python, Go and Node.js keep its requests. | Check each request with `validate_request` before making the batch |
+| The kind of error of an empty batch | Go: `StatusInvalidArgument`. The rest: `InvalidRequest`. | Look at whether it is empty before sending it |
+| The error of one request of a batch | C++ throws it from `get`, and has no function that gives it | Catch `Error` around each `get` |
+| The answer of *Poll* read as that of its operation | Rust takes the version, and gives neither the fields of a vendor, nor the attributes not read, nor the message as it arrived. The rest need no version, and give them. | In Rust they are in the `PollResponse`: `extensions`, `unread_attributes`, `raw_ttlv`, `raw_json`, `raw_xml` |
+| Looking for an item at any depth (`find`) | Rust looks only among the children of an item: `child`, `children_with` | Go down with `children` |
+| Several files of authorities | Rust takes as many as are given. The rest take one file and one PEM in memory, together. | Put the certificates one after another in one PEM |
+| An asynchronous pool opens its first connection | Rust, when it is first used: until then `version` is the newest that the options allow. The rest, when it is made, and that is what fails if the server is not there. The blocking pool opens none when it is made, in any language. | In Rust, take a client and give it back when the program starts |
+| The TLS details of an asynchronous pool | Rust gives none while every connection is in use, or before the first. The rest give those of the one used last. | In Rust, ask the client that is lent |
+| How many requests of an asynchronous pool are not finished (`in_flight`) | Rust does not say: `in_use` is how many connections are lent | Count them in the program |
+| The longest wait for the blocking pool | Node.js: 24 days, whatever `poolWaitMs` says | No limit, if it has to be longer |
+| A transport of the program that fails without harm to its connection | Rust can say so, with `Configuration`, `Encoding` or `DecodeText`. In the rest every failure is of the kind `Connection`, and closes the transport. | Make another client over a new transport |
+| The TLS details of a transport of the program | Rust asks for them each time. The rest ask once, when the client or the pool is made. | Open the connection before making the client |
+| The time limit of an asynchronous transport of the program | Rust sets none, and asks the transport (`limit_next_exchange`) for a call that has its own. The rest give each exchange 120 seconds, or what the call says, and do not tell the transport. | In Rust, put the limit in the transport |
+| The size of what a transport of the program receives as requests of the server | Rust: what `Responder::limits` says. The rest: 16 MiB and 64 levels. | Refuse it in the transport |
+| Answering one message of a listener's connection at a time | Rust only: `receive` and `reply`. The rest have `serve`, which goes on until the connection ends. | Read the messages from a connection of the program's own, and answer each with `respond` |
+| The time and the limits of `respond` | Rust takes them (`s2c::respond_with`). The rest use the clock, and 16 MiB and 64 levels. | Look at the size of the message before |
+| What a handler gets of the *Message Extensions* | Rust: those of a request, all at once. The rest: one at a time, with one answer at most for each. | Keep them in the handler until the request comes |
+| Closing a connection from its own handler | Rust (`closer`) and C can. The rest refuse it. | Close it from another thread, goroutine or task, and do not wait for that in the handler |
+| Whether `serve` ended because the program closed the connection | Rust says so (`listener::is_closed_here`). In the rest it is an error of the kind `Connection`, as when it is lost. | Set a flag of the program before closing it |
+| The port and the address of a listener after closing it | Rust and C still give them. Java, C# and Python fail. C++ and Go give 0 and an empty text. Node.js gives the port, and fails for the address. | Read them before closing |
+| The version of a client or an asynchronous pool after closing it | Go and Node.js still give it. Java, C#, C++ and Python fail. | Read it before closing |
+| A mistake of the program, as a value that cannot be or an object that is closed | Java, C#, Python and Node.js use the exceptions of the platform, which are no `KmipException` or `KmipError`. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`. | Do not count on the class of the library's errors to catch them: [Java](java/errors.md#exceptions-that-are-not-kmipexception), [C#](csharp/errors.md#exceptions-that-are-not-kmipexception), [Python](python/errors.md#the-programs-mistakes), [Node.js](node/errors.md#the-programs-mistakes) |
+| The classes of the errors in C++ | `CancelledError` is a `TimeoutError`. `ServerError` is not the class of every error of the server, nor `LibraryError` of every one of the library. | Catch `CancelledError` first, and ask `from_server()` or `from_library()` |
+| The log that the environment turns on (`KMIPKIT_LOG`) | All but Rust, where the program installs the logger | [The library's logs](diagnostics.md#the-librarys-logs) |
+| Where the log goes | Java, Python and Go: to a logger of the platform, not to a function of the program | Give that logger a handler |
+| A pool observed twice by the adapter for OpenTelemetry | C and C++ report it twice. The rest, once, under its last name. | End the first observation |
+| A pool that is closed while it is observed | C++ reports zeros. Java, C#, Python, Go and Node.js report nothing. | End the observation before closing it |
+| The providers of OpenTelemetry | C uses the global ones only | Install them before `kmip_otel_new` |
+| The version of KMIPKit in the meter and the tracer | Rust and C# give it | Put it in the resource of the program |
+
 ## Notes
 
 A note keeps its number when another goes, so some are missing.
@@ -316,6 +378,9 @@ documentation. What changed after was checked in the pull request that changed i
   2026-12-26, [a test](../bindings/node-agility/tests/pool.test.ts) does each one
   with a pool and compares it with the client's, and counts that those of a
   key take no thread of the addon.
+
+- **What is done in another way**: on 2026-12-27 each difference was read in the code of the
+  languages it names. A few were also run, in Python.
 
 It does not say that a server was tried with each: that is in
 [interop](interop.md) and in [`verifications/`](../verifications/README.md).

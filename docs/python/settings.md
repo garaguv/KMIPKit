@@ -32,7 +32,7 @@ made, before anything is sent ([values](safety.md#values)).
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`). |
 | `port` | `0`: 5696 | Its port (KMIP's). |
-| `ca_file` | `None` | A PEM file of the authorities to trust. With neither this nor `ca_pem`, the system's. |
+| `ca_file` | `None` | A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's. |
 | `ca_pem` | `None` | The same, as `bytes`. |
 | `certificate_file` | `None` | The client's certificate (and its chain), a PEM file. |
 | `key_file` | `None` | Its private key, a PEM file. |

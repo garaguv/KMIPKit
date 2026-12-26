@@ -37,7 +37,7 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
 ```
 
 - **`client.batch()`** makes an empty batch. It is `AutoCloseable`; after
-  `send()` it is empty and can be filled again. It keeps its options (what to
+  `send()`, also if it fails, it is empty and can be filled again. It keeps its options (what to
   do after an error, the settings...) for the next one: for others, make
   another batch.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of

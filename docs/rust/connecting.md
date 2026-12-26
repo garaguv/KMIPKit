@@ -432,6 +432,10 @@ let builder = Client::builder("kms.example.com").versions([Version::V2_0, Versio
 let builder = Client::builder("kms.example.com").version(Version::V2_1);
 ```
 
+`versions` with only one asks the server all the same, and connecting fails if
+the server does not have it. In the other languages a list with one version is
+that version, without asking: here, `version`.
+
 The calls are the same in every version. What a version does not have is
 refused before it is sent, with an error that says so
 ([versioning.md](../versioning.md)).
