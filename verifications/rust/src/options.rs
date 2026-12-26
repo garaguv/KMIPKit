@@ -415,6 +415,11 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
     {
         return Err(format!("--listen {listen}: an IP address and a port"));
     }
+    if let Some(port) = option("to-port")
+        && port.parse::<u16>().is_err()
+    {
+        return Err(format!("--to-port {port}: a port is a number"));
+    }
     for (name, with) in [
         ("policy-signers", "policy"),
         ("to-port", "to-host"),
@@ -603,18 +608,23 @@ pub fn vendor() -> Result<Option<&'static Vendor>, String> {
 /// lists. Read once.
 pub fn profile() -> Result<Option<Profile>, String> {
     static PROFILE: OnceLock<Result<Option<Profile>, String>> = OnceLock::new();
-    PROFILE
-        .get_or_init(|| {
-            let Some(path) = option("profile") else {
-                return Ok(None);
-            };
-            let failed = |error: profiles::Error| format!("--profile {path}: {error}");
-            let table = profiles::load_file(&path).map_err(failed)?;
-            let newest = table.versions.iter().max();
-            let newest = newest.ok_or_else(|| format!("--profile {path}: it lists no version"))?;
-            table.at(&newest.to_string()).map(Some).map_err(failed)
-        })
-        .clone()
+    PROFILE.get_or_init(|| read_profile("profile")).clone()
+}
+
+/// The profile of the second server, of `--to-profile`, as [`profile`].
+pub fn to_profile() -> Result<Option<Profile>, String> {
+    read_profile("to-profile")
+}
+
+fn read_profile(name: &str) -> Result<Option<Profile>, String> {
+    let Some(path) = option(name) else {
+        return Ok(None);
+    };
+    let failed = |error: profiles::Error| format!("--{name} {path}: {error}");
+    let table = profiles::load_file(&path).map_err(failed)?;
+    let newest = table.versions.iter().max();
+    let newest = newest.ok_or_else(|| format!("--{name} {path}: it lists no version"))?;
+    table.at(&newest.to_string()).map(Some).map_err(failed)
 }
 
 /// The text of `--help`.

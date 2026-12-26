@@ -115,6 +115,24 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     server
 }
 
+/// Two servers, of every version, that do as much as this one can and for
+/// real where it can: what the programs of `verifications/` run against, the
+/// second as the one keys are moved to.
+pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
+    let server = || {
+        let server = serve(certificates, 0);
+        let mut state = server.state.lock().unwrap();
+        state.versions = vec![Version::V3_0, Version::V2_1, Version::V2_0];
+        (state.signs_tokens, state.signs, state.authenticates) = (true, true, true);
+        (state.issues, state.unique_names) = (true, true);
+        state.moves = crate::fake::moving::Moves::ExportAndImport;
+        state.sends_unreadable_attribute = false;
+        drop(state);
+        server
+    };
+    [server(), server()]
+}
+
 /// Runs an example of the crate as a reader does, against the server of
 /// `port`, and gives what it prints.
 pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String {

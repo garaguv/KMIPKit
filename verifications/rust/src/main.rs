@@ -191,6 +191,7 @@ fn run() -> Result<bool, String> {
     }
     let vendor = options::vendor()?;
     let profile = options::profile()?;
+    options::to_profile()?;
     let claims = match option("claims") {
         Some(path) => {
             let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -254,6 +255,7 @@ fn run() -> Result<bool, String> {
         checks::envelope::run(&mut session);
         checks::data::run(&mut session);
         checks::signing::run(&mut session);
+        checks::transfer::run(&mut session);
         checks::client::run(&mut session);
         for suite in report::asked_suites() {
             let tally = report::Tally::of(&session.records, suite, Some(*config));

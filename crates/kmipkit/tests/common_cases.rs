@@ -1,21 +1,13 @@
 //! The common tests: one for each case of `tests/common/cases.txt`, under the
 //! same name in every language (docs/testing.md#the-common-tests).
 
-mod certificates;
-#[path = "../examples/common/mod.rs"]
-mod examples;
 mod fake;
-mod servers;
 
+use std::fs;
 use std::io;
-use std::path::PathBuf;
-use std::sync::OnceLock;
-use std::{env, fs};
 
-use certificates::Certificates;
 use fake::Shared;
-use fake::moving::Moves;
-use kmipkit::client::{Batch, BatchResults, CallOptions, ClientBuilder};
+use kmipkit::client::{Batch, BatchResults, CallOptions};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Name;
@@ -26,7 +18,6 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::protocol::{self, Item, message::RequestMessage};
 use kmipkit::spec::{CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
-use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -54,80 +45,6 @@ fn hex(text: &str) -> Vec<u8> {
         .step_by(2)
         .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
         .collect()
-}
-
-/// The certificates of the test servers, one that encrypts, and two to move
-/// objects from one to the other.
-fn test_servers() -> &'static (Certificates, servers::Server, [servers::Server; 2]) {
-    static SERVERS: OnceLock<(Certificates, servers::Server, [servers::Server; 2])> =
-        OnceLock::new();
-    SERVERS.get_or_init(|| {
-        let certificates = Certificates::new();
-        let server = servers::serve(&certificates, 0);
-        server.state.lock().unwrap().authenticates = true;
-        let (source, target) = servers::serve_transfer(&certificates, Moves::GetAndRegister);
-        (certificates, server, [source, target])
-    })
-}
-
-fn test_server(certificates: &Certificates, server: &servers::Server) -> ClientBuilder {
-    Client::builder("localhost")
-        .port(server.port)
-        .tls(certificates.config())
-}
-
-/// The server of `KMIP_HOST`, as the examples name it, or one of the tests.
-fn server() -> ClientBuilder {
-    if env::var_os("KMIP_HOST").is_some() {
-        return examples::builder();
-    }
-    let (certificates, server, _) = test_servers();
-    test_server(certificates, server)
-}
-
-/// A key that encrypts, and its server, where it is destroyed at the end.
-struct Key(String, ClientBuilder);
-
-impl Key {
-    fn of(server: ClientBuilder, client: &mut Client) -> Key {
-        let created = client
-            .create_aes_key(256)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
-            .send()
-            .unwrap();
-        let key = Key(created.unique_identifier.to_string(), server);
-        client.activate(&created.unique_identifier).send().unwrap();
-        key
-    }
-}
-
-impl Drop for Key {
-    fn drop(&mut self) {
-        if let Ok(mut client) = self.1.clone().connect() {
-            examples::retire(&mut client, &self.0.as_str().into());
-        }
-    }
-}
-
-/// A folder of its own for the files of a test, removed at its end.
-struct Folder(PathBuf);
-
-impl Folder {
-    fn new(name: &str) -> Folder {
-        let folder = env::temp_dir().join(format!("kmipkit-{name}-{}", std::process::id()));
-        fs::create_dir(&folder).unwrap();
-        Folder(folder)
-    }
-
-    fn file(&self, name: &str) -> PathBuf {
-        self.0.join(name)
-    }
-}
-
-impl Drop for Folder {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
 }
 
 /// A client in memory of KMIP 2.1, and the server it speaks to.
@@ -516,35 +433,4 @@ fn common_envelope_limits() {
     .to_vec();
     assert_eq!(limits, rows("envelope_limits"));
     assert_eq!(Envelope::new("a-key").key(), "a-key");
-}
-
-#[test]
-fn common_transfer_of_a_key() {
-    let [from, to] = if env::var_os("KMIP_HOST").is_some() {
-        [server(), server()]
-    } else {
-        let (certificates, _, two) = test_servers();
-        [&two[0], &two[1]].map(|server| test_server(certificates, server))
-    };
-    let mut source = from.clone().connect().unwrap();
-    let mut target = to.clone().connect().unwrap();
-    let key = Key::of(from, &mut source);
-    let folder = Folder::new("transfer");
-    let options = TransferOptions::new()
-        .only([key.0.as_str()])
-        .allow_clear_material(true)
-        .register_only(true);
-    let journal = folder.file("journal");
-    let report = transfer(&mut source, &mut target, "here", &journal, &options).unwrap();
-    assert!(
-        report.is_complete() && report.objects.len() == 1,
-        "{}",
-        report.to_text()
-    );
-    let moved = Key(report.objects[0].target_id.clone().unwrap(), to);
-    let bytes = |client: &mut Client, id: &str| {
-        let object = client.get(id).send().unwrap().object;
-        object.key_bytes().unwrap().to_vec()
-    };
-    assert_eq!(bytes(&mut source, &key.0), bytes(&mut target, &moved.0));
 }
