@@ -242,7 +242,7 @@ type Pending struct {
 	// Done receives the Pending when it is answered.
 	Done chan *Pending
 
-	// self is itself: a copy of the struct, which go vet reports, cancels the same request.
+	// self is itself: a copy of the struct, which go vet reports, is of the same request.
 	self  *Pending
 	batch *sentBatch
 	raw   bool
@@ -281,6 +281,7 @@ func (p *Pending) String() string {
 	if p == nil {
 		return "<nil>"
 	}
+	p = original(p.self, p)
 	what := "batch"
 	switch {
 	case p.Request != nil:

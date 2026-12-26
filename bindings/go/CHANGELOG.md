@@ -34,6 +34,9 @@ its shared library: the notes of each release say which release of
   using, and freed again.
 - A copy of a `SigningKey` or of a `JWSKey` (`other := *key`) keeps the native key. It
   was freed with the original, when that was collected, and the copy went on using it.
+- A `Pool` that `NewPool` did not make (`&Pool{}`) is a closed one, as an `AsyncPool` is:
+  its `Close`, `Acquire`, `Idle` and `InUse` panicked.
+- The `String` of a copy of a `Pending` says how the request went: it could wait for ever.
 - The `Decrypter` of a `SigningKey` sends a nil ciphertext as an empty *Data*, and
   refuses a key whose private identifier is empty (`StatusConfiguration`). It sent
   neither, and with no identifier the server uses the last key of the connection.
