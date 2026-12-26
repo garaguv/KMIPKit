@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use certificates::Certificates;
 use fake::Shared;
+use kmipkit::client::Verdict;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::spec::{CryptographicUsageMask, Operation};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -414,6 +415,105 @@ fn a_data_key_is_reused_up_to_its_bytes_only() {
     assert_eq!(encrypts(), before + 2);
 }
 
+/// `data` after what `first` does, once, when it is read.
+struct After<'a, F: FnOnce()>(Option<F>, &'a [u8]);
+
+impl<F: FnOnce()> std::io::Read for After<'_, F> {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        if let Some(first) = self.0.take() {
+            first();
+        }
+        self.1.read(buffer)
+    }
+}
+
+/// The key part: the same bytes when two share a data key.
+fn key_part(sealed: &[u8]) -> &[u8] {
+    &sealed[76..envelope::info(sealed).unwrap().header_size as usize]
+}
+
+/// Streams sealed at once cannot pass the limit of a data key together: they
+/// do not share one.
+#[test]
+fn nothing_shares_the_data_key_of_a_stream_until_it_ends() {
+    let (mut client, shared) = connected();
+    let envelope = Envelope::new(kms_key(&mut client))
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(150);
+    let all_have_a_key = std::sync::Barrier::new(3);
+    let streams: Vec<Vec<u8>> = thread::scope(|scope| {
+        let start = || {
+            scope.spawn(|| {
+                let mut client = Client::over(shared.clone(), Version::V2_1);
+                let first = || drop(all_have_a_key.wait());
+                let mut sealed = Vec::new();
+                let data = After(Some(first), &[1; 100]);
+                envelope
+                    .seal_stream(&mut client, data, &mut sealed, b"")
+                    .unwrap();
+                sealed
+            })
+        };
+        [start(), start(), start()].map(|one| one.join().unwrap())
+    })
+    .into();
+    let parts: std::collections::HashSet<_> = streams.iter().map(|one| key_part(one)).collect();
+    assert_eq!(parts.len(), 3);
+
+    // Nor does a value; when the stream ends without error or with one, its
+    // bytes count and the key is shared again.
+    let envelope = Envelope::new(kms_key(&mut client))
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(150);
+    let mut stream = Vec::new();
+    let mut within = Vec::new();
+    let mut other = Client::over(shared.clone(), Version::V2_1);
+    let value = || within = envelope.seal(&mut other, b"value", b"").unwrap();
+    envelope
+        .seal_stream(&mut client, After(Some(value), &[1; 100]), &mut stream, b"")
+        .unwrap();
+    assert_ne!(key_part(&stream), key_part(&within));
+    // Room for the header and not for the data.
+    let mut full = [0; 200];
+    envelope
+        .seal_stream(&mut client, &[1; 100][..], &mut full[..], b"")
+        .unwrap_err();
+    let next = envelope.seal(&mut client, &[1; 45], b"").unwrap();
+    assert_eq!(key_part(&next), key_part(&within));
+}
+
+/// What a file grew while it was sealed counts too: it is sealed again as a
+/// stream, whole.
+#[test]
+fn a_file_that_grows_is_sealed_whole_and_counts() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let folder = std::env::temp_dir().join(format!("kmipkit-grows-{}", std::process::id()));
+    fs::create_dir_all(&folder).unwrap();
+    let (source, target) = (folder.join("log"), folder.join("sealed"));
+    fs::write(&source, [1; 30]).unwrap();
+    let grows = source.clone();
+    client.set_request_hook(move |_| {
+        let mut file = fs::OpenOptions::new().append(true).open(&grows).unwrap();
+        std::io::Write::write_all(&mut file, &[2; 90]).unwrap();
+        Verdict::Send
+    });
+    let envelope = Envelope::new(&key)
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(150);
+    envelope
+        .seal_file(&mut client, &source, &target, b"")
+        .unwrap();
+    let mut client = Client::over(shared, Version::V2_1);
+    let sealed = fs::read(&target).unwrap();
+    let opened = envelope.open(&mut client, &sealed, b"").unwrap();
+    assert_eq!(opened[..], [&[1; 30][..], &[2; 90]].concat());
+    // 30 and 120 bytes: nothing more fits.
+    let next = envelope.seal(&mut client, b"1", b"").unwrap();
+    assert_ne!(key_part(&next), key_part(&sealed));
+    fs::remove_dir_all(&folder).unwrap();
+}
+
 #[test]
 fn values_that_share_a_data_key_stay_apart_and_open_anywhere() {
     let (mut client, shared) = connected();
@@ -539,6 +639,11 @@ fn every_envelope_opens_both_suites_and_writes_the_one_it_is_told() {
     assert!(count(&shared, Operation::Encrypt) <= 6);
 }
 
+/// What sealed data has after its header.
+fn payload(sealed: &[u8]) -> &[u8] {
+    &sealed[envelope::info(sealed).unwrap().header_size as usize..]
+}
+
 /// The suite of the data and the suite of the setting, the four times.
 #[test]
 fn rewrapping_keeps_the_suite_of_the_data() {
@@ -560,7 +665,7 @@ fn rewrapping_keeps_the_suite_of_the_data() {
             for moved in [moved, fs::read(&file).unwrap()] {
                 // The fixed part and the payload are the ones it had.
                 assert_eq!(moved[..76], sealed[..76]);
-                assert_eq!(moved[moved.len() - 21..], sealed[sealed.len() - 21..]);
+                assert_eq!(payload(&moved), payload(&sealed));
                 assert_eq!(envelope::info(&moved).unwrap().key, new);
                 let only_new = Envelope::new(&new);
                 let opened = only_new.open(&mut client, &moved, CONTEXT).unwrap();
@@ -808,9 +913,8 @@ fn the_vectors_of_suite_2_open_through_a_kms() {
             assert_eq!(opened[..], hex(words[6]), "{line}");
             counts.0 += 1;
         } else {
-            let context = if words[0] == "changed" { words[2] } else { "-" };
             let error = envelope
-                .open(&mut client, &sealed, &hex(context))
+                .open(&mut client, &sealed, &hex(words[2]))
                 .unwrap_err();
             assert!(is_changed(&error), "{line}: {error}");
             counts.1 += 1;

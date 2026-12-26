@@ -31,9 +31,9 @@
 use openssl::base64;
 use openssl::bn::{BigNum, BigNumContext};
 use openssl::error::ErrorStack;
+use openssl::hash::{MessageDigest, hash};
 use openssl::nid::Nid;
 use openssl::pkey::Id;
-use openssl::sha::sha256;
 
 use crate::signing::{Hash, Input, PublicKey, Scheme, crypto};
 use crate::{Client, Error};
@@ -166,7 +166,9 @@ impl JwsKey {
                 names.join(", ")
             )));
         };
-        let kid = base64url(&sha256(format!("{{{members}}}").as_bytes()));
+        let digest = hash(MessageDigest::sha256(), format!("{{{members}}}").as_bytes())
+            .map_err(|error| crypto(&error))?;
+        let kid = base64url(&digest);
         let mut jwk = format!("{{{members}");
         if !members.contains(r#""alg":"#) {
             jwk += &format!(r#","alg":"{algorithm}""#);

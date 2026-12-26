@@ -34,12 +34,15 @@
 
 use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Write};
+use std::io::{self, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use openssl::cipher_ctx::CipherCtx;
+use openssl::error::ErrorStack;
+use openssl::hash::{MessageDigest, hash};
 use openssl::md::Md;
 use openssl::pkey::Id;
 use openssl::pkey_ctx::PkeyCtx;
@@ -107,14 +110,26 @@ fn io_error(what: &str, error: &io::Error) -> Error {
     Error::Envelope(format!("{what}: {error}"))
 }
 
+/// The one failure of a file that comes after it was replaced.
+#[cfg(unix)]
+fn not_durable(target: &Path, folder: &Path, error: &io::Error) -> Error {
+    let what = format!(
+        "`{}` was replaced and is whole, but whether that outlasts a power cut is not known: \
+         `{}` cannot be written to the disk",
+        target.display(),
+        folder.display()
+    );
+    io_error(&what, error)
+}
+
 /// An OpenSSL built, or configured, without what suite 2 needs.
-fn no_suite_2(error: &openssl::error::ErrorStack) -> Error {
+fn no_suite_2(error: &ErrorStack) -> Error {
     Error::Envelope(format!(
         "the OpenSSL in use cannot do the envelope's suite 2: {error}"
     ))
 }
 
-fn crypto(error: &openssl::error::ErrorStack) -> Error {
+fn crypto(error: &ErrorStack) -> Error {
     Error::Envelope(format!("OpenSSL failed: {error}"))
 }
 
@@ -164,6 +179,9 @@ impl State {
 struct Reused {
     key: Secret<Vec<u8>>,
     part: Vec<u8>,
+    /// Whether a message whose size is not known is being sealed with it: no
+    /// other may be until it ends, and its size counts.
+    taken: bool,
     /// When the KMS was asked to encrypt it.
     made: Instant,
     used: u64,
@@ -359,7 +377,7 @@ impl Envelope {
     /// a data key is reused).
     pub fn seal(&self, client: &mut Client, data: &[u8], context: &[u8]) -> Result<Vec<u8>, Error> {
         let mut sealed = Vec::with_capacity(data.len() + data.len() / 1024 + 1024);
-        self.seal_known(client, data, &mut sealed, context, data.len() as u64)?;
+        self.seal_known(client, data, &mut sealed, context, Some(data.len() as u64))?;
         Ok(sealed)
     }
 
@@ -393,19 +411,19 @@ impl Envelope {
         writer: impl Write,
         context: &[u8],
     ) -> Result<(), Error> {
-        self.seal_known(client, reader, writer, context, 0)
+        self.seal_known(client, reader, writer, context, None)
     }
 
     /// [`Envelope::seal_stream`] of data known to have `size` bytes, which
-    /// count for the data key before it is used; what it has beyond them (a
-    /// stream, a file that grew) counts once read.
+    /// count for the data key before it is used; those of data whose size is
+    /// not known count once read, and nothing shares its data key until then.
     fn seal_known(
         &self,
         client: &mut Client,
         reader: impl Read,
         mut writer: impl Write,
         context: &[u8],
-        size: u64,
+        size: Option<u64>,
     ) -> Result<(), Error> {
         if !(MIN_SEGMENT_SIZE..=MAX_SEGMENT_SIZE).contains(&self.segment) {
             return Err(Error::Envelope(format!(
@@ -436,12 +454,12 @@ impl Envelope {
             &mut writer,
             context,
         );
-        let more = reader.1.saturating_sub(size);
-        if more > 0
+        if size.is_none()
             && let Some(reused) = self.state().reused.as_mut()
             && reused.part == part
         {
-            reused.bytes = reused.bytes.saturating_add(more);
+            reused.bytes = reused.bytes.saturating_add(reader.1);
+            reused.taken = false;
         }
         sealed
     }
@@ -475,11 +493,31 @@ impl Envelope {
         target: impl AsRef<Path>,
         context: &[u8],
     ) -> Result<(), Error> {
-        let input = open_input(source.as_ref())?;
-        // A pipe has no size: it counts as a stream.
+        let mut input = open_input(source.as_ref())?;
+        // A pipe says it has no bytes: it is sealed as a stream.
         let size = input.metadata().map_or(0, |metadata| metadata.len());
         let mut output = Partial::beside(target.as_ref())?;
-        self.seal_known(client, input, &mut output.file, context, size)?;
+        if size > 0 && self.reuse.is_some() {
+            let known = (&input).take(size);
+            self.seal_known(client, known, &mut output.file, context, Some(size))?;
+            // One that grew meanwhile has more than what counted for the data
+            // key: it is sealed again, as a stream.
+            let more = input
+                .read(&mut [0])
+                .map_err(|error| io_error("the data to seal cannot be read", &error))?;
+            if more == 0 {
+                return output.finish();
+            }
+            input
+                .rewind()
+                .map_err(|error| io_error("the data to seal cannot be read", &error))?;
+            output
+                .file
+                .set_len(0)
+                .and_then(|()| output.file.rewind())
+                .map_err(|error| io_error("the sealed data cannot be written", &error))?;
+        }
+        self.seal_known(client, input, &mut output.file, context, None)?;
         output.finish()
     }
 
@@ -635,20 +673,23 @@ impl Envelope {
         })
     }
 
-    /// The data key to seal `size` bytes with, and its key part: a new one,
-    /// or the one kept, if it may be reused.
+    /// The data key to seal `size` bytes with, if they are known, and its key
+    /// part: a new one, or the one kept, if it may be reused.
     fn data_key(
         &self,
         client: &mut Client,
         bound: &[u8; BOUND],
-        size: u64,
+        size: Option<u64>,
     ) -> Result<(Secret<Vec<u8>>, Vec<u8>), Error> {
+        let (taken, size) = (size.is_none(), size.unwrap_or(0));
         let mut state = self.state();
         if let Some(reused) = state.reused.as_mut()
+            && !reused.taken
             && size <= self.reuse_bytes - reused.bytes
         {
             reused.used += 1;
             reused.bytes += size;
+            reused.taken = taken;
             return Ok((reused.key.clone(), reused.part.clone()));
         }
         state.reused = None;
@@ -661,6 +702,7 @@ impl Envelope {
         let reused = Reused {
             key: key.clone(),
             part: part.clone(),
+            taken,
             made,
             used: 1,
             bytes: size,
@@ -909,7 +951,7 @@ fn seal_with(
     };
     write(writer, &fixed)?;
     write(writer, part)?;
-    let additional = additional_data(&fixed, context);
+    let additional = additional_data(&fixed, context)?;
     let size = segment_of(&fixed) as usize;
     let read = |reader: &mut dyn Read, buffer: &mut Vec<u8>| {
         read_up_to(reader, buffer, size)
@@ -949,7 +991,7 @@ fn open_with(
     writer: &mut dyn Write,
     context: &[u8],
 ) -> Result<(), Error> {
-    let additional = additional_data(&header.fixed, context);
+    let additional = additional_data(&header.fixed, context)?;
     let size = header.segment as usize + overhead(header.fixed[5]);
     let read = |reader: &mut dyn Read, buffer: &mut Vec<u8>| {
         read_up_to(reader, buffer, size)
@@ -1005,10 +1047,10 @@ fn overhead(suite: u8) -> usize {
 
 /// The additional data of every segment: the fixed part and the SHA-256 of
 /// the context. Suite 2 adds the number of the segment and its end mark.
-fn additional_data(fixed: &[u8; FIXED], context: &[u8]) -> Vec<u8> {
-    let mut additional = fixed.to_vec();
-    additional.extend_from_slice(&openssl::sha::sha256(context));
-    additional
+fn additional_data(fixed: &[u8; FIXED], context: &[u8]) -> Result<Vec<u8>, Error> {
+    // Not `openssl::sha::sha256`, which does not say when OpenSSL fails.
+    let digest = hash(MessageDigest::sha256(), context).map_err(|error| crypto(&error))?;
+    Ok([&fixed[..], &digest].concat())
 }
 
 impl Header {
@@ -1182,22 +1224,49 @@ impl Keys {
         additional: &[u8],
         sealed: &[u8],
     ) -> Result<Secret<Vec<u8>>, Error> {
-        let open = |nonce: &[u8], additional: &[u8], sealed: &[u8]| {
+        let open = |nonce: &[u8], additional: &[u8], sealed: &[u8], failed: fn(&_) -> Error| {
             let split = sealed.len().checked_sub(TAG).ok_or_else(changed)?;
             let (data, tag) = sealed.split_at(split);
-            let cipher = Cipher::aes_256_gcm();
-            symm::decrypt_aead(cipher, &self.payload, Some(nonce), additional, data, tag)
-                .map(Secret::new)
-                .map_err(|_| changed())
+            let (mut context, mut opened) = decrypted(&self.payload, nonce, additional, data, tag)
+                .map_err(|error| failed(&error))?;
+            // Only this says whether the data is what was sealed: what was
+            // decrypted is erased if it is not.
+            context.cipher_final(&mut []).map_err(|_| changed())?;
+            opened.value_mut().truncate(split);
+            Ok(opened)
         };
         match &self.prefix {
-            Some(prefix) => open(&nonce(prefix, counter, last), additional, sealed),
+            Some(prefix) => open(&nonce(prefix, counter, last), additional, sealed, crypto),
             None => {
                 let (nonce, sealed) = sealed.split_at_checked(module::NONCE).ok_or_else(changed)?;
-                open(nonce, &numbered(additional, counter, last), sealed)
+                let additional = numbered(additional, counter, last);
+                open(nonce, &additional, sealed, no_suite_2)
             }
         }
     }
+}
+
+/// `data` decrypted with AES-256-GCM, with some bytes more after it: not to be
+/// used until the context, given with it, says that `tag` is right.
+fn decrypted(
+    key: &[u8],
+    nonce: &[u8],
+    additional: &[u8],
+    data: &[u8],
+    tag: &[u8],
+) -> Result<(CipherCtx, Secret<Vec<u8>>), ErrorStack> {
+    let mut context = CipherCtx::new()?;
+    context.decrypt_init(
+        Some(openssl::cipher::Cipher::aes_256_gcm()),
+        Some(key),
+        Some(nonce),
+    )?;
+    context.set_tag(tag)?;
+    context.cipher_update(additional, None)?;
+    // `cipher_update` wants room for one block more than it writes.
+    let mut opened = Secret::new(vec![0; data.len() + TAG]);
+    context.cipher_update(data, Some(opened.value_mut()))?;
+    Ok((context, opened))
 }
 
 /// The nonce of a segment of suite 1.
@@ -1226,7 +1295,7 @@ fn hkdf(
 ) -> Result<Secret<Vec<u8>>, Error> {
     let info =
         format!("KMIPKit envelope|version {VERSION}|suite {SUITE_1}|segment {segment}|{label}");
-    let derive = || -> Result<Secret<Vec<u8>>, openssl::error::ErrorStack> {
+    let derive = || -> Result<Secret<Vec<u8>>, ErrorStack> {
         let mut context = PkeyCtx::new_id(Id::HKDF)?;
         context.derive_init()?;
         context.set_hkdf_md(Md::sha256())?;
@@ -1379,7 +1448,7 @@ impl Partial {
                     io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
                 )
             {
-                return Err(failed(error, parent));
+                return Err(not_durable(&self.target, parent, &error));
             }
         }
         Ok(())
@@ -1744,7 +1813,7 @@ mod tests {
              # kms-key <identifier> <AES-256 key>: the key that opens the data keys.\n\
              # valid <file> <segment size> <data key> <salt> <context> <plaintext>\n\
              # changed <file> <context> <what>: opening it fails (kind Integrity).\n\
-             # invalid <file> <what is wrong>: info refuses it too (kind Integrity).\n",
+             # invalid <file> <context> <what>: info refuses it too (kind Integrity).\n",
         );
         let bytes = |from: u8| (from..from + 32).collect::<Vec<u8>>();
         list += &format!("kms-key vector-kms-key {}\n", hexed(&bytes(0x80)));
@@ -1842,7 +1911,7 @@ mod tests {
         }
         let mut invalid = |name: &str, what: &str, sealed: Vec<u8>| {
             files.push((format!("{name}.sealed"), sealed));
-            list += &format!("invalid {name}.sealed {what}\n");
+            list += &format!("invalid {name}.sealed {} {what}\n", hexed(context));
         };
         // The right tags, and a way to cut that no sealer uses.
         let empty: [(u32, u8, &[u8]); 2] = [(0, 0, &text[..16]), (1, 1, b"")];
@@ -1902,7 +1971,8 @@ mod tests {
                 _ => {
                     let error = info(&sealed()).unwrap_err();
                     assert_eq!(error.kind(), crate::ErrorKind::Integrity, "{line}");
-                    assert!(open(&sealed(), b"invoice 42").is_err(), "{line}");
+                    let error = open(&sealed(), &hex(fields[2])).unwrap_err();
+                    assert_eq!(error.kind(), crate::ErrorKind::Integrity, "{line}");
                     counts[2] += 1;
                 }
             }
@@ -1910,11 +1980,61 @@ mod tests {
         assert_eq!(counts, [11, 16, 3]);
     }
 
+    /// What the next test runs in another process, whose OpenSSL has no
+    /// algorithm at all.
+    #[test]
+    #[ignore = "a part of an_openssl_that_fails_is_not_changed_data"]
+    fn without_algorithms() {
+        assert!(hash(MessageDigest::sha256(), b"").is_err());
+        let fixed = [0; FIXED];
+        let failed = |error: Error, why: &str| {
+            assert_eq!(error.kind(), crate::ErrorKind::Configuration, "{error}");
+            assert!(error.to_string().contains(why), "{error}");
+        };
+        failed(additional_data(&fixed, b"").unwrap_err(), "OpenSSL failed");
+        for (prefix, why) in [
+            (Some([0; NONCE_PREFIX]), "OpenSSL failed"),
+            (None, "suite 2"),
+        ] {
+            let keys = Keys {
+                payload: Secret::new(vec![0; KEY]),
+                prefix,
+                commitment: [0; 32],
+            };
+            failed(keys.seal(0, true, b"", b"data").unwrap_err(), why);
+            failed(
+                keys.open(0, true, b"", &[0; 40]).map(drop).unwrap_err(),
+                why,
+            );
+        }
+    }
+
+    #[test]
+    fn an_openssl_that_fails_is_not_changed_data() {
+        let name = format!("kmipkit-no-algorithms-{}.cnf", std::process::id());
+        let configuration = std::env::temp_dir().join(name);
+        let text = "openssl_conf = init\n[init]\nproviders = all\n[all]\nbase = base\n\
+                    [base]\nactivate = 1\n";
+        fs::write(&configuration, text).unwrap();
+        let ran = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "envelope::tests::without_algorithms",
+                "--ignored",
+            ])
+            .env("OPENSSL_CONF", &configuration)
+            .output();
+        fs::remove_file(&configuration).unwrap();
+        let printed = String::from_utf8(ran.unwrap().stdout).unwrap();
+        assert!(printed.contains("1 passed"), "{printed}");
+    }
+
     /// A data key kept to seal with that was used `used` times for `bytes`.
     fn kept(used: u64, bytes: u64) -> Reused {
         Reused {
             key: Secret::new(vec![7; KEY]),
             part: vec![1],
+            taken: false,
             made: Instant::now(),
             used,
             bytes,
@@ -2112,7 +2232,7 @@ mod tests {
         let start = FIXED + vector_part().len();
         let fixed: [u8; FIXED] = sealed[..FIXED].try_into().unwrap();
         let keys = Keys::derive(&[1; KEY], &fixed).unwrap();
-        let additional = additional_data(&fixed, b"c");
+        let additional = additional_data(&fixed, b"c").unwrap();
         sealed.truncate(start);
         sealed.extend(keys.seal(0, false, &additional, &[5; 16]).unwrap());
         sealed.extend(keys.seal(1, true, &additional, b"").unwrap());

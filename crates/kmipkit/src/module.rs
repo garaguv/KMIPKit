@@ -7,7 +7,7 @@
 //! and later.
 #![allow(unsafe_code)]
 
-use std::ffi::{CStr, c_char, c_int, c_void};
+use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
 use std::ptr;
 
 use foreign_types::ForeignType;
@@ -22,12 +22,24 @@ use crate::Secret;
 pub(crate) const NONCE: usize = 12;
 const TAG: usize = 16;
 
+// OSSL_PARAM_UTF8_STRING, OSSL_PARAM_OCTET_STRING, OSSL_PARAM_UNMODIFIED and
+// OSSL_PARAM_END of OpenSSL's core.h and params.h.
+const TEXT: c_uint = 4;
+const OCTETS: c_uint = 5;
+const UNWRITTEN: usize = usize::MAX;
+const END: ffi::OSSL_PARAM = ffi::OSSL_PARAM {
+    key: ptr::null(),
+    data_type: 0,
+    data: ptr::null_mut(),
+    data_size: 0,
+    return_size: 0,
+};
+
 unsafe extern "C" {
     // Not in `openssl-sys`.
-    fn EVP_CIPHER_CTX_get_updated_iv(
+    fn EVP_CIPHER_CTX_get_params(
         context: *mut ffi::EVP_CIPHER_CTX,
-        buffer: *mut c_void,
-        length: usize,
+        params: *mut ffi::OSSL_PARAM,
     ) -> c_int;
     fn EVP_default_properties_is_fips_enabled(context: *mut c_void) -> c_int;
     fn OSSL_PROVIDER_do_all(context: *mut c_void, inspect: Inspect, data: *mut c_void) -> c_int;
@@ -62,8 +74,8 @@ pub(crate) fn fips_provider() -> Option<Provider> {
     // SAFETY: null is the default library context. `inspect` has the type
     // OpenSSL asks for, and is called only before this call returns, with
     // the `found` given here.
-    unsafe { OSSL_PROVIDER_do_all(ptr::null_mut(), inspect, (&raw mut found).cast()) };
-    found
+    let done = unsafe { OSSL_PROVIDER_do_all(ptr::null_mut(), inspect, (&raw mut found).cast()) };
+    found.filter(|_| done == 1)
 }
 
 /// Called by OpenSSL with each active provider; 1 is to go on.
@@ -71,8 +83,9 @@ unsafe extern "C" fn inspect(provider: *mut c_void, found: *mut c_void) -> c_int
     // SAFETY: `provider` is alive during this call, and so is its name;
     // `found` is the one of `fips_provider`, which nothing else uses
     // meanwhile. The two places outlive the parameters that point to them,
-    // the list has its end, and what a provider writes there is null or a
-    // text of its own, alive as long as it, and copied here.
+    // the list has its end, and what a provider that says it did it writes
+    // there is null or a text of its own, alive as long as it, and copied
+    // here.
     unsafe {
         if text(OSSL_PROVIDER_get0_name(provider)).as_deref() != Some("fips") {
             return 1;
@@ -83,10 +96,13 @@ unsafe extern "C" fn inspect(provider: *mut c_void, found: *mut c_void) -> c_int
             OSSL_PARAM_construct_utf8_ptr(c"version".as_ptr(), &raw mut version, 0),
             OSSL_PARAM_construct_end(),
         ];
-        OSSL_PROVIDER_get_params(provider, params.as_mut_ptr());
-        *found.cast::<Option<Provider>>() = Some(Provider {
-            name: text(name),
-            version: text(version),
+        let told = OSSL_PROVIDER_get_params(provider, params.as_mut_ptr()) == 1;
+        *found.cast::<Option<Provider>>() = Some(match told {
+            true => Provider {
+                name: text(name),
+                version: text(version),
+            },
+            false => Provider::default(),
         });
     }
     1
@@ -118,14 +134,32 @@ pub(crate) fn seal(key: &[u8], additional: &[u8], data: &[u8]) -> Result<Vec<u8>
     context.cipher_update(data, Some(&mut sealed[NONCE..]))?;
     context.cipher_final(&mut sealed[end..])?;
     context.tag(&mut sealed[end..])?;
-    // SAFETY: the context is alive and has a cipher whose nonce is of `NONCE`
-    // bytes, those the buffer has room for.
-    let read = unsafe {
-        EVP_CIPHER_CTX_get_updated_iv(context.as_ptr(), sealed.as_mut_ptr().cast(), NONCE)
-    };
-    match read {
-        1.. => Ok(sealed),
-        _ => Err(ErrorStack::get()),
+    sealed[..NONCE].copy_from_slice(&nonce_of(&context)?);
+    Ok(sealed)
+}
+
+/// The nonce `context` encrypted with. A provider may pass over a parameter
+/// it does not know and say it went well, as
+/// `EVP_CIPHER_CTX_get_updated_iv` does then: what tells that it was written
+/// is its length.
+fn nonce_of(context: &CipherCtx) -> Result<[u8; NONCE], ErrorStack> {
+    let mut nonce = [0; NONCE];
+    let mut parameters = [
+        ffi::OSSL_PARAM {
+            key: c"updated-iv".as_ptr(),
+            data_type: OCTETS,
+            data: nonce.as_mut_ptr().cast(),
+            data_size: NONCE,
+            return_size: UNWRITTEN,
+        },
+        END,
+    ];
+    // SAFETY: the context is alive; the list has its end, and its one
+    // parameter the place and the size of `nonce`, which outlives the call.
+    let read = unsafe { EVP_CIPHER_CTX_get_params(context.as_ptr(), parameters.as_mut_ptr()) };
+    match read == 1 && parameters[0].return_size == NONCE {
+        true => Ok(nonce),
+        false => Err(ErrorStack::get()),
     }
 }
 
@@ -137,27 +171,19 @@ pub(crate) fn kbkdf(
     label: &[u8],
     context: &[u8],
 ) -> Result<Secret<Vec<u8>>, ErrorStack> {
-    // OSSL_PARAM_UTF8_STRING and OSSL_PARAM_OCTET_STRING of core.h.
     let text = |name: &'static CStr, value: &'static CStr| ffi::OSSL_PARAM {
         key: name.as_ptr(),
-        data_type: 4,
+        data_type: TEXT,
         data: value.as_ptr().cast_mut().cast(),
         data_size: value.to_bytes().len(),
-        return_size: usize::MAX,
+        return_size: UNWRITTEN,
     };
     let bytes = |name: &'static CStr, value: &[u8]| ffi::OSSL_PARAM {
         key: name.as_ptr(),
-        data_type: 5,
+        data_type: OCTETS,
         data: value.as_ptr().cast_mut().cast(),
         data_size: value.len(),
-        return_size: usize::MAX,
-    };
-    let end = ffi::OSSL_PARAM {
-        key: ptr::null(),
-        data_type: 0,
-        data: ptr::null_mut(),
-        data_size: 0,
-        return_size: 0,
+        return_size: UNWRITTEN,
     };
     // The names OpenSSL gives the label and the context are `salt` and `info`.
     // Counter mode, 32 bits, the separator and the length are its defaults.
@@ -167,7 +193,7 @@ pub(crate) fn kbkdf(
         bytes(c"key", key),
         bytes(c"salt", label),
         bytes(c"info", context),
-        end,
+        END,
     ];
     let mut derived = Secret::new(vec![0; 32]);
     // SAFETY: the parameters end with the empty one, and what they point to
@@ -188,7 +214,7 @@ pub(crate) fn kbkdf(
                 derived.value_mut().as_mut_ptr(),
                 length,
                 parameters.as_ptr(),
-            ) > 0;
+            ) == 1;
         ffi::EVP_KDF_CTX_free(kdf);
         done
     };
@@ -222,5 +248,19 @@ mod tests {
             .collect();
         assert_eq!(nonces.len(), 1000);
         assert!(!nonces.contains(&vec![0; NONCE]));
+    }
+
+    #[test]
+    fn a_nonce_that_was_not_written_is_an_error() {
+        // OpenSSL answers that it went well, and there is no nonce in ECB.
+        let mut context = CipherCtx::new().unwrap();
+        context
+            .encrypt_init(Some(Cipher::aes_256_ecb()), Some(&[7; 32]), None)
+            .unwrap();
+        assert!(nonce_of(&context).is_err());
+        context
+            .encrypt_init(Some(Cipher::aes_256_gcm()), Some(&[7; 32]), Some(&[9; 12]))
+            .unwrap();
+        assert_eq!(nonce_of(&context).unwrap(), [9; 12]);
     }
 }
