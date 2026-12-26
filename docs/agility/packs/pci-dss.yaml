@@ -44,7 +44,7 @@
 #   keys.
 format: 1
 name: pci-dss
-serial: 1
+serial: 2
 
 recipes:
   # The cryptoperiods are in rotate_every. Requirement 3.7.4 asks for "a
