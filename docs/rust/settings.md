@@ -109,6 +109,32 @@ let got = client.get(&id).settings(settings).send()?;
 does not. `keep_unread_answer(bytes)` is a setting of a call too, for one
 request while diagnosing ([diagnostics](diagnostics.md#an-answer-that-cannot-be-read)).
 
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`ClientBuilder::header_fields`), for a call (`Call::header_fields` (or `CallOptions::header_fields`))
+or for a batch (`Batch::header_fields`); the nearest that says one is heard, field by
+field. From 1.4.0 on.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximum_response_size` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientBuilder::limits`, which is what the library reads. |
+| `attestation_capable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestation_type` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `server_correlation_value` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `time_stamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` or `TimeStamp::At(seconds)`. |
+
+```rust
+use kmipkit::client::HeaderFields;
+
+// A server that would answer with more than 64 KiB refuses instead.
+let object = client
+    .get("payroll")
+    .header_fields(HeaderFields::new().maximum_response_size(65_536))
+    .send()?;
+```
+
 ## Changing a connected client
 
 `aio::Client` and `aio::Pool` have the same methods; on the pool they hold

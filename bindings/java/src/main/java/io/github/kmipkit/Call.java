@@ -59,6 +59,7 @@ public final class Call {
     private static final long EXCHANGE_TIMEOUT = Layouts.offset(Structs.KMIP_CALL, "exchange_timeout_ms");
     private static final long CLIENT_CORRELATION_VALUE =
         Layouts.offset(Structs.KMIP_CALL, "client_correlation_value");
+    private static final long HEADER_FIELDS = Layouts.offset(Structs.KMIP_CALL, "header_fields");
 
     private int asynchronous;
     private final List<Item> extensions = new ArrayList<>();
@@ -77,6 +78,7 @@ public final class Call {
     private IdentifierCheck identifierCheck;
     private java.time.Duration exchangeTimeout;
     private String clientCorrelationValue;
+    private HeaderFields headerFields;
 
     /** Nothing more than the request. */
     public Call() {}
@@ -305,6 +307,20 @@ public final class Call {
     }
 
     /**
+     * Other fields of the header of the request, before those of
+     * {@link ClientOptions#headerFields}, field by field. Null, the default:
+     * those of the connection. From 1.4.0 on; an older native library
+     * refuses them.
+     *
+     * @param fields the fields, or null
+     * @return this call
+     */
+    public Call headerFields(HeaderFields fields) {
+        this.headerFields = fields;
+        return this;
+    }
+
+    /**
      * Sets what {@code settings} says over what this call said before; what
      * it does not say stays as it was. The same as calling {@link #maskNames},
      * {@link #enumerationNames}... for each setting it says.
@@ -357,6 +373,7 @@ public final class Call {
         structure.set(JAVA_LONG, EXCHANGE_TIMEOUT, ClientOptions.millis(exchangeTimeout));
         structure.set(ADDRESS, CLIENT_CORRELATION_VALUE,
             marshal.cText(clientCorrelationValue, "Call.clientCorrelationValue"));
+        structure.set(ADDRESS, HEADER_FIELDS, HeaderFields.write(marshal, headerFields));
         return structure;
     }
 
@@ -384,6 +401,7 @@ public final class Call {
             "keepUnreadAnswer", keepUnreadAnswer,
             "identifierCheck", identifierCheck,
             "exchangeTimeout", exchangeTimeout,
-            "clientCorrelationValue", clientCorrelationValue);
+            "clientCorrelationValue", clientCorrelationValue,
+            "headerFields", headerFields);
     }
 }

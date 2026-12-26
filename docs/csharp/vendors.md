@@ -161,6 +161,26 @@ byte[] json = item.Encode(Encoding.Json, naming);
 Item back = Item.Decode(Encoding.Json, json, naming);
 ```
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperationAsync`). What
+comes back is the *Response Payload* as the server sent it:
+
+```csharp
+// 0x80000001 stands for the number the vendor documents.
+Item answer = client.SendOperation(0x80000001, [Item.Text(Tag.Comment, "hello")]);
+Console.WriteLine(answer.Child(Tag.Comment)?.TextValue);
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `ErrorKind.InvalidRequest` and nothing is sent: an
+operation of KMIP has its own request. In a batch it is `Batch.AddOperation`,
+whose answer `BatchResults.Payload` gives. From 1.4.0 on.
+
 ## Limits
 
 All limits in [vendors.md](../vendors.md#limits) apply. In C#, vendor constants

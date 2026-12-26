@@ -67,6 +67,7 @@ In milliseconds. A negative number is no limit.
 | `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout` |
 | `retry` | once more, at once, what only reads | When to send again after the connection failed ([`Retry`](#retry)) |
 | `connectRetry` | one attempt | How to try again to open the first connection; its `also` means nothing |
+| `headerFields` | none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 `timeoutMs` bounds each wait, and `exchangeTimeoutMs` the exchange as a
 whole. When one runs out the call is a `TimeoutFailure` and the connection
@@ -207,6 +208,7 @@ What one request is sent with, in the field `call` of any operation:
 | `exchangeTimeoutMs` | the connection's | The longest its exchange may take. When it passes, the connection is closed, and the server may still do what was asked. Over `Client.over` the call is refused before anything is sent, unless the transport has `limitNextExchange`. `AsyncPool.over` does. |
 | `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | A text of the program that a server may write in its logs |
+| `headerFields` | the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 
 ```ts
@@ -224,6 +226,30 @@ await client.createAesKey(256, {
 `valuesAsGiven`, for its whole message, and `errorContinuation`: what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop). [Batches](batches.md).
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. The fields of `HeaderFields`
+only the program can say, for a connection (`Options.headerFields`), for a call
+(`Call.headerFields`) or for a batch (`BatchOptions.headerFields`); the nearest
+that says one is heard, field by field. From 1.4.0 on. An older kmipkit_c
+refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximumResponseSize` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. |
+| `attestationCapable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestationTypes` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `serverCorrelationValue` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `timeStamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `timeStampAt`. |
+
+```ts
+// A server that would answer with more than 64 KiB refuses instead.
+const got = await client.get('payroll', {
+  call: { headerFields: { maximumResponseSize: 65_536 } },
+});
+```
 
 ## Naming
 

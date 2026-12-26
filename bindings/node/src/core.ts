@@ -5,6 +5,7 @@ import { inspect } from 'node:util';
 
 import type {
   AsynchronousIndicator,
+  AttestationType,
   Data,
   EnumerationNames,
   ExtensionNames,
@@ -15,6 +16,7 @@ import type {
   StructureTypes,
   TagNames,
   TextReading,
+  TimeStamp,
   UnreadableAttributes,
   XmlNamespace,
 } from './constants.ts';
@@ -155,6 +157,36 @@ export const SETTINGS = [
 ] as const;
 const SETTING_FIELDS: ReadonlySet<string> = new Set(SETTINGS);
 
+/**
+ * Fields of the *Request Header* that only the program can say, for every request of a connection
+ * (`Options.headerFields`), for a call (`Call.headerFields`) or for a batch
+ * (`BatchOptions.headerFields`). The nearest that says a field is heard, field by field.
+ *
+ * The library writes none by itself, but the *Time Stamp* of a *Put* or a *Notify*. The rest of the
+ * header is not the program's: the version, the credentials and the number of requests are the
+ * library's to write. They need kmipkit_c 1.4.0.
+ */
+export interface HeaderFields {
+  /** *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the response.
+   * A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is
+   * never said from `Options.maxMessageSize`, which is what the library reads and not what the
+   * server writes. */
+  maximumResponseSize?: number | null | undefined;
+  /** *Attestation Capable Indicator*: whether the client is able to produce an attestation, should
+   * the server ask for one. */
+  attestationCapable?: boolean | null | undefined;
+  /** *Attestation Type*: the kinds of attestation the client supports. */
+  attestationTypes?: readonly AttestationType[] | null | undefined;
+  /** *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an
+   * earlier answer of it. */
+  serverCorrelationValue?: string | null | undefined;
+  /** Whether the header has a *Time Stamp*. Not given: none but in a *Put* or a *Notify*, where KMIP
+   * requires it. */
+  timeStamp?: TimeStamp | null | undefined;
+  /** The time of `TimeStamp.AT`, in seconds since 1970-01-01 UTC. */
+  timeStampAt?: number | bigint | null | undefined;
+}
+
 /** What a request is sent with besides its own fields: the settings here go before what the
  * connection says. */
 export interface Call extends Settings {
@@ -178,6 +210,9 @@ export interface Call extends Settings {
    * server may write in its logs, to find there what this call did. Not the correlation value of an
    * asynchronous operation. It needs kmipkit_c 1.2.0. */
   clientCorrelationValue?: string | null | undefined;
+  /** Other fields of the request header, before those of `Options.headerFields`, field by field. They
+   * need kmipkit_c 1.4.0. */
+  headerFields?: HeaderFields | null | undefined;
   /** Cancels a request of an `AsyncPool` when it is aborted, which fails with its `reason`. One that
    * waits for a connection is not sent; one already sent is abandoned: its connection is closed, and
    * the server may have done it. An error in the request of a `Client`, which nothing can interrupt.
@@ -193,6 +228,7 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
   'valuesAsGiven',
   'exchangeTimeoutMs',
   'clientCorrelationValue',
+  'headerFields',
   'signal',
 ]);
 
@@ -249,7 +285,7 @@ declare const RESPONSE: unique symbol;
 /** A request of an operation: the generated `CreateRequest`, `GetRequest`... Its fields can be
  * changed until it is sent; `console.log` and `JSON.stringify` do not show those that may hold a
  * secret. */
-export abstract class Request<R extends Response> {
+export abstract class Request<R extends Response | Item> {
   /** @internal */
   static readonly SPECIFICATION: RequestSpecification;
   /** Which response it has: only a type. */
@@ -272,6 +308,25 @@ export abstract class Request<R extends Response> {
 
   [inspect.custom](_depth: number, options: object): string {
     return `${this.constructor.name} ${inspect(shownFields(this, this.#specification()), options)}`;
+  }
+}
+
+/** What `Batch.addOperation` adds: a request of an operation of a vendor, which has no structure in
+ * C. @internal */
+export class VendorRequest extends Request<Item> {
+  static override readonly SPECIFICATION = {
+    fields: [['operation', 'operation', 'value:uint32_t']],
+  } as unknown as RequestSpecification;
+  declare readonly operation: number;
+  readonly #payload: readonly Item[];
+
+  constructor(operation: number, payload: readonly Item[]) {
+    super({ operation });
+    this.#payload = payload;
+  }
+
+  get payload(): readonly Item[] {
+    return this.#payload;
   }
 }
 
@@ -332,7 +387,7 @@ export abstract class Response {
 
 /** What adding a request to a batch gives: what its result is asked for with
  * (`BatchResults.get`). */
-export class Receipt<R extends Response> {
+export class Receipt<R extends Response | Item> {
   /** Its place in the batch. */
   readonly index: number;
   readonly request: Request<R>;

@@ -99,6 +99,48 @@ class DataSource:
 
 
 @dataclass(kw_only=True)
+class HeaderFields:
+    """Fields of the *Request Header* that only the program can say, for
+    every request of a connection (`Options.header_fields`), for a call
+    (`Call.header_fields`) or for a batch. The nearest that says a field is
+    heard, field by field.
+
+    The library writes none by itself, but the *Time Stamp* of a *Put* or a
+    *Notify*. The rest of the header is not the program's: the version, the
+    credentials and the number of requests are the library's to write. From
+    1.4.0 on.
+
+    Attributes:
+        maximum_response_size: *Maximum Response Size*: the most bytes of
+            TTLV the program is able to receive in the response. A server
+            that would answer with more refuses instead
+            (`ResultReason.RESPONSE_TOO_LARGE`). It is never said from
+            `Options.max_message_size`, which is what the library reads and
+            not what the server writes. 0: not said.
+        attestation_capable: *Attestation Capable Indicator*: whether the
+            client is able to produce an attestation, should the server ask
+            for one. None: not said.
+        attestation_types: *Attestation Type* (`AttestationType`): the kinds
+            of attestation the client supports. Empty: not said.
+        server_correlation_value: *Server Correlation Value*: the text a
+            server gave for its logs, in a request that goes with an earlier
+            answer of it. None: not said.
+        time_stamp: `TimeStamp`: whether the header has a *Time Stamp*. 0:
+            not said, which is none but in a *Put* or a *Notify*, where KMIP
+            requires it.
+        time_stamp_at: The time of `TimeStamp.AT`, in seconds since the Unix
+            epoch.
+    """
+
+    maximum_response_size: int = 0
+    attestation_capable: bool | None = None
+    attestation_types: Sequence[int] = ()
+    server_correlation_value: str | None = None
+    time_stamp: int = 0
+    time_stamp_at: int = 0
+
+
+@dataclass(kw_only=True)
 class Call:
     """What a request is sent with besides its own fields.
 
@@ -159,6 +201,9 @@ class Call:
             write in its logs, to find there what this call did. Not the
             correlation value of an asynchronous operation. None: none is
             sent. From 1.2.0 on; an older kmipkit_c ignores it.
+        header_fields: Other fields of the request header (`HeaderFields`),
+            before those of `Options.header_fields`, one by one. None: those
+            of the connection. From 1.4.0 on; an older kmipkit_c refuses them.
     """
 
     asynchronous: int = 0
@@ -178,6 +223,7 @@ class Call:
     identifier_check: int = 0
     exchange_timeout_ms: int = 0
     client_correlation_value: str | None = None
+    header_fields: HeaderFields | None = None
 
     def with_settings(self, settings: Settings) -> Call:
         """A copy of this call with what `settings` says over its own
@@ -294,7 +340,7 @@ def read_settings(c: Any) -> Settings:
     return Settings(**values)
 
 
-_R = TypeVar("_R", bound="Response")
+_R = TypeVar("_R", bound="Response | Item")
 
 
 @dataclass(kw_only=True)
@@ -311,6 +357,14 @@ class Request(Generic[_R]):
         if name in ("OPERATION", "_RESPONSE", "_C", "_FIELDS"):
             raise AttributeError(f"{name} is of the class of the request, and does not change")
         super().__setattr__(name, value)
+
+
+@dataclass(kw_only=True)
+class VendorRequest(Request["Item"]):
+    """What `Batch.add_operation` adds: a request of an operation of a vendor."""
+
+    operation: int
+    payload: tuple[Item, ...] = field(repr=False)
 
 
 @dataclass(frozen=True, kw_only=True)

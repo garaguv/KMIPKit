@@ -146,6 +146,23 @@ public:
         std::function<void(Item)> on_ok,
         std::function<void(std::exception_ptr)> on_err);
 
+    /// `Client::send_operation` without waiting: asks for an operation of a vendor, 0x80000000 to
+    /// 0x8FFFFFFF, and gives the payload of the response as the server sent it. From 1.4.0 on.
+    [[nodiscard]] std::future<Item> send_operation(
+        std::uint32_t operation,
+        const std::vector<Item>& payload,
+        const CallOptions& call = {},
+        std::stop_token stop = {}) const;
+
+    /// `send_operation` for a program that waits for no future, as `send_raw_then`. From 1.4.0 on.
+    void send_operation_then(
+        std::uint32_t operation,
+        const std::vector<Item>& payload,
+        const CallOptions& call,
+        std::stop_token stop,
+        std::function<void(Item)> on_ok,
+        std::function<void(std::exception_ptr)> on_err) const;
+
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {}) const;
 

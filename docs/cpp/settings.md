@@ -43,6 +43,7 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | `connection` | `std::optional<ConnectionMode>` | `ConnectionMode::Persistent` | Or `PerRequest`: a connection opened and closed for each request. |
 | `retry` | `std::optional<RetryPolicy>` | once, for the operations that only read | When a request is sent again after the connection failed ([below](#retrypolicy)). |
 | `connect_retry` | `std::optional<RetryPolicy>` | one attempt | How connecting is tried again: for a server that is starting. Its `also` means nothing. |
+| `header_fields` | `std::optional<HeaderFields>` | none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 | `trace` | `TraceCallback` | empty: nothing | A function told every request, response, retry and failure ([diagnostics](diagnostics.md#tracing-exchanges)). |
 | `request_hook` | `RequestHook` | empty: nothing | A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](request-hook.md)). `set_request_hook` of a `Client` or an `AsyncPool` changes it later. |
 | `profile_product` / `profile_version` | `std::optional<std::string>` | no profile | The server's profile (`with_profile(Profile)` sets both). |
@@ -122,7 +123,31 @@ Per-request overrides passed to `client.send(req, call)`,
 - `values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them. A batch refuses it too.
 - `exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, unless its transport has `limit_next_exchange`; `AsyncPool::over` does limit it.
 - `client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it.
+- `header_fields` (`std::optional<HeaderFields>`): other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on.
 - All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`).
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`ClientOptions::header_fields`), for a call (`CallOptions::header_fields`)
+or for a batch (the `CallOptions` of a batch); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximum_response_size` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientOptions::max_message_size`, which is what the library reads. |
+| `attestation_capable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestation_types` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `server_correlation_value` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `time_stamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, or `TimeStamp::At` with `time_stamp_at`. |
+
+```cpp
+// A server that would answer with more than 64 KiB refuses instead.
+kmipkit::HeaderFields fields{};
+fields.maximum_response_size = 65'536;
+const auto got = client.get("payroll").header_fields(fields).send();
+```
 
 ## `ListenerOptions`
 

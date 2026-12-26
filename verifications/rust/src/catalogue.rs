@@ -110,6 +110,7 @@ pub const TABLES: &[Table] = &[
             "Asynchronous Indicator: Prohibited",
             "Asynchronous Indicator: Optional",
             "Asynchronous Indicator: Mandatory",
+            "Maximum Response Size",
         ],
     },
     Table {

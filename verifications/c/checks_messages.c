@@ -650,8 +650,48 @@ static void asynchronous(session *s)
     }
 }
 
+/* ---- The size of the answer ---------------------------------------------------- */
+
+static bool maximum_response_size(session *s, const void *argument)
+{
+    (void)argument;
+    kmip_client *client = session_client(s);
+    if (client == NULL) {
+        return false;
+    }
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
+    kmip_query_request request = KMIP_QUERY_REQUEST_INIT;
+    request.query_functions.items = functions;
+    request.query_functions.count = 1;
+    kmip_header_fields fields = KMIP_HEADER_FIELDS_INIT;
+    fields.maximum_response_size = 64;
+    kmip_call call = KMIP_CALL_INIT;
+    call.header_fields = &fields;
+    /* The refusal is what the check wants: it does not go through GO(). */
+    kmip_query_response found = KMIP_QUERY_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    kmip_status status =
+        kmip_send_with(client, KMIP_OPERATION_QUERY, &request, &call, &found, &error);
+    if (status == KMIP_STATUS_OK) {
+        keep_response(s, &found);
+    } else if (kmip_error_is_connection_failure(error)) {
+        session_reconnect(s);
+    }
+    answer query_answer = answer_of(s, status, error);
+    if (answered(query_answer)) {
+        return fail_wrong(s, "the server answered with more bytes than the Maximum Response Size of the request");
+    }
+    return kmip_error_result_reason(query_answer.error) ==
+               KMIP_RESULT_REASON_RESPONSE_TOO_LARGE ||
+           fail_answer(s, "Query", query_answer);
+}
+
 void checks_messages(session *s)
 {
     batches(s);
     asynchronous(s);
+    check(s, AREA, "Maximum Response Size", "on a Query",
+          "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
+          "it must be refused with Response Too Large",
+          maximum_response_size, NULL);
 }

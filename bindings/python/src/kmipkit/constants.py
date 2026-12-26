@@ -107,6 +107,7 @@ __all__ = [
     "TagNames",
     "TextReading",
     "TicketType",
+    "TimeStamp",
     "TlsDetail",
     "TlsVersion",
     "TransferMaterial",
@@ -470,6 +471,16 @@ class IdentifierCheck(IntEnum):
     #: The identifier of a response is not compared, for a server known to
     #: write identifiers in a form of its own.
     OFF = 0x2
+
+class TimeStamp(IntEnum):
+    """Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on."""
+
+    #: The header has no *Time Stamp*.
+    OMITTED = 0x1
+    #: The *Time Stamp* is the time of this machine when the message is made.
+    NOW = 0x2
+    #: The *Time Stamp* is `time_stamp_at`.
+    AT = 0x3
 
 class Cloud(IntEnum):
     """The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on."""

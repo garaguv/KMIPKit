@@ -81,7 +81,7 @@ The report says which profile it was.
 | `local.py` | Cryptography on this side, with `cryptography` | `local.c` | `local.rs` |
 | `report.py` | The report | `report.c` | `report.rs` |
 | `checks/operations.py` | One check or more for every operation; from 1.3.0 on, *Import* and *Register* of [a key of another server](../README.md#moving-keys-from-another-server) | `checks_operations.c` | `checks/operations.rs` |
-| `checks/messages.py` | Batches and the Asynchronous Indicator | `checks_messages.c` | `checks/messages.rs` |
+| `checks/messages.py` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks_messages.c` | `checks/messages.rs` |
 | `checks/connection.py` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks_connection.c` | `checks/connection.rs` |
 | `checks/objects.py` | Object types, key formats, transparent keys | `checks_objects.c` | `checks/objects.rs` |
 | `checks/algorithms.py` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping; from 1.3.0 on, tokens signed with `JwsKey` ([what these rows are](../README.md#tokens)), signing a digest, and wrapping a key for a cloud | `checks_algorithms.c` | `checks/algorithms.rs` |
