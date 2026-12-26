@@ -4435,13 +4435,13 @@ static void back_kmip_agility_finding_listener(void *user, const kmip_agility_fi
 }
 static void back_kmip_agility_connect_function(void *user, kmip_agility_connecting *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 21, "p", 1, given, 0);
+    ask(user, 22, "p", 1, given, 0);
 }
 static void back_kmip_agility_change_listener(void *user, const kmip_agility_change *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 24, 0};
     static const struct flat flat = {sizeof(kmip_agility_change), texts};
-    notice(user, 22, "f", 1, given, &flat);
+    notice(user, 23, "f", 1, given, &flat);
 }
 
 static const struct {
