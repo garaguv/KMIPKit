@@ -182,7 +182,8 @@ say which native library is loaded, and from where
 
 ## Whether the FIPS module is in use
 
-From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with: for the log
+From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a
+`FipsState`: for the log
 of a program when it starts, or to refuse to start without the module.
 
 ```ts

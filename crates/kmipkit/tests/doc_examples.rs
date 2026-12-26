@@ -1154,6 +1154,21 @@ mod docs_rust_diagnostics_5 {
     }
 }
 
+/// `docs/rust/diagnostics.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_diagnostics_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let state = kmipkit::fips_state();
+        println!("FIPS module in use: {}, {}", state.in_use, state.openssl_version);
+        if let (Some(name), Some(version)) = (&state.provider_name, &state.provider_version) {
+            println!("{name} {version}"); // OpenSSL FIPS Provider 3.5.9
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/envelope.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_envelope_1 {

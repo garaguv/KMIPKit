@@ -392,24 +392,16 @@ of a program when it starts, or to refuse to start without the module. It return
 `FIPSDetails`, or an error with a library older than 1.5.0.
 
 ```go
-package main
-
-import (
-	"fmt"
-	"log"
-
-	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
-)
-
-func main() {
+func sayWhichModule() error {
 	state, err := kmipkit.FIPSState()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	fmt.Println("FIPS module in use:", state.InUse, state.OpenSSLVersion)
 	if state.ProviderLoaded {
 		fmt.Println(state.ProviderName, state.ProviderVersion) // OpenSSL FIPS Provider 3.5.9
 	}
+	return nil
 }
 ```
 
