@@ -69,8 +69,73 @@ says how it has to be built, installed and run.
    the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid
    group `X25519MLKEM768` stays.
 
-KMIPKit does not say whether the provider is on: `openssl_version()` gives the
-version of OpenSSL only.
+The program itself can check it, and write it in its log: [below](#asking-the-library).
+
+## Asking the library
+
+From 1.5.0 on, a function says what the library runs with. It is the same, with the
+same answer, in every language and in the [command line](cli.md):
+
+| Rust | C | Java | C# | C++ | Python | Go | Node.js | Command line |
+|---|---|---|---|---|---|---|---|---|
+| `fips_state()` | `kmip_copy_fips_state()` | `Kmip.fipsState()` | `Kmip.FipsState()` | `fips_state()` | `fips_state()` | `FIPSState()` | `fipsState()` | `kmipkit fips-state` |
+
+```console
+$ kmipkit fips-state
+FIPS module in use: yes
+OpenSSL: OpenSSL 3.5.5 27 Jan 2026
+fips=yes in the default properties: yes
+provider "fips" loaded: yes, OpenSSL FIPS Provider 3.6.3
+```
+
+| Field, by its Rust name | What it says |
+|---|---|
+| `in_use` | Both `fips_by_default` and `provider_loaded`: what KMIPKit asks of OpenSSL goes to the module |
+| `openssl_version` | The OpenSSL that the answer is about. In C, `kmip_openssl_version()` |
+| `fips_by_default` | Whether the default properties of OpenSSL ask for `fips=yes`. A preference, `?fips=yes`, does not count |
+| `provider_loaded` | Whether a provider with the name `fips` is loaded and active |
+| `provider_name`, `provider_version` | What that provider says of itself. Its version, not that of OpenSSL, is the one a certificate names |
+
+It gives facts of OpenSSL, and **it does not say that the module is validated nor that
+the program complies**: no program can know it. A provider that you compiled gives
+the same name and version as the one of a certificate. Compare the version with
+[the certificate](#which-openssl-is-validated), and show how the module was built and
+installed.
+
+How to read it:
+
+| `fips_by_default` | `provider_loaded` | What happens |
+|---|---|---|
+| Yes | Yes | The module is in use, also if the default provider is loaded too: OpenSSL takes nothing from it |
+| Yes | No | Nothing works: no provider gives what is asked for. The file of the module is not where OpenSSL looks (`OPENSSL_MODULES`), or `fipsmodule.cnf` is not of that file |
+| No | Yes | The module is there and nothing makes OpenSSL use it, or only it. Reported as not in use. Add `default_properties = fips=yes` |
+| No | No | OpenSSL as it comes. Or a configuration that OpenSSL did not read |
+
+**Which OpenSSL it is about.** The one of the library, always:
+
+- *The library links the system's OpenSSL*: the system's configuration, or that of
+  `OPENSSL_CONF`, as this process read it. Another program of the same machine, with
+  other variables, may get another answer. So `kmipkit fips-state` speaks of
+  the command line, not of your program: ask from inside your program.
+- *The library has OpenSSL inside* (Python wheels, and the packages of Java, C# and
+  Node.js where the system's is not used): that copy. It does not read the
+  configuration of the system's OpenSSL, and so a system in FIPS mode does not turn the
+  module on in it. `OPENSSL_CONF` and `OPENSSL_MODULES` do.
+- *The language has an OpenSSL of its own* (the `ssl` module of Python, the `crypto` of Node.js,
+  that of .NET on Linux), or its own cryptography (Java, Go): the answer says nothing of it. Ask it
+  apart: `crypto.getFips()` in Node.js, for example.
+- *Crypto-agility* (`kmipkit-agility`) is a library of its own. With the system's OpenSSL both
+  use the same one; with OpenSSL inside, each has its copy, and both read the same
+  configuration.
+- *The [PKCS#11 module](pkcs11.md) of a release* has OpenSSL inside and reads no
+  configuration: the module is never in use there.
+
+OpenSSL reads its configuration once, when a process first uses it.
+
+Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and
+the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has
+OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the
+library. On macOS and Windows, only the tests without the module.
 
 ## What each package can use
 

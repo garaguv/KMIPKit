@@ -227,3 +227,21 @@ Console.WriteLine(Kmip.TagName(Tag.CryptographicLength));       // "Cryptographi
 Console.WriteLine(Kmip.ValueName(Tag.State, State.PreActive));  // "Pre-Active"
 Console.WriteLine(Kmip.TagInVersion(Tag.ObjectClass, KmipVersion.V2_1)); // False
 ```
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `Kmip.FipsState()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```csharp
+FipsState state = Kmip.FipsState();
+Console.WriteLine($"FIPS module in use: {state.InUse}, {state.OpenSslVersion}");
+if (state.ProviderLoaded)
+{
+    Console.WriteLine($"{state.ProviderName} {state.ProviderVersion}"); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

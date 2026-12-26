@@ -13,7 +13,7 @@ every change. To report a vulnerability, see
 | Has it been audited? | No. No external security audit, no penetration test, no bug bounty. |
 | What does it parse from the network? | KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's. |
 | Is that fuzzed? | Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night. |
-| `unsafe` code | Forbidden in the Rust library by the compiler. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature. |
+| `unsafe` code | Refused by the compiler in the Rust library, but in one file that asks OpenSSL for the state of its FIPS module. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature. |
 | Secrets in memory | Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed. |
 | Secrets in logs | The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](../diagnostics.md#the-librarys-logs)). |
 | TLS defaults | TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name. |
@@ -144,10 +144,12 @@ is fuzzed (`envelope`, [above](#how-it-is-fuzzed)).
 
 ## `unsafe` and the boundary with other languages
 
-**The Rust library has no `unsafe` code**, and cannot gain any by
-accident: `unsafe_code = "forbid"` in the workspace's `Cargo.toml` makes it
-a compile error in `kmipkit`, in the probe, in `kmipkit-agility`, in the
-tools and in the verification program.
+**The Rust library has one file with `unsafe` code**, `crates/kmipkit/src/fips.rs`, from 1.5.0
+on. It asks OpenSSL which FIPS module is loaded, for which the `openssl` crate has no
+function: five calls, which take nothing from the network nor from the program
+([decision 0072](../decisions/0072-the-state-of-the-fips-module.md)). Everywhere else it is a
+compile error: `unsafe_code = "deny"` in `kmipkit`, which only that file lifts, and `"forbid"` in
+the probe, in `kmipkit-agility`, in the tools and in the verification program.
 Its memory safety is the compiler's, plus that of its dependencies.
 
 **Two crates allow it: `crates/kmipkit-ffi`, the C ABI, and

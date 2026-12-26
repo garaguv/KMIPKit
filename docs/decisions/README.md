@@ -75,6 +75,7 @@ under the table says so.
 | [0065](0065-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
+| [0072](0072-the-state-of-the-fips-module.md) | Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate | Accepted |
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
 | [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
 

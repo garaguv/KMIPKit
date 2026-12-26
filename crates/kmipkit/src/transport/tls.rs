@@ -1174,8 +1174,8 @@ impl TlsDetails {
     }
 
     pub(crate) fn of(ssl: &SslRef) -> TlsDetails {
-        // The crate openssl has no call for the negotiated group, and the
-        // library has no unsafe code: OpenSSL (3.0 and later) writes it in
+        // The crate openssl has no call for the negotiated group, and it
+        // needs no unsafe code: OpenSSL (3.0 and later) writes it in
         // the session, as field [19] (kex_group), which is read from there.
         // The serialised session holds its secrets: wiped when dropped.
         let group = ssl

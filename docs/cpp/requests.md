@@ -281,7 +281,8 @@ has no key in bytes (a wrapped key, a certificate).
 (`kmipkit/version.hpp`) say how the specification calls a number,
 `tag_in_version(tag, version)` whether a version of KMIP has a tag, and
 `library_version()` and `abi_version()` which `kmipkit_c` is running, and
-`openssl_version()` (from 1.1.0 on) which OpenSSL it runs with.
+`openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()`
+(from 1.5.0 on) whether [its FIPS module is in use](diagnostics.md#whether-the-fips-module-is-in-use).
 
 ## More than the fields: a call
 

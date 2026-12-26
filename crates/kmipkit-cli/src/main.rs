@@ -258,6 +258,13 @@ pub const COMMANDS: &[Command] = &[
         "DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80",
     ),
     command(
+        "fips-state",
+        "",
+        &[],
+        "Whether OpenSSL's FIPS module is in use by this program, with this configuration of OpenSSL, and which version. It is a fact, not a certificate. Needs no server.",
+        "kmipkit fips-state --json",
+    ),
+    command(
         "completions",
         "SHELL",
         &[],

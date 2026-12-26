@@ -104,3 +104,21 @@ passwords and plaintext, and nothing hides them in `bytes()` or `text()`. Do not
 write them to a log. The message, the hint and `what()` of the error, the trace
 and the library's logs never have them. `erase()` overwrites both, as the
 destructor does ([secrets](../secrets.md)).
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```cpp
+const kmipkit::FipsState state = kmipkit::fips_state();
+std::cout << "FIPS module in use: " << (state.in_use ? "yes" : "no") << ", " << state.openssl_version << '\n';
+if (state.provider_loaded) {
+    std::cout << state.provider_name.value_or("?") << ' '
+              << state.provider_version.value_or("?") << '\n'; // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

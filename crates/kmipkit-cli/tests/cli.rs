@@ -1394,3 +1394,33 @@ fn certificates_that_expire_and_their_renewal() {
     assert!(both.err.contains("no-such-file"), "{}", both.err);
     assert_eq!(lab.run(&["certificate", "renew"]).code, 2);
 }
+
+/// The same with the module on is in the tests of the library
+/// (`crates/kmipkit/tests/fips_state.rs`).
+#[test]
+fn the_state_of_the_fips_module_needs_no_server() {
+    let lab = Lab::new("fips-state");
+    let file = lab.path("openssl.cnf");
+    std::fs::write(
+        &file,
+        "openssl_conf = init\n[init]\nalg_section = algorithms\n\
+         [algorithms]\ndefault_properties = fips=yes\n",
+    )
+    .unwrap();
+    let env = [("OPENSSL_CONF", file.as_str())];
+    let version = kmipkit::openssl_version();
+    let ran = lab.bare(&["fips-state"], &env);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(
+        ran.out,
+        format!(
+            "FIPS module in use: no\nOpenSSL: {version}\n\
+             fips=yes in the default properties: yes\nprovider \"fips\" loaded: no\n"
+        )
+    );
+    assert_eq!(
+        lab.bare(&["fips-state", "--json"], &env).json(),
+        serde_json::json!({"in_use": false, "openssl_version": version, "fips_by_default": true,
+            "provider_loaded": false, "provider_name": null, "provider_version": null})
+    );
+}

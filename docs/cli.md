@@ -583,6 +583,23 @@ program reads the secret [itself](config-secrets.md), or a file only it can read
 that takes only variables. The variables `KMIP_...` go to the program too: for the
 password of the connection, use `--password-file`.
 
+### `kmipkit fips-state`
+
+Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the
+configuration it finds, and which version. From 1.5.0 on. It needs no server.
+
+```text
+$ kmipkit fips-state
+FIPS module in use: no
+OpenSSL: OpenSSL 3.5.5 27 Jan 2026
+fips=yes in the default properties: no
+provider "fips" loaded: no
+```
+
+It is a fact, not a certificate, and speaks of this program, not of yours: [how to read
+it](fips.md#asking-the-library). The exit status is 0 whatever the answer; a script looks at
+`in_use` of `--json`.
+
 ### `kmipkit --version`
 
 The version of the program, `kmipkit 1.3.0`, and nothing else. Also `-V`. From 1.3.0 on.
@@ -619,6 +636,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
+| `fips-state` | `{"in_use", "openssl_version", "fips_by_default", "provider_loaded", "provider_name", "provider_version"}`; the last two null when it is not loaded |
 | `transfer` | `{"source", "dry_run", "complete", "stopped": why it did not get to the end, or null, "notes": [...], "objects": [{"source_id", "target_id", "object_type", "name", "outcome": "moved"/"already_there"/"would_move"/"differs"/"not_moved", "reason", "way": "import"/"register", "material": "wrapped"/"as_stored"/"public"/"clear", "lost": [...], "compared": [...], "not_compared": [...]}]}`; exit status 1 if not `complete` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |

@@ -534,6 +534,7 @@ Names at run time, from the library's tables:
 | `library_version()` | The version of the native library. |
 | `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |
 | `openssl_version()` | The OpenSSL the native library runs with (`"OpenSSL 3.5.4 30 Sep 2025"`). From 1.1.0 on. |
+| `fips_state()` | Whether OpenSSL's FIPS module is in use by the native library, and which ([diagnostics](diagnostics.md#whether-the-fips-module-is-in-use)). From 1.5.0 on. |
 | `abi_version()` | The binary interface (ABI) of the native library, which must be the package's ([releases](../releases.md#the-abi-of-the-c-library)). |
 
 A vendor's tags and values are in `kmipkit.vendors` ([vendors](vendors.md)).

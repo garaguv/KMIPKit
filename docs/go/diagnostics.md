@@ -384,3 +384,35 @@ when it is linked into the program.
 runs with, to know whether an advisory of OpenSSL concerns the program
 ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)), and an error:
 a library older than 1.1.0, or linked statically, does not say it.
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmipkit.FIPSState()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module. It returns a
+`FIPSDetails`, or an error with a library older than 1.5.0.
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+func main() {
+	state, err := kmipkit.FIPSState()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("FIPS module in use:", state.InUse, state.OpenSSLVersion)
+	if state.ProviderLoaded {
+		fmt.Println(state.ProviderName, state.ProviderVersion) // OpenSSL FIPS Provider 3.5.9
+	}
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

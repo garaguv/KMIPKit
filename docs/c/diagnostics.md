@@ -458,3 +458,24 @@ the OpenSSL it runs with, as OpenSSL names itself (`"OpenSSL 3.5.5 27 Jan
 2026"`): the system's or the one built in, to know whether an advisory of
 OpenSSL concerns the program
 ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with
+`kmip_string_free`.
+
+```c
+bool by_default, loaded;
+char *name, *version;
+bool in_use = kmip_copy_fips_state(&by_default, &loaded, &name, &version);
+printf("FIPS module in use: %s, %s\n", in_use ? "yes" : "no", kmip_openssl_version());
+if (loaded)
+    printf("%s %s\n", name ? name : "?", version ? version : "?"); /* OpenSSL FIPS Provider 3.5.9 */
+kmip_string_free(name);
+kmip_string_free(version);
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

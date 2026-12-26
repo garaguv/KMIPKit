@@ -163,7 +163,8 @@ led there (`io.github.kmipkit.Native.kmip_...`, then `Client.send`).
 
 What the project does so that the third does not happen:
 
-- The Rust library has no `unsafe` code of its own; the C ABI, which must
+- The Rust library has no `unsafe` code of its own, but a few calls to OpenSSL
+  in one file; the C ABI, which must
   have it, is where the pointers of other languages are checked
   ([security](../evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
 - The binding never gives the library a pointer it could misuse from Java:

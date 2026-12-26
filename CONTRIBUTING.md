@@ -87,7 +87,9 @@ be accepted.
   enforce it for everything else.
 - **No generated code edited by hand.** Change the extracted tables in
   `spec/` or the generator in `crates/xtask`, then regenerate.
-- **No `unsafe`** in the library (`unsafe_code` is forbidden). Only
+- **No `unsafe`** in the library (`unsafe_code` is denied), but in
+  `crates/kmipkit/src/fips.rs`, which asks OpenSSL for the state of its FIPS module
+  ([decision 0072](docs/decisions/0072-the-state-of-the-fips-module.md)). Only
   the two C ABIs, `crates/kmipkit-ffi` and `crates/kmipkit-agility-ffi`, and the
   PKCS#11 module, `crates/kmipkit-pkcs11`, allow it.
 - **Every public item is documented.**

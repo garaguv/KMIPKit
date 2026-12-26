@@ -340,7 +340,8 @@ install](python/install.md)). The packages of Node.js carry the same libraries a
 `KMIPKIT_OPENSSL`, before the system's loader is asked
 ([Node.js install](node/install.md#how-the-library-is-found)).
 Every language says which OpenSSL is in use:
-`openssl_version()` and its like ([releases](releases.md#openssl-in-the-prebuilt-libraries)).
+`openssl_version()` and its like ([releases](releases.md#openssl-in-the-prebuilt-libraries)),
+and, from 1.5.0 on, whether its FIPS module is in use ([FIPS 140](fips.md#asking-the-library)).
 
 ## Envelope encryption
 
@@ -415,7 +416,7 @@ Not everything fixed is a decision of the client's:
   leave at once.
 - **How often a listener looks for a connection or a close**: every 10 ms.
   It bounds how long `close` takes to interrupt an `accept`, and keeps the
-  library without `unsafe`.
+  library without `unsafe` code for it.
 - **The `size` at the start of every C structure** a program gives or the
   library writes into (requests, options, `kmip_retry`, `kmip_vendor`,
   `kmip_transport`, `kmip_async_transport`, `kmip_handler`, responses, `kmip_buffer`): it is
