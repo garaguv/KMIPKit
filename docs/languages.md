@@ -103,6 +103,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Tags, attributes and objects
@@ -188,9 +190,12 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A cancelled call told from one that ran out of time [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An adapter for OpenTelemetry | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The connections of a pool in it, and the reports of one pool stopped | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its span for a call of a client, under the span of the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same for a call of an asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
