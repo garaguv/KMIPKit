@@ -294,6 +294,7 @@ func runVerification() (int, error) {
 		checksEnvelope(s)
 		checksData(s)
 		checksClient(s)
+		checksSigning(s)
 		for _, of := range askedSuites() {
 			fmt.Printf("%s, %s: %s\n", of.key, c.label(), tallyOf(s.records, of, &c))
 		}
