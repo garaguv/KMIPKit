@@ -73,8 +73,6 @@ from .operations import (
     x509_object,
 )
 
-AREA = Area.AGILITY
-
 # The plaintext the checks encrypt and sign.
 PLAINTEXT = b"kmipkit crypto-agility"
 
@@ -647,6 +645,7 @@ def _certificate_issued_again(s: Session, argument: Any) -> bool:
 
 def run(s: Session) -> None:
     def check(
+        area: Area,
         row: str,
         variant: str,
         sent: str,
@@ -654,9 +653,10 @@ def run(s: Session) -> None:
         length: int = 256,
         mode: Mode = Mode.ENFORCE,
     ) -> None:
-        s.check(AREA, row, variant, sent, lambda s, _: _under_policy(s, length, body, mode))
+        s.check(area, row, variant, sent, lambda s, _: _under_policy(s, length, body, mode))
 
     check(
+        Area.POLICIES,
         "Policy: a key by recipe",
         "AES-256, named by the program",
         "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic "
@@ -664,30 +664,35 @@ def run(s: Session) -> None:
         _key_by_recipe,
     )
     check(
+        Area.POLICIES,
         "Policy: a key pair by recipe",
         "RSA-2048, each key with its Name",
         "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
         _pair_by_recipe,
     )
     check(
+        Area.POLICIES,
         "Policy: whether the server can make its keys",
         "what the check says, and what the server does",
         "Query; Create and Create Key Pair (as each recipe says)",
         _whether_it_can,
     )
     check(
+        Area.POLICIES,
         "Policy: what a rule refuses is not sent",
         "an AES-128 key, where the policy asks for 256 bits",
         "Create (AES-128, refused before it is sent); Locate (Name)",
         _refused_before_sent,
     )
     check(
+        Area.POLICIES,
         "Policy: a field a rule fills in",
         "Contact Information",
         "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
         _filled_in,
     )
     check(
+        Area.POLICIES,
         "Policy: warn mode sends and reports",
         "a field it would fill in",
         "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
@@ -695,6 +700,7 @@ def run(s: Session) -> None:
         mode=Mode.WARN,
     )
     check(
+        Area.POLICIES,
         "Policy: the mark of the policies in a key",
         "Application Specific Information",
         "Create (as the recipe says, marked); Get Attributes (Application Specific "
@@ -702,7 +708,7 @@ def run(s: Session) -> None:
         _mark,
     )
     s.check(
-        AREA,
+        Area.INVENTORY,
         "Policy: the inventory",
         "a key made under the policy, and one the policy would refuse today; whether each "
         "resists a quantum computer; the inventory as CSV and as a CBOM",
@@ -711,7 +717,7 @@ def run(s: Session) -> None:
         _inventory,
     )
     s.check(
-        AREA,
+        Area.STORE,
         "Policy: a new version while the program runs",
         "from a folder",
         "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: "
@@ -719,6 +725,7 @@ def run(s: Session) -> None:
         _from_folder,
     )
     check(
+        Area.ROTATE,
         "Policy: a key rotated by its name",
         "AES-256, with what the old key encrypted",
         "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt "
@@ -726,18 +733,21 @@ def run(s: Session) -> None:
         _rotated,
     )
     check(
+        Area.ROTATE,
         "Policy: a key pair rotated by its name",
         "RSA-2048",
         "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
         _pair_rotated,
     )
     check(
+        Area.ROTATE,
         "Policy: a key that is not due is not rotated",
         "just made, with rotate_every 90 days",
         "Create (as the recipe says); Activate; Get Attributes (its dates)",
         _not_due,
     )
     check(
+        Area.MIGRATE,
         "Policy: a key migrated to what the recipe says now",
         "AES-128 to AES-256, with what the old key encrypted",
         "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create "
@@ -759,6 +769,7 @@ def run(s: Session) -> None:
         ),
     ):
         check(
+            Area.MIGRATE,
             row,
             variant,
             "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key "
@@ -766,6 +777,7 @@ def run(s: Session) -> None:
             _encrypted_again(through_the_client),
         )
     check(
+        Area.MIGRATE,
         "Policy: two signatures of a document",
         "RSA-2048 and RSA-3072, PSS with SHA-256",
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of "
@@ -773,7 +785,7 @@ def run(s: Session) -> None:
         _two_signatures,
     )
     s.check(
-        AREA,
+        Area.CERTIFICATES,
         "Certificates: the one that ends soon",
         "of 30 days, asked for those that end within 60",
         "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
@@ -781,7 +793,7 @@ def run(s: Session) -> None:
         _certificate_ends_soon,
     )
     s.check(
-        AREA,
+        Area.CERTIFICATES,
         "Certificates: one issued again",
         "a certificate the server issued",
         "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "

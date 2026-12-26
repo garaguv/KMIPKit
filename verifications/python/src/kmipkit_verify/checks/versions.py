@@ -77,7 +77,16 @@ from ..catalogue import Area
 from ..harness import Session, version_label
 from ..kit import CIPHER_USAGE
 from .algorithms import validity_text
-from .operations import create_aes, expect_invalid, expect_link, gcm, query, set_defaults
+from .operations import (
+    OF_THE_SERVER,
+    create_aes,
+    expect_invalid,
+    expect_link,
+    gcm,
+    keeping_defaults,
+    query,
+    set_defaults,
+)
 
 AREA = Area.VERSION
 OP = Area.OPERATION
@@ -429,12 +438,15 @@ def defaults_are_returned(s: Session, argument: Any) -> bool:
             Item.structure(Tag.ATTRIBUTES, length),
         ),
     )
-    if not set_defaults(s, "Set Defaults", defaults):
-        return False
-    answer = query(s, "Query", [QueryFunction.QUERY_DEFAULTS_INFORMATION])
-    # Whatever happened, the server must not keep the defaults.
-    cleared = set_defaults(s, "Set Defaults (none)", None)
-    if answer is None or not cleared:
+    answer = keeping_defaults(
+        s,
+        lambda: (
+            query(s, "Query", [QueryFunction.QUERY_DEFAULTS_INFORMATION])
+            if set_defaults(s, "Set Defaults", defaults)
+            else None
+        ),
+    )
+    if answer is None:
         return False
     information = answer.defaults_information
     found = False
@@ -503,9 +515,11 @@ def since_2_1(s: Session) -> None:
         OP,
         "Set Defaults",
         "Query Defaults Information returns them",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query "
-        "Defaults Information); Set Defaults (none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+        "Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of "
+        "before, or none); Query (Query Defaults Information)",
         defaults_are_returned,
+        needs=OF_THE_SERVER,
     )
     s.check(
         Area.ATTRIBUTE,

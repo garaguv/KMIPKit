@@ -441,7 +441,7 @@ def _symmetric_register_and_get(s: Session, argument: Any) -> bool:
     return s.ensure(got == material, "Get returned other key material")
 
 
-def _password_object(format_type: int, secret: bytes) -> Item:
+def password_object(format_type: int, secret: bytes) -> Item:
     """A Secret Data that is a password in a key block of `format_type`, with
     neither algorithm nor length."""
     return Item.structure(
@@ -456,7 +456,7 @@ def _secret_register_and_get(s: Session, argument: Any) -> bool:
     attributes = Attributes().add_mask(
         Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.DERIVE_KEY
     )
-    identifier = kit.register(s, _password_object(KeyFormatType.RAW, secret), attributes)
+    identifier = kit.register(s, password_object(KeyFormatType.RAW, secret), attributes)
     if identifier is None:
         return False
     got = kit.get(s, identifier)
@@ -1884,7 +1884,7 @@ def _secret_raw_by_default(s: Session, argument: Any) -> bool:
 
 def _secret_opaque(s: Session, argument: Any) -> bool:
     secret = kit.kit_bytes(42, 24)
-    identifier = kit.register(s, _password_object(KeyFormatType.OPAQUE, secret))
+    identifier = kit.register(s, password_object(KeyFormatType.OPAQUE, secret))
     if identifier is None:
         return False
     got = kit.get(s, identifier)

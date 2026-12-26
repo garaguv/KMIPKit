@@ -24,6 +24,7 @@ import hashlib
 import hmac as std_hmac
 import warnings
 from enum import Enum
+from pathlib import Path
 from typing import Any, TypeVar
 
 from cryptography import x509
@@ -745,3 +746,23 @@ def _name_of(name: x509.Name) -> str:
         value = attribute.value if isinstance(attribute.value, str) else ""
         parts.append(f'{field} = "{value}"')
     return "[" + ", ".join(parts) + "]"
+
+
+def common_data(case: str) -> list[list[str]]:
+    """The fields of each `data` line of a case of tests/common/cases.txt, which
+    is read where the repository has it: this program is run from there."""
+    path = Path(__file__).parents[4] / "tests" / "common" / "cases.txt"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    found = []
+    for line in lines[lines.index(f"case {case}") + 1 :]:
+        if line.startswith("case "):
+            break
+        if line.startswith("data "):
+            found.append(line.split(" ")[1:])
+    assert found, f"no data of {case}"
+    return found
+
+
+def unhex(text: str) -> bytes:
+    """The bytes a line has in hexadecimal; `-` is none."""
+    return bytes.fromhex("" if text == "-" else text)

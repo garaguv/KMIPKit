@@ -1685,7 +1685,7 @@ def signatures(s: Session) -> None:
 
     for token in JWS:
         s.check(
-            Area.SIGNATURE,
+            Area.TOKENS,
             token.row,
             "a pair the server generates",
             "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "

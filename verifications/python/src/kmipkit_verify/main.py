@@ -20,6 +20,10 @@ that fails both ways fails.
 
 A check never stops the run: its outcome is recorded (pass, the server
 refuses, the library fails, the result is wrong) and the next one starts.
+--suite says what is tried (--list-suites): what KMIP defines, by default.
+Each suite has its own result. A check that needs an option or an operation
+that is not there is not run, which is no failure.
+
 Every object a check creates has a name starting with `kmipkit-interop-` and
 is destroyed when the check ends.
 
@@ -30,7 +34,8 @@ settings of that profile.
 
 The process ends with 0 when the verification was done, whatever the server
 supports; with 1 when it could not be done (the server cannot be reached, an
-option is wrong) or left objects on the server.
+option is wrong), left objects on the server, or the constraints or the
+defaults of the server are not those of before.
 
 This is the Python counterpart of verifications/rust and verifications/c:
 the same options, the same checks and the same report, so that they can be
@@ -60,8 +65,18 @@ from .harness import (
     version_from_label,
     version_label,
 )
-from .options import PROGRAM, OptionError, option, option_list, parse, profile, usage
-from .report import Run, ServerIdentity, render
+from .options import (
+    PROGRAM,
+    OptionError,
+    option,
+    option_list,
+    parse,
+    profile,
+    suites_text,
+    usage,
+)
+from .report import MAY_BE_THEIRS, Run, ServerIdentity, Tally, asked_suites, render, tally_of
+from .settings import Settings
 
 
 class Problem(Exception):
@@ -164,8 +179,14 @@ def _command() -> str:
         "https-path",
         "connection",
         "vendor",
+        "name",
+        "suite",
+        "file-size",
+        "concurrency",
     )
-    parts = [f"--{name} {option(name)}" for name in (*shown, "name") if option(name) is not None]
+    parts = [f"--{name} {option(name)}" for name in shown if option(name) is not None]
+    if option("server-settings") is not None:
+        parts.append("--server-settings")
     for name in ("profile", "claims"):
         file = option(name)
         if file is not None:
@@ -175,11 +196,22 @@ def _command() -> str:
     return " ".join(parts)
 
 
+def _sentence(tally: Tally) -> str:
+    """The result of a suite in a line."""
+    return (
+        f"{tally.passed} of {tally.tried} checks pass, {tally.flexible} of them only the "
+        f"flexible way; {tally.not_run} not run"
+    )
+
+
 def _run() -> int:
     """The run. Returns 0 if the verification was done, 1 if it left
     something undone; raises Problem if it could not be done at all."""
     if option("help") is not None:
         sys.stdout.write(usage())
+        return 0
+    if option("list-suites") is not None:
+        sys.stdout.write(suites_text())
         return 0
     if option("host") is None:
         raise Problem("--host is required (--help lists the options)")
@@ -221,6 +253,15 @@ def _run() -> int:
 
     # Every version over every transport, in the order of the report.
     configs = [Config(v, t) for v in versions for t in transports]
+
+    # Before anything else is asked, whatever the suites.
+    had = Settings.look(configs)
+    told = had.before()
+    for text in told.notes:
+        print(text)
+    for text in told.warnings:
+        print(f"WARNING: {text}")
+
     records: list[Record] = []
     left_behind: list[str] = []
     for config in configs:
@@ -237,19 +278,40 @@ def _run() -> int:
             checks.agility.run(session)
             checks.policies.run(session)
             checks.envelope.run(session)
+            checks.data.run(session)
+            checks.client.run(session)
         finally:
             session.close()
-        passed = sum(1 for r in session.records if r.outcome.is_pass())
-        flexible = sum(1 for r in session.records if r.outcome.kind is Kind.FLEXIBLE)
-        print(
-            f"{config.label}: {passed} of {len(session.records)} checks pass, "
-            f"{flexible} of them only the flexible way"
-        )
+        for suite in asked_suites():
+            tally = tally_of(session.records, suite, config)
+            print(f"{suite.key}, {config.label}: {_sentence(tally)}")
         records.extend(session.records)
         left_behind.extend(session.left_behind)
 
+    changed = had.changed(Settings.look(configs))
+    told.warnings.extend(changed)
+    doubt = bool(told.warnings)
+    print("--- result of each suite ---")
+    for suite in asked_suites():
+        tally = tally_of(records, suite)
+        theirs = MAY_BE_THEIRS if doubt and tally.failed else ""
+        print(f"{suite.key}: {_sentence(tally)}{theirs}")
+    for text in changed:
+        print(f"WARNING: {text}")
+
     document = render(
-        Run(records, configs, server, left_behind, documented, product, adapted, _command())
+        Run(
+            records,
+            configs,
+            server,
+            left_behind,
+            told,
+            doubt,
+            documented,
+            product,
+            adapted,
+            _command(),
+        )
     )
     if option("only") is not None:
         print("partial run (--only): the report is not written")
@@ -264,7 +326,7 @@ def _run() -> int:
             raise Problem(f"{path}: {error.strerror}") from None
         print(f"report written to {path}")
 
-    result = 0
+    result = 1 if changed else 0
     if left_behind:
         print(f"objects left on the server: {', '.join(left_behind)}", file=sys.stderr)
         result = 1

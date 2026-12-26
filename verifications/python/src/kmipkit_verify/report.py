@@ -17,10 +17,11 @@ from enum import Enum
 
 from kmipkit import Profile, library_version
 
-from .catalogue import TABLES, Area
+from .catalogue import SUITES, TABLES, Area, Suite, Table, table_of
 from .claims import Claim, Claims
 from .harness import Config, Kind, Record, Transport, version_label
-from .options import PROGRAM
+from .options import PROGRAM, asks_in, asks_suite
+from .settings import Told
 
 
 @dataclass
@@ -41,6 +42,8 @@ class Run:
     configs: list[Config]  # the configurations the checks ran in
     server: ServerIdentity
     left_behind: list[str]  # objects the suite could not destroy
+    settings: Told  # what was found of the constraints and the defaults of the server
+    doubt: bool  # whether a failure may be of them
     claims: Claims | None  # None without --claims
     vendor: str | None  # the product --vendor named
     profile: Profile | None  # the profile --profile gave: what the flexible way was
@@ -64,7 +67,7 @@ class Mark(Enum):
     NO = "❌"
     PARTIAL = "⚠️"
     NOT_APPLICABLE = "N/A"
-    NOTHING = "·"  # no check ran
+    NOTHING = "·"  # no check ran, or none could: the report says why
 
 
 _CLAIM_SYMBOL = {
@@ -180,8 +183,9 @@ def _collect(records: list[Record], area: Area, row: str) -> dict[str, list[Reco
 
 
 @dataclass
-class _Tally:
-    run: int = 0  # checks that ran
+class _Marks:
+    run: int = 0  # checks there were
+    not_run: int = 0  # of them, those that were not run
     applicable: int = 0  # of them, those the version has
     passed: int = 0
     standard: int = 0  # passed the standard way
@@ -189,10 +193,10 @@ class _Tally:
 
 def _count(
     found: dict[str, list[Record]], version: int, transport: Transport | None = None
-) -> _Tally:
+) -> _Marks:
     """What the checks of a row say for a version, over one transport or
     (None) over all."""
-    tally = _Tally()
+    tally = _Marks()
     for records in found.values():
         for record in records:
             if record.config.version != version or (
@@ -200,7 +204,8 @@ def _count(
             ):
                 continue
             tally.run += 1
-            if record.outcome.kind is Kind.NOT_IN_VERSION:
+            tally.not_run += record.outcome.kind is Kind.NOT_RUN
+            if not record.outcome.counts():
                 continue
             tally.applicable += 1
             tally.passed += record.outcome.is_pass()
@@ -208,11 +213,11 @@ def _count(
     return tally
 
 
-def _mark_of(tally: _Tally) -> Mark:
+def _mark_of(tally: _Marks) -> Mark:
     if tally.run == 0:
         return Mark.NOTHING
     if tally.applicable == 0:
-        return Mark.NOT_APPLICABLE
+        return Mark.NOTHING if tally.not_run else Mark.NOT_APPLICABLE
     if tally.standard == tally.applicable:
         return Mark.YES
     if tally.passed == tally.applicable:
@@ -308,34 +313,76 @@ def _detail(out: list[str], run: Run, area: Area, row: str, everything: bool) ->
 def _row_fails(records: list[Record], area: Area, row: str) -> bool:
     """Whether some check of the row did not pass the standard way."""
     return any(
-        r.area is area and r.row == row and not r.outcome.is_standard_pass() for r in records
+        r.area is area
+        and r.row == row
+        and r.outcome.kind is not Kind.NOT_RUN
+        and not r.outcome.is_standard_pass()
+        for r in records
     )
 
 
+# What goes next to the result of a suite with failures, if the server has
+# constraints or defaults of its own, or nobody knows.
+MAY_BE_THEIRS = " (see the WARNING: a failure may be of the server's settings)"
+
+
+@dataclass
+class Tally:
+    """What a suite came to: never added to that of another."""
+
+    passed: int = 0  # with those that pass only the flexible way
+    flexible: int = 0
+    failed: int = 0
+    not_run: int = 0
+
+    @property
+    def tried(self) -> int:
+        return self.passed + self.failed
+
+
+def tally_of(records: list[Record], suite: Suite, config: Config | None = None) -> Tally:
+    """The records of a suite, in one configuration or in all."""
+    tally = Tally()
+    for record in _of_suite(records, suite, config):
+        if not record.outcome.counts():
+            tally.not_run += 1
+        elif record.outcome.is_pass():
+            tally.passed += 1
+            tally.flexible += not record.outcome.is_standard_pass()
+        else:
+            tally.failed += 1
+    return tally
+
+
+def _of_suite(records: list[Record], suite: Suite, config: Config | None) -> list[Record]:
+    """The records that count in a suite: `post-quantum` has those of others."""
+    return [
+        r
+        for r in records
+        if (config is None or r.config == config) and asks_in(suite.key, table_of(r.area), r.row)
+    ]
+
+
+def asked_suites() -> list[Suite]:
+    """The suites the run was asked for, in their order."""
+    return [suite for suite in SUITES if asks_suite(suite.key)]
+
+
+def _asked_rows(table: Table) -> list[str]:
+    """The rows of a table that count in a suite the run was asked for."""
+    return [row for row in table.rows if any(asks_in(s.key, table, row) for s in SUITES)]
+
+
 _SUMMARY_KINDS = (
-    None,
     Kind.PASS,
     Kind.FLEXIBLE,
     Kind.REFUSED,
     Kind.LIBRARY,
     Kind.WRONG,
-    Kind.NOT_IN_VERSION,
     Kind.TRANSPORT,
+    Kind.NOT_IN_VERSION,
+    Kind.NOT_RUN,
 )
-
-
-def _summary_line(records: list[Record], only: Config | None) -> str:
-    """One line of the summary table: the counts by kind of outcome."""
-    counts = []
-    for kind in _SUMMARY_KINDS:
-        counts.append(
-            sum(
-                1
-                for r in records
-                if (only is None or r.config == only) and (kind is None or r.outcome.kind is kind)
-            )
-        )
-    return " | ".join(str(c) for c in counts) + " |\n"
 
 
 def _columns(name: str, versions: list[int]) -> str:
@@ -391,6 +438,10 @@ def render(run: Run) -> str:
         f"> **Generated file.** Written by `{PROGRAM}` (`verifications/python`), with "
         f"KMIPKit {library_version()}, on {now}. Do not edit it: run the verification again.\n\n"
     )
+    if run.settings.warnings:
+        w("> [!WARNING]\n> " + "\n>\n> ".join(map(_cell, run.settings.warnings)) + "\n\n")
+    for note in run.settings.notes:
+        w(f"{_cell(note)}\n\n")
     w("| | |\n|---|---|\n")
     w(
         f"| Server (from *Query*) | {_cell(server.name)} {_cell(server.version)}, "
@@ -424,7 +475,11 @@ def render(run: Run) -> str:
         "could not write the request or read the response); **wrong result** (everything was "
         "exchanged, and the result is not what it must be); **not in this version** (KMIPKit says "
         "the request does not exist in that KMIP version, so nothing was sent); "
-        "**transport error**.\n\n"
+        "**transport error**; **not run** (it needs an option of the run or an operation of the "
+        "server that is not there, and the report says which).\n\n"
+        "Each suite has its own result, of the checks that were tried: what was not run, or is "
+        "not in a version of KMIP, is no failure and is in no total. The results of the suites "
+        "are not added: each says something else.\n\n"
     )
     w(
         "Every check is tried **the standard way** first. If it does not pass, it is tried again, "
@@ -434,17 +489,31 @@ def render(run: Run) -> str:
         'standard way\'s failure as a note ("the standard way: ...") when it was another.\n\n'
     )
     w(
-        "| Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library "
-        "error | Wrong result | Not in this version | Transport error |\n"
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n"
+        "| Suite | Result | Pass | Flexible only | Fail | Not run |\n|---|---:|---:|---:|---:|---:|\n"
     )
-    for config in run.configs:
-        w(f"| {config.label} | {_summary_line(records, config)}")
-    w(f"| **Total** | {_summary_line(records, None)}")
+    for suite in asked_suites():
+        tally = tally_of(records, suite)
+        theirs = MAY_BE_THEIRS if run.doubt and tally.failed else ""
+        w(
+            f"| `{suite.key}` | {tally.passed} of {tally.tried}{theirs} "
+            f"| {tally.passed - tally.flexible} | {tally.flexible} | {tally.failed} "
+            f"| {tally.not_run} |\n"
+        )
+    for suite in asked_suites():
+        w(
+            f"\n### `{suite.key}` in each configuration\n\n{suite.tries}\n\n"
+            "| Configuration | Pass | Pass, flexible only | Server refuses | Library error "
+            "| Wrong result | Transport error | Not in this version | Not run |\n"
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n"
+        )
+        for config in run.configs:
+            kinds = [r.outcome.kind for r in _of_suite(records, suite, config)]
+            counts = " | ".join(str(kinds.count(kind)) for kind in _SUMMARY_KINDS)
+            w(f"| {config.label} | {counts} |\n")
     w(
         "\nA check that is the evidence for two tables (for example, *Query Server Information* "
         "for the operation *Query* and for the base object *Server Information*) is counted in "
-        "both.\n\n"
+        "both, and one of `post-quantum` also in the suite it is of.\n\n"
     )
     if run.left_behind:
         w(f"**Objects the verification could not destroy:** {', '.join(run.left_behind)}\n\n")
@@ -461,8 +530,8 @@ def render(run: Run) -> str:
         "- **Measured**: ✅ every check of the row passed the standard way; 🔧 every check passed, "
         "some of them only the flexible way; ❌ none passed either way; ⚠️ some passed and some "
         "did not; N/A KMIPKit does not send it in that version because the standard does not "
-        "define it there; · nothing was tried. When the transports disagree the cell lists "
-        "them.\n"
+        "define it there; · nothing was tried, or it was not run and the list at the end says why. "
+        "When the transports disagree the cell lists them.\n"
         "- **Passed**: checks passed / checks run for that version, over every transport; in "
         "brackets, how many of them only the flexible way.\n"
     )
@@ -483,6 +552,9 @@ def render(run: Run) -> str:
     # The rows that get a ≠, as (table index, row).
     mismatches: list[tuple[int, str]] = []
     for index, table in enumerate(TABLES):
+        rows = _asked_rows(table)
+        if not rows:
+            continue
         number += 1
         w(f"## {number}. {table.title}\n\n")
         source = claims.source_of(table.area) if claims is not None else None
@@ -498,7 +570,7 @@ def render(run: Run) -> str:
         w(":---:|" * columns)
         w("\n")
         any_remark = False
-        for row in table.rows:
+        for row in rows:
             found = _collect(records, table.area, row)
             differs = False
             w(f"| {row} |")
@@ -570,6 +642,18 @@ def render(run: Run) -> str:
             _detail(out, run, table.area, row, False)
 
     number += 1
+    w(f"## {number}. Other checks: those not run, and why\n\n")
+    reasons: dict[str, list[str]] = {}
+    for record in records:
+        if record.outcome.kind is Kind.NOT_RUN:
+            why = reasons.setdefault(record.outcome.text.removeprefix("not run: "), [])
+            if record.row not in why:
+                why.append(record.row)
+    for reason, of in reasons.items():
+        w(f"- {_cell(reason)}: {'; '.join(of)}.\n")
+    w("\n" if reasons else "None.\n\n")
+
+    number += 1
     w(
         f"## {number}. Every check\n\n"
         "One line per check: what was sent and, when the check noted something, what the "
@@ -577,8 +661,11 @@ def render(run: Run) -> str:
         "standard way.\n\n"
     )
     for table in TABLES:
+        rows = _asked_rows(table)
+        if not rows:
+            continue
         w(f"### {table.title}\n\n")
-        for row in table.rows:
+        for row in rows:
             _detail(out, run, table.area, row, True)
 
     # Rows the checks name that no table has are a mistake in the suite.
