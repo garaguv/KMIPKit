@@ -204,6 +204,14 @@ var spkiStarts = map[kmipkit.CryptographicAlgorithm]spkiStart{
 		"\x30\x82\x04\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x02\x03\x82\x04\xA1\x00", 1184},
 	kmipkit.CryptographicAlgorithmMLDSA65: {
 		"\x30\x82\x07\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x12\x03\x82\x07\xA1\x00", 1952},
+	kmipkit.CryptographicAlgorithmMLKEM512: {
+		"\x30\x82\x03\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x01\x03\x82\x03\x21\x00", 800},
+	kmipkit.CryptographicAlgorithmMLKEM1024: {
+		"\x30\x82\x06\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x03\x03\x82\x06\x21\x00", 1568},
+	kmipkit.CryptographicAlgorithmMLDSA44: {
+		"\x30\x82\x05\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x11\x03\x82\x05\x21\x00", 1312},
+	kmipkit.CryptographicAlgorithmMLDSA87: {
+		"\x30\x82\x0A\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x13\x03\x82\x0A\x21\x00", 2592},
 	kmipkit.CryptographicAlgorithmSLHDSASHA2_128s: {
 		"\x30\x30\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x14\x03\x21\x00", 32},
 }
@@ -265,13 +273,30 @@ var keyPairCases = []keyPairCase{
 		pairOther, C.EVP_PKEY_ED448},
 	{"DSA-2048", "DSA", kmipkit.CryptographicAlgorithmDSA, false, 2048, 0, pairDSA, 2048},
 	{"DH-2048", "DH", kmipkit.CryptographicAlgorithmDH, false, 2048, 0, pairDH, 2048},
-	{"ML-KEM-768", "by name", kmipkit.CryptographicAlgorithmMLKEM768, false, 0, 0,
-		pairSPKI, 0},
+	{"ML-KEM-512", "by name", kmipkit.CryptographicAlgorithmMLKEM512, false, 0, 0, pairSPKI,
+		0},
+	{"ML-KEM-512", byValueVariant, kmipkit.CryptographicAlgorithmMLKEM512, true, 0, 0, pairSPKI,
+		0},
+	{"ML-KEM-768", "by name", kmipkit.CryptographicAlgorithmMLKEM768, false, 0, 0, pairSPKI,
+		0},
 	{"ML-KEM-768", byValueVariant, kmipkit.CryptographicAlgorithmMLKEM768, true, 0, 0, pairSPKI,
+		0},
+	{"ML-KEM-1024", "by name", kmipkit.CryptographicAlgorithmMLKEM1024, false, 0, 0, pairSPKI,
+		0},
+	{"ML-KEM-1024", byValueVariant, kmipkit.CryptographicAlgorithmMLKEM1024, true, 0, 0, pairSPKI,
+		0},
+	{"ML-DSA-44", "by name", kmipkit.CryptographicAlgorithmMLDSA44, false, 0, 0, pairSPKI,
+		0},
+	{"ML-DSA-44", byValueVariant, kmipkit.CryptographicAlgorithmMLDSA44, true, 0, 0, pairSPKI,
 		0},
 	{"ML-DSA-65", "by name", kmipkit.CryptographicAlgorithmMLDSA65, false, 0, 0, pairSPKI,
 		0},
-	{"ML-DSA-65", byValueVariant, kmipkit.CryptographicAlgorithmMLDSA65, true, 0, 0, pairSPKI, 0},
+	{"ML-DSA-65", byValueVariant, kmipkit.CryptographicAlgorithmMLDSA65, true, 0, 0, pairSPKI,
+		0},
+	{"ML-DSA-87", "by name", kmipkit.CryptographicAlgorithmMLDSA87, false, 0, 0, pairSPKI,
+		0},
+	{"ML-DSA-87", byValueVariant, kmipkit.CryptographicAlgorithmMLDSA87, true, 0, 0, pairSPKI,
+		0},
 	{"SLH-DSA-SHA2-128s", "by name", kmipkit.CryptographicAlgorithmSLHDSASHA2_128s, false, 0, 0,
 		pairSPKI, 0},
 	{"SLH-DSA-SHA2-128s", byValueVariant, kmipkit.CryptographicAlgorithmSLHDSASHA2_128s, true, 0, 0,
@@ -300,7 +325,9 @@ func createKeyPairCheck(pair keyPairCase) checkBody {
 		case pair.kind == pairDH:
 			privateUsage = kmipkit.CryptographicUsageMaskKeyAgreement
 			publicUsage = privateUsage
-		case pair.algorithm == kmipkit.CryptographicAlgorithmMLKEM768:
+		case pair.algorithm == kmipkit.CryptographicAlgorithmMLKEM512,
+			pair.algorithm == kmipkit.CryptographicAlgorithmMLKEM768,
+			pair.algorithm == kmipkit.CryptographicAlgorithmMLKEM1024:
 			privateUsage, publicUsage = kemPrivateUsage, kemPublicUsage
 		}
 		var private, public string
@@ -1236,13 +1263,15 @@ func signatures(s *session) {
 			"Data)",
 		digestedEC)
 
-	mlDSA := []serverSigner{
+	postQuantum := []serverSigner{
 		{"ML-DSA-65", "by name", kmipkit.CryptographicAlgorithmMLDSA65, 0, false, false},
 		{"ML-DSA-65", byValueVariant, kmipkit.CryptographicAlgorithmMLDSA65, 0, false, true},
+		{"SLH-DSA-SHA2-128s", "by name", kmipkit.CryptographicAlgorithmSLHDSASHA2_128s, 0, false, false},
+		{"SLH-DSA-SHA2-128s", byValueVariant, kmipkit.CryptographicAlgorithmSLHDSASHA2_128s, 0, false, true},
 	}
-	for _, signer := range mlDSA {
+	for _, signer := range postQuantum {
 		s.check(areaSignature, signer.row, signer.variant,
-			"Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "+
+			"Create Key Pair ("+signer.row+"); Activate; Sign with no Cryptographic Parameters; "+
 				"Signature Verify (valid, then other data)",
 			signWithServerKey(signer))
 	}
