@@ -306,7 +306,9 @@ impl Error {
             Error::NoCommonVersion { .. } => ErrorKind::NoCommonVersion,
             Error::Refused(_) => ErrorKind::Refused,
             Error::Integrity(_) => ErrorKind::Integrity,
-            Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => ErrorKind::Configuration,
+            Error::PoolClosed | Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => {
+                ErrorKind::Configuration
+            }
             Error::Byok { error, .. } => error.kind(),
         }
     }

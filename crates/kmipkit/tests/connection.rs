@@ -10,6 +10,7 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::Duration;
 
 use certificates::Certificates;
 use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
@@ -531,6 +532,42 @@ fn a_wait_for_a_connection_of_the_pool_is_traced() {
     assert!(waits[0] >= Duration::from_millis(20));
     drop(lent);
     assert_eq!((pool.in_use(), pool.idle()), (0, 1));
+}
+
+/// Closing a pool closes the clients it lent, and wakes who waits for one.
+#[test]
+fn a_closed_pool_closes_the_clients_it_lent() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server).pool(2);
+    let mut lent = pool.get().unwrap();
+    drop(pool.get().unwrap());
+    assert_eq!((pool.in_use(), pool.idle()), (1, 1));
+    lent.query([kmipkit::spec::QueryFunction::QueryOperations])
+        .send()
+        .unwrap();
+    let other = pool.get().unwrap();
+    let waits = {
+        let pool = pool.clone();
+        std::thread::spawn(move || pool.get().map(drop))
+    };
+    std::thread::sleep(Duration::from_millis(50));
+
+    pool.close();
+    pool.close();
+    assert!(pool.is_closed());
+    let woken = waits.join().unwrap();
+    assert!(matches!(woken, Err(Error::PoolClosed)), "{woken:?}");
+    let refused = lent
+        .query([kmipkit::spec::QueryFunction::QueryOperations])
+        .send()
+        .unwrap_err();
+    assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+    assert!(refused.nothing_was_sent());
+    assert!(matches!(pool.get(), Err(Error::PoolClosed)));
+    assert!(matches!(pool.try_get(), Some(Err(Error::PoolClosed))));
+    drop((lent, other));
+    assert_eq!((pool.in_use(), pool.idle()), (0, 0));
 }
 
 /// A trace function that panics while a pool opens a connection does not

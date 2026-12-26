@@ -888,6 +888,10 @@ static void call_kmip_pool_in_use(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_pool *))f)(a[0].p);
 }
+static void call_kmip_pool_close(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(const kmip_pool *))f)(a[0].p);
+}
 static void call_kmip_pool_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_pool *))f)(a[0].p);
@@ -1040,6 +1044,10 @@ static void call_kmip_batch_set_asynchronous(void *f, const value *a, value *r) 
     r->u = ((kmip_status (*)(kmip_batch *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
 }
 static void call_kmip_batch_set_any_order(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_batch *, bool, kmip_error **))f)(a[0].p, a[1].b, a[2].p);
+}
+static void call_kmip_batch_set_own_receipts(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, bool, kmip_error **))f)(a[0].p, a[1].b, a[2].p);
 }
@@ -3996,6 +4004,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_pool_size", call_kmip_pool_size, "p", 'z'},
     {"kmip_pool_idle", call_kmip_pool_idle, "p", 'z'},
     {"kmip_pool_in_use", call_kmip_pool_in_use, "p", 'z'},
+    {"kmip_pool_close", call_kmip_pool_close, "p", 'v'},
     {"kmip_pool_free", call_kmip_pool_free, "p", 'v'},
     {"kmip_reply_set", call_kmip_reply_set, "ppz", 'v'},
     {"kmip_reply_fail", call_kmip_reply_fail, "pp", 'v'},
@@ -4024,6 +4033,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
     {"kmip_batch_set_asynchronous", call_kmip_batch_set_asynchronous, "pup", 'u'},
     {"kmip_batch_set_any_order", call_kmip_batch_set_any_order, "pbp", 'u'},
+    {"kmip_batch_set_own_receipts", call_kmip_batch_set_own_receipts, "pbp", 'u'},
     {"kmip_batch_set_call", call_kmip_batch_set_call, "ppp", 'u'},
     {"kmip_batch_add", call_kmip_batch_add, "puppp", 'u'},
     {"kmip_batch_add_operation", call_kmip_batch_add_operation, "puppp", 'u'},

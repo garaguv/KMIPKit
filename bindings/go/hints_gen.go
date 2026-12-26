@@ -2980,6 +2980,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_poll_response.raw_xml", "PollResponse.RawXML"},
 	{"kmip_poll_response.unread_attributes", "PollResponse.UnreadAttributes"},
 	{"kmip_pool", "Pool"},
+	{"kmip_pool_close", "Pool.Close"},
 	{"kmip_pool_free", "Pool.Close"},
 	{"kmip_pool_idle", "Pool.Idle"},
 	{"kmip_pool_in_use", "Pool.InUse"},

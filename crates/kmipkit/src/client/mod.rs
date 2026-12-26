@@ -86,6 +86,8 @@ pub use crate::transport::UnreadAnswer;
 
 use std::fmt;
 use std::io;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use self::core::Core;
@@ -243,6 +245,9 @@ pub enum Error {
         /// How long it waited.
         waited: Duration,
     },
+    /// The pool, or the one that lent this client, was closed
+    /// ([`Pool::close`]). Nothing was sent. From 1.5.0 on.
+    PoolClosed,
     /// The server supports none of the KMIP versions the client speaks:
     /// those of this library, or those it was limited to
     /// ([`ClientBuilder::versions`]).
@@ -425,6 +430,7 @@ impl fmt::Display for Message<'_> {
                     logging::Time(*waited)
                 )
             }
+            Error::PoolClosed => f.write_str("the pool was closed"),
             Error::NoCommonVersion { server } if server.is_empty() => {
                 f.write_str("the server offers no KMIP version this client speaks")
             }
@@ -521,6 +527,9 @@ impl Error {
             Error::PoolTimeout { .. } => {
                 "every connection was in use: make the pool larger, wait longer \
                  (`ClientBuilder::pool_wait`), or give clients back sooner."
+            }
+            Error::PoolClosed => {
+                "the program closed it (`Pool::close`): nothing is wrong. Make another pool to go on."
             }
             Error::NotInProduct { .. } => {
                 "the client was told the product and version of the server \
@@ -1343,6 +1352,7 @@ impl std::error::Error for Error {
             | Error::Key(_)
             | Error::Transfer(_)
             | Error::PoolTimeout { .. }
+            | Error::PoolClosed
             | Error::NoCommonVersion { .. } => None,
         }
     }
@@ -1447,6 +1457,8 @@ pub struct Client {
     closed_tls: Option<transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
+    /// Whether the pool that lent it was closed (`Pool::close`).
+    pool_closed: Option<Arc<AtomicBool>>,
     /// Everything that is not the connection.
     pub(crate) core: Core,
 }
@@ -1545,6 +1557,7 @@ impl Client {
             transport: Some(Box::new(transport)),
             closed_tls: None,
             connector: None,
+            pool_closed: None,
             core,
         }
     }
@@ -1970,6 +1983,11 @@ impl Client {
         settings: &Settings,
         limit: Option<Option<Duration>>,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
+        if let Some(closed) = &self.pool_closed
+            && closed.load(Ordering::SeqCst)
+        {
+            return Err(Error::PoolClosed);
+        }
         core::check_limit(limit)?;
         self.core.ask_hook(message)?;
         let outgoing = self.core.outgoing(message)?;
@@ -2919,6 +2937,7 @@ mod tests {
             Error::PoolTimeout {
                 waited: Duration::from_secs(1),
             },
+            Error::PoolClosed,
             Error::NoCommonVersion {
                 server: vec![ProtocolVersion::from(Version::V2_0)],
             },
@@ -3057,6 +3076,7 @@ mod tests {
                 | Error::Pending(_)
                 | Error::NotPerformed
                 | Error::PoolTimeout { .. }
+                | Error::PoolClosed
                 | Error::NoCommonVersion { .. }
                 | Error::NotInProduct { .. }
                 | Error::Refused(_)

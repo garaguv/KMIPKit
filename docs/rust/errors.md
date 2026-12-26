@@ -171,6 +171,7 @@ can be added without breaking programs.
 | `Pending(correlation_value)` | `Pending` | The server will perform the request later: not a failure ([batches](batches.md#asynchronous-operations)). |
 | `NotPerformed` | `NotPerformed` | A request of a batch the server skipped after an earlier one failed. |
 | `PoolTimeout { waited }` | `PoolTimeout` | Every connection of the pool was in use for as long as `pool_wait` allows. |
+| `PoolClosed` | `Configuration` | The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on. |
 | `NoCommonVersion { server }` | `NoCommonVersion` | The server offers none of the KMIP versions the client may speak. `server` is what it offers. |
 
 The text in `Configuration`, `Handshake` and `Encoding` is one line with

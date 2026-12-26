@@ -39,6 +39,7 @@ activate.unique_identifier.kind = KMIP_ID_PLACEHOLDER;   /* the object Create ma
 activate.unique_identifier.number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
 
 kmip_batch *batch = kmip_batch_new(client);
+kmip_batch_set_own_receipts(batch, true, &error); /* another batch's are refused */
 kmip_batch_results *results = NULL;
 size_t created = 0, activated = 0;
 kmip_create_response key_made = KMIP_CREATE_RESPONSE_INIT;
@@ -71,9 +72,14 @@ kmip_attributes_free(attributes);
   the batch is left empty.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
-  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure. A
-  receipt is only the place of the request in its batch: one of another batch
-  is not detected, and gives the answer of the request in the same place.
+  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
+- **`kmip_batch_set_own_receipts`** (from 1.5.0 on), before the first request
+  is added, makes the receipts say which batch they are of. Then one of another
+  batch is `KMIP_STATUS_INVALID_ARGUMENT` too, and also one of a batch without
+  this, in either direction. Without it a receipt is the place of the request in
+  its batch, 0, 1, 2...: one of another batch is not detected, and gives the
+  answer of the request in the same place. With it a receipt is a number to
+  give back, and nothing else: not the index of an array.
 - **`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is
   the *ID Placeholder*: the object of the last request of the batch that
   had one ([identifiers](messages.md#identifiers-kmip_id)). The server

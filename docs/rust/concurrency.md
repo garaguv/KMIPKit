@@ -44,6 +44,12 @@ client.encrypt(&key, data).send()?;
   `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with
   `Error::PoolTimeout`.
 - A `size` of 0 is 1, here and in `pool_async`. The other languages refuse it.
+- `pool.close()` closes the pool, for all its clones, and the clients it lent,
+  each after the call it is in (from 1.5.0 on). From then on `get`, one that
+  waits too, and every call of those clients fail with `Error::PoolClosed`, and
+  nothing is sent. The connection of a client that is lent is closed when the
+  client is dropped. `pool.is_closed()` says it. Dropping every clone closes
+  the pool too, but a client that is lent goes on working until it is dropped.
 - What holds for every pool, in every language (the first connection
   agrees the version, a broken connection is opened again, a client is
   held for one unit of work) is in

@@ -2617,12 +2617,34 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_POOL_CLOSE =
+        Library.function("kmip_pool_close", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Closes the pool and the clients it lent, each after the call it is in,
+     * which ends as it would have. May be called from any thread.
+     *
+     * Then {@code kmip_pool_get}, one that waits for a connection too, and every call
+     * of a client lent before fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing
+     * is sent. The connections nobody uses are closed now, and that of each
+     * client lent when it is freed. The clients, and after them the pool, are
+     * still to be freed. Closing twice does nothing. Null is accepted. From
+     * 1.5.0 on.
+     */
+    static void kmip_pool_close(MemorySegment poolPointer) {
+        try {
+            KMIP_POOL_CLOSE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_POOL_FREE =
         Library.function("kmip_pool_free", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Closes the pool. The clients it lent are to be freed first. Null is
-     * accepted.
+     * Closes the pool and frees it. The clients it lent are to be freed first.
+     * Null is accepted.
      */
     static void kmip_pool_free(MemorySegment pool) {
         try {
@@ -3103,6 +3125,29 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BATCH_SET_OWN_RECEIPTS =
+        Library.function("kmip_batch_set_own_receipts", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the receipts of the batch say which batch they are of. Then one of
+     * another batch is refused, by the functions of the batch and by those of its
+     * results; and so is, in any batch, a receipt of the other kind. Said before
+     * the first request is added; what is added once the batch was sent is of
+     * another batch.
+     *
+     * Without it a receipt is the place of its request, 0, 1, 2..., which a
+     * program may use as a number of its own, and one of another batch gives the
+     * result in the same place. With it a receipt is only to be given back to
+     * these functions. From 1.5.0 on.
+     */
+    static int kmip_batch_set_own_receipts(MemorySegment batchPointer, boolean own, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_SET_OWN_RECEIPTS.invokeExact(batchPointer, own, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_SET_CALL =
         Library.function("kmip_batch_set_call", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -3166,7 +3211,7 @@ final class Native {
      * program: <em>Decrypt</em> with the old key, ephemeral, then <em>Encrypt</em> with the
      * new one of the output of that <em>Decrypt</em>. Its response then has no data.
      * Fails if {@code receipt} is beyond the requests of this batch; a receipt of
-     * another batch is not detected.
+     * another batch is detected with {@code kmip_batch_set_own_receipts} only.
      */
     static int kmip_batch_set_ephemeral(MemorySegment batchPointer, long receipt, MemorySegment error) {
         try {
@@ -3185,7 +3230,8 @@ final class Native {
      * for a request sent alone. No other request of the batch has them. The items
      * are copied, and are still the caller's. Called again for the same request,
      * it adds after those of before. Fails if {@code receipt} is beyond the requests of
-     * this batch; a receipt of another batch is not detected.
+     * this batch; a receipt of another batch is detected with
+     * {@code kmip_batch_set_own_receipts} only.
      */
     static int kmip_batch_set_extensions(MemorySegment batchPointer, long receipt, MemorySegment extensions, long count, MemorySegment error) {
         try {
@@ -3219,7 +3265,8 @@ final class Native {
      * operation {@code operation}: fills its response structure, or fails as the
      * operation alone would have. The typed {@code kmip_batch_get_&lt;operation&gt;}
      * functions of the header call this. A receipt is the place of the request in
-     * its batch: one of another batch is not detected.
+     * its batch: one of another batch is detected with
+     * {@code kmip_batch_set_own_receipts} only.
      */
     static int kmip_batch_get(MemorySegment resultsPointer, long receipt, int operation, MemorySegment response, MemorySegment error) {
         try {
@@ -6524,6 +6571,7 @@ final class Native {
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",
+        "kmip_pool_close",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
@@ -6552,6 +6600,7 @@ final class Native {
         "kmip_batch_set_error_continuation",
         "kmip_batch_set_asynchronous",
         "kmip_batch_set_any_order",
+        "kmip_batch_set_own_receipts",
         "kmip_batch_set_call",
         "kmip_batch_add",
         "kmip_batch_add_operation",

@@ -3281,6 +3281,7 @@ export interface Functions {
   kmip_pool_size(poolPointer: Memory): number;
   kmip_pool_idle(poolPointer: Memory): number;
   kmip_pool_in_use(poolPointer: Memory): number;
+  kmip_pool_close(poolPointer: Memory): undefined;
   kmip_pool_free(pool: Memory): undefined;
   kmip_reply_set(reply: Memory, data: Memory, len: number): undefined;
   kmip_reply_fail(reply: Memory, message: Memory): undefined;
@@ -3309,6 +3310,7 @@ export interface Functions {
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
   kmip_batch_set_asynchronous(batchPointer: Memory, indicator: number, error: Memory): number;
   kmip_batch_set_any_order(batchPointer: Memory, anyOrder: boolean, error: Memory): number;
+  kmip_batch_set_own_receipts(batchPointer: Memory, own: boolean, error: Memory): number;
   kmip_batch_set_call(batchPointer: Memory, call: Memory, error: Memory): number;
   kmip_batch_add(batchPointer: Memory, operation: number, request: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_add_operation(batchPointer: Memory, operation: number, payload: Memory, receipt: Memory, error: Memory): number;

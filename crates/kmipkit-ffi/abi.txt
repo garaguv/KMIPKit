@@ -372,6 +372,7 @@ function kmip_batch_set_call(kmip_batch *, const kmip_call *, kmip_error **) -> 
 function kmip_batch_set_ephemeral(kmip_batch *, size_t, kmip_error **) -> kmip_status
 function kmip_batch_set_error_continuation(kmip_batch *, uint32_t, kmip_error **) -> kmip_status
 function kmip_batch_set_extensions(kmip_batch *, size_t, const kmip_item *const *, size_t, kmip_error **) -> kmip_status
+function kmip_batch_set_own_receipts(kmip_batch *, bool, kmip_error **) -> kmip_status
 opaque kmip_blind_index
 function kmip_blind_index_fingerprint(const kmip_blind_index *, const uint8_t *, size_t, char **, kmip_error **) -> kmip_status
 function kmip_blind_index_free(kmip_blind_index *) -> void
@@ -1700,6 +1701,7 @@ struct-sized kmip_poll_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
 opaque kmip_pool
+function kmip_pool_close(const kmip_pool *) -> void
 function kmip_pool_free(kmip_pool *) -> void
 function kmip_pool_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status
 function kmip_pool_idle(const kmip_pool *) -> size_t

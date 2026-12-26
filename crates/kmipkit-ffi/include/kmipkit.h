@@ -3510,8 +3510,21 @@ size_t kmip_pool_idle(const kmip_pool *pool_pointer);
 size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
 
 /**
- * Closes the pool. The clients it lent are to be freed first. Null is
- * accepted.
+ * Closes the pool and the clients it lent, each after the call it is in,
+ * which ends as it would have. May be called from any thread.
+ *
+ * Then `kmip_pool_get`, one that waits for a connection too, and every call
+ * of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
+ * is sent. The connections nobody uses are closed now, and that of each
+ * client lent when it is freed. The clients, and after them the pool, are
+ * still to be freed. Closing twice does nothing. Null is accepted. From
+ * 1.5.0 on.
+ */
+void kmip_pool_close(const kmip_pool *pool_pointer);
+
+/**
+ * Closes the pool and frees it. The clients it lent are to be freed first.
+ * Null is accepted.
  */
 void kmip_pool_free(kmip_pool *pool);
 
@@ -4078,6 +4091,23 @@ kmip_status kmip_batch_set_any_order(
     kmip_error **error);
 
 /**
+ * Whether the receipts of the batch say which batch they are of. Then one of
+ * another batch is refused, by the functions of the batch and by those of its
+ * results; and so is, in any batch, a receipt of the other kind. Said before
+ * the first request is added; what is added once the batch was sent is of
+ * another batch.
+ *
+ * Without it a receipt is the place of its request, 0, 1, 2..., which a
+ * program may use as a number of its own, and one of another batch gives the
+ * result in the same place. With it a receipt is only to be given back to
+ * these functions. From 1.5.0 on.
+ */
+kmip_status kmip_batch_set_own_receipts(
+    kmip_batch *batch_pointer,
+    bool own,
+    kmip_error **error);
+
+/**
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
@@ -4123,7 +4153,7 @@ kmip_status kmip_batch_add_operation(
  * program: *Decrypt* with the old key, ephemeral, then *Encrypt* with the
  * new one of the output of that *Decrypt*. Its response then has no data.
  * Fails if `receipt` is beyond the requests of this batch; a receipt of
- * another batch is not detected.
+ * another batch is detected with `kmip_batch_set_own_receipts` only.
  */
 kmip_status kmip_batch_set_ephemeral(
     kmip_batch *batch_pointer,
@@ -4136,7 +4166,8 @@ kmip_status kmip_batch_set_ephemeral(
  * for a request sent alone. No other request of the batch has them. The items
  * are copied, and are still the caller's. Called again for the same request,
  * it adds after those of before. Fails if `receipt` is beyond the requests of
- * this batch; a receipt of another batch is not detected.
+ * this batch; a receipt of another batch is detected with
+ * `kmip_batch_set_own_receipts` only.
  */
 kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
@@ -4160,7 +4191,8 @@ kmip_status kmip_batch_send(
  * operation `operation`: fills its response structure, or fails as the
  * operation alone would have. The typed `kmip_batch_get_<operation>`
  * functions of the header call this. A receipt is the place of the request in
- * its batch: one of another batch is not detected.
+ * its batch: one of another batch is detected with
+ * `kmip_batch_set_own_receipts` only.
  */
 kmip_status kmip_batch_get(
     const kmip_batch_results *results_pointer,

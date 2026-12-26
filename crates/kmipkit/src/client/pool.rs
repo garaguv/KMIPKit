@@ -2,6 +2,7 @@
 
 use std::fmt;
 use std::ops::{Deref, DerefMut};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -55,6 +56,8 @@ struct Shared {
     size: usize,
     state: Mutex<State>,
     returned: Condvar,
+    /// Set by `Pool::close`, with the state locked; each client lent has it.
+    closed: Arc<AtomicBool>,
 }
 
 struct State {
@@ -91,6 +94,7 @@ impl Pool {
                     version: None,
                 }),
                 returned: Condvar::new(),
+                closed: Arc::new(AtomicBool::new(false)),
             }),
         }
     }
@@ -98,7 +102,8 @@ impl Pool {
     /// A client of the pool, for this thread alone until it is dropped.
     ///
     /// If every connection is in use and the pool is at its size, waits for
-    /// one to come back. Fails only if a new connection cannot be opened.
+    /// one to come back. Fails only if a new connection cannot be opened, or
+    /// if the pool was closed ([`close`](Pool::close)).
     ///
     /// It waits for as long as it takes unless the builder said otherwise
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
@@ -117,6 +122,7 @@ impl Pool {
                     return Ok(lent);
                 }
                 Next::Open(builder) => break *builder,
+                Next::Closed => return Err(Error::PoolClosed),
                 Next::Full => {
                     waited = true;
                     let returned = &self.shared.returned;
@@ -169,8 +175,37 @@ impl Pool {
         match next {
             Next::Idle(client) => Some(Ok(self.lend(*client))),
             Next::Open(builder) => Some(self.open(*builder, None)),
+            Next::Closed => Some(Err(Error::PoolClosed)),
             Next::Full => None,
         }
+    }
+
+    /// Closes the pool, for every clone of it, and the clients it lent, each
+    /// after the call it is in, which ends as it would have.
+    ///
+    /// Then [`get`](Pool::get), one that waits for a connection too, and
+    /// every call of a client lent before fail with [`Error::PoolClosed`],
+    /// and nothing is sent. The connections nobody uses are closed now, and
+    /// that of each client lent when it is dropped. Closing twice does
+    /// nothing.
+    ///
+    /// Dropping every clone of a pool closes it too, but a client it lent
+    /// goes on working until it is dropped. From 1.5.0 on.
+    pub fn close(&self) {
+        let mut state = self.lock();
+        if self.shared.closed.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let idle = std::mem::take(&mut state.idle);
+        state.open -= idle.len();
+        drop(state);
+        self.shared.returned.notify_all();
+        self.shared.log_closed(idle.len());
+    }
+
+    /// Whether [`close`](Pool::close) was called. From 1.5.0 on.
+    pub fn is_closed(&self) -> bool {
+        self.shared.closed.load(Ordering::SeqCst)
     }
 
     /// The most connections the pool opens.
@@ -272,6 +307,9 @@ impl Pool {
     /// What a thread that wants a client does next. `Open` has already
     /// counted the connection it is about to open.
     fn next(&self, state: &mut State) -> Next {
+        if self.is_closed() {
+            return Next::Closed;
+        }
         if let Some(client) = state.idle.pop() {
             return Next::Idle(Box::new(client));
         }
@@ -299,6 +337,10 @@ impl Pool {
         let slot = Slot(Some(&self.shared));
         self.waited(waited);
         let mut client = builder.connect()?;
+        client.pool_closed = Some(Arc::clone(&self.shared.closed));
+        if self.is_closed() {
+            return Err(Error::PoolClosed);
+        }
         slot.filled();
         // The first of several opened at once decides for them all.
         let version = *self.lock().version.get_or_insert(client.version());
@@ -358,10 +400,19 @@ impl Drop for Slot<'_> {
 /// Closing a pool closes its idle connections; the logs say so.
 impl Drop for Shared {
     fn drop(&mut self) {
+        if self.closed.load(Ordering::SeqCst) {
+            return;
+        }
         let idle = match self.state.get_mut() {
             Ok(state) => state.idle.len(),
             Err(mut poisoned) => poisoned.get_mut().idle.len(),
         };
+        self.log_closed(idle);
+    }
+}
+
+impl Shared {
+    fn log_closed(&self, idle: usize) {
         log_line_of!(
             info,
             logging::POOL,
@@ -376,6 +427,7 @@ enum Next {
     Idle(Box<Client>),
     Open(Box<ClientBuilder>),
     Full,
+    Closed,
 }
 
 impl fmt::Debug for Pool {
@@ -437,6 +489,12 @@ impl Drop for PooledClient {
                 .state
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if self.shared.closed.load(Ordering::SeqCst) {
+                state.open -= 1;
+                drop(state);
+                // `client`, and its connection, end here.
+                return;
+            }
             state.idle.push(client);
             drop(state);
             self.shared.returned.notify_one();
