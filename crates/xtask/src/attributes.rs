@@ -86,7 +86,10 @@ impl Attribute {
 /// Every attribute, in the order of the table.
 pub(crate) fn load(root: &Path) -> Result<Vec<Attribute>, String> {
     let path = root.join(SOURCE);
-    let source = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    // Windows checkouts have CRLF.
+    let source = fs::read_to_string(&path)
+        .map_err(|e| format!("{}: {e}", path.display()))?
+        .replace("\r\n", "\n");
     let table = source
         .split_once("\nattributes! {\n")
         .and_then(|(_, rest)| rest.split_once("\n}"))

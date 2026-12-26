@@ -100,13 +100,15 @@ fn time_retrying(retry: Retry) -> (Duration, u32) {
 
 #[test]
 fn how_long_a_retry_waits_is_the_callers_to_say() {
-    // By default, at once. The shortest of three: a machine that is busy adds to one.
+    // By default, at once. The shortest of three, and with room: a busy machine
+    // adds to each.
+    assert_eq!(Retry::default(), Retry::times(1).delay(Duration::ZERO));
     let (waited, retries) = (0..3)
         .map(|_| time_retrying(Retry::default()))
         .min()
         .unwrap();
     assert_eq!(retries, 1);
-    assert!(waited < Duration::from_millis(150), "{waited:?}");
+    assert!(waited < Duration::from_secs(2), "{waited:?}");
 
     let (waited, _) = time_retrying(Retry::times(1).delay(Duration::from_millis(200)));
     assert!(waited >= Duration::from_millis(200), "{waited:?}");

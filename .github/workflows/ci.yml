@@ -196,7 +196,7 @@ jobs:
       # does not ask for `tokio` builds it. Not `vendored-openssl`: this
       # workflow tests against the OpenSSL of each system.
       - name: Test
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
       - name: Test the library without the asynchronous client
         run: |
           cargo test -p kmipkit --locked
