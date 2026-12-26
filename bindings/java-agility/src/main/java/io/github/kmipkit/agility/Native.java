@@ -6,6 +6,7 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 
+import io.github.kmipkit.Id;
 import io.github.kmipkit.NativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The C library of kmipkit-agility ({@code kmipkit_agility_c}, header
@@ -214,6 +216,44 @@ final class Native {
         }
     }
 
+    /**
+     * Fails if the library is from before 1.3.0, which would pass over {@code what}, or take it for
+     * something else, without a word.
+     */
+    static void require130(String what) {
+        require130(LOOKUP, what);
+    }
+
+    static void require130(SymbolLookup lookup, String what) {
+        // It came with those.
+        if (lookup != null && lookup.find("kmip_agility_status_has_trouble").isEmpty()) {
+            throw new UnsupportedOperationException(what + ": kmipkit_agility_c 1.3.0 or later is needed, and the "
+                + "library loaded is older");
+        }
+    }
+
+    /** Whether {@code id} is a reference; one that is neither it nor what a server returned is refused. */
+    static boolean isReference(Id id, String what) {
+        return switch (Objects.requireNonNull(id, what).kind()) {
+            case REFERENCE -> true;
+            case TEXT -> false;
+            default -> throw new IllegalArgumentException(what + " is an identifier or a reference, not " + id);
+        };
+    }
+
+    /** The kind of an identifier in {@code structure}: KMIP_ID_REFERENCE, if it is one. */
+    static void kind(MemorySegment structure, StructLayout layout, String name, boolean reference) {
+        if (reference) {
+            require130("a reference as a key");
+            structure.set(JAVA_INT, offset(layout, name), 1);
+        }
+    }
+
+    /** Whether the library says that an identifier in {@code structure} is a reference. */
+    static boolean reference(MemorySegment structure, StructLayout layout, String name) {
+        return fits(structure, layout, name) && structure.get(JAVA_INT, offset(layout, name)) == 1;
+    }
+
     /** Fails if the library is from before 1.3.0: it does not say what a recipe says. */
     static void requireRecipe() {
         requireRecipe(LOOKUP);
@@ -301,7 +341,8 @@ final class Native {
     static final StructLayout ENCRYPTED = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("unique_identifier"), BYTES.withName("data"),
         BYTES.withName("iv_counter_nonce"), BYTES.withName("authenticated_encryption_tag"),
-        BYTES.withName("authenticated_encryption_additional_data"), BYTES.withName("cryptographic_parameters"));
+        BYTES.withName("authenticated_encryption_additional_data"), BYTES.withName("cryptographic_parameters"),
+        JAVA_INT.withName("identifier_kind"), MemoryLayout.paddingLayout(4));
 
     static final StructLayout SIGN_WITH = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("recipe"), ADDRESS.withName("name"),
@@ -309,7 +350,8 @@ final class Native {
 
     static final StructLayout SIGNATURE = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("public_key"), BYTES.withName("signature"),
-        BYTES.withName("cryptographic_parameters"));
+        BYTES.withName("cryptographic_parameters"), JAVA_INT.withName("public_key_kind"),
+        MemoryLayout.paddingLayout(4));
 
     static final StructLayout TASK = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("kind"), JAVA_INT.withName("page_size"),
@@ -321,7 +363,8 @@ final class Native {
 
     static final StructLayout RENEWAL = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("certificate"), ADDRESS.withName("offset"),
-        ADDRESS.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"));
+        ADDRESS.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"),
+        JAVA_INT.withName("certificate_kind"), JAVA_INT.withName("public_key_kind"));
 
     static final StructLayout STEP = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("operation"), JAVA_INT.withName("maximum_items"),
@@ -366,7 +409,9 @@ final class Native {
         JAVA_INT.withName("minimum_tls_version"), MemoryLayout.paddingLayout(4),
         JAVA_LONG.withName("message_timeout_ms"), BYTES.withName("certificate_pem"),
         BYTES.withName("key_pem"), BYTES.withName("pkcs12"), ADDRESS.withName("pkcs12_password"),
-        ADDRESS.withName("key_passphrase"), BYTES.withName("ca_pem"));
+        ADDRESS.withName("key_passphrase"), BYTES.withName("ca_pem"), JAVA_LONG.withName("timeout_ms"),
+        JAVA_LONG.withName("accept_timeout_ms"), JAVA_LONG.withName("max_message_size"),
+        JAVA_LONG.withName("max_depth"));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
@@ -400,6 +445,11 @@ final class Native {
         } catch (ArithmeticException tooLong) {
             return Long.MAX_VALUE;
         }
+    }
+
+    /** The same of one that may have no limit: any negative one is that. */
+    static long limit(Duration duration) {
+        return duration != null && duration.isNegative() ? -1 : millis(duration, "");
     }
 
     /** A number the library takes as a size_t: a negative one is refused, not a huge one. */
@@ -754,6 +804,8 @@ final class Native {
         function("kmip_agility_central_refresh", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_STATUS =
         function("kmip_agility_central_status", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle STATUS_HAS_TROUBLE =
+        function("kmip_agility_status_has_trouble", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_CLIENTS =
         function("kmip_agility_central_clients", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_POLICIES =
