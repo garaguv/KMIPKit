@@ -2,8 +2,11 @@
 //! [`ClientBuilder::trace`](super::ClientBuilder::trace).
 
 use std::fmt;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::time::Duration;
+
+use crate::logging;
 
 /// Something a client did, given to the function set with
 /// [`ClientBuilder::trace`](super::ClientBuilder::trace).
@@ -153,13 +156,44 @@ impl Tracer {
         Tracer(Arc::new(function))
     }
 
+    /// A panic of the function does not end the call: the server may have done
+    /// its work, and the answer would be lost.
     pub(super) fn emit(&self, event: &Event) {
-        (self.0)(event);
+        if catch_unwind(AssertUnwindSafe(|| (self.0)(event))).is_err() {
+            log::error!(target: logging::CLIENT, "a trace failed; the call goes on");
+        }
     }
 }
 
 impl fmt::Debug for Tracer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("Tracer")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::client::ErrorKind;
+    use crate::protocol::operations::DiscoverVersionsRequest;
+    use crate::transport::{Error, Transport};
+    use crate::{Client, Version};
+
+    struct NotTheAnswer;
+
+    impl Transport for NotTheAnswer {
+        fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, Error> {
+            Ok(Vec::new())
+        }
+    }
+
+    #[test]
+    fn a_trace_that_panics_does_not_end_the_call() {
+        let mut client = Client::over(NotTheAnswer, Version::V2_1);
+        client.set_trace(|_| panic!("the trace panics"));
+        let error = client
+            .send(&DiscoverVersionsRequest::default())
+            .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidResponse);
     }
 }
