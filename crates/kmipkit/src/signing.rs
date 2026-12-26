@@ -611,7 +611,12 @@ impl PublicKey {
                 if signature.len() != 2 * size as usize {
                     return Ok(false);
                 }
-                numbers(signature, size)?.verify(&digest, &*self.key.ec_key()?)
+                let mut context = PkeyCtx::new(&self.key)?;
+                context.verify_init()?;
+                // A number that is zero or over the order is an error, as above.
+                Ok(context
+                    .verify(&digest, &der(signature, size)?)
+                    .unwrap_or(false))
             }
             Scheme::Pkcs1(hash) => rsa(hash, Padding::PKCS1),
             Scheme::Pss(hash) => rsa(hash, Padding::PKCS1_PSS),
@@ -626,14 +631,10 @@ pub(crate) fn crypto(error: &ErrorStack) -> Error {
     Error::Key(format!("OpenSSL failed: {error}"))
 }
 
-/// R and S, each of `size` bytes.
-fn numbers(both: &[u8], size: i32) -> Result<EcdsaSig, ErrorStack> {
-    let (r, s) = both.split_at(size as usize);
-    EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)
-}
-
+/// R and S, each of `size` bytes, in DER.
 fn der(both: &[u8], size: i32) -> Result<Vec<u8>, ErrorStack> {
-    numbers(both, size)?.to_der()
+    let (r, s) = both.split_at(size as usize);
+    EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)?.to_der()
 }
 
 /// A key whose public half is a string of bytes, which JOSE writes as it is.
@@ -735,5 +736,61 @@ mod tests {
         let der = [&[0x30, 0x27, 2, 0x22, 1, 0][..], &high, &[2, 1, 5]].concat();
         assert_eq!(fixed(&der, 32), None);
         assert_eq!(fixed(&[7; 64], 32), None);
+    }
+
+    /// ECDSA is checked by the provider of OpenSSL in use, and answers what
+    /// the function before it, which goes round the providers, does: `false`,
+    /// and no error, for numbers that no signature has.
+    #[test]
+    #[expect(clippy::disallowed_methods, reason = "the function to compare with")]
+    fn a_signature_of_a_curve_that_is_not_one_is_false() {
+        for (curve, size) in [
+            (Nid::X9_62_PRIME256V1, 32),
+            (Nid::SECP384R1, 48),
+            (Nid::SECP521R1, 66),
+        ] {
+            let group = EcGroup::from_curve_name(curve).unwrap();
+            let private = PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap();
+            let key = PublicKey::of_info(&private.public_key_to_der().unwrap()).unwrap();
+            let mut context = BigNumContext::new().unwrap();
+            let mut order = BigNum::new().unwrap();
+            group.order(&mut order, &mut context).unwrap();
+            let order = order.to_vec_padded(size).unwrap();
+            let zero = vec![0; order.len()];
+            let most = vec![0xff; order.len()];
+            // Empty, shorter than the curve, and longer: that one is cut.
+            for length in [0, 1, 20, 32, 48, 64, 100] {
+                let digest = vec![0xa5; length];
+                let mut signing = PkeyCtx::new(&private).unwrap();
+                signing.sign_init().unwrap();
+                let mut signature = Vec::new();
+                signing.sign_to_vec(&digest, &mut signature).unwrap();
+                let signature = fixed(&signature, size).unwrap();
+                let (r, s) = signature.split_at(order.len());
+                for (r, s, expected) in [
+                    (r, s, true),
+                    (s, r, false),
+                    (&zero[..], s, false),
+                    (r, &zero[..], false),
+                    (&zero[..], &zero[..], false),
+                    (&order[..], s, false),
+                    (r, &order[..], false),
+                    (&most[..], s, false),
+                    (r, &most[..], false),
+                ] {
+                    let both = [r, s].concat();
+                    let answer = key.is_valid(
+                        Scheme::Ecdsa(Hash::Sha256, size),
+                        Input::Digest(&digest),
+                        &both,
+                    );
+                    assert_eq!(answer.unwrap(), expected, "{curve:?} {length} {both:x?}");
+                    let before = EcdsaSig::from_der(&der(&both, size).unwrap())
+                        .unwrap()
+                        .verify(&digest, &key.key.ec_key().unwrap());
+                    assert_eq!(before.unwrap(), expected, "{curve:?} {length} {both:x?}");
+                }
+            }
+        }
     }
 }

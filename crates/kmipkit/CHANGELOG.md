@@ -47,6 +47,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   HTTPS may be on another.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
 
 ### Added
 

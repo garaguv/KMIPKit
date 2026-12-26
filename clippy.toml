@@ -1,0 +1,16 @@
+# These functions of OpenSSL compute in its library and not in its providers: with the
+# FIPS provider they go round the validated module (docs/fips.md). PkeyCtx, Signer, Verifier,
+# hash::hash and sha::sha256 go through the providers.
+disallowed-methods = [
+    { path = "openssl::ecdsa::EcdsaSig::sign", reason = "goes round the FIPS provider: PkeyCtx::sign" },
+    { path = "openssl::ecdsa::EcdsaSigRef::verify", reason = "goes round the FIPS provider: PkeyCtx::verify" },
+    { path = "openssl::rsa::RsaRef::private_decrypt", reason = "goes round the FIPS provider: PkeyCtx::decrypt" },
+    { path = "openssl::rsa::RsaRef::private_encrypt", reason = "goes round the FIPS provider: PkeyCtx::sign" },
+    { path = "openssl::rsa::RsaRef::public_decrypt", reason = "goes round the FIPS provider: PkeyCtx::verify" },
+    { path = "openssl::rsa::RsaRef::public_encrypt", reason = "goes round the FIPS provider: PkeyCtx::encrypt" },
+    { path = "openssl::sha::Sha1::new", reason = "goes round the FIPS provider: hash::Hasher" },
+    { path = "openssl::sha::Sha256::new", reason = "goes round the FIPS provider: hash::Hasher" },
+    { path = "openssl::sha::Sha512::new", reason = "goes round the FIPS provider: hash::Hasher" },
+    { path = "openssl::aes::AesKey::new_encrypt", reason = "goes round the FIPS provider: symm" },
+    { path = "openssl::aes::AesKey::new_decrypt", reason = "goes round the FIPS provider: symm" },
+]
