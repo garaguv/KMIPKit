@@ -82,9 +82,7 @@ class Attributes(StandardAttributes):
                 raise ValueError("an attribute of the response could not be copied")
         return attributes
 
-    def _add(
-        self, tag: int, add: Callable[[int], bool], why: str = "is not a tag"
-    ) -> Attributes:
+    def _add(self, tag: int, add: Callable[[int], bool], why: str = "is not a tag") -> Attributes:
         """Calls `add`, a function of the library, with the handle."""
         with self._lock:
             added = add(self._handle)
