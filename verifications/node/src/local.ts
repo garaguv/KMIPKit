@@ -35,6 +35,9 @@ import {
   X509Certificate,
 } from 'node:crypto';
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { HashingAlgorithm } from 'kmipkit';
 
 import {
@@ -735,4 +738,24 @@ export function nameOf(of: X509Certificate, which: 'subject' | 'issuer'): [strin
 export function nameText(of: X509Certificate, which: 'subject' | 'issuer'): string {
   const parts = nameOf(of, which).map(([type, value]) => `${type} = "${value}"`);
   return `[${parts.join(', ')}]`;
+}
+
+/** The fields of each `data` line of a case of tests/common/cases.txt, which is read where the repository
+ * has it: this program is run from there. */
+export function commonData(name: string): string[][] {
+  const path = resolve(import.meta.dirname, '../../../tests/common/cases.txt');
+  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  const start = lines.indexOf(`case ${name}`) + 1;
+  const end = lines.findIndex((line, index) => index >= start && line.startsWith('case '));
+  const found = lines
+    .slice(start, end < 0 ? undefined : end)
+    .filter((line) => line.startsWith('data '))
+    .map((line) => line.split(' ').slice(1));
+  if (start === 0 || found.length === 0) throw new Error(`no data of ${name}`);
+  return found;
+}
+
+/** The bytes a line has in hexadecimal; `-` is none. */
+export function unhex(text: string): Buffer {
+  return Buffer.from(text === '-' ? '' : text, 'hex');
 }

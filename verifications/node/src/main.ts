@@ -51,7 +51,9 @@ import { KmipError, QueryFunction, Tag, vendorProduct, vendorProducts } from 'km
 import * as agility from './checks/agility.ts';
 import * as algorithms from './checks/algorithms.ts';
 import * as attributes from './checks/attributes.ts';
+import * as client from './checks/client.ts';
 import * as connection from './checks/connection.ts';
+import * as data from './checks/data.ts';
 import * as envelope from './checks/envelope.ts';
 import * as messages from './checks/messages.ts';
 import * as objects from './checks/objects.ts';
@@ -215,6 +217,8 @@ const CHECKS = [
   agility,
   policies,
   envelope,
+  data,
+  client,
 ];
 
 /** The result of a suite in a line. */

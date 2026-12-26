@@ -465,7 +465,7 @@ async function symmetricRegisterAndGet(s: Session): Promise<boolean> {
  * A Secret Data that is a password in a key block of `formatType`, with
  * neither algorithm nor length.
  */
-function passwordObject(formatType: number, secret: Buffer): Item {
+export function passwordObject(formatType: number, secret: Buffer): Item {
   return Item.structure(
     Tag.SECRET_DATA,
     Item.enumeration(Tag.SECRET_DATA_TYPE, SecretDataType.PASSWORD),
