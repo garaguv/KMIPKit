@@ -258,14 +258,18 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
   const last = new AbortController();
   const underWay = pool.discoverVersions({ call: { signal: last.signal } });
   while (asked === 0) await sleep(5);
+  // One may still count for a moment after its promise was settled.
+  const alone = async () => {
+    while (pool.inFlight > 1) await sleep(1);
+  };
   // Another listener lets nobody else hear of it.
   const stop = new AbortController();
   stop.signal.addEventListener('abort', (event) => event.stopImmediatePropagation());
   const waiting = pool.locate({ call: { signal: stop.signal } });
   stop.abort();
   await assert.rejects(waiting, { name: 'AbortError' });
+  await alone();
   // What is read of the call aborts it: nothing is given to the library.
-  const before = pool.inFlight;
   const inside = new AbortController();
   const call = {
     signal: inside.signal,
@@ -275,7 +279,7 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
     },
   };
   const late = pool.locate({ call });
-  assert.equal(pool.inFlight, before);
+  assert.equal(pool.inFlight, 1);
   await assert.rejects(late, { name: 'AbortError' });
   // The same for an operation of a vendor.
   const vendor = new AbortController();
@@ -287,13 +291,14 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
       return 1000;
     },
   });
-  assert.equal(pool.inFlight, before);
+  assert.equal(pool.inFlight, 1);
   await assert.rejects(sent, { name: 'AbortError' });
   const stopped = new AbortController();
   const vendors = pool.sendOperation(0x80000001, [], { signal: stopped.signal });
-  assert.equal(pool.inFlight, before + 1);
+  assert.equal(pool.inFlight, 2);
   stopped.abort();
   await assert.rejects(vendors, { name: 'AbortError' });
+  await alone();
   // Nor if nobody can listen to the signal: it would free what the library calls.
   const deaf = new AbortController();
   Object.defineProperty(deaf.signal, 'addEventListener', {
@@ -302,7 +307,7 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
     },
   });
   const unheard = pool.locate({ call: { signal: deaf.signal } });
-  assert.equal(pool.inFlight, before);
+  assert.equal(pool.inFlight, 1);
   await assert.rejects(unheard, /nobody listens/);
   last.abort();
   await assert.rejects(underWay, { name: 'AbortError' });
