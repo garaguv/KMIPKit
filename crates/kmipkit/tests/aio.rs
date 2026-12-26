@@ -1087,6 +1087,8 @@ async fn a_call_has_a_time_of_its_own() {
         started.elapsed()
     );
     // One of zero is refused, and nothing is sent.
+    let zero = client.ping().timeout(Some(Duration::ZERO)).validate();
+    assert_eq!(zero.unwrap_err().kind(), kmipkit::ErrorKind::Configuration);
     let error = client
         .ping()
         .timeout(Some(Duration::ZERO))

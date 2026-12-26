@@ -554,6 +554,13 @@ int main() {
                 [&] { (void)newer.send(query_operations(), call); });
             KMIP_CHECK_EQ(sent.size(), std::size_t{3});
 
+            // A time limit of zero would be over before anything is sent.
+            CallOptions at_once{};
+            at_once.exchange_timeout = std::chrono::milliseconds(0);
+            (void)error_of<InvalidArgumentError>(
+                [&] { newer.validate_request(query_operations(), at_once); });
+            KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+
             // ML-KEM is of KMIP 3.0: in 2.1, only in a batch that sends the values as given.
             auto older = Client::over(std::make_unique<Keeping>(sent), Version::V2_1);
             LocateRequest later{};

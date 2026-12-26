@@ -399,7 +399,7 @@ this table; they do not wait, and change it for every goroutine
 | `KeepUnreadAnswer` | 0: the connection's | As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](#an-answer-that-cannot-be-read)). |
 | `IdentifierCheck` | 0: the connection's | As the field of `Options`, for the response to this request ([above](#a-response-about-another-object)). |
 | `ExchangeTimeout` | 0: the connection's | As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it. |
-| `ClientCorrelationValue` | "": none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
+| `ClientCorrelationValue` | "": none is sent; `EmptyText`: an empty one | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `HeaderFields` | `nil`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 A setting of a call comes before the connection's, which comes before its
@@ -450,7 +450,7 @@ field. From 1.4.0 on. An older kmipkit_c refuses them.
 | `MaximumResponseSize` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given. |
 | `AttestationCapable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
 | `AttestationTypes` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
-| `ServerCorrelationValue` | "": none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `ServerCorrelationValue` | "": none is sent; `EmptyText`: an empty one | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
 | `TimeStamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`. |
 
 ```go
@@ -462,6 +462,9 @@ func getSmall(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.
 	return got, err
 }
 ```
+
+Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
+(from 1.5.0 on) is an empty text that is given.
 
 ## A listener
 

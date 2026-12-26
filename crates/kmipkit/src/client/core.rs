@@ -351,6 +351,7 @@ impl Core {
         request: &O,
         options: &CallOptions,
     ) -> Result<ttlv::Ttlv, Error> {
+        check_limit(options.timeout)?;
         let message = self.message(request, true, options)?;
         let message = self.hooked(&message)?;
         let tree = self.checked(&message)?;

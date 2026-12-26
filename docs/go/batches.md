@@ -167,6 +167,9 @@ type that takes less care, for a program that needs it:
   results of another batch of `NewBatch`, one gives those of the request in the
   same place, and that is not detected.
 
+A batch with no request fails with `StatusInvalidRequest`, and nothing is sent.
+Before 1.5.0 it was `StatusInvalidArgument`, and `errors.Is` still says so too.
+
 ### Each request has its own outcome
 
 `SendBatch` returns an error only if the message could not be exchanged or

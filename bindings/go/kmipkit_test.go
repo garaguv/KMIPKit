@@ -531,8 +531,14 @@ func TestBatch(t *testing.T) {
 	wrong.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &kmipkit.DestroyResponse{})
 	_, err = client.SendBatch(ctx, wrong)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "wrong response")
+	// An empty batch fails as in the other languages, and the trace says so. It
+	// was a StatusInvalidArgument until 1.5.0, and is still one for errors.Is.
+	var events []string
+	expect(t, client.SetTrace(func(event kmipkit.Event) { events = append(events, event.Text) }) == nil, "trace")
 	_, err = client.SendBatch(ctx, kmipkit.NewBatch())
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "empty batch")
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && errors.Is(err, kmipkit.StatusInvalidRequest), "empty batch")
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "empty batch, as before")
+	expect(t, len(events) > 0, "the trace of an empty batch")
 }
 
 // The client offers the groups it is told, and says which one TLS agreed on.
@@ -1535,6 +1541,18 @@ func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
 		t.Fatal(err)
 	}
 	says("of a batch")
+	empty := &kmipkit.CallOptions{ClientCorrelationValue: kmipkit.EmptyText,
+		HeaderFields: &kmipkit.HeaderFields{ServerCorrelationValue: kmipkit.EmptyText}}
+	if err := client.SendWith(ctx, query, nil, empty); err != nil {
+		t.Fatal(err)
+	}
+	for _, tag := range []kmipkit.Tag{kmipkit.TagClientCorrelationValue, kmipkit.TagServerCorrelationValue} {
+		value, said := header().Child(tag).AsText()
+		expect(t, said && value == "", "an empty text that is given")
+	}
+	if _, err := client.SendBatch(ctx, batch); err != nil {
+		t.Fatal(err)
+	}
 	ordered, said := header().Child(kmipkit.TagBatchOrderOption).AsBoolean()
 	expect(t, said && !ordered, "any order")
 

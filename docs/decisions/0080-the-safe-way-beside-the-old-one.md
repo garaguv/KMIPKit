@@ -39,6 +39,8 @@ a guide says stays true.
 - In every language but Rust, where it is so already: adding to a batch a request
   that the KMIP version of the connection does not have is refused at once, and
   not when the batch is sent.
+- Python and Node.js: a time limit of zero for one call is refused, and one that
+  is not given is null.
 - C, C++, C#, Python, Go and Node.js: a longest wait of zero is no wait, and one
   that is not given is null.
 
