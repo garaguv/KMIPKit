@@ -1,6 +1,6 @@
 """Batches: several operations in one message.
 
-    batch = Batch()
+    batch = Batch(once=True)
     first = batch.activate(id)
     # The object of the previous operation of the batch.
     second = batch.get_attributes(Id.placeholder())
@@ -14,9 +14,10 @@ because an earlier one failed.
 
 A batch is only a list of requests until it is sent, by a client
 (`client.send_batch`) or by the asynchronous pool (`await
-pool.send_batch(batch)`), so it can be sent again: every request of it is
-then performed again (a second key, a second destruction). A request that the
-library cannot write is an error of `send_batch`, before anything is sent.
+pool.send_batch(batch)`). `Batch(once=True)` is sent once; one without it can be
+sent again, and every request of it is then performed again (a second key, a
+second destruction). A request that the library cannot write is an error of
+`send_batch`, before anything is sent.
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ from ._life import received, taken
 from ._values import flag, number, set_field, text
 from .attributes import Attributes
 from .constants import Encoding
-from .errors import InvalidRequest, KmipError, check, error_from
+from .errors import InvalidArgument, InvalidRequest, KmipError, check, error_from
 from .item import Item
 from .operations import BatchOperations
 
@@ -81,6 +82,12 @@ class Batch(BatchOperations):
             2.0 and 2.1 only: in 3.0, where the field does not exist, sending
             the batch is an `InvalidRequest` and nothing is sent. From 1.4.0
             on.
+        once: Refuses to send the batch a second time, whether the first one
+            worked or not: `send_batch` raises `InvalidArgument` and nothing
+            is sent. One that was refused before it reached a connection (a
+            request the library cannot write) can still be sent. False, the
+            default: sent again, every request of it is performed again. From
+            1.5.0 on.
 
     The settings `tag_names`, `enumeration_names`, `mask_names`,
     `extension_names`, `json_numbers`, `json_date_times`, `structure_types`,
@@ -118,6 +125,7 @@ class Batch(BatchOperations):
         client_correlation_value: str | None = None,
         header_fields: HeaderFields | None = None,
         any_order: bool = False,
+        once: bool = False,
     ) -> None:
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
@@ -142,6 +150,8 @@ class Batch(BatchOperations):
         self.client_correlation_value = client_correlation_value
         self.header_fields = header_fields
         self.any_order = any_order
+        self.once = once
+        self._sent = False
 
     @property
     def requests(self) -> tuple[Request[Any], ...]:
@@ -307,6 +317,11 @@ class BatchResults:
 def _fill(batch: Batch, handle: int) -> _Sent:
     """Adds the requests of `batch` to the C batch `handle`."""
     c = _lib()
+    if flag(batch.once, "Batch.once") and batch._sent:
+        raise InvalidArgument(
+            "KMIPKit: the batch was sent already, and is sent once: make another",
+            nothing_was_sent=True,
+        )
     receipts = []
     error_continuation = number(batch.error_continuation, c_uint32, "Batch.error_continuation")
     asynchronous = number(batch.asynchronous, c_uint32, "Batch.asynchronous")
@@ -378,6 +393,7 @@ def _fill(batch: Batch, handle: int) -> _Sent:
                 keep.wipe()
             check(status, error)
         receipts.append((receipt.value, request))
+    batch._sent = True
     return receipts, batch._token
 
 

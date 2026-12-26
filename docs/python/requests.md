@@ -403,8 +403,9 @@ What to know of them
   read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
 - **What is absent** is `None`, 0 for an enumeration and an empty tuple for
   several values; an absent `cryptographic_length` or `qlength` is 0 too, and
-  one given as 0 is left out, as before 1.4.0. A structure that has to have
-  that 0 is made, or read, as an item.
+  one given as 0 is left out, as before 1.4.0. `cryptographic_length_is_zero=True`
+  and `qlength_is_zero=True` (from 1.5.0 on) send that 0, and are `True` in what
+  was read with it.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read

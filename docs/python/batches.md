@@ -41,7 +41,7 @@ def example(client: Client) -> None:
     #    of its operation and gives a receipt: the methods of the client, the
     #    shortcuts among them. The second names no object: it acts on the
     #    one the first made.
-    batch = Batch()
+    batch = Batch(once=True)
     created = batch.create_aes_key(
         256,
         name=unique_name("batch"),
@@ -67,7 +67,7 @@ def destroy(client: Client, key: str) -> None:
     #    message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the
     #    first failure; CONTINUE asks it to go on.
-    batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
+    batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE, once=True)
     destroyed = batch.destroy(key)
     fetched_again = batch.get(key)
     results = client.send_batch(batch)
@@ -112,7 +112,7 @@ exchanges the whole batch in one message and returns `BatchResults`:
 
 <!-- python-example: bindings/python/tests/guide.py#batch -->
 ```python
-batch = Batch()
+batch = Batch(once=True)
 created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
 destroyed = batch.destroy(Id.placeholder())  # the key just made
 results = client.send_batch(batch)
@@ -126,8 +126,13 @@ fake-31 fake-31
 2 results; 264 bytes of TTLV
 ```
 
-Sending a batch again repeats every request it has, also those that worked (a
-second key, a second destruction): for more requests, make another batch.
+Sending a batch again would repeat every request it has, also those that worked
+(a second key, a second destruction). With `once=True` (from 1.5.0 on) it is
+sent once: the second time `send_batch` raises `InvalidArgument` and nothing is
+sent, whether the first time worked or not. For more requests, make another
+batch. One that was refused before it reached a connection, as with a request the
+library cannot write, can still be sent. Without `once`, a batch can be sent
+again.
 
 The batch has a copy of each request as it was when it was added, so an object
 can be changed and added again. (Before 1.4.0 the request was read when the
@@ -136,7 +141,7 @@ copied, for the program to erase it: do not change it before the batch is sent.
 
 <!-- python-example: bindings/python/tests/guide.py#batch-loop -->
 ```python
-batch = Batch()
+batch = Batch(once=True)
 request = DestroyRequest()
 for key in ["key-1", "key-2", "key-3"]:
     request.unique_identifier = key
@@ -147,11 +152,12 @@ for key in ["key-1", "key-2", "key-3"]:
 |---|---|
 | `Batch(error_continuation=0, asynchronous=0)` | What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it. |
 | `Batch(mask_names=MaskNames.NUMBER, ...)` | The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](settings.md#call) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](../profiles.md)). A batch has no `values_as_given`, and neither has a request in it: it is of a `Call`, for a request sent alone. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](settings.md#batch)). |
+| `Batch(once=True)` | Refuse to send it a second time (above). `False` by default. From 1.5.0 on. |
 | `batch.add(request)` and the methods of the operations | Add one request; give its `Receipt`, which knows its index and its type. |
 | `batch.ephemeral(receipt)` | Ask the server to keep the *Data* output of that request instead of returning it ([below](#keeping-an-output-on-the-server-ephemeral)). |
 | `batch.extensions(receipt, [item])` | Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md)). |
 | `len(batch)` | How many requests it has. |
-| `client.send_batch(batch)`, `await async_pool.send_batch(batch)` | Send it; a request the library cannot write is an error of `send_batch`, before anything is sent. The batch can be sent again, and then does everything again. |
+| `client.send_batch(batch)`, `await async_pool.send_batch(batch)` | Send it; a request the library cannot write is an error of `send_batch`, before anything is sent. Without `once`, the batch can be sent again, and then does everything again. |
 | `results.get(receipt)` | That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had. |
 | `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to an [operation of a vendor](vendors.md). Raises the error of a request the server refused; for a response that was read, a `ValueError`: to see its payload, send the request alone with `client.send_raw`. From 1.4.0 on. |
 | `results.error(receipt)` | That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too. |
@@ -193,7 +199,7 @@ from kmipkit.constants import Data
 
 def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
     # Encrypt with one key, then encrypt the output with a key made in the same message.
-    batch = Batch()
+    batch = Batch(once=True)
     inner = batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
     created = batch.create_aes_key(256, name="second")
     activated = batch.activate(Id.placeholder())
@@ -233,7 +239,7 @@ without the plaintext ever reaching the program:
 
 <!-- python-example: bindings/python/examples/reencrypt.py#batch -->
 ```python
-batch = Batch()
+batch = Batch(once=True)
 decrypted = batch.decrypt(
     old,
     stored.data,

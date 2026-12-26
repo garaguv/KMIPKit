@@ -1632,6 +1632,21 @@ def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
             client.send_batch(one)
 
 
+def test_a_batch_is_sent_once(servers: Servers) -> None:
+    batch = Batch(once=True)
+    receipt = batch.discover_versions()
+    with Client(options(servers)) as client:
+        batch.asynchronous = 1 << 32
+        with pytest.raises(ValueError):
+            client.send_batch(batch)
+        # Nothing reached a connection: it can still be sent.
+        batch.asynchronous = 0
+        assert client.send_batch(batch).get(receipt).protocol_versions
+        with pytest.raises(kmipkit.InvalidArgument, match="sent once") as refused:
+            client.send_batch(batch)
+        assert refused.value.nothing_was_sent
+
+
 def test_a_handler_is_not_a_coroutine() -> None:
     class Later(Handler):
         async def on_put(self, put: Any) -> None:  # type: ignore[override]

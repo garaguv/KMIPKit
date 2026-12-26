@@ -148,6 +148,8 @@ class CryptographicDomainParameters(Structure):
 
     Attributes:
         qlength: *Qlength*: the bit length of Q, for DSA and DH.
+        qlength_is_zero: Whether a 0 is there, and not left out.
+            From 1.5.0 on; it needs kmipkit_c 1.4.0.
         recommended_curve: *Recommended Curve*, for elliptic curve keys.
             Values of `RecommendedCurve`.
     """
@@ -156,12 +158,14 @@ class CryptographicDomainParameters(Structure):
     _C: ClassVar[Any] = _ffi.kmip_cryptographic_domain_parameters
     _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
         ("qlength", "positive:int32_t"),
+        ("qlength_is_zero", "is_zero:qlength"),
         ("recommended_curve", "optional_enumeration"),
     )
 
     _: KW_ONLY
     qlength: int = 0
     recommended_curve: int = 0
+    qlength_is_zero: bool = False
 
 
 @dataclass(frozen=True, repr=False)
@@ -925,6 +929,8 @@ class KeyBlock(Structure):
         cryptographic_algorithm: *Cryptographic Algorithm*.
             Values of `CryptographicAlgorithm`.
         cryptographic_length: *Cryptographic Length*, in bits.
+        cryptographic_length_is_zero: Whether a 0 is there, and not left out.
+            From 1.5.0 on; it needs kmipkit_c 1.4.0.
         key_compression_type: *Key Compression Type*, for elliptic curve public keys.
             Values of `KeyCompressionType`.
         key_material_structure: *Key Material* in the clear, in a format that is a structure:
@@ -944,6 +950,7 @@ class KeyBlock(Structure):
         ("key_material", "optional_secret"),
         ("cryptographic_algorithm", "optional_enumeration"),
         ("cryptographic_length", "positive:int32_t"),
+        ("cryptographic_length_is_zero", "is_zero:cryptographic_length"),
         ("key_compression_type", "optional_enumeration"),
         ("key_material_structure", "optional_item"),
         ("attributes", "optional_attributes"),
@@ -961,6 +968,7 @@ class KeyBlock(Structure):
     attributes: Attributes | None = None
     wrapped_key_value: Bytes | None = field(default=None, repr=False)
     key_wrapping_data: KeyWrappingData | None = None
+    cryptographic_length_is_zero: bool = False
 
 
 @dataclass(frozen=True, repr=False)

@@ -232,6 +232,13 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
             given_number = ctype(_number(value, ctype, what))
             keep.alive.append(given_number)
             setattr(c, name, pointer(given_number))
+    elif kind.startswith("is_zero:"):
+        # After the number it is about, which is left out if 0.
+        about = kind.split(":", 1)[1]
+        if flag(value, what) and not getattr(c, about):
+            zero = c_int32(0)
+            keep.alive.append(zero)
+            setattr(c, about, pointer(zero))
     elif kind.startswith(("nested:", "optional_nested:")):
         if value is not None:
             setattr(c, name, pointer(_nested_to_c(value, kind, keep, what)))
@@ -385,6 +392,9 @@ def _items(value: Any) -> tuple[Item, ...]:
 def from_c_field(c: Any, name: str, kind: str) -> Any:
     """The Python value of the field `name` of a C structure. What it points
     to is copied: nothing returned points into the structure."""
+    if kind.startswith("is_zero:"):
+        number_of = getattr(c, kind.split(":", 1)[1])
+        return bool(number_of) and number_of[0] == 0
     value = getattr(c, name)
     if kind in ("id", "optional_id"):
         found = _read_id(value)
@@ -590,7 +600,8 @@ def _made_before_1_4_0(value: Structure, c: Any) -> int | None:
         if each.kw_only and getattr(value, each.name) != each.default
     ]
     known = owner in ("CryptographicParameters", "CryptographicDomainParameters")
-    if owner not in _BEFORE_1_4_0 or (set_later and not known):
+    zero_told = any(name.endswith("_is_zero") for name in set_later)
+    if owner not in _BEFORE_1_4_0 or (set_later and not known) or zero_told:
         _library.lib_since("1.4.0")
     function, names = _BEFORE_1_4_0[owner]
     arguments: list[Any] = [] if names else [byref(c)]

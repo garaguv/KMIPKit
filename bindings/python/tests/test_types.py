@@ -254,3 +254,20 @@ def test_the_fields_are_checked() -> None:
             wrapping_method=1,
             encryption_key_information="wrapping",  # type: ignore[arg-type]
         ).to_item()
+
+
+def test_a_zero_is_told_from_absent() -> None:
+    block = KeyBlock(KeyFormatType.RAW, b"k")
+    assert block.to_item().find(Tag.CRYPTOGRAPHIC_LENGTH) is None
+    zero = KeyBlock(KeyFormatType.RAW, b"k", cryptographic_length_is_zero=True)
+    length = zero.to_item().find(Tag.CRYPTOGRAPHIC_LENGTH)
+    assert length is not None and length.value == 0
+    read = KeyBlock.from_item(zero.to_item())
+    assert read.cryptographic_length_is_zero and read.cryptographic_length == 0
+    assert not KeyBlock.from_item(block.to_item()).cryptographic_length_is_zero
+
+    domain = CryptographicDomainParameters(qlength_is_zero=True)
+    assert CryptographicDomainParameters.from_item(domain.to_item()) == domain
+    assert domain != CryptographicDomainParameters()
+    with pytest.raises(TypeError, match="qlength_is_zero"):
+        CryptographicDomainParameters(qlength_is_zero=1).to_item()  # type: ignore[arg-type]

@@ -59,7 +59,7 @@ def reencrypt(client: Client, old: str, new: str) -> None:
     #    The IV and the tag the server chose (AES-GCM has both) go back with
     #    the ciphertext.
     # [batch]
-    batch = Batch()
+    batch = Batch(once=True)
     decrypted = batch.decrypt(
         old,
         stored.data,

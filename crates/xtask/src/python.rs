@@ -2192,6 +2192,8 @@ fn structure_class(
     let mut docs = each.payload.docs.clone();
     docs.extend([String::new(), "Attributes:".into()]);
     let (mut kinds, mut renamed, mut lines) = (String::new(), String::new(), String::new());
+    // At the end: given by name alone, as what came later.
+    let mut told = String::new();
     if by_position.is_empty() {
         lines.push_str("    _: KW_ONLY\n");
     }
@@ -2215,6 +2217,14 @@ fn structure_class(
         );
         if name != c_name {
             let _ = write!(renamed, "\"{name}\": \"{c_name}\"");
+        }
+        if ZERO_IS_NONE.contains(&(class, name)) {
+            docs.push(format!(
+                "    {name}_is_zero: Whether a 0 is there, and not left out."
+            ));
+            docs.push("        From 1.5.0 on; it needs kmipkit_c 1.4.0.".into());
+            let _ = writeln!(kinds, "        (\"{name}_is_zero\", \"is_zero:{c_name}\"),");
+            told.push_str(&format!("    {name}_is_zero: bool = False\n"));
         }
         let (python, mut default) = structure_type(class, field)?;
         // What follows one with a default, by position, has one too.
@@ -2252,7 +2262,7 @@ fn structure_class(
             "    _C_NAMES: ClassVar[dict[str, str]] = {{{renamed}}}"
         );
     }
-    let _ = write!(out, "\n{lines}");
+    let _ = write!(out, "\n{lines}{told}");
     Ok(())
 }
 

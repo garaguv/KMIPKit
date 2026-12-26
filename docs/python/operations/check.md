@@ -59,7 +59,7 @@ from kmipkit.constants import BatchErrorContinuationOption, CryptographicUsageMa
 
 
 def key_to_encrypt(name: str) -> bytes | None:
-    batch = Batch(error_continuation=BatchErrorContinuationOption.STOP)
+    batch = Batch(error_continuation=BatchErrorContinuationOption.STOP, once=True)
     located = batch.locate(name=name)
     checked = batch.check(
         unique_identifier=Id.placeholder(),
