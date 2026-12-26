@@ -13,7 +13,7 @@ crypto-agility neither builds nor links. It runs on the C library of
 crypto-agility, `kmipkit_agility_c`
 ([`crates/kmipkit-agility-ffi`](../../crates/kmipkit-agility-ffi/README.md)),
 through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per
-platform, of the releases `c-vX.Y.Z` and `c-agility-vX.Y.Z`, which, from
+platform, in the releases of GitHub, which, from
 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility`
 fetches.
 

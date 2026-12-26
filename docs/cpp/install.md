@@ -21,11 +21,11 @@ No other C++ libraries are required at compile time or runtime.
 From 1.1.0 on, the option `KMIPKIT_CPP_FETCH_C` (off by default) lets CMake
 get `kmipkit_c` when it does not find it: it downloads the archive of the C
 release this binding was released with, for this platform, from GitHub over
-HTTPS, checks it against the SHA-256 the release's `SHA256SUMS` gives
+HTTPS, checks it against the SHA-256 that the checksums of the release give
 (`file(DOWNLOAD ... EXPECTED_HASH)`), checks that no entry or link leaves
 the archive's directory, and unpacks it under the build directory
 (`_kmipkit/`); its header and library are then used, and the programs get an
-rpath to it. With the C++ source archive of `cpp-vX.Y.Z`:
+rpath to it. With the C++ source archive:
 
 ```bash
 tar -xzf kmipkit-cpp-1.3.0.tar.gz
@@ -64,7 +64,8 @@ cmake --build build --parallel
 cmake --install build --prefix /usr/local
 ```
 
-Verify downloads against `SHA256SUMS` as described in [releases.md](../releases.md).
+Verify downloads against their checksums as described in
+[releases.md](../releases.md#checking-a-download).
 
 ## From a repository clone
 

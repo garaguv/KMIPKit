@@ -18,7 +18,7 @@ below, a version this page names or its count of the packages of
 | Where do dependencies come from? | crates.io only. A git or other registry source fails the build of the policy. |
 | Are versions pinned? | `Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](#the-policy-and-who-enforces-it)). |
 | Who watches for vulnerabilities in them? | `cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](#automated-updates)). |
-| Are there prebuilt binaries? | Yes, from 0.1.0 on: the C library for five platforms on each of its GitHub releases, the packages of the other languages that carry it, and the programs. Each release has `SHA256SUMS`, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](../releases.md#what-a-release-contains)). Or you build from source ([below](#building-from-source-and-checking-what-you-built)). |
+| Are there prebuilt binaries? | Yes, from 0.1.0 on: the C library for five platforms, the packages of the other languages that carry it, and the programs. Each release has checksums, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](../releases.md#what-a-release-contains)). Or you build from source ([below](#building-from-source-and-checking-what-you-built)). |
 
 ## The dependency tree
 
@@ -326,7 +326,7 @@ the NuGet packages, from 1.1.0 on, and the npm packages carry `kmipkit_c` (and c
 commit: on Linux both, the one linked to the system's OpenSSL tried first;
 on macOS and Windows the one with OpenSSL inside. Their releases have the
 SBOMs of both builds. Go and C++ fetch the archive of a C release, checked
-against its `SHA256SUMS`, by a command and an option of CMake that are off
+against its checksums, by a command and an option of CMake that are off
 until used.
 
 ## Native code
@@ -535,7 +535,7 @@ What that leaves out:
 
 - **A long release history.** Every release so far is of December 2026. The
   release workflow ([`release.yml`](../../.github/workflows/release.yml))
-  attaches to every release `SHA256SUMS`, a CycloneDX SBOM (to those of
+  attaches to every release checksums, a CycloneDX SBOM (to those of
   the two editor plugins, after 1.2.0) and a build
   provenance attestation of each file, signed by GitHub
   (`gh attestation verify` checks it; [which SLSA level](#slsa) that is). No third

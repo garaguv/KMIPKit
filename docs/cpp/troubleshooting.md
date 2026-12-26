@@ -19,7 +19,7 @@ what is of C++, and for the rest says where to go there
 | What is seen | Go to |
 |---|---|
 | CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library` | [CMake does not find the C library](#cmake-does-not-find-the-c-library) |
-| CMake: `SHA256SUMS: ... (is there such a release?)`, `HASH mismatch`, `refused` | [Downloading the C library fails](#downloading-the-c-library-fails) |
+| CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused` | [Downloading the C library fails](#downloading-the-c-library-fails) |
 | CMake: `Could not find a package configuration file provided by "kmipkit-cpp"` | [CMake does not find the binding](#cmake-does-not-find-the-binding) |
 | The compiler refuses `std::span` or `std::stop_token` in the headers | [The program is not compiled as C++20](#the-program-is-not-compiled-as-c20) |
 | `error while loading shared libraries`, `Library not loaded`, `0xc0000135` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
@@ -74,8 +74,8 @@ With `KMIPKIT_CPP_FETCH_C`, CMake stops when it configures and says why:
 
 | The message has | What happened |
 |---|---|
-| `SHA256SUMS: ... (is there such a release?)` | GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`. |
-| `HASH mismatch` | The archive is not the one that the `SHA256SUMS` of the release lists: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked. |
+| `SHA256SUMS...: ... (is there such a release?)` | GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`. |
+| `HASH mismatch` | The archive is not the one that the checksums of the release list: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked. |
 | `outside the archive's directory: refused`, `outside its directory: refused` | The archive is not one of a release. Nothing is unpacked. |
 | `No release of kmipkit_c for ...` | No archive is released for this system: [build the C library](../c/building.md). |
 

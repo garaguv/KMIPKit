@@ -175,8 +175,8 @@ The changelog says what each release changed or removed, and how to move.
 3. A wheel carries its library: a fix of the library reaches a program as
    a new release of the package, whose wheels carry the fixed library
    ([releases](../releases.md#which-packages-a-change-releases)). With the
-   sdist, the library is built again from the C release the notes of
-   `python-vX.Y.Z` name, or a newer release of the same ABI.
+   sdist, the library is built again from the `kmipkit_c` of the same GitHub
+   release, or a newer one of the same ABI.
 4. Run the program against your server before trusting it. The library is
    tested against three real servers
    ([what was tested](../interop.md#servers-tested)); yours may be another.

@@ -140,7 +140,7 @@ flowchart LR
    and the lines of *Unreleased* moved under `## [0.2.0] - <date>` in its
    changelog, nothing else. When CI, Java, C#, C++, Python, Go, Node and Dependencies
    have passed on it, the release workflow makes the tag `rust-v0.2.0` and
-   the GitHub release, then publishes to the registry after the
+   [the GitHub release](releases.md#one-release-for-every-package), then publishes to the registry after the
    maintainer's approval ([releases](releases.md#making-a-release)).
    Until that commit, a push to the branch releases nothing.
 4. **Merge it back into `main`**, with a merge commit (not squashed), so
@@ -334,7 +334,7 @@ maintainer applies them with GitHub's API.
 | `release/**`, `hotfix/**` | Never force-pushed, never deleted. | No one |
 | `release/**`, `hotfix/**` | Changed by pull request: one approval, the code owners' review, approval after the last push, conversations resolved, the checks below passed with the branch up to date. | The administrators (the maintainer), who may push directly |
 | `fix/**`, `feature/**`, `chore/**`, `doc/**` and every other branch | None | |
-| Tags `rust-v*`, `c-v*`, `java-v*`, `python-v*`, `bindings/go/v*`, `probe-v*`, `csharp-v*`, `cpp-v*`, `rust-agility-v*`, `c-agility-v*`, `java-agility-v*`, `csharp-agility-v*`, `cpp-agility-v*`, `python-agility-v*`, `bindings/go-agility/v*`, `bindings/go/otel/v*`, `cli-v*`, `java-spring-boot-v*`, `csharp-aspnetcore-v*`, `vscode-v*`, `jetbrains-v*`, `node-v*`, `node-agility-v*`, `pkcs11-v*`, `kubernetes-v*`, `terraform-v*` | Never moved, never deleted. | No one |
+| Tags `v*` (the releases of KMIPKit, from 1.4.0 on), `rust-v*`, `c-v*`, `java-v*`, `python-v*`, `bindings/go/v*`, `probe-v*`, `csharp-v*`, `cpp-v*`, `rust-agility-v*`, `c-agility-v*`, `java-agility-v*`, `csharp-agility-v*`, `cpp-agility-v*`, `python-agility-v*`, `bindings/go-agility/v*`, `bindings/go/otel/v*`, `cli-v*`, `java-spring-boot-v*`, `csharp-aspnetcore-v*`, `vscode-v*`, `jetbrains-v*`, `node-v*`, `node-agility-v*`, `pkcs11-v*`, `kubernetes-v*`, `terraform-v*` | Never moved, never deleted. | No one |
 | The same tags | Not restricted on creation: in a repository of a personal account GitHub does not let GitHub Actions go around a ruleset, so a rule on who creates them would stop the release workflow too. Anyone with write access could create one; the release workflow and the maintainer are the only ones who should. | |
 | Branch names | Not restricted on creation: GitHub refuses a rule on branch names on this plan. Enforced on pull requests by the check `branch names` ([what checks the names](#what-checks-the-names)). | |
 

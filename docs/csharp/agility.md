@@ -35,8 +35,7 @@ From 1.1.0 on, each package carries its C library, `kmipkit_c` and
 install. The library of crypto-agility is taken with the OpenSSL the core's
 took ([the library inside the package](install.md#the-library-inside-the-package)).
 Up to 1.0.0 neither held one: they came as archives, one per platform,
-`kmipkit_c` from the release `c-vX.Y.Z` and `kmipkit_agility_c` from the
-release `c-agility-vX.Y.Z`, named by the two variables below (as they still
+`kmipkit_c` and `kmipkit_agility_c`, named by the two variables below (as they still
 can be, to use libraries of their own).
 
 ## Building and running

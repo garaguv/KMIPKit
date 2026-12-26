@@ -13,7 +13,7 @@ tool is for the work an administrator or a CI job does by hand.
 
 ## Install
 
-- **A program for your platform**: each GitHub release `cli-vX.Y.Z` has
+- **A program for your platform**: the [GitHub release](https://github.com/garaguv/KMIPKit/releases/latest) has
   `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`,
   `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`.
   Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3
