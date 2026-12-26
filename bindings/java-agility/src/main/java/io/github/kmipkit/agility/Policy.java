@@ -4,6 +4,7 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.Item;
@@ -19,6 +20,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A policy, read and checked (docs/agility/policy-format.md): what may be
@@ -129,9 +131,30 @@ public final class Policy extends Owned {
     }
 
     /**
+     * {@link #check} over the connections of {@code pool}: no thread waits.
+     * From 1.4.0 on.
+     *
+     * @param pool the asynchronous pool
+     * @return the report, or the failures of {@code check}
+     */
+    public CompletableFuture<KmsReport> checkAsync(AsyncPool pool) {
+        KmipVersion version = pool.version();
+        // Until the answer is read, as in check.
+        hold();
+        CompletableFuture<Item> answer;
+        try {
+            answer = pool.sendRaw(new QueryRequest().queryFunctions(CHECK_ASKS));
+        } catch (RuntimeException | Error why) {
+            release();
+            throw why;
+        }
+        return answer.thenApply(payload -> report(payload, version)).whenComplete((report, why) -> release());
+    }
+
+    /**
      * The report of {@link #check(Client)} from the answer of a server to a
-     * <em>Query</em> of {@link #CHECK_ASKS} that the program sent itself, with
-     * an asynchronous pool for example: nothing is sent. From 1.3.0 on.
+     * <em>Query</em> of {@link #CHECK_ASKS} that the program sent itself:
+     * nothing is sent. From 1.3.0 on.
      *
      * @param answer the payload of the answer, as a {@code sendRaw} of a
      *     client or of a pool gives it

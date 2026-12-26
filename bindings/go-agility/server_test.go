@@ -138,12 +138,15 @@ func startServer() (started *testServer, why string) {
 // certificates is the port of a server that is an authority, a new one each
 // time: two certificates it signed, the first of which ends in 10 days, and
 // one that cannot be read.
-func (s *testServer) certificates(t *testing.T) uint16 {
+func (s *testServer) certificates(t *testing.T) uint16 { return s.another(t, "certificates") }
+
+// another is the port of a new server of a kind.
+func (s *testServer) another(t *testing.T, kind string) uint16 {
 	t.Helper()
-	_, err := io.WriteString(s.in, "certificates\n")
+	_, err := io.WriteString(s.in, kind+"\n")
 	check(t, err)
 	line := must(s.out.ReadString('\n'))
-	return uint16(must(strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "certificates ")))))
+	return uint16(must(strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, kind+" ")))))
 }
 
 func (s *testServer) file(name string) string { return filepath.Join(s.dir, name) }

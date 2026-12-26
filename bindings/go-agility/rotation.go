@@ -331,7 +331,7 @@ func (o *InventoryOptions) size() (C.uint32_t, error) {
 	if o == nil {
 		return 0, nil
 	}
-	if o.PageSize < 0 || int64(o.PageSize) > math.MaxInt32 {
+	if o.PageSize < 0 || uint64(o.PageSize) > math.MaxUint32 {
 		return 0, argument("the page size is negative or too large (%d)", o.PageSize)
 	}
 	return C.uint32_t(o.PageSize), nil
@@ -486,7 +486,7 @@ func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recip
 	defer texts.free()
 	task := lent[C.kmip_agility_task](&texts, C.sizeof_kmip_agility_task)
 	task.size, task.kind = C.sizeof_kmip_agility_task, kind
-	task.recipe, task.name = texts.of(recipe), texts.of(name)
+	task.recipe, task.name = texts.text(recipe), texts.text(name)
 	if fill != nil {
 		fill(task, &texts)
 	}
@@ -544,7 +544,8 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 			return resultOf(&step)
 		}
 		failure = exchange(ctx, client, steps, &step)
-		if failure != nil && ctx != nil && ctx.Err() != nil && errors.Is(failure, ctx.Err()) {
+		// ctx may be nil, and the one that ended that of the client or the pool.
+		if errors.Is(failure, context.Canceled) || errors.Is(failure, context.DeadlineExceeded) {
 			// What makes a key goes on to its end, which knows whether there
 			// is one to tell; the library may take the failure for less.
 			stopped = failure
@@ -685,8 +686,17 @@ func requestOf(step *C.kmip_agility_step) (kmipkit.Request, func(), error) {
 	if err = errors.Join(err, wrong); err != nil {
 		return nil, wipe, err
 	}
+	// An ID cannot carry it: the request would name no object, and the server
+	// would take the one of the ID Placeholder.
+	if step.unique_identifier != nil && *step.unique_identifier == 0 {
+		return nil, wipe, argument("the unique identifier of an object is empty")
+	}
+	id := kmipkit.TextID(C.GoString(step.unique_identifier))
+	if C.kmipkit_agility_go_step_identifier_kind(step) == C.KMIP_ID_REFERENCE {
+		id = kmipkit.ReferenceID(id.Text)
+	}
 	asked := asked{
-		operation: kmipkit.Operation(step.operation), id: kmipkit.TextID(C.GoString(step.unique_identifier)),
+		operation: kmipkit.Operation(step.operation), id: id,
 		most: int32(step.maximum_items), past: int32(step.offset_items), items: listed.Items,
 	}
 	if step.has_offset {

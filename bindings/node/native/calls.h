@@ -3553,6 +3553,10 @@ static void call_kmip_agility_step_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_agility_step *))f)(a[0].p);
 }
+static void call_kmip_agility_step_identifier_kind(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((uint32_t (*)(const kmip_agility_step *))f)(a[0].p);
+}
 static void call_kmip_agility_guard_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_guard *, const kmip_agility_task *, uint32_t, kmip_agility_steps **, kmip_agility_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, a[3].p, a[4].p);
@@ -3772,6 +3776,10 @@ static void call_kmip_agility_central_port(void *f, const value *a, value *r) {
 static void call_kmip_agility_central_refresh(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_agility_central_policies(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_strings **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
 static void call_kmip_agility_central_status(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4189,6 +4197,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_policy_recipe", call_kmip_agility_policy_recipe, "ppppp", 'u'},
     {"kmip_agility_key_request_free", call_kmip_agility_key_request_free, "p", 'v'},
     {"kmip_agility_step_free", call_kmip_agility_step_free, "p", 'v'},
+    {"kmip_agility_step_identifier_kind", call_kmip_agility_step_identifier_kind, "p", 'u'},
     {"kmip_agility_guard_start", call_kmip_agility_guard_start, "ppupp", 'u'},
     {"kmip_agility_inventory_start", call_kmip_agility_inventory_start, "uupp", 'u'},
     {"kmip_agility_certificates_start", call_kmip_agility_certificates_start, "Uuupp", 'u'},
@@ -4229,6 +4238,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_central_address", call_kmip_agility_central_address, "p", 'p'},
     {"kmip_agility_central_port", call_kmip_agility_central_port, "p", 'h'},
     {"kmip_agility_central_refresh", call_kmip_agility_central_refresh, "ppp", 'u'},
+    {"kmip_agility_central_policies", call_kmip_agility_central_policies, "pppp", 'u'},
     {"kmip_agility_central_status", call_kmip_agility_central_status, "ppp", 'u'},
     {"kmip_agility_central_clients", call_kmip_agility_central_clients, "ppp", 'u'},
     {"kmip_agility_central_check", call_kmip_agility_central_check, "pppUpp", 'u'},

@@ -1472,7 +1472,7 @@ impl Shared {
             if let Some(listener) = &listener
                 && std::panic::catch_unwind(AssertUnwindSafe(|| listener(change))).is_err()
             {
-                log::error!(target: LOG_TARGET, "the function given to on_change panicked on: {line}");
+                log::error!(target: LOG_TARGET, "a listener of changes failed; the store goes on");
             }
         }
     }
@@ -1497,8 +1497,9 @@ pub const RECONNECT_BETWEEN: (Duration, Duration) =
     (Duration::from_secs(1), Duration::from_secs(300));
 
 impl StoreBuilder {
-    /// Refreshes every `interval` (at least [`SHORTEST_INTERVAL`]), on a
-    /// thread of the store's own. Without it there is no thread, and the
+    /// Refreshes every `interval` (at least [`SHORTEST_INTERVAL`], which is
+    /// what zero is: not "never", as in the C library), on a thread of the
+    /// store's own. Without it there is no thread, and the
     /// program calls [`Store::refresh`].
     pub fn every(mut self, interval: Duration) -> StoreBuilder {
         self.every = Some(interval.max(SHORTEST_INTERVAL));

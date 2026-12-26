@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -130,12 +131,14 @@ class CheckTest {
             KmsReport report = policy.checkAnswer(answer, pool.version());
             check(report);
             assertEquals(policy.check(client), report);
+            assertEquals(report, policy.checkAsync(pool).get(30, TimeUnit.SECONDS));
             // The version is that of the call.
             assertEquals(KmipVersion.V3_0, policy.checkAnswer(answer, KmipVersion.V3_0).version());
             assertThrows(AgilityException.class,
                 () -> policy.checkAnswer(Item.text(Tag.NAME_VALUE, "x"), KmipVersion.V2_1));
             policy.close();
             assertThrows(IllegalStateException.class, () -> policy.checkAnswer(answer, KmipVersion.V2_1));
+            assertThrows(IllegalStateException.class, () -> policy.checkAsync(pool));
         }
     }
 

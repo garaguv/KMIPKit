@@ -48,16 +48,20 @@ def check_report(report: KmsReport | None) -> None:
 def test_an_answer_the_program_has(server: Server) -> None:
     """The answer of a Query the program sent itself says the same."""
 
-    async def ask() -> tuple[Item, int]:
+    async def ask() -> tuple[Item, int, KmsReport]:
         async with await AsyncPool.connect(options(server), 1) as pool:
             query = QueryRequest(query_functions=Policy.CHECK_ASKS)
-            return await pool.send_raw(query), pool.version
+            with Policy.from_yaml(ASKED) as policy:
+                checked = await policy.check_async(pool)
+            with pytest.raises(ValueError, match="closed"):
+                await policy.check_async(pool)
+            return await pool.send_raw(query), pool.version, checked
 
-    answer, version = asyncio.run(ask())
+    answer, version, checked = asyncio.run(ask())
     with Policy.from_yaml(ASKED) as policy, Client(options(server)) as client:
         report = policy.check_answer(answer, version)
         check_report(report)
-        assert report == policy.check(client)
+        assert report == policy.check(client) == checked
         # The version is that of the call.
         assert policy.check_answer(answer, Version.V3_0).version == Version.V3_0
         with pytest.raises(AgilityError, match="not the answer of a Query"):

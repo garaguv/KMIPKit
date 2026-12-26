@@ -373,6 +373,10 @@ void the_central_server() {
     const Delivery& delivery = sent.deliveries.front();
     KMIP_CHECK_EQ(delivery.policy, "payments");
     KMIP_CHECK(delivery.answer == Delivery::Answer::Applied && !delivery.why);
+    const std::vector<PublishedPolicy> given = central.policies();
+    KMIP_CHECK_EQ(given.size(), 1u);
+    KMIP_CHECK_EQ(given[0].name, "payments");
+    KMIP_CHECK_EQ(given[0].unique_identifier, delivery.object);
     fails(Status::Failed, [&] { deprecate(folder.string(), "nothing"); });
     const std::string status = central.status();
     KMIP_CHECK(contains(status, "\"payments\"") && contains(status, "client"));

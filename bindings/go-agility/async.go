@@ -49,6 +49,12 @@ func ReadInventoryAsync(ctx context.Context, pool *kmipkit.AsyncPool, options *I
 	return readInventoryWith(ctx, byPool(pool), options)
 }
 
+// CheckAsync is Check over the connections of pool: the goroutine waits, and
+// no thread does. ctx may be nil.
+func (p *Policy) CheckAsync(ctx context.Context, pool *kmipkit.AsyncPool) (*KMSReport, error) {
+	return p.checkWith(ctx, byPool(pool))
+}
+
 // byPool is the same for a pool.
 func byPool(pool *kmipkit.AsyncPool) sender {
 	if pool == nil {
@@ -57,40 +63,47 @@ func byPool(pool *kmipkit.AsyncPool) sender {
 	return onPool{pool}
 }
 
-// onPool is a pool that, as a Client, looks at ctx before a request and not
-// while it waits for the answer: it may name a new key, and the pool drops
-// the answer of a request whose ctx ends.
+// onPool is a pool that, as a Client, looks at the context, given or of the
+// view, before a request and not while it waits for the answer: it may name a
+// new key, and what waits in the pool drops the answer when its context ends.
 type onPool struct{ *kmipkit.AsyncPool }
 
-func (p onPool) Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return err
+// of is the pool for ctx, or as it is without one.
+func (p onPool) of(ctx context.Context) *kmipkit.AsyncPool {
+	if ctx == nil {
+		return p.AsyncPool
 	}
-	return p.AsyncPool.Send(ctx, request, response)
+	return p.AsyncPool.WithContext(ctx)
+}
+
+func (p onPool) Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error {
+	_, err := answered(p.of(ctx).Go(request, response, nil, nil))
+	return err
 }
 
 func (p onPool) SendRaw(ctx context.Context, request kmipkit.Request, options *kmipkit.CallOptions) (*kmipkit.Item, error) {
-	ctx, err := untilAnswered(ctx)
+	pending, err := answered(p.of(ctx).GoRaw(request, options, nil))
 	if err != nil {
 		return nil, err
 	}
-	return p.AsyncPool.SendRaw(ctx, request, options)
+	return pending.Payload, nil
 }
 
 func (p onPool) SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error) {
-	ctx, err := untilAnswered(ctx)
+	pending, err := answered(p.of(ctx).GoBatch(batch, nil))
 	if err != nil {
 		return nil, err
 	}
-	return p.AsyncPool.SendBatch(ctx, batch)
+	return pending.Results, nil
 }
 
-func untilAnswered(ctx context.Context) (context.Context, error) {
-	if ctx == nil {
-		return nil, nil // that of the pool, if it is one WithContext gave
+// answered is pending with its answer, or how it failed.
+func answered(pending *kmipkit.Pending, err error) (*kmipkit.Pending, error) {
+	if err != nil {
+		return nil, err
 	}
-	return context.WithoutCancel(ctx), ctx.Err()
+	<-pending.Done
+	return pending, pending.Err
 }
 
 // MigrateAsync is Migrate over the connections of pool: the goroutine

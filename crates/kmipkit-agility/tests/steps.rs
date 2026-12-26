@@ -129,6 +129,7 @@ fn payload(step: &Step, version: Version) -> Vec<Ttlv> {
     let id = |tag| {
         let id = step.unique_identifier.clone().unwrap();
         let value = match version {
+            Version::V3_0 if step.reference => Value::Reference(id),
             Version::V3_0 => Value::Identifier(id),
             _ => Value::TextString(id),
         };
@@ -237,6 +238,32 @@ fn run_steps(
             },
         }));
     }
+}
+
+/// A server of KMIP 3.0 may write the identifiers of a *Locate* as references:
+/// they go back as they came, as those of the client of Rust.
+#[test]
+fn a_reference_stays_one() {
+    let by_reference = |step: bool| {
+        let (mut client, shared, guard) = with_key("dek", Version::V3_0);
+        shared.0.lock().unwrap().refers = true;
+        if step {
+            let asked = Asked::Key { name: "k".into() };
+            run(&guard, &mut client, asked, usize::MAX).0.unwrap();
+        } else {
+            guard.key(&mut client, "k").unwrap();
+        }
+        let server = shared.0.lock().unwrap();
+        let asked = server.received.last().unwrap().batch_items[0].clone();
+        assert_eq!(asked.operation, Operation::GetAttributes);
+        asked.payload
+    };
+    let native = by_reference(false);
+    let reference = native
+        .iter()
+        .find(|field| field.tag == Tag::UniqueIdentifier);
+    assert!(matches!(reference.unwrap().value, Value::Reference(_)));
+    assert_eq!(by_reference(true), native);
 }
 
 fn received(shared: &Shared) -> Vec<Operation> {

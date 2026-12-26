@@ -35,12 +35,15 @@ inline TestServer& server() {
 
 inline std::uint16_t pairs() { return server().identity_ports.at(2); }
 
-/// The port of a server that is an authority, a new one each time: two certificates it signed, the
-/// first of which ends in 10 days, and one that cannot be read.
-inline std::uint16_t certificates_port() {
-    const std::string line = server().ask_server("certificates");
+/// The port of a server of `kind`, a new one each time.
+inline std::uint16_t another_port(const std::string& kind) {
+    const std::string line = server().ask_server(kind);
     return static_cast<std::uint16_t>(std::stoi(line.substr(line.find(' ') + 1)));
 }
+
+/// Of one that is an authority: two certificates it signed, the first of which ends in 10 days, and
+/// one that cannot be read.
+inline std::uint16_t certificates_port() { return another_port("certificates"); }
 
 inline std::string file(const char* name) { return (server().dir / name).string(); }
 

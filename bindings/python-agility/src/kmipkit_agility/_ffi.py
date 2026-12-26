@@ -340,6 +340,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_central_refresh": (_S, (_P, _PP, _PP)),
     "kmip_agility_central_status": (_S, (_P, _PP, _PP)),
     "kmip_agility_central_clients": (_S, (_P, _PP, _PP)),
+    "kmip_agility_central_policies": (_S, (_P, _PP, _PP, _PP)),
+    "kmip_agility_step_identifier_kind": (c_uint32, (POINTER(Step),)),
     "kmip_agility_central_check": (_S, (_P, c_char_p, c_char_p, c_uint64, _PP, _PP)),
     "kmip_agility_check_with_server": (_S, (c_char_p, c_char_p, c_char_p, c_uint64, _PP, _PP)),
     "kmip_agility_central_free": (None, (_P,)),
@@ -369,8 +371,10 @@ LATER = frozenset(
         "kmip_agility_renewal_start",
         "kmip_agility_policy_recipe",
         "kmip_agility_central_clients",
+        "kmip_agility_central_policies",
         "kmip_agility_policy_under",
         "kmip_agility_signing_key_sign_with",
+        "kmip_agility_step_identifier_kind",
     }
 )
 
