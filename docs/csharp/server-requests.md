@@ -128,7 +128,8 @@ Extension*, as KMIP asks, and nothing of it is performed.
 
 To read them (from 1.4.0 on), set `OnMessageExtension` of the `Handler`. It is
 called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (*Vendor Identification*,
+with the operation of its request, the extension (a
+`MessageExtension`: *Vendor Identification*,
 *Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
 understands it, it returns the extension to put in the response, or null. If
 not, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`: that
@@ -138,11 +139,11 @@ refusal refuses the whole message.
 ```csharp
 handler.OnMessageExtension((operation, extension, version) =>
 {
-    if (extension.Child(Tag.VendorIdentification)!.TextValue != "acme")
+    if (extension.VendorIdentification != "acme")
     {
         throw new KmipRefusal(ResultReason.UnknownMessageExtension);
     }
-    Note(extension.Child(Tag.VendorExtension)!);
+    Console.WriteLine(string.Join(", ", extension.VendorExtension));
     return null; // no extension in the response
 });
 ```

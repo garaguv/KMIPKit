@@ -666,10 +666,10 @@ internal static unsafe class Upcalls
             try
             {
                 var answer = state.Handler.MessageExtensionHandler(
-                    operation, Item.FromNative(extension), KmipVersionExtensions.FromNumber(version));
+                    operation, Types.MessageExtension.Of(Item.FromNative(extension)), KmipVersionExtensions.FromNumber(version));
                 if (answer is not null)
                 {
-                    *(nint*)answerPtr = answer.ToNative();
+                    *(nint*)answerPtr = answer.ToItem().ToNative();
                 }
                 result = 0;
             }

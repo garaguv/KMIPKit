@@ -26,8 +26,9 @@ Extension*, as KMIP asks, and nothing of it is performed.
 
 To read them (from 1.4.0 on), set `on_message_extension` of `kmip_handler`. It
 is called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (*Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+with the operation of its request, the extension (an item, which
+`kmip_message_extension_from_item` reads and `kmip_message_extension_to_item`
+makes) and the KMIP version. If it
 understands it, it returns 0, and may leave in `answer` the extension to put
 in the response, which the library frees. If not, it returns
 `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`: that extension is ignored, or
@@ -40,16 +41,16 @@ static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *ex
 {
     (void)user, (void)operation, (void)version;
     (void)answer, (void)refusal; /* no extension in the response, no message */
-    char *vendor = kmip_item_copy_text(
-        kmip_item_child(extension, KMIP_TAG_VENDOR_IDENTIFICATION));
-    const bool known = vendor != NULL && strcmp(vendor, "acme") == 0;
-    kmip_string_free(vendor);
-    if (!known) {
-        return KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
+    kmip_message_extension said = KMIP_MESSAGE_EXTENSION_INIT;
+    if (kmip_message_extension_from_item(extension, &said, NULL) != KMIP_STATUS_OK) {
+        return KMIP_RESULT_REASON_GENERAL_FAILURE;
     }
-    printf("acme says %zu things\n",
-           kmip_item_count(kmip_item_child(extension, KMIP_TAG_VENDOR_EXTENSION)));
-    return 0;
+    const bool known = strcmp(said.vendor_identification, "acme") == 0;
+    if (known) {
+        printf("acme says %zu things\n", said.vendor_extension.count);
+    }
+    kmip_message_extension_free(&said);
+    return known ? 0 : KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
 }
 ```
 

@@ -26,7 +26,8 @@ Extension*, as KMIP asks, and nothing of it is performed.
 
 To read them (from 1.4.0 on), set `OnMessageExtension` of the `Handler`. It is
 called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (*Vendor Identification*,
+with the operation of its request, the extension (a
+`MessageExtension`: *Vendor Identification*,
 *Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
 understands it, it returns the extension to put in the response, or nil. If
 not, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`: that
@@ -34,12 +35,14 @@ extension is ignored, or the message refused if it is critical. Any other
 refusal refuses the whole message.
 
 ```go
-handler.OnMessageExtension = func(operation kmipkit.Operation, extension *kmipkit.Item,
-	version kmipkit.Version) (*kmipkit.Item, *kmipkit.Refusal) {
-	if vendor, _ := extension.Child(kmipkit.TagVendorIdentification).AsText(); vendor != "acme" {
+var handler = &kmipkit.Handler{OnMessageExtension: onExtension}
+
+func onExtension(operation kmipkit.Operation, extension *kmipkit.MessageExtension,
+	version kmipkit.Version) (*kmipkit.MessageExtension, *kmipkit.Refusal) {
+	if extension.VendorIdentification != "acme" {
 		return nil, &kmipkit.Refusal{Reason: kmipkit.ResultReasonUnknownMessageExtension}
 	}
-	note(extension.Child(kmipkit.TagVendorExtension))
+	fmt.Println(extension.VendorExtension)
 	return nil, nil // no extension in the response
 }
 ```

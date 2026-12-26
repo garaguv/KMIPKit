@@ -9,9 +9,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use kmipkit::Version;
 use kmipkit::protocol::message::MessageExtension;
 use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
-use kmipkit::protocol::{self, Enumerated};
+use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, End, Handler, Refusal};
-use kmipkit::spec::{Enumeration, Operation, ResultReason};
+use kmipkit::spec::{Enumeration, Operation, ResultReason, Tag};
 use kmipkit::transport::listener::{Closer, Connection, Incoming, Listener, ListenerConfig};
 use kmipkit::transport::tls::TlsVersion;
 use kmipkit::ttlv::Limits;
@@ -92,8 +92,8 @@ pub struct kmip_handler {
     /// A *Message Extension*, what a vendor adds to a request: called for
     /// each one, before any request of the message is performed. It is
     /// given the operation of the request (`KMIP_OPERATION_*`), the
-    /// extension (an item with *Vendor Identification*, *Criticality
-    /// Indicator* and *Vendor Extension*) and the version of KMIP of the
+    /// extension (the item of a `kmip_message_extension`, which
+    /// `kmip_message_extension_from_item` reads) and the version of KMIP of the
     /// message. It returns 0 if it understood it, and may leave in the item
     /// pointer, null when it is called, the *Message Extension* to put in
     /// the response: the library frees it. It returns
@@ -216,7 +216,9 @@ impl Handler for Foreign {
             |error: protocol::Error| Refusal::new(ResultReason::GeneralFailure, error.to_string());
         let mut answers = Vec::new();
         for extension in extensions {
-            let item = extension.encode(version).map_err(unwritable)?;
+            let item = extension
+                .encode(Tag::MessageExtension, version)
+                .map_err(unwritable)?;
             let mut answer = std::ptr::null_mut();
             let mut refusal = kmip_refusal::default();
             // SAFETY: the function the caller gave, with the user it gave.
@@ -240,7 +242,10 @@ impl Handler for Foreign {
             {
                 refused(reason, refusal)?;
                 if let Some(answer) = answer {
-                    answers.push(MessageExtension::decode(&answer, version).map_err(unwritable)?);
+                    answers.push(
+                        MessageExtension::decode(&answer, Tag::MessageExtension, version)
+                            .map_err(unwritable)?,
+                    );
                 }
             }
         }
@@ -1023,6 +1028,7 @@ mod tests {
                 on_notify: None,
                 on_query: None,
                 on_message: None,
+                on_message_extension: None,
             },
             version: Version::V2_1,
         };

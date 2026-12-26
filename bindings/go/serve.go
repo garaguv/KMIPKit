@@ -38,16 +38,14 @@ type Handler struct {
 	OnMessage func(version Version)
 	// OnMessageExtension is given each Message Extension, what a vendor adds
 	// to a request, before any request of the message is performed: the
-	// operation of the request and the extension, a structure with Vendor
-	// Identification, Criticality Indicator and Vendor Extension. It returns
-	// the Message Extension to put in the response, or nil. For one it does
+	// operation of the request and the extension. It returns the Message Extension to put in the response, or nil. For one it does
 	// not understand it returns a Refusal with
 	// ResultReasonUnknownMessageExtension: the extension is ignored, or the
 	// whole message refused if it is critical, as KMIP asks. Any other
 	// Refusal refuses the whole message, of which nothing is performed. Nil:
 	// none is understood. It needs kmipkit_c 1.4.0 or later: with an older
 	// one, serving fails.
-	OnMessageExtension func(operation Operation, extension *Item, version Version) (*Item, *Refusal)
+	OnMessageExtension func(operation Operation, extension *MessageExtension, version Version) (*MessageExtension, *Refusal)
 }
 
 // Refusal is how a handler refuses a request.

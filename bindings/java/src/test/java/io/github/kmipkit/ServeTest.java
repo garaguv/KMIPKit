@@ -521,7 +521,7 @@ class ServeTest {
             assertEquals(Operation.DISCOVER_VERSIONS, operation);
             assertEquals(KmipVersion.V2_1, version);
             asked.incrementAndGet();
-            String vendor = extension.child(Tag.VENDOR_IDENTIFICATION).textValue();
+            String vendor = extension.vendorIdentification();
             if ("broken".equals(vendor)) {
                 throw new IllegalStateException("a secret of the program");
             }

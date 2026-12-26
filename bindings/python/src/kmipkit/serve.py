@@ -43,6 +43,7 @@ from .constants import EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
 from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
+from .structures import MessageExtension
 
 _log = logging.getLogger("kmipkit")
 
@@ -94,14 +95,12 @@ class Handler:
         raise NotImplementedError
 
     def on_message_extension(
-        self, operation: int, extension: Item, version: Version
-    ) -> Item | None:
+        self, operation: int, extension: MessageExtension, version: Version
+    ) -> MessageExtension | None:
         """A *Message Extension*, what a vendor adds to a request: called
         for each one, before any request of the message is performed.
-        `operation` is that of the request (`Operation`), and `extension` a
-        structure with *Vendor Identification*, *Criticality Indicator* and
-        *Vendor Extension*. Return the *Message Extension* to put in the
-        response, or None. For one it does not understand, raise `Refusal`
+        `operation` is that of the request (`Operation`). Return the
+        *Message Extension* to put in the response, or None. For one it does not understand, raise `Refusal`
         with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is
         ignored, or the whole message refused if it is critical, as KMIP
         asks. Any other refusal refuses the whole message, of which nothing
@@ -217,13 +216,15 @@ class _Functions:
 
         def read() -> object:
             answer = self.handler.on_message_extension(
-                operation, Item._own(_lib().kmip_item_clone(extension)), Version(version)
+                operation,
+                MessageExtension.from_item(Item._own(_lib().kmip_item_clone(extension))),
+                Version(version),
             )
-            if isinstance(answer, Item):
-                given[0] = answer._copied()
+            if isinstance(answer, MessageExtension):
+                given[0] = answer.to_item()._copied()
             elif answer is not None and not inspect.isawaitable(answer):
                 raise TypeError(
-                    f"on_message_extension returns an Item, not {type(answer).__name__}"
+                    f"on_message_extension returns a MessageExtension, not {type(answer).__name__}"
                 )
             return answer
 

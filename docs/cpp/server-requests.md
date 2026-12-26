@@ -69,7 +69,8 @@ Extension*, as KMIP asks, and nothing of it is performed.
 
 To read them (from 1.4.0 on), set `on_message_extension` of the `Handler`. It
 is called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (*Vendor Identification*,
+with the operation of its request, the extension (a
+`types::MessageExtension`: *Vendor Identification*,
 *Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
 understands it, it returns the extension to put in the response, or
 `std::nullopt`. If not, it throws `Refusal` with
@@ -78,12 +79,12 @@ message refused if it is critical. Any other refusal refuses the whole
 message.
 
 ```cpp
-handler.on_message_extension = [&](spec::Operation, const Item& extension,
-                                   Version) -> std::optional<Item> {
-    if (extension.child(Tag::VendorIdentification)->as_text() != "acme") {
+handler.on_message_extension = [&](spec::Operation, const types::MessageExtension& extension,
+                                   Version) -> std::optional<types::MessageExtension> {
+    if (extension.vendor_identification != "acme") {
         throw Refusal(spec::ResultReason::UnknownMessageExtension);
     }
-    note(*extension.child(Tag::VendorExtension));
+    std::cout << extension.vendor_extension.size() << " things from acme\n";
     return std::nullopt; // no extension in the response
 };
 ```

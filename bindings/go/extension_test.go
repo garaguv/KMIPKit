@@ -44,11 +44,11 @@ func extended(t *testing.T, handler *kmipkit.Handler, vendor string, critical bo
 
 func TestMessageExtensionsOfTheServer(t *testing.T) {
 	asked := 0
-	acme := &kmipkit.Handler{OnMessageExtension: func(operation kmipkit.Operation, extension *kmipkit.Item,
-		version kmipkit.Version) (*kmipkit.Item, *kmipkit.Refusal) {
+	acme := &kmipkit.Handler{OnMessageExtension: func(operation kmipkit.Operation, extension *kmipkit.MessageExtension,
+		version kmipkit.Version) (*kmipkit.MessageExtension, *kmipkit.Refusal) {
 		expect(t, operation == kmipkit.OperationDiscoverVersions && version == kmipkit.Version21, "what it is told")
 		asked++
-		switch vendor, _ := extension.Child(kmipkit.TagVendorIdentification).AsText(); vendor {
+		switch extension.VendorIdentification {
 		case "acme":
 			return extension, nil
 		case "broken":

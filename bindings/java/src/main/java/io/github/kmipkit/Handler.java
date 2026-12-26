@@ -4,6 +4,7 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 import io.github.kmipkit.spec.ResultReason;
+import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.util.function.Consumer;
 
@@ -60,11 +61,11 @@ public final class Handler {
          * {@link ResultReason#UNKNOWN_MESSAGE_EXTENSION} it does not understand it.
          *
          * @param operation the operation of the request that carries it ({@link io.github.kmipkit.spec.Operation})
-         * @param extension a structure with Vendor Identification, Criticality Indicator and Vendor Extension
+         * @param extension what the vendor adds, and whose it is
          * @param version the KMIP version of the message
          * @return the Message Extension to put in the response, or null for none
          */
-        Item extension(int operation, Item extension, KmipVersion version);
+        MessageExtension extension(int operation, MessageExtension extension, KmipVersion version);
     }
 
     private volatile Consumer<PutRequest> onPut;
@@ -237,9 +238,10 @@ public final class Handler {
                       MemorySegment refusal) {
             OnMessageExtension function = handler.onMessageExtension;
             return answer(refusal, () -> {
-                Item given = function.extension(operation, Item.read(extension), KmipVersion.of(version));
+                MessageExtension given = function.extension(
+                    operation, MessageExtension.of(Item.read(extension)), KmipVersion.of(version));
                 if (given != null) {
-                    answer.reinterpret(ADDRESS.byteSize()).set(ADDRESS, 0, given.toNative());
+                    answer.reinterpret(ADDRESS.byteSize()).set(ADDRESS, 0, given.item().toNative());
                 }
             });
         }

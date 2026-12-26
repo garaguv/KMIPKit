@@ -4477,8 +4477,8 @@ typedef struct kmip_handler {
      * A *Message Extension*, what a vendor adds to a request: called for
      * each one, before any request of the message is performed. It is
      * given the operation of the request (`KMIP_OPERATION_*`), the
-     * extension (an item with *Vendor Identification*, *Criticality
-     * Indicator* and *Vendor Extension*) and the version of KMIP of the
+     * extension (the item of a `kmip_message_extension`, which
+     * `kmip_message_extension_from_item` reads) and the version of KMIP of the
      * message. It returns 0 if it understood it, and may leave in the item
      * pointer, null when it is called, the *Message Extension* to put in
      * the response: the library frees it. It returns

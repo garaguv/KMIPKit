@@ -60,6 +60,7 @@ from kmipkit.operations import (
     QueryRequest,
     QueryResponse,
 )
+from kmipkit.structures import MessageExtension
 
 from .conftest import Servers
 from .test_exchange import TRICKLE, Relay
@@ -1200,14 +1201,12 @@ def test_message_extensions_of_the_server() -> None:
             self.asked: list[tuple[int, Version]] = []
 
         def on_message_extension(
-            self, operation: int, extension: Item, version: Version
-        ) -> Item | None:
+            self, operation: int, extension: MessageExtension, version: Version
+        ) -> MessageExtension | None:
             self.asked.append((operation, version))
-            vendor = extension.child(Tag.VENDOR_IDENTIFICATION)
-            assert vendor is not None
-            if vendor.get_text() == "broken":
+            if extension.vendor_identification == "broken":
                 raise RuntimeError("a secret of the program")
-            if vendor.get_text() != "acme":
+            if extension.vendor_identification != "acme":
                 raise Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
             return extension
 

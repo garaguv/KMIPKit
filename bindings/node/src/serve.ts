@@ -31,6 +31,7 @@ import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
 import { scalarsToC } from './options.ts';
+import { messageExtension, type MessageExtension } from './types.ts';
 import { bytes, callable, fields, kindOf, number, present } from './values.ts';
 
 /** Thrown by a function of a `Handler` to refuse the request, with the *Result Reason* and *Result
@@ -80,17 +81,21 @@ export interface Handler {
    * for its requests: what they receive is written in that version. Nothing waits for it. */
   onMessage?(version: Version): unknown;
   /** A *Message Extension*, what a vendor adds to a request: called for each one, before any request
-   * of the message is performed. `operation` is that of the request, and `extension` a structure with
-   * *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*. Return the *Message
+   * of the message is performed. `operation` is that of the request. Return the *Message
    * Extension* to put in the response, or nothing. For one it does not understand, throw a `Refusal`
    * with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is ignored, or the whole message
    * refused if it is critical, as KMIP asks. Any other refusal refuses the whole message, of which
    * nothing is performed. From 1.4.0 on: with an older kmipkit_c, serving is a `LibraryError`. */
   onMessageExtension?(
     operation: Operation,
-    extension: Item,
+    extension: MessageExtension,
     version: Version,
-  ): Item | null | undefined | void | Promise<Item | null | undefined | void>;
+  ):
+    | MessageExtension
+    | null
+    | undefined
+    | void
+    | Promise<MessageExtension | null | undefined | void>;
 }
 
 // What the server is told when a handler fails with something other than a
@@ -172,15 +177,12 @@ export async function serveWith<T extends number>(
       answer(refusal, async () => {
         const said = await handler.onMessageExtension?.(
           operation,
-          Item.own(lib().kmip_item_clone(extension)),
+          messageExtension.fromItem(Item.own(lib().kmip_item_clone(extension))),
           version,
         );
         if (said === undefined || said === null) return;
-        if (!(said instanceof Item)) {
-          throw new TypeError(`onMessageExtension returns an Item, not ${kindOf(said)}`);
-        }
         const address = Buffer.alloc(8);
-        address.writeBigUInt64LE(said.copied() ?? 0n);
+        address.writeBigUInt64LE(messageExtension.toItem(said).copied() ?? 0n);
         writeBytes(given, address);
       }),
     'kmip_handler.on_query': (

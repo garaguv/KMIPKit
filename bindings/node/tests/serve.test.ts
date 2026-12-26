@@ -394,7 +394,7 @@ test('the message extensions of the server', async () => {
     async onMessageExtension(operation, extension, version) {
       asked.push([operation, version]);
       await sleep(1);
-      const vendor = extension.child(Tag.VENDOR_IDENTIFICATION)!.getText();
+      const vendor = extension.vendorIdentification;
       if (vendor === 'broken') throw new Error('a secret of the program');
       if (vendor !== 'acme') throw new k.Refusal(k.ResultReason.UNKNOWN_MESSAGE_EXTENSION);
       return extension;

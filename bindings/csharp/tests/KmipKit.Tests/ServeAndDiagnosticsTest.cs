@@ -665,7 +665,7 @@ public sealed class ServeAndDiagnosticsTest
         var acme = new Handler().OnMessageExtension((operation, extension, version) =>
         {
             asked.Add((operation, version));
-            return extension.Child(Tag.VendorIdentification)!.TextValue switch
+            return extension.VendorIdentification switch
             {
                 "acme" => extension,
                 "broken" => throw new InvalidOperationException("a secret of the program"),

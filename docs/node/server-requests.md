@@ -17,7 +17,8 @@ Extension*, as KMIP asks, and nothing of it is performed.
 
 To read them (from 1.4.0 on), set `onMessageExtension` of the handler. It is
 called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (*Vendor Identification*,
+with the operation of its request, the extension (a
+`MessageExtension`: *Vendor Identification*,
 *Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
 understands it, it returns the extension to put in the response, or nothing.
 If not, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
@@ -27,10 +28,10 @@ refusal refuses the whole message.
 ```js
 const handler = {
   onMessageExtension(operation, extension, version) {
-    if (extension.child(Tag.VENDOR_IDENTIFICATION).getText() !== 'acme') {
+    if (extension.vendorIdentification !== 'acme') {
       throw new Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION);
     }
-    note(extension.child(Tag.VENDOR_EXTENSION));
+    console.log(extension.vendorExtension);
   },
 };
 ```

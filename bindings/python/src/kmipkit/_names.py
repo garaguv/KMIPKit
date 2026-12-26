@@ -678,6 +678,7 @@ NAMES: dict[str, str] = {
     "kmip_message_extension.criticality_indicator": "kmipkit.structures.MessageExtension.criticality_indicator",
     "kmip_message_extension.vendor_extension": "kmipkit.structures.MessageExtension.vendor_extension",
     "kmip_message_extension.vendor_identification": "kmipkit.structures.MessageExtension.vendor_identification",
+    "kmip_message_length": "kmipkit.message_length",
     "kmip_modify_attribute": "Client.modify_attribute",
     "kmip_name": "Name",
     "kmip_name.name_type": "Name.name_type",

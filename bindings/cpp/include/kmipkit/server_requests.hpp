@@ -11,6 +11,7 @@
 
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/operations.hpp"
+#include "kmipkit/generated/types.hpp"
 #include "kmipkit/options.hpp"
 
 struct kmip_incoming;
@@ -61,14 +62,14 @@ struct Handler {
     std::function<void(Version)> on_message{};
 
     /// Called for each Message Extension, what a vendor adds to a request, before any request of
-    /// the message is performed: with the operation of the request, the extension (a structure with
-    /// Vendor Identification, Criticality Indicator and Vendor Extension) and the version of KMIP
-    /// of the message. Returns the Message Extension to put in the response, or none. One it does
+    /// the message is performed: with the operation of the request, the extension and the version
+    /// of KMIP of the message. Returns the Message Extension to put in the response, or none. One it does
     /// not understand is a `Refusal` with `ResultReason::UnknownMessageExtension`: the extension is
     /// ignored, or the whole message refused if it is critical, as KMIP asks. Any other `Refusal`
     /// refuses the whole message, of which nothing is performed. Without this function none is
     /// understood. From 1.4.0 on: with an older kmipkit_c, serving throws a `LibraryError`.
-    std::function<std::optional<Item>(spec::Operation, const Item&, Version)>
+    std::function<std::optional<types::MessageExtension>(
+        spec::Operation, const types::MessageExtension&, Version)>
         on_message_extension{};
 };
 

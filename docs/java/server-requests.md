@@ -26,7 +26,8 @@ Extension*, as KMIP asks, and nothing of it is performed.
 
 To read them (from 1.4.0 on), set `onMessageExtension` of the `Handler`. It is
 called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (*Vendor Identification*,
+with the operation of its request, the extension (a
+`MessageExtension`: *Vendor Identification*,
 *Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
 understands it, it returns the extension to put in the response, or null. If
 not, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
@@ -35,10 +36,10 @@ refusal refuses the whole message.
 
 ```java
 handler.onMessageExtension((operation, extension, version) -> {
-    if (!"acme".equals(extension.child(Tag.VENDOR_IDENTIFICATION).textValue())) {
+    if (!"acme".equals(extension.vendorIdentification())) {
         throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
     }
-    note(extension.child(Tag.VENDOR_EXTENSION));
+    System.out.println(extension.vendorExtension());
     return null; // no extension in the response
 });
 ```

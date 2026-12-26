@@ -243,15 +243,27 @@ func goOnMessageExtension(user C.uintptr_t, operation C.uint32_t, extension *C.k
 	state := cgo.Handle(user).Value().(*handlerState)
 	state.begin()
 	defer recovered(refusal, state, &reason)
-	given, r := state.handler.OnMessageExtension(Operation(operation), getItem(extension), Version(version))
+	var given *MessageExtension
+	r := &Refusal{Reason: ResultReasonGeneralFailure}
+	read := new(MessageExtension)
+	if err := read.FromItem(getItem(extension)); err != nil {
+		r.Message = "the Message Extension cannot be read: " + unprefixed(err)
+	} else {
+		given, r = state.handler.OnMessageExtension(Operation(operation), read, Version(version))
+	}
 	if r == nil && given != nil {
 		a := state.keep()
-		c := a.ownedItem(given)
-		if a.err != nil {
+		var c *C.kmip_item
+		item, err := given.ToItem()
+		if err == nil {
+			c = a.ownedItem(item)
+			err = a.err
+		}
+		if err != nil {
 			C.kmip_item_free(c)
 			r = &Refusal{
 				Reason:  ResultReasonGeneralFailure,
-				Message: "the answer of OnMessageExtension cannot be written: " + unprefixed(a.err),
+				Message: "the answer of OnMessageExtension cannot be written: " + unprefixed(err),
 			}
 		} else {
 			*answer = c

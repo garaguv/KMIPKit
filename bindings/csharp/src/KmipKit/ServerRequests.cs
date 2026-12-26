@@ -2,6 +2,7 @@
 
 using System;
 using System.Threading;
+using KmipKit.Types;
 
 namespace KmipKit;
 
@@ -27,15 +28,15 @@ public sealed class Handler
 
     /// <summary>
     /// Callback invoked for each Message Extension, what a vendor adds to a request, before any request of the message
-    /// is performed. It is given the operation of the request (<see cref="Spec.Operation"/>), the extension (a structure
-    /// with Vendor Identification, Criticality Indicator and Vendor Extension) and the KMIP version of the message,
+    /// is performed. It is given the operation of the request (<see cref="Spec.Operation"/>), the extension
+    /// and the KMIP version of the message,
     /// and returns the Message Extension to put in the response, or null. One it does not understand is a
     /// <see cref="KmipRefusal"/> with <see cref="Spec.ResultReason.UnknownMessageExtension"/>: the extension is ignored, or
     /// the whole message refused if it is critical, as KMIP asks. Any other refusal refuses the whole message, of which
     /// nothing is performed. Null: none is understood. From 1.4.0 on: with an older kmipkit_c, serving is a
     /// <see cref="NotSupportedException"/>.
     /// </summary>
-    public Func<uint, Item, KmipVersion, Item?>? MessageExtensionHandler { get; set; }
+    public Func<uint, MessageExtension, KmipVersion, MessageExtension?>? MessageExtensionHandler { get; set; }
 
     /// <summary>Fluent setter for <see cref="PutHandler"/>.</summary>
     public Handler OnPut(Action<PutRequest>? handler) { PutHandler = handler; return this; }
@@ -54,7 +55,7 @@ public sealed class Handler
     public Handler OnMessage(Action<KmipVersion>? handler) { MessageHandler = handler; return this; }
 
     /// <summary>Fluent setter for <see cref="MessageExtensionHandler"/>.</summary>
-    public Handler OnMessageExtension(Func<uint, Item, KmipVersion, Item?>? handler)
+    public Handler OnMessageExtension(Func<uint, MessageExtension, KmipVersion, MessageExtension?>? handler)
     {
         MessageExtensionHandler = handler;
         return this;

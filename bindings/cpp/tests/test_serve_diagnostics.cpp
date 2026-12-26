@@ -597,12 +597,12 @@ int main() {
             };
             int asked = 0;
             Handler acme{};
-            acme.on_message_extension = [&](spec::Operation operation, const Item& given,
-                                            Version version) -> std::optional<Item> {
+            acme.on_message_extension = [&](spec::Operation operation, const types::MessageExtension& given,
+                                            Version version) -> std::optional<types::MessageExtension> {
                 KMIP_CHECK(operation == spec::Operation::DiscoverVersions);
                 KMIP_CHECK(version == Version::V2_1);
                 ++asked;
-                const auto vendor = given.child(Tag::VendorIdentification)->as_text();
+                const auto& vendor = given.vendor_identification;
                 if (vendor == "broken") throw std::runtime_error("a secret of the program");
                 if (vendor != "acme") throw Refusal(spec::ResultReason::UnknownMessageExtension);
                 return given;

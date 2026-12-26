@@ -105,10 +105,10 @@ extern "C" std::uint32_t on_message_extension_trampoline(
     kmip_refusal* refusal) {
     const auto* ctx = static_cast<const HandlerContext*>(user);
     return answer(refusal, [&] {
-        const std::optional<Item> given = ctx->handler.on_message_extension(
-            static_cast<spec::Operation>(operation), detail::get_item(extension),
+        const std::optional<types::MessageExtension> given = ctx->handler.on_message_extension(
+            static_cast<spec::Operation>(operation), types::MessageExtension::from_item(detail::get_item(extension)),
             static_cast<Version>(version));
-        if (given) *out = detail::to_c_item(*given).release();
+        if (given) *out = detail::to_c_item(given->to_item()).release();
     });
 }
 

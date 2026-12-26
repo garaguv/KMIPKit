@@ -6106,8 +6106,8 @@ final class Native {
      * A <em>Message Extension</em>, what a vendor adds to a request: called for
      * each one, before any request of the message is performed. It is
      * given the operation of the request ({@code KMIP_OPERATION_*}), the
-     * extension (an item with <em>Vendor Identification</em>, <em>Criticality</em>
-     * Indicator* and <em>Vendor Extension</em>) and the version of KMIP of the
+     * extension (the item of a {@code kmip_message_extension}, which
+     * {@code kmip_message_extension_from_item} reads) and the version of KMIP of the
      * message. It returns 0 if it understood it, and may leave in the item
      * pointer, null when it is called, the <em>Message Extension</em> to put in
      * the response: the library frees it. It returns
