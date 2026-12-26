@@ -638,10 +638,12 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         self._life.close()
         self._finalizer.detach()
-        # C calls them no more, and a closed pool keeps nothing.
-        self._held.clear()
-        self._traced = _Given(None, _trace_caller)
-        self._hooked = _Given(None, _hook_caller)
+        # C calls them no more, and a closed pool keeps nothing. After a
+        # `set_trace` that found it closing has taken its own away.
+        with self._given_lock:
+            self._held.clear()
+            self._traced = _Given(None, _trace_caller)
+            self._hooked = _Given(None, _hook_caller)
 
     async def aclose(self) -> None:
         """`close`, on another thread: the event loop goes on meanwhile."""
