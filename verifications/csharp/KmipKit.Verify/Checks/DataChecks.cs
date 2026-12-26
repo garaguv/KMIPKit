@@ -1,0 +1,145 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KmipKit;
+using KmipKit.Spec;
+using KmipAttributes = KmipKit.Attributes;
+
+namespace KmipKit.Verify.Checks;
+
+/// <summary>
+/// What a program does with the envelope besides sealing: the columns of a
+/// database, the index to find them by (docs/field-encryption.md,
+/// docs/blind-index.md), and a secret of its configuration read from the server
+/// (docs/config-secrets.md).
+///
+/// The counterpart of verifications/rust/src/checks/data.rs. The columns of Entity
+/// Framework Core and the secrets of IConfiguration are in the package KmipKit.AspNetCore,
+/// which has its own tests: here the column is the context of the envelope, and a secret
+/// is read with the client by the rules of that page.
+/// </summary>
+public static class DataChecks
+{
+    private static readonly byte[] Column = Kit.Text("users.iban");
+    private static readonly byte[] Iban = Kit.Text("ES9121000418450200051332");
+    private static readonly byte[] Password = Kit.Text("contraseña de la base de datos");
+
+    public static void Run(Session s)
+    {
+        s.CheckIf(Area.Fields, "Columns: a value opens in its column and in no other", "a text in users.iban",
+            "Create; Activate; Encrypt; Decrypt (twice)", Envelopes.Needs, OneColumn);
+        s.CheckIf(Area.Fields, "Columns: values moved to another KMS key",
+            "a value of the old key, and one of the new",
+            "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt",
+            Envelopes.Needs, ColumnMoved);
+        s.CheckIf(Area.BlindIndex, "Blind index: a new key, opened twice", "the bytes 61 00 ff, and 61",
+            "Create; Activate; Encrypt; Decrypt (twice)", Envelopes.Needs, IndexTwice);
+        s.CheckIf(Area.BlindIndex, "Blind index: its key moved to another KMS key", "the fingerprints do not change",
+            "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt (twice)",
+            Envelopes.Needs, IndexMoved);
+        s.CheckIf(Area.Secrets, "Secrets: one by its Name", "a password",
+            "Register (Secret Data, Name); Locate (Name); Get", ["Register", "Locate", "Get"],
+            s1 => IsThePassword(s1, IdOf(s1, NewSecret(s1).Name)));
+        s.CheckIf(Area.Secrets, "Secrets: one by its identifier", "a password",
+            "Register (Secret Data, Name); Get", ["Register", "Get"], s1 => IsThePassword(s1, NewSecret(s1).Id));
+        s.CheckIf(Area.Secrets, "Secrets: a revoked one is refused", "a password",
+            "Register (Secret Data, Name); Activate; Revoke; Locate; Get Attributes (State)",
+            ["Register", "Activate", "Revoke", "Locate", "Get Attributes"], Revoked);
+    }
+
+    // ---- Columns
+
+    private static void OneColumn(Session s)
+    {
+        using var envelope = new Envelope(Envelopes.KmsKey(s));
+        byte[] sealedData = Envelopes.Step(s, "Seal", c => envelope.Seal(c, Iban, Column));
+        byte[] opened = Envelopes.Step(s, "Open", c => envelope.Open(c, sealedData, Column));
+        Session.Ensure(opened.AsSpan().SequenceEqual(Iban), "the value read is not the one written");
+        Envelopes.Refused(s, "Open in another column",
+            c => envelope.Open(c, sealedData, Kit.Text("users.phone")));
+    }
+
+    private static void ColumnMoved(Session s)
+    {
+        (string old, string next) = (Envelopes.KmsKey(s), Envelopes.KmsKey(s));
+        using var before = new Envelope(old);
+        byte[] sealedData = Envelopes.Step(s, "Seal", c => before.Seal(c, Iban, Column));
+        // While they are moved, the program reads both and writes the new.
+        using var during = new Envelope(next).Accept(old);
+        byte[] opened = Envelopes.Step(s, "Open with either key", c => during.Open(c, sealedData, Column));
+        Session.Ensure(opened.AsSpan().SequenceEqual(Iban), "the value read is not the one written");
+        byte[] moved = Envelopes.Step(s, "Rewrap", c => before.Rewrap(c, sealedData, next));
+        using var after = new Envelope(next);
+        opened = Envelopes.Step(s, "Open with the new key", c => after.Open(c, moved, Column));
+        Session.Ensure(opened.AsSpan().SequenceEqual(Iban), "the value moved is not the one written");
+    }
+
+    // ---- The blind index
+
+    /// <summary>The common case blind_index_with_a_new_key.</summary>
+    private static void IndexTwice(Session s)
+    {
+        using var envelope = new Envelope(Envelopes.KmsKey(s));
+        byte[] sealedKey = Envelopes.Step(s, "Make the key of the index", c => BlindIndex.NewKey(envelope, c));
+        using BlindIndex one = OpenIndex(s, envelope, sealedKey);
+        using BlindIndex again = OpenIndex(s, envelope, sealedKey);
+        string value = one.Fingerprint([0x61, 0, 0xff])!;
+        Session.Ensure(value.Length == 64, () => $"a fingerprint of {value.Length} characters, not 64");
+        Session.Ensure(again.Fingerprint([0x61, 0, 0xff]) == value, "the same value has two fingerprints");
+        Session.Ensure(one.Fingerprint([0x61]) != value, "two values have the same fingerprint");
+    }
+
+    private static void IndexMoved(Session s)
+    {
+        using var old = new Envelope(Envelopes.KmsKey(s));
+        string key = Envelopes.KmsKey(s);
+        byte[] sealedKey = Envelopes.Step(s, "Make the key of the index", c => BlindIndex.NewKey(old, c));
+        using BlindIndex before = OpenIndex(s, old, sealedKey);
+        byte[] moved = Envelopes.Step(s, "Rewrap", c => old.Rewrap(c, sealedKey, key));
+        using var next = new Envelope(key);
+        using BlindIndex after = OpenIndex(s, next, moved);
+        Session.Ensure(before.Fingerprint(Iban) == after.Fingerprint(Iban),
+            "the fingerprint is another with the key moved");
+    }
+
+    private static BlindIndex OpenIndex(Session s, Envelope envelope, byte[] sealedKey) =>
+        Envelopes.Step(s, "Open the key of the index", c => new BlindIndex(envelope, c, sealedKey, Column));
+
+    // ---- Secrets of the configuration
+
+    /// <summary>A password in the server, and its name.</summary>
+    private static (string Id, string Name) NewSecret(Session s)
+    {
+        string name = s.Name();
+        Id? id = s.Go("Register", new RegisterRequest().WithObjectType(ObjectType.SecretData)
+            .WithAttributes(new KmipAttributes()
+                .AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.DeriveKey).AddName(name))
+            .WithObject(Objects.PasswordObject(KeyFormatType.Raw, Password))).UniqueIdentifier;
+        s.Track(id);
+        return (Kit.TextOf(id)!, name);
+    }
+
+    private static string IdOf(Session s, string name)
+    {
+        IReadOnlyList<Id> found = s.Go("Locate",
+            new LocateRequest().WithAttributes(new KmipAttributes().AddName(name))).UniqueIdentifiers ?? [];
+        Session.Ensure(found.Count == 1, () => $"Locate found {found.Count} objects of a name that one has");
+        return Kit.TextOf(found[0])!;
+    }
+
+    private static void IsThePassword(Session s, string id) =>
+        Session.Ensure(Kit.BytesOf(s, id, ObjectType.SecretData).AsSpan().SequenceEqual(Password),
+            "the secret read is not the one registered");
+
+    /// <summary>What was revoked is found by its State, and is not read.</summary>
+    private static void Revoked(Session s)
+    {
+        (string id, string name) = NewSecret(s);
+        Kit.Activate(s, id);
+        Kit.Revoke(s, id, RevocationReasonCode.CessationOfOperation);
+        uint state = Kit.GetState(s, IdOf(s, name));
+        Session.Ensure(state is not (State.PreActive or State.Active), "a secret that was revoked was read");
+    }
+}

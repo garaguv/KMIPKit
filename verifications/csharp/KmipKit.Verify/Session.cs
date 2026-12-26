@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using KmipKit;
 using KmipKit.Spec;
@@ -432,6 +433,10 @@ public sealed class Session : IDisposable
                 DropClient();
             }
             return Outcome.Of("a call of the check", e);
+        }
+        catch (IOException e)
+        {
+            return Outcome.Wrong($"a file of this program: {e.Message}");
         }
         catch (Exception e)
         {

@@ -104,6 +104,7 @@ In `KmipKit.Verify/`:
 | `Session.cs`, `Outcome.cs`, `Fail.cs`, `Record.cs`, `Transport.cs`, `Config.cs`, `Way.cs`, `Area.cs`, `Reach.cs` | Connections, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `Kit.cs` | Steps many checks share: create, register, read, compare | `kit.rs` |
 | `Local.cs`, `Ec.cs`, `Der.cs` | Cryptography on this side | `local.rs` |
+| `Files.cs` | A folder for the files of a check, and the data of the common tests | `local.rs` |
 | `Report.cs` | The report | `report.rs` |
 | `Checks/Operations.cs` | One check or more for every operation | `checks/operations.rs` |
 | `Checks/Messages.cs` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks/messages.rs` |
@@ -114,7 +115,10 @@ In `KmipKit.Verify/`:
 | `Checks/Versions.cs` | What each KMIP version defines of its own: KMIP 3.0's operations, users, groups, credentials and attributes | `checks/versions.rs` |
 | `Checks/Agility.cs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept | `checks/agility.rs` |
 | `Checks/Policies.cs` | The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
-| `Checks/Envelopes.cs` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `RewrapFiles` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
+| `Checks/Envelopes.cs` | Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](../README.md#envelope-encryption)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run | `checks/envelope.rs` |
+| `Checks/DataChecks.cs` | The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests | `checks/data.rs` |
+| `Checks/ClientChecks.cs` | What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile | `checks/client.rs` |
+| `Relay.cs` | The relay of this program that loses connections for `Checks/ClientChecks.cs` | `checks/client.rs` |
 
 A check is a `Session.Body` given to `session.Check(area, row, variant, sent,
 body)`; the first `Fail` it throws is its outcome. The objects it creates are

@@ -14,6 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="../../../bindings/csharp/src/KmipKit/KmipKit.csproj" />
     <ProjectReference Include="../../../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj" />
+    <!-- Some checks have the sizes of the common tests. -->
+    <EmbeddedResource Include="../../../tests/common/cases.txt" LogicalName="cases.txt" />
   </ItemGroup>
 
 </Project>

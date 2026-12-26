@@ -315,6 +315,8 @@ public static class Program
             Checks.Agility.Run(s);
             Policies.Run(s);
             Envelopes.Run(s);
+            DataChecks.Run(s);
+            ClientChecks.Run(s);
             foreach (Catalogue.Suite suite in Options.AskedSuites())
             {
                 Console.WriteLine($"{suite.Key}, {c.Label()}: {Report.SuiteTally.Of(s.Records, suite, c)}");

@@ -228,7 +228,7 @@ public static class Objects
         Session.Ensure(Kit.GetBytes(s, id).AsSpan().SequenceEqual(material), "Get returned other key material");
     }
 
-    private static Item PasswordObject(uint format, byte[] secret) =>
+    internal static Item PasswordObject(uint format, byte[] secret) =>
         Item.Structure(Tag.SecretData, Item.Enumeration(Tag.SecretDataType, SecretDataType.Password),
             Kit.MakeKeyBlock(format, secret, 0, 0));
 
