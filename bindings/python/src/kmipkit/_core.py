@@ -28,6 +28,7 @@ from .constants import (
 
 if TYPE_CHECKING:
     from .item import Item
+    from .operations import PollResponse
 
 #: Bytes given to the library: any of the three forms, copied once into C and
 #: erased there after the call.

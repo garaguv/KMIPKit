@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from kmipkit import CreateResponse, GetResponse, Item, PollResponse
+from kmipkit import Item
 from kmipkit.constants import Tag
 from kmipkit.errors import InvalidArgument
+from kmipkit.operations import CreateResponse, GetResponse, PollResponse
 
 VENDOR = 0x540001
 

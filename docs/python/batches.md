@@ -254,8 +254,9 @@ A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or
 and *Cancel* take.
 
 ```python
-from kmipkit import Call, Pending, ReKeyResponse
+from kmipkit import Call, Pending
 from kmipkit.constants import AsynchronousIndicator
+from kmipkit.operations import ReKeyResponse
 
 try:
     # Rust: client.re_key(&key).asynchronous(AsynchronousIndicator::Optional)

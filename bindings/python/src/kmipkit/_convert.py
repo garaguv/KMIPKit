@@ -618,8 +618,14 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
     given.size, c.size = sizeof(given), sizeof(c)
     try:
         response_to_c(polled, given, keep)
-        to_c_field(given, "unread_attributes", "items", polled.unread_attributes, keep,
-                   what="PollResponse.unread_attributes")
+        to_c_field(
+            given,
+            "unread_attributes",
+            "items",
+            polled.unread_attributes,
+            keep,
+            what="PollResponse.unread_attributes",
+        )
         check(lib.kmip_from_poll(byref(given), operation, byref(c), byref(error)), error)
     finally:
         keep.wipe()

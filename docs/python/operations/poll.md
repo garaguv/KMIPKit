@@ -26,8 +26,9 @@ ready.
 ```python
 import time
 
-from kmipkit import Call, CreateKeyPairResponse, Pending
+from kmipkit import Call, Pending
 from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm
+from kmipkit.operations import CreateKeyPairResponse
 
 try:
     later = Call(asynchronous=AsynchronousIndicator.MANDATORY)
@@ -55,8 +56,9 @@ the server with questions, and when the time is up the request is cancelled.
 ```python
 import time
 
-from kmipkit import Call, CreateKeyPairResponse, Pending, PollResponse
+from kmipkit import Call, Pending
 from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm
+from kmipkit.operations import CreateKeyPairResponse, PollResponse
 
 
 def wait(correlation_value: bytes, limit: float) -> PollResponse:

@@ -1155,7 +1155,8 @@ fn operations_header(
          /* <windows.h> defines `interface`, the name of a field here. To use that field\n\
          \x20* after it, undefine the macro too. */\n\
          #pragma push_macro(\"interface\")\n#undef interface\n\n\
-         #ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n"
+         #ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n\
+         struct kmip_poll_response;\n\n"
     );
     c_types(&mut out, types)?;
     out.push_str(&attributes::c(attributes));
@@ -1220,7 +1221,7 @@ fn operations_header(
             out,
             "\n/** The answer of a *Poll*, read as the response of the *{v}* polled\n \
              * (`kmip_from_poll`). */\n\
-             static inline kmip_status kmip_{snake}_from_poll(const kmip_poll_response *polled,\n    \
+             static inline kmip_status kmip_{snake}_from_poll(const struct kmip_poll_response *polled,\n    \
              kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
              return kmip_from_poll(polled, {constant}, response, error);\n}}\n",
             v = operation.variant,

@@ -43,8 +43,9 @@ only for the *Create* requests, and it keeps those that have finished and
 those that are still running apart.
 
 ```python
-from kmipkit import CreateResponse, Item
+from kmipkit import Item
 from kmipkit.constants import Operation, ProcessingStage, Tag
+from kmipkit.operations import CreateResponse
 
 
 def pending_creations() -> tuple[list[bytes], list[bytes]]:
