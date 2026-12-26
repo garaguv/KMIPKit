@@ -27,6 +27,13 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- `JwsKey`, its `sign`, `byok.wrap`, `transfer.run` and `jwk_set` raise `TypeError` for
+  an object that is not the `Client`, or the `JwsKey`, they take: a `Pool` there could
+  end the program.
+- The `repr` of `Attributes` with a negative Integer, or with a mask that has its
+  highest bit, shows it: it raised `ValueError`, and that of the `Item` left the value out.
+- `BatchResults.get` and `error` raise `ValueError` for the receipt of a request added
+  after the batch was sent, and not `IndexError`; what is not a receipt is a `TypeError`.
 - An item nested deeper than a message can be, 64 levels, is refused when it is added, with
   a `ValueError`: it was refused when the request was written, and enough levels ended the program.
 - A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is

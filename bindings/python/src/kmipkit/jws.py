@@ -16,7 +16,7 @@ from typing import Any
 from . import _library
 from ._life import Uncopied, received, taken
 from ._values import buffer, text
-from .client import Client
+from .client import Client, _expect_client
 from .errors import check
 from .item import _received_buffer, _take_buffer, _take_string
 
@@ -68,6 +68,7 @@ class JwsKey(Uncopied):
         not of `algorithm`, and an RSA key of less than 2048 bits raise
         `kmipkit.ConfigurationError`."""
         lib = _lib()
+        _expect_client(client)
         named = text(public_key, "public_key")
         wanted = None if algorithm is None else text(algorithm, "algorithm")
         error = c_void_p()
@@ -95,6 +96,7 @@ class JwsKey(Uncopied):
         one that is not right raises `kmipkit.InvalidResponse` (the private key
         is of another pair, or the server signs in another way)."""
         lib = _lib()
+        _expect_client(client)
         data, length = buffer(signing_input, "signing_input")
         named = text(private_key, "private_key")
         error = c_void_p()
@@ -114,6 +116,9 @@ def jwk_set(keys: Iterable[JwsKey]) -> str:
     has public keys only."""
     lib = _lib()
     held = list(keys)
+    for key in held:
+        if not isinstance(key, JwsKey):
+            raise TypeError(f"expected a JwsKey, not {type(key).__name__}")
     handles = (c_void_p * len(held))(*[key._handle for key in held])
     error = c_void_p()
     with received(lib.kmip_string_free) as out:

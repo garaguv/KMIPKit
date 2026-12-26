@@ -524,7 +524,7 @@ class Structure:
         field or has one the class has no place for."""
         if not isinstance(item, Item):
             raise TypeError(f"expected an Item, not {type(item).__name__}")
-        lib = _library.lib()
+        lib = _library.lib_since("1.4.0")
         # Another thread may change it meanwhile.
         copy = item.clone()
         c, error = cls._C(), c_void_p()
@@ -652,7 +652,7 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
     operation = next((of for of, request in REQUESTS.items() if request._RESPONSE is cls), None)
     if operation is None:
         raise TypeError(f"{cls.__name__} is not the response of an operation")
-    lib = _library.lib()
+    lib = _library.lib_since("1.4.0")
     given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]
     given.size, c.size = sizeof(given), sizeof(c)
     try:

@@ -746,7 +746,7 @@ def _shown(item: Item) -> str:
         return f"{head}={text!r}"
     bits = item.get_integer()
     if bits is not None:
-        mask = mask_describe(item.tag, bits)
+        mask = mask_describe(item.tag, bits & 0xFFFFFFFF)
         if mask:
             return f"{head}={mask.replace(' | ', '|')}"
     return f"{head}={value}"

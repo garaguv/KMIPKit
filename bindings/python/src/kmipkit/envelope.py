@@ -31,7 +31,7 @@ from . import _ffi, _library
 from ._life import Life, Uncopied, received, taken
 from ._values import buffer
 from ._values import text as c_text
-from .client import Client
+from .client import Client, _expect_client
 from .errors import KmipError, check, error_from
 from .item import _new_buffer
 
@@ -305,8 +305,7 @@ class Envelope(Uncopied):
                 self._settings.notify_all()
 
     def _call(self, client: Client, call: Any) -> None:
-        if not isinstance(client, Client):
-            raise TypeError(f"expected a Client, not {type(client).__name__}")
+        _expect_client(client)
         error = c_void_p()
         with self._shared() as handle, client._life.call() as c:
             status = call(handle, c, error)

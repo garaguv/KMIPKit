@@ -1734,6 +1734,12 @@ class Client(_Changeable, Operations):
             )
 
 
+def _expect_client(client: object) -> None:
+    """Refuses what is not a `Client`: C would read its handle as that of one."""
+    if not isinstance(client, Client):
+        raise TypeError(f"expected a Client, not {type(client).__name__}")
+
+
 def _retire_arguments(unique_identifier: object, reason: object, state: int | None) -> int:
     """Checks the arguments of `retire` (`Client.retire`, `AsyncPool.retire`)
     and gives the state as C takes it: 0 to read it from the server."""

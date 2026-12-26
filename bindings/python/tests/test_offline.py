@@ -637,6 +637,13 @@ def test_an_item_prints_its_value() -> None:
         repr(Item.integer(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage))
         == "<Item CryptographicUsageMask=Encrypt|Decrypt>"
     )
+    # The highest bit makes the Integer negative.
+    high = "CryptographicUsageMask=Sign|0x80000000"
+    masked = Attributes().add_cryptographic_usage_mask(0x80000001)
+    assert repr(masked) == f"<Attributes {high}>"
+    assert [repr(item) for item in masked] == [f"<Item {high}>"]
+    length = Attributes().add_integer(Tag.CRYPTOGRAPHIC_LENGTH, -1)
+    assert repr(length) == "<Attributes CryptographicLength=-1>"
     assert repr(Item.text(Tag.UNIQUE_IDENTIFIER, "k-1")) == "<Item UniqueIdentifier='k-1'>"
     assert repr(Item.text(Tag.PASSWORD, "hunter2")) == "<Item Password=(hidden)>"
     key = Item.bytes(Tag.KEY_MATERIAL, b"top secret")
