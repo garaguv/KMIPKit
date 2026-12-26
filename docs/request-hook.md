@@ -40,6 +40,11 @@ How each language gives it: [Rust](rust/request-hook.md),
   nor keep it.
 - **A batch as one message**, once: the hook sees all its requests
   together, and a refusal fails the whole batch.
+- **A message the program encoded itself**, too (`exchange_message` in Rust,
+  `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is,
+  so the hook may only let it go or refuse it: one it would add fields to is
+  refused, and so is one that is not a request message, which it cannot be
+  shown.
 - **Not the agreement on the KMIP version**: the *Discover Versions* that
   a client sends while it connects, before it has a hook to ask.
 - **`preview` and `validate` too.** They show what would be sent, so they

@@ -335,6 +335,63 @@ int main() {
             }
             KMIP_CHECK(checked >= 17);
         }},
+        {"a_suite_is_written_when_set_and_read_without_saying", [&] {
+            auto client = Client::connect(options);
+            const std::string key = kms_key(client);
+            const std::string other = kms_key(client);
+            const Envelope plain(key);
+            const Envelope of_other(other);
+            Envelope second(key);
+            second.suite(2).segment_size(16);
+            KMIP_CHECK_EQ(int{plain.seal(client, bytes(40), kContext)[5]}, 1);
+            const auto sealed = second.seal(client, bytes(40), kContext);
+            KMIP_CHECK_EQ(int{sealed[5]}, 2);
+            const SealedInfo info = Envelope::info(sealed);
+            KMIP_CHECK_EQ(info.plaintext_size, 40u);
+            KMIP_CHECK_EQ(info.sealed_size - info.header_size, 40u + 3 * 28);
+            KMIP_CHECK(same(plain.open(client, sealed, kContext), bytes(40)));
+            const auto moved = plain.rewrap(client, sealed, other);
+            KMIP_CHECK_EQ(int{moved[5]}, 2);
+            KMIP_CHECK(same(of_other.open(client, moved, kContext), bytes(40)));
+            second.suite(3);
+            (void)error_of<ConfigurationError>(
+                [&] { (void)second.seal(client, bytes(1), kContext); }, ErrorKind::Configuration);
+        }},
+        {"the_vectors_of_suite_2_open_through_a_kms", [&] {
+            const int port = std::stoi(server.ask_server("envelope").substr(std::string("envelope ").size()));
+            auto client = Client::connect(server.tls_options(static_cast<std::uint16_t>(port)));
+            const Envelope envelope("vector-kms-key");
+            const std::filesystem::path vectors = "docs/envelope/vectors/suite-2";
+            std::ifstream list(vectors / "vectors.txt");
+            std::string line;
+            int opened = 0;
+            int refused = 0;
+            while (std::getline(list, line)) {
+                std::istringstream words(line);
+                std::string what, name, field;
+                words >> what >> name;
+                if (what == "#" || what == "kms-key" || what.empty()) {
+                    continue;
+                }
+                std::vector<std::string> fields;
+                while (words >> field) {
+                    fields.push_back(field);
+                }
+                const auto sealed = read_file_bytes(vectors / name);
+                if (what == "valid") {
+                    const Secret out = envelope.open(client, sealed, from_hex(fields.at(3)));
+                    KMIP_CHECK(same(out, as_bytes(from_hex(fields.at(4)))));
+                    ++opened;
+                } else {
+                    const std::string context = from_hex(fields.at(0));
+                    (void)error_of<IntegrityError>(
+                        [&] { (void)envelope.open(client, sealed, context); }, ErrorKind::Integrity);
+                    ++refused;
+                }
+            }
+            KMIP_CHECK_EQ(opened, 11);
+            KMIP_CHECK_EQ(refused, 19);
+        }},
         {"the_vectors_of_the_blind_index", [&] {
             auto client = Client::connect(options);
             const Envelope envelope(kms_key(client));

@@ -1145,7 +1145,7 @@ public sealed partial class Client
         new(ShortcutStarts.MacVerify(id, data, mac), SyncVia<MacVerifyRequest, MacVerifyResponse, MacVerifyCall<MacVerifyResponse>>());
 }
 
-public sealed partial class AsyncPool
+public partial class AsyncPool
 {
     private Shortcut<TRequest, Task<TResponse>, TSelf>.Via AsyncVia<TRequest, TResponse, TSelf>()
         where TRequest : Request<TResponse>

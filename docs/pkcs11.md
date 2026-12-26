@@ -31,6 +31,34 @@ Redistributable*. Put the file anywhere: `/usr/local/lib` in what
 follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with
 the OpenSSL of the system, and `--features vendored-openssl` with it inside.
 
+### With the OpenSSL of the system
+
+From 1.5.0 on, for Linux. A system that has to use the [FIPS provider](fips.md) of its OpenSSL
+takes `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz`, or `-linux-aarch64-system-openssl.tar.gz`,
+of the same release. The file inside has the same name and does the same, but it uses the OpenSSL 3 that is
+installed (`libssl.so.3`, 3.0 or later), with its configuration, its providers and its updates. It needs
+glibc 2.34 or later. Without `ca` it trusts the authorities of the system.
+
+| | With OpenSSL inside | `system-openssl` |
+|---|---|---|
+| Take it | Always, but for the next column | If the FIPS provider of the system has to be used |
+| FIPS provider | Never uses it | Uses it if the system's configuration does |
+| Updates of OpenSSL | With a release of the module | With the system's |
+| `pkcs11-tool`, SSH, Java and others that load PKCS#11 modules | Yes | Yes |
+| [`pkcs11-provider`](#openssl) of OpenSSL | Yes | No: the OpenSSL that calls the module is the one it uses, and it would look for the key of the connection in the module. Not tried |
+| [As a provider of OpenSSL](#as-a-provider-of-openssl) | Yes, but not with `fips=yes` | The same |
+
+- **As a provider of OpenSSL, neither file works with `fips=yes`.** With `default_properties = fips=yes`,
+  OpenSSL takes only what a provider marks so, and the keys of the module are not: the program says that it
+  cannot read the file with the address.
+- **A program with an OpenSSL of its own may give it to this file**: the Node.js of nodejs.org does. The module
+  then uses that one, and not the FIPS provider of the system.
+- The module does not say whether the provider is on. [What to check](fips.md#running-a-program-with-it)
+  is the configuration that the program sees. If it asks for the provider and there is none, nothing
+  works: the module does not go on without it.
+
+[Decision 0074](decisions/0074-pkcs11-module-with-the-systems-openssl.md) says why there are two.
+
 ## Configure
 
 The module reads the [configuration file of the command line](cli.md#the-configuration-file):
@@ -58,7 +86,7 @@ start. Every setting of the command line works here, `profile`,
 | `timeout` | [That of the library](configuration.md) | Seconds that a read, a write or a connection may take |
 
 The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing
-here: only `KMIP_CONFIG` does. Without `ca`, the released files trust only what
+here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what
 `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know
 where the system has its authorities.
 
@@ -192,8 +220,8 @@ openssl s_server -accept 8443 -cert web.pem -key 'pkcs11:token=default;object=we
 ```
 
 The module does not read `OPENSSL_CONF`: its own OpenSSL would look for the key of
-its connection in itself. A module built with the OpenSSL of the system does read
-it, and so is not for this use.
+its connection in itself. The one [with the OpenSSL of the system](#with-the-openssl-of-the-system)
+does read it, and so is not for this use.
 
 ### As a provider of OpenSSL
 
@@ -421,6 +449,14 @@ hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it; anything else
 of those hashes (20, 28, 32, 48 or 64 bytes), and `CKM_RSA_PKCS_PSS` only the length of
 the hash in its parameters; another length is `CKR_DATA_LEN_RANGE`.
 
+A key or parameters of PSS that OpenSSL refuses to verify with are an error when the operation
+begins, from 1.5.0 on, and the KMS is not asked: `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`. What
+it refuses only later (a salt longer than the hash, or the hash of a *DigestInfo*) has the second code when the
+operation ends. Without its FIPS provider, OpenSSL refuses none of the table. With it, version 3.6.3, it
+refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of
+a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is
+the least that the OpenSSL in use verifies.
+
 An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is
 kept until the last one, and comes out then.
 
@@ -430,10 +466,13 @@ kept until the last one, and comes out then.
   that is not right, from a server that understood something else, is
   `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not
   the one of the program. If OpenSSL cannot check a signature here, that is
-  `CKR_FUNCTION_FAILED` too, and the log says so: it is not a fault of the KMS.
+  `CKR_FUNCTION_FAILED` too, or the code of [what it refuses](#functions-and-mechanisms), and
+  the log says so: it is not a fault of the KMS.
 - **No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard
   error or in the file of `KMIPKIT_LOG_FILE` ([logs](diagnostics.md#the-librarys-logs)).
-  PKCS#11 has only numbers for errors, so look there first.
+  PKCS#11 has only numbers for errors, so look there first. When it starts it also says
+  which OpenSSL it has and [whether its FIPS module is in use](fips.md#asking-the-library),
+  from 1.5.0 on.
 - **In a program with more rights than who runs it** (setuid) the module does not
   start: that person wrote `KMIP_CONFIG`.
 - **A child of a process** starts again, with connections of its own, as PKCS#11 says.
@@ -458,6 +497,7 @@ kept until the last one, and comes out then.
 | `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file |
 | No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
+| `CKR_KEY_SIZE_RANGE`, `CKR_MECHANISM_PARAM_INVALID` | What OpenSSL [refuses to verify](#functions-and-mechanisms), its FIPS provider above all |
 | `CKR_FUNCTION_FAILED` | The log: the answer of the KMS, or that a signature could not be checked here. A server with habits of its own may need its [profile](profiles.md) |
 
 The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:
@@ -487,7 +527,14 @@ Python, the Node.js and the OpenSSL that are there. `tests/programs.rs` runs the
 these configurations; one that is not installed is skipped, and says so.
 [`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml) builds the files as they
 are released and tries them, on Linux with every program of this page, from the
-packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10.
+packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10. The one with
+[the OpenSSL of the system](#with-the-openssl-of-the-system) is tried there too, through its functions and
+with `pkcs11-tool`, SSH and Java, as Debian is and with OpenSSL's FIPS provider alone.
+
+On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on Linux x86-64 against the fake server, without the FIPS provider
+and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its functions, SSH
+(`ssh-keygen -D`, the agent), the `KeyStore` of Java and `jarsigner` work in the three. So do its functions with
+OpenSSL 3.0.13, in Ubuntu 24.04.
 
 On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES,
 with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says

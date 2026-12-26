@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param attempts how many times more, at most; 0: never
  * @param delay how long to wait before the first
  * @param backoff by how much the wait is multiplied each time; 0: the default, 2
- * @param maxDelay the longest wait; null: the default, 30 s
+ * @param maxDelay the longest wait; null: the default, 30 s; zero: no wait at all, whatever {@code delay} is
  * @param also the operations ({@link io.github.kmipkit.spec.Operation}) to
  *     repeat besides the ones that only read
  */
@@ -74,9 +74,10 @@ public record Retry(int attempts, Duration delay, int backoff, Duration maxDelay
     MemorySegment write(Marshal marshal) {
         MemorySegment structure = marshal.sized(Structs.KMIP_RETRY);
         structure.set(JAVA_INT, ATTEMPTS, attempts);
-        structure.set(JAVA_LONG, DELAY, delay.isZero() ? 0 : Math.max(millis(delay), 1));
+        // 0 is the default for the longest wait there: with a zero, no first wait, and so none.
+        boolean none = delay.isZero() || maxDelay != null && maxDelay.isZero();
+        structure.set(JAVA_LONG, DELAY, none ? 0 : Math.max(millis(delay), 1));
         structure.set(JAVA_INT, BACKOFF, backoff);
-        // 0 is the default there: a max delay of zero is sent as 1 ms.
         structure.set(JAVA_LONG, MAX_DELAY, maxDelay == null ? 0 : Math.max(millis(maxDelay), 1));
         marshal.integers(structure, ALSO, also.isEmpty() ? null : also);
         return structure;

@@ -8,7 +8,8 @@ What is measured, and the names, are on the
 Every client gives its trace function ([diagnostics](diagnostics.md)) an
 `Event` of kind `EventKind.CALL` when a call ends, and a pool one of kind
 `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has
-`operation` (`Create`, `Get`, `Batch`), `duration_us`, `error_kind` (a
+`operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded),
+`duration_us`, `error_kind` (a
 `Status`, None when it succeeded) and `result_reason` (the server's
 *Result Reason* as a text, `Item Not Found`, or None; that of a `KmipError` is
 a number, a `ResultReason`); a `POOL_WAITED` has `duration_us`. `Pool.in_use`

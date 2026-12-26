@@ -73,6 +73,7 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(size)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
+| `suite(number)` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on, in the C library too. | 1. |
 | `reuse_data_key(messages, seconds)` | One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
 | `reuse_data_key_bytes(size)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `cache_data_keys(entries, seconds)` | Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
@@ -130,7 +131,9 @@ with kmipkit.Envelope(key) as envelope, open("report.pdf", "rb") as reader, open
 `seal_file` and `open_file` take two paths. The target is written to a
 new file beside it and renamed only at the end; when opening, that file
 can be read only by its owner (on Unix), and a failure removes it and
-leaves the target as it was.
+leaves the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```python
 import kmipkit

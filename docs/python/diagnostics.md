@@ -354,3 +354,22 @@ loaded (`1`), the number that must match the package's
 `kmipkit.library_path()` (from 1.3.0 on) the native library it loaded
 ([how the library is found](install.md#how-the-library-is-found)); only its
 name when the system's loader found it, since it does not say where.
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmipkit.fips_state()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```python
+import kmipkit
+
+state = kmipkit.fips_state()
+print("FIPS module in use:", state.in_use, state.openssl_version)
+if state.provider_loaded:
+    print(state.provider_name, state.provider_version)  # OpenSSL FIPS Provider 3.5.9
+```
+
+It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`.
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

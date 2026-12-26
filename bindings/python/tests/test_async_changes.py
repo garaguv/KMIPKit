@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import gc
+import sys
 import threading
 import time
 import weakref
@@ -36,6 +37,7 @@ from kmipkit.constants import (
     ExtensionNames,
     MaskNames,
     ObjectType,
+    Status,
     Tag,
     UnreadableAttributes,
     Version,
@@ -477,6 +479,18 @@ def test_an_exchange_that_never_answers_runs_out_of_time() -> None:
     asyncio.run(main())
 
 
+async def _why_cancelled(task: asyncio.Future[Any]) -> tuple[Status, bool]:
+    """What the `CancelledError` of a task says of its request."""
+    with pytest.raises(asyncio.CancelledError) as raised:
+        await task
+    # Python 3.10 raises another, whose context is that of the task.
+    cancelled = raised.value if sys.version_info >= (3, 11) else raised.value.__context__
+    assert cancelled is not None
+    cause = cancelled.__cause__
+    assert isinstance(cause, kmipkit.KmipError)
+    return Status(cause.kind), cause.nothing_was_sent
+
+
 def test_a_cancelled_request_is_abandoned() -> None:
     async def main() -> None:
         transport = Held()
@@ -486,12 +500,10 @@ def test_a_cancelled_request_is_abandoned() -> None:
             waiting = asyncio.ensure_future(pool.discover_versions())
             await asyncio.sleep(0)
             waiting.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await waiting
+            assert await _why_cancelled(waiting) == (Status.CANCELLED, True)
             assert transport.closed == 0
             under_way.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await under_way
+            assert await _why_cancelled(under_way) == (Status.CANCELLED, False)
         # Closed without waiting for the answer, which nobody told.
         assert (transport.closed, transport.requests) == (1, 1)
         assert transport.cancelled

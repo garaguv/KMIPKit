@@ -361,6 +361,98 @@ impl Core {
         Ok(tree)
     }
 
+    /// The first half of the exchange of a message the program encoded
+    /// itself: told to the request hook, the logs and the trace, and sent as
+    /// it is. With its answer, [`Core::incoming_encoded`].
+    pub(crate) fn outgoing_encoded(
+        &self,
+        message: &[u8],
+        options: &CallOptions,
+    ) -> Result<Instant, Error> {
+        let (ids, _scope) = self.scope();
+        check_limit(options.timeout)?;
+        let sent_as_it_is = CallOptions {
+            settings: options.settings,
+            timeout: options.timeout,
+            ..CallOptions::new()
+        };
+        if *options != sent_as_it_is {
+            return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
+                tag: Tag::RequestMessage.into(),
+                reason: "a message already encoded is sent as it is: of the options of a call, \
+                         only the timeout and the settings are for it"
+                    .into(),
+            }));
+        }
+        let tree = ttlv::decode(message).ok();
+        if let Some(hook) = &self.hook {
+            let refused = |why: &str| Error::Refused(why.to_string());
+            let request = tree
+                .as_ref()
+                .and_then(|tree| RequestMessage::decode(tree).ok())
+                .ok_or_else(|| {
+                    refused("the request hook cannot be shown a message that is not a request")
+                })?;
+            if *hook.apply(&request)? != request {
+                return Err(refused(
+                    "the request hook adds fields to it, and a message already encoded is sent as \
+                     it is",
+                ));
+            }
+        }
+        log_line_of!(
+            debug,
+            logging::CLIENT,
+            ids,
+            "request: a message already encoded ({} bytes of TTLV)",
+            message.len()
+        );
+        self.tell_encoded(ids, "request", tree.as_ref(), message.len(), |message| {
+            Event::Request { message }
+        });
+        Ok(Instant::now())
+    }
+
+    /// The second half: the answer in TTLV, whatever it says.
+    pub(crate) fn incoming_encoded(&self, received: Received, started: Instant) -> Secret<Vec<u8>> {
+        let (ids, _scope) = self.scope();
+        let ttlv = Secret::new(received.ttlv);
+        // The text the connection carried is not given: it is erased.
+        drop(received.text.map(|(_, text)| Zeroizing::new(text)));
+        log_line_of!(
+            debug,
+            logging::CLIENT,
+            ids,
+            "response after {}: {} bytes of TTLV",
+            logging::Time(started.elapsed()),
+            ttlv.len()
+        );
+        let tree = ttlv::decode_with(&ttlv, &self.limits).ok();
+        let elapsed = started.elapsed();
+        self.tell_encoded(ids, "response", tree.as_ref(), ttlv.len(), |message| {
+            Event::Response { message, elapsed }
+        });
+        ttlv
+    }
+
+    /// Gives the logs and the trace a message nobody checked: as every other,
+    /// or its size if it is not TTLV.
+    fn tell_encoded(
+        &self,
+        ids: Ids,
+        name: &str,
+        tree: Option<&Ttlv>,
+        len: usize,
+        event: impl FnOnce(String) -> Event,
+    ) {
+        let text = || match tree {
+            Some(tree) => self.describe(tree),
+            None => format!("{len} bytes that are not a message of KMIP"),
+        };
+        log_message_of!(logging::CLIENT, ids, name, text());
+        self.emit(|| event(text()));
+    }
+
     /// The first half of an exchange: a message checked, encoded and told
     /// to the trace. With [`Core::incoming`], the one place where messages
     /// are encoded and decoded.
@@ -639,18 +731,21 @@ pub(crate) fn as_structure(fields: &[Ttlv]) -> Ttlv {
     Ttlv::structure(Tag::ResponsePayload, fields.to_vec())
 }
 
-/// The operation of a vendor with this number, if it is one: "Extensions
-/// 8XXXXXXX" in the *Operation* enumeration of every version of KMIP.
-pub fn vendor_operation(number: u32) -> Result<Enumerated<spec::Operation>, Error> {
-    if number >> 28 != 0x8 {
+/// The operation with this number, if it is one: of KMIP, in any version, or
+/// of a vendor ("Extensions 8XXXXXXX" in the *Operation* enumeration of every
+/// version). Writing the message checks that its version has the first.
+pub fn operation_numbered(number: u32) -> Result<Enumerated<spec::Operation>, Error> {
+    let operation = Enumerated::from_value(number);
+    if matches!(operation, Enumerated::Unknown(_)) && number >> 28 != 0x8 {
         return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
             tag: Tag::Operation.into(),
             reason: format!(
-                "{number:#010X} is not an operation of a vendor, which are 0x80000000 to 0x8FFFFFFF"
+                "{number:#010X} is not an operation of KMIP, nor of a vendor, which are 0x80000000 \
+                 to 0x8FFFFFFF"
             ),
         }));
     }
-    Ok(Enumerated::Unknown(number))
+    Ok(operation)
 }
 
 /// Logs the error a call returns: at `error`, but a request the server

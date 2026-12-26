@@ -56,7 +56,8 @@ struct TraceEvent {
     std::uint32_t attempts{0};
     std::string error{};
     std::string hint{};
-    /// The operation of the call as KMIP names it, `Batch` for a batch (`Call`). From 1.2.0 on.
+    /// The operation of the call as KMIP names it, `Batch` for a batch, `Message`
+    /// for one already encoded (`Call`). From 1.2.0 on.
     std::string operation{};
     /// How long the whole call took (`Call`), or how long it waited for a connection
     /// (`PoolWaited`). From 1.2.0 on.

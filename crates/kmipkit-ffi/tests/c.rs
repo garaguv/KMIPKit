@@ -710,6 +710,12 @@ impl Ground {
             certificates.client.encrypted_key_pem(),
         );
         write("server.pem", certificates.server.certificate_pem());
+        let authority = &certificates.authority;
+        write("ca.crl", authority.revocation_list(&[], 7));
+        write(
+            "revoked.crl",
+            authority.revocation_list(&[&certificates.server], 7),
+        );
         write("server.key", certificates.server.key_pem());
         write(
             "server-encrypted.key",
@@ -790,6 +796,8 @@ impl Ground {
                     .join("../kmipkit/tests/profile-files/example-kms.yaml"),
             )
             .env("KMIP_TEST_CA", self.file("ca.pem"))
+            .env("KMIP_TEST_CRL", self.file("ca.crl"))
+            .env("KMIP_TEST_REVOKED_CRL", self.file("revoked.crl"))
             .env("KMIP_TEST_CERT", self.file("client.pem"))
             .env("KMIP_TEST_KEY", self.file("client.key"))
             .env("KMIP_TEST_SERVER_CERT", self.file("server.pem"))
@@ -979,14 +987,22 @@ fn envelope_encryption_works_from_c() {
         (state.authenticates, state.unique_names) = (true, true);
     }
     let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/envelope/vectors");
+    let of_vectors = servers::serve_envelope_vectors(&ground.certificates);
     let printed = ground.run_test_program_with(
         "envelope",
-        &[("KMIP_TEST_VECTORS", vectors.display().to_string())],
+        &[
+            ("KMIP_TEST_VECTORS", vectors.display().to_string()),
+            ("KMIP_TEST_ENVELOPE_PORT", of_vectors.port.to_string()),
+        ],
     );
     assert_eq!(printed, "ok\n");
     let example = ground.run_example("envelope");
     assert!(
         example.contains("opened: ES91 2100 0418 4502 0005 1332"),
+        "{example}"
+    );
+    assert!(
+        example.contains("with suite 2: 29 bytes open too"),
         "{example}"
     );
     assert!(

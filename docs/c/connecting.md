@@ -99,6 +99,7 @@ each request, the others of a pool) use that context, without reading the
 files or the system's authorities again
 ([performance](../performance.md#connections)). A certificate renewed on
 disk is used by the clients and pools connected after.
+With [`crl_file`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites
 
@@ -157,6 +158,37 @@ if (group != NULL) {                       /* "X25519MLKEM768" */
   last connection opened.
   With a connection for each request, they are those of the last one
   closed after its request.
+
+### Signature algorithms
+
+`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```c
+options.signature_algorithms = "ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256";
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```c
+options.crl_file = "ca.crl";
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`KMIP_STATUS_TLS`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecure_skip_verification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
 
 ## HTTPS, JSON and XML
 

@@ -225,7 +225,7 @@ func ExampleBatch() {
 		log.Fatal(err)
 	}
 	defer client.Close()
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	var created kmipkit.CreateResponse
 	create := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
 	activate := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)

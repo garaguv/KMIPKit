@@ -61,6 +61,19 @@ kmip_status kmipkit_agility_go_central_policies(const kmip_agility_central *cent
                                                 kmip_agility_error **error);
 kmip_status kmipkit_agility_go_status_has_trouble(const char *json, bool *trouble,
                                                   kmip_agility_error **error);
+/*
+ * A connection asked for each time came with kmipkit_agility_c 1.5.0: in the
+ * same way, only if kmipkit_agility_go_from_150 is not 0.
+ */
+int kmipkit_agility_go_from_150(void);
+/* Has connection ask the function of handle. */
+void kmipkit_agility_go_ask(kmip_agility_connection *connection, uintptr_t handle);
+kmip_status kmipkit_agility_go_connecting_use(kmip_agility_connecting *connecting,
+                                              const kmip_agility_connection *connection,
+                                              kmip_agility_error **error);
+kmip_status kmipkit_agility_go_connecting_fail(kmip_agility_connecting *connecting,
+                                               const char *reason, kmip_agility_error **error);
+
 /* This one may be called always: with an older library, KMIP_ID_TEXT. */
 uint32_t kmipkit_agility_go_step_identifier_kind(const kmip_agility_step *step);
 

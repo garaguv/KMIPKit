@@ -1071,7 +1071,7 @@ def _pool_timeout() -> None:
 def _batch_placeholder() -> None:
     with Client(options) as client:
         # [batch]
-        batch = Batch()
+        batch = Batch(once=True)
         created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
         destroyed = batch.destroy(Id.placeholder())  # the key just made
         results = client.send_batch(batch)
@@ -1083,7 +1083,7 @@ def _batch_placeholder() -> None:
 @part
 def _batch_loop() -> None:
     # [batch-loop]
-    batch = Batch()
+    batch = Batch(once=True)
     request = DestroyRequest()
     for key in ["key-1", "key-2", "key-3"]:
         request.unique_identifier = key

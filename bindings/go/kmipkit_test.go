@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -541,6 +543,27 @@ func TestTLSDetails(t *testing.T) {
 	client.Close()
 	_, ok = client.TLSDetails()
 	expect(t, !ok, "closed")
+}
+
+// The signatures a client accepts, and the lists of revoked certificates it
+// looks in.
+func TestSignatureAlgorithmsAndRevocation(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	// The key of the server is on P-256.
+	options.SignatureAlgorithms = "ecdsa_secp256r1_sha256"
+	options.CRLFile = s.file("ca.crl")
+	s.connect(t, options).Close()
+	refused := func(algorithms, list string, status kmipkit.Status, says string) {
+		t.Helper()
+		options.SignatureAlgorithms, options.CRLFile = algorithms, list
+		_, err := kmipkit.Connect(options)
+		expect(t, errors.Is(err, status) && strings.Contains(err.Error(), says), says)
+	}
+	refused("rsa_pss_rsae_sha256", "", kmipkit.StatusTLS, "handshake")
+	refused("ed25519:NO-SUCH-NAME", "", kmipkit.StatusConfiguration, "NO-SUCH-NAME")
+	refused("", s.file("revoked.crl"), kmipkit.StatusTLS, "certificate revoked")
+	refused("", s.file("no-such.crl"), kmipkit.StatusConfiguration, "no-such.crl")
 }
 
 // An ephemeral Decrypt keeps its output on the server for the Encrypt after
@@ -1622,8 +1645,8 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		expect(t, answer.Tag == kmipkit.TagResponsePayload && said == "hello", "the answer")
 	}
 	says(client.SendOperation(ctx, echo, hello, nil))
-	_, err := client.SendOperation(ctx, kmipkit.OperationGet, nil, nil)
-	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of KMIP")
+	_, err := client.SendOperation(ctx, 0x7FFFFFFF, nil, nil)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of nobody")
 	_, err = client.SendOperation(ctx, unknown, nil, nil)
 	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one")
 	small := &kmipkit.HeaderFields{MaximumResponseSize: 64}
@@ -1636,9 +1659,9 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		t.Fatal(err)
 	}
 	refused, _ := batch.AddOperation(unknown, nil)
-	for _, standard := range []kmipkit.Operation{kmipkit.OperationGet, 0x7FFFFFFF, 0x90000000} {
-		none, err := batch.AddOperation(standard, nil)
-		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && none < 0 && batch.Len() == 2, "not of a vendor")
+	for _, wrong := range []kmipkit.Operation{0x7FFFFFFF, 0x90000000} {
+		none, err := batch.AddOperation(wrong, nil)
+		expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && none < 0 && batch.Len() == 2, "of nobody")
 	}
 	found := &kmipkit.QueryResponse{}
 	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found)
@@ -1919,4 +1942,31 @@ func TestCredentialsOfTheOptions(t *testing.T) {
 	options.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
 	_, err = kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a credential")
+}
+
+func TestTheStateOfTheFIPSModule(t *testing.T) {
+	state, err := kmipkit.FIPSState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv("KMIPKIT_FIPS_CHILD") != "" {
+		fmt.Printf("child: %+v\n", state)
+		return
+	}
+	expect(t, state.InUse == (state.FIPSByDefault && state.ProviderLoaded), "in use")
+	expect(t, state.ProviderLoaded == (state.ProviderVersion != ""), "the version of the module")
+	// The properties alone are not the module.
+	configuration := filepath.Join(t.TempDir(), "openssl.cnf")
+	text := "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n"
+	if err := os.WriteFile(configuration, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$", "-test.v")
+	command.Env = append(os.Environ(), "KMIPKIT_FIPS_CHILD=1", "OPENSSL_CONF="+configuration)
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+	want := fmt.Sprintf("child: %+v", kmipkit.FIPSDetails{OpenSSLVersion: state.OpenSSLVersion, FIPSByDefault: true})
+	expect(t, strings.Contains(string(output), want), string(output))
 }

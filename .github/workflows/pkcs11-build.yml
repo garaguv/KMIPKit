@@ -2,7 +2,9 @@ name: PKCS#11 module, files
 
 # The PKCS#11 module (crates/kmipkit-pkcs11), one self-contained library per
 # platform, each driven through its functions before it is kept, and the one of
-# Linux by real programs. Called by pkcs11.yml, for a pull request, and by
+# Linux by real programs. For Linux there is a second one, linked to the
+# system's OpenSSL, for who has to use its FIPS provider
+# (docs/decisions/0074-pkcs11-module-with-the-systems-openssl.md). Called by pkcs11.yml, for a pull request, and by
 # release.yml, so that what is released is built as what was tested.
 # docs/pkcs11.md.
 
@@ -46,6 +48,14 @@ jobs:
           - platform: linux-aarch64
             runs-on: ubuntu-24.04-arm
             container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+          - platform: linux-x86_64-system-openssl
+            runs-on: ubuntu-24.04
+            container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+            system-openssl: true
+          - platform: linux-aarch64-system-openssl
+            runs-on: ubuntu-24.04-arm
+            container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+            system-openssl: true
           - platform: macos-arm64
             runs-on: macos-15
             rust-target: aarch64-apple-darwin
@@ -64,6 +74,7 @@ jobs:
     env:
       PLATFORM: ${{ matrix.platform }}
       RUST_TARGET: ${{ matrix.rust-target }}
+      FEATURES: ${{ matrix.system-openssl && ' ' || 'vendored-openssl' }}
       # The oldest macOS the library runs on.
       MACOSX_DEPLOYMENT_TARGET: '11.0'
     defaults:
@@ -107,7 +118,7 @@ jobs:
           OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
         run: |
           set -euo pipefail
-          cargo build --release --locked -p kmipkit-pkcs11 --features vendored-openssl --target "$RUST_TARGET"
+          cargo build --release --locked -p kmipkit-pkcs11 --features "$FEATURES" --target "$RUST_TARGET"
           case "$PLATFORM" in
             linux-*) file=libkmipkit_pkcs11.so ;;
             macos-*) file=libkmipkit_pkcs11.dylib ;;
@@ -121,13 +132,21 @@ jobs:
             echo "NAME=$name"
             echo "MODULE=dist/$name/$file"
           } >> "$GITHUB_ENV"
-      # Nothing but the libraries every system of the platform has.
+      # Nothing but the libraries every system of the platform has; or OpenSSL
+      # too, and of it only what 3.0 had: the image has a later one.
       - name: It needs no other file
         run: |
           set -euo pipefail
           case "$PLATFORM" in
             linux-*)
               readelf -d "$MODULE" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | tee "$RUNNER_TEMP/needs"
+              if [[ "$PLATFORM" = *-system-openssl ]]; then
+                for library in libssl.so.3 libcrypto.so.3; do
+                  grep -Fxq "$library" "$RUNNER_TEMP/needs"
+                  sed -i "/^$library\$/d" "$RUNNER_TEMP/needs"
+                done
+                [ "$(readelf -W --version-info "$MODULE" | grep -o 'OPENSSL_[0-9.]*' | sort -u)" = OPENSSL_3.0.0 ]
+              fi
               if grep -v '^\(libc\|libm\|libdl\|libpthread\|libgcc_s\|ld-linux.*\)\.so' "$RUNNER_TEMP/needs"; then exit 1; fi ;;
             macos-*)
               otool -L "$MODULE" | tail -n +3 | tee "$RUNNER_TEMP/needs"
@@ -144,7 +163,7 @@ jobs:
         run: |
           set -euo pipefail
           export KMIPKIT_PKCS11_MODULE="$PWD/$MODULE"
-          cargo test --release --locked -p kmipkit-pkcs11 --features vendored-openssl --target "$RUST_TARGET" \
+          cargo test --release --locked -p kmipkit-pkcs11 --features "$FEATURES" --target "$RUST_TARGET" \
             --test module --test hostile
       # As a provider of OpenSSL, in the Python of python.org and the Node.js of
       # nodejs.org, each with an OpenSSL of its own, and in the OpenSSL of the
@@ -198,10 +217,12 @@ jobs:
       - name: The archive
         run: |
           set -euo pipefail
-          source="$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$/\1/p' Cargo.lock | head -n 1)"
-          licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
-          [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
-          cp "$licence" "dist/$NAME/LICENSE-OpenSSL.txt"
+          if [[ "$PLATFORM" != *-system-openssl ]]; then
+            source="$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$/\1/p' Cargo.lock | head -n 1)"
+            licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
+            [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
+            cp "$licence" "dist/$NAME/LICENSE-OpenSSL.txt"
+          fi
           cp crates/kmipkit-pkcs11/{README.md,CHANGELOG.md,LICENSE} "dist/$NAME/"
           mkdir -p out/pkcs11
           if [ "$RUNNER_OS" = Windows ]; then
@@ -280,7 +301,97 @@ jobs:
               "$PROGRAMS" --nocapture --test-threads=1
               "$PROVIDER" --nocapture --test-threads=1'
 
-  # What is in the module, as cargo resolves it, with OpenSSL (CycloneDX).
+  # The file linked to the system's OpenSSL, as it is released, in Debian 13: as
+  # the system is, and with the FIPS provider alone. The provider is compiled here
+  # as the job `fips` of ci.yml does, whose version and hash these are; it is not
+  # a validated module (docs/fips.md).
+  system-openssl:
+    name: the system's OpenSSL and its FIPS provider
+    needs: [commit, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      IMAGE: debian:13@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-pkcs11-linux-x86_64-system-openssl
+          path: built
+      - name: Build the tests
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+          mkdir unpacked
+          tar -C unpacked --strip-components 1 -xzf built/pkcs11/*.tar.gz
+          for test in module programs; do
+            cargo test --locked -p kmipkit-pkcs11 --test "$test" --no-run --message-format=json \
+              | jq -r --arg test "$test" 'select(.target.name? == $test) | .executable // empty' > "$test.path"
+            [ -x "$(cat "$test.path")" ]
+          done
+      - name: Compile the FIPS provider
+        run: |
+          set -euo pipefail
+          of_ci() { sed -n "s/^ *$1: \(.*\)\$/\1/p" .github/workflows/ci.yml | head -n 1; }
+          name="openssl-$(of_ci OPENSSL_VERSION)"
+          curl -fsSL --proto '=https' --retry 3 -o "$RUNNER_TEMP/$name.tar.gz" \
+            "https://github.com/openssl/openssl/releases/download/$name/$name.tar.gz"
+          echo "$(of_ci OPENSSL_SHA256)  $RUNNER_TEMP/$name.tar.gz" | sha256sum --check --strict
+          mkdir fips
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/$name.tar.gz"
+          (cd "$RUNNER_TEMP/$name" && ./Configure enable-fips no-docs > /dev/null && make -j"$(nproc)" > /dev/null)
+          cp "$RUNNER_TEMP/$name/providers/fips.so" fips/
+          LD_LIBRARY_PATH="$RUNNER_TEMP/$name" "$RUNNER_TEMP/$name/apps/openssl" fipsinstall \
+            -module fips/fips.so -out fips/fipsmodule.cnf
+          # The configuration of docs/fips.md.
+          cat > fips/openssl.cnf <<EOF
+          config_diagnostics = 1
+          openssl_conf = openssl_init
+          .include $PWD/fips/fipsmodule.cnf
+          [openssl_init]
+          providers = provider_sect
+          alg_section = algorithm_sect
+          [provider_sect]
+          fips = fips_sect
+          base = base_sect
+          [base_sect]
+          activate = 1
+          [algorithm_sect]
+          default_properties = fips=yes
+          EOF
+      # `module` fails if the FIPS provider is not on, and if the module does not
+      # say so of a key that it refuses.
+      - name: Try it, without the FIPS provider and with it
+        run: |
+          set -euo pipefail
+          docker run --rm --volume "$PWD:$PWD" --workdir "$PWD/crates/kmipkit-pkcs11" \
+            --env KMIPKIT_PKCS11_MODULE="$PWD/unpacked/libkmipkit_pkcs11.so" \
+            --env KMIPKIT_PKCS11_PROGRAMS=all --env FIPS="$PWD/fips" \
+            --env MODULE="$(cat module.path)" --env PROGRAMS="$(cat programs.path)" "$IMAGE" bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends \
+                opensc openssl openssh-client openssh-server default-jdk-headless > /dev/null
+              dpkg-query -W opensc openssl openssh-client openssh-server default-jdk-headless
+              mkdir -p /run/sshd
+              try() {
+                "$MODULE" --nocapture
+                "$PROGRAMS" --nocapture --test-threads=1 --exact \
+                  pkcs11_tool ssh ssh_keygen_and_agent ssh_with_a_pin java_keystore jarsigner
+              }
+              try
+              export OPENSSL_CONF="$FIPS/openssl.cnf" OPENSSL_MODULES="$FIPS" KMIPKIT_TESTS_FIPS=1
+              openssl list -providers
+              try'
+
+  # What is in the module, as cargo resolves it, with OpenSSL (CycloneDX) and
+  # with the system's.
   sbom:
     name: SBOM
     needs: commit
@@ -303,7 +414,9 @@ jobs:
           cargo install cargo-cyclonedx --version 0.5.10 --locked
           cargo cyclonedx --manifest-path crates/kmipkit-pkcs11/Cargo.toml --format json --spec-version 1.5 \
             --features vendored-openssl --target all --override-filename "kmipkit-pkcs11-$version.cdx"
-          cp "crates/kmipkit-pkcs11/kmipkit-pkcs11-$version.cdx.json" out/pkcs11/
+          cargo cyclonedx --manifest-path crates/kmipkit-pkcs11/Cargo.toml --format json --spec-version 1.5 \
+            --target all --override-filename "kmipkit-pkcs11-$version-system-openssl.cdx"
+          cp crates/kmipkit-pkcs11/kmipkit-pkcs11-"$version"{,-system-openssl}.cdx.json out/pkcs11/
           ls -l out/pkcs11
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

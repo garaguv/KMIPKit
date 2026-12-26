@@ -63,7 +63,7 @@ func getToEncrypt(ctx context.Context, client *kmipkit.Client, name string) (*km
 	var checked kmipkit.CheckResponse
 	var got kmipkit.GetResponse
 
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	// One at most: with more, there is no "previous object".
 	locate := batch.Add(kmipkit.NewLocateRequest(kmipkit.WithName(name), kmipkit.WithMaximumItems(1)), &found)
 	check := batch.Add(&kmipkit.CheckRequest{UniqueIdentifier: previous, CryptographicUsageMask: &intended}, &checked)

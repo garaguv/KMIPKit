@@ -166,6 +166,14 @@ kmip_options Arena::build_options(
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);
+    if ((opts.signature_algorithms || opts.crl_file) && older_than_1_2()) {
+        throw LibraryError(ErrorKind::Internal,
+            "the kmipkit_c library is older than signature_algorithms and crl_file, and would "
+            "ignore them",
+            "use kmipkit_c 1.5.0 or later");
+    }
+    c.signature_algorithms = optional_text(opts.signature_algorithms);
+    c.crl_file = optional_text(opts.crl_file);
     if (opts.minimum_tls_version) {
         c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
     }

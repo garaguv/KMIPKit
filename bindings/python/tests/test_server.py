@@ -338,6 +338,29 @@ def test_the_client_says_which_group_tls_agreed_on(servers: Servers) -> None:
         Client(options(servers, groups="NO-SUCH-GROUP"))
 
 
+def test_the_signatures_accepted_and_the_revocation_lists(servers: Servers) -> None:
+    lists = servers.ca.parent
+    # The key of the server is on P-256.
+    good = options(
+        servers, signature_algorithms="ecdsa_secp256r1_sha256", crl_file=lists / "ca.crl"
+    )
+    Client(good).close()
+
+    async def of_a_pool() -> kmipkit.TlsDetails | None:
+        async with AsyncPool(good, 1) as pool:
+            return pool.tls_details
+
+    assert asyncio.run(of_a_pool()) is not None
+    with pytest.raises(kmipkit.TlsError):
+        Client(options(servers, signature_algorithms="rsa_pss_rsae_sha256"))
+    with pytest.raises(kmipkit.ConfigurationError, match="NO-SUCH-NAME"):
+        Client(options(servers, signature_algorithms="ed25519:NO-SUCH-NAME"))
+    with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
+        Client(options(servers, crl_file=lists / "revoked.crl"))
+    with pytest.raises(kmipkit.ConfigurationError):
+        Client(options(servers, crl_file=lists / "no-such.crl"))
+
+
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
 
 
@@ -1047,7 +1070,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
         assert value_of(answer, Tag.COMMENT) == "hello"
         assert len(client.send_operation(VENDOR_OPERATION)) == 0
         with pytest.raises(kmipkit.InvalidRequest):
-            client.send_operation(Operation.GET)
+            client.send_operation(0x7FFF_FFFF)
         with pytest.raises(TypeError, match="payload"):
             client.send_operation(VENDOR_OPERATION, cast(Any, ["hello"]))
         with pytest.raises(TypeError, match="payload"):
@@ -1075,8 +1098,8 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
             results.payload(unknown)
         with pytest.raises(ValueError, match="not of a request of this batch"):
             results.payload(Batch().add_operation(VENDOR_OPERATION))
-        for number in (Operation.GET, 0x7FFF_FFFF, 0x9000_0000):
-            with pytest.raises(kmipkit.InvalidRequest, match="operation of a vendor") as wrong:
+        for number in (0x7FFF_FFFF, 0x9000_0000):
+            with pytest.raises(kmipkit.InvalidRequest, match="nor of a vendor") as wrong:
                 batch.add_operation(number)
             assert wrong.value.nothing_was_sent
         assert len(batch) == 3
@@ -1093,7 +1116,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
             answer = await pool.send_operation(VENDOR_OPERATION, [hello])
             assert value_of(answer, Tag.COMMENT) == "hello"
             with pytest.raises(kmipkit.InvalidRequest):
-                await pool.send_operation(Operation.GET)
+                await pool.send_operation(0x7FFF_FFFF)
             batch = Batch()
             asked = batch.add_operation(VENDOR_OPERATION, [hello])
             assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"

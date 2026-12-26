@@ -415,7 +415,10 @@ pub fn run(options: &Options) -> Probe {
         options.stop.clone(),
         options.progress.clone(),
     );
-    let server = server_text(&address(options));
+    let server = server_text(&address(options)).unwrap_or_else(|problem| {
+        problems.push(format!("nothing was measured: {problem}"));
+        String::new()
+    });
     // A run that makes nothing needs none, and one played back has nothing on
     // the server.
     let file = options
@@ -1145,7 +1148,10 @@ fn negotiation(reached: &Reached) -> Finding {
 /// change nothing ([`Options::read_only`]) or to play a transcript back
 /// ([`Options::replay`]).
 pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
-    let here = server_text(&address(options));
+    let (here, unknown) = match server_text(&address(options)) {
+        Ok(here) => (here, None),
+        Err(problem) => (String::new(), Some(problem)),
+    };
     // Compared as what they say, not as they are written.
     let same = |one: &str, other: &str| {
         let read = |text| serde_json::from_str::<serde_json::Value>(text).ok();
@@ -1170,7 +1176,7 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
     } else if options.replay.is_some() {
         Some("a cleanup cannot be played back from a transcript".to_string())
     } else {
-        refused
+        unknown.or(refused)
     };
     let vendor = options.vendor.as_deref().map(vendor_table).transpose();
     if let Some(why) = refused.or(vendor.clone().err()) {

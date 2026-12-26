@@ -29,6 +29,8 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | `minimum_tls_version` / `maximum_tls_version` | `std::optional<TlsVersion>` | TLS 1.2 / the newest OpenSSL has | `TlsVersion::Tls1_2` or `Tls1_3`. |
 | `cipher_list` / `cipher_suites` | `std::optional<std::string>` | OpenSSL's | The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax. |
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
+| `signature_algorithms` | `std::optional<std::string>` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `crl_file` | `std::optional<std::string>` | none: nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 | `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. The path is ignored without `https`. |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | `Ttlv`, `Json` or `Xml`. |
 | `versions` | `std::vector<Version>` | 2.0, 2.1 and 3.0 | The KMIP versions accepted; the server's preference decides among them. With one, that one is spoken without asking the server. |
@@ -125,6 +127,10 @@ Per-request overrides passed to `client.send(req, call)`,
 - `client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it.
 - `header_fields` (`std::optional<HeaderFields>`): other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on.
 - All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`).
+
+A batch has one more of its own: `batch.keep_payloads(bool)`, off by default, says
+whether `BatchResults::payload` gives the payload of every answer, from 1.5.0 on
+([batches](batches.md#sending-a-batch)).
 
 ## The fields of the request header
 

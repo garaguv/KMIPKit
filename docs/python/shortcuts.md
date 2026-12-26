@@ -220,7 +220,7 @@ the receipt its result is read with ([batches](batches.md)).
 from kmipkit import Batch, Id
 from kmipkit.constants import CryptographicUsageMask
 
-batch = Batch()
+batch = Batch(once=True)
 created = batch.create_aes_key(256, name="backups", usage=CryptographicUsageMask.ENCRYPT)
 activated = batch.activate(Id.placeholder())   # the key the request before made
 results = client.send_batch(batch)

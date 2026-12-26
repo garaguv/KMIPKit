@@ -217,3 +217,20 @@ system's, or the one built in when the program turns on OpenSSL's feature
 `vendored` ([platforms](../platforms.md#openssl-installed-apart-or-inside)).
 Whether an advisory of OpenSSL concerns the program is a question of this
 version.
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```rust
+let state = kmipkit::fips_state();
+println!("FIPS module in use: {}, {}", state.in_use, state.openssl_version);
+if let (Some(name), Some(version)) = (&state.provider_name, &state.provider_version) {
+    println!("{name} {version}"); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

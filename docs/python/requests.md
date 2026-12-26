@@ -403,8 +403,9 @@ What to know of them
   read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
 - **What is absent** is `None`, 0 for an enumeration and an empty tuple for
   several values; an absent `cryptographic_length` or `qlength` is 0 too, and
-  one given as 0 is left out, as before 1.4.0. A structure that has to have
-  that 0 is made, or read, as an item.
+  one given as 0 is left out, as before 1.4.0. `cryptographic_length_is_zero=True`
+  and `qlength_is_zero=True` (from 1.5.0 on) send that 0, and are `True` in what
+  was read with it.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
@@ -534,6 +535,7 @@ Names at run time, from the library's tables:
 | `library_version()` | The version of the native library. |
 | `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |
 | `openssl_version()` | The OpenSSL the native library runs with (`"OpenSSL 3.5.4 30 Sep 2025"`). From 1.1.0 on. |
+| `fips_state()` | Whether OpenSSL's FIPS module is in use by the native library, and which ([diagnostics](diagnostics.md#whether-the-fips-module-is-in-use)). From 1.5.0 on. |
 | `abi_version()` | The binary interface (ABI) of the native library, which must be the package's ([releases](../releases.md#the-abi-of-the-c-library)). |
 
 A vendor's tags and values are in `kmipkit.vendors` ([vendors](vendors.md)).
@@ -568,10 +570,12 @@ payload = client.send_raw(request)        # the payload of the response as an It
 |---|---|
 | `send(request, call=None)` | Sends any request and returns its response, typed as the request's (`GetRequest` gives `GetResponse`). |
 | `send_raw(request, call=None)` | Sends it and returns the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](../profiles.md#what-a-raw-send-gives)). An answer that is not even a message it can read is an `InvalidResponse`, as for `send`; `keep_unread_answer` keeps its start ([diagnostics](diagnostics.md#an-answer-that-cannot-be-read)). |
+| `send_operation(number, fields, call=None)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)). |
+| `exchange(message, call=None)` | Sends a message you encoded ([below](#a-message-already-encoded)). |
 | `validate_request(request, call=None)` | Every check `send` makes before sending, and nothing sent ([diagnostics](diagnostics.md#checking-and-previewing-a-request)). |
 | `preview_request(request, call=None)` | The whole message as text, without the values that may be secret. Nothing sent. |
 
-`AsyncPool` has the same four, as coroutines: `await pool.send_raw(request,
+`AsyncPool` has them all, as coroutines: `await pool.send_raw(request,
 call)` gives the payload with the same guarantee, nothing set apart
 whatever `unreadable_attributes` says.
 
@@ -610,6 +614,58 @@ def destroy_later(vendor_field: Item) -> None:
 | `exchange_timeout_ms` | `0`: the connection's | The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](settings.md#call)). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](settings.md#call)). |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)). |
+
+## A payload you write yourself
+
+`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```python
+from kmipkit import Item
+from kmipkit.constants import Operation, Tag
+
+answer = client.send_operation(Operation.GET, [Item.text(Tag.UNIQUE_IDENTIFIER, key)])
+found = answer.child(Tag.SYMMETRIC_KEY)
+if found is not None:
+    print(found.describe())
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are an
+`InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it
+without waiting, and `Batch.add_operation` in a batch, whose answer
+`BatchResults.get` gives.
+
+## A message already encoded
+
+`client.exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```python
+from kmipkit import Call, Client, Item
+
+
+def send_kept(client: Client, message: bytes) -> Item:
+    answer = client.exchange(message, Call(exchange_timeout_ms=10_000))
+    return Item.decode(answer)
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an exception. What is of the connection holds: its
+limits of size, its time limits (`Call.exchange_timeout_ms` for this message),
+its encoding (a connection in JSON or XML translates the two), opening it again
+when it was lost, and the trace. A message that may have reached the server is
+never sent again. The [request hook](request-hook.md) is shown it, and lets it
+go or refuses it. `AsyncPool.exchange` does it without waiting.
 
 ## Without a server
 

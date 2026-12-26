@@ -39,7 +39,7 @@ Pre-Active on the server.
 
 ```go
 func createActive(ctx context.Context, client *kmipkit.Client, name string) (kmipkit.ID, error) {
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	var created kmipkit.CreateResponse
 	create := batch.Add(kmipkit.NewAESKeyRequest(256,
 		kmipkit.WithName(name),

@@ -220,6 +220,21 @@ func (e *Envelope) AcceptAnyKey() error {
 	})
 }
 
+// SetSuite is the suite of what it seals: 1, the default, or 2, for a
+// program that must use approved cryptography (docs/fips.md). A library
+// before 1.5.0 does not open 2. Any other number makes sealing fail. Opening
+// reads the suite from the data, and rewrapping keeps it (docs/envelope.md).
+// Needs kmipkit_c 1.5.0 or later.
+func (e *Envelope) SetSuite(suite uint32) error {
+	e = original(e.self, e)
+	if C.kmipkit_go_envelope_suite_present() == 0 {
+		return olderThan("1.5.0", "Envelope.SetSuite")
+	}
+	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
+		return C.kmipkit_go_envelope_set_suite(handle, C.uint32_t(suite), failure)
+	})
+}
+
 // SetSegmentSize is the size of the segments it seals, 16 bytes to 16
 // MiB; 64 KiB by default.
 func (e *Envelope) SetSegmentSize(bytes uint32) error {
@@ -253,7 +268,7 @@ func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
 	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
-		return dataKeysMissing("ReuseDataKeyBytes")
+		return olderThan("1.3.0", "Envelope.ReuseDataKeyBytes")
 	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_reuse_data_key_bytes(handle, C.uint64_t(bytes), failure)
@@ -287,7 +302,7 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 func (e *Envelope) ClearDataKeys() error {
 	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
-		return dataKeysMissing("ClearDataKeys")
+		return olderThan("1.3.0", "Envelope.ClearDataKeys")
 	}
 	defer e.share()()
 	if e.handle == nil {
@@ -298,14 +313,6 @@ func (e *Envelope) ClearDataKeys() error {
 		return newError(status, failure)
 	}
 	return nil
-}
-
-func dataKeysMissing(what string) error {
-	return &Error{
-		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library has no " + what + ": it is older than kmipkit_c 1.3.0",
-		NothingWasSent: true,
-	}
 }
 
 // call runs f with the envelope shared and the client held.
@@ -472,7 +479,8 @@ func (e *Envelope) file(seal bool, client *Client, source, target string, contex
 }
 
 // SealFile seals the file source into the file target, written beside it
-// and renamed at the end: whole or not at all.
+// and renamed at the end: whole or not at all. If all that fails is to write
+// that rename to the disk (Unix), the error says that target was replaced.
 func (e *Envelope) SealFile(client *Client, source, target string, context []byte) error {
 	e = original(e.self, e)
 	return e.file(true, client, source, target, context)
@@ -481,14 +489,16 @@ func (e *Envelope) SealFile(client *Client, source, target string, context []byt
 // OpenFile opens the file source into the file target, written to a new
 // file beside it that only its owner may read (on Unix) and renamed only
 // once the last segment is verified: a failure leaves target as it was and
-// removes what was written.
+// removes what was written, but for the one after the rename, whose error says
+// that target was replaced.
 func (e *Envelope) OpenFile(client *Client, source, target string, context []byte) error {
 	e = original(e.self, e)
 	return e.file(false, client, source, target, context)
 }
 
 // RewrapFile is Rewrap of the file source into the file target, which may
-// be source: whole or not at all.
+// be source: whole or not at all. An error after the rename says that target
+// was replaced.
 func (e *Envelope) RewrapFile(client *Client, source, target, newKey string) error {
 	e = original(e.self, e)
 	return e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
@@ -507,7 +517,7 @@ type RewrapReport struct {
 	// Already is how many were already under the envelope's key.
 	Already uint64
 	// Failed is each file that failed, in order, with its error; it was
-	// left as it was.
+	// left as it was, unless the error says that it was replaced.
 	Failed []RewrapFailure
 }
 

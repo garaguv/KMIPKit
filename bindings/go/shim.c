@@ -188,6 +188,43 @@ int kmipkit_go_on_a_pool_thread(void)
     return on_a_pool_thread;
 }
 
+/* The pools whose hook this thread is in, asked by validate or preview. */
+static _Thread_local const struct judging {
+    uintptr_t of;
+    const struct judging *outer;
+} *judging;
+
+int kmipkit_go_judged_here(uintptr_t of)
+{
+    const struct judging *each = judging;
+    while (each != NULL && each->of != of) {
+        each = each->outer;
+    }
+    return each != NULL;
+}
+
+kmip_status kmipkit_go_async_validate(uintptr_t of, const kmip_async_pool *pool,
+                                      uint32_t operation, const void *request,
+                                      const kmip_call *call, kmip_error **error)
+{
+    const struct judging this = {of, judging};
+    judging = &this;
+    kmip_status status = kmip_async_request_validate(pool, operation, request, call, error);
+    judging = this.outer;
+    return status;
+}
+
+kmip_status kmipkit_go_async_preview(uintptr_t of, const kmip_async_pool *pool, uint32_t operation,
+                                     const void *request, const kmip_call *call, char **text,
+                                     kmip_error **error)
+{
+    const struct judging this = {of, judging};
+    judging = &this;
+    kmip_status status = kmip_async_request_preview(pool, operation, request, call, text, error);
+    judging = this.outer;
+    return status;
+}
+
 void kmipkit_go_async_trace(void *user, const kmip_event *event)
 {
     on_a_pool_thread++;
@@ -303,6 +340,12 @@ void kmipkit_go_batch_completion(void *user, kmip_status status,
     goBatchCompletion((uintptr_t)user, status, (kmip_batch_results *)results,
                       (kmip_error *)error);
 }
+
+void kmipkit_go_client_completion(void *user, kmip_status status, kmip_async_client *client,
+                                  const kmip_error *error)
+{
+    goClientCompletion((uintptr_t)user, status, client, (kmip_error *)error);
+}
 #endif
 
 #ifndef KMIP_NO_PROBE
@@ -334,6 +377,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_envelope_accept
 #pragma weak kmip_envelope_accept_any_key
 #pragma weak kmip_envelope_set_segment_size
+#pragma weak kmip_envelope_set_suite
 #pragma weak kmip_envelope_set_reuse_data_key
 #pragma weak kmip_envelope_set_reuse_data_key_bytes
 #pragma weak kmip_envelope_set_cache_data_keys
@@ -387,6 +431,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_signing_key_free
 #pragma weak kmip_pool_in_use
 #pragma weak kmip_error_get_values
+#pragma weak kmip_copy_fips_state
 #pragma weak kmip_vendor_tag_count
 #pragma weak kmip_vendor_tag_at
 #pragma weak kmip_vendor_value_count
@@ -406,11 +451,18 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_incoming_handshake
 #pragma weak kmip_incoming_free
 #pragma weak kmip_send_operation
+#pragma weak kmip_pool_request_validate
+#pragma weak kmip_pool_request_preview
 #pragma weak kmip_batch_add_operation
 #pragma weak kmip_batch_get_payload
 #pragma weak kmip_batch_set_any_order
 #pragma weak kmip_batch_set_extensions
+#pragma weak kmip_client_exchange
 #ifndef KMIP_NO_ASYNC
+#pragma weak kmip_async_exchange
+#pragma weak kmip_async_pool_get
+#pragma weak kmip_async_client_pool
+#pragma weak kmip_async_client_free
 #pragma weak kmip_async_send_operation
 #pragma weak kmip_async_pool_in_use
 #pragma weak kmip_async_pool_copy_tls_details
@@ -448,6 +500,18 @@ kmip_status kmipkit_go_envelope_set_segment_size(kmip_envelope *envelope, uint32
                                                  kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_set_segment_size)(envelope, bytes, error);
+}
+
+/* The suite came with 1.5.0. */
+int kmipkit_go_envelope_suite_present(void)
+{
+    return KMIPKIT_GO_C(kmip_envelope_set_suite) != NULL;
+}
+
+kmip_status kmipkit_go_envelope_set_suite(kmip_envelope *envelope, uint32_t suite,
+                                          kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_envelope_set_suite)(envelope, suite, error);
 }
 
 kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint64_t messages,
@@ -915,10 +979,31 @@ size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user)
 }
 #endif
 
+int kmipkit_go_copy_fips_state(bool *fips_by_default, bool *provider_loaded, char **provider_name,
+                               char **provider_version)
+{
+    __typeof__(&kmip_copy_fips_state) copy = KMIPKIT_GO_C(kmip_copy_fips_state);
+    return copy != NULL ? (int)copy(fips_by_default, provider_loaded, provider_name, provider_version) : -1;
+}
+
 /* These came together with 1.4.0. */
 int kmipkit_go_send_operation_present(void)
 {
     return KMIPKIT_GO_C(kmip_send_operation) != NULL;
+}
+
+kmip_status kmipkit_go_pool_request_validate(const kmip_pool *pool, uint32_t operation,
+                                             const void *request, const kmip_call *call,
+                                             kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_pool_request_validate)(pool, operation, request, call, error);
+}
+
+kmip_status kmipkit_go_pool_request_preview(const kmip_pool *pool, uint32_t operation,
+                                            const void *request, const kmip_call *call, char **text,
+                                            kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_pool_request_preview)(pool, operation, request, call, text, error);
 }
 
 kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
@@ -961,6 +1046,45 @@ kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_
 {
     return KMIPKIT_GO_C(kmip_async_send_operation)(pool, operation, payload, call,
                                                    kmipkit_go_completion, (void *)handle, error);
+}
+#endif
+
+/* These came together with 1.5.0. */
+int kmipkit_go_client_exchange_present(void)
+{
+    return KMIPKIT_GO_C(kmip_client_exchange) != NULL;
+}
+
+kmip_status kmipkit_go_client_exchange(kmip_client *client, const uint8_t *message, size_t len,
+                                const kmip_call *call, kmip_buffer *answer, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_client_exchange)(client, message, len, call, answer, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+kmip_status kmipkit_go_async_exchange_message(const kmip_async_pool *pool, const uint8_t *message,
+                                              size_t len, const kmip_call *call, uintptr_t handle,
+                                              kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_async_exchange)(pool, message, len, call, kmipkit_go_completion,
+                                             (void *)handle, error);
+}
+
+kmip_status kmipkit_go_async_pool_get(const kmip_async_pool *pool, uintptr_t handle,
+                                      kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_async_pool_get)(pool, kmipkit_go_client_completion, (void *)handle,
+                                             error);
+}
+
+const kmip_async_pool *kmipkit_go_async_client_pool(const kmip_async_client *client)
+{
+    return KMIPKIT_GO_C(kmip_async_client_pool)(client);
+}
+
+void kmipkit_go_async_client_free(kmip_async_client *client)
+{
+    KMIPKIT_GO_C(kmip_async_client_free)(client);
 }
 #endif
 

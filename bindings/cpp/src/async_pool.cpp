@@ -16,6 +16,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "kmipkit.h"
 
@@ -44,6 +45,9 @@ AsyncPool::~AsyncPool() noexcept {
         // Destroyed by a function the library calls: `let_go` frees it.
     }
 }
+
+AsyncClient::AsyncClient(std::shared_ptr<detail::AsyncPoolState> state) noexcept
+    : AsyncPool(std::move(state)) {}
 
 #ifdef KMIP_NO_ASYNC
 
@@ -119,6 +123,24 @@ void AsyncPool::send_operation_then(
     std::function<void(std::exception_ptr)>) const {
     throw_no_async();
 }
+std::future<Secret> AsyncPool::exchange(
+    std::span<const std::uint8_t>, const CallOptions&, std::stop_token) const {
+    throw_no_async();
+}
+void AsyncPool::exchange_then(
+    std::span<const std::uint8_t>,
+    const CallOptions&,
+    std::stop_token,
+    std::function<void(Secret)>,
+    std::function<void(std::exception_ptr)>) const {
+    throw_no_async();
+}
+std::future<AsyncClient> AsyncPool::get(std::stop_token) const { throw_no_async(); }
+void AsyncPool::get_then(
+    std::stop_token, std::function<void(AsyncClient)>, std::function<void(std::exception_ptr)>)
+    const {
+    throw_no_async();
+}
 void AsyncPool::validate_request_c(std::uint32_t, const void*, const CallOptions&) const {
     throw_no_async();
 }
@@ -175,6 +197,10 @@ void AsyncReply::fail(std::string_view why) const {
 }
 
 namespace {
+
+[[noreturn]] void throw_closed(const std::shared_ptr<detail::AsyncPoolState>& state) {
+    detail::throw_closed(state && state->from ? "AsyncClient" : "AsyncPool");
+}
 
 extern "C" void async_exchange_trampoline(
     void* user, const std::uint8_t* data, std::size_t len, kmip_async_reply* c_reply) {
@@ -326,6 +352,11 @@ extern "C" void batch_completion_trampoline(
     completion_trampoline(user, status, results, err);
 }
 
+extern "C" void client_completion_trampoline(
+    void* user, kmip_status status, kmip_async_client* client, const kmip_error* err) {
+    completion_trampoline(user, status, client, err);
+}
+
 /// Makes the call of `start(pool, user, &error)`, to which the completion belongs only once
 /// it succeeded: whatever fails before is told to `on_err`.
 template <typename Start>
@@ -346,7 +377,7 @@ void launch(
         }
         const detail::Share pool(state);
         if (pool.handle() == nullptr) {
-            detail::throw_closed("AsyncPool");
+            throw_closed(state);
         }
         completion->functions = state->functions_now();
         if (completion->functions.trace && completion->functions.trace->function) {
@@ -368,7 +399,7 @@ void launch(
             detail::throw_error(st, err);
         }
         // It is the library's now, and may be gone already: only its address is used.
-        flight->given(pool.handle(), completion.release());
+        flight->given(state->requests, completion.release());
     } catch (...) {
         completion->on_err(std::current_exception());
     }
@@ -414,7 +445,7 @@ template <typename Change>
 void with_pool(const std::shared_ptr<detail::AsyncPoolState>& state, const Change& change) {
     const detail::Share pool(state);
     if (pool.handle() == nullptr) {
-        detail::throw_closed("AsyncPool");
+        throw_closed(state);
     }
     kmip_error* err = nullptr;
     const kmip_status st = change(pool.handle(), &err);
@@ -460,6 +491,15 @@ std::shared_ptr<detail::AsyncPoolState> new_state(TraceCallback trace, RequestHo
     return state;
 }
 
+/// What a client taken from a pool starts with: `function`, which the pool has.
+template <typename Function>
+std::shared_ptr<detail::Replaceable<Function>> of_pool(
+    const std::shared_ptr<detail::Replaceable<Function>>& function) {
+    auto mine = std::make_shared<detail::Replaceable<Function>>(function->function);
+    mine->of_pool = function;
+    return mine;
+}
+
 } // namespace
 
 void AsyncPool::close() {
@@ -467,21 +507,35 @@ void AsyncPool::close() {
     if (!state) {
         return;
     }
-    if (detail::Inside::of(&detail::kPoolCallback)) {
-        detail::throw_inside("AsyncPool");
+    // Giving a client back waits for nothing, but for a call of this thread that is in it.
+    if (state->from ? detail::Inside::of(state.get()) : detail::Inside::of(&detail::kPoolCallback)) {
+        detail::throw_inside(state->from ? "AsyncClient" : "AsyncPool");
+    }
+    std::vector<std::shared_ptr<detail::AsyncPoolState>> lent;
+    {
+        const std::lock_guard<std::mutex> lock(state->lent_mutex);
+        for (const auto& weak : state->lent) {
+            if (auto client = weak.lock()) {
+                lent.push_back(std::move(client));
+            }
+        }
+        state->closing = true;
+    }
+    for (const auto& client : lent) {
+        AsyncClient(client).close();
     }
     // Destroyed without the locks: what they let go of may be anything of the program.
     detail::PoolFunctions functions;
     std::unique_ptr<AsyncTransport> transport;
     const std::lock_guard<std::mutex> freeing(state->freeing);
-    state->closing = true;
     kmip_async_pool* pool = nullptr;
     {
         const std::unique_lock<std::shared_mutex> lock(state->mutex);
         pool = std::exchange(state->handle, nullptr);
     }
-    // Waits for the answers, without the lock.
-    kmip_async_pool_free(pool);
+    if (pool != nullptr) {
+        state->free(pool); // a pool waits for the answers, without the lock
+    }
     const std::lock_guard<std::mutex> lock(state->functions_mutex);
     std::swap(functions, state->functions);
     transport = std::move(state->transport);
@@ -508,6 +562,7 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
+    state->requests = state->handle;
     return AsyncPool(std::move(state));
 }
 
@@ -534,6 +589,7 @@ AsyncPool AsyncPool::over(
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
+    state->requests = state->handle;
     return AsyncPool(std::move(state));
 }
 
@@ -606,7 +662,7 @@ void AsyncPool::set_request_hook(RequestHook hook) {
 Version AsyncPool::version() const {
     const detail::Share pool(state_);
     if (pool.handle() == nullptr) {
-        detail::throw_closed("AsyncPool");
+        throw_closed(state_);
     }
     return static_cast<Version>(kmip_async_pool_version(pool.handle()));
 }
@@ -614,7 +670,7 @@ Version AsyncPool::version() const {
 std::optional<TlsDetails> AsyncPool::tls_details() const {
     const detail::Share pool(state_);
     if (pool.handle() == nullptr) {
-        detail::throw_closed("AsyncPool");
+        throw_closed(state_);
     }
     std::array<char*, 3> texts{};
     (void)KMIPKIT_C(kmip_async_pool_copy_tls_details)(
@@ -746,12 +802,101 @@ void AsyncPool::send_operation_then(
         });
 }
 
+std::future<Secret> AsyncPool::exchange(
+    std::span<const std::uint8_t> message, const CallOptions& call, std::stop_token stop) const {
+    return future_of<Secret>([&](auto on_ok, auto on_err) {
+        exchange_then(message, call, stop, std::move(on_ok), std::move(on_err));
+    });
+}
+
+void AsyncPool::exchange_then(
+    std::span<const std::uint8_t> message,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Secret)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) const {
+    detail::require_both("exchange_then", on_err, static_cast<bool>(on_ok));
+    auto function = KMIPKIT_C(kmip_async_exchange);
+    detail::Arena arena;
+    launch(
+        state_,
+        stop,
+        detail::parsed<Secret>(
+            [](const void* raw) {
+                return detail::get_secret(*static_cast<const kmip_bytes*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err,
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return function(
+                pool,
+                detail::address(message),
+                message.size(),
+                arena.call_options(call),
+                &completion_trampoline,
+                user,
+                err);
+        });
+}
+
+std::future<AsyncClient> AsyncPool::get(std::stop_token stop) const {
+    return future_of<AsyncClient>([&](auto on_ok, auto on_err) {
+        get_then(stop, std::move(on_ok), std::move(on_err));
+    });
+}
+
+void AsyncPool::get_then(
+    std::stop_token stop,
+    std::function<void(AsyncClient)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) const {
+    detail::require_both("get_then", on_err, static_cast<bool>(on_ok));
+    auto function = KMIPKIT_C(kmip_async_pool_get);
+    auto pool_of = KMIPKIT_C(kmip_async_client_pool);
+    // Made before, so that nothing fails between having the client and owning it.
+    auto taken = std::make_shared<detail::AsyncPoolState>();
+    if (state_) {
+        taken->free_client = KMIPKIT_C(kmip_async_client_free);
+        taken->from = state_;
+        taken->requests = state_->requests;
+        // Those its connection may have, or those that replace them.
+        const detail::PoolFunctions now = state_->functions_now();
+        if (now.trace) { // none once it is closed
+            taken->functions = {of_pool(now.trace), of_pool(now.hook)};
+        }
+    }
+    launch(
+        state_,
+        stop,
+        detail::parsed<AsyncClient>(
+            [taken, pool_of](const void* raw) {
+                taken->client =
+                    const_cast<kmip_async_client*>(static_cast<const kmip_async_client*>(raw));
+                taken->handle = const_cast<kmip_async_pool*>(pool_of(taken->client));
+                auto& pool = *taken->from;
+                const std::lock_guard<std::mutex> lock(pool.lent_mutex);
+                if (pool.closing) {
+                    // Closed while this waited for a connection.
+                    throw_closed(taken->from);
+                }
+                std::erase_if(pool.lent, [](const auto& lent) { return lent.expired(); });
+                pool.lent.push_back(taken);
+                return AsyncClient(taken);
+            },
+            std::move(on_ok),
+            on_err),
+        on_err,
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return function(pool, &client_completion_trampoline, user, err);
+        });
+}
+
 void AsyncPool::validate_request_c(
     std::uint32_t op, const void* c_request, const CallOptions& call) const {
     detail::PoolFunctions kept; // the hook runs in this call; let go of without the lock
     const detail::Share pool(state_);
     if (pool.handle() == nullptr) {
-        detail::throw_closed("AsyncPool");
+        throw_closed(state_);
     }
     kept = state_->functions_now();
     detail::Arena arena;
@@ -768,7 +913,7 @@ std::string AsyncPool::preview_request_c(
     detail::PoolFunctions kept; // the hook runs in this call; let go of without the lock
     const detail::Share pool(state_);
     if (pool.handle() == nullptr) {
-        detail::throw_closed("AsyncPool");
+        throw_closed(state_);
     }
     kept = state_->functions_now();
     detail::Arena arena;
@@ -827,7 +972,7 @@ Batch AsyncPool::batch() const {
     const auto state = state_;
     const detail::Share pool(state);
     if (pool.handle() == nullptr) {
-        detail::throw_closed("AsyncPool");
+        throw_closed(state);
     }
     kmip_batch* b = kmip_async_batch_new(pool.handle());
     if (b == nullptr) {
@@ -862,8 +1007,8 @@ void Batch::send_async_then(
         state,
         stop,
         detail::parsed<BatchResults>(
-            [extractors = extractors_, number = number_](const void* raw) {
-                return materialize_c(raw, extractors, number);
+            [extractors = extractors_, number = number_, keep = keep_payloads_](const void* raw) {
+                return materialize_c(raw, extractors, number, keep);
             },
             std::move(on_ok),
             on_err),

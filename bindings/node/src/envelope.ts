@@ -38,7 +38,8 @@ export interface RewrapReport {
   readonly rewrapped: number;
   /** How many were already under the envelope's key. */
   readonly already: number;
-  /** Each file that failed, in order, with its error; it was left as it was. */
+  /** Each file that failed, in order, with its error (one given twice is here once, with its last);
+   * it was left as it was, unless the error says that it was replaced. */
   readonly failed: ReadonlyMap<string, KmipError>;
 }
 
@@ -57,6 +58,9 @@ export interface EnvelopeOptions {
   /** Whether it opens data sealed with any KMS key the client may use. Off by default: whoever can
    * write sealed data then chooses the key it is opened with. */
   acceptAnyKey?: boolean | undefined;
+  /** The suite of what it seals: 1, the default, or 2, for a program that must use approved
+   * cryptography (docs/fips.md). It needs kmipkit_c 1.5.0. */
+  suite?: number | undefined;
   /** The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default. */
   segmentSize?: number | undefined;
   /** Seals up to `messages` messages with one data key, within `ms` milliseconds and up to the bytes
@@ -72,6 +76,7 @@ export interface EnvelopeOptions {
 const OPTIONS: ReadonlySet<string> = new Set([
   'accept',
   'acceptAnyKey',
+  'suite',
   'segmentSize',
   'reuseDataKey',
   'reuseDataKeyBytes',
@@ -87,6 +92,10 @@ const accept = (key: string): Setting => {
 };
 const acceptAnyKey = (): Setting => (envelope, _, error) =>
   lib().kmip_envelope_accept_any_key(envelope, error);
+const suite = (which: number): Setting => {
+  const given = number(which, 'uint32_t', 'suite');
+  return (envelope, _, error) => lib().kmip_envelope_set_suite(envelope, given, error);
+};
 const segmentSize = (size: number): Setting => {
   const given = number(size, 'uint32_t', 'segmentSize');
   return (envelope, _, error) => lib().kmip_envelope_set_segment_size(envelope, given, error);
@@ -154,6 +163,7 @@ export class Envelope {
     if (given.acceptAnyKey !== undefined && flag(given.acceptAnyKey, 'acceptAnyKey')) {
       settings.push(acceptAnyKey());
     }
+    if (given.suite !== undefined) settings.push(suite(given.suite));
     if (given.segmentSize !== undefined) settings.push(segmentSize(given.segmentSize));
     if (present(given.reuseDataKey)) {
       settings.push(reuseDataKey(given.reuseDataKey.messages, given.reuseDataKey.ms));
@@ -195,6 +205,14 @@ export class Envelope {
    * data then chooses the key it is opened with. */
   async acceptAnyKey(): Promise<void> {
     await this.#set(acceptAnyKey());
+  }
+
+  /** The suite of what it seals: 1, the default, or 2, for a program that must use approved
+   * cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
+   * sealing fail. Opening reads the suite from the data, and rewrapping keeps it (docs/envelope.md).
+   * It needs kmipkit_c 1.5.0. */
+  async suite(which: number): Promise<void> {
+    await this.#set(suite(which));
   }
 
   /** The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default. */
@@ -426,7 +444,8 @@ export class Envelope {
   }
 
   /** Seals the file `source` into the file `target`, written beside it and renamed at the end: whole or
-   * not at all. */
+   * not at all. If all that fails is to write that rename to the disk (Unix), the error says that
+   * `target` was replaced. */
   async sealFile(
     client: Client,
     source: string,
@@ -438,7 +457,8 @@ export class Envelope {
 
   /** Opens the file `source` into the file `target`, written to a new file beside it that only its
    * owner may read (on Unix) and renamed only once the last segment is verified: a failure leaves
-   * `target` as it was and removes what was written. */
+   * `target` as it was and removes what was written, but for the one after the rename, whose error
+   * says that `target` was replaced. */
   async openFile(
     client: Client,
     source: string,
@@ -467,7 +487,7 @@ export class Envelope {
   }
 
   /** `rewrap` of the file `source` into the file `target`, which may be `source`: whole or not at
-   * all. */
+   * all. An error after the rename says that `target` was replaced. */
   async rewrapFile(client: Client, source: string, target: string, newKey: string): Promise<void> {
     const [from, to, key] = [
       text(source, 'source'),

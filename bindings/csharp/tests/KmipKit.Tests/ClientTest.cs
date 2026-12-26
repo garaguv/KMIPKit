@@ -259,6 +259,34 @@ public sealed class ClientTest
         Assert.Null(noTls.TlsDetails());
     }
 
+    /// <summary>The signatures a client accepts, and the lists of revoked certificates it looks in.</summary>
+    [Fact]
+    public void WhatTheServerMaySignWithAndWhetherItWasRevoked()
+    {
+        var server = TestServer.Get();
+        // Its key is on P-256.
+        ClientOptions Good() => server.Options()
+            .WithSignatureAlgorithms("ecdsa_secp256r1_sha256").WithCrlFile(server.FilePath("ca.crl"));
+        Client.Connect(Good()).Dispose();
+        using (var pool = AsyncPool.Open(Good(), 1))
+        {
+            Assert.NotNull(pool.TlsDetails());
+        }
+        KmipLibraryException Refused(ClientOptions options, ErrorKind kind)
+        {
+            var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(options));
+            Assert.Equal(kind, refused.Kind);
+            return refused;
+        }
+        Refused(server.Options().WithSignatureAlgorithms("rsa_pss_rsae_sha256"), ErrorKind.Tls);
+        var unknown = Refused(
+            server.Options().WithSignatureAlgorithms("ed25519:NO-SUCH-NAME"), ErrorKind.Configuration);
+        Assert.Contains("NO-SUCH-NAME", unknown.Message);
+        var revoked = Refused(server.Options().WithCrlFile(server.FilePath("revoked.crl")), ErrorKind.Tls);
+        Assert.Contains("certificate revoked", revoked.Message);
+        Refused(server.Options().WithCrlFile(server.FilePath("no-such.crl")), ErrorKind.Configuration);
+    }
+
     /// <summary>An ephemeral Decrypt keeps its output on the server for the Encrypt after it.</summary>
     [Fact]
     public async Task AnEphemeralRequestKeepsItsDataOnTheServer()

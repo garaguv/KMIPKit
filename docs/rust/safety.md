@@ -134,9 +134,11 @@ Everything read from the network is bounded and parsed into errors:
 The parsers are fuzzed; what that covers and what it does not is in
 [security.md](../evaluating/security.md#what-is-read-from-the-network).
 
-The crate has no `unsafe` code: the lint `unsafe_code = "forbid"` is set
-for the workspace ([`Cargo.toml`](../../Cargo.toml)). OpenSSL is C, reached
-through the `openssl` crate
+The crate has one file with `unsafe` code,
+[`src/module.rs`](../../crates/kmipkit/src/module.rs) (from 1.5.0 on), which asks OpenSSL for the state
+of its FIPS module, for a nonce made inside it and for a key derivation, and reads nothing of a
+server; the lint `unsafe_code = "deny"` refuses it
+anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate
 ([security.md](../evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
 
 ## Secrets

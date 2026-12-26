@@ -218,8 +218,9 @@ pub struct kmip_event {
     pub error: *const c_char,
     /// What may fix it (`KMIP_EVENT_FAILED`), or null.
     pub hint: *const c_char,
-    /// The operation of the call, as KMIP names it, `Batch` for a batch
-    /// (`KMIP_EVENT_CALL`). From 1.2.0 on.
+    /// The operation of the call, as KMIP names it, `Batch` for a batch,
+    /// `Message` for a message already encoded (`KMIP_EVENT_CALL`). From 1.2.0
+    /// on.
     pub operation: *const c_char,
     /// How long the whole call took (`KMIP_EVENT_CALL`), or how long it
     /// waited for a connection (`KMIP_EVENT_POOL_WAITED`), in microseconds.
@@ -459,6 +460,27 @@ pub struct kmip_options {
     /// Fields of the header of every request, but those that agree on the
     /// version. Null: none. It is copied.
     pub header_fields: *const kmip_header_fields,
+    /// The signature algorithms of the TLS handshake, in order of
+    /// preference, by the names OpenSSL gives them:
+    /// `"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"`. They are those the
+    /// server may sign with, and those this client signs with if it has a
+    /// certificate; TLS announces them for the signatures of the
+    /// certificates too. Null: OpenSSL's list. `mldsa87` and its like need
+    /// OpenSSL 3.5 or later; a name this OpenSSL does not have fails with
+    /// `KMIP_STATUS_CONFIGURATION` when connecting, and the message says
+    /// which.
+    pub signature_algorithms: *const c_char,
+    /// A PEM file with the certificate revocation lists (CRL) that say
+    /// whether the server's certificate, or one of its chain, was revoked:
+    /// one of each authority of the chain, the root's included, one after
+    /// another. Null: nothing is checked. With a file, a certificate that
+    /// was revoked does not connect, and neither does one whose authority
+    /// has no list in it, or one out of date or signed by somebody else. The file
+    /// is read again for each connection that is opened; the library never
+    /// downloads a list. A file that cannot be read fails with
+    /// `KMIP_STATUS_CONFIGURATION` when connecting. With
+    /// `insecure_skip_verification` nothing is checked.
+    pub crl_file: *const c_char,
 }
 
 /// KMIP 2.0.
@@ -1853,6 +1875,12 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if let Some(groups) = text(options.groups)? {
         tls = tls.groups(groups);
     }
+    if let Some(algorithms) = text(options.signature_algorithms)? {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(path) = text(options.crl_file)? {
+        tls = tls.crl_file(path);
+    }
     tls = match options.minimum_tls_version {
         0 => tls,
         KMIP_TLS_1_2 => tls.minimum_version(TlsVersion::Tls12),
@@ -2425,8 +2453,26 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::in_use))
 }
 
-/// Closes the pool. The clients it lent are to be freed first. Null is
-/// accepted.
+/// Closes the pool and the clients it lent, each after the call it is in,
+/// which ends as it would have. May be called from any thread.
+///
+/// Then `kmip_pool_get`, one that waits for a connection too, and every call
+/// of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
+/// is sent. The connections nobody uses are closed now, and that of each
+/// client lent when it is freed. The clients, and after them the pool, are
+/// still to be freed. Closing twice does nothing. Null is accepted. From
+/// 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
+    guard_void(|| {
+        if let Ok(pool) = pool(pool_pointer) {
+            pool.close();
+        }
+    })
+}
+
+/// Closes the pool and frees it. The clients it lent are to be freed first.
+/// Null is accepted.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_free(pool: *mut kmip_pool) {
     guard_void(|| {

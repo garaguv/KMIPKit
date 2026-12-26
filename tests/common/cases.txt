@@ -178,21 +178,18 @@ then The answer of Query is an error of the kind InvalidResponse, and its payloa
 case batch_with_the_request_as_it_was_added
 row A batch has its requests as they were when they were added
 server none
-except go 29
 do Adds a Destroy of `first` to a batch, changes the identifier of that request to `second`, adds it again, and sends the batch over a transport of the program.
 then The message has a Destroy of `first` and one of `second`, in this order.
 
 case batch_with_the_receipt_of_another
 row A receipt of another batch is refused
 server none
-except c,go 28
 do Sends two batches of one request over a transport of the program, and asks the results of the second for the answer of the receipt of the first.
 then It is an error.
 
 case batch_is_sent_once
 row A batch that was sent cannot be sent again by mistake
 server none
-except python,go,node 30
 do Sends a batch over a transport of the program that counts, and sends the same batch again.
 then The second time is an error, or cannot be written in the language, and nothing more was sent.
 
@@ -207,14 +204,13 @@ then It is an error, and nothing was sent.
 case pool_of_size_zero
 row A pool of size zero is refused
 server none
-except rust 38
+except rust 8
 do Makes a pool of size zero, and an asynchronous one.
 then Each is an error when it is made.
 
 case pool_checks_without_a_connection
 row The same with a pool for threads, without a connection
 server none
-except go 37
 do Makes a pool for port 1 of 127.0.0.1, where nobody listens, with KMIP 2.1; checks a Get of `a-key` with it (`validate`), and shows it (`preview`).
 then Both work, the text has `a-key`, and the pool has no connection in use and none idle.
 
@@ -261,7 +257,7 @@ then Closing again does nothing. Each use is the error the language has for what
 # Envelope encryption, and what is made with it.
 
 case envelope_vectors
-row Envelope encryption
+row Envelope encryption: values
 server none
 file docs/envelope/vectors/vectors.txt
 do Reads what each file says of itself (`info`).
@@ -329,7 +325,7 @@ do Seals 200 empty messages with an envelope told to reuse a data key for 200 me
 then It asks the server to encrypt less than 200 data keys: a short time is not none.
 
 case envelope_time_that_is_negative
-row Envelope encryption
+row Envelope encryption: values
 server none
 except rust,c 45
 do Tells an envelope to reuse a data key, and to keep the opened ones, for minus a second.
@@ -444,7 +440,6 @@ then The key is created.
 case agility_cancelled_rotation_keeps_the_new_key
 row A task that is cancelled once the server made the key
 server test
-except rust 24
-except c 23
+except rust 18
 do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way.
 then The program is told the new key, and what was left to do in its problems.

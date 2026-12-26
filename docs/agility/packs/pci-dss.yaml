@@ -3,8 +3,8 @@
 #
 # Written against:
 #   PCI DSS v4.0.1, "Requirements and Testing Procedures", June 2024. It is
-#     v4.0 (March 2022, retired on 31 December 2024) with corrections, and
-#     the version in force on 2026-12-22. Read in a copy a university
+#     v4.0 (March 2022, retired on 31 December 2024) with corrections. No
+#     later version was found on 2026-12-26. Read in a copy a university
 #     publishes, not at the PCI SSC's own site.
 #   NIST SP 800-57 Part 1 Revision 5, May 2020, and NIST SP 800-131A Revision
 #     2, March 2019. PCI DSS names no algorithm: its definition of strong

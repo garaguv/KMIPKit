@@ -92,6 +92,7 @@ Each waits for the calls running.
 | `Accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `SetSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
+| `SetSuite(number)` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on, in the C library too. | 1. |
 | `ReuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `time.Duration`. | Off. |
 | `ReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `CacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `time.Duration`. | Off. |
@@ -161,7 +162,9 @@ func sealReport(client *kmipkit.Client, envelope *kmipkit.Envelope, in io.Reader
 `SealFile` and `OpenFile` take two paths. The target is written to a new
 file beside it and renamed only at the end; when opening, that file can
 be read only by its owner (on Unix), and a failure removes it and leaves
-the target as it was.
+the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ```go
 func openReport(client *kmipkit.Client, envelope *kmipkit.Envelope) error {

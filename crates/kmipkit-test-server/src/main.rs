@@ -13,7 +13,9 @@
 //! client.pem, client.key, server.pem, server.key, and the client's key
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
-//! its certificate, in server.p12), prints one line
+//! its certificate, in server.p12; and two revocation lists of the authority,
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate),
+//! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
 //! its standard input with `stored <n>`: how many objects the TLS server
 //! holds (a test that cleans up after itself leaves none). It ends when its
@@ -129,6 +131,11 @@
 //! (`fake/authority.rs`). It is answered with `certificates <port>`: what the
 //! tests of the expiry and the renewal of certificates send to.
 //!
+//! The line `envelope` starts a new server each time, like the first, whose
+//! *Encrypt* and *Decrypt* are AES-GCM for real and that has the key
+//! `vector-kms-key` of `docs/envelope/vectors/suite-2`. It is answered with
+//! `envelope <port>`: what every language opens those vectors through.
+//!
 //! The line `references` starts a new server each time, of KMIP 3.0, that names
 //! by *Reference* what a *Locate* finds and wants it back so
 //! (`servers::serve_references`). It is answered with `references <port>`: what
@@ -206,6 +213,10 @@ fn main() {
         certificates.client.encrypted_key_pem(),
     );
     write("server.pem", certificates.server.certificate_pem());
+    let list =
+        |revoked: &[&certificates::Identity]| certificates.authority.revocation_list(revoked, 7);
+    write("ca.crl", list(&[]));
+    write("revoked.crl", list(&[&certificates.server]));
     write("server.key", certificates.server.key_pem());
     write(
         "server-encrypted.key",
@@ -338,6 +349,12 @@ fn main() {
             _ if line == "certificates" => {
                 let server = servers::serve_certificates(&certificates);
                 let answer = format!("certificates {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "envelope" => {
+                let server = servers::serve_envelope_vectors(&certificates);
+                let answer = format!("envelope {}", server.port);
                 authorities.push(server);
                 answer
             }

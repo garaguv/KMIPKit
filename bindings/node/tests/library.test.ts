@@ -2,7 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -67,6 +68,31 @@ test(
     }
   },
 );
+
+test('the state of the FIPS module is what OpenSSL says', (t) => {
+  const state = kmipkit.fipsState();
+  assert.equal(state.inUse, state.fipsByDefault && state.providerLoaded);
+  assert.equal(state.providerLoaded, state.providerVersion !== null);
+  // The properties alone are not the module.
+  const folder = mkdtempSync(join(tmpdir(), 'kmipkit-fips-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const configuration = join(folder, 'openssl.cnf');
+  writeFileSync(
+    configuration,
+    'openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n',
+  );
+  const said = alone('console.log(JSON.stringify(kmipkit.fipsState()));', {
+    OPENSSL_CONF: configuration,
+  });
+  assert.deepEqual(JSON.parse(said), {
+    inUse: false,
+    opensslVersion: kmipkit.opensslVersion(),
+    fipsByDefault: true,
+    providerLoaded: false,
+    providerName: null,
+    providerVersion: null,
+  });
+});
 
 test('a library that is not there says where it was looked for', () => {
   const said = alone(

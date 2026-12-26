@@ -33,6 +33,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Once};
 
 use cryptoki_sys::*;
+use openssl::hash::MessageDigest;
 use zeroize::Zeroizing;
 
 use crate::memory::{Output, Rv, ulong};
@@ -231,7 +232,24 @@ unsafe extern "C" fn initialize(arguments: *mut c_void) -> CK_RV {
                 return Err(CKR_CANT_LOCK);
             }
         }
-        PKCS11.initialize()
+        PKCS11.initialize()?;
+        // Only for a log that shows it: it goes through the providers of an OpenSSL
+        // that may be the program's.
+        if log::log_enabled!(log::Level::Info) {
+            let ssl = kmipkit::fips_state();
+            let loaded = match (&ssl.provider_name, &ssl.provider_version) {
+                (Some(name), Some(version)) => format!("{name} {version}"),
+                _ if ssl.provider_loaded => "loaded".to_owned(),
+                _ => "not loaded".to_owned(),
+            };
+            log::info!(
+                "{}; FIPS module in use: {}; fips=yes by default: {}; provider fips: {loaded}",
+                ssl.openssl_version,
+                ssl.in_use,
+                ssl.fips_by_default
+            );
+        }
+        Ok(())
     })
 }
 
@@ -301,9 +319,11 @@ unsafe extern "C" fn get_slot_info(slot: CK_SLOT_ID, info: *mut CK_SLOT_INFO) ->
 
 /// The serial number of a token: what tells two servers apart, and is the same
 /// with every build of the module, since addresses in PKCS#11 may have it.
-fn serial(address: &str) -> String {
-    let hashed = openssl::sha::sha256(address.as_bytes());
-    hashed[..8].iter().map(|one| format!("{one:02x}")).collect()
+fn serial(address: &str) -> Rv<String> {
+    // Not `openssl::sha::sha256`, which does not say when OpenSSL fails.
+    let hashed = openssl::hash::hash(MessageDigest::sha256(), address.as_bytes())
+        .or(Err(CKR_FUNCTION_FAILED))?;
+    Ok(hashed[..8].iter().map(|one| format!("{one:02x}")).collect())
 }
 
 /// It says what the file says, and asks the server nothing: a program looks at
@@ -321,7 +341,7 @@ unsafe extern "C" fn get_token_info(slot: CK_SLOT_ID, info: *mut CK_TOKEN_INFO) 
             label: field(&token.name),
             manufacturerID: field(MAKER),
             model: field("KMIP"),
-            serialNumber: field(&serial(&token.address)),
+            serialNumber: field(&serial(&token.address)?),
             flags,
             ulMaxSessionCount: CK_EFFECTIVELY_INFINITE,
             ulSessionCount: sessions,
@@ -366,7 +386,7 @@ unsafe extern "C" fn get_mechanism_info(
         let known = all.find(|known| known.kind == mechanism);
         let known = known.ok_or(CKR_MECHANISM_INVALID)?;
         let answer = CK_MECHANISM_INFO {
-            ulMinKeySize: known.least,
+            ulMinKeySize: known.least(),
             ulMaxKeySize: known.most,
             flags: known.flags,
         };
@@ -792,7 +812,7 @@ mod tests {
 
     #[test]
     fn a_serial_number_is_for_ever() {
-        assert_eq!(serial("kms.example.com:5696"), "218627ac344345ed");
+        assert_eq!(serial("kms.example.com:5696").unwrap(), "218627ac344345ed");
     }
 
     #[test]

@@ -2,9 +2,11 @@
 // folder.
 
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <future>
 #include <optional>
+#include <stdexcept>
 #include <stop_token>
 #include <thread>
 #include <tuple>
@@ -110,6 +112,37 @@ void whether_a_kms_can_make_the_keys() {
         KMIP_CHECK_EQ(
             connections[1].error.value(), "could not connect, or the connection was lost");
     }
+    // A function gives the connection of each check: the host, and whether there is one.
+    const std::string secret = "hunter2";
+    std::atomic<int> calls{0};
+    std::atomic<int> ended{0};
+    store.check_with("gone", [&] {
+        switch (++calls) {
+        case 1: return gone;
+        case 2: return kms;
+        case 3: throw std::runtime_error(secret);
+        default: break;
+        }
+        std::this_thread::sleep_for(500ms);
+        ++ended;
+        return kms;
+    });
+    // Not what the program says of it: that is its own.
+    for (const char* error : {"could not connect, or the connection was lost", "",
+                              "the connection's settings are not valid"}) {
+        const auto asked = central.check(kAsked, "client", 10s);
+        KMIP_CHECK_EQ(asked.at(0).outcome.connections.at(1).error.value_or(""), error);
+    }
+    // Replaced while it runs: that waits, and it is called no more.
+    (void)central.check(kAsked, "client", 100ms);
+    for (int tries = 0; tries < 1000 && calls < 4; ++tries) {
+        std::this_thread::sleep_for(10ms);
+    }
+    KMIP_CHECK_EQ(calls.load(), 4);
+    KMIP_CHECK_EQ(ended.load(), 0);
+    store.check_with("gone", gone);
+    KMIP_CHECK_EQ(ended.load(), 1);
+
     KMIP_CHECK(central.check(kAsked, "nobody", 0ms).empty());
     const auto invalid =
         fails(Status::InvalidPolicy, [&] { (void)central.check("format: 2\n", "*", 10s); });

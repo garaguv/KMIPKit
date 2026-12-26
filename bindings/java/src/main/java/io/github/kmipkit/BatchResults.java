@@ -15,7 +15,10 @@ import java.util.Map;
  */
 public final class BatchResults {
     private final Map<Receipt<?>, Object> outcomes;
-    /** The payload of each answer that could not be read, or its error; empty with a library older than 1.4.0. */
+    /**
+     * The payload of each answer that could not be read, or its error, and of all with {@link Batch#keepPayloads};
+     * empty with a library older than 1.4.0.
+     */
     private final Map<Receipt<?>, Object> payloads;
     private final long count;
     private final byte[] rawTtlv;
@@ -33,7 +36,7 @@ public final class BatchResults {
     }
 
     /** Reads the C results, which the caller frees, for the receipts sent. */
-    static BatchResults read(MemorySegment results, List<Receipt<?>> receipts) {
+    static BatchResults read(MemorySegment results, List<Receipt<?>> receipts, boolean keepPayloads) {
         Map<Receipt<?>, Object> outcomes = new HashMap<>();
         Map<Receipt<?>, Object> payloads = new HashMap<>();
         boolean given = Library.has("kmip_batch_get_payload");
@@ -41,7 +44,7 @@ public final class BatchResults {
             boolean vendor = receipt.request() instanceof VendorRequest;
             Object outcome = vendor ? payload(results, receipt) : outcome(results, receipt);
             outcomes.put(receipt, outcome);
-            if (given && !vendor && outcome instanceof KmipException) {
+            if (given && !vendor && (keepPayloads || outcome instanceof KmipException)) {
                 payloads.put(receipt, payload(results, receipt));
             }
         }
@@ -97,21 +100,22 @@ public final class BatchResults {
     public <R extends Response> R get(Receipt<R> receipt) {
         Object outcome = answered(outcomes, receipt);
         if (outcome instanceof Item) {
-            throw new IllegalArgumentException(receipt + " is of an operation of a vendor: read it with payload");
+            throw new IllegalArgumentException(receipt + " was added with addOperation: read it with payload");
         }
         return (R) outcome;
     }
 
     /**
-     * The payload of the answer to an operation of a vendor, or of a response
-     * that {@link #get} cannot read, as the server sent it: a
-     * <em>Response Payload</em> item with every field it has. From 1.4.0 on.
+     * The payload of the answer to a request of {@link Batch#addOperation}, or
+     * of a response that {@link #get} cannot read, as the server sent it: a
+     * <em>Response Payload</em> item with every field it has. With
+     * {@link Batch#keepPayloads}, of any answer. From 1.4.0 on.
      *
      * @param receipt what {@link Batch#add} or {@link Batch#addOperation} gave
      * @return the payload
      * @throws KmipException if the server refused that request, as {@link #get} does
-     * @throws IllegalArgumentException if the receipt is of another batch, or the response was read:
-     *     {@link Client#sendRaw} gives the payload of one request alone
+     * @throws IllegalArgumentException if the receipt is of another batch, or the response was read
+     *     and the batch was not told to {@linkplain Batch#keepPayloads keep the payloads}
      * @throws UnsupportedOperationException with a {@code kmipkit_c} older than 1.4.0
      */
     public Item payload(Receipt<?> receipt) {
@@ -123,7 +127,7 @@ public final class BatchResults {
             return payload;
         }
         throw new IllegalArgumentException("the response of " + receipt
-            + " was read: get gives it, and Client.sendRaw the payload of a request sent alone");
+            + " was read: get gives it; to have its payload too, Batch.keepPayloads before sending");
     }
 
     private static Object answered(Map<Receipt<?>, Object> all, Receipt<?> receipt) {

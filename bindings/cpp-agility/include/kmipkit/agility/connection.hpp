@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -40,6 +41,18 @@ struct Connection {
     /// in, or loaded with `load_profile`.
     std::optional<ClientOptions> options{};
 };
+
+/// Gives the connection of the moment: a store calls it for each connection it opens, so a
+/// password, a certificate in memory or a host can change while the store lives.
+///
+/// It is called on the thread that opens the connection: the program's (`Store::refresh`, the first
+/// `Store::guard`) or one of the library's, maybe two at once. If it throws, the store does not
+/// connect, and says why with the text of the exception, also in the logs: it must have no password.
+/// The store waits for it, also to be closed: give a limit to what it waits for. Inside it,
+/// `refresh`, `guard` and `check_with` of its store throw `Status::InvalidArgument`. It is destroyed
+/// once the store is freed. From 1.5.0 on, with kmipkit_agility_c 1.5.0 or later: an older one
+/// throws `Status::Configuration`.
+using ConnectionFunction = std::function<Connection()>;
 
 /// Loads the server profile in the file `path` (docs/profiles/format.md) into the agility
 /// library, for `Connection::profile_product`. Each library has its own: a profile loaded with

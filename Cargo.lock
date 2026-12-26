@@ -381,9 +381,11 @@ dependencies = [
 name = "kmipkit"
 version = "1.3.0"
 dependencies = [
+ "foreign-types",
  "josekit",
  "log",
  "openssl",
+ "openssl-sys",
  "opentelemetry",
  "opentelemetry_sdk",
  "roxmltree",

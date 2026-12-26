@@ -1034,6 +1034,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
+        "kmip_batch_set_own_receipts" | "kmip_pool_close" => Some("1.5.0"),
         "kmip_from_poll"
         | "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"
@@ -1060,7 +1061,13 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_vendor_tag_at"
         | "kmip_vendor_value_count"
         | "kmip_vendor_value_at" => Some("1.4.0"),
+        "kmip_client_exchange"
+        | "kmip_async_exchange"
+        | "kmip_async_pool_get"
+        | "kmip_async_client_pool"
+        | "kmip_async_client_free" => Some("1.5.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
+        "kmip_copy_fips_state" | "kmip_envelope_set_suite" => Some("1.5.0"),
         _ if name.starts_with("kmip_type_") => Some("1.4.0"),
         _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),
         _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
@@ -2192,6 +2199,8 @@ fn structure_class(
     let mut docs = each.payload.docs.clone();
     docs.extend([String::new(), "Attributes:".into()]);
     let (mut kinds, mut renamed, mut lines) = (String::new(), String::new(), String::new());
+    // At the end: given by name alone, as what came later.
+    let mut told = String::new();
     if by_position.is_empty() {
         lines.push_str("    _: KW_ONLY\n");
     }
@@ -2215,6 +2224,14 @@ fn structure_class(
         );
         if name != c_name {
             let _ = write!(renamed, "\"{name}\": \"{c_name}\"");
+        }
+        if ZERO_IS_NONE.contains(&(class, name)) {
+            docs.push(format!(
+                "    {name}_is_zero: Whether a 0 is there, and not left out."
+            ));
+            docs.push("        From 1.5.0 on; it needs kmipkit_c 1.4.0.".into());
+            let _ = writeln!(kinds, "        (\"{name}_is_zero\", \"is_zero:{c_name}\"),");
+            told.push_str(&format!("    {name}_is_zero: bool = False\n"));
         }
         let (python, mut default) = structure_type(class, field)?;
         // What follows one with a default, by position, has one too.
@@ -2252,7 +2269,7 @@ fn structure_class(
             "    _C_NAMES: ClassVar[dict[str, str]] = {{{renamed}}}"
         );
     }
-    let _ = write!(out, "\n{lines}");
+    let _ = write!(out, "\n{lines}{told}");
     Ok(())
 }
 

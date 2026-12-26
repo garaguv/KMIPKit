@@ -42,6 +42,8 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |
 | `groups` | OpenSSL's | The key exchange groups to offer ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)) |
+| `signatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `crlFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 
 ### The protocol
 
@@ -226,7 +228,10 @@ await client.createAesKey(256, {
 `valuesAsGiven`, for its whole message, and `errorContinuation`: what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
-items)` gives fields of a vendor to one request. [Batches](batches.md).
+items)` gives fields of a vendor to one request. `keepPayloads` (`false`) makes
+`BatchResults.payload` give the payload of every answer, and `once: true`
+refuses to send the batch a second time (both from 1.5.0 on).
+[Batches](batches.md).
 
 ## The fields of the request header
 

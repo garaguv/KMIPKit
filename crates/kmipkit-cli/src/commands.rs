@@ -33,9 +33,10 @@ use crate::{Args, Done, FINDINGS, Failure, confirm, plain};
 
 /// Runs the command of `args`.
 pub fn run(args: &Args) -> Result<Done, Failure> {
-    let offline = ["inspect", "policy validate"];
+    let offline = ["fips-state", "inspect", "policy validate"];
     if offline.contains(&args.command.path) {
         return match args.command.path {
+            "fips-state" => Ok(fips_state()),
             "inspect" => inspect(args.operand()?),
             _ => validate(args.operand()?),
         };
@@ -931,7 +932,16 @@ fn seal(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     match args.command.path {
         "encrypt" => {
             let (key, out) = (required("key-id")?, required("out")?);
-            Envelope::new(key).seal_file(client, source, out, context)?;
+            let suite = match args.value("suite") {
+                None | Some("1") => 1,
+                Some("2") => 2,
+                Some(other) => {
+                    return Err(Failure::Usage(format!("--suite {other}: it is 1 or 2")));
+                }
+            };
+            Envelope::new(key)
+                .suite(suite)
+                .seal_file(client, source, out, context)?;
             Ok(Done::ok(
                 json!({"file": source, "out": out, "key": key}),
                 format!("{source} sealed with {key} into {out}\n"),
@@ -1179,6 +1189,28 @@ fn unfinished(file: &Path) -> bool {
         .is_some_and(|(_, random)| {
             random.len() == 16 && random.bytes().all(|byte| byte.is_ascii_hexdigit())
         })
+}
+
+/// `fips-state`: what OpenSSL says of its FIPS module.
+fn fips_state() -> Done {
+    let state = kmipkit::fips_state();
+    let yes = |answer| if answer { "yes" } else { "no" };
+    let module = match (&state.provider_name, &state.provider_version) {
+        (Some(name), Some(version)) => format!("yes, {name} {version}"),
+        _ => yes(state.provider_loaded).into(),
+    };
+    Done::ok(
+        json!({"in_use": state.in_use, "openssl_version": state.openssl_version,
+            "fips_by_default": state.fips_by_default, "provider_loaded": state.provider_loaded,
+            "provider_name": state.provider_name, "provider_version": state.provider_version}),
+        format!(
+            "FIPS module in use: {}\nOpenSSL: {}\nfips=yes in the default properties: {}\n\
+             provider \"fips\" loaded: {module}\n",
+            yes(state.in_use),
+            state.openssl_version,
+            yes(state.fips_by_default),
+        ),
+    )
 }
 
 fn inspect(path: &str) -> Result<Done, Failure> {

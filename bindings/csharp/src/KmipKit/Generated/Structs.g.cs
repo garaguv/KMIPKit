@@ -305,6 +305,8 @@ internal unsafe struct KmipOptions
     public nint Groups;
     public KmipItemList Credentials;
     public nint HeaderFields;
+    public nint SignatureAlgorithms;
+    public nint CrlFile;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -5,9 +5,13 @@
 #include <barrier>
 #include <chrono>
 #include <cstddef>
+#include <functional>
 #include <mutex>
+#include <optional>
+#include <stdexcept>
 #include <thread>
 #include <tuple>
+#include <utility>
 
 #include "agility_harness.hpp"
 #include "detail/state.hpp"
@@ -1310,6 +1314,120 @@ void a_policy_kept_in_a_kms() {
     KMIP_CHECK(std::string(why.what()).find("connection.credentials") != std::string::npos);
 }
 
+void a_function_gives_each_connection() {
+    const std::string name = "asked-each-time";
+    const std::string text = replaced(version(5, "DES"), "payments", name);
+    {
+        auto client = Client::connect(options(0, {}));
+        RegisterRequest keep{};
+        keep.object_type = spec::ObjectType::OpaqueObject;
+        keep.attributes.name(name);
+        keep.object = Item::structure(
+            Tag::OpaqueObject,
+            {Item::enumeration(Tag::OpaqueDataType, 0x80000001u),
+             Item::bytes(
+                 Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))});
+        (void)client.send(keep);
+    }
+    const auto of = [](const char* passphrase) {
+        const auto pem = [](const char* held) {
+            const std::string whole = read(file(held));
+            return std::vector<std::uint8_t>(whole.begin(), whole.end());
+        };
+        ClientOptions memory = options(0, {});
+        memory.certificate_file.reset();
+        memory.key_file.reset();
+        memory.certificate_pem = pem("client.pem");
+        memory.key_pem = Secret(pem("client-encrypted.key"));
+        memory.key_passphrase = Secret(passphrase);
+        Connection whole{};
+        whole.options = memory;
+        return whole;
+    };
+    std::optional<Store> store;
+    // What the program has each time: the password, the host and the certificate change.
+    const std::vector<std::pair<ConnectionFunction, std::string>> turns{
+        {[]() -> Connection { throw std::runtime_error("the vault is closed"); },
+         "the function that gives the connection failed: the vault is closed"},
+        {[]() -> Connection { throw 1; }, "it threw what is not a std::exception"},
+        {[]() -> Connection { throw std::runtime_error("\xff"); }, "could not be read"},
+        {[&] { return of("of yesterday"); }, "cannot connect"},
+        {[&] {
+             auto listed = of("kmipkit test passphrase");
+             listed.options->crl_file = "no-such.crl";
+             return listed;
+         },
+         "no-such.crl"},
+        {[] { return connection(1); }, "cannot connect"},
+        {[] { return Connection{.host = "localhost"}; }, "certificate_file"},
+        {[&] {
+             // It would wait for itself.
+             fails(Status::InvalidArgument, [&] { (void)store->refresh(); });
+             fails(Status::InvalidArgument, [&] { (void)store->guard(Mode::Enforce); });
+             fails(Status::InvalidArgument, [&] { store->check_with("x", connection(1)); });
+             store->on_change({});
+             return of("kmipkit test passphrase");
+         },
+         ""},
+    };
+    std::size_t calls = 0;
+    const ConnectionFunction of_now = [&] { return turns.at(calls++).first(); };
+    store.emplace(Source::kmip(of_now, {name}));
+    KMIP_CHECK_EQ(calls, 0u);
+    for (std::size_t turn = 0; turn < turns.size(); ++turn) {
+        const std::string& why = turns[turn].second;
+        if (why.empty()) {
+            KMIP_CHECK_EQ(serial(store->guard(Mode::Enforce)), 5u);
+        } else {
+            const auto failed =
+                fails(Status::Unavailable, [&] { (void)store->guard(Mode::Enforce); });
+            KMIP_CHECK(contains(failed.what(), why));
+        }
+        KMIP_CHECK_EQ(calls, turn + 1);
+    }
+    // A source no store took asks nothing.
+    { const Source unused = Source::central(of_now); }
+    KMIP_CHECK_EQ(calls, turns.size());
+    fails(Status::InvalidArgument, [] { (void)Source::central(ConnectionFunction{}); });
+}
+
+void a_store_closed_while_it_asks_for_a_connection() {
+    const Folder folder;
+    const auto central = agility::test::central(folder.string());
+    // The second call is that of the connection on which it listens, on a thread of the library.
+    for (const bool itself : {false, true}) {
+        std::atomic<int> began{0};
+        std::atomic<int> ended{0};
+        std::optional<Store> store;
+        store.emplace(Source::central([&, port = central.port()] {
+            if (++began == 2) {
+                std::this_thread::sleep_for(300ms);
+                if (itself) {
+                    store->close(); // Without waiting for itself.
+                }
+            }
+            ++ended;
+            return connection(port);
+        }));
+        (void)store->guard(Mode::Enforce);
+        const auto deadline = std::chrono::steady_clock::now() + 10s;
+        while (began != 2 && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(1ms);
+        }
+        KMIP_CHECK_EQ(began.load(), 2);
+        if (!itself) {
+            store->close();
+            KMIP_CHECK_EQ(ended.load(), 2);
+        } else {
+            while (ended != 2 && std::chrono::steady_clock::now() < deadline) {
+                std::this_thread::sleep_for(1ms);
+            }
+        }
+        std::this_thread::sleep_for(100ms);
+        KMIP_CHECK_EQ(began.load(), 2);
+    }
+}
+
 void each_change_of_a_folder_and_what_a_floor_refuses() {
     const Folder folder;
     put(folder.string(), version(1, "DES"));
@@ -1472,6 +1590,9 @@ int main() {
           each_place_of_the_mark_and_each_finding},
          {"the_request_of_each_kind_of_key", the_request_of_each_kind_of_key},
          {"a_policy_kept_in_a_kms", a_policy_kept_in_a_kms},
+         {"a_function_gives_each_connection", a_function_gives_each_connection},
+         {"a_store_closed_while_it_asks_for_a_connection",
+          a_store_closed_while_it_asks_for_a_connection},
          {"each_change_of_a_folder_and_what_a_floor_refuses",
           each_change_of_a_folder_and_what_a_floor_refuses},
          {"signed_policies_of_a_central_server", signed_policies_of_a_central_server}});

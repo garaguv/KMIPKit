@@ -21,7 +21,7 @@ import {
 } from './convert.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
-import { Item, takeText } from './item.ts';
+import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
@@ -554,15 +554,19 @@ export class Client extends Operations<'client'> {
     });
   }
 
-  /** Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
-   * 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order. Gives the
-   * payload of the response as the server wrote it, a *Response Payload* item.
+  /** Asks for an operation by its number, with a payload the program writes itself: `operation` is
+   * one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP does not define, or, with kmipkit_c 1.5.0,
+   * one of KMIP (`Operation.GET`), for a field that its own method does not have; `payload` has the
+   * fields of its *Request Payload*, in order. Gives the payload of the response as the server wrote
+   * it, a *Response Payload* item.
    *
    * It is a call as any other: the version, the credentials and the header of the connection, with
-   * what `call` says, its errors, its trace. The library cannot know what the operation does, so the
-   * request is only sent again (`Options.retry`) if nothing of it had been sent. An operation of KMIP
-   * is not asked for here but with its own method or `sendRaw`: another number is an
-   * `InvalidRequest`, and nothing is sent. It needs kmipkit_c 1.4.0. */
+   * what `call` says, its errors, its trace. The fields are sent as given: the library checks none of
+   * them. An operation of KMIP is sent again (`Options.retry`), and its answer compared with the
+   * object it named (`identifierCheck`), as its own method does. The library cannot know what one of
+   * a vendor does, so that is only sent again if nothing of it had been sent. A number of neither, or
+   * an operation the version of the connection does not have, is an `InvalidRequest`, and nothing is
+   * sent. It needs kmipkit_c 1.4.0. */
   async sendOperation(
     operation: number,
     payload: readonly Item[] = [],
@@ -580,6 +584,34 @@ export class Client extends Operations<'client'> {
           off().kmip_send_operation(handle, code, c, of, answer.address, error),
         );
         return Item.own(answer.get('value'));
+      });
+    });
+  }
+
+  /** Sends a whole request message that the program encoded itself, in TTLV, through the connection
+   * of the client, and gives the answer in TTLV, whatever it says: to send again a message that was
+   * kept, or to see what a server does with one that is not valid.
+   *
+   * **The credentials of the client are not added**, nor anything of its header: the message is sent
+   * as it is, and the library does not check it. A refusal of the server is an answer as any other. A
+   * connection in JSON or XML translates both. The limits of time and size of the connection hold, a
+   * lost one is opened again, and the trace is told. The message is never sent again once it may have
+   * reached the server. The request hook is shown it, and lets it go or refuses it: with one that
+   * would add fields it is not sent (`Refused`). Of `call`, only the time limit and the settings of
+   * JSON and XML are for it: anything else is an `InvalidRequest`, and nothing is sent. It needs
+   * kmipkit_c 1.5.0. */
+  async exchange(message: Uint8Array, call?: Call | null): Promise<Buffer> {
+    needs('1.5.0', 'Client.exchange');
+    const given = bytes(message, 'message');
+    return await keeping(async (keep) => {
+      const c = keep.bytes(given);
+      const of = callToC(call, keep);
+      return await this.#call(async (handle) => {
+        const answer = keep.struct(ffi.kmip_buffer);
+        await attemptOff(keep, (error) =>
+          off().kmip_client_exchange(handle, c, given.length, of, answer.address, error),
+        );
+        return takeBuffer(answer);
       });
     });
   }

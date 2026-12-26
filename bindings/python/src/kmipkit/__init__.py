@@ -78,7 +78,7 @@ from . import transfer as transfer  # isort: skip
 from ._core import Call, DataSource, HeaderFields, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level
-from .aio import AsyncPool, AsyncTransport
+from .aio import AsyncClient, AsyncPool, AsyncTransport
 from .attributes import Attributes
 from .batch import Batch, BatchResults
 from .blind_index import BlindIndex
@@ -131,10 +131,12 @@ from .errors import (
     UnreadAnswer,
 )
 from .item import (
+    FipsState,
     Item,
     Naming,
     VendorEntry,
     abi_version,
+    fips_state,
     library_path,
     library_version,
     mask_describe,
@@ -191,6 +193,7 @@ __version__ = "1.3.0"
 
 __all__ = [
     "TRACE",
+    "AsyncClient",
     "AsyncPool",
     "AsyncTransport",
     "Attributes",
@@ -212,6 +215,7 @@ __all__ = [
     "ErrorValues",
     "Event",
     "Fill",
+    "FipsState",
     "Handler",
     "HeaderFields",
     "HttpError",
@@ -282,6 +286,7 @@ __all__ = [
     "abi_version",
     "disable_logging",
     "enable_logging",
+    "fips_state",
     "jwk_set",
     "library_path",
     "library_version",

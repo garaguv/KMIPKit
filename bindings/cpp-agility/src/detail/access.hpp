@@ -15,6 +15,7 @@ struct Access {
     static kmip_agility_signing_key* get(const SigningKey& key) noexcept { return key.key_.get(); }
     static kmip_agility_policy* get(const Policy& policy) noexcept { return policy.policy_.get(); }
     static kmip_agility_source* take(Source& source) noexcept { return source.source_.release(); }
+    static std::shared_ptr<Asking> asking(const Source& source) noexcept { return source.asking_; }
 
     /// Takes `policy`.
     static Policy policy(kmip_agility_policy* policy) { return Policy(policy); }

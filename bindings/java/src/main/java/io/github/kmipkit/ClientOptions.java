@@ -50,6 +50,8 @@ public final class ClientOptions {
     private static final long CIPHER_LIST = offset("cipher_list");
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long GROUPS = offset("groups");
+    private static final long SIGNATURE_ALGORITHMS = offset("signature_algorithms");
+    private static final long CRL_FILE = offset("crl_file");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long MAXIMUM_TLS = offset("maximum_tls_version");
     private static final long HTTPS = offset("https");
@@ -111,6 +113,8 @@ public final class ClientOptions {
     private String cipherList;
     private String cipherSuites;
     private String groups;
+    private String signatureAlgorithms;
+    private Path crlFile;
     private TlsVersion minimumTlsVersion;
     private TlsVersion maximumTlsVersion;
     private boolean https;
@@ -330,6 +334,44 @@ public final class ClientOptions {
      */
     public ClientOptions groups(String groups) {
         this.groups = groups;
+        return this;
+    }
+
+    /**
+     * The signature algorithms of the TLS handshake, in order of preference,
+     * by the names OpenSSL gives them:
+     * {@code "ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"}. They are those
+     * the server may sign with, and those this client signs with if it has a
+     * certificate; TLS announces them for the signatures of the certificates
+     * too. Default: OpenSSL's list. {@code mldsa87} and its like need OpenSSL
+     * 3.5 or later; a name this OpenSSL does not have fails with
+     * {@link ErrorKind#CONFIGURATION} when connecting, and the message says
+     * which. From 1.5.0 on; an older native library refuses them.
+     *
+     * @param algorithms the names, separated by colons
+     * @return these options
+     */
+    public ClientOptions signatureAlgorithms(String algorithms) {
+        this.signatureAlgorithms = algorithms;
+        return this;
+    }
+
+    /**
+     * A PEM file with the certificate revocation lists (CRL) that say whether
+     * the server's certificate, or one of its chain, was revoked: one of each
+     * authority of the chain, the root's included, one after another.
+     * Default: nothing is checked. With a file, a certificate that was revoked
+     * does not connect, and neither does one whose authority has no list in it, or
+     * one out of date or signed by somebody else. The file is read again for
+     * each connection that is opened; the library never downloads a list. With
+     * {@link #insecureSkipVerification} nothing is checked. From 1.5.0 on; an
+     * older native library refuses it.
+     *
+     * @param pem the file
+     * @return these options
+     */
+    public ClientOptions crlFile(Path pem) {
+        this.crlFile = pem;
         return this;
     }
 
@@ -972,7 +1014,13 @@ public final class ClientOptions {
         if (!credentials.isEmpty()) {
             Library.requireCredentials();
         }
+        if (signatureAlgorithms != null || crlFile != null) {
+            Library.requireTlsChecks();
+        }
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
+        o.set(ADDRESS, SIGNATURE_ALGORITHMS,
+            marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));
+        o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ClientOptions.crlFile"));
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         o.set(JAVA_INT, MAXIMUM_TLS, maximumTlsVersion == null ? 0 : maximumTlsVersion.number());
         o.set(JAVA_BOOLEAN, HTTPS, https);

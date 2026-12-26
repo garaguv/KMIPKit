@@ -69,7 +69,24 @@ func TestAsync(t *testing.T) {
 	soon, cancel := context.WithCancel(ctx)
 	cancel()
 	_, err = pool.Get(soon, ask)
-	expect(t, errors.Is(err, context.Canceled), "cancelled")
+	expect(t, err == context.Canceled, "cancelled")
+	options := s.options()
+	options.CancelledError = true
+	another, err := kmipkit.NewAsyncPool(options, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer another.Close()
+	_, err = another.Get(soon, ask)
+	expect(t, errors.As(err, &failure) && failure.NothingWasSent && errors.Is(err, context.Canceled), "cancelled, and says so")
+
+	// One that is sent once.
+	once := kmipkit.NewBatchOnce()
+	receipt := once.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
+	results, err = pool.SendBatch(ctx, once)
+	expect(t, err == nil && results.Err(receipt) == nil, "a batch sent once")
+	_, err = pool.SendBatch(ctx, once)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "sent twice")
 }
 
 // A raw send through the pool gives the payload as the server sent it: the

@@ -176,6 +176,16 @@ static void test_names_and_statuses(void)
     CHECK(!kmip_tag_in_version(KMIP_TAG_UNIQUE_IDENTIFIER, 7));
     CHECK(strlen(kmip_library_version()) >= 5);
     CHECK(strncmp(kmip_openssl_version(), "OpenSSL ", 8) == 0);
+    bool by_default = false, loaded = false;
+    char *module = NULL, *module_version = NULL;
+    bool in_use = kmip_copy_fips_state(&by_default, &loaded, &module, &module_version);
+    CHECK(in_use == (by_default && loaded));
+    CHECK(loaded == (module_version != NULL) && loaded == (module != NULL));
+    /* The job of CI that turns the FIPS module on says so (docs/fips.md). */
+    CHECK(in_use || getenv("KMIPKIT_TESTS_FIPS") == NULL);
+    CHECK(kmip_copy_fips_state(NULL, NULL, NULL, NULL) == in_use);
+    kmip_string_free(module);
+    kmip_string_free(module_version);
     /* The library this program runs with is of the ABI of its header. */
     CHECK(kmip_abi_version() == KMIP_ABI_VERSION);
     CHECK(KMIP_ABI_VERSION >= 1);
@@ -986,6 +996,96 @@ static void test_kmip_3_0(void)
         free(id);
     }
     kmip_client_free(client);
+}
+
+/* A batch with receipts of its own refuses those of another. */
+static void test_own_receipts(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_batch *batches[3];
+    size_t receipts[3], written[3];
+    kmip_batch_results *results[3] = {NULL, NULL, NULL};
+    kmip_discover_versions_request asked = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    for (int n = 0; n < 3; n++) { /* The third has the receipts of 1.4.0. */
+        batches[n] = kmip_batch_new(client);
+        if (n < 2) OK(kmip_batch_set_own_receipts(batches[n], true, &error));
+        OK(kmip_batch_add_discover_versions(batches[n], &asked, &receipts[n], &error));
+        CHECK(kmip_batch_set_own_receipts(batches[n], true, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    }
+    CHECK(receipts[2] == 0);
+    for (int n = 0; n < 3; n++) {
+        for (int of = 0; of < 3; of++) {
+            CHECK(kmip_batch_set_ephemeral(batches[n], receipts[of], NULL) ==
+                  (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+            CHECK(kmip_batch_set_extensions(batches[n], receipts[of], NULL, 0, NULL) ==
+                  (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+        }
+        kmip_batch_free(batches[n]);
+        batches[n] = kmip_batch_new(client);
+        if (n < 2) OK(kmip_batch_set_own_receipts(batches[n], true, &error));
+        OK(kmip_batch_add_discover_versions(batches[n], &asked, &receipts[n], &error));
+        OK(kmip_batch_add_operation(batches[n], KMIP_OPERATION_DISCOVER_VERSIONS, NULL, &written[n], &error));
+        OK(kmip_batch_send(batches[n], &results[n], &error));
+    }
+    for (int n = 0; n < 3; n++) {
+        for (int of = 0; of < 3; of++) {
+            kmip_discover_versions_response answer = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+            CHECK(kmip_batch_get_discover_versions(results[n], receipts[of], &answer, NULL) ==
+                  (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+            if (n == of) kmip_response_free(&answer);
+            /* The payload of every answer, by the same receipts. */
+            const size_t both[] = {receipts[of], written[of]};
+            for (int which = 0; which < 2; which++) {
+                kmip_item *payload = NULL;
+                CHECK(kmip_batch_get_payload(results[n], both[which], &payload, NULL) ==
+                      (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+                CHECK((payload != NULL) == (n == of));
+                kmip_item_free(payload);
+            }
+        }
+    }
+    /* What is added to a batch that was sent is of another. */
+    size_t next = 0;
+    OK(kmip_batch_add_discover_versions(batches[0], &asked, &next, &error));
+    CHECK(next != receipts[0]);
+    CHECK(kmip_batch_set_ephemeral(batches[0], receipts[0], NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    for (int n = 0; n < 3; n++) {
+        kmip_batch_results_free(results[n]);
+        kmip_batch_free(batches[n]);
+    }
+    kmip_client_free(client);
+}
+
+/* A pool that is closed closes the clients it lent. */
+static void test_closed_pool(void)
+{
+    kmip_options opts = options();
+    kmip_pool *pool = NULL;
+    kmip_client *lent = NULL, *none = NULL;
+    OK(kmip_pool_new(&opts, 2, &pool, &error));
+    OK(kmip_pool_get(pool, &lent, &error));
+    kmip_discover_versions_request asked = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    kmip_discover_versions_response answer = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+    OK(kmip_discover_versions(lent, &asked, &answer, &error));
+    kmip_response_free(&answer);
+    kmip_pool_close(pool);
+    kmip_pool_close(pool);
+    kmip_pool_close(NULL);
+    kmip_error *refused = NULL;
+    CHECK(kmip_discover_versions(lent, &asked, &answer, &refused) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(refused));
+    kmip_error_free(refused);
+    kmip_buffer unsent = KMIP_BUFFER_INIT;
+    CHECK(kmip_client_exchange(lent, (const uint8_t *)"any", 3, NULL, &unsent, NULL) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_pool_get(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_pool_try_get(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(none == NULL);
+    kmip_client_free(lent);
+    CHECK(kmip_pool_in_use(pool) == 0 && kmip_pool_idle(pool) == 0);
+    kmip_pool_free(pool);
 }
 
 static void test_batch(void)
@@ -2710,9 +2810,9 @@ static void test_vendor_operation(void)
     kmip_item_free(answer);
     answer = NULL;
 
-    /* An operation of KMIP is not asked for here, nor one with another item. */
+    /* A number of no operation is not sent, nor one with another item. */
     kmip_error *error = NULL;
-    CHECK(kmip_send_operation(client, KMIP_OPERATION_GET, payload, NULL, &answer, &error) ==
+    CHECK(kmip_send_operation(client, 0x7FFFFFFFu, payload, NULL, &answer, &error) ==
           KMIP_STATUS_INVALID_REQUEST);
     kmip_error_free(error);
     error = NULL;
@@ -2754,8 +2854,8 @@ static void test_vendor_operation(void)
     kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
     query.query_functions.items = functions;
     query.query_functions.count = 1;
-    /* An operation of KMIP is refused as kmip_send_operation refuses it. */
-    CHECK(kmip_batch_add_operation(batch, KMIP_OPERATION_QUERY, NULL, NULL, &error) ==
+    /* A number of no operation is refused as kmip_send_operation refuses it. */
+    CHECK(kmip_batch_add_operation(batch, 0x7FFFFFFFu, NULL, NULL, &error) ==
           KMIP_STATUS_INVALID_REQUEST);
     kmip_error_free(error);
     error = NULL;
@@ -2781,6 +2881,143 @@ static void test_vendor_operation(void)
     OK(kmip_async_send_operation(pool, VENDOR_OPERATION, payload, NULL, on_vendor, &answered,
                                  &error));
     kmip_item_free(payload);
+    kmip_async_pool_free(pool);
+    CHECK(answered);
+}
+
+/* An operation of KMIP with a payload the program writes: its answer is an
+ * item, alone, in a batch and through a pool. */
+static void test_numbered_operation(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    char *id = create_key(client, "numbered");
+    kmip_item *payload = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
+    CHECK(kmip_item_add(payload, kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, id)));
+    kmip_item *answer = NULL;
+    OK(kmip_send_operation(client, KMIP_OPERATION_GET, payload, NULL, &answer, &error));
+    CHECK(kmip_item_child(answer, KMIP_TAG_SYMMETRIC_KEY) != NULL);
+    kmip_item_free(answer);
+    answer = NULL;
+
+    /* One the version of the connection does not have is not sent. */
+    kmip_error *error = NULL;
+    CHECK(kmip_send_operation(client, KMIP_OPERATION_DEACTIVATE, payload, NULL, &answer, &error) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    CHECK(answer == NULL && kmip_error_nothing_was_sent(error));
+    kmip_error_free(error);
+    error = NULL;
+
+    kmip_batch *batch = kmip_batch_new(client);
+    size_t got = 0;
+    OK(kmip_batch_add_operation(batch, KMIP_OPERATION_GET, payload, &got, &error));
+    kmip_batch_results *results = NULL;
+    OK(kmip_batch_send(batch, &results, &error));
+    OK(kmip_batch_get_payload(results, got, &answer, &error));
+    CHECK(kmip_item_child(answer, KMIP_TAG_SYMMETRIC_KEY) != NULL);
+    kmip_item_free(answer);
+    kmip_get_response typed = KMIP_GET_RESPONSE_INIT;
+    CHECK(kmip_batch_get_get(results, got, &typed, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "kmip_batch_get_payload") != NULL);
+    kmip_error_free(error);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    kmip_item_free(payload);
+    destroy_key(client, id);
+    free(id);
+    kmip_client_free(client);
+}
+
+/* A Query of KMIP 2.1, encoded, without credentials. */
+static kmip_buffer encoded_query(void)
+{
+    kmip_item *version = kmip_item_structure(KMIP_TAG_PROTOCOL_VERSION);
+    kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MAJOR, 2));
+    kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MINOR, 1));
+    kmip_item *header = kmip_item_structure(KMIP_TAG_REQUEST_HEADER);
+    kmip_item_add(header, version);
+    kmip_item_add(header, kmip_item_integer(KMIP_TAG_BATCH_COUNT, 1));
+    kmip_item *one = kmip_item_structure(KMIP_TAG_BATCH_ITEM);
+    kmip_item_add(one, kmip_item_enumeration(KMIP_TAG_OPERATION, KMIP_OPERATION_QUERY));
+    kmip_item_add(one, kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD));
+    kmip_item *message = kmip_item_structure(KMIP_TAG_REQUEST_MESSAGE);
+    kmip_item_add(message, header);
+    kmip_item_add(message, one);
+    kmip_buffer encoded = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(message, KMIP_ENCODING_TTLV, &encoded, &error));
+    kmip_item_free(message);
+    return encoded;
+}
+
+static bool is_a_response(const uint8_t *data, size_t len)
+{
+    kmip_item *message = NULL;
+    bool is = kmip_item_decode(KMIP_ENCODING_TTLV, data, len, &message, NULL) == KMIP_STATUS_OK &&
+              kmip_item_tag(message) == KMIP_TAG_RESPONSE_MESSAGE;
+    kmip_item_free(message);
+    return is;
+}
+
+static void on_exchanged(void *user, kmip_status status, const void *response,
+                         const kmip_error *error)
+{
+    const kmip_bytes *answer = response;
+    *(bool *)user = status == KMIP_STATUS_OK && error == NULL &&
+                    is_a_response(answer->data, answer->len);
+}
+
+static void refuse_all(void *user, const uint8_t *data, size_t len, kmip_verdict *verdict)
+{
+    (void)user;
+    (void)data;
+    (void)len;
+    CHECK(kmip_verdict_refuse(verdict, "nothing leaves", NULL) == KMIP_STATUS_OK);
+}
+
+/* A message the program encoded itself, through the connection of a client
+ * and through a pool. */
+static void test_exchange(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_buffer query = encoded_query();
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    kmip_call call = KMIP_CALL_INIT;
+    call.exchange_timeout_ms = 10000;
+    OK(kmip_client_exchange(client, query.data, query.len, &call, &answer, &error));
+    CHECK(is_a_response(answer.data, answer.len));
+    kmip_buffer_free(&answer);
+
+    /* What would change the message, and a place that cannot take the answer. */
+    kmip_error *error = NULL;
+    call.client_correlation_value = "order-1";
+    CHECK(kmip_client_exchange(client, query.data, query.len, &call, &answer, &error) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    kmip_error_free(error);
+    call.client_correlation_value = NULL;
+    call.values_as_given = true;
+    REFUSED(kmip_client_exchange(client, query.data, query.len, &call, &answer, &error));
+    kmip_buffer unset = {0};
+    REFUSED(kmip_client_exchange(client, query.data, query.len, NULL, &unset, &error));
+    REFUSED(kmip_client_exchange(client, query.data, query.len, NULL, NULL, &error));
+    REFUSED(kmip_client_exchange(client, NULL, 0, NULL, &answer, &error));
+    REFUSED(kmip_client_exchange(NULL, query.data, query.len, NULL, &answer, &error));
+    OK(kmip_client_set_request_hook(client, refuse_all, NULL, &error));
+    CHECK(kmip_client_exchange(client, query.data, query.len, NULL, &answer, NULL) ==
+          KMIP_STATUS_REFUSED);
+    CHECK(answer.data == NULL);
+    kmip_client_free(client);
+
+    bool answered = false;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_new(&opts, 1, &pool, &error));
+    REFUSED(kmip_async_exchange(pool, NULL, 0, NULL, on_exchanged, &answered, &error));
+    REFUSED(kmip_async_exchange(pool, query.data, query.len, NULL, NULL, NULL, &error));
+    OK(kmip_async_exchange(pool, query.data, query.len, NULL, on_exchanged, &answered, &error));
+    /* It was copied. */
+    kmip_buffer_free(&query);
     kmip_async_pool_free(pool);
     CHECK(answered);
 }
@@ -3855,6 +4092,174 @@ static void test_async_cancel(void)
     outcomes_end(&other);
     outcomes_end(&waiting);
     outcomes_end(&under_way);
+}
+
+/* What kmip_async_pool_get gave. */
+struct taken {
+    pthread_mutex_t lock;
+    pthread_cond_t done;
+    int arrived;
+    kmip_status status;
+    bool nothing_was_sent;
+    kmip_async_client *client;
+};
+
+static void on_taken(void *user, kmip_status status, kmip_async_client *client,
+                     const kmip_error *error)
+{
+    struct taken *taken = user;
+    pthread_mutex_lock(&taken->lock);
+    taken->arrived++;
+    taken->status = status;
+    taken->client = client;
+    taken->nothing_was_sent = error != NULL && kmip_error_nothing_was_sent(error);
+    pthread_cond_signal(&taken->done);
+    pthread_mutex_unlock(&taken->lock);
+}
+
+static void taken_wait(struct taken *taken, int arrived)
+{
+    pthread_mutex_lock(&taken->lock);
+    while (taken->arrived < arrived) {
+        wait_for(&taken->done, &taken->lock);
+    }
+    pthread_mutex_unlock(&taken->lock);
+}
+
+static kmip_async_client *take(const kmip_async_pool *pool, struct taken *taken)
+{
+    int before = taken->arrived;
+    OK(kmip_async_pool_get(pool, on_taken, taken, &error));
+    taken_wait(taken, before + 1);
+    CHECK(taken->status == KMIP_STATUS_OK && taken->client != NULL);
+    return taken->client;
+}
+
+/* Until every connection is back: the last call of a client gives it back
+ * before its function is called, but the client may be freed after. */
+static void wait_back(const kmip_async_pool *pool)
+{
+    while (kmip_async_pool_in_use(pool) != 0) {
+        pause_ms(1);
+    }
+}
+
+static void free_inside(void *user, kmip_status status, const void *response,
+                        const kmip_error *error)
+{
+    (void)response;
+    struct taken *taken = user;
+    kmip_async_client_free(taken->client);
+    on_taken(taken, status, NULL, error);
+}
+
+/* A client kept from an asynchronous pool: several calls over one connection,
+ * given back at the end. */
+static void test_async_client(void)
+{
+    struct taken taken = {.arrived = 0}, waiting = {.arrived = 0};
+    pthread_mutex_init(&taken.lock, NULL);
+    pthread_cond_init(&taken.done, NULL);
+    pthread_mutex_init(&waiting.lock, NULL);
+    pthread_cond_init(&waiting.done, NULL);
+    struct outcomes first, second;
+    outcomes_start(&first);
+    outcomes_start(&second);
+    struct tunnel tunnel;
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    kmip_async_client *client = take(pool, &taken);
+    const kmip_async_pool *kept = kmip_async_client_pool(client);
+    CHECK(kmip_async_pool_in_use(pool) == 1 && kmip_async_pool_idle(pool) == 0);
+    CHECK(kmip_async_pool_size(kept) == 1 && kmip_async_pool_idle(kept) == 1);
+    CHECK(kmip_async_pool_version(kept) == KMIP_VERSION_2_1);
+
+    /* Its only connection is taken; and its pool is not freed. */
+    REFUSED(kmip_async_pool_get(kept, on_taken, &waiting, &error));
+    REFUSED(kmip_async_pool_get(pool, NULL, NULL, &error));
+    REFUSED(kmip_async_pool_get(NULL, on_taken, &waiting, &error));
+    kmip_async_pool_free((kmip_async_pool *)kept);
+    CHECK(kmip_async_client_pool(NULL) == NULL);
+    kmip_async_client_free(NULL);
+
+    /* Two calls at once go one after the other. */
+    ask_versions(kept, NULL, &first);
+    wait_asked(&tunnel, 1);
+    ask_versions(kept, NULL, &second);
+    pause_ms(20);
+    CHECK(tunnel.asked == 1 && kmip_async_pool_in_use(kept) == 1);
+    /* Another waits for the connection, and is cancelled. */
+    OK(kmip_async_pool_get(pool, on_taken, &waiting, &error));
+    CHECK(kmip_async_pool_in_flight(pool) == 3);
+    CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
+    taken_wait(&waiting, 1);
+    CHECK(waiting.status == KMIP_STATUS_CANCELLED && waiting.client == NULL);
+    CHECK(waiting.nothing_was_sent);
+    answer_kept(&tunnel);
+    CHECK(outcome(&first, 1) == KMIP_STATUS_OK);
+    wait_asked(&tunnel, 2);
+
+    /* Given back with a call under way: it ends, and then the pool has it. */
+    kmip_item *eva = password_of("eva");
+    OK(kmip_async_pool_add_credential(kept, eva, &error));
+    kmip_item_free(eva);
+    ask_versions(kept, NULL, &first);
+    kmip_async_client_free(client);
+    CHECK(kmip_async_pool_in_use(pool) == 1);
+    answer_kept(&tunnel);
+    wait_asked(&tunnel, 3);
+    CHECK(tunnel.eva);
+    answer_kept(&tunnel);
+    CHECK(outcome(&second, 1) == KMIP_STATUS_OK && outcome(&first, 2) == KMIP_STATUS_OK);
+    wait_back(pool);
+    CHECK(kmip_async_pool_idle(pool) == 1);
+    tunnel.how = AT_ONCE;
+    ask_versions(pool, NULL, &first);
+    CHECK(outcome(&first, 3) == KMIP_STATUS_OK && !tunnel.eva);
+    kmip_async_pool_free(pool);
+    CHECK(tunnel.closed == 1);
+    tunnel_end(&tunnel);
+
+    /* A cancel of a client that is on its way: the function is called once,
+     * with the client or without it, and nothing is lost. */
+    kmip_options opts = options();
+    OK(kmip_async_pool_new(&opts, 2, &pool, &error));
+    for (int i = 0; i < 200; i++) {
+        OK(kmip_async_pool_get(pool, on_taken, &waiting, &error));
+        if (i % 2 == 0) {
+            pause_ms(i % 10 == 0 ? 1 : 0);
+        }
+        kmip_async_pool_cancel(pool, &waiting);
+        taken_wait(&waiting, i + 2);
+        CHECK((waiting.status == KMIP_STATUS_OK) == (waiting.client != NULL));
+        kmip_async_client_free(waiting.client);
+    }
+    wait_back(pool);
+    CHECK(kmip_async_pool_idle(pool) >= 1);
+
+    /* A client outlives its pool: its calls go on, and the last of them, which
+     * frees it on the thread of the pool, ends that thread. */
+    client = take(pool, &taken);
+    kmip_async_client *other = take(pool, &taken);
+    kmip_async_pool_free(pool);
+    kept = kmip_async_client_pool(client);
+    ask_versions(kept, NULL, &first);
+    CHECK(outcome(&first, 4) == KMIP_STATUS_OK);
+    kmip_async_client_free(client);
+    taken.client = other;
+    kmip_discover_versions_request request = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    int before = taken.arrived;
+    OK(kmip_async_send(kmip_async_client_pool(other), KMIP_OPERATION_DISCOVER_VERSIONS, &request,
+                       free_inside, &taken, &error));
+    taken_wait(&taken, before + 1);
+    CHECK(taken.status == KMIP_STATUS_OK);
+
+    outcomes_end(&second);
+    outcomes_end(&first);
+    pthread_cond_destroy(&waiting.done);
+    pthread_mutex_destroy(&waiting.lock);
+    pthread_cond_destroy(&taken.done);
+    pthread_mutex_destroy(&taken.lock);
 }
 
 /* One item of a response of KMIP 2.1 that went well, with no identifier. It
@@ -5953,6 +6358,8 @@ int main(void)
     test_key_lifecycle();
     test_kmip_3_0();
     test_batch();
+    test_own_receipts();
+    test_closed_pool();
     test_pool();
     test_pool_request();
     test_connection_errors();
@@ -5974,6 +6381,8 @@ int main(void)
     test_client_correlation_value();
     test_header_fields();
     test_vendor_operation();
+    test_numbered_operation();
+    test_exchange();
     test_batch_extensions();
     test_sizes();
     test_sizes_of_what_the_library_reads();
@@ -5992,6 +6401,7 @@ int main(void)
     test_async_pool_request_hook();
     test_async_cancel();
     test_async_cancel_between_requests();
+    test_async_client();
     test_deep_items();
     test_async_answer_too_large();
     test_async_events_say_their_request();

@@ -367,6 +367,27 @@ int main() {
             }
             KMIP_CHECK(refused);
         }},
+        {"the_signatures_accepted_and_the_revocation_lists", [&] {
+            // The key of the server is on P-256.
+            auto options = server.tls_options();
+            options.signature_algorithms = "ecdsa_secp256r1_sha256";
+            options.crl_file = (server.dir / "ca.crl").string();
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            KMIP_CHECK(AsyncPool::open(options, 1).tls_details().has_value());
+            options.crl_file = (server.dir / "revoked.crl").string();
+            const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+            options.crl_file = "no-such.crl";
+            (void)error_of<ConfigurationError>(
+                [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
+            options.crl_file.reset();
+            options.signature_algorithms = "rsa_pss_rsae_sha256";
+            (void)error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            options.signature_algorithms = "ed25519:NO-SUCH-NAME";
+            const auto unknown = error_of<ConfigurationError>(
+                [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
+            KMIP_CHECK(std::string(unknown.what()).find("NO-SUCH-NAME") != std::string::npos);
+        }},
         {"pool_threads_and_try_get", [&] {
             auto pool = Pool::open(server.tls_options(), 2);
             KMIP_CHECK_EQ(pool.size(), std::size_t{2});

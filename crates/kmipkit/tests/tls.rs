@@ -10,6 +10,7 @@ mod certificates;
 mod fake;
 mod fips;
 
+use std::fs;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::thread;
@@ -314,6 +315,80 @@ fn the_server_certificate_must_be_trusted_and_match_the_name() {
     assert!(connect("127.0.0.1", system.insecure_skip_verification()).is_ok());
 }
 
+/// Each list of the file is used, and one that is missing, old or of somebody
+/// else is a refusal, never a certificate taken for good.
+#[test]
+fn a_revoked_certificate_is_refused() {
+    let certificates = Certificates::rsa_chain();
+    let (root, server) = (&certificates.authority, &certificates.server);
+    let between = certificates.intermediate.as_ref().unwrap();
+    let other = Certificates::rsa_chain();
+    let port = serve(&certificates, SslVersion::TLS1_3);
+    let file = std::env::temp_dir().join(format!("kmipkit-revoked-{}.crl", std::process::id()));
+    let write = |lists: &[Vec<u8>]| fs::write(&file, lists.concat()).unwrap();
+    let config = || certificates.config().crl_file(&file);
+
+    let of_root = root.revocation_list(&[], 7);
+    let of_between = between.revocation_list(&[], 7);
+    for (lists, reason) in [
+        (vec![of_root.clone(), of_between.clone()], None),
+        // The server's certificate, and that of the authority that signed it.
+        (
+            vec![of_root.clone(), between.revocation_list(&[server], 7)],
+            Some("certificate revoked"),
+        ),
+        (
+            vec![root.revocation_list(&[between], 7), of_between.clone()],
+            Some("certificate revoked"),
+        ),
+        // One of the two is missing.
+        (
+            vec![of_between.clone()],
+            Some("unable to get certificate CRL"),
+        ),
+        (vec![of_root.clone()], Some("unable to get certificate CRL")),
+        // Out of date.
+        (
+            vec![of_root.clone(), between.revocation_list(&[], -1)],
+            Some("CRL has expired"),
+        ),
+        // Of an authority with the same name and another key.
+        (
+            vec![
+                of_root.clone(),
+                other.intermediate.as_ref().unwrap().revocation_list(&[], 7),
+            ],
+            Some("CRL"),
+        ),
+    ] {
+        write(&lists);
+        let connected = TlsTransport::connect("localhost", port, &config());
+        match reason {
+            None => assert!(connected.is_ok(), "{connected:?}"),
+            Some(reason) => assert!(
+                matches!(&connected, Err(transport::Error::Handshake(why)) if why.contains(reason)),
+                "{reason}: {connected:?}"
+            ),
+        }
+    }
+
+    // A new list is used from the next connection on, also by what shares its
+    // settings: the clients of a pool do.
+    let builder = Client::builder("localhost").port(port).tls(config());
+    write(&[of_root.clone(), of_between]);
+    assert!(builder.clone().connect().is_ok());
+    write(&[of_root, between.revocation_list(&[server], 7)]);
+    let refused = builder.clone().connect().unwrap_err();
+    assert!(
+        refused.to_string().contains("certificate revoked"),
+        "{refused}"
+    );
+    // Verifying nothing is verifying no list.
+    let insecure = config().insecure_skip_verification();
+    assert!(TlsTransport::connect("localhost", port, &insecure).is_ok());
+    fs::remove_file(&file).unwrap();
+}
+
 #[test]
 fn the_server_can_require_a_client_certificate() {
     let certificates = Certificates::new();
@@ -542,12 +617,27 @@ fn invalid_settings_are_reported_before_connecting() {
         TlsConfig::new().ca_file("/nonexistent/ca.pem"),
         TlsConfig::new().cipher_list("NO-SUCH-CIPHER"),
         TlsConfig::new().groups("NO-SUCH-GROUP"),
+        TlsConfig::new().crl_file("/nonexistent/ca.crl"),
+        TlsConfig::new().crl_file(file!()),
         TlsConfig::new().identity_pkcs12(vec![1, 2, 3], ""),
     ] {
         let result = connect(config);
         assert!(
             matches!(result, Err(transport::Error::Configuration(_))),
             "{result:?}"
+        );
+    }
+    // Which of the names it is, first, last or alone.
+    for names in [
+        "NO-SUCH-NAME",
+        "ecdsa_secp384r1_sha384:NO-SUCH-NAME",
+        "NO-SUCH-NAME:ecdsa_secp384r1_sha384",
+    ] {
+        let refused = connect(TlsConfig::new().signature_algorithms(names)).unwrap_err();
+        assert!(
+            matches!(&refused, transport::Error::Configuration(why)
+                if why.starts_with("the signature algorithm \"NO-SUCH-NAME\" is not one")),
+            "{refused:?}"
         );
     }
     let refused = connect(TlsConfig::new());

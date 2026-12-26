@@ -278,6 +278,18 @@ final class Native {
         }
     }
 
+    /** Fails if the library is from before 1.5.0: it does not ask for a connection. */
+    static void requireConnecting() {
+        requireConnecting(LOOKUP);
+    }
+
+    static void requireConnecting(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_connecting_use").isEmpty()) {
+            throw new UnsupportedOperationException("a function that gives the connection needs "
+                + "kmipkit_agility_c 1.5.0 or later, and the library loaded is older");
+        }
+    }
+
     private static MethodHandle function(String name, FunctionDescriptor descriptor) {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);
@@ -384,7 +396,8 @@ final class Native {
         JAVA_INT.withName("version"), MemoryLayout.paddingLayout(4),
         ADDRESS.withName("profile_product"), ADDRESS.withName("profile_version"),
         JAVA_LONG.withName("timeout_ms"), ADDRESS.withName("options"),
-        MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len")).withName("credentials"));
+        MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len")).withName("credentials"),
+        ADDRESS.withName("connect"), ADDRESS.withName("connect_user"));
 
     static final StructLayout STORE_OPTIONS = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_LONG.withName("every_ms"), ADDRESS.withName("floor"),
@@ -746,6 +759,10 @@ final class Native {
         function("kmip_agility_source_kmip", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle SOURCE_CENTRAL =
         function("kmip_agility_source_central", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CONNECTING_USE =
+        function("kmip_agility_connecting_use", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CONNECTING_FAIL =
+        function("kmip_agility_connecting_fail", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle SOURCE_FREE = function("kmip_agility_source_free", ofVoid(ADDRESS));
     static final MethodHandle STORE_NEW =
         function("kmip_agility_store_new", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));

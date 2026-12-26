@@ -258,7 +258,7 @@ func (h *clientHeld) free() {
 	// which the library calls once: in kmip_client_free, or earlier, when
 	// an exchange fails.
 	if h.pool != nil {
-		h.pool.returned()
+		h.pool.returned(h)
 	}
 }
 
@@ -653,18 +653,22 @@ func (c *Client) SendRaw(ctx context.Context, request Request, options *CallOpti
 	return payload, err
 }
 
-// SendOperation asks for an operation of a vendor, one KMIP does not
-// define: operation is its number, 0x80000000 to 0x8FFFFFFF, and payload the
-// fields of its Request Payload, in order. It gives the payload of the
+// SendOperation asks for an operation by its number, with a payload the
+// program writes itself: operation is one of a vendor, 0x80000000 to
+// 0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on, one of KMIP
+// (OperationGet), for a field that its own method does not have; payload has
+// the fields of its Request Payload, in order. It gives the payload of the
 // response as the server sent it: a Response Payload item with its fields.
 //
 // It is a call as any other: the version, the credentials and the header of
 // the connection, with what options says (it may be nil), its errors, its
-// trace. The library cannot know what the operation does, so the request is
-// only sent again (Options.Retry) if nothing of it had been sent. An
-// operation of KMIP is not asked for here but with its own method or
-// SendRaw: another number is an error of kind StatusInvalidRequest, and
-// nothing is sent. From 1.4.0 on.
+// trace. The fields are sent as given: the library checks none of them. An
+// operation of KMIP is sent again (Options.Retry), and its answer compared
+// with the object it named (IdentifierCheck), as its own method does. The
+// library cannot know what one of a vendor does, so that is only sent again if
+// nothing of it had been sent. A number of neither, or an operation the version
+// of the connection does not have, is an error of kind StatusInvalidRequest,
+// and nothing is sent. From 1.4.0 on.
 func (c *Client) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
 	if C.kmipkit_go_send_operation_present() == 0 {
 		return nil, olderThan140("Client.SendOperation")
@@ -691,7 +695,46 @@ func (c *Client) SendOperation(ctx context.Context, operation Operation, payload
 	return answer, err
 }
 
-// vendorPayload is the Request Payload of an operation of a vendor.
+// Exchange sends a whole request message that the program encoded itself, in
+// TTLV, through the connection of the client, and gives the answer in TTLV,
+// whatever it says: to send again a message that was kept, or to see what a
+// server does with one that is not valid.
+//
+// The credentials of the client are not added, nor anything of its header: the
+// message is sent as it is, and the library does not check it. A refusal of the
+// server is an answer as any other, not an error. A connection in JSON or XML
+// translates both. The limits of time and size of the connection hold, a lost
+// one is opened again, and the trace is told. The message is never sent again
+// once it may have reached the server. The request hook is shown it, and lets it
+// go or refuses it: with one that would add fields it is not sent
+// (StatusRefused). Of options, which may be nil, only the time limit and the
+// settings of JSON and XML are for it: anything else is an error of kind
+// StatusInvalidRequest, and nothing is sent. From 1.5.0 on.
+func (c *Client) Exchange(ctx context.Context, message []byte, options *CallOptions) (Secret, error) {
+	if C.kmipkit_go_client_exchange_present() == 0 {
+		return nil, olderThan("1.5.0", "Client.Exchange")
+	}
+	var answer Secret
+	err := c.run(ctx, func(client *C.kmip_client) error {
+		a := newArena()
+		defer a.free()
+		request := a.bytes(message)
+		call := a.call(options)
+		if a.err != nil {
+			return a.err
+		}
+		out := newBuffer()
+		var failure *C.kmip_error
+		if status := C.kmipkit_go_client_exchange(client, request.data, request.len, call, &out, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		answer = takeBuffer(&out)
+		return nil
+	})
+	return answer, err
+}
+
+// vendorPayload is the Request Payload of a payload the program writes.
 func (a *arena) vendorPayload(payload []*Item) *C.kmip_item {
 	return a.item(Structure(TagRequestPayload, payload...))
 }

@@ -15,7 +15,7 @@ reading; nothing is a plan.
 | [Security](security.md) | Application security: threat model, attack surface, fuzzing, `unsafe`, CI checks |
 | [Stack](stack.md) | Application security: how much of the caller's stack a call uses, measured |
 | [Supply chain](supply-chain.md) | Application security, architecture: the dependency tree, building and verifying |
-| [Preparing an audit](audits.md) | Compliance: what PCI DSS, NIS2, DORA, ISO 27002 and the ENS ask, what the library gives and what stays with you; the Cyber Resilience Act |
+| [Preparing an audit](audits.md) | Compliance: what PCI DSS, NIS2, DORA, ISO 27001 and the ENS ask, what the library gives and what stays with you; the evidence; what the project is under the Cyber Resilience Act |
 | [Licensing](licensing.md) | Legal, open-source office: licences, notices, patents, cryptography |
 | [Governance](governance.md) | Third-party risk: maintainer, releases, stability, support, privacy |
 
@@ -84,7 +84,9 @@ reading; nothing is a plan.
   night ([`fuzz.yml`](../../.github/workflows/fuzz.yml),
   [how](security.md#how-it-is-fuzzed)); the files of crypto-agility, a
   package apart, are not fuzzed.
-- **`unsafe`.** Forbidden by the compiler in the library; confined to the
+- **`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few
+  calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the
+  module makes, and a key derivation. Confined, besides, to the
   two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs
   under sanitizers, and to the PKCS#11 module ([the boundary](security.md#unsafe-and-the-boundary-with-other-languages)).
 - **Secrets.** Erased from memory when freed, where the library controls
@@ -174,7 +176,7 @@ the current state is described.
 | An external security audit, a bug bounty | None. [Security](security.md#known-gaps) |
 | A record of vulnerabilities handled | None yet to show. |
 | FIPS 140 validation | None: the module is OpenSSL's. Tests with its FIPS provider, on Linux; what is not an approved service. [FIPS 140](../fips.md) |
-| A statement of conformance to a KMIP profile | None; the OASIS test cases are the evidence. [Adoption](adoption.md#what-it-is-and-what-it-is-not) |
+| A statement of conformance to a KMIP profile | The project's own, for clients, clause by clause and with the test of each; nobody else has checked it. [The KMIP client profiles](../client-profiles.md) |
 | More than two real servers tested | Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](../interop/README.md) |
 | Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server | None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML. |
 | Benchmarks | On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](../performance.md) |
@@ -192,7 +194,7 @@ for a line above:
 |---|---|
 | What the library links | `cargo tree -p kmipkit -e normal --locked` |
 | The licence of each crate | `cargo tree -p kmipkit-ffi -e normal --locked --prefix none --format "{p} {l}"` |
-| That the library has no `unsafe` | `grep -rn "unsafe" crates/kmipkit/src` (only two comments, which say it has none), and `unsafe_code = "forbid"` in `Cargo.toml` |
+| That the library has `unsafe` in one file only | `grep -rnw "unsafe" crates/kmipkit/src` (`module.rs`, and comments), `unsafe_code = "deny"` in `crates/kmipkit/Cargo.toml`, and `cargo xtask check`, which refuses a second file |
 | Every use of cryptographic code | `grep -rn "openssl::" crates/*/src`; Java and .NET hash the long messages they sign ([licensing](licensing.md#cryptography-for-an-export-or-compliance-review)) |
 | That nothing is typed by hand that should be generated | `cargo xtask check`, `cargo xtask codegen --check`, `cargo xtask ffi --check` |
 | That it works on your system | `cargo test --workspace --locked` |

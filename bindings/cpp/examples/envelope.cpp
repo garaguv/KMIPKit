@@ -118,6 +118,16 @@ int main() {
         std::cout << "opened: "
                   << std::string(reinterpret_cast<const char*>(opened.data()), opened.size()) << "\n";
 
+        // The suite 2: the nonces are made inside the cryptographic module. Any
+        // envelope reads both suites. docs/envelope.md says when to use it.
+        Envelope second{key};
+        second.suite(2);
+        const std::vector<std::uint8_t> other = second.seal(
+            client, std::vector<std::uint8_t>(iban.begin(), iban.end()), "table=users;column=iban");
+        std::cout << "with suite 2: "
+                  << envelope.open(client, other, "table=users;column=iban").size()
+                  << " bytes open too\n";
+
         // With another context it does not open.
         try {
             (void)envelope.open(client, sealed, "table=users;column=name");

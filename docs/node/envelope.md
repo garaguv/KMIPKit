@@ -39,6 +39,7 @@ calls running (`await envelope.accept(key)`):
 | `accept: [key]` | `accept(key)`, one key in each call | Also opens data sealed with another KMS key: an older one, after a rotation | Only the envelope's key |
 | `acceptAnyKey: true` | `acceptAnyKey()` | Opens data sealed with any key the client may use | Off |
 | `segmentSize` | `segmentSize(size)` | The size of the segments it seals, 16 bytes to 16 MiB | 64 KiB |
+| `suite` | `suite(number)` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on, in the C library too | 1 |
 | `reuseDataKey: { messages, ms }` | `reuseDataKey(messages, ms)` | One data key for up to so many messages (2^32 at most), for so long. Zero for either turns it off | Off |
 | `reuseDataKeyBytes` | `reuseDataKeyBytes(size)` | How many bytes that data key seals, up to 1 TiB. Zero turns the reuse off | 1 GiB |
 | `cacheDataKeys: { entries, ms }` | `cacheDataKeys(entries, ms)` | Keeps so many opened data keys, each for so long. Zero for either turns it off | Off |
@@ -84,7 +85,9 @@ await envelope.close();
 
 The target is written to a new file beside it and renamed at the end: whole
 or not at all. When opening, only its owner can read that file (on Unix), and
-a failure leaves the target as it was.
+a failure leaves the target as it was. One
+failure comes later, on Unix: the rename that cannot be written to the disk.
+Its error says that the target was replaced ([more](../envelope.md#files)).
 
 ### Streams
 

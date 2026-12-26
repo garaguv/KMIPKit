@@ -357,10 +357,12 @@ func (i *Item) DescribeNaming(naming *Naming) (string, error) {
 
 // olderThan140 is the error of what came with kmipkit_c 1.4.0, with an older
 // library.
-func olderThan140(what string) *Error {
+func olderThan140(what string) *Error { return olderThan("1.4.0", what) }
+
+func olderThan(release, what string) *Error {
 	return &Error{
 		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library is older than " + what + ": use kmipkit_c 1.4.0 or later",
+		Message:        libraryPrefix + "the C library is older than " + what + ": use kmipkit_c " + release + " or later",
 		NothingWasSent: true,
 	}
 }

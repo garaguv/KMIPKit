@@ -113,7 +113,7 @@ or `Retry.of(attempts, delay)` for the usual case.
 | `attempts` | | How many more times, at most. 0 is never, whatever the others say: the [log](diagnostics.md) warns if one is given. |
 | `delay` | | The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused. |
 | `backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
-| `maxDelay` | null, which means 30 seconds | The longest wait, however much it has grown. |
+| `maxDelay` | null, which means 30 seconds | The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one. |
 | `also` | an empty list | Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read. |
 
 A negative number or duration is refused with `IllegalArgumentException`.
@@ -146,6 +146,8 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 | `cipherList(String)` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |
 | `cipherSuites(String)` | OpenSSL's | The TLS 1.3 cipher suites, in OpenSSL's format. |
 | `groups(String)` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
+| `signatureAlgorithms(String)` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `crlFile(Path)` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 
 ## Server compatibility
 
@@ -385,9 +387,10 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 for the twelve of `Settings` at once, which return the
 batch ([batches](batches.md#the-settings-of-a-batch)). It has
 no `valuesAsGiven`: a request that needs it is sent alone.
-`extensions(Receipt, List)` gives fields of a vendor to one of its requests. One setter is
+`extensions(Receipt, List)` gives fields of a vendor to one of its requests. Two setters are
 the batch's alone: `onError(int)`, what the server does with the rest when a
-request fails
+request fails, and `keepPayloads(boolean)`, off by default, whether
+`BatchResults.payload` gives the payload of every answer, from 1.5.0 on
 ([each request has its own outcome](batches.md#each-request-has-its-own-outcome)).
 Each of the settings comes before
 the connection's for the batch's message, adds to those given before, and

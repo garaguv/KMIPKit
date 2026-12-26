@@ -197,6 +197,7 @@ which is how a binding finds its own object again. It is called `user`, or
 | `kmip_trace_function` | The thread that makes the request. With a pool: any thread that uses it, perhaps several at once. With an asynchronous pool: the pool's thread. | The client or the pool is freed (1). |
 | `kmip_request_hook` | As a trace. With an asynchronous pool, also the thread inside `kmip_async_request_validate` or `kmip_async_request_preview`. | As a trace (1). |
 | `kmip_completion`, `kmip_batch_completion` | The asynchronous pool's thread, once per request accepted. | It has been called. |
+| `kmip_async_client_completion` | The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`. | It has been called. |
 | `exchange` and `close` of a `kmip_transport` | The thread that uses the client. | `close` has been called. |
 | `exchange` and `close` of a `kmip_async_transport` | The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`. | `close` has been called (2). |
 | `on_put`, `on_notify`, `on_query`, `on_message` of a `kmip_handler` | The thread inside `kmip_connection_serve`, `kmip_client_serve` or `kmip_respond`. | That call returns. |

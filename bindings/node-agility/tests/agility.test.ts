@@ -37,7 +37,14 @@ import { Arena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
 import { identifierOf, verdictOf } from '../src/guard.ts';
-import type { CentralOptions, Change, ClientReport, Finding, KeySignature } from '../src/index.ts';
+import type {
+  CentralOptions,
+  Change,
+  ClientReport,
+  ConnectionFunction,
+  Finding,
+  KeySignature,
+} from '../src/index.ts';
 import * as agility from '../src/index.ts';
 import {
   AgilityError,
@@ -565,6 +572,122 @@ test('a policy kept in a KMS', async () => {
   assert.throws(() => Source.central(both), TypeError);
   const wrong = { ...https, credentials: [Item.text(Tag.USERNAME, 'not a credential')] };
   assert.throws(() => Source.central({ options: wrong }), /connection\.credentials/);
+});
+
+test('a function gives each connection', async () => {
+  const name = 'asked-each-time';
+  const client = await Client.connect(options(server));
+  await client.register(
+    Item.structure(
+      Tag.OPAQUE_OBJECT,
+      Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+      Item.bytes(
+        Tag.OPAQUE_DATA_VALUE,
+        Buffer.from(version(5, 'DES').replace('name: payments', `name: ${name}`)),
+      ),
+    ),
+    { name },
+  );
+  await client.close();
+  const good = {
+    host: 'localhost',
+    port: server.tls,
+    caFile: server.file('ca.pem'),
+    certificatePem: readFileSync(server.file('client.pem')),
+    keyPem: readFileSync(server.file('client-encrypted.key')),
+    keyPassphrase: 'kmipkit test passphrase',
+  };
+  // What the program has each time: the password, the host and the certificate change.
+  const turns: [turn: () => unknown, why: RegExp | null][] = [
+    [
+      () => {
+        throw new Error('the vault\0is closed');
+      },
+      /the function that gives the connection failed: the vault is closed/,
+    ],
+    [() => Promise.reject(new Error('no answer')), /connection failed: no answer/],
+    [() => undefined, /cannot connect/],
+    [() => ({ options: { ...good, keyPassphrase: 'of yesterday' } }), /cannot connect/],
+    [() => ({ options: { ...good, crlFile: 'no-such.crl' } }), /no-such\.crl/],
+    [() => connection(server, 1), /cannot connect/],
+    [
+      async () => {
+        // It would wait for itself.
+        for (const use of [
+          () => store.refresh(),
+          () => store.guard(),
+          () => store.close(),
+          () => store.checkWith('x', connection(server, 1)),
+        ]) {
+          await assert.rejects(use, { code: 'ERR_KMIP_REENTRANT' });
+        }
+        return { options: good };
+      },
+      null,
+    ],
+  ];
+  let calls = 0;
+  const ofNow = (() => turns[calls++]![0]()) as ConnectionFunction;
+  const store = closing(new Store(Source.kmip(ofNow, [name])));
+  assert.equal(calls, 0);
+  for (const [at, [, why]] of turns.entries()) {
+    if (why === null) assert.equal(serial(await store.guard()), 5);
+    else {
+      const error = await failed(() => store.guard(), AgilityStatus.UNAVAILABLE);
+      assert.match(error.message, why);
+    }
+    assert.equal(calls, at + 1);
+  }
+  // A source no store took asks nothing.
+  Source.central(ofNow).dispose();
+  assert.equal(calls, turns.length);
+});
+
+test('a store that is closed while it asks for a connection', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const central = await started(where);
+  let calls = 0;
+  let ended = 0;
+  const store = new Store(
+    Source.central(async () => {
+      calls += 1;
+      // The second is the one on which it listens, on a thread of the library.
+      if (calls === 2) await new Promise((resolve) => setTimeout(resolve, 300));
+      ended += 1;
+      return connection(server, central.port);
+    }),
+  );
+  await store.guard();
+  await until(() => calls === 2);
+  assert.equal(ended, 1);
+  await store.close();
+  assert.deepEqual([calls, ended], [2, 2]);
+
+  // One that has not started when the store begins to close fails, and is not run.
+  let asked = false;
+  const closed = new Store(
+    Source.central(() => {
+      asked = true;
+      return connection(server, central.port);
+    }),
+  );
+  const guard = closed.guard();
+  const refused = assert.rejects(guard, /the store is closed/);
+  await closed.close();
+  await refused;
+  assert.equal(asked, false);
+});
+
+test('a library that does not ask for a connection says so', (t) => {
+  const opened = library() as { has(needs: string): boolean };
+  const { has } = opened;
+  t.mock.method(opened, 'has', (release: string) => release !== '1.5.0' && has(release));
+  assert.throws(() => Source.central(() => connection(server, 1)), {
+    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
+  });
+  Source.central(connection(server, 1)).dispose();
 });
 
 test('the central server gives its policies to a store', async () => {

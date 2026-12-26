@@ -20,6 +20,7 @@ checks that the code agrees with itself is of little value.
 | Server-to-client tests | `s2c::respond` as a pure function (unit tests in `src/s2c/tests.rs`), and the two ways requests arrive, over real connections: on the client's connection after exchanging roles, and on a listener over TLS and HTTPS in every encoding. The server's part is played by this library's own client. | `crates/kmipkit/tests/s2c.rs` |
 | Interoperability | A real server. Opt-in, because it needs one: see [interop.md](interop.md). Three [have been tested](interop/README.md). | `crates/kmipkit/tests/interop.rs` |
 | OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 592 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
+| Client profiles | The library's client sends, with its typed requests, the mandatory OASIS cases of each client profile of KMIP Profiles, over TLS set as their authentication suites ask, and what it offers in the handshake is only what those list ([client-profiles.md](client-profiles.md)). `cargo xtask check` fails if that page names a test or a case that does not exist. | `crates/kmipkit-oasis-player/tests/client_profiles.rs` |
 | Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
 
 ## Specification examples
@@ -147,7 +148,8 @@ cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs
 It writes `ca.pem`, `client.pem`, `client.key`, `server.pem` and
 `server.key` in that directory, and `client-encrypted.key`, the client's
 key encrypted with the passphrase `kmipkit test passphrase` (for the tests
-of the key passphrase setting), prints `ready <TLS port> <HTTPS port>`
+of the key passphrase setting), and two revocation lists, `ca.crl`, with nothing in it, and
+`revoked.crl`, with the server's certificate, prints `ready <TLS port> <HTTPS port>`
 (KMIP 2.1 in TTLV over TLS on the first; KMIP 3.0 and 2.1 over HTTPS on the
 second), and answers each line it reads on its standard input with
 `stored <n>`, the number of objects it holds, so that a test can tell it
@@ -230,6 +232,10 @@ That server also signs *Digested Data* and decrypts with RSA-OAEP. To `verify <h
 the signature, for the tests of [keys of the platform](platform-keys.md) in C and C++,
 which have nothing else to do it with. To `digests` it answers `digests <n>`: how many
 digests that server has been asked to sign, and not messages.
+
+To the line `envelope` it answers `envelope <port>`: the port of a new server that has the KMS key
+of the [vectors of suite 2](envelope/format.md#test-vectors) and encrypts for real, so that every
+language opens them.
 
 To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
 wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the
@@ -531,8 +537,9 @@ is released (`kubernetes-build.yml`, the same way) and tried in a cluster made w
 kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 [PKCS#11 module](pkcs11.md#how-it-is-tested): its file for each platform, built as it
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
-OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; and, as a provider of
-OpenSSL, in Python and Node.js on Linux, macOS and Windows.
+OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; as a provider of
+OpenSSL, in Python and Node.js on Linux, macOS and Windows; and the one for Linux that links the
+system's OpenSSL, without and with [OpenSSL's FIPS provider](fips.md#how-it-is-tested).
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above

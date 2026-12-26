@@ -93,7 +93,7 @@ public sealed class Receipt<TResponse> : Receipt where TResponse : Response
     }
 }
 
-/// <summary>The receipt of an operation of a vendor in a batch (<see cref="Batch.AddOperation"/>): its answer is read with <see cref="BatchResults.Payload"/>.</summary>
+/// <summary>The receipt of an operation added by its number (<see cref="Batch.AddOperation"/>): its answer is read with <see cref="BatchResults.Payload"/>.</summary>
 public sealed class OperationReceipt : Receipt
 {
     internal OperationReceipt(nuint number, uint operation)
@@ -115,6 +115,7 @@ public sealed class Batch : IDisposable
     private readonly Client? _client;
     private readonly AsyncPool? _pool;
     private readonly List<Receipt> _waiting = new();
+    private bool _keepPayloads;
 
     internal Batch(nint handle, Client? client, AsyncPool? pool)
     {
@@ -231,6 +232,17 @@ public sealed class Batch : IDisposable
         return this;
     }
 
+    /// <summary>
+    /// Whether <see cref="BatchResults.Payload"/> gives the payload of every answer of the batch, those
+    /// <see cref="BatchResults.Get"/> reads too. Off by default, as each is then kept twice: without it, only that of an
+    /// operation given by its number and of an answer that could not be read. From 1.5.0 on.
+    /// </summary>
+    public Batch WithKeepPayloads(bool keep)
+    {
+        _keepPayloads = keep;
+        return this;
+    }
+
     /// <summary>Applies all non-null settings from <paramref name="settings"/> to this batch message.</summary>
     public Batch WithSettings(Settings settings) => ApplyCall(new Call().WithSettings(settings));
 
@@ -253,9 +265,10 @@ public sealed class Batch : IDisposable
     }
 
     /// <summary>
-    /// Adds a request of an operation of a vendor, 0x80000000 to 0x8FFFFFFF, with the fields of its payload, as
-    /// <see cref="Client.SendOperation"/> takes it. Its answer is read with <see cref="BatchResults.Payload"/>. From
-    /// 1.4.0 on.
+    /// Adds a request of an operation by its number, of a vendor or of KMIP, with the fields of its payload, as
+    /// <see cref="Client.SendOperation"/> takes it. Its answer is read with <see cref="BatchResults.Payload"/>. An
+    /// operation the version of the connection does not have fails when the batch is sent, before anything is. From 1.4.0
+    /// on; the number of an operation of KMIP, from 1.5.0 on.
     /// </summary>
     public unsafe OperationReceipt AddOperation(uint operation, IReadOnlyList<Item> payload)
     {
@@ -345,7 +358,7 @@ public sealed class Batch : IDisposable
             nint resultsPtr = *(nint*)outPtr;
             try
             {
-                return BatchResults.Read(resultsPtr, sent);
+                return BatchResults.Read(resultsPtr, sent, _keepPayloads);
             }
             finally
             {
@@ -371,7 +384,7 @@ public sealed class Batch : IDisposable
         return _lock.Use(h =>
         {
             var sent = new List<Receipt>(_waiting);
-            return _pool.SendBatchAsync(h, sent, () => _waiting.Clear(), cancellationToken);
+            return _pool.SendBatchAsync(h, sent, _keepPayloads, () => _waiting.Clear(), cancellationToken);
         });
     }
 
@@ -393,7 +406,7 @@ public sealed class Batch : IDisposable
 public sealed class BatchResults
 {
     private readonly Dictionary<Receipt, object> _outcomes;
-    /// <summary>Of the responses that could not be read.</summary>
+    /// <summary>Of the responses that could not be read, and of all with <see cref="Batch.WithKeepPayloads"/>.</summary>
     private readonly Dictionary<Receipt, object> _payloads;
     private readonly byte[]? _rawTtlv;
     private readonly byte[]? _rawJson;
@@ -415,7 +428,7 @@ public sealed class BatchResults
         _rawXml = rawXml;
     }
 
-    internal static BatchResults Read(nint resultsPtr, IReadOnlyList<Receipt> receipts)
+    internal static BatchResults Read(nint resultsPtr, IReadOnlyList<Receipt> receipts, bool keepPayloads)
     {
         var outcomes = new Dictionary<Receipt, object>(receipts.Count);
         var payloads = new Dictionary<Receipt, object>();
@@ -423,7 +436,7 @@ public sealed class BatchResults
         foreach (var receipt in receipts)
         {
             object outcome = outcomes[receipt] = receipt.ReadOutcome(resultsPtr);
-            if (given && outcome is KmipException && receipt is not OperationReceipt)
+            if (given && (keepPayloads || outcome is KmipException) && receipt is not OperationReceipt)
             {
                 payloads[receipt] = receipt.ReadPayload(resultsPtr);
             }
@@ -450,13 +463,13 @@ public sealed class BatchResults
     }
 
     /// <summary>
-    /// The payload of the answer to an operation of a vendor, or of a response that <see cref="Get"/> cannot read, as
-    /// the server sent it: a <em>Response Payload</em> item with every field it has. Throws the
-    /// <see cref="KmipException"/> of a request the server refused, as <see cref="Get"/>. From 1.4.0 on.
+    /// The payload of the answer to a request of <see cref="Batch.AddOperation"/>, or of a response that
+    /// <see cref="Get"/> cannot read, as the server sent it: a <em>Response Payload</em> item with every field it has.
+    /// With <see cref="Batch.WithKeepPayloads"/>, of any answer. Throws the <see cref="KmipException"/> of a request the
+    /// server refused, as <see cref="Get"/>. From 1.4.0 on.
     /// </summary>
     /// <exception cref="ArgumentException">
-    /// The receipt is of another batch, or the response was read: <see cref="Client.SendRaw"/> gives the payload of
-    /// one request alone.
+    /// The receipt is of another batch, or the response was read and the batch was not told to keep the payloads.
     /// </exception>
     public Item Payload(Receipt receipt)
     {
@@ -464,7 +477,7 @@ public sealed class BatchResults
         ArgumentNullException.ThrowIfNull(receipt);
         return Of(_payloads.ContainsKey(receipt) ? _payloads : _outcomes, receipt) as Item
             ?? throw new ArgumentException(
-                $"the response of {receipt} was read: Get gives it, and Client.SendRaw the payload of a request sent alone",
+                $"the response of {receipt} was read: Get gives it; to have its payload too, Batch.WithKeepPayloads before sending",
                 nameof(receipt));
     }
 

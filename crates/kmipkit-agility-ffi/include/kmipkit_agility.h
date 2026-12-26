@@ -2191,9 +2191,35 @@ static inline kmip_status kmip_agility_verify_dual(
 /* ---- the store ---- */
 
 /**
- * How a store connects to a KMIP server or a central server: `options`, or
- * the fields before it, which are those of TTLV over mutual TLS with the
- * certificate in files.
+ * A connection a store is about to open, lent to the program's function,
+ * which says it: with kmip_agility_connecting_use, or why there is none,
+ * with kmip_agility_connecting_fail. Only during that call.
+ */
+typedef struct kmip_agility_connecting kmip_agility_connecting;
+
+/**
+ * Called with the `connect_user` of a kmip_agility_connection for each
+ * connection that a store opens, or that a check a central server asks for
+ * does, on the thread that opens it: the program's
+ * (kmip_agility_store_refresh, the first kmip_agility_store_guard) or one of
+ * the library's, maybe two at once. So it must be safe to call from several
+ * threads. The call says the connection of that moment: the password, the
+ * certificate or the host may be others than the last time.
+ *
+ * It may take its time (to ask a vault), but it has to return: the store
+ * waits for it, and so do a refresh, kmip_agility_store_free and the
+ * kmip_agility_store_check_with that replaces it. The time limits of the
+ * connection do not count it: they start when it returns. It cannot wait for
+ * itself: in it, a refresh or a guard of the store whose source it is, and
+ * kmip_agility_store_check_with, are KMIP_STATUS_INVALID_ARGUMENT.
+ * It must not free the store.
+ */
+typedef void (*kmip_agility_connect_function)(void *user, kmip_agility_connecting *connecting);
+
+/**
+ * How a store connects to a KMIP server or a central server: `connect`, a
+ * function that says it each time; `options`; or the fields before it, which
+ * are those of TTLV over mutual TLS with the certificate in files.
  */
 typedef struct kmip_agility_connection {
     /** sizeof(kmip_agility_connection): set by its _INIT macro. */
@@ -2237,6 +2263,23 @@ typedef struct kmip_agility_connection {
      * for none.
      */
     kmip_bytes credentials;
+    /**
+     * The function that says each connection when it is opened, in place of
+     * every other field: for a password, a certificate in memory or a host
+     * that changes while the store lives. It is not called now, but by the
+     * first kmip_agility_store_guard, so what is wrong with the connection it
+     * gives is told there. Null for none. A library older than 1.5.0 does not
+     * know this field, and refuses it.
+     */
+    kmip_agility_connect_function connect;
+    /**
+     * What `connect` is called with. It must live until
+     * kmip_agility_source_free or kmip_agility_store_free returns, or, given
+     * to kmip_agility_store_check_with, until that returns for another
+     * connection of the same name: from then on `connect` is called no more,
+     * on any thread.
+     */
+    void *connect_user;
 } kmip_agility_connection;
 
 /** A kmip_agility_connection ready to be filled. */
@@ -2246,6 +2289,32 @@ typedef struct kmip_agility_connection {
 #else
 #define KMIP_AGILITY_CONNECTION_INIT { .size = sizeof(kmip_agility_connection) }
 #endif
+
+/**
+ * Connects as `connection` says: `options`, or the fields before it, but not
+ * another `connect`. It is copied before this returns, so the function may
+ * free, and wipe, what it points to. If it cannot be used, this fails with
+ * KMIP_STATUS_INVALID_ARGUMENT and the store does not connect, for the same
+ * reason. Of several calls, of this and of kmip_agility_connecting_fail, the
+ * last one counts.
+ */
+kmip_status kmip_agility_connecting_use(
+    kmip_agility_connecting *connecting,
+    const kmip_agility_connection *connection,
+    kmip_agility_error **error);
+
+/**
+ * Does not connect, for `reason` (UTF-8, required), which the store tells as
+ * it tells that a server cannot be reached: in the error of the first guard,
+ * in the change KMIP_AGILITY_CHANGE_UNAVAILABLE and in the logs. So it has no
+ * secret. A central server is never told it. A function
+ * that calls neither this nor kmip_agility_connecting_use does not connect
+ * either.
+ */
+kmip_status kmip_agility_connecting_fail(
+    kmip_agility_connecting *connecting,
+    const char *reason,
+    kmip_agility_error **error);
 
 /**
  * Loads the server profile in the file `path` (docs/profiles/format.md) into
@@ -2274,8 +2343,8 @@ kmip_status kmip_agility_source_folder(
 /**
  * A KMIP server: the `count` policies `names`, each the Opaque Object
  * whose Name it is. The store connects as `connection` says, with a
- * connection of its own (copied now), again after a failure. With no
- * names, the first kmip_agility_store_guard fails
+ * connection of its own (copied now; its `connect` is called each time),
+ * again after a failure. With no names, the first kmip_agility_store_guard fails
  * (KMIP_AGILITY_STATUS_UNAVAILABLE): nothing is read.
  */
 kmip_status kmip_agility_source_kmip(
@@ -2501,7 +2570,10 @@ static inline kmip_status kmip_agility_policy_check(
  * Lets a central server check the KMS of `connection` (copied now), under
  * `name`: the store opens the connection for each check, on a thread of
  * its own, and the server is told `name`, what the KMS says it is and what
- * it can do. The same name again replaces it. Only a store of
+ * it can do. The same name again replaces it: this then waits for a call of
+ * the old `connect` in progress, which is called no more once this returns,
+ * so a listener cannot do it, nor a `connect` register any
+ * (KMIP_STATUS_INVALID_ARGUMENT). Only a store of
  * kmip_agility_source_central is ever asked; one that registers none
  * answers that it has none.
  */

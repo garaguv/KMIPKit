@@ -94,17 +94,17 @@ func getStructures[T, CT any, P structureOfC[T, CT]](first **CT, count C.size_t)
 	return out
 }
 
-// int32OrNil is a number that is absent if 0.
-func (a *arena) int32OrNil(value int32) *C.int32_t {
-	if value == 0 {
+// int32OrNil is a number that is absent if 0, unless isZero says it is there.
+func (a *arena) int32OrNil(value int32, isZero bool) *C.int32_t {
+	if value == 0 && !isZero {
 		return nil
 	}
 	return a.optionalInt32(&value)
 }
 
-func int32OrZero(value *C.int32_t) int32 {
+func int32OrZero(value *C.int32_t) (number int32, isZero bool) {
 	if value == nil {
-		return 0
+		return 0, false
 	}
-	return int32(*value)
+	return int32(*value), *value == 0
 }

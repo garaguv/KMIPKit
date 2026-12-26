@@ -599,6 +599,61 @@ setting of its own, written whole or built by a shortcut, goes through
 `PreviewRequest(request, options)` take the same options
 ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 
+## A payload you write yourself
+
+`client.SendOperation` takes the number of an operation of KMIP, from 1.5.0 on,
+and the fields of its *Request Payload* as you write them: for a field that its
+own request does not have. The payload of the answer comes back as an item,
+unread:
+
+```go
+func getUnread(ctx context.Context, client *kmipkit.Client, key string) error {
+	answer, err := client.SendOperation(ctx, kmipkit.OperationGet,
+		[]*kmipkit.Item{kmipkit.Text(kmipkit.TagUniqueIdentifier, key)}, nil)
+	if err != nil {
+		return err
+	}
+	fmt.Println(answer.Child(kmipkit.TagSymmetricKey))
+	return nil
+}
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own request: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are a
+`StatusInvalidRequest`, and nothing is sent. `AsyncPool.GoOperation` does it
+without waiting, and `Batch.AddOperation` in a batch, whose answer
+`BatchResults.Payload` gives.
+
+## A message already encoded
+
+`client.Exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to
+send again a message that was kept, or to see what a server does with one that
+is not valid. From 1.5.0 on.
+
+```go
+func sendKept(ctx context.Context, client *kmipkit.Client, message []byte) (*kmipkit.Item, error) {
+	answer, err := client.Exchange(ctx, message, &kmipkit.CallOptions{ExchangeTimeout: 10 * time.Second})
+	if err != nil {
+		return nil, err
+	}
+	return kmipkit.Decode(kmipkit.EncodingTTLV, answer)
+}
+```
+
+**The credentials of the client are not added**: the message has to have its
+own, or the server has to know the client by its certificate. The message is
+sent as it is, and the answer is not judged: a refusal of the server is an
+answer as any other, not an error. What is of the connection holds: its limits
+of size, its time limits (`CallOptions.ExchangeTimeout` for this message), its
+encoding (a connection in JSON or XML translates the two), opening it again when
+it was lost, and the trace. A message that may have reached the server is never
+sent again. The [request hook](request-hook.md) is shown it, and lets it go or
+refuses it. `AsyncPool.GoExchange` does it without waiting.
+
 ## Payloads the library does not read
 
 A server that does not follow KMIP may answer something the response struct

@@ -140,6 +140,57 @@ mod crates_kmipkit_readme_3 {
     }
 }
 
+/// `docs/client-profiles.md`, example 1.
+#[rustfmt::skip]
+mod docs_client_profiles_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Client;
+        use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+
+        let tls = TlsConfig::new()
+            .ca_file("ca.pem")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256");
+        let client = Client::builder("kms.example.com").tls(tls).connect()?;
+        Ok(())
+    }
+}
+
+/// `docs/client-profiles.md`, example 2.
+#[rustfmt::skip]
+mod docs_client_profiles_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut handler = AnyHandler;
+        use kmipkit::Version;
+        use kmipkit::protocol::operations::{ProfileInformation, QueryRequest, QueryResponse};
+        use kmipkit::s2c::default_query;
+        use kmipkit::spec::{ProfileName, QueryFunction};
+
+        /// For the `on_query` of the handler.
+        fn with_profiles(query: &QueryRequest, version: Version) -> QueryResponse {
+            let mut answer = default_query(query, version);
+            if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
+                answer.profile_information = vec![ProfileInformation {
+                    profile_name: ProfileName::BaselineClient.into(),
+                    profile_version: None,
+                    server_uri: None,
+                    server_port: None,
+                }];
+            }
+            answer
+        }
+        Ok(())
+    }
+}
+
 /// `docs/envelope.md`, example 1.
 #[rustfmt::skip]
 mod docs_envelope_1 {
@@ -710,6 +761,30 @@ mod docs_rust_connecting_8 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
+        let tls = TlsConfig::new().signature_algorithms("ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256");
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 9.
+#[rustfmt::skip]
+mod docs_rust_connecting_9 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let tls = TlsConfig::new().ca_file("ca.pem").crl_file("ca.crl");
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 10.
+#[rustfmt::skip]
+mod docs_rust_connecting_10 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         use kmipkit::transport::Encoding;
 
@@ -723,9 +798,9 @@ mod docs_rust_connecting_8 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 9.
+/// `docs/rust/connecting.md`, example 11.
 #[rustfmt::skip]
-mod docs_rust_connecting_9 {
+mod docs_rust_connecting_11 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -752,9 +827,9 @@ mod docs_rust_connecting_9 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 10.
+/// `docs/rust/connecting.md`, example 12.
 #[rustfmt::skip]
-mod docs_rust_connecting_10 {
+mod docs_rust_connecting_12 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -773,9 +848,9 @@ mod docs_rust_connecting_10 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 11.
+/// `docs/rust/connecting.md`, example 13.
 #[rustfmt::skip]
-mod docs_rust_connecting_11 {
+mod docs_rust_connecting_13 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -789,9 +864,9 @@ mod docs_rust_connecting_11 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 12.
+/// `docs/rust/connecting.md`, example 14.
 #[rustfmt::skip]
-mod docs_rust_connecting_12 {
+mod docs_rust_connecting_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -808,9 +883,9 @@ mod docs_rust_connecting_12 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 13.
+/// `docs/rust/connecting.md`, example 15.
 #[rustfmt::skip]
-mod docs_rust_connecting_13 {
+mod docs_rust_connecting_15 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -822,9 +897,9 @@ mod docs_rust_connecting_13 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 14.
+/// `docs/rust/connecting.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_connecting_14 {
+mod docs_rust_connecting_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -834,9 +909,9 @@ mod docs_rust_connecting_14 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 15.
+/// `docs/rust/connecting.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_connecting_15 {
+mod docs_rust_connecting_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -853,9 +928,9 @@ mod docs_rust_connecting_15 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 16.
+/// `docs/rust/connecting.md`, example 18.
 #[rustfmt::skip]
-mod docs_rust_connecting_16 {
+mod docs_rust_connecting_18 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -871,9 +946,9 @@ mod docs_rust_connecting_16 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 17.
+/// `docs/rust/connecting.md`, example 19.
 #[rustfmt::skip]
-mod docs_rust_connecting_17 {
+mod docs_rust_connecting_19 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -884,9 +959,9 @@ mod docs_rust_connecting_17 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 18.
+/// `docs/rust/connecting.md`, example 20.
 #[rustfmt::skip]
-mod docs_rust_connecting_18 {
+mod docs_rust_connecting_20 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -904,9 +979,9 @@ mod docs_rust_connecting_18 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 19.
+/// `docs/rust/connecting.md`, example 21.
 #[rustfmt::skip]
-mod docs_rust_connecting_19 {
+mod docs_rust_connecting_21 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1149,6 +1224,21 @@ mod docs_rust_diagnostics_5 {
             if let Some(answer) = error.unread_answer() {
                 eprintln!("the server answered:\n{}", answer.text().as_str());
             }
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/diagnostics.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_diagnostics_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let state = kmipkit::fips_state();
+        println!("FIPS module in use: {}, {}", state.in_use, state.openssl_version);
+        if let (Some(name), Some(version)) = (&state.provider_name, &state.provider_version) {
+            println!("{name} {version}"); // OpenSSL FIPS Provider 3.5.9
         }
         Ok(())
     }
@@ -6616,6 +6706,47 @@ mod docs_rust_requests_4 {
     }
 }
 
+/// `docs/rust/requests.md`, example 5.
+#[rustfmt::skip]
+mod docs_rust_requests_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::spec::{Enumeration, Operation, Tag};
+        use kmipkit::ttlv::{Ttlv, Value};
+
+        let named = Ttlv::new(Tag::UniqueIdentifier, Value::TextString(key.to_string()));
+        let answer =
+            client.send_operation(Operation::Get.value(), vec![named], &CallOptions::new())?;
+        let object = answer.child(Tag::SymmetricKey);
+        Ok(())
+    }
+}
+
+/// `docs/rust/requests.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+        use kmipkit::spec::Operation;
+        use kmipkit::ttlv;
+
+        let query = RequestBatchItem::new(Operation::Query, vec![]);
+        let message = RequestMessage::new(client.version(), vec![query]).encode()?;
+        let answer = client.exchange_message(&ttlv::encode(&message)?, &CallOptions::new())?;
+        let answer = ttlv::decode(&answer)?;
+        Ok(())
+    }
+}
+
 /// `docs/rust/safety.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_safety_1 {
@@ -7426,6 +7557,31 @@ mod docs_secrets_1 {
         let plaintext = client.decrypt(&id, ciphertext).send()?.data.unwrap();
         plaintext.len();                               // reads like a Vec<u8>
         let copy = plaintext.to_vec();                 // a copy: yours to erase
+        Ok(())
+    }
+}
+
+/// `docs/tls-recipes.md`, example 1.
+#[rustfmt::skip]
+mod docs_tls_recipes_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Client;
+        use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+
+        let tls = TlsConfig::new()
+            .ca_file("ca.pem")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384")
+            .groups("SecP384r1MLKEM1024")
+            .signature_algorithms("ecdsa_secp384r1_sha384");
+        let client = Client::builder("kms.example.com").tls(tls).connect()?;
+        println!("{:?}", client.tls_details()); // the version, the suite and the group agreed on
         Ok(())
     }
 }

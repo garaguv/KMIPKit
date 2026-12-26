@@ -35,7 +35,7 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::time::{Duration, Instant};
 
-use super::core::{as_structure, vendor_operation};
+use super::core::{as_structure, operation_numbered};
 use super::header::HeaderFields;
 use super::identifiers::{self, Named};
 use super::{Client, Error, IdentifierCheck, Sent, Settings, UnreadableAttributes, result};
@@ -207,16 +207,19 @@ impl<'c, C> Batch<'c, C> {
         Ok(self.push(O::OPERATION.into(), payload))
     }
 
-    /// Adds a request of an operation of a vendor, with the fields of its
-    /// payload: what [`Client::send_operation`] is for one request. Its
-    /// answer is read with [`BatchResults::payload`]. Fails if `number` is
-    /// not one of a vendor, 0x80000000 to 0x8FFFFFFF.
+    /// Adds a request of an operation by its number, with the fields of its
+    /// payload as the program writes them: what [`Client::send_operation`] is
+    /// for one request. Its answer is read with [`BatchResults::payload`].
+    /// The number is one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
+    /// 1.5.0 on, of KMIP: fails if it is of neither. One the KMIP version of
+    /// the connection does not have fails when the batch is sent, before
+    /// anything is.
     pub fn add_operation(
         &mut self,
         number: u32,
         payload: Vec<Ttlv>,
     ) -> Result<Receipt<Ttlv>, Error> {
-        Ok(self.push(vendor_operation(number)?, payload))
+        Ok(self.push(operation_numbered(number)?, payload))
     }
 
     fn push<O>(
@@ -504,8 +507,8 @@ impl BatchResults {
     /// The payload of the response to the request `receipt` was given for,
     /// as the server sent it, or why there is none, as
     /// [`get`](BatchResults::get) says it: a *Response Payload* structure
-    /// with every field it has. It is how the answer to an operation of a
-    /// vendor is read ([`Batch::add_operation`]); for any other request, it
+    /// with every field it has. It is how the answer to a request of
+    /// [`Batch::add_operation`] is read; for any other request, it
     /// is what [`Client::send_raw`] is for one alone.
     pub fn payload<O>(&self, receipt: &Receipt<O>) -> Result<Ttlv, Error> {
         self.read(receipt, |item| {

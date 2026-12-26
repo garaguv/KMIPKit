@@ -1,11 +1,14 @@
 #include "kmipkit/agility/store.hpp"
 
+#include <algorithm>
 #include <cstddef>
+#include <exception>
 #include <thread>
 #include <utility>
 
 #include "detail/access.hpp"
 #include "detail/call.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 namespace kmipkit::agility {
@@ -34,25 +37,114 @@ std::shared_ptr<kmip_agility_store> pointer(const std::shared_ptr<StoreState>& s
     return live(state)->handle.get();
 }
 
+/// In `calling()`, a function that gives a connection: no slot has this number.
+constexpr std::uintptr_t kAsking = 0;
+
+/// Says that this thread is in one.
+struct InAsking {
+    InAsking() { calling().push_back(kAsking); }
+    InAsking(const InAsking&) = delete;
+    InAsking& operator=(const InAsking&) = delete;
+    ~InAsking() noexcept { calling().pop_back(); }
+};
+
+/// Why the program gave no connection. A reason that cannot be read fails it all the same.
+void not_connecting(kmip_agility_connecting* connecting, const char* why) noexcept {
+    try {
+        const std::string whole = std::string("the function that gives the connection failed: ") + why;
+        connecting_functions().fail(connecting, whole.c_str(), nullptr);
+    } catch (...) {
+        connecting_functions().fail(connecting, nullptr, nullptr);
+    }
+}
+
+extern "C" void kmipkit_agility_cpp_connect(void* user, kmip_agility_connecting* connecting) {
+    try {
+        const Connection connection = [&] {
+            const InAsking inside;
+            return static_cast<const Asking*>(user)->function();
+        }();
+        with_connection(connection, [&](const kmip_agility_connection* given) {
+            call_c([&](auto error) { return connecting_functions().use(connecting, given, error); });
+        });
+    } catch (const std::exception& failure) {
+        not_connecting(connecting, failure.what());
+    } catch (...) {
+        not_connecting(connecting, "it threw what is not a std::exception");
+    }
+}
+
+/// `function` as the library calls it.
+std::shared_ptr<Asking> asking_of(ConnectionFunction function) {
+    if (!function) {
+        fail(Status::InvalidArgument, "the function that gives the connection is empty");
+    }
+    if (connecting_functions().use == nullptr || connecting_functions().fail == nullptr) {
+        fail(Status::Configuration,
+            "the kmipkit_agility_c library is older than a function that gives the connection: use "
+            "1.5.0 or later");
+    }
+    return std::make_shared<Asking>(Asking{std::move(function)});
+}
+
+/// The connection that asks `asking`.
+kmip_agility_connection asks(Asking& asking) noexcept {
+    kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+    connection.connect = kmipkit_agility_cpp_connect;
+    connection.connect_user = &asking;
+    return connection;
+}
+
+/// Gives the library `kms` as the connection `name`, and keeps what it asks, or null.
+void check_with(
+    const std::shared_ptr<StoreState>& state,
+    const std::string& name,
+    const kmip_agility_connection* kms,
+    std::shared_ptr<Asking> asking) {
+    const auto store = pointer(state);
+    // The library refuses it too, but the lock may be of a thread that waits for this function.
+    if (std::ranges::find(calling(), kAsking) != calling().end()) {
+        fail(Status::InvalidArgument, "a function that gives a connection cannot register one");
+    }
+    Askings& all = *state->askings;
+    // One at a time: the function kept is the one the library has. The one replaced goes with
+    // `asking`, without the lock: it may hold a store.
+    const std::lock_guard lock(all.mutex);
+    auto& kept = all.checks[name];
+    call_c([&](auto error) {
+        return kmip_agility_store_check_with(store.get(), name.c_str(), kms, error);
+    });
+    kept.swap(asking);
+}
+
 /// Frees a store, which waits for its thread; from inside a listener, on another thread: the
-/// store's may be waiting for this one.
+/// store's may be waiting for this one. Then, what gave its connections.
 // shortcut: without a thread to free it on, it is not freed; matters if a program closes stores in
 // listeners while it has no threads left.
-void let_go(kmip_agility_store* store) noexcept {
-    if (calling().empty()) {
+void let_go(kmip_agility_store* store, Askings* askings) noexcept {
+    const auto free = [store, askings] {
         kmip_agility_store_free(store);
+        delete askings;
+    };
+    if (calling().empty()) {
+        free();
         return;
     }
     try {
-        std::thread([store] { kmip_agility_store_free(store); }).detach();
+        std::thread(free).detach();
     } catch (...) {
     }
 }
 
 } // namespace
 
-StoreState::StoreState(Owned<kmip_agility_store, kmip_agility_store_free> store)
-    : handle(std::shared_ptr<kmip_agility_store>(store.release(), let_go), "store") {
+StoreState::StoreState(
+    Owned<kmip_agility_store, kmip_agility_store_free> store, std::unique_ptr<Askings> owned)
+    : askings(owned.release()),
+      handle(
+          std::shared_ptr<kmip_agility_store>(
+              store.release(), [all = askings](kmip_agility_store* freed) { let_go(freed, all); }),
+          "store") {
     call_c([&](auto error) {
         return kmip_agility_store_on_change(
             handle.get().get(), kmipkit_agility_cpp_change, slot.number(), error);
@@ -77,8 +169,8 @@ Change change_of(const kmip_agility_change& changed) {
 
 } // namespace detail
 
-Source::Source(kmip_agility_source* source) noexcept
-    : source_(source, kmip_agility_source_free) {}
+Source::Source(kmip_agility_source* source, std::shared_ptr<detail::Asking> asking) noexcept
+    : asking_(std::move(asking)), source_(source, kmip_agility_source_free) {}
 
 Source Source::folder(std::string_view path) {
     const std::string folder = c_text(path);
@@ -87,28 +179,56 @@ Source Source::folder(std::string_view path) {
     return Source(source);
 }
 
-Source Source::kmip(const Connection& connection, const std::vector<std::string>& names) {
+namespace {
+
+kmip_agility_source* kmip_source(
+    const kmip_agility_connection* server, const std::vector<std::string>& names) {
     std::vector<const char*> pointers;
     for (const std::string& name : names) {
         c_text(name);
         pointers.push_back(name.c_str());
     }
     kmip_agility_source* source = nullptr;
+    call_c([&](auto error) {
+        return kmip_agility_source_kmip(server, pointers.data(), pointers.size(), &source, error);
+    });
+    return source;
+}
+
+kmip_agility_source* central_source(const kmip_agility_connection* server) {
+    kmip_agility_source* source = nullptr;
+    call_c([&](auto error) { return kmip_agility_source_central(server, &source, error); });
+    return source;
+}
+
+} // namespace
+
+Source Source::kmip(const Connection& connection, const std::vector<std::string>& names) {
+    kmip_agility_source* source = nullptr;
     detail::with_connection(connection, [&](const kmip_agility_connection* server) {
-        call_c([&](auto error) {
-            return kmip_agility_source_kmip(
-                server, pointers.data(), pointers.size(), &source, error);
-        });
+        source = kmip_source(server, names);
     });
     return Source(source);
+}
+
+Source Source::kmip(ConnectionFunction connection, const std::vector<std::string>& names) {
+    auto asking = detail::asking_of(std::move(connection));
+    const kmip_agility_connection server = detail::asks(*asking);
+    return Source(kmip_source(&server, names), std::move(asking));
 }
 
 Source Source::central(const Connection& connection) {
     kmip_agility_source* source = nullptr;
     detail::with_connection(connection, [&](const kmip_agility_connection* server) {
-        call_c([&](auto error) { return kmip_agility_source_central(server, &source, error); });
+        source = central_source(server);
     });
     return Source(source);
+}
+
+Source Source::central(ConnectionFunction connection) {
+    auto asking = detail::asking_of(std::move(connection));
+    const kmip_agility_connection server = detail::asks(*asking);
+    return Source(central_source(&server), std::move(asking));
 }
 
 Store::Store(Source source, const StoreOptions& options) {
@@ -127,12 +247,14 @@ Store::Store(Source source, const StoreOptions& options) {
     given.reconnect_longest_ms = detail::c_millis(options.reconnect_longest, "the longest wait");
     given.remember_serials = detail::c_str(serials);
     given.when_unavailable = static_cast<std::uint32_t>(options.when_unavailable);
+    auto askings = std::make_unique<detail::Askings>();
+    askings->source = Access::asking(source);
     kmip_agility_store* store = nullptr;
     call_c([&](auto error) {
         return kmip_agility_store_new(Access::take(source), &given, &store, error);
     });
     state_ = std::make_shared<detail::StoreState>(
-        detail::Owned<kmip_agility_store, kmip_agility_store_free>(store));
+        detail::Owned<kmip_agility_store, kmip_agility_store_free>(store), std::move(askings));
 }
 
 Store& Store::operator=(Store&& other) noexcept {
@@ -199,13 +321,19 @@ std::vector<Change> Store::refresh() const {
 }
 
 void Store::check_with(std::string_view name, const Connection& connection) const {
-    const auto store = detail::pointer(state_);
+    const auto state = detail::live(state_);
     const std::string named = c_text(name);
     detail::with_connection(connection, [&](const kmip_agility_connection* kms) {
-        call_c([&](auto error) {
-            return kmip_agility_store_check_with(store.get(), named.c_str(), kms, error);
-        });
+        detail::check_with(state, named, kms, nullptr);
     });
+}
+
+void Store::check_with(std::string_view name, ConnectionFunction connection) const {
+    const auto state = detail::live(state_);
+    const std::string named = c_text(name);
+    auto asking = detail::asking_of(std::move(connection));
+    const kmip_agility_connection kms = detail::asks(*asking);
+    detail::check_with(state, named, &kms, std::move(asking));
 }
 
 void Store::on_change(std::function<void(const Change&)> listener) {

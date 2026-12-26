@@ -111,8 +111,8 @@ release are made so, and contain OpenSSL
 ([which and why](../releases.md#openssl-in-the-prebuilt-libraries)): the
 macOS and Windows archives of the C libraries, of the probe and of the
 command line; the Python wheels; the jars, the NuGet packages and the npm
-packages; the Terraform provider, the PKCS#11 module and the image for
-Kubernetes. That
+packages; the Terraform provider, the PKCS#11 module (but not its archives
+`-system-openssl`, from 1.5.0 on) and the image for Kubernetes. That
 OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which
 carries its source; the version is in `Cargo.lock`, and the `README.txt`
 of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under
@@ -181,8 +181,8 @@ The facts, checked in the code:
     optional listener), and reading X.509 certificates, private keys and
     PKCS#12 archives for them (`transport/`);
   - [envelope encryption](../envelope.md), which encrypts and decrypts data
-    in the program: AES-256-GCM, HKDF-SHA-256, SHA-256 and random keys
-    (`envelope.rs`);
+    in the program: AES-256-GCM, HKDF-SHA-256, KBKDF with HMAC-SHA-256, SHA-256
+    and random keys (`envelope.rs`, and `module.rs` for its suite 2);
   - [blind indexes](../blind-index.md): HMAC-SHA-256 and a random key
     (`blind_index.rs`);
   - [signing tokens](../jwt.md) and [signing with a key of the
@@ -223,6 +223,9 @@ elsewhere. The project has not
 obtained an export classification and has filed no notification with any
 authority; if your organisation needs one, the list above is what it
 starts from.
+
+What the project is under the European Cyber Resilience Act is in
+[Preparing an audit](audits.md#the-cyber-resilience-act).
 
 ## Names
 

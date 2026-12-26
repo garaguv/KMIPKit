@@ -71,6 +71,37 @@ if (const auto tls = client.tls_details()) { // nothing: no connection open
 An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
 
+### Signature algorithms
+
+`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and
+this client if it has a certificate. By default, those of OpenSSL's list:
+
+```cpp
+opts.signature_algorithms = "ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256";
+```
+
+The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5
+or later). A name it does not have is `ConfigurationError` when connecting, and the message says
+which. A server whose certificate has a key of another kind is refused. TLS announces the
+list for the signatures of the certificates too, so list those of the whole chain. The TLS
+details do not say which one was used. From 1.5.0 on.
+
+### Revoked certificates
+
+By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file
+with the revocation lists (CRL) of the authorities, and turns that on:
+
+```cpp
+opts.crl_file = "ca.crl";
+```
+
+The file needs the list of **every** authority of the chain, the root's included. A certificate that was
+revoked does not connect (`TlsError`), and neither does one whose authority has no list
+there, or one out of date or signed by somebody else. All the files of TLS are then read for each
+connection that is opened, so a new list needs no restart; a connection already open is not
+checked again. The library never downloads a list, and with `insecure_skip_verification`
+nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
+
 ## Transports and encodings
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,

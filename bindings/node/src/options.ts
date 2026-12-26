@@ -81,7 +81,8 @@ export interface Event {
   readonly error: string | null;
   /** What may fix it (`FAILED`), or null. */
   readonly hint: string | null;
-  /** The operation of the call as KMIP names it, `Batch` for a batch (`CALL`), or null. */
+  /** The operation of the call as KMIP names it, `Batch` for a batch, `Message` for one already
+   * encoded (`CALL`), or null. */
   readonly operation: string | null;
   /** How long the whole call took (`CALL`), or how long it waited for a connection
    * (`POOL_WAITED`), in microseconds. */
@@ -155,6 +156,20 @@ export interface Options extends Settings {
    * 3.5 or later; one this OpenSSL does not have is a `ConfigurationError` when connecting.
    * `Client.tlsDetails` says which one TLS agreed on. */
   groups?: string | null | undefined;
+  /** The signature algorithms of the TLS handshake, in order of preference, by the names OpenSSL gives
+   * them: `'ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256'`. They are those the server may sign with, and
+   * those this client signs with if it has a certificate; TLS announces them for the signatures of the
+   * certificates too. Not given: OpenSSL's list. `mldsa87` and its like need OpenSSL 3.5 or later; a
+   * name this OpenSSL does not have is a `ConfigurationError` when connecting, which says which. They
+   * need kmipkit_c 1.5.0. */
+  signatureAlgorithms?: string | null | undefined;
+  /** A PEM file with the certificate revocation lists (CRL) that say whether the server's certificate,
+   * or one of its chain, was revoked: one of each authority of the chain, the root's included, one
+   * after another. Not given: nothing is checked. With a file, a certificate that was revoked does not
+   * connect, and neither does one whose authority has no list in it, or one out of date or signed by
+   * somebody else. The file is read again for each connection that is opened; the library never
+   * downloads a list. With `insecureSkipVerification` nothing is checked. It needs kmipkit_c 1.5.0. */
+  crlFile?: string | null | undefined;
   /** `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
   /** The newest TLS offered, to see whether a server accepts an older one. 0: the newest OpenSSL
@@ -232,6 +247,8 @@ const TEXTS = [
   'cipherList',
   'cipherSuites',
   'groups',
+  'signatureAlgorithms',
+  'crlFile',
   'httpsPath',
   'username',
   'password',
@@ -427,6 +444,10 @@ export function optionsToC(
       const items = keep.array('p', credentials);
       struct.get('credentials').set('items', items).set('count', credentials.length);
     }
+  }
+  for (const name of ['signatureAlgorithms', 'crlFile'] as const) {
+    // It would accept what they forbid: from 1.2.0 on it refuses what it does not know.
+    if (present(given[name])) needs('1.2.0', `Options.${name}`, '1.5.0');
   }
   if (given.vendors !== undefined) {
     const vendors = list(given.vendors, 'Options.vendors') as (Vendor | string)[];

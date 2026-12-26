@@ -25,6 +25,11 @@ add_kmipkit_cpp_test(test_profiles_probe test_profiles_probe.cpp)
 add_kmipkit_cpp_test(test_serve_diagnostics test_serve_diagnostics.cpp)
 add_kmipkit_cpp_test(test_items_safety test_items_safety.cpp)
 add_kmipkit_cpp_test(test_request_hook test_request_hook.cpp)
+add_kmipkit_cpp_test(test_fips_state test_fips_state.cpp)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fips-by-default.cnf"
+    "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n")
+set_tests_properties(test_fips_state PROPERTIES
+    ENVIRONMENT "OPENSSL_CONF=${CMAKE_CURRENT_BINARY_DIR}/fips-by-default.cnf")
 add_kmipkit_cpp_test(test_hints test_hints.cpp)
 add_kmipkit_cpp_test(test_envelope test_envelope.cpp)
 # It calls the translation itself, which no public header has.

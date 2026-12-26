@@ -224,3 +224,55 @@ pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
     let _ = tokio::fs::remove_file(socket).await;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How the YAML of `objects` is read, which a new version of its parser
+    /// must not change.
+    #[test]
+    fn objects_are_read_as_they_are_written() {
+        let read = |name: &str| {
+            let read = entries(&format!("- path: a\n  name: {name}\n")).map_err(|e| e.message);
+            read.unwrap().remove(0).name
+        };
+        // A name is a text, also when it looks like something else.
+        for name in [
+            "007",
+            "1_000",
+            "0x10",
+            "1e5",
+            "1.0",
+            "yes",
+            "off",
+            "true",
+            ".inf",
+            "12:30",
+            "2024-01-01",
+        ] {
+            assert_eq!(read(name).as_deref(), Some(name));
+        }
+        assert_eq!(read("'null'").as_deref(), Some("null"));
+        assert_eq!(read("!!str 1").as_deref(), Some("1"));
+        for nothing in ["", "~", "null"] {
+            assert_eq!(read(nothing), None);
+        }
+        // A tag of one `!` is of an application, and changes nothing.
+        assert_eq!(read("!binary aGk=").as_deref(), Some("aGk="));
+
+        // Anchors and merge keys: what the element says wins.
+        let merged = entries("- &x {path: a, name: n}\n- {<<: *x, path: b}\n");
+        let merged = merged.map_err(|e| e.message).unwrap();
+        assert_eq!(merged[1].path, "b");
+        assert_eq!(merged[1].name.as_deref(), Some("n"));
+
+        // A key given twice is an error, and so is a second document.
+        for refused in [
+            "- path: a\n  name: b\n  name: b\n",
+            "- path: a\n---\n- path: b\n",
+        ] {
+            assert!(entries(refused).is_err(), "{refused}");
+        }
+    }
+}

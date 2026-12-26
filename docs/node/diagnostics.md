@@ -179,3 +179,23 @@ password. Nothing prints it unless the program does. Do not write `data` or
 `libraryVersion()`, `opensslVersion()`, `abiVersion()` and `libraryPath()`
 say which native library is loaded, and from where
 ([installation](install.md#how-the-library-is-found)).
+
+## Whether the FIPS module is in use
+
+From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a
+`FipsState`: for the log
+of a program when it starts, or to refuse to start without the module.
+
+```ts
+import { fipsState } from 'kmipkit';
+
+const state = fipsState();
+console.log('FIPS module in use:', state.inUse, state.opensslVersion);
+if (state.providerLoaded) {
+  console.log(state.providerName, state.providerVersion); // OpenSSL FIPS Provider 3.5.9
+}
+```
+
+It does not say that the program complies with FIPS 140. What each field means,
+and which OpenSSL it is about, is in
+[FIPS 140](../fips.md#asking-the-library).

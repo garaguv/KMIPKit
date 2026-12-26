@@ -783,6 +783,17 @@ impl Drop for Calling {
     }
 }
 
+/// Refused on a thread that is in a function of the program: what changes one
+/// waits for its calls to end, which could be this one.
+pub(crate) fn may_wait() -> Result<(), Failure> {
+    if CALLING.with_borrow(|calling| !calling.is_empty()) {
+        return Err(Failure::argument(
+            "a listener cannot change a listener, its own or another",
+        ));
+    }
+    Ok(())
+}
+
 impl<F: Copy> Slot<Option<F>> {
     fn id(&self) -> usize {
         Arc::as_ptr(&self.0) as usize
@@ -801,14 +812,20 @@ impl<F: Copy> Slot<Option<F>> {
     /// Puts `listener` (null: none) with `user`, once no call is in progress.
     /// Refused on a thread that is in any listener.
     pub(crate) fn set(&self, listener: Option<F>, user: *mut c_void) -> Result<(), Failure> {
-        if CALLING.with_borrow(|calling| !calling.is_empty()) {
-            return Err(Failure::argument(
-                "a listener cannot change a listener, its own or another",
-            ));
-        }
+        may_wait()?;
+        self.fill(listener, user);
+        Ok(())
+    }
+
+    /// The same of a slot nobody else has yet: nothing can be waited for.
+    pub(crate) fn fill(&self, listener: Option<F>, user: *mut c_void) {
         *self.0.write().unwrap_or_else(PoisonError::into_inner) =
             listener.map(|listener| (Some(listener), User(user)));
-        Ok(())
+    }
+
+    /// Whether this thread is in a call of what the slot holds.
+    pub(crate) fn is_calling(&self) -> bool {
+        self.calling().is_some()
     }
 
     /// Takes the listener away once no call is in progress, for a free: it
@@ -1789,6 +1806,8 @@ mod tests {
                 data: ptr::null(),
                 len: 0,
             },
+            connect: None,
+            connect_user: ptr::null_mut(),
         };
         edit(&mut connection);
         let (mut source, mut error) = (ptr::null_mut(), ptr::null_mut());

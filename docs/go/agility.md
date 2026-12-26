@@ -934,6 +934,56 @@ func overHTTPS() (*agility.Store, error) {
 }
 ```
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function that returns the `Connection`.
+`SourceKMIPFunc`, `SourceCentralFunc` and `Store.CheckWithFunc` take it, where
+`SourceKMIP`, `SourceCentral` and `Store.CheckWith` take the `Connection`. The
+store calls it for each connection it opens. From 1.5.0 on; it needs
+`kmipkit_agility_c` 1.5.0.
+
+```go
+// The password that is in the file, and nothing else, when the store connects.
+func ofNow() (agility.Connection, error) {
+	password, err := os.ReadFile("/run/secrets/kms-password")
+	if err != nil {
+		return agility.Connection{}, err
+	}
+	return agility.Connection{Options: &kmipkit.Options{
+		Host: "kms.example.com", CAFile: "ca.pem", CertificateFile: "client.pem", KeyFile: "client.key",
+		Username: "payments", Password: kmipkit.SecretText(password),
+	}}, nil
+}
+
+func whosePasswordChanges() (*agility.Store, error) {
+	source, err := agility.SourceKMIPFunc(ofNow, []string{"payments"})
+	if err != nil {
+		return nil, err
+	}
+	return agility.NewStore(source, nil)
+}
+```
+
+- **It is not called when the source is made**, but by the first `Guard`, and
+  then whenever the store needs another connection. An open one is used while
+  it works.
+- **The goroutine** is the one that opens the connection: the program's, or one
+  of a thread of the library. Two may call it at once.
+- **If it fails or panics**, it is as if the server could not be reached: the
+  first `Guard` is an `*Error` of `StatusUnavailable`, and later
+  `WhenUnavailable` says what happens. The text of the error is in that one and
+  in the logs, so it must have no password. A central server is never told it.
+- **It has to return.** The store waits for it, and so do `Refresh`, `Close`
+  and the `CheckWith` or `CheckWithFunc` that replaces it. The `Timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `Refresh`, `Guard`, `CheckWith` and
+  `Close` are an `*Error` of `StatusInvalidArgument`. From another goroutine
+  they wait for it, so it must not wait for them.
+- The copies the library makes of a password are wiped. A string of Go cannot
+  be ([secrets](../secrets.md)).
+
 A folder, changed while the program runs
 ([`examples/store`](../../bindings/go-agility/examples/store/main.go)):
 

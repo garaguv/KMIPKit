@@ -4,6 +4,7 @@
 #include "detail/arena.hpp"
 #include "detail/look_up.hpp"
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <string>
@@ -50,6 +51,24 @@ std::string openssl_version() {
             "it is older than kmipkit_c 1.1.0, or linked statically: use a newer shared library");
     }
     return detail::get_text(function());
+}
+
+FipsState fips_state() {
+    const auto copy = KMIPKIT_C(kmip_copy_fips_state);
+    FipsState state{};
+    std::array<char*, 2> texts{};
+    state.in_use =
+        copy(&state.fips_by_default, &state.provider_loaded, &texts[0], &texts[1]);
+    const detail::Owned<char, kmip_string_free> name(texts[0]);
+    const detail::Owned<char, kmip_string_free> version(texts[1]);
+    if (name) {
+        state.provider_name = name.get();
+    }
+    if (version) {
+        state.provider_version = version.get();
+    }
+    state.openssl_version = openssl_version();
+    return state;
 }
 
 std::uint32_t abi_version() noexcept {

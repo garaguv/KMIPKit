@@ -76,10 +76,10 @@ public:
     }
 
     /// The payload of a response that `get` cannot read, as the server sent it: a *Response
-    /// Payload* item with every field it has. Also what `get` gives of an operation of a vendor.
-    /// Rethrows the `Error` of a request the server refused, as `get`. A response that was read is
-    /// an `InvalidArgumentError`: `Client::send_raw` gives the payload of one request alone. From
-    /// 1.4.0 on.
+    /// Payload* item with every field it has. Also what `get` gives of a request of
+    /// `Batch::add_operation`. Rethrows the `Error` of a request the server refused, as `get`. A
+    /// response that was read is an `InvalidArgumentError`, unless the batch was told to keep the
+    /// payloads (`Batch::keep_payloads`). From 1.4.0 on.
     template <typename Response>
     [[nodiscard]] Item payload(Receipt<Response> receipt) const {
         const auto kept = payloads_.find(receipt.index());
@@ -90,8 +90,8 @@ public:
         const auto* payload = std::any_cast<Item>(&given(receipt));
         if (payload == nullptr) {
             throw InvalidArgumentError(
-                "the response of the request was read: get gives it, and Client::send_raw the "
-                "payload of a request sent alone");
+                "the response of the request was read: get gives it; to have its payload too, "
+                "Batch::keep_payloads before sending");
         }
         return *payload;
     }
@@ -119,7 +119,7 @@ private:
 
     std::uint64_t batch_{0};
     std::vector<Slot> items_{};
-    std::map<std::size_t, Item> payloads_{}; // of the responses that could not be read
+    std::map<std::size_t, Item> payloads_{}; // of the responses that could not be read, or all
     Secret raw_ttlv_{};
     Secret raw_json_{};
     Secret raw_xml_{};
@@ -153,6 +153,14 @@ public:
         return call_options(call);
     }
 
+    /// Whether `BatchResults::payload` gives the payload of every answer of the batch, those `get`
+    /// reads too. Off by default, as each is then kept twice: without it, only that of a request of
+    /// `add_operation` and of an answer that could not be read. From 1.5.0 on.
+    Batch& keep_payloads(bool keep) noexcept {
+        keep_payloads_ = keep;
+        return *this;
+    }
+
     /// Adds any KMIP request to the batch and returns a typed `Receipt`.
     template <typename Request>
     [[nodiscard]] Receipt<typename OperationTraits<Request>::response_type> add(
@@ -160,8 +168,10 @@ public:
 
 #include "kmipkit/generated/batch_ops.inc"
 
-    /// Adds a request of an operation of a vendor, as `Client::send_operation` takes it. Its
-    /// result is the payload of the response, an `Item`. From 1.4.0 on.
+    /// Adds a request of an operation by its number, of a vendor or of KMIP, as
+    /// `Client::send_operation` takes it. Its result is the payload of the response, an `Item`. An
+    /// operation the version of the connection does not have fails when the batch is sent, before
+    /// anything is. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0 on.
     [[nodiscard]] Receipt<Item> add_operation(
         std::uint32_t operation, const std::vector<Item>& payload);
 
@@ -235,13 +245,17 @@ private:
     template <typename Add>
     std::size_t add_with(Extractor extractor, Add add);
     static BatchResults materialize_c(
-        const void* c_results, const std::vector<Extractor>& extractors, std::uint64_t number);
+        const void* c_results,
+        const std::vector<Extractor>& extractors,
+        std::uint64_t number,
+        bool keep_payloads);
 
     void* handle_{nullptr};
     std::uint64_t number_{0}; // Which batch of the process it is, in its receipts and its results.
     std::shared_ptr<detail::ClientState> client_;
     std::shared_ptr<detail::AsyncPoolState> async_pool_;
     std::vector<Extractor> extractors_{};
+    bool keep_payloads_{false};
     std::shared_ptr<bool> gone_; // Set when this is destroyed, for a send that calls the program.
 };
 

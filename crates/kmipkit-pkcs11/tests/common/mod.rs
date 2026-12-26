@@ -1,13 +1,15 @@
 //! The module, built as a program loads it, and a KMS for it: the fake server
 //! of kmipkit's tests on the loopback interface, which signs and encrypts.
 #![allow(dead_code, unreachable_pub)] // each test binary uses a different part
-// The three modules of kmipkit's tests expect to be at the root of the crate:
+// The modules of kmipkit's tests expect to be at the root of the crate:
 // a test says `use common::{certificates, fake};`.
 
 #[path = "../../../kmipkit/tests/certificates/mod.rs"]
 pub mod certificates;
 #[path = "../../../kmipkit/tests/fake/mod.rs"]
 pub mod fake;
+#[path = "../../../kmipkit/tests/fips/mod.rs"]
+pub mod fips;
 #[path = "../../examples/register.rs"]
 pub mod register;
 #[path = "../../../kmipkit/tests/servers/mod.rs"]

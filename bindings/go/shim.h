@@ -106,6 +106,16 @@ kmip_status kmipkit_go_async_pool_over(uintptr_t handle, const kmipkit_go_carrie
                                        uint32_t version, kmip_async_pool **pool,
                                        kmip_error **error);
 int kmipkit_go_on_a_pool_thread(void);
+/* kmip_async_request_validate and kmip_async_request_preview, for the pool
+ * numbered of: whether this thread is in one of them, in the hook it asks, is
+ * kmipkit_go_judged_here. */
+kmip_status kmipkit_go_async_validate(uintptr_t of, const kmip_async_pool *pool,
+                                      uint32_t operation, const void *request,
+                                      const kmip_call *call, kmip_error **error);
+kmip_status kmipkit_go_async_preview(uintptr_t of, const kmip_async_pool *pool, uint32_t operation,
+                                     const void *request, const kmip_call *call, char **text,
+                                     kmip_error **error);
+int kmipkit_go_judged_here(uintptr_t of);
 
 void kmipkit_go_async_trace(void *user, const kmip_event *event);
 void kmipkit_go_async_request_hook(void *user, const uint8_t *message, size_t len,
@@ -134,6 +144,8 @@ void kmipkit_go_completion(void *user, kmip_status status, const void *response,
                            const kmip_error *error);
 void kmipkit_go_batch_completion(void *user, kmip_status status,
                                  const kmip_batch_results *results, const kmip_error *error);
+void kmipkit_go_client_completion(void *user, kmip_status status, kmip_async_client *client,
+                                  const kmip_error *error);
 #endif
 
 #ifndef KMIP_NO_PROBE
@@ -157,6 +169,9 @@ kmip_status kmipkit_go_envelope_accept(kmip_envelope *envelope, const char *key,
 kmip_status kmipkit_go_envelope_accept_any_key(kmip_envelope *envelope, kmip_error **error);
 kmip_status kmipkit_go_envelope_set_segment_size(kmip_envelope *envelope, uint32_t bytes,
                                                  kmip_error **error);
+int kmipkit_go_envelope_suite_present(void);
+kmip_status kmipkit_go_envelope_set_suite(kmip_envelope *envelope, uint32_t suite,
+                                          kmip_error **error);
 kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint64_t messages,
                                                    uint64_t time_ms, kmip_error **error);
 int kmipkit_go_data_keys_present(void);
@@ -293,8 +308,17 @@ void kmipkit_go_async_pool_copy_tls_details(const kmip_async_pool *pool, char **
 /* 0, if the library is older than 1.4.0. */
 size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
 #endif
+/* -1, if the library is older than 1.5.0; else whether the FIPS module is in use. */
+int kmipkit_go_copy_fips_state(bool *fips_by_default, bool *provider_loaded, char **provider_name,
+                               char **provider_version);
 /* Whether the library has it, and so those that follow (1.4.0). */
 int kmipkit_go_send_operation_present(void);
+kmip_status kmipkit_go_pool_request_validate(const kmip_pool *pool, uint32_t operation,
+                                             const void *request, const kmip_call *call,
+                                             kmip_error **error);
+kmip_status kmipkit_go_pool_request_preview(const kmip_pool *pool, uint32_t operation,
+                                            const void *request, const kmip_call *call, char **text,
+                                            kmip_error **error);
 kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
                                       const kmip_item *payload, const kmip_call *call,
                                       kmip_item **response_payload, kmip_error **error);
@@ -311,6 +335,19 @@ kmip_status kmipkit_go_batch_set_extensions(kmip_batch *batch, size_t receipt,
 kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_t operation,
                                             const kmip_item *payload, const kmip_call *call,
                                             uintptr_t handle, kmip_error **error);
+#endif
+/* Whether the library has it, and so those that follow (1.5.0). */
+int kmipkit_go_client_exchange_present(void);
+kmip_status kmipkit_go_client_exchange(kmip_client *client, const uint8_t *message, size_t len,
+                                const kmip_call *call, kmip_buffer *answer, kmip_error **error);
+#ifndef KMIP_NO_ASYNC
+kmip_status kmipkit_go_async_exchange_message(const kmip_async_pool *pool, const uint8_t *message,
+                                              size_t len, const kmip_call *call, uintptr_t handle,
+                                              kmip_error **error);
+kmip_status kmipkit_go_async_pool_get(const kmip_async_pool *pool, uintptr_t handle,
+                                      kmip_error **error);
+const kmip_async_pool *kmipkit_go_async_client_pool(const kmip_async_client *client);
+void kmipkit_go_async_client_free(kmip_async_client *client);
 #endif
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,

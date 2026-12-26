@@ -59,6 +59,21 @@ public final class Kmip {
     }
 
     /**
+     * Whether OpenSSL's FIPS module is in use by the native library, and
+     * which: to write it in a log when a program starts, to refuse to start
+     * without it, or to show it to an auditor. It is about the OpenSSL of the
+     * library, not about the cryptography of Java, and it is read each time.
+     * From 1.5.0 on.
+     *
+     * @return what OpenSSL says
+     * @throws UnsupportedOperationException with a library older than
+     *     kmipkit_c 1.5.0, which does not say
+     */
+    public static FipsState fipsState() {
+        return FipsState.read();
+    }
+
+    /**
      * The version of the binary interface of the native library that was
      * loaded. It is {@link Abi#ABI_VERSION}, the one this jar was generated
      * for: a library of another ABI is refused when it is loaded, unless the

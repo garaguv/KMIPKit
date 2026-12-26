@@ -1428,6 +1428,7 @@ context_string	CryptographicParameters.contextString
 counter_length	CryptographicParameters.counterLength
 credential_information	QueryResponse.credentialInformation()
 credential_type	CreateCredentialRequest.credentialType
+crl_file	ClientOptions.crlFile
 cryptographic_algorithm	CryptographicParameters.cryptographicAlgorithm
 cryptographic_parameters	cryptographicParameters
 current_attribute	currentAttribute
@@ -1511,6 +1512,7 @@ kmip_async_detect_profile	AsyncPool.detectProfile()
 kmip_async_discover_versions	AsyncPool.discoverVersions
 kmip_async_encapsulate	AsyncPool.encapsulate
 kmip_async_encrypt	AsyncPool.encrypt
+kmip_async_exchange	AsyncPool.exchange
 kmip_async_export	AsyncPool.export
 kmip_async_get	AsyncPool.get
 kmip_async_get_attribute_list	AsyncPool.getAttributeList
@@ -1538,6 +1540,7 @@ kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
 kmip_async_pool_cancel	CompletableFuture.cancel
 kmip_async_pool_copy_tls_details	AsyncPool.tlsDetails()
+kmip_async_pool_get	AsyncPool.get()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
 kmip_async_pool_in_use	AsyncPool.inUse()
@@ -1768,6 +1771,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.addCredential
 kmip_client_add_vendor	Client.addVendor
 kmip_client_copy_tls_detail	Client.tlsDetails()
+kmip_client_exchange	Client.exchange
 kmip_client_over	Client.over
 kmip_client_remove_credential	Client.removeCredential
 kmip_client_serve	Client.serve
@@ -2122,6 +2126,7 @@ kmip_options.connect_retry	ClientOptions.connectRetry
 kmip_options.connect_timeout_ms	ClientOptions.connectTimeout
 kmip_options.connection	ClientOptions.connection
 kmip_options.credentials	ClientOptions.credential
+kmip_options.crl_file	ClientOptions.crlFile
 kmip_options.encoding	ClientOptions.encoding
 kmip_options.enumeration_names	ClientOptions.enumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.exchangeTimeout
@@ -2151,6 +2156,7 @@ kmip_options.port	ClientOptions.port
 kmip_options.request_hook	ClientOptions.requestHook
 kmip_options.retry	ClientOptions.retry
 kmip_options.server_name	ClientOptions.serverName
+kmip_options.signature_algorithms	ClientOptions.signatureAlgorithms
 kmip_options.structure_types	ClientOptions.structureTypes
 kmip_options.tag_names	ClientOptions.tagNames
 kmip_options.text_reading	ClientOptions.textReading
@@ -2172,6 +2178,7 @@ kmip_pkcs11_response	Pkcs11Response
 kmip_poll	Client.poll
 kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
+kmip_pool_close	Pool.close()
 kmip_pool_get	Pool.get()
 kmip_pool_idle	Pool.idle()
 kmip_pool_in_use	Pool.inUse()
@@ -2422,6 +2429,7 @@ salt_length	CryptographicParameters.saltLength
 secret_data_type	JoinSplitKeyRequest.secretDataType
 server_information	QueryResponse.serverInformation()
 server_name	ClientOptions.serverName
+signature_algorithms	ClientOptions.signatureAlgorithms
 split_key_method	CreateSplitKeyRequest.splitKeyMethod
 split_key_parts	CreateSplitKeyRequest.splitKeyParts
 split_key_threshold	CreateSplitKeyRequest.splitKeyThreshold

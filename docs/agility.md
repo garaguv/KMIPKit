@@ -771,6 +771,11 @@ policy, or a KMS's every *Opaque Object* would be read.
 - **The store's own client must not go through the store's guards**: with
   "refuse", its own requests would be refused, and the policy would never
   come back.
+- **How the store connects may change** while it lives: a function of the
+  program says it for each connection, with the password, the certificate or
+  the host of that moment. In Rust it makes the client; in the other languages
+  it gives the options of one, without a trace or a request hook ([decision
+  0079](decisions/0079-the-connection-of-a-store-is-asked-for.md)).
 - **Dropping the store** stops its refreshes; its guards keep what they
   have, and one refusing for want of a policy goes on refusing.
 

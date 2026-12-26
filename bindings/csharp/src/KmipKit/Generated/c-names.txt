@@ -1485,6 +1485,7 @@ credential_information	QueryResponse.CredentialInformation
 credential_type	CreateCredentialRequest.CredentialType
 credential_types	CredentialInformation.CredentialTypes
 criticality_indicator	MessageExtension.CriticalityIndicator
+crl_file	ClientOptions.CrlFile
 crt_coefficient	TransparentRsaPrivateKey.CrtCoefficient
 cryptographic_algorithm	CryptographicAlgorithm
 cryptographic_length	CryptographicLength
@@ -1603,6 +1604,7 @@ kmip_async_detect_profile	AsyncPool.DetectProfileAsync()
 kmip_async_discover_versions	AsyncPool.DiscoverVersionsAsync
 kmip_async_encapsulate	AsyncPool.EncapsulateAsync
 kmip_async_encrypt	AsyncPool.EncryptAsync
+kmip_async_exchange	AsyncPool.ExchangeAsync()
 kmip_async_export	AsyncPool.ExportAsync
 kmip_async_get	AsyncPool.GetAsync
 kmip_async_get_attribute_list	AsyncPool.GetAttributeListAsync
@@ -1630,6 +1632,7 @@ kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
 kmip_async_pool_cancel	CancellationToken
 kmip_async_pool_copy_tls_details	AsyncPool.TlsDetails()
+kmip_async_pool_get	AsyncPool.GetAsync()
 kmip_async_pool_idle	AsyncPool.Idle
 kmip_async_pool_in_flight	AsyncPool.InFlight
 kmip_async_pool_in_use	AsyncPool.InUse
@@ -1861,6 +1864,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.AddCredential()
 kmip_client_add_vendor	Client.AddVendor()
 kmip_client_copy_tls_detail	Client.TlsDetails()
+kmip_client_exchange	Client.Exchange()
 kmip_client_over	Client.Over()
 kmip_client_remove_credential	Client.RemoveCredential()
 kmip_client_serve	Client.Serve()
@@ -2247,6 +2251,7 @@ kmip_options.connect_retry	ClientOptions.ConnectRetry
 kmip_options.connect_timeout_ms	ClientOptions.ConnectTimeout
 kmip_options.connection	ClientOptions.Connection
 kmip_options.credentials	ClientOptions.Credentials
+kmip_options.crl_file	ClientOptions.CrlFile
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout
@@ -2278,6 +2283,7 @@ kmip_options.port	ClientOptions.Port
 kmip_options.request_hook	ClientOptions.RequestHook
 kmip_options.retry	ClientOptions.Retry
 kmip_options.server_name	ClientOptions.ServerName
+kmip_options.signature_algorithms	ClientOptions.SignatureAlgorithms
 kmip_options.structure_types	ClientOptions.StructureTypes
 kmip_options.tag_names	ClientOptions.TagNames
 kmip_options.text_reading	ClientOptions.TextReading
@@ -2300,6 +2306,7 @@ kmip_pkcs11_response	Pkcs11Response
 kmip_poll	Client.Poll
 kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
+kmip_pool_close	Pool.Dispose()
 kmip_pool_get	Pool.Get()
 kmip_pool_idle	Pool.Idle
 kmip_pool_in_use	Pool.InUse
@@ -2636,6 +2643,7 @@ server_serial_number	ServerInformation.ServerSerialNumber
 server_uri	ProfileInformation.ServerUri
 server_version	ServerInformation.ServerVersion
 shredding_algorithm	CapabilityInformation.ShreddingAlgorithm
+signature_algorithms	ClientOptions.SignatureAlgorithms
 signature_data	SignatureData
 split_key_method	SplitKeyMethod
 split_key_parts	SplitKeyParts

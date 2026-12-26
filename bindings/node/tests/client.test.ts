@@ -650,7 +650,7 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   const headerFields = { maximumResponseSize: 64 };
   said(await client.sendOperation(ECHO, hello));
   assert.equal((await client.sendOperation(ECHO)).length, 0);
-  await assert.rejects(client.sendOperation(k.Operation.GET), k.InvalidRequest);
+  await assert.rejects(client.sendOperation(0x7fffffff), k.InvalidRequest);
   await assert.rejects(client.sendOperation(ECHO, ['hello'] as never), TypeError);
   await assert.rejects(client.sendOperation(ECHO, null as never), TypeError);
   const unsupported = refused(k.ResultReason.OPERATION_NOT_SUPPORTED);
@@ -671,9 +671,9 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   said(results.payload(first));
   assert.throws(() => results.payload(unknown), unsupported);
   assert.throws(() => results.payload(new Batch().addOperation(ECHO)), RangeError);
-  for (const standard of [k.Operation.GET, 0x7fffffff, 0x90000000]) {
+  for (const neither of [0x7fffffff, 0x90000000]) {
     assert.throws(
-      () => batch.addOperation(standard),
+      () => batch.addOperation(neither),
       (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
     );
   }
@@ -737,6 +737,26 @@ test('the fields of a vendor go in one request of a batch', async () => {
     [Tag.COMMENT, 0x54ffff],
   );
   assert.ok(items[2]!.child(Tag.EPHEMERAL));
+});
+
+test('a batch is sent once', async () => {
+  const transport: k.Transport = {
+    async exchange(request) {
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const over = await Client.over(transport, Version.V2_1);
+  const batch = new Batch({ once: true, errorContinuation: 'x' as never });
+  const receipt = batch.discoverVersions();
+  await assert.rejects(over.sendBatch(batch), TypeError);
+  // Nothing reached a connection: it can still be sent.
+  batch.options.errorContinuation = 0;
+  assert.equal((await over.sendBatch(batch)).error(receipt), null);
+  await assert.rejects(
+    over.sendBatch(batch),
+    (error) => error instanceof k.InvalidArgument && error.nothingWasSent,
+  );
+  await over.close();
 });
 
 test('the payload of a response that cannot be read', async () => {
@@ -1033,4 +1053,28 @@ test('a trace that throws is told in the words of every language', async () => {
   const one = closing(await Client.connect(server.options({ trace })));
   await one.discoverVersions();
   assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
+});
+
+test('the signatures accepted, and the revocation lists', async () => {
+  // The key of the server is on P-256.
+  const good = server.options({
+    signatureAlgorithms: 'ecdsa_secp256r1_sha256',
+    crlFile: server.file('ca.crl'),
+  });
+  await (await Client.connect(good)).close();
+  const pool = await AsyncPool.connect(good, 1);
+  assert.ok(pool.tlsDetails());
+  await pool.close();
+  for (const [changes, kind, says] of [
+    [{ signatureAlgorithms: 'rsa_pss_rsae_sha256' }, k.TlsError, 'handshake'],
+    [{ signatureAlgorithms: 'ed25519:NO-SUCH-NAME' }, k.ConfigurationError, 'NO-SUCH-NAME'],
+    [{ crlFile: server.file('revoked.crl') }, k.TlsError, 'certificate revoked'],
+    [{ crlFile: server.file('no-such.crl') }, k.ConfigurationError, 'no-such.crl'],
+  ] as const) {
+    await assert.rejects(Client.connect(server.options(changes)), (error: Error) => {
+      assert.ok(error instanceof kind, String(error));
+      assert.ok(error.message.includes(says), error.message);
+      return true;
+    });
+  }
 });

@@ -124,7 +124,9 @@
 //! - Key material, passwords and the data of cryptographic operations are
 //!   [`Secret`]s: overwritten in memory when dropped, and printed as
 //!   `<redacted>`.
-//! - The crate has no `unsafe` code.
+//! - The crate has `unsafe` code in one file, `src/module.rs`: the few calls
+//!   to OpenSSL that the crate `openssl` does not have, for [`fips_state`]
+//!   and for the suite 2 of [`envelope`].
 //!
 //! # The layers
 //!
@@ -174,8 +176,10 @@ pub mod byok;
 pub mod client;
 pub mod codec;
 pub mod envelope;
+mod fips;
 pub mod jws;
 pub mod logging;
+mod module;
 pub mod profiles;
 pub mod protocol;
 pub mod s2c;
@@ -192,6 +196,7 @@ pub mod version;
 
 #[doc(inline)]
 pub use client::{Client, Error, ErrorKind, Origin};
+pub use fips::{FipsState, fips_state};
 #[doc(inline)]
 pub use secret::Secret;
 #[doc(inline)]

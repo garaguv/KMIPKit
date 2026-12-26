@@ -6,21 +6,28 @@ US National Security Systems (NSS).
 > **A starting point, not a certification.** Passing it is not being CNSA 2.0
 > compliant. See [what it does not cover](#what-it-does-not-cover).
 
-> **It was not checked in the NSA's own text.** The sites of the NSA and of the
-> Department of Defense refused to be read by the tool this pack was written
-> with. Read the FAQ before relying on the file.
+> **The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the
+> NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts
+> of the NSA; the dates were not. Read the FAQ before relying on the file.
 
-**Written against** *The Commercial National Security Algorithm Suite 2.0 and
-Quantum Computing FAQ*, version 2.2, October 2026 (U/OO/6072712-26), at
+**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity
+Standards. They are drafts, not standards of the IETF:
+
+- [the profile for certificates](https://www.ietf.org/archive/id/draft-jenkins-cnsa2-pkix-profile-08.txt),
+  version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512),
+  AES-256 and LMS/XMSS;
+- [the profile for TLS](https://www.ietf.org/archive/id/draft-becker-cnsa2-tls-profile-07.html),
+  version 07, 6 December 2026.
+
+**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at
 [media.defense.gov](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF).
-What it says was taken on 2026-12-22 from these pages, which agree on the
-algorithms and the dates below:
-[Brandefense](https://brandefense.io/pqc/compliance/cnsa-2-0/) and
-[KavachQ](https://kavachq.in/guides/cnsa-2-0) (on version 2.2),
-[Thought Kernel](https://thoughtkernel.com/cnsa-2/) (on version 2.1), and, for
-the algorithms, [Wikipedia](https://en.wikipedia.org/wiki/Commercial_National_Security_Algorithm_Suite)
-and the [Internet-Draft of its TLS profile](https://www.ietf.org/archive/id/draft-becker-cnsa2-tls-profile-07.html)
-(version 07, 6 December 2026, seen again on 2026-12-26).
+The edition is in doubt:
+
+- the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);
+- [Brandefense](https://brandefense.io/pqc/compliance/cnsa-2-0/) and [KavachQ](https://kavachq.in/guides/cnsa-2-0)
+  cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found.
+
+The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not.
 
 ## The suite
 
@@ -38,7 +45,7 @@ HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite.
 
 ## The timeline
 
-For NSS, "unless otherwise noted" (CNSSP 15, as the FAQ gives it):
+For NSS, "unless otherwise noted" (CNSSP 15, as those two pages say the FAQ gives it):
 
 | Date | What |
 |---|---|
@@ -75,12 +82,12 @@ make them.
 |---|---|---|---|
 | `say-the-algorithm` | A new key names its algorithm | None: the other rules need it | - |
 | `say-the-length` | A new symmetric key names its length | None: as above | - |
-| `symmetric-algorithms` | AES, and HMAC with SHA-384 or SHA-512, only | FAQ v2.2, table of algorithms. HMAC is the pack's reading: the table, as quoted, names no MAC | Not in the NSA's text |
-| `aes-256` | AES with 256 bits | FAQ v2.2, table of algorithms | Not in the NSA's text |
-| `key-pair-algorithms` | ML-KEM-1024 and ML-DSA-87 only | FAQ v2.2, table of algorithms | Not in the NSA's text |
-| `hashes` | A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512 | FAQ v2.2, table of algorithms | Not in the NSA's text |
-| `classical-until-2031` | Reports using a classical public key | FAQ v2.2, timeline | Not in the NSA's text |
-| `classical-signatures-until-2031` | The same, by the signature's name | FAQ v2.2, timeline | Not in the NSA's text |
+| `symmetric-algorithms` | AES, and HMAC with SHA-384 or SHA-512, only | The suite. HMAC is the pack's reading: the list names no MAC | In the profile for certificates, but for HMAC |
+| `aes-256` | AES with 256 bits | The suite | In the profile for certificates |
+| `key-pair-algorithms` | ML-KEM-1024 and ML-DSA-87 only | The suite | In the profile for certificates |
+| `hashes` | A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512 | The suite | In the profile for certificates |
+| `classical-until-2031` | Reports using a classical public key | The timeline of the FAQ | **No** |
+| `classical-signatures-until-2031` | The same, by the signature's name | The timeline of the FAQ | **No** |
 
 The length of an HMAC key is not looked at, however short: no source was found
 that gives one for CNSA 2.0. If you make them, add a rule with yours.
@@ -97,7 +104,8 @@ key. To verify old signatures with one, take *Register* and *Import* out of it.
 
 ## What it does not cover
 
-TLS, IPsec and SSH, that of the connection to the KMS among them; validated
+TLS, IPsec and SSH. For the connection to the KMS there are
+[settings, tried](../../tls-recipes.md). Nor does it cover validated
 products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not
 made by a recipe; people and procedures.
 

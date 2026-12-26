@@ -27,7 +27,7 @@ import (
 // Rust: `client.retire(id, reason).send().await`, on a client of
 // `kmipkit::aio::Pool`.
 func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...RetireOption) (*DestroyResponse, error) {
-	ctx, err := contextOf(ctx, p.ctx)
+	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...
 	if err != nil {
 		return nil, err
 	}
-	if err := wait(ctx, pending); err != nil {
+	if err := p.wait(ctx, pending); err != nil {
 		return nil, err
 	}
 	return response, nil

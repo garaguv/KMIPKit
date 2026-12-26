@@ -42,7 +42,7 @@ struct RewrapReport {
     /// How many were already under the envelope's key.
     std::uint64_t already = 0;
     /// Each file that failed, in order, with its error (an `Error`, to rethrow); it was left as
-    /// it was.
+    /// it was, unless the error says that it was replaced.
     std::vector<std::pair<std::string, std::exception_ptr>> failed;
 };
 
@@ -91,6 +91,11 @@ public:
     /// Opens data sealed with any KMS key the client may use. Off by default: whoever can write
     /// sealed data then chooses the key it is opened with.
     Envelope& accept_any_key();
+    /// The suite of what it seals: 1, the default, or 2, for a program that must use approved
+    /// cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
+    /// sealing fail. Opening reads the suite from the data, and rewrapping keeps it
+    /// (docs/envelope.md). It needs a kmipkit_c of 1.5.0 or later.
+    Envelope& suite(std::uint32_t suite);
     /// The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.
     Envelope& segment_size(std::uint32_t bytes);
     /// Seals up to `messages` messages with one data key, within `time` and up to the bytes of
@@ -136,15 +141,18 @@ public:
         std::string_view context) const;
 
     /// Seals the file `source` into the file `target`, written beside it and renamed at the
-    /// end: whole or not at all.
+    /// end: whole or not at all. If all that fails is to write that rename to the disk (Unix),
+    /// the error says that `target` was replaced.
     void seal_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
     /// Opens the file `source` into the file `target`, written to a new file beside it that only
     /// its owner may read (on Unix) and renamed only once the last segment is verified: a
-    /// failure leaves `target` as it was and removes what was written.
+    /// failure leaves `target` as it was and removes what was written, but for the one after
+    /// the rename, whose error says that `target` was replaced.
     void open_file(Client& client, std::string_view source,
         std::string_view target, std::string_view context) const;
-    /// `rewrap` of the file `source` into the file `target`, which may be `source`.
+    /// `rewrap` of the file `source` into the file `target`, which may be `source`. An error
+    /// after the rename says that `target` was replaced.
     void rewrap_file(Client& client, std::string_view source,
         std::string_view target, std::string_view new_key) const;
     /// Moves the sealed `files` to this envelope's key, in place: what a rotation of the KMS key

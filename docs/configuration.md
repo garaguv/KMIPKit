@@ -90,8 +90,8 @@ connection, every language has `try_get` (`tryGet`, `TryGet`).
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.
 
-The longest wait of a retry (`max_delay`) of zero is no wait in Rust, one
-millisecond in Java and C#, and the default, 30 seconds, in C, C++, Python, Go
+The longest wait of a retry (`max_delay`) of zero is no wait in Rust and Java
+(Java from 1.5.0 on), one millisecond in C#, and the default, 30 seconds, in C, C++, Python, Go
 and Node.js. To repeat without waiting, in every language, give no `delay`:
 that is the default.
 
@@ -141,7 +141,9 @@ it*: the library cannot know, so it does not assume it.
 | `TlsConfig::minimum_version(TlsVersion::...)` | TLS 1.2 | The oldest TLS accepted. KMIP allows none older, so none is offered. | Only TLS 1.3 is allowed. |
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
 | `TlsConfig::cipher_list` / `cipher_suites` | OpenSSL's | The TLS 1.2 cipher suites and the TLS 1.3 ones. | A policy names the suites allowed. |
-| `TlsConfig::groups` | OpenSSL's | The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on. | A policy requires a post-quantum key exchange. |
+| `TlsConfig::groups` | OpenSSL's | The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on. | A policy requires a post-quantum key exchange ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
+| `TlsConfig::signature_algorithms` | OpenSSL's | The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on. | A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
+| `TlsConfig::crl_file` | nothing is checked | A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on. | You have to refuse a KMS whose certificate was revoked ([how to keep the file](tls-recipes.md#revoked-certificates)). |
 | `TlsConfig::ca_file`, `server_name`, `insecure_skip_verification` | the system's authorities; the host; verify | How the server's certificate is verified. | See [the first table](#server-address-and-client-identity). |
 
 How a version is agreed and what differs between them is in
@@ -168,7 +170,10 @@ where a field left at 0 is one not given, it is not sent.
 is what the library reads, a guard against a broken server, in the encoding
 of the connection; the field is a promise about the server's answer, counted
 in TTLV, that some servers do not honour. A program that wants both says
-both. The order of a batch is the batch's: `Batch::any_order`.
+both. The order of a batch is the batch's: `Batch::any_order`. In the bindings,
+but C, a batch has `keep_payloads` too, off by default: its results then give the
+payload of every answer as an item, those that were read too, which reads each
+twice ([languages](languages.md#notes)). From 1.5.0 on.
 
 ## Server compatibility
 
@@ -337,7 +342,8 @@ install](python/install.md)). The packages of Node.js carry the same libraries a
 `KMIPKIT_OPENSSL`, before the system's loader is asked
 ([Node.js install](node/install.md#how-the-library-is-found)).
 Every language says which OpenSSL is in use:
-`openssl_version()` and its like ([releases](releases.md#openssl-in-the-prebuilt-libraries)).
+`openssl_version()` and its like ([releases](releases.md#openssl-in-the-prebuilt-libraries)),
+and, from 1.5.0 on, whether its FIPS module is in use ([FIPS 140](fips.md#asking-the-library)).
 
 ## Envelope encryption
 
@@ -350,6 +356,7 @@ names; each language's page has its own spelling.
 | `accept(key)` | only the envelope's key | Other KMS keys whose data it opens and rewraps. | The KMS key was rotated and data sealed with the old one remains. |
 | `accept_any_key()` | off | Whether it opens with whatever key the data names. | Every key the client may use is for this, and the program does not know them in advance. |
 | `segment_size(bytes)` | 64 KiB (16 bytes to 16 MiB) | The size of the segments it seals: memory per stream, and how much is written before a failure is found. | Very large files on a machine with memory to spare, or tiny values where 16 bytes per segment matter. |
+| `suite(number)` (from 1.5.0 on) | 1 (1 or 2) | How it encrypts what it seals: with nonces made by KMIPKit (1) or inside the cryptographic module (2). It reads both. | A validated module (FIPS 140) is asked for, and every program that reads has 1.5.0. [The two suites](envelope.md#the-two-suites). |
 | `reuse_data_key(messages, time)` | off | Whether one data key seals several messages, up to so many (2^32 at most) and so long. A revoked KMS key still seals for that time. | The KMS cannot take one *Encrypt* per message. [What it costs](envelope.md#reusing-a-data-key-and-caching-opened-ones). |
 | `reuse_data_key_bytes(bytes)` (from 1.3.0 on) | 1 GiB (`REUSE_BYTES`; 1 TiB at most) | How many bytes a reused data key seals. | One leaked data key must open less, or large files share one. |
 | `cache_data_keys(entries, time)` | off | Whether opened data keys are kept, up to so many and so long. A revoked KMS key still opens for that time. | The same data, or data sealed with a reused key, is opened again and again. [What it costs](envelope.md#reusing-a-data-key-and-caching-opened-ones). |
@@ -412,7 +419,7 @@ Not everything fixed is a decision of the client's:
   leave at once.
 - **How often a listener looks for a connection or a close**: every 10 ms.
   It bounds how long `close` takes to interrupt an `accept`, and keeps the
-  library without `unsafe`.
+  library without `unsafe` code for it.
 - **The `size` at the start of every C structure** a program gives or the
   library writes into (requests, options, `kmip_retry`, `kmip_vendor`,
   `kmip_transport`, `kmip_async_transport`, `kmip_handler`, responses, `kmip_buffer`): it is

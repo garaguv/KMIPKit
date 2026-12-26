@@ -8,7 +8,8 @@ strong cryptography and part of key management.
 > standard.
 
 **Written against** PCI DSS v4.0.1, *Requirements and Testing Procedures*, June
-2024, the version in force on 2026-12-22. It is v4.0 (March 2022) with
+2024. No later version was found on 2026-12-26, in a search nor on
+the PCI SSC's [page of the standard](https://www.pcisecuritystandards.org/standards/pci-dss/), which says "v4.x". It is v4.0 (March 2022) with
 corrections; v4.0 was retired on 31 December 2024. It was read in
 [a copy a university publishes](https://www.middlebury.edu/sites/default/files/2025-01/PCI-DSS-v4_0_1.pdf);
 the official one is at the

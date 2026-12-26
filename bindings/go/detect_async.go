@@ -21,7 +21,7 @@ import (
 // A refusal of Query, or an answer that cannot be read, is the error of
 // that call.
 func (p *AsyncPool) DetectProfile(ctx context.Context) (DetectedProfile, error) {
-	ctx, err := contextOf(ctx, p.ctx)
+	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return DetectedProfile{}, err
 	}
@@ -41,7 +41,7 @@ func (p *AsyncPool) DetectProfile(ctx context.Context) (DetectedProfile, error) 
 	if err != nil {
 		return DetectedProfile{}, err
 	}
-	if err := wait(ctx, pending); err != nil {
+	if err := p.wait(ctx, pending); err != nil {
 		return DetectedProfile{}, err
 	}
 	return *detected, nil

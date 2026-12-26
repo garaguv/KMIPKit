@@ -40,6 +40,30 @@ public sealed class ProcessTest
         Assert.StartsWith("OpenSSL ", Kmip.OpenSslVersion);
     }
 
+    [Fact]
+    public void TheStateOfTheFipsModuleIsWhatOpenSslSays()
+    {
+        TestServer.EnsureLibraryLoaded();
+        var state = Kmip.FipsState();
+        Assert.Equal(state.FipsByDefault && state.ProviderLoaded, state.InUse);
+        Assert.Equal(state.ProviderLoaded, state.ProviderVersion is not null);
+        // The properties alone are not the module.
+        string configuration = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(configuration, "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n");
+            using var process = ChildProgram.Start(
+                new Dictionary<string, string?> { ["OPENSSL_CONF"] = configuration }, "fips-state");
+            string output = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit();
+            Assert.Equal(new FipsState(false, Kmip.OpenSslVersion, true, false, null, null).ToString(), output);
+        }
+        finally
+        {
+            File.Delete(configuration);
+        }
+    }
+
     /// <summary>An older library: a copy of this one that has the function that came with the options by another name.</summary>
     [Theory]
     [InlineData("kmip_client_set_request_hook", "older-library", 2)]

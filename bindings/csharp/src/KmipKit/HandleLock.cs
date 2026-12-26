@@ -7,6 +7,47 @@ using System.Threading;
 namespace KmipKit;
 
 /// <summary>
+/// What a pool has lent and not had back, which it closes when it is closed. Weak, so that a lost one is collected, and
+/// until it really is.
+/// </summary>
+internal sealed class Lent<T> where T : class
+{
+    private readonly List<WeakReference<T>> _all = new();
+
+    internal void Add(T one)
+    {
+        lock (_all)
+        {
+            _all.Add(new WeakReference<T>(one, trackResurrection: true));
+        }
+    }
+
+    internal void Remove(T one)
+    {
+        lock (_all)
+        {
+            _all.RemoveAll(each => !each.TryGetTarget(out var lent) || lent == one);
+        }
+    }
+
+    internal List<T> All()
+    {
+        var alive = new List<T>();
+        lock (_all)
+        {
+            foreach (var each in _all)
+            {
+                if (each.TryGetTarget(out var one))
+                {
+                    alive.Add(one);
+                }
+            }
+        }
+        return alive;
+    }
+}
+
+/// <summary>
 /// Thread-safe native handle lifecycle guard:
 /// - Tracks active calls and the clients a pool has lent.
 /// - Prevents freeing while any call is running or any client is lent.

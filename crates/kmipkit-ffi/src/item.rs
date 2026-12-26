@@ -1068,6 +1068,58 @@ pub unsafe extern "C" fn kmip_openssl_version() -> *const c_char {
     })
 }
 
+/// Whether OpenSSL's FIPS module is in use by the library, and which: true
+/// when what the library asks of OpenSSL goes to it, which is when both
+/// `fips_by_default` and `provider_loaded` are true.
+///
+/// - `fips_by_default`: whether the default properties of OpenSSL ask for
+///   `fips=yes`.
+/// - `provider_loaded`: whether a provider with the name `fips` is loaded and
+///   active.
+/// - `provider_name` and `provider_version`: what that provider says of
+///   itself (`"OpenSSL FIPS Provider"`, `"3.5.9"`), for the caller to free with
+///   `kmip_string_free`; null if it is not loaded, or does not say.
+///
+/// A place that is null is not written. It is about the OpenSSL of the
+/// library (`kmip_openssl_version`), which may be another than the program's,
+/// and it says nothing of whether the program complies with FIPS 140: a
+/// certificate is of one version of a module, on the platforms it was tested
+/// on (docs/fips.md). It sends nothing and does not fail. From 1.5.0 on.
+///
+/// # Safety
+/// Each place is null or can hold its value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_copy_fips_state(
+    fips_by_default: *mut bool,
+    provider_loaded: *mut bool,
+    provider_name: *mut *mut c_char,
+    provider_version: *mut *mut c_char,
+) -> bool {
+    guard_value(false, || {
+        let state = kmipkit::fips_state();
+        for (place, value) in [
+            (fips_by_default, state.fips_by_default),
+            (provider_loaded, state.provider_loaded),
+        ] {
+            if !place.is_null() {
+                // SAFETY: the caller gave a place for a bool.
+                unsafe { place.write(value) };
+            }
+        }
+        for (place, text) in [
+            (provider_name, state.provider_name),
+            (provider_version, state.provider_version),
+        ] {
+            if !place.is_null() {
+                let text = text.map_or(std::ptr::null_mut(), |text| memory::owned_text(&text));
+                // SAFETY: the caller gave a place for a pointer.
+                unsafe { place.write(text) };
+            }
+        }
+        state.in_use
+    })
+}
+
 /// The name the specification gives to a value of the enumeration the tag
 /// holds (`"Symmetric Key"` for `KMIP_TAG_OBJECT_TYPE` and
 /// `KMIP_OBJECT_TYPE_SYMMETRIC_KEY`; `"Active"` for a *State*), or to one

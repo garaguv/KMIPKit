@@ -141,6 +141,8 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 | `CipherList` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |
 | `CipherSuites` | OpenSSL's | The TLS 1.3 cipher suites, in OpenSSL's format. |
 | `Groups` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
+| `SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `CRLFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 
 ## Server compatibility
 
@@ -275,6 +277,7 @@ A `Vendor`:
 | `Trace` | `nil`: nothing | A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](diagnostics.md#tracing-every-exchange)). |
 | `RequestHook` | `nil`: nothing | A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](request-hook.md)). |
 | `KeepUnreadAnswer` | 0: nothing kept | How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](#an-answer-that-cannot-be-read)). |
+| `CancelledError` | false: the context's own error | Whether a call of an `AsyncPool` whose context ends fails with an `*Error` that says if the request had been sent ([contexts](concurrency.md#whether-it-had-been-sent)). From 1.5.0 on. |
 
 Unless its logs are turned on
 ([from the program or with `KMIPKIT_LOG`](diagnostics.md#the-librarys-logs)),
@@ -431,6 +434,7 @@ with the same fields as `CallOptions` but `ValuesAsGiven` and `Extensions`
 | `ClientCorrelationValue` | "": none is sent | The same, for the header of the batch. |
 | `HeaderFields` | `nil`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
 | `AnyOrder` | `false` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |
+| `KeepPayloads` | `false` | `BatchResults.Payload` gives the payload of every answer ([batches](batches.md#each-request-has-its-own-outcome)). From 1.5.0 on. |
 
 ## The fields of the request header
 

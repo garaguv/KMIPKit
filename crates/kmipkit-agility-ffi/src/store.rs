@@ -3,11 +3,14 @@
 //!
 //! A KMIP source needs a connection of the store's own. The program's
 //! clients belong to the core's library, so the store opens its own, from
-//! a `kmip_agility_connection`: plain C data, read here.
+//! a `kmip_agility_connection`: plain C data, read here, or given by a function
+//! of the program for each connection.
 
+use std::cell::Cell;
+use std::collections::HashMap;
 use std::ffi::{CString, c_char, c_void};
 use std::ptr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use kmipkit::Client;
@@ -15,6 +18,7 @@ use kmipkit::client::ClientBuilder;
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::operations::{Payload, QueryResponse};
 use kmipkit::spec::Tag;
+use kmipkit::transport;
 use kmipkit::transport::tls::{DEFAULT_TIMEOUT, TlsConfig};
 use kmipkit::ttlv::{self, Value};
 use kmipkit_agility::{Change, ChangeKind, Policy, Source, Store, StoreError, WhenUnavailable};
@@ -23,8 +27,8 @@ use crate::options::{self, kmip_options};
 use crate::steps::{kmip_bytes, version_of};
 use crate::{
     Failure, Slot, bytes_at, call, guard_at, guard_value, guard_void, kmip_agility_error,
-    kmip_agility_guard, kmip_agility_policy, kmip_agility_trusted_key, kmip_status, mode_of,
-    policy_at, required, sized, str_at, text, trusted,
+    kmip_agility_guard, kmip_agility_policy, kmip_agility_trusted_key, kmip_status, may_wait,
+    mode_of, policy_at, required, sized, str_at, text, trusted,
 };
 
 const UNAVAILABLE: kmip_status = 123;
@@ -63,11 +67,113 @@ pub struct kmip_agility_connection {
     /// The credentials of `options`, whose own are objects of the other
     /// library: an *Authentication* structure in TTLV.
     pub credentials: kmip_bytes,
+    /// The function that says each connection when it is opened, in place of
+    /// every other field. A library older than 1.5.0 does not know it, and
+    /// refuses it.
+    pub connect: kmip_agility_connect_function,
+    /// What `connect` is called with.
+    pub connect_user: *mut c_void,
+}
+
+/// The function a store calls for each connection it opens.
+pub type kmip_agility_connect_function =
+    Option<unsafe extern "C" fn(user: *mut c_void, connecting: *mut kmip_agility_connecting)>;
+
+/// The connection a store is about to open, lent to the program's function,
+/// which says it (`kmip_agility_connecting`): nothing yet, one, or why not.
+pub struct kmip_agility_connecting {
+    said: Option<Result<(ClientBuilder, TlsConfig), String>>,
+}
+
+/// Opens a connection: what a source and a check take.
+type Connect = Box<dyn Fn() -> Result<Client, kmipkit::Error> + Send + Sync>;
+
+/// The program's function of a connection, if it has one: whoever frees what
+/// uses it empties it first, which waits for a call in progress.
+type Asked = Slot<kmip_agility_connect_function>;
+
+thread_local! {
+    /// Whether this thread is in a function of a connection.
+    static ASKING: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The connection the program says now.
+fn ask(asked: &Asked) -> Result<Client, kmipkit::Error> {
+    let mut connecting = kmip_agility_connecting { said: None };
+    asked.with(|connect, user| {
+        let outer = ASKING.replace(true);
+        // SAFETY: the caller's function, with its own pointer.
+        unsafe { connect(user, &mut connecting) };
+        ASKING.set(outer);
+    });
+    let why = match connecting.said {
+        Some(Ok((builder, tls))) => return builder.tls(tls).connect(),
+        Some(Err(why)) => why,
+        None => "the program's function gave no connection".to_string(),
+    };
+    Err(transport::Error::Configuration(why).into())
+}
+
+/// The connection the function was asked for.
+unsafe fn connecting_at<'a>(
+    connecting: *mut kmip_agility_connecting,
+) -> Result<&'a mut kmip_agility_connecting, Failure> {
+    // SAFETY: null or what this library lent the function.
+    unsafe { connecting.as_mut() }.ok_or_else(|| Failure::argument("connecting is null"))
+}
+
+/// Connects as `connection` says, copied now.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_connecting_use(
+    connecting: *mut kmip_agility_connecting,
+    connection: *const kmip_agility_connection,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        // SAFETY: the header's contract for each argument.
+        let (connecting, described) =
+            unsafe { (connecting_at(connecting)?, described(connection)) };
+        // What is wrong is also why the store does not connect.
+        let failure = match described {
+            Ok(Described::Whole(whole)) => {
+                connecting.said = Some(Ok(*whole));
+                return Ok(());
+            }
+            Ok(Described::Asked(_)) => {
+                Failure::argument("connection.connect is not for the connection a function gives")
+            }
+            Err(failure) => failure,
+        };
+        connecting.said = Some(Err(failure.message.clone()));
+        Err(failure)
+    })
+}
+
+/// Does not connect, for `reason`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_connecting_fail(
+    connecting: *mut kmip_agility_connecting,
+    reason: *const c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        // SAFETY: the header's contract for each argument.
+        let connecting = unsafe { connecting_at(connecting) }?;
+        // A reason that cannot be read fails it all the same.
+        connecting.said = Some(Err(
+            "the program's function failed, with a reason that could not be read".to_string(),
+        ));
+        // SAFETY: the same.
+        let reason = unsafe { str_at(reason, "reason") }?;
+        connecting.said = Some(Err(reason.to_string()));
+        Ok(())
+    })
 }
 
 /// What a store reads from (`kmip_agility_source`).
 pub struct kmip_agility_source {
     source: Source,
+    asked: Option<Asked>,
 }
 
 /// Text that may be null.
@@ -99,15 +205,46 @@ pub(crate) fn profile_of(
     }
 }
 
-/// A function that connects as `connection` says, checked now. The files of
-/// its certificate are read at each connection: one renewed on disk is used.
-unsafe fn connector(
-    connection: *const kmip_agility_connection,
-) -> Result<impl Fn() -> Result<Client, kmipkit::Error> + Send + Sync + 'static, Failure> {
+/// A connection as the program describes it.
+enum Described {
+    /// All of it, checked. Its TLS apart: a builder given it again reads its
+    /// files again.
+    Whole(Box<(ClientBuilder, TlsConfig)>),
+    /// A function says it each time.
+    Asked(Asked),
+}
+
+/// What `connection` says, checked now and copied.
+unsafe fn described(connection: *const kmip_agility_connection) -> Result<Described, Failure> {
     // SAFETY: null or the caller's structure.
     let connection = unsafe { sized(connection, "connection") }?
         .ok_or_else(|| Failure::argument("connection is null"))?;
-    let (builder, tls) = if connection.options.is_null() {
+    let no_fields = connection.host.is_null()
+        && connection.port == 0
+        && connection.ca_file.is_null()
+        && connection.certificate_file.is_null()
+        && connection.key_file.is_null()
+        && connection.version == 0
+        && connection.profile_product.is_null()
+        && connection.profile_version.is_null()
+        && connection.timeout_ms == 0;
+    if connection.connect.is_some() {
+        if !no_fields || !connection.options.is_null() || !connection.credentials.data.is_null() {
+            return Err(Failure::argument(
+                "connection.connect says the whole connection: the other fields are not given \
+                 with it",
+            ));
+        }
+        let asked = Asked::default();
+        asked.fill(connection.connect, connection.connect_user);
+        return Ok(Described::Asked(asked));
+    }
+    if !connection.connect_user.is_null() {
+        return Err(Failure::argument(
+            "connection.connect_user goes with connection.connect",
+        ));
+    }
+    let whole = if connection.options.is_null() {
         if !connection.credentials.data.is_null() {
             return Err(Failure::argument(
                 "connection.credentials go with connection.options",
@@ -116,16 +253,7 @@ unsafe fn connector(
         // SAFETY: the header's contract for each text.
         unsafe { files(&connection) }?
     } else {
-        let alone = connection.host.is_null()
-            && connection.port == 0
-            && connection.ca_file.is_null()
-            && connection.certificate_file.is_null()
-            && connection.key_file.is_null()
-            && connection.version == 0
-            && connection.profile_product.is_null()
-            && connection.profile_version.is_null()
-            && connection.timeout_ms == 0;
-        if !alone {
+        if !no_fields {
             return Err(Failure::argument(
                 "connection.options is the whole connection: the other fields are not given with it",
             ));
@@ -133,7 +261,27 @@ unsafe fn connector(
         // SAFETY: the header's contract, that of `kmip_connect`.
         unsafe { options::builder(connection.options, connection.credentials) }?
     };
-    Ok(move || builder.clone().tls(tls.clone()).connect())
+    Ok(Described::Whole(Box::new(whole)))
+}
+
+/// A function that connects as `connection` says, checked now, and the
+/// program's function, if it is one that says it. The files of the certificate
+/// are read at each connection: one renewed on disk is used.
+unsafe fn connector(
+    connection: *const kmip_agility_connection,
+) -> Result<(Connect, Option<Asked>), Failure> {
+    // SAFETY: the caller's promise.
+    Ok(match unsafe { described(connection) }? {
+        Described::Whole(whole) => {
+            let (builder, tls) = *whole;
+            let connect = move || builder.clone().tls(tls.clone()).connect();
+            (Box::new(connect), None)
+        }
+        Described::Asked(asked) => {
+            let kept = asked.clone();
+            (Box::new(move || ask(&asked)), Some(kept))
+        }
+    })
 }
 
 /// The connection of the fields that are not `options`: TTLV, with the
@@ -228,9 +376,9 @@ pub unsafe extern "C" fn kmip_agility_profile_load_text(
     })
 }
 
-fn give_source(source: Source, out: *mut *mut kmip_agility_source) {
+fn give_source(source: Source, asked: Option<Asked>, out: *mut *mut kmip_agility_source) {
     // SAFETY: checked not null by the caller of this function.
-    unsafe { *out = Box::into_raw(Box::new(kmip_agility_source { source })) };
+    unsafe { *out = Box::into_raw(Box::new(kmip_agility_source { source, asked })) };
 }
 
 /// A folder: every policy in it.
@@ -244,7 +392,7 @@ pub unsafe extern "C" fn kmip_agility_source_folder(
         required(out, "out")?;
         // SAFETY: the header's contract for `path`.
         let path = unsafe { str_at(path, "path") }?;
-        give_source(Source::folder(path), out);
+        give_source(Source::folder(path), None, out);
         Ok(())
     })
 }
@@ -275,8 +423,8 @@ pub unsafe extern "C" fn kmip_agility_source_kmip(
                 .collect::<Result<_, _>>()?
         };
         // SAFETY: the header's contract for `connection`.
-        let connect = unsafe { connector(connection) }?;
-        give_source(Source::kmip(connect, names), out);
+        let (connect, asked) = unsafe { connector(connection) }?;
+        give_source(Source::kmip(connect, names), asked, out);
         Ok(())
     })
 }
@@ -292,8 +440,8 @@ pub unsafe extern "C" fn kmip_agility_source_central(
     call(error, || {
         required(out, "out")?;
         // SAFETY: the header's contract for `connection`.
-        let connect = unsafe { connector(connection) }?;
-        give_source(Source::central(connect), out);
+        let (connect, asked) = unsafe { connector(connection) }?;
+        give_source(Source::central(connect), asked, out);
         Ok(())
     })
 }
@@ -344,22 +492,50 @@ pub struct kmip_agility_store_options {
 pub struct kmip_agility_store {
     store: Store,
     listener: Slot<kmip_agility_change_listener>,
+    /// The program's function of the source's connections.
+    asked: Option<Asked>,
+    /// Those of the connections to check, by name.
+    checks: Mutex<HashMap<String, Asked>>,
+}
+
+impl kmip_agility_store {
+    /// Refuses, on a thread that is in a function of a connection of this
+    /// store, what would wait for that connection.
+    fn not_connecting(&self) -> Result<(), Failure> {
+        if self.asked.as_ref().is_some_and(Slot::is_calling) {
+            return Err(Failure::argument(
+                "the function that says the connection of a store cannot read the store",
+            ));
+        }
+        Ok(())
+    }
 }
 
 impl Drop for kmip_agility_store {
     fn drop(&mut self) {
         // The connection to a central server may still tell a change after
         // the store is gone: no listener is left to call by then, and one in
-        // progress on another thread has returned.
+        // progress on another thread has returned. So with the functions that
+        // say its connections.
         self.listener.clear();
+        let checks = self
+            .checks
+            .get_mut()
+            .unwrap_or_else(PoisonError::into_inner);
+        for asked in self.asked.iter().chain(checks.values()) {
+            asked.clear();
+        }
     }
 }
 
-unsafe fn store_at<'a>(store: *const kmip_agility_store) -> Result<&'a Store, Failure> {
+unsafe fn held_at<'a>(store: *const kmip_agility_store) -> Result<&'a kmip_agility_store, Failure> {
     // SAFETY: null or a store of this library.
-    unsafe { store.as_ref() }
-        .map(|store| &store.store)
-        .ok_or_else(|| Failure::argument("store is null"))
+    unsafe { store.as_ref() }.ok_or_else(|| Failure::argument("store is null"))
+}
+
+unsafe fn store_at<'a>(store: *const kmip_agility_store) -> Result<&'a Store, Failure> {
+    // SAFETY: the caller's promise.
+    unsafe { held_at(store) }.map(|held| &held.store)
 }
 
 /// A store that reads from `source`, which it takes (even when it fails),
@@ -375,10 +551,11 @@ pub unsafe extern "C" fn kmip_agility_store_new(
         // Taken whatever happens next.
         let source = (!source.is_null()).then(|| {
             // SAFETY: a source this library made, not freed or given before.
-            unsafe { Box::from_raw(source) }.source
+            *unsafe { Box::from_raw(source) }
         });
         required(out, "out")?;
-        let source = source.ok_or_else(|| Failure::argument("source is null"))?;
+        let kmip_agility_source { source, asked } =
+            source.ok_or_else(|| Failure::argument("source is null"))?;
         let mut builder = Store::builder(source);
         // SAFETY: null or the caller's structure.
         if let Some(options) = unsafe { sized(options, "options") }? {
@@ -417,6 +594,8 @@ pub unsafe extern "C" fn kmip_agility_store_new(
             *out = Box::into_raw(Box::new(kmip_agility_store {
                 store,
                 listener: Slot::default(),
+                asked,
+                checks: Mutex::default(),
             }))
         };
         Ok(())
@@ -447,11 +626,15 @@ pub unsafe extern "C" fn kmip_agility_store_guard(
     call(error, || {
         required(out, "out")?;
         // SAFETY: the header's contract for `store`.
-        let store = unsafe { store_at(store) }?;
-        let guard = store.guard(mode_of(mode)?).map_err(|error| match error {
-            StoreError::Invalid(error) => Failure::from(error),
-            other => Failure::new(UNAVAILABLE, other.to_string()),
-        })?;
+        let held = unsafe { held_at(store) }?;
+        held.not_connecting()?;
+        let guard = held
+            .store
+            .guard(mode_of(mode)?)
+            .map_err(|error| match error {
+                StoreError::Invalid(error) => Failure::from(error),
+                other => Failure::new(UNAVAILABLE, other.to_string()),
+            })?;
         // SAFETY: checked not null.
         unsafe { *out = kmip_agility_guard::of(guard) };
         Ok(())
@@ -620,14 +803,29 @@ pub unsafe extern "C" fn kmip_agility_store_check_with(
 ) -> kmip_status {
     call(error, || {
         // SAFETY: the header's contract for each argument.
-        let (store, name, connect) = unsafe {
+        let (held, name, (connect, asked)) = unsafe {
             (
-                store_at(store)?,
+                held_at(store)?,
                 str_at(name, "name")?,
                 connector(connection)?,
             )
         };
-        store.check_with(name, connect);
+        let mut checks = held.checks.lock().unwrap_or_else(PoisonError::into_inner);
+        // Inside a function too when it is being replaced, and so is not in
+        // `checks` any more.
+        if checks.contains_key(name) || ASKING.get() {
+            may_wait()?;
+        }
+        held.store.check_with(name, connect);
+        let old = match asked {
+            Some(asked) => checks.insert(name.to_string(), asked),
+            None => checks.remove(name),
+        };
+        drop(checks);
+        // Once this returns, the one it replaces is called no more.
+        if let Some(old) = old {
+            old.clear();
+        }
         Ok(())
     })
 }
@@ -704,11 +902,9 @@ pub unsafe extern "C" fn kmip_agility_store_refresh(
     call(error, || {
         required(changes, "changes")?;
         // SAFETY: the header's contract for `store`.
-        let owned: Vec<Owned> = unsafe { store_at(store) }?
-            .refresh()
-            .iter()
-            .map(Owned::of)
-            .collect();
+        let held = unsafe { held_at(store) }?;
+        held.not_connecting()?;
+        let owned: Vec<Owned> = held.store.refresh().iter().map(Owned::of).collect();
         let lent = owned.iter().map(Owned::lent).collect();
         // SAFETY: checked not null.
         unsafe { *changes = Box::into_raw(Box::new(kmip_agility_changes { owned, lent })) };
@@ -765,7 +961,7 @@ pub unsafe extern "C" fn kmip_agility_store_on_change(
 ) -> kmip_status {
     call(error, || {
         // SAFETY: null or a store of this library.
-        let held = unsafe { store.as_ref() }.ok_or_else(|| Failure::argument("store is null"))?;
+        let held = unsafe { held_at(store) }?;
         held.listener.set(listener, user)?;
         let slot = held.listener.clone();
         held.store.on_change(move |change: &Change| {

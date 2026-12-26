@@ -1,6 +1,6 @@
 """Batches: several operations in one message.
 
-    batch = Batch()
+    batch = Batch(once=True)
     first = batch.activate(id)
     # The object of the previous operation of the batch.
     second = batch.get_attributes(Id.placeholder())
@@ -14,9 +14,10 @@ because an earlier one failed.
 
 A batch is only a list of requests until it is sent, by a client
 (`client.send_batch`) or by the asynchronous pool (`await
-pool.send_batch(batch)`), so it can be sent again: every request of it is
-then performed again (a second key, a second destruction). A request that the
-library cannot write is an error of `send_batch`, before anything is sent.
+pool.send_batch(batch)`). `Batch(once=True)` is sent once; one without it can be
+sent again, and every request of it is then performed again (a second key, a
+second destruction). A request that the library cannot write is an error of
+`send_batch`, before anything is sent.
 """
 
 from __future__ import annotations
@@ -41,16 +42,18 @@ from ._core import (
 from ._life import received, taken
 from ._values import flag, number, set_field, text
 from .attributes import Attributes
-from .constants import Encoding
-from .errors import InvalidRequest, KmipError, check, error_from
+from .constants import Encoding, Operation
+from .errors import InvalidArgument, InvalidRequest, KmipError, check, error_from
 from .item import Item
 from .operations import BatchOperations
 
 _R = TypeVar("_R", bound=Response | Item)
 
-#: What was sent: the number in C and the request of each, and the token of the
-#: batch.
-_Sent: TypeAlias = "tuple[list[tuple[int, Request[Any]]], object]"
+_OPERATIONS = frozenset(Operation)
+
+#: What was sent: the number in C and the request of each, the token of the
+#: batch, and whether its payloads are kept.
+_Sent: TypeAlias = "tuple[list[tuple[int, Request[Any]]], object, bool]"
 
 
 def _lib() -> Any:
@@ -81,6 +84,17 @@ class Batch(BatchOperations):
             2.0 and 2.1 only: in 3.0, where the field does not exist, sending
             the batch is an `InvalidRequest` and nothing is sent. From 1.4.0
             on.
+        keep_payloads: Whether `BatchResults.payload` gives the payload of
+            every answer of the batch, those `get` reads too. Off by default,
+            as each is then kept twice: without it, only that of a request of
+            `add_operation` and of an answer that could not be read. From
+            1.5.0 on.
+        once: Refuses to send the batch a second time, whether the first one
+            worked or not: `send_batch` raises `InvalidArgument` and nothing
+            is sent. One that was refused before it reached a connection (a
+            request the library cannot write) can still be sent. False, the
+            default: sent again, every request of it is performed again. From
+            1.5.0 on.
 
     The settings `tag_names`, `enumeration_names`, `mask_names`,
     `extension_names`, `json_numbers`, `json_date_times`, `structure_types`,
@@ -118,6 +132,8 @@ class Batch(BatchOperations):
         client_correlation_value: str | None = None,
         header_fields: HeaderFields | None = None,
         any_order: bool = False,
+        keep_payloads: bool = False,
+        once: bool = False,
     ) -> None:
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
@@ -142,6 +158,9 @@ class Batch(BatchOperations):
         self.client_correlation_value = client_correlation_value
         self.header_fields = header_fields
         self.any_order = any_order
+        self.keep_payloads = keep_payloads
+        self.once = once
+        self._sent = False
 
     @property
     def requests(self) -> tuple[Request[Any], ...]:
@@ -177,15 +196,17 @@ class Batch(BatchOperations):
         return Receipt(len(self._requests) - 1, request, self._token)
 
     def add_operation(self, operation: int, payload: Sequence[Item] = ()) -> Receipt[Item]:
-        """Adds a request of an operation of a vendor, 0x80000000 to
-        0x8FFFFFFF, with the fields of its payload, as
-        `Client.send_operation` takes them. Its result is the payload of the
-        response, an `Item`. Another number is an `InvalidRequest`. From 1.4.0
-        on."""
-        if number(operation, c_uint32, "operation") >> 28 != 0x8:
+        """Adds a request of an operation by its number, of a vendor or of
+        KMIP, with the fields of its payload, as `Client.send_operation` takes
+        them. Its result is the payload of the response, an `Item`. A number
+        of neither is an `InvalidRequest`; an operation the version of the
+        connection does not have is one when the batch is sent, before
+        anything is. From 1.4.0 on; the number of an operation of KMIP, from
+        1.5.0 on."""
+        if number(operation, c_uint32, "operation") >> 28 != 0x8 and operation not in _OPERATIONS:
             raise InvalidRequest(
-                f"KMIPKit: 0x{operation:08X} is not an operation of a vendor, which are "
-                "0x80000000 to 0x8FFFFFFF",
+                f"KMIPKit: 0x{operation:08X} is not an operation of KMIP, nor of a vendor, "
+                "which are 0x80000000 to 0x8FFFFFFF",
                 nothing_was_sent=True,
             )
         return self._add(
@@ -256,7 +277,7 @@ class BatchResults:
     raw_json: bytes | None = field(default=None, repr=False)
     raw_xml: bytes | None = field(default=None, repr=False)
     _batch: object = field(default=None, repr=False, compare=False)
-    # Of the responses that could not be read, by index.
+    # Of the responses that could not be read, or of all, by index.
     _payloads: dict[int, Item | KmipError] = field(default_factory=dict, repr=False, compare=False)
 
     def _of(self, receipt: Receipt[Any]) -> int:
@@ -279,10 +300,10 @@ class BatchResults:
     def payload(self, receipt: Receipt[Any]) -> Item:
         """The payload of a response that `get` cannot read, as the server
         sent it: a *Response Payload* item with every field it has. Also what
-        `get` gives of an operation of a vendor. The `KmipError` of a request
-        the server refused is raised, as `get` does. A response that was read
-        is a `ValueError`: `Client.send_raw` gives the payload of one request
-        alone. From 1.4.0 on."""
+        `get` gives of a request of `add_operation`. The `KmipError` of a
+        request the server refused is raised, as `get` does. A response that
+        was read is a `ValueError`, unless the batch was told to keep the
+        payloads (`Batch.keep_payloads`). From 1.4.0 on."""
         index = self._of(receipt)
         _library.lib_since("1.4.0")
         result = self._payloads.get(index, self._results[index])
@@ -290,8 +311,8 @@ class BatchResults:
             raise result
         if not isinstance(result, Item):
             raise ValueError(
-                "the response of the request was read: get gives it, and Client.send_raw the "
-                "payload of a request sent alone"
+                "the response of the request was read: get gives it; to have its payload too, "
+                "keep_payloads=True in the Batch"
             )
         return result
 
@@ -307,7 +328,13 @@ class BatchResults:
 def _fill(batch: Batch, handle: int) -> _Sent:
     """Adds the requests of `batch` to the C batch `handle`."""
     c = _lib()
+    if flag(batch.once, "Batch.once") and batch._sent:
+        raise InvalidArgument(
+            "KMIPKit: the batch was sent already, and is sent once: make another",
+            nothing_was_sent=True,
+        )
     receipts = []
+    keep_payloads = flag(batch.keep_payloads, "Batch.keep_payloads")
     error_continuation = number(batch.error_continuation, c_uint32, "Batch.error_continuation")
     asynchronous = number(batch.asynchronous, c_uint32, "Batch.asynchronous")
     if error_continuation:
@@ -378,7 +405,8 @@ def _fill(batch: Batch, handle: int) -> _Sent:
                 keep.wipe()
             check(status, error)
         receipts.append((receipt.value, request))
-    return receipts, batch._token
+    batch._sent = True
+    return receipts, batch._token, keep_payloads
 
 
 def _payload(results: int, receipt: int) -> Item | KmipError:
@@ -397,7 +425,7 @@ def _payload(results: int, receipt: int) -> Item | KmipError:
 def _results(results: int, sent: _Sent) -> BatchResults:
     """Everything a C `kmip_batch_results` holds, copied."""
     c = _lib()
-    receipts, token = sent
+    receipts, token, keep_payloads = sent
 
     def message(encoding: int) -> bytes | None:
         data = c.kmip_batch_results_raw(results, encoding)
@@ -420,9 +448,9 @@ def _results(results: int, sent: _Sent) -> BatchResults:
         status = c.kmip_batch_get(
             results, receipt, request.OPERATION, byref(c_response), byref(error)
         )
+        if given and (status != 0 or keep_payloads):
+            payloads[len(found)] = _payload(results, receipt)
         if status != 0:
-            if given:
-                payloads[len(found)] = _payload(results, receipt)
             found.append(error_from(status, error.value))
             c.kmip_error_free(error.value)
             continue

@@ -39,7 +39,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    are those the shortcuts build (NewAESKeyRequest is what
 	//    client.CreateAESKey sends). The second names no object but the ID
 	//    Placeholder: it acts on the one the first made.
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
 	create := batch.Add(kmipkit.NewAESKeyRequest(256,
@@ -73,7 +73,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
-	batch = kmipkit.NewBatch()
+	batch = kmipkit.NewBatchOnce()
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	destroy := batch.Add(kmipkit.NewDestroyRequest(key), nil)
 	getAgain := batch.Add(kmipkit.NewGetRequest(key), nil)
@@ -120,14 +120,15 @@ destroy: done
 get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
 ```
 
-- **`kmipkit.NewBatch()`** makes an empty batch: Go values only, read when
-  it is sent. It can be sent again, through any client, and is for one
-  goroutine at a time.
+- **`kmipkit.NewBatchOnce()`** (from 1.5.0 on) makes an empty batch: Go values
+  only, for one goroutine at a time, sent once, through any client
+  ([below](#a-batch-is-sent-once)).
 - **`batch.Add(request, response)`** adds a request with the response it is
   to fill (`nil` when only success matters, as for the *Destroy* above), and
-  returns a `Receipt`, the place of the request in this batch: with the results
-  of another one it gives those of the request in the same place, and that is
-  not detected. The request is one a [shortcut](shortcuts.md)
+  returns a `Receipt`, which is of this batch: any other refuses it. The
+  request is copied, so what you change in it afterwards is not sent; only a
+  `[]byte` in it is not copied, for the program to erase it once the batch was
+  sent. The request is one a [shortcut](shortcuts.md)
   builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
   `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations
@@ -147,26 +148,24 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   A request the connection's KMIP version does not have is refused before
   anything is sent: `SendBatch` returns the error.
 
-### A batch sent again, a request used again
+### A batch is sent once
 
-Sending a batch again repeats every request it has, also those that worked (a
-second key, a second destruction): for more requests, make another batch. And since a request is read when the batch is
-sent, not when it is added, each `Add` needs a request of its own:
+Sending a batch again would repeat every request it has, also those that worked
+(a second key, a second destruction). So one of `NewBatchOnce` is refused the
+second time, with an error of kind `StatusInvalidArgument`, and nothing is sent,
+whether the first time worked or not: for more requests, make another. One that
+was refused before it reached a connection (a request that cannot be written, a
+closed client, a context that had ended) can still be sent.
 
-```go
-func threeKeys(batch *kmipkit.Batch) {
-	// Wrong: one request, added three times. The three keys get the three names.
-	//
-	//	request := kmipkit.NewAESKeyRequest(256)
-	//	for _, name := range []string{"a", "b", "c"} {
-	//		request.Attributes.AddName(name)
-	//		batch.Add(request, nil)
-	//	}
-	for _, name := range []string{"a", "b", "c"} {
-		batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName(name)), nil)
-	}
-}
-```
+`kmipkit.NewBatch()`, the one there was before 1.5.0, makes a batch of the same
+type that takes less care, for a program that needs it:
+
+- it can be sent again, and every request of it is then performed again;
+- it reads its requests when it is sent, not when they are added, so a request
+  added three times and changed in between is sent three times as it was left;
+- its receipts are the place of the request, 0 for the first. With the
+  results of another batch of `NewBatch`, one gives those of the request in the
+  same place, and that is not detected.
 
 ### Each request has its own outcome
 
@@ -176,11 +175,12 @@ error is what `results.Err(receipt)` returns for that request, the same
 `*Error` it would have been alone.
 
 **`results.Payload(receipt)`** is the payload of an answer that could not be
-read, as an `Item` with every field the server sent, and of the answer to an
-[operation of a vendor](vendors.md). For a request the server refused it returns
-its error; for a response that was read, an error of kind
-`StatusInvalidArgument`: to see the payload of that request, send it alone with
-`client.SendRaw` (from 1.4.0 on).
+read, as an item with every field the server sent, and of the answer to a
+request of `AddOperation` ([a payload you write
+yourself](requests.md#a-payload-you-write-yourself)). For a request the server
+refused it returns its error. For a response that was read it is an error of
+kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was
+sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
 | `results.Err(receipt)` | Meaning |
 |---|---|
@@ -244,7 +244,7 @@ fields `CallOptions` has ([settings](settings.md#a-batch)):
 
 ```go
 func batchWithMasksAsNumbers(requests ...kmipkit.Request) *kmipkit.Batch {
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	batch.MaskNames = kmipkit.MaskNamesNumber // for this message only
 	for _, request := range requests {
 		batch.Add(request, nil)
@@ -273,7 +273,7 @@ new algorithm, without the plaintext ever reaching the program:
 
 ```go
 func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, stored *kmipkit.EncryptResponse) (*kmipkit.EncryptResponse, error) {
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
 	decrypt := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data,

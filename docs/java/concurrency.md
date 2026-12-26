@@ -256,7 +256,8 @@ static void createMany(ClientOptions options, CreateRequest request) {
   `CompletableFuture<BatchResults>` ([batches](batches.md)).
 - **Counters.** `pool.inFlight()` is how many requests have not been
   answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
-- **Closing waits** for every answer, then stops the library's thread. From
+- **Closing waits** for every answer, then stops the library's thread. The
+  clients taken with [`pool.get()`](#keeping-one-connection) are closed. From
   the moment closing starts, a request sent through the pool (also from
   what is chained to its futures) fails with `IllegalStateException` instead
   of waiting. Closing it on the library's thread (in a function chained with
@@ -264,6 +265,37 @@ static void createMany(ClientOptions options, CreateRequest request) {
   another `AsyncPool`), or in the request hook its own `validateRequest` or
   `previewRequest` asks, throws `IllegalStateException`, since it would wait
   for itself. Any other function, such as a trace of a `Client`, may close it.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`pool.get()` gives an `AsyncClient`. Close it to give the connection back. From
+1.5.0 on.
+
+```java
+static CompletableFuture<Void> overOneConnection(AsyncPool pool, QueryRequest first, GetRequest second) {
+    return pool.get().thenCompose(client -> client.query(first)
+        .thenCompose(answer -> client.get(second))
+        .thenAccept(answer -> System.out.println(answer.object()))
+        .whenComplete((nothing, failure) -> client.close()));
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `get` waits for one, as long as `poolWait` says.
+- **Cancelling the future of `get`** never loses a connection: a client that was
+  on its way goes back by itself. `orTimeout` does not cancel, but a client that
+  arrives after it goes back too.
+- **What you change on it is its own** (a credential, the settings, the trace, the
+  request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the next
+  one opens another, as in a pool. What the server kept of the first is gone.
+- **Closing it does not wait**, and may be done on the library's thread: its
+  requests in flight end first. A client that is lost without closing goes back
+  when the garbage collector finds it, which may be never.
 
 ### Changing the asynchronous pool
 

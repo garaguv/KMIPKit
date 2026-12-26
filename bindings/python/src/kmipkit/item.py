@@ -846,6 +846,60 @@ def openssl_version() -> str:
     return bytes(_lib().kmip_openssl_version()).decode("utf-8")
 
 
+@dataclass(frozen=True)
+class FipsState:
+    """Whether OpenSSL's FIPS module is in use by the library, and which
+    (`fips_state()`): facts that OpenSSL gives. It does not say that the
+    program complies with FIPS 140, which no program can know of itself: a
+    certificate is of one version of a module, on the platforms it was tested
+    on (docs/fips.md).
+
+    Attributes:
+        in_use: Whether what the library asks of OpenSSL goes to the FIPS
+            module: both `fips_by_default` and `provider_loaded`.
+        openssl_version: The OpenSSL that this is about (`openssl_version()`).
+            Its version is not that of the module.
+        fips_by_default: Whether the default properties of OpenSSL ask for
+            `fips=yes`.
+        provider_loaded: Whether a provider with the name `fips` is loaded
+            and active.
+        provider_name: The name that provider gives itself (`"OpenSSL FIPS
+            Provider"`). None if it is not loaded, or does not say.
+        provider_version: The version that provider gives itself (`"3.5.9"`),
+            the one to look for in a certificate. None if it is not loaded,
+            or does not say.
+    """
+
+    in_use: bool
+    openssl_version: str
+    fips_by_default: bool
+    provider_loaded: bool
+    provider_name: str | None
+    provider_version: str | None
+
+
+def fips_state() -> FipsState:
+    """Whether OpenSSL's FIPS module is in use by the C library, and which: to
+    write it in a log when a program starts, to refuse to start without it, or
+    to show it to an auditor. It is about the OpenSSL of the library, not that
+    of the `ssl` module of Python, and it is read each time. From 1.5.0 on:
+    `NotImplementedError` with an older kmipkit_c, which does not say."""
+    library = _library.lib_since("1.5.0")
+    by_default, loaded = c_bool(), c_bool()
+    name, version = c_void_p(), c_void_p()
+    in_use = library.kmip_copy_fips_state(
+        byref(by_default), byref(loaded), byref(name), byref(version)
+    )
+    return FipsState(
+        in_use=bool(in_use),
+        openssl_version=openssl_version(),
+        fips_by_default=by_default.value,
+        provider_loaded=loaded.value,
+        provider_name=_take_string(name.value),
+        provider_version=_take_string(version.value),
+    )
+
+
 def abi_version() -> int:
     """The binary interface of the C library that was loaded: the one the
     package was generated for, or the library would have been refused

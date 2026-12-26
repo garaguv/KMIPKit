@@ -46,6 +46,8 @@ context does not open there: the read fails with the kind `Integrity`.
   opens again.
 - **NULL is not sealed**: the database shows which rows have no value. An
   empty text is sealed as any other.
+- An envelope that seals with [suite 2](envelope.md#the-two-suites) (from 1.5.0 on) takes 12
+  bytes more for a value of up to 64 KiB: 16 characters in base64.
 - The length of a sealed value tells the length of the value.
 - The five languages store the same: what a Java service wrote, a Go one
   reads, with the same context and KMS key.

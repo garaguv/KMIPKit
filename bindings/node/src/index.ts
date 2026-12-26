@@ -69,6 +69,7 @@ export type { ErrorValues, KmipErrorFields } from './errors.ts';
 export {
   abiVersion,
   enumName,
+  fipsState,
   Item,
   LibraryError,
   libraryPath,
@@ -87,14 +88,14 @@ export {
   vendorValue,
   versionName,
 } from './item.ts';
-export type { DecodeLimits, ItemValue, Naming, VendorEntry } from './item.ts';
+export type { DecodeLimits, FipsState, ItemValue, Naming, VendorEntry } from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';
 export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from './options.ts';
-export { AsyncPool, Pool } from './pool.ts';
+export { AsyncClient, AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';

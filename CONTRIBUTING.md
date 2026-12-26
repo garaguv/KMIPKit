@@ -87,7 +87,10 @@ be accepted.
   enforce it for everything else.
 - **No generated code edited by hand.** Change the extracted tables in
   `spec/` or the generator in `crates/xtask`, then regenerate.
-- **No `unsafe`** in the library (`unsafe_code` is forbidden). Only
+- **No `unsafe`** in the library (`unsafe_code` is denied), but in
+  `crates/kmipkit/src/module.rs`, the few calls to OpenSSL that the crate `openssl` does not
+  have ([why](docs/evaluating/security.md#unsafe-and-the-boundary-with-other-languages));
+  `cargo xtask check` refuses a second file. Besides it, only
   the two C ABIs, `crates/kmipkit-ffi` and `crates/kmipkit-agility-ffi`, and the
   PKCS#11 module, `crates/kmipkit-pkcs11`, allow it.
 - **Every public item is documented.**
@@ -134,8 +137,8 @@ be accepted.
   [`docs/configuration.md`](docs/configuration.md) and a test in
   `tests/settings.rs`
   ([decision 0017](docs/decisions/0017-client-decisions-are-settings.md)).
-- **A new dependency is a decision.** The library has five
-  ([why each](docs/evaluating/supply-chain.md#the-five-that-were-chosen)),
+- **A new dependency is a decision.** The library has seven
+  ([why each](docs/evaluating/supply-chain.md#the-seven-that-were-chosen)),
   and one more behind the feature `profile-files`, the YAML parser
   ([why](docs/evaluating/supply-chain.md#with-profile-files)); another
   needs a reason that outweighs what every user then has to review, and

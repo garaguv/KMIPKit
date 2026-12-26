@@ -142,6 +142,8 @@ pub struct kmip_options {
     pub groups: *const c_char,
     pub credentials: kmip_list<*const kmip_item>,
     pub header_fields: *const kmip_header_fields,
+    pub signature_algorithms: *const c_char,
+    pub crl_file: *const c_char,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -276,6 +278,12 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if let Some(groups) = text(options.groups, "groups")? {
         tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = text(options.signature_algorithms, "signature_algorithms")? {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(path) = text(options.crl_file, "crl_file")? {
+        tls = tls.crl_file(path);
     }
     let version = |number, field| match number {
         0 => Ok(None),

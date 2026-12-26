@@ -162,6 +162,24 @@ pub unsafe extern "C" fn kmip_envelope_accept_any_key(
     guard(error, || set(envelope, Envelope::accept_any_key))
 }
 
+/// The suite of what it seals: 1, the default, which every library since 1.1.0
+/// opens, or 2, which needs 1.5.0 to open. In 2 the nonces of AES-GCM are made
+/// inside OpenSSL's provider and the keys are derived with SP 800-108: for a
+/// program that must use approved services (docs/fips.md). It takes 12 bytes
+/// more for each segment. Any other number makes sealing fail. Opening reads
+/// the suite from the data, and rewrapping keeps it.
+///
+/// # Safety
+/// `envelope` is an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_set_suite(
+    envelope: *mut kmip_envelope,
+    suite: u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || set(envelope, |envelope| envelope.suite(suite)))
+}
+
 /// The size of the segments of what it seals, from 16 bytes to 16 MiB; 64
 /// KiB by default. A size out of those bounds makes sealing fail.
 ///
@@ -507,7 +525,9 @@ unsafe fn paths(source: *const c_char, target: *const c_char) -> Result<(String,
 }
 
 /// Seals the file `source` into the file `target`, written to a new file
-/// beside it and renamed at the end: whole or not at all.
+/// beside it and renamed at the end: whole or not at all. If all that fails is
+/// to write that rename to the disk (Unix), the error says that `target` was
+/// replaced.
 ///
 /// # Safety
 /// `envelope` and `client` are of this library; `source` and `target` C
@@ -535,7 +555,8 @@ pub unsafe extern "C" fn kmip_envelope_seal_file(
 /// Opens the file `source` into the file `target`. The data is written to
 /// a new file beside `target` that only its owner may read (on Unix), and
 /// renamed to `target` only once the last segment is verified: a failure
-/// leaves `target` as it was and removes what was written.
+/// leaves `target` as it was and removes what was written, but for the one
+/// after the rename, whose error says that `target` was replaced.
 ///
 /// # Safety
 /// As `kmip_envelope_seal_file`.
@@ -560,7 +581,8 @@ pub unsafe extern "C" fn kmip_envelope_open_file(
 }
 
 /// `kmip_envelope_rewrap` of the file `source` into the file `target`
-/// (which may be `source`), written whole or not at all.
+/// (which may be `source`), written whole or not at all. An error after the
+/// rename says that `target` was replaced.
 ///
 /// # Safety
 /// As `kmip_envelope_seal_file`; `new_key` C text.
@@ -673,7 +695,8 @@ pub unsafe extern "C" fn kmip_rewrap_report_already(report: *const kmip_rewrap_r
     guard_value(0, || report_of(report).map_or(0, |r| r.already))
 }
 
-/// How many files failed; they were left as they were. 0 for null.
+/// How many files failed; they were left as they were, unless the error says
+/// that the file was replaced. 0 for null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_rewrap_report_failed_count(
     report: *const kmip_rewrap_report,

@@ -140,11 +140,17 @@ it is right before and after the change.
 | `TransferOptions.Only` of `nil` moves everything the client can see | `nil` and an empty list are the same: nothing | Go | `OnlyThese: true` whenever there is a list |
 | An empty `ca_pem`, `certificate_pem`, `key_pem` or `pkcs12` is one not set | An empty one is an error | C++ | The path of the file, or a check that what was read is not empty |
 | An empty byte string of `CryptographicParameters` (`p_source`, `context_string`, `input_key_material`, `random`) is one not set, also in what `from_item` reads | An empty one is sent, and one not set is `std::nullopt` | C++ | The item itself, by tag, where an empty one matters |
-| A receipt of another batch gives the result in the same place | It is an error | Go | Each receipt with the results of its own batch |
+| A receipt of another batch gives the result in the same place | It is an error | C, Go | `kmip_batch_set_own_receipts` in C and `NewBatchOnce` in Go, where it is one already |
 | `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
 | `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
-| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | A new batch for each sending |
-| A request is read when the batch is sent | It is read when it is added | Python, Go, Node.js | A request object of its own for each `add` |
+| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | `Batch(once=True)`, `NewBatchOnce()`, `new Batch({ once: true })`, where a second sending is an error |
+| A request is read when the batch is sent | It is read when it is added | Go | `NewBatchOnce()`, which reads it then |
+| A client that a pool lent goes on working after `Pool.Close` | It is closed with the pool | Go | `Pool.CloseAll` |
+| `ValidateRequest` and `PreviewRequest` of a `Pool` take one of its connections | They need none | Go | `ValidateRequestOffline`, `PreviewRequestOffline` |
+| The error of a call whose context ended is that of the context, which does not say whether the request had been sent | It is an `*Error` that says it | Go | `Options.CancelledError: true`, and `errors.Is` rather than `==` |
+| A length of 0 in a *Key Block* or a *Qlength* of 0 is one not set | It is sent, and one not set is `None` or `nil` | Python, Go | The `..._is_zero` or `...IsZero` field beside it |
+| A pool of size zero has one connection | It is an error, as in the others | Rust | A size of 1 or more |
+| A longest wait of zero for a retry is the default, or 1 ms in C# | It is no wait | C, C++, C#, Python, Go, Node.js | No `delay`, to not wait |
 | `clientCorrelationValue` is ignored by a `kmipkit_c` older than 1.2.0 | It is an error | Java, C#, C++, Python, Go | Use the library that comes with the package, or look at its version |
 | `Guard.SignDual` and `Guard.VerifyDual` of crypto-agility take nil data, and a nil signature, as no bytes | It is an error | Go | `[]byte{}` for no bytes, and a look at the error of what gave the data |
 | An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |
@@ -378,7 +384,7 @@ Kubernetes are, in a release, [longer](#one-release-for-every-package).
 | `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper; after 1.2.0, its SBOM, `kmipkit-jetbrains-X.Y.Z.cdx.json`. |
 | `terraform` | One zip per platform, `terraform-provider-kmip_X.Y.Z_<os>_<arch>.zip`, named as the Terraform Registry wants: the program, one file with `kmipkit_c` and OpenSSL inside, `LICENSE`, `LICENSE-OpenSSL.txt`, `LICENSE-third-party.txt` (after 1.3.0) and `CHANGELOG.md`; two SBOMs, `terraform-provider-kmip-X.Y.Z.cdx.json` (its Go modules) and `-kmipkit_c.cdx.json` (the library inside). |
 | `kubernetes` | `kmipkit-kubernetes-X.Y.Z-image.tar`, the image for `linux/amd64` and `linux/arm64` (an OCI archive), the one [`ghcr.io`](#the-first-release-of-the-image-for-kubernetes) serves; `crds.yaml`, `operator.yaml` and `csi-provider.yaml`, which name it by its digest; `kmipkit-kubernetes-X.Y.Z.cdx.json`, its SBOM. |
-| `pkcs11` | One archive per platform with the module, `kmipkit-pkcs11-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `libkmipkit_pkcs11.so`, `libkmipkit_pkcs11.dylib` or `kmipkit_pkcs11.dll`, with OpenSSL inside, its `README.md`, `CHANGELOG.md`, `LICENSE` and `LICENSE-OpenSSL.txt`; an SBOM, `kmipkit-pkcs11-X.Y.Z.cdx.json`. |
+| `pkcs11` | One archive per platform with the module, `kmipkit-pkcs11-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `libkmipkit_pkcs11.so`, `libkmipkit_pkcs11.dylib` or `kmipkit_pkcs11.dll`, with OpenSSL inside, its `README.md`, `CHANGELOG.md`, `LICENSE` and `LICENSE-OpenSSL.txt`; an SBOM, `kmipkit-pkcs11-X.Y.Z.cdx.json`. From 1.5.0 on, two more for Linux, `-linux-x86_64-system-openssl.tar.gz` and `-linux-aarch64-system-openssl.tar.gz`, linked to the system's OpenSSL and so without `LICENSE-OpenSSL.txt` ([which to take](pkcs11.md#with-the-openssl-of-the-system)), and their SBOM, `kmipkit-pkcs11-X.Y.Z-system-openssl.cdx.json`. |
 | `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, and, from 1.3.0 on, the [policies for standards](agility/packs.md) in `policies/`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample and of each of those policies, `completions bash`. |
 
 From 1.2.0 on, every package published to a registry also has an SBOM of
@@ -461,7 +467,10 @@ The PKCS#11 module ([`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml))
 the five platforms of the C library, with the same oldest systems. Each file is checked
 to need no library but the system's, and all but `macos-x86_64` are driven through their
 functions. With the one for Linux on x86-64, the programs of its
-[guide](pkcs11.md#programs) run before anything is tagged.
+[guide](pkcs11.md#programs) run before anything is tagged. The two that link the system's OpenSSL are
+checked to need nothing of it that 3.0 did not have, and the one for x86-64 runs in Debian 13 with
+`pkcs11-tool`, SSH and Java, without OpenSSL's FIPS provider and with it
+([how](fips.md#how-it-is-tested)).
 
 Each C build is tried before it is kept: a C program is compiled against
 the archive with its `kmipkit.pc` and run (Windows: the DLL is loaded and
@@ -501,7 +510,8 @@ a prebuilt library has to take it from somewhere:
 | macOS and Windows archives, of `c`, `c-agility`, `probe` and `cli` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c`, `kmipkit-probe` and `kmipkit-cli` (a PATCH, built with the fixed `openssl-src`). No FIPS provider comes inside. |
 | Terraform provider, from 1.3.0 on, every platform | Built in | A provider is one file, and Terraform's own image has no OpenSSL. | As above, for the provider. It does not find the system's authorities by itself: `ca` says which. |
 | Image for Kubernetes, from 1.3.0 on | Built in | The image has one file and no system. | As above, for the image. |
-| PKCS#11 module, from 1.3.0 on, every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself ([decision 0055](decisions/0055-pkcs11-module.md)). | As above, for the module. Without `ca` it does not find the system's authorities. |
+| PKCS#11 module, the archives `-system-openssl` for Linux, from 1.5.0 on | The system's, `libssl.so.3`, linked dynamically | A system that has to use its FIPS provider ([decision 0074](decisions/0074-pkcs11-module-with-the-systems-openssl.md)). | OpenSSL 3 installed, and not for a program whose OpenSSL calls the module through `pkcs11-provider`. |
+| PKCS#11 module, from 1.3.0 on, the archive of every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself ([decision 0055](decisions/0055-pkcs11-module.md)). | As above, for the module. Without `ca` it does not find the system's authorities. |
 | Python wheels, every platform | Built in | What Python's packaging expects of a wheel (the `manylinux` rules do not allow linking `libssl`), and what other wheels that use OpenSSL do. | The same as above, for the Python packages too. |
 | Jars and NuGet packages, from 1.1.0 on, and npm packages, Linux | Both: `system`, the archive's library, linked to `libssl.so.3`, tried first; `bundled`, OpenSSL built in, when the first does not load | The system's where there is one, for its updates and FIPS; a program still runs where there is none. `KMIPKIT_OPENSSL=system` or `bundled` forces one ([configuration](configuration.md#the-library-inside-the-packages)). | Two libraries per Linux platform in the package. When the `bundled` one is used, as above. |
 | Jars and NuGet packages, from 1.1.0 on, and npm packages, macOS and Windows | Built in (`bundled`), the archive's library | As the archives. | As above, for these packages too. |

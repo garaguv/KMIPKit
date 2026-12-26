@@ -731,6 +731,55 @@ export function opensslVersion(): string {
   return readText(lib().kmip_openssl_version())!;
 }
 
+/**
+ * Whether OpenSSL's FIPS module is in use by the library, and which (`fipsState()`): facts that
+ * OpenSSL gives. It does not say that the program complies with FIPS 140, which no program can know
+ * of itself: a certificate is of one version of a module, on the platforms it was tested on
+ * (docs/fips.md).
+ */
+export interface FipsState {
+  /** Whether what the library asks of OpenSSL goes to the FIPS module: both `fipsByDefault` and
+   * `providerLoaded`. */
+  inUse: boolean;
+  /** The OpenSSL that this is about (`opensslVersion()`). Its version is not that of the module. */
+  opensslVersion: string;
+  /** Whether the default properties of OpenSSL ask for `fips=yes`. */
+  fipsByDefault: boolean;
+  /** Whether a provider with the name `fips` is loaded and active. */
+  providerLoaded: boolean;
+  /** The name that provider gives itself (`'OpenSSL FIPS Provider'`). Null if it is not loaded, or
+   * does not say. */
+  providerName: string | null;
+  /** The version that provider gives itself (`'3.5.9'`), the one to look for in a certificate. Null
+   * if it is not loaded, or does not say. */
+  providerVersion: string | null;
+}
+
+/** Whether OpenSSL's FIPS module is in use by the C library, and which: to write it in a log when a
+ * program starts, to refuse to start without it, or to show it to an auditor. It is about the
+ * OpenSSL of the library, not the one Node.js has for itself (`crypto.getFips()`), and it is read
+ * each time. From 1.5.0 on: a `LibraryError` with an older kmipkit_c, which does not say. */
+export function fipsState(): FipsState {
+  return withArena((arena) => {
+    const [byDefault, loaded] = [arena.cell('b'), arena.cell('b')];
+    const [name, version] = [arena.cell('p'), arena.cell('p')];
+    const inUse = lib().kmip_copy_fips_state(
+      byDefault.address,
+      loaded.address,
+      name.address,
+      version.address,
+    );
+    return {
+      inUse,
+      opensslVersion: opensslVersion(),
+      fipsByDefault: byDefault.get('value'),
+      providerLoaded: loaded.get('value'),
+      providerName: takeText(name.get('value')),
+      providerVersion: takeText(version.get('value')),
+    };
+  });
+}
+
 /** The binary interface of the C library that was loaded: the one the package was generated for, or
  * the library would have been refused. */
 export function abiVersion(): number {

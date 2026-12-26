@@ -170,8 +170,9 @@ impl Handler for Channel {
             ));
         }
         let id = put.unique_identifier.to_string();
-        let fingerprint =
-            kept_fingerprint(&id, attributes).unwrap_or_else(|| value_fingerprint(&id, bytes));
+        let fingerprint = kept_fingerprint(&id, attributes)
+            .map_or_else(|| value_fingerprint(&id, bytes), Ok)
+            .map_err(|why| Refusal::new(ResultReason::GeneralFailure, why))?;
         let text = String::from_utf8(bytes.to_vec()).map_err(|_| {
             Refusal::new(
                 ResultReason::InvalidField,
@@ -182,10 +183,11 @@ impl Handler for Channel {
             .pushed(&name, fingerprint, text)
             .map_err(|refused| match refused {
                 Pushed::Invalid(why) => Refusal::new(ResultReason::InvalidField, why),
-                Pushed::Unread(why) => Refusal::new(
+                // Why is the program's alone, as in `check::told`: its logs have it.
+                Pushed::Unread => Refusal::new(
                     ResultReason::GeneralFailure,
                     format!(
-                        "whether the policy {name:?} is still given is not known, since the policies cannot be read ({why}); it is not put in force until they can"
+                        "whether the policy {name:?} is still given is not known, since the policies cannot be read; it is not put in force until they can"
                     ),
                 ),
             })

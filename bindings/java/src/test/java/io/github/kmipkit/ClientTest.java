@@ -17,6 +17,7 @@ import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.Tag;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -275,6 +276,33 @@ class ClientTest {
         }
         KmipException refused = assertThrows(KmipException.class,
             () -> Client.connect(TestServer.get().options().groups("NO-SUCH-GROUP")));
+        assertEquals(ErrorKind.CONFIGURATION, refused.kind());
+    }
+
+    /** The signatures a client accepts, and the lists of revoked certificates it looks in. */
+    @Test
+    void whatTheServerMaySignWithAndWhetherItWasRevoked() {
+        TestServer server = TestServer.get();
+        Path nothing = server.file("ca.crl");
+        // Its key is on P-256.
+        ClientOptions good = server.options().signatureAlgorithms("ecdsa_secp256r1_sha256").crlFile(nothing);
+        Client.connect(good).close();
+        try (AsyncPool pool = AsyncPool.open(good, 1)) {
+            assertTrue(pool.tlsDetails().isPresent());
+        }
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().signatureAlgorithms("rsa_pss_rsae_sha256")));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().signatureAlgorithms("ed25519:NO-SUCH-NAME")));
+        assertEquals(ErrorKind.CONFIGURATION, refused.kind());
+        assertTrue(refused.getMessage().contains("NO-SUCH-NAME"), refused.getMessage());
+        refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().crlFile(server.file("revoked.crl"))));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+        refused = assertThrows(KmipException.class,
+            () -> Client.connect(server.options().crlFile(server.file("no-such.crl"))));
         assertEquals(ErrorKind.CONFIGURATION, refused.kind());
     }
 

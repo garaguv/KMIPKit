@@ -40,6 +40,14 @@ internal static class EnvelopeExample
             Console.WriteLine("opened: " + System.Text.Encoding.UTF8.GetString(opened));
             Array.Clear(opened);
 
+            // The suite 2: the nonces are made inside the cryptographic module. Any envelope reads both suites.
+            // docs/envelope.md says when to use it.
+            using var second = new Envelope(key).WithSuite(2);
+            byte[] sealedWithSuite2 = second.Seal(client, iban, "table=users;column=iban"u8);
+            opened = envelope.Open(client, sealedWithSuite2, "table=users;column=iban"u8);
+            Console.WriteLine($"with suite 2: {opened.Length} bytes open too");
+            Array.Clear(opened);
+
             // With another context it does not open.
             try
             {

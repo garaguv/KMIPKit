@@ -202,9 +202,10 @@ for field in answer.children() {
 It is a call as any other: the version, the credentials and the header of the
 connection, its errors and its trace. The library cannot know what the
 operation does, so the request is sent again only if nothing of it had been
-sent. Any other number is an `Error::InvalidRequest` and nothing is sent: an
-operation of KMIP has its own request. In a batch it is `Batch::add_operation`,
-whose answer `BatchResults::payload` gives. From 1.4.0 on.
+sent. In a batch it is `Batch::add_operation`, whose answer
+`BatchResults::payload` gives. From 1.4.0 on. The same two take the number of
+an operation of KMIP, for a payload of the program's own
+([requests](requests.md#a-payload-you-write-yourself)).
 
 ## Limits
 

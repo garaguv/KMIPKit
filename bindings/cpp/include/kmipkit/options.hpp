@@ -53,6 +53,21 @@ struct ClientOptions {
     /// OpenSSL 3.5 or later; one this OpenSSL does not have is a `ConfigurationError` when
     /// connecting. `Client::tls_details` says which one TLS agreed on.
     std::optional<std::string> groups{};
+    /// The signature algorithms of the TLS handshake, in order of preference, by the names OpenSSL
+    /// gives them: `"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"`. They are those the server may
+    /// sign with, and those this client signs with if it has a certificate; TLS announces them for
+    /// the signatures of the certificates too. None: OpenSSL's list. `mldsa87` and its like need
+    /// OpenSSL 3.5 or later; a name this OpenSSL does not have is a `ConfigurationError` when
+    /// connecting, which says which. From 1.5.0 on; an older kmipkit_c refuses them.
+    std::optional<std::string> signature_algorithms{};
+    /// A PEM file with the certificate revocation lists (CRL) that say whether the server's
+    /// certificate, or one of its chain, was revoked: one of each authority of the chain, the
+    /// root's included, one after another. None: nothing is checked. With a file, a certificate that
+    /// was revoked does not connect, and neither does one whose authority has no list in it, or one out
+    /// of date or signed by somebody else. The file is read again for each connection that is
+    /// opened; the library never downloads a list. With `insecure_skip_verification` nothing is
+    /// checked. From 1.5.0 on; an older kmipkit_c refuses it.
+    std::optional<std::string> crl_file{};
     std::optional<TlsVersion> minimum_tls_version{};
     std::optional<TlsVersion> maximum_tls_version{};
 

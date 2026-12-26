@@ -27,6 +27,35 @@ std::string library_version();
 /// statically, where the function cannot be looked up.
 std::string openssl_version();
 
+/// Whether OpenSSL's FIPS module is in use by `kmipkit_c`, and which (`fips_state`): facts that
+/// OpenSSL gives. It does not say that the program complies with FIPS 140, which no program can
+/// know of itself: a certificate is of one version of a module, on the platforms it was tested on
+/// (docs/fips.md).
+struct FipsState {
+    /// Whether what the library asks of OpenSSL goes to the FIPS module: both `fips_by_default`
+    /// and `provider_loaded`.
+    bool in_use{false};
+    /// The OpenSSL that this is about (`openssl_version`). Its version is not that of the module.
+    std::string openssl_version{};
+    /// Whether the default properties of OpenSSL ask for `fips=yes`.
+    bool fips_by_default{false};
+    /// Whether a provider with the name `fips` is loaded and active.
+    bool provider_loaded{false};
+    /// The name that provider gives itself (`"OpenSSL FIPS Provider"`). None if it is not loaded,
+    /// or does not say.
+    std::optional<std::string> provider_name{};
+    /// The version that provider gives itself (`"3.5.9"`), the one to look for in a certificate.
+    /// None if it is not loaded, or does not say.
+    std::optional<std::string> provider_version{};
+};
+
+/// Whether OpenSSL's FIPS module is in use by the loaded `kmipkit_c`, and which: to write it in a
+/// log when a program starts, to refuse to start without it, or to show it to an auditor. It is
+/// about the OpenSSL of the library, which may be another than the program's, and it is read each
+/// time. Throws `LibraryError` with a library older than kmipkit_c 1.5.0, or one linked
+/// statically, where the function cannot be looked up. From 1.5.0 on.
+FipsState fips_state();
+
 /// Returns the ABI version reported by the loaded `kmipkit_c` library.
 std::uint32_t abi_version() noexcept;
 

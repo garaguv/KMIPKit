@@ -1074,6 +1074,47 @@ static void the_groups(kmip_options options)
     kmip_error_free(error);
 }
 
+/* Connects with the options and gives the status and, in `message`, what the
+ * error says ("" without one). */
+static kmip_status connects(const kmip_options *options, char *message, size_t size)
+{
+    kmip_client *client = NULL;
+    kmip_error *error = NULL;
+    kmip_status status = kmip_connect(options, &client, &error);
+    snprintf(message, size, "%s", error == NULL ? "" : kmip_error_message(error));
+    CHECK((client != NULL) == (status == KMIP_STATUS_OK));
+    kmip_client_free(client);
+    kmip_error_free(error);
+    return status;
+}
+
+/* The signatures accepted: the server of the tests has a key on P-256. */
+static void the_signature_algorithms(kmip_options options)
+{
+    char said[1024];
+    options.signature_algorithms = "ecdsa_secp256r1_sha256";
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
+    options.signature_algorithms = "rsa_pss_rsae_sha256";
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
+    options.signature_algorithms = "ecdsa_secp256r1_sha256:NO-SUCH-NAME";
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_CONFIGURATION);
+    CHECK(strstr(said, "\"NO-SUCH-NAME\"") != NULL);
+}
+
+/* The lists that say whether the server's certificate was revoked. */
+static void the_revocation_lists(kmip_options options)
+{
+    char said[1024];
+    options.crl_file = getenv("KMIP_TEST_CRL");
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
+    options.crl_file = getenv("KMIP_TEST_REVOKED_CRL");
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
+    CHECK(strstr(said, "certificate revoked") != NULL);
+    options.crl_file = "no-such.crl";
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_CONFIGURATION);
+    CHECK(strstr(said, "no-such.crl") != NULL);
+}
+
 int main(void)
 {
     kmip_client *client = connect_with_mutual_tls();
@@ -1114,6 +1155,8 @@ int main(void)
     seeing_what_happens(options);
     checking_requests(options);
     the_groups(options);
+    the_signature_algorithms(options);
+    the_revocation_lists(options);
     several_threads(options);
 #ifndef KMIP_NO_ASYNC
     without_waiting(options);

@@ -126,6 +126,68 @@ static void refuses(void *user, const uint8_t *message, size_t len, kmip_verdict
     kmip_verdict_refuse(verdict, "not now", NULL);
 }
 
+/* The connections a function gives, one after another. */
+struct asked {
+    kmip_agility_connection connection;
+    uint16_t port[2];
+    int slow_ms;          /* what the calls after the first take */
+    const kmip_agility_store *store; /* where it is the check "gone" */
+    atomic_int calls;
+    atomic_int inside;
+};
+
+static void next_connection(void *user, kmip_agility_connecting *connecting)
+{
+    struct asked *asked = user;
+    atomic_store(&asked->inside, 1);
+    int call = atomic_fetch_add(&asked->calls, 1);
+    kmip_agility_connection connection = asked->connection;
+    connection.port = asked->port[call == 0 ? 0 : 1];
+    if (call > 0 && asked->slow_ms != 0) {
+        pause_ms(asked->slow_ms);
+    }
+    if (asked->store != NULL) {
+        /* It would wait for itself. */
+        CHECK(kmip_agility_store_check_with(asked->store, "gone", &connection, NULL)
+              == KMIP_STATUS_INVALID_ARGUMENT);
+    }
+    CHECK(kmip_agility_connecting_use(connecting, &connection, NULL) == KMIP_STATUS_OK);
+    atomic_store(&asked->inside, 0);
+}
+
+/* A store freed while its function says the connection on which it listens, on
+ * a thread of the library: the free waits, and the function is called no more
+ * (its memory is freed then: the sanitizer would see it). */
+static void freed_while_it_is_asked(kmip_agility_connection connection)
+{
+    struct asked *asked = calloc(1, sizeof *asked);
+    CHECK(asked != NULL);
+    if (asked == NULL) {
+        return;
+    }
+    asked->connection = connection;
+    asked->port[0] = asked->port[1] = connection.port;
+    asked->slow_ms = 300;
+    kmip_agility_connection each = KMIP_AGILITY_CONNECTION_INIT;
+    each.connect = next_connection;
+    each.connect_user = asked;
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_central(&each, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard *guard = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+          == KMIP_STATUS_OK);
+    for (int tries = 0; tries < 100 && atomic_load(&asked->inside) == 0; tries++) {
+        pause_ms(10);
+    }
+    CHECK(atomic_load(&asked->inside) == 1);
+    kmip_agility_store_free(store);
+    CHECK(atomic_load(&asked->inside) == 0 && atomic_load(&asked->calls) == 2);
+    free(asked);
+    kmip_agility_guard_free(guard);
+}
+
 /* What the KMS of the test can do, and one that is not there: asked by the
  * program, by the central server, and through its state folder. */
 static void what_the_kmss_can_do(const kmip_agility_central *central,
@@ -228,6 +290,47 @@ static void what_the_kmss_can_do(const kmip_agility_central *central,
     CHECK(kmip_agility_check_with_server(state, ASKED, "*", 10000, &json, NULL)
           == KMIP_STATUS_OK);
     CHECK(had(json, both, sizeof both / sizeof *both));
+
+    /* A function says the connection of each check: the port changes between
+     * two, and then the function is replaced. */
+    struct asked *asked = calloc(1, sizeof *asked);
+    kmip_agility_connection each = KMIP_AGILITY_CONNECTION_INIT;
+    each.connect = next_connection;
+    each.connect_user = asked;
+    CHECK(asked != NULL);
+    if (asked == NULL) {
+        return;
+    }
+    asked->connection = connection;
+    asked->port[0] = 1; /* nothing listens there */
+    asked->port[1] = connection.port;
+    asked->store = store;
+    CHECK(kmip_agility_store_check_with(store, "gone", &each, NULL) == KMIP_STATUS_OK);
+    CHECK(atomic_load(&asked->calls) == 0);
+    json = NULL;
+    CHECK(kmip_agility_central_check(central, ASKED, "client", 10000, &json, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(had(json, both, sizeof both / sizeof *both));
+    json = NULL;
+    CHECK(kmip_agility_central_check(central, ASKED, "client", 10000, &json, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(json != NULL && strstr(json, "\"name\":\"gone\"") != NULL
+          && strstr(json, "could not connect") == NULL);
+    kmip_agility_string_free(json);
+    CHECK(atomic_load(&asked->calls) == 2);
+    /* Replaced while it runs, on the thread of a check nobody waits for: the
+     * replacement waits, and the function is called no more. */
+    asked->slow_ms = 1000;
+    CHECK(kmip_agility_central_check(central, ASKED, "client", 200, &json, NULL)
+          == KMIP_STATUS_OK);
+    kmip_agility_string_free(json);
+    for (int tries = 0; tries < 500 && atomic_load(&asked->inside) == 0; tries++) {
+        pause_ms(10);
+    }
+    CHECK(atomic_load(&asked->inside) == 1);
+    CHECK(kmip_agility_store_check_with(store, "gone", &gone, NULL) == KMIP_STATUS_OK);
+    CHECK(atomic_load(&asked->inside) == 0 && atomic_load(&asked->calls) == 3);
+    free(asked);
 
     /* Nobody has that name; and a policy that is not one. */
     json = NULL;
@@ -749,6 +852,8 @@ int main(void)
         "\"connected\":true", "\"listening\":true", "\"policies\":[\"payments\"]",
     };
     CHECK(knows(central, connected, 6));
+
+    freed_while_it_is_asked(connection);
 
     /* Deprecated: no longer applied. */
     char *written = NULL;
