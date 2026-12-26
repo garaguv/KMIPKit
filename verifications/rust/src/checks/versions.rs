@@ -404,7 +404,7 @@ fn since_2_1(s: &mut Session) {
         Area::Operation,
         "Set Defaults",
         "Query Defaults Information returns them",
-        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of before, or none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of before, or none); Query (Query Defaults Information)",
         OF_THE_SERVER,
         |s| {
             let defaults = DefaultsInformation {

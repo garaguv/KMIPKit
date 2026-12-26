@@ -558,6 +558,11 @@ impl Session {
         option("vendor").is_some_and(|vendor| vendor.eq_ignore_ascii_case(product))
     }
 
+    /// Another connection, that no check inherits.
+    pub fn another_client(&self, way: Way) -> Result<Client, Error> {
+        self.config.connect(way, &Reach::default())
+    }
+
     /// The client, connecting first if there is no connection.
     pub fn client(&mut self) -> Checked<&mut Client> {
         if self.client.is_none() {
@@ -766,8 +771,9 @@ impl Session {
             Err(Fail(outcome)) => outcome,
         };
         self.reach_as_the_run();
-        // What the standard does not have in this version, no option adds.
-        if !outcome.is_pass() && !matches!(outcome, Outcome::NotInVersion(_)) {
+        // What the standard does not have in this version, no option adds; nor
+        // what the server lacks.
+        if !outcome.is_pass() && outcome.counts() {
             self.clean_up();
             self.notes.clear();
             self.way = Way::Flexible;

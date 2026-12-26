@@ -23,12 +23,13 @@ use kmipkit::spec::{
     ValidityIndicator,
 };
 use kmipkit::ttlv::{TagId, Ttlv, Value};
+use kmipkit::{Client, Error};
 use openssl::nid::Nid;
 use openssl::pkey::{HasPublic, PKeyRef};
 use openssl::x509::{X509, X509Req};
 
 use super::objects::public_of;
-use crate::harness::{Area, Checked, Fail, Outcome, Reach, Session, ensure};
+use crate::harness::{Area, Checked, Fail, Outcome, Reach, Session, Way, ensure};
 use crate::kit::{self, cipher_usage, mac_usage};
 use crate::local;
 
@@ -2312,74 +2313,97 @@ fn create_split_key(
 /// runs it by accident where there are other clients.
 pub(super) const OF_THE_SERVER: &[&str] = &["--server-settings"];
 
-/// Why such a check is not run when what the server had cannot be read: it
-/// could not be put back.
-fn cannot_put_back(what: &str, failed: Fail) -> Fail {
-    if let Fail(Outcome::NotInVersion(_)) = failed {
-        return failed;
+/// Runs `body`, which changes a setting of the whole server, and leaves the
+/// server with the one it had, whatever happened in between.
+///
+/// It is read and compared the standard way, always: the flexible one reads an
+/// answer without what it does not understand, and that would be put back
+/// without it. What cannot be read cannot be put back, and then nothing is
+/// changed. It is put back on a connection of its own, since the one of the
+/// check may be what failed.
+fn keeping<K: PartialEq, T>(
+    s: &mut Session,
+    what: &str,
+    read: impl Fn(&mut Client) -> Result<Option<K>, Error>,
+    write: impl Fn(&mut Client, &Option<K>) -> Result<(), Error>,
+    body: impl FnOnce(&mut Session) -> Checked<T>,
+) -> Checked<T> {
+    let had = s
+        .another_client(Way::Standard)
+        .and_then(|mut c| read(&mut c));
+    let had = had.map_err(|error| {
+        let Fail(outcome) = Session::fail(&format!("read the {what}"), error);
+        match outcome {
+            Outcome::NotInVersion(_) => Fail(outcome),
+            _ => Fail(Outcome::NotRun(format!(
+                "the {what} of the server cannot be read, so they could not be put back ({outcome})"
+            ))),
+        }
+    })?;
+    let done = body(s);
+    let mut left = String::new();
+    // The second time, in case the server takes only that.
+    for way in [Way::Standard, Way::Flexible] {
+        let back = s.another_client(way).and_then(|mut c| write(&mut c, &had));
+        let now = s
+            .another_client(Way::Standard)
+            .and_then(|mut c| read(&mut c));
+        match (back, now) {
+            (_, Ok(now)) if now == had => return done,
+            (Err(error), _) | (_, Err(error)) => left = error.to_string(),
+            _ => left = "the server says others".into(),
+        }
     }
-    Fail(Outcome::NotRun(format!(
-        "the {what} of the server cannot be read, so they could not be put back ({})",
-        failed.0
-    )))
+    // Said even if the body failed: somebody has to look at the server.
+    s.left_behind
+        .push(format!("the {what} of before, not put back ({left})"));
+    done.and(Err(Fail::wrong(format!(
+        "the {what} of before were not put back: {left}"
+    ))))
 }
 
-/// Runs `body`, which sets other constraints, and leaves the server with
-/// those it had, whatever happened. With none, they are taken away as the test
-/// cases TC-MD-22 to 24 do (no Constraints) and, if a server refuses that,
-/// with an empty Constraints (2.1 Table 325 has the field REQUIRED).
+/// [`keeping`] the constraints. With none, they are taken away as the test cases
+/// TC-MD-22 to 24 do (no Constraints) and, if a server refuses that, with an
+/// empty Constraints (2.1 Table 325 has the field REQUIRED).
 pub(super) fn keeping_constraints<T>(
     s: &mut Session,
     body: impl FnOnce(&mut Session) -> Checked<T>,
 ) -> Checked<T> {
-    let had = s
-        .go("Get Constraints", |c| c.get_constraints())
-        .map_err(|failed| cannot_put_back("constraints", failed))?
-        .constraints
-        .filter(|had| !had.constraints.is_empty());
-    let done = body(s);
-    let back = match &had {
-        Some(had) => {
-            let had = had.clone();
-            s.go("Set Constraints (those of before)", |c| {
-                c.set_constraints(Some(had))
-            })
-        }
-        None => s
-            .go("Set Constraints (none)", |c| c.set_constraints(None))
-            .or_else(|_| {
-                s.go("Set Constraints (empty)", |c| {
-                    c.set_constraints(Some(Constraints::default()))
-                })
-            }),
-    };
-    // Said even if the body failed: somebody has to look at the server.
-    if let Err(Fail(back)) = &back {
-        s.left_behind.push(format!("the constraints ({back})"));
-    }
-    let done = done?;
-    back.map(|_| done)
+    keeping(
+        s,
+        "constraints",
+        |c| {
+            let had = c.get_constraints().send()?.constraints;
+            Ok(had.filter(|had| !had.constraints.is_empty()))
+        },
+        |c, had| {
+            let set = c.set_constraints(had.clone()).send();
+            let set = match had {
+                None => set.or_else(|_| c.set_constraints(Some(Constraints::default())).send()),
+                Some(_) => set,
+            };
+            set.map(|_| ())
+        },
+        body,
+    )
 }
 
-/// The same with the defaults, which *Query* says.
+/// [`keeping`] the defaults, which *Query* says.
 pub(super) fn keeping_defaults<T>(
     s: &mut Session,
     body: impl FnOnce(&mut Session) -> Checked<T>,
 ) -> Checked<T> {
-    let had = s
-        .go("Query", |c| {
-            c.query([QueryFunction::QueryDefaultsInformation])
-        })
-        .map_err(|failed| cannot_put_back("defaults", failed))?
-        .defaults_information
-        .filter(|had| !had.object_defaults.is_empty());
-    let done = body(s);
-    let back = s.go("Set Defaults (those of before)", |c| c.set_defaults(had));
-    if let Err(Fail(back)) = &back {
-        s.left_behind.push(format!("the defaults ({back})"));
-    }
-    let done = done?;
-    back.map(|_| done)
+    keeping(
+        s,
+        "defaults",
+        |c| {
+            let asked = c.query([QueryFunction::QueryDefaultsInformation]).send()?;
+            let had = asked.defaults_information;
+            Ok(had.filter(|had| !had.object_defaults.is_empty()))
+        },
+        |c, had| c.set_defaults(had.clone()).send().map(|_| ()),
+        body,
+    )
 }
 
 /// *Create* on a new connection whose requests carry `ticket` and not the
@@ -2493,18 +2517,12 @@ fn sessions(s: &mut Session) {
                     attributes: None,
                 }],
             };
-            let before = s.go("Get Constraints", |c| c.get_constraints());
             let set = keeping_constraints(s, |s| {
                 s.go("Set Constraints", |c| c.set_constraints(Some(constraints.clone())))?;
                 s.go("Get Constraints", |c| c.get_constraints())
             })?;
             ensure(set.constraints.as_ref() == Some(&constraints), || {
                 format!("Get Constraints returned {:?}", set.constraints)
-            })?;
-            let some = |c: Option<Constraints>| c.filter(|c| !c.constraints.is_empty());
-            let after = some(s.go("Get Constraints", |c| c.get_constraints())?.constraints);
-            ensure(after == some(before?.constraints), || {
-                format!("after putting back those of before, Get Constraints returned {after:?}")
             })
         },
     );
@@ -2531,7 +2549,7 @@ fn sessions(s: &mut Session) {
         OP,
         "Set Defaults",
         "a default Cryptographic Length for symmetric keys",
-        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (those of before, or none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
         OF_THE_SERVER,
         |s| {
             let defaults = DefaultsInformation {

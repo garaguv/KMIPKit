@@ -315,6 +315,9 @@ pub struct FakeServer {
     pub refuses_attributes: Vec<Tag>,
     /// The objects it says are archived.
     pub archived: Vec<String>,
+    /// Its constraints and defaults, if it has *Set Constraints*, *Get
+    /// Constraints* and *Set Defaults*. Not by default. It enforces neither.
+    pub settings: Option<Settings>,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -500,6 +503,7 @@ impl FakeServer {
             refuses_past_dates: false,
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
+            settings: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -718,6 +722,11 @@ impl FakeServer {
             Some(Operation::Decrypt) => self.decrypt(fields, version),
             Some(Operation::DiscoverVersions) => self.discover_versions(fields, version),
             Some(Operation::Query) => self.query(fields, version),
+            Some(
+                operation @ (Operation::GetConstraints
+                | Operation::SetConstraints
+                | Operation::SetDefaults),
+            ) if self.settings.is_some() => self.settings(operation, fields),
             None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
@@ -1691,6 +1700,22 @@ impl FakeServer {
         }
     }
 
+    /// The items of a request for its settings: kept as they came.
+    fn settings(&mut self, operation: Operation, fields: &[Ttlv]) -> Result<Vec<Ttlv>, Failure> {
+        let settings = self.settings.as_mut().expect("asked before");
+        match operation {
+            Operation::GetConstraints => return Ok(settings.constraints.clone()),
+            Operation::SetConstraints => settings.constraints = fields.to_vec(),
+            _ => settings.defaults = fields.to_vec(),
+        }
+        settings.changes += 1;
+        if settings.fails && !settings.kept() {
+            let why = "it was changed, and then something failed";
+            return Err((ResultReason::GeneralFailure, why.into()));
+        }
+        Ok(Vec::new())
+    }
+
     fn query(&self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = QueryRequest::decode(fields, version).map_err(invalid)?;
         let asked = |function: QueryFunction| request.query_functions.contains(&function.into());
@@ -1752,7 +1777,13 @@ impl FakeServer {
             response.vendor_identification = self.vendor_identification.clone();
             response.server_information = self.server_information.clone();
         }
-        response.encode(version).map_err(invalid)
+        let mut payload = response.encode(version).map_err(invalid)?;
+        if let Some(settings) = &self.settings
+            && asked(QueryFunction::QueryDefaultsInformation)
+        {
+            payload.extend(settings.defaults.iter().cloned());
+        }
+        Ok(payload)
     }
 
     fn discover_versions(&self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
@@ -1776,6 +1807,49 @@ impl FakeServer {
             unread_attributes: Vec::new(),
         };
         response.encode(version).map_err(invalid)
+    }
+}
+
+/// What a server applies to every client: the payloads of the last *Set
+/// Constraints* and *Set Defaults*.
+#[derive(Debug, Clone, Default)]
+pub struct Settings {
+    constraints: Vec<Ttlv>,
+    defaults: Vec<Ttlv>,
+    /// Those it had at the start.
+    first: [Vec<Ttlv>; 2],
+    /// How many times they were changed.
+    pub changes: usize,
+    /// Whether it says that a change failed, and has made it, unless it is to
+    /// what there was at the start: a client whose work ends halfway.
+    pub fails: bool,
+}
+
+impl Settings {
+    /// Some of each: symmetric keys only, and of 192 bits if nothing is said.
+    pub fn some() -> Settings {
+        let symmetric = Ttlv::new(
+            Tag::ObjectType,
+            Value::Enumeration(ObjectType::SymmetricKey as u32),
+        );
+        let types = Ttlv::structure(Tag::ObjectTypes, vec![symmetric.clone()]);
+        let constraint = Ttlv::structure(Tag::Constraint, vec![types]);
+        let length = Ttlv::new(Tag::CryptographicLength, Value::Integer(192));
+        let attributes = Ttlv::structure(Tag::Attributes, vec![length]);
+        let defaults = Ttlv::structure(Tag::ObjectDefaults, vec![symmetric, attributes]);
+        let constraints = vec![Ttlv::structure(Tag::Constraints, vec![constraint])];
+        let defaults = vec![Ttlv::structure(Tag::DefaultsInformation, vec![defaults])];
+        Settings {
+            first: [constraints.clone(), defaults.clone()],
+            constraints,
+            defaults,
+            ..Settings::default()
+        }
+    }
+
+    /// Whether they are those of the start.
+    pub fn kept(&self) -> bool {
+        self.first == [self.constraints.clone(), self.defaults.clone()]
     }
 }
 

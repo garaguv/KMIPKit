@@ -142,6 +142,15 @@
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
 //!
+//! The line `settings <what>` starts a new server each time, like the first,
+//! that has *Set Constraints*, *Get Constraints* and *Set Defaults*. `<what>` is
+//! `some`, if it has constraints and defaults from the start, `none`, or `fails`: as
+//! `some`, but it answers that a change failed after making it, unless it is to
+//! what there was. It is answered with `settings <port>`. `settings-of <port>` is
+//! answered with `settings-of <changes> kept`, or `changed`: how many times
+//! they were changed, and whether they are now those of the start. It is what
+//! `verifications/check-settings.sh` runs every verification program against.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -363,6 +372,29 @@ fn main() {
                 let answer = format!("references {}", server.port);
                 authorities.push(server);
                 answer
+            }
+            Some(("settings", what)) => {
+                let mut settings = match what {
+                    "none" => fake::Settings::default(),
+                    "some" | "fails" => fake::Settings::some(),
+                    _ => panic!("settings none, some or fails, not {what}"),
+                };
+                settings.fails = what == "fails";
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().settings = Some(settings);
+                let answer = format!("settings {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("settings-of", port)) => {
+                let server = authorities
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                let state = server.state.lock().unwrap();
+                let settings = state.settings.as_ref().expect("a server of `settings`");
+                let now = if settings.kept() { "kept" } else { "changed" };
+                format!("settings-of {} {now}", settings.changes)
             }
             Some(("wraps", how)) => {
                 let server = servers::serve(&certificates, 0);

@@ -515,7 +515,7 @@ fn enforcing(s: &mut Session) {
         AREA,
         "Set Constraints: a Create outside them is refused",
         "symmetric keys of 256 bits only",
-        "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (those of before, none or else empty)",
+        "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (those of before, none or else empty); Get Constraints",
         OF_THE_SERVER,
         |s| {
             // Without the constraints first: the refusal is then theirs.

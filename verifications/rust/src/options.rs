@@ -168,7 +168,8 @@ pub const FLAGS: &[Flag] = &[
         "server-settings",
         "",
         "Also try what changes the whole server for a moment, for every client: Set Constraints \
-         and Set Defaults. What the server had is put back. Not on a server that others use.",
+         and Set Defaults. What the server says it had is put back after each check, also if the \
+         check fails; not if the run is stopped (Ctrl-C). Not on a server that others use.",
     ),
     flag(
         "policy",
