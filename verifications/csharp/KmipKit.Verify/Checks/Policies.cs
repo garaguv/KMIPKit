@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using KmipKit;
 using KmipKit.Agility;
 using KmipKit.Spec;
@@ -19,9 +20,7 @@ namespace KmipKit.Verify.Checks;
 /// by itself; here the package does the work, and a check that does not pass
 /// says what a program with policies cannot do on this server.
 ///
-/// The central server is not here: it needs a certificate of a server, which
-/// a verification is not given (verifications/cosmian/agility-examples.sh
-/// runs it).
+/// Where policies are kept, and the central server, are in <see cref="PolicyPlaces"/>.
 ///
 /// The counterpart of verifications/rust/src/checks/policies.rs: the same
 /// checks, in the same order, with the same rows, variants and texts.
@@ -38,7 +37,7 @@ public static class Policies
     /// are of <i>Create</i> only, so that what a check cleans up is never
     /// refused.
     /// </summary>
-    private static string PolicyText(int length) => $$"""
+    internal static string PolicyText(int length) => $$"""
         format: 1
         name: interop
         recipes:
@@ -77,7 +76,7 @@ public static class Policies
     /// <paramref name="guard"/>. The connection is dropped afterwards, so that
     /// no other check has the guard.
     /// </summary>
-    private static void Guarded(Session s, Guard guard, Action<Session, Guard> body)
+    internal static void Guarded(Session s, Guard guard, Action<Session, Guard> body)
     {
         s.Client().SetRequestHook(guard.Hook);
         try
@@ -134,7 +133,7 @@ public static class Policies
     }
 
     /// <summary>A key made by a recipe.</summary>
-    private static Created Make(Session s, Guard guard, string recipe, string name)
+    internal static Created Make(Session s, Guard guard, string recipe, string name)
     {
         Created made = Step(s, "Create by recipe", c => guard.CreateKey(c, recipe, name));
         Track(s, made);
@@ -174,7 +173,7 @@ public static class Policies
         return key;
     }
 
-    private static void ExpectLength(Session s, string key, int length)
+    internal static void ExpectLength(Session s, string key, int length)
     {
         Item? read = Kit.GetAttribute(s, key, Tag.CryptographicLength);
         Session.Ensure(Kit.ItemEqual(read, Item.Integer(Tag.CryptographicLength, length)),
@@ -204,6 +203,10 @@ public static class Policies
 
     public static void Run(Session s)
     {
+        if (Options.Option("policy") is string path)
+        {
+            Theirs(s, path);
+        }
         Recipes(s);
         Rules(s);
         Marks(s);
@@ -213,6 +216,33 @@ public static class Policies
         EncryptingAgain(s);
         Signatures(s);
         CertificateChecks(s);
+        PolicyPlaces.Run(s);
+    }
+
+    /// <summary>The rows that <c>--policy</c> runs with its own recipes (<see cref="Theirs"/>).</summary>
+    private static readonly (string Row, Area Area)[] OfTheirRecipes =
+    [
+        ("Policy: a key by recipe", Area.Policies),
+        ("Policy: a key pair by recipe", Area.Policies),
+        ("Policy: whether the server can make its keys", Area.Policies),
+        ("Policy: a key rotated by its name", Area.Rotate),
+        ("Policy: a key pair rotated by its name", Area.Rotate),
+    ];
+
+    /// <summary>
+    /// A check that needs the rules of this program: with policies of the user it is not run,
+    /// since theirs may say anything else.
+    /// </summary>
+    internal static void Ours(Session s, Area area, string row, string variant, string sent, Session.Body body)
+    {
+        if (Options.Option("policy") is null)
+        {
+            s.Check(area, row, variant, sent, body);
+        }
+        else if (!OfTheirRecipes.Any(each => each.Row == row))
+        {
+            s.NotRun(area, row, variant, sent, "needs the policy of this program, and --policy gives another");
+        }
     }
 
     // ---- Recipes
@@ -244,9 +274,20 @@ public static class Policies
         ExpectName(s, guard, name + Guard.PublicSuffix, publicKey);
     }
 
+    /// <summary>Whether the server makes the keys that the check of the policies says.</summary>
     private static void WhetherItCan(Session s, Guard guard)
     {
-        using Policy policy = guard.Policies()[0];
+        foreach (Policy policy in guard.Policies())
+        {
+            using (policy)
+            {
+                Foreseen(s, guard, policy);
+            }
+        }
+    }
+
+    private static void Foreseen(Session s, Guard guard, Policy policy)
+    {
         KmsReport report = Step(s, "Query", policy.Check);
         foreach (RecipeCheck recipe in report.Recipes)
         {
@@ -258,7 +299,7 @@ public static class Policies
                 Make(s, guard, recipe.Recipe, s.Name());
                 made = true;
             }
-            catch (Fail f) when (f.WasRefused)
+            catch (Fail f) when (f.WasRefused || f.Outcome.Kind == Outcome.OutcomeKind.NotInVersion)
             {
                 made = false;
             }
@@ -269,14 +310,14 @@ public static class Policies
 
     private static void Recipes(Session s)
     {
-        s.Check(Area.Policies, "Policy: a key by recipe", "AES-256, named by the program",
+        Ours(s, Area.Policies, "Policy: a key by recipe", "AES-256, named by the program",
             "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic Length); "
                 + "Locate (Name)",
             UnderPolicy(KeyByRecipe));
-        s.Check(Area.Policies, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
+        Ours(s, Area.Policies, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
             "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
             UnderPolicy(PairByRecipe));
-        s.Check(Area.Policies, "Policy: whether the server can make its keys",
+        Ours(s, Area.Policies, "Policy: whether the server can make its keys",
             "what the check says, and what the server does",
             "Query; Create and Create Key Pair (as each recipe says)",
             UnderPolicy(WhetherItCan));
@@ -334,14 +375,14 @@ public static class Policies
 
     private static void Rules(Session s)
     {
-        s.Check(Area.Policies, "Policy: what a rule refuses is not sent",
+        Ours(s, Area.Policies, "Policy: what a rule refuses is not sent",
             "an AES-128 key, where the policy asks for 256 bits",
             "Create (AES-128, refused before it is sent); Locate (Name)",
             UnderPolicy(RefusedBeforeSent));
-        s.Check(Area.Policies, "Policy: a field a rule fills in", "Contact Information",
+        Ours(s, Area.Policies, "Policy: a field a rule fills in", "Contact Information",
             "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
             UnderPolicy(FilledIn));
-        s.Check(Area.Policies, "Policy: warn mode sends and reports", "a field it would fill in",
+        Ours(s, Area.Policies, "Policy: warn mode sends and reports", "a field it would fill in",
             "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
             UnderPolicy(Warned, mode: Mode.Warn));
     }
@@ -398,11 +439,11 @@ public static class Policies
 
     private static void Marks(Session s)
     {
-        s.Check(Area.Policies, "Policy: the mark of the policies in a key", "Application Specific Information",
+        Ours(s, Area.Policies, "Policy: the mark of the policies in a key", "Application Specific Information",
             "Create (as the recipe says, marked); Get Attributes (Application Specific Information); "
                 + "Locate (by it)",
             UnderPolicy(Mark));
-        s.Check(Area.Inventory, "Policy: the inventory",
+        Ours(s, Area.Inventory, "Policy: the inventory",
             "a key made under the policy, and one the policy would refuse today; whether each resists a quantum "
                 + "computer; the inventory as CSV and as a CBOM",
             "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of "
@@ -459,7 +500,7 @@ public static class Policies
 
     private static void NewVersions(Session s)
     {
-        s.Check(Area.Store, "Policy: a new version while the program runs", "from a folder",
+        Ours(s, Area.Store, "Policy: a new version while the program runs", "from a folder",
             "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: AES-256); "
                 + "Get Attributes (Cryptographic Length)",
             FromFolder);
@@ -498,18 +539,35 @@ public static class Policies
         }
     }
 
+    /// <summary>A key rotated by an asynchronous client of a pool.</summary>
+    private static void RotatedOverThePool(Session s, Guard guard)
+    {
+        string name = s.Name();
+        MakeActive(s, guard, "dek", name);
+        async Task<Rotated> Rotate()
+        {
+            await using AsyncPool pool = await AsyncPool.OpenAsync(s.ConnectOptions().WithRequestHook(guard.Hook), 2);
+            await using AsyncClient client = await pool.GetAsync();
+            return await guard.RotateAsync(client, "dek", name);
+        }
+        Replaced(s, guard, name, Step(s, "Re-key by policy", _ => Rotate().GetAwaiter().GetResult()));
+    }
+
     private static void Rotation(Session s)
     {
-        s.Check(Area.Rotate, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
+        Ours(s, Area.Rotate, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
             "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt with the old "
                 + "key; Encrypt and Decrypt with the new one",
             UnderPolicy(KeyRotated));
-        s.Check(Area.Rotate, "Policy: a key pair rotated by its name", "RSA-2048",
+        Ours(s, Area.Rotate, "Policy: a key pair rotated by its name", "RSA-2048",
             "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
             UnderPolicy(PairRotated));
-        s.Check(Area.Rotate, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
+        Ours(s, Area.Rotate, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
             "Create (as the recipe says); Activate; Get Attributes (its dates)",
             UnderPolicy(NotDue));
+        Ours(s, Area.Rotate, "Policy: a key rotated over the asynchronous pool", "AES-256",
+            "Create (as the recipe says); Activate; Re-key, by a client of the asynchronous pool; the key by its name",
+            UnderPolicy(RotatedOverThePool));
     }
 
     private static void Migrated(Session s, Guard guard)
@@ -536,7 +594,7 @@ public static class Policies
 
     private static void Migration(Session s)
     {
-        s.Check(Area.Migrate, "Policy: a key migrated to what the recipe says now",
+        Ours(s, Area.Migrate, "Policy: a key migrated to what the recipe says now",
             "AES-128 to AES-256, with what the old key encrypted",
             "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create (AES-256); "
                 + "the links, the Name and Activate; the key by its name; Decrypt with the old key",
@@ -568,10 +626,10 @@ public static class Policies
     {
         const string sent = "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and "
             + "Encrypt with the new one; Decrypt";
-        s.Check(Area.Migrate, "Policy: data encrypted again inside the server",
+        Ours(s, Area.Migrate, "Policy: data encrypted again inside the server",
             "in one batch, without giving the plaintext", sent,
             UnderPolicy((s, guard) => EncryptedAgain(s, guard, false)));
-        s.Check(Area.Migrate, "Policy: data encrypted again through the program",
+        Ours(s, Area.Migrate, "Policy: data encrypted again through the program",
             "the plaintext comes and goes back", sent,
             UnderPolicy((s, guard) => EncryptedAgain(s, guard, true)));
     }
@@ -614,10 +672,50 @@ public static class Policies
 
     private static void Signatures(Session s)
     {
-        s.Check(Area.Migrate, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
+        Ours(s, Area.Migrate, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
             "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same "
                 + "with one altered",
             UnderPolicy(TwoSignatures));
+        Ours(s, Area.Migrate, "Policy: two signatures, one of them post-quantum",
+            "RSA-2048 (PSS with SHA-256) and ML-DSA-65",
+            "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both",
+            HybridSignatures);
+    }
+
+    /// <summary>The recipe of a post-quantum key pair, which only KMIP 3.0 has.</summary>
+    private const string PostQuantum = """
+          signing-pq:
+            object_type: Key Pair
+            attributes: {Cryptographic Algorithm: ML-DSA-65}
+            private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+            public_key_attributes: {Cryptographic Usage Mask: [Verify]}
+
+        """;
+
+    /// <summary>The same with a signature that a quantum computer does not forge.</summary>
+    private static void HybridSignatures(Session s)
+    {
+        Versions.Since(s, KmipVersion.V3_0, "ML-DSA-65");
+        UnderPolicy((s, guard) =>
+        {
+            string text = PolicyText(256);
+            using (Policy policy = Policy.FromYaml(text.Insert(text.IndexOf("rules:", StringComparison.Ordinal), PostQuantum)))
+            {
+                guard.SetPolicy(policy);
+            }
+            SignWith[] keys =
+            [
+                new("signing", s.Name(), Kit.Padded(CryptographicAlgorithm.Rsa, PaddingMethod.Pss, HashingAlgorithm.Sha256)),
+                new("signing-pq", s.Name(), Item.Structure(Tag.CryptographicParameters,
+                    Item.Enumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlDsa65))),
+            ];
+            foreach (SignWith key in keys)
+            {
+                MakeActive(s, guard, key.Recipe, key.Name);
+            }
+            IReadOnlyList<KeySignature> signed = Step(s, "two signatures", c => guard.SignDual(c, keys, Plaintext));
+            Step(s, "verifying the two", c => guard.VerifyDual(c, Plaintext, signed));
+        })(s);
     }
 
     // ---- Certificates (docs/certificates.md): they need no policy
@@ -702,5 +800,157 @@ public static class Policies
             "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "
                 + "without one; Get and Get Attributes of both; their links",
             CertificateIssuedAgain);
+        s.CheckIf(Area.Inventory, "Inventory: without policies, with the certificates",
+            "a key and a certificate, in one CBOM",
+            "Create (AES-256); Register (a self-signed certificate made here); Locate, Get Attributes and Get of every "
+                + "key and certificate",
+            ["Create", "Register", "Locate", "Get Attributes", "Get"], InventoryWithoutPolicies);
+        s.CheckIf(Area.Certificates, "Certificates: one of the authority of --issuer", "of a PKCS#10 request made here",
+            "Get (the certificate of --issuer); Certify, with a Certificate Link to it; Get (the new certificate)",
+            ["--issuer", "Certify", "Get"], OfTheIssuer);
+    }
+
+    /// <summary>What is in the server, for a program without policies.</summary>
+    private static void InventoryWithoutPolicies(Session s)
+    {
+        string key = Kit.CreateAes(s, 256, Kit.CipherUsage);
+        string certificate = Kit.Register(s,
+            Objects.CertificateObject(Local.Certificate(Local.Rsa(), s.Name())), null);
+        Inventory keys = Step(s, "the inventory", c => Inventory.Read(c));
+        CertificateInventory certificates =
+            Step(s, "the certificates", c => Certificates.List(c, TimeSpan.FromDays(60)));
+        Session.Ensure(keys.Complete && certificates.Complete, "the inventory is not complete");
+        InventoryKey one = In(keys, key);
+        Session.Ensure(one.QuantumSafe == true && one.Length == 256, () => $"the key is {one}");
+        string cbom = keys.Cbom(certificates);
+        Session.Ensure(cbom.Contains($"\"bom-ref\": \"key:{key}\"", StringComparison.Ordinal)
+                && cbom.Contains($"\"bom-ref\": \"certificate:{certificate}\"", StringComparison.Ordinal),
+            "the CBOM has not the key and the certificate");
+    }
+
+    /// <summary>
+    /// A certificate of the authority the user says. KMIP has no field to choose one: it is
+    /// asked for as the parent of the new certificate, a Certificate Link (KMIP 2.1, Link).
+    /// </summary>
+    private static void OfTheIssuer(Session s)
+    {
+        string issuer = Options.Option("issuer")!;
+        byte[] request = Local.CertificateRequest(Local.Rsa(), s.Name());
+        string made = Operations.Certify(s, "Certify", null, CertificateRequestType.Pkcs10, request,
+            new KmipAttributes().AddItem(Kit.MakeLinkAttribute(s, LinkType.CertificateLink, issuer)));
+        // Read, and nothing else: it is the user's.
+        Local.X509 authority = Operations.GetCertificate(s, issuer);
+        Session.Ensure(Local.VerifyCertificateSignature(Operations.GetCertificate(s, made), authority),
+            "the certificate is not signed by the authority of --issuer");
+    }
+
+    // ---- The policies of --policy
+
+    /// <summary>Keys as the recipes of the user say, under the user's rules.</summary>
+    private static void Theirs(Session s, string path)
+    {
+        try
+        {
+            if (!Directory.Exists(path))
+            {
+                using Policy policy = Policy.FromFile(path);
+                using var guard = new Guard(policy, Mode.Enforce);
+                TheirRecipes(s, guard);
+                return;
+            }
+            // Read when the guard is made, and not by itself.
+            using var store = new Store(Source.Folder(path));
+            using Guard ofTheFolder = store.Guard(Mode.Enforce);
+            TheirRecipes(s, ofTheFolder);
+        }
+        catch (AgilityException e)
+        {
+            string can = OfTheirRecipes[2].Row;
+            s.Check(Area.Policies, can, "of --policy", "nothing",
+                _ => throw Fail.Wrong($"the policies of --policy: {e.Message}"));
+            foreach ((string row, Area area) in OfTheirRecipes.Where(each => each.Row != can))
+            {
+                s.NotRun(area, row, "of --policy", "nothing", "the policies of --policy cannot be read");
+            }
+        }
+    }
+
+    private static void TheirRecipes(Session s, Guard guard)
+    {
+        s.Check(Area.Policies, OfTheirRecipes[2].Row, "of --policy: what the check says, and what the server does",
+            "Query; Create and Create Key Pair (as each recipe says)", s1 => Guarded(s1, guard, WhetherItCan));
+        var recipes = new List<Recipe>();
+        foreach (Policy policy in guard.Policies())
+        {
+            using (policy)
+            {
+                recipes.AddRange(policy.Recipes.Select(name => policy.Recipe(name)!));
+            }
+        }
+        foreach ((bool pairs, string row, string rotated, string what) in new[]
+        {
+            (false, OfTheirRecipes[0].Row, OfTheirRecipes[3].Row, "a key"),
+            (true, OfTheirRecipes[1].Row, OfTheirRecipes[4].Row, "a key pair"),
+        })
+        {
+            List<Recipe> some = recipes.Where(recipe => recipe.Makes is KeyRequest.Pair == pairs).ToList();
+            if (some.Count == 0)
+            {
+                string why = $"no recipe of --policy makes {what}";
+                s.NotRun(Area.Policies, row, "of --policy", "nothing", why);
+                s.NotRun(Area.Rotate, rotated, "of --policy", "nothing", why);
+            }
+            foreach (Recipe recipe in some)
+            {
+                string variant = $"the recipe {recipe.Name} of --policy";
+                s.Check(Area.Policies, row, variant,
+                    "Create or Create Key Pair (as the recipe says); Get Attributes",
+                    s1 => Guarded(s1, guard, (s2, _) => AsTheRecipeSays(s2, guard, recipe)));
+                s.Check(Area.Rotate, rotated, variant,
+                    "Create or Create Key Pair (as the recipe says); Activate; Re-key or Re-key Key Pair; the key by "
+                        + "its name",
+                    s1 => Guarded(s1, guard, (s2, _) => TheirKeyRotated(s2, guard, recipe.Name)));
+            }
+        }
+    }
+
+    /// <summary>The key has the algorithm and the length its recipe says.</summary>
+    private static void AsTheRecipeSays(Session s, Guard guard, Recipe recipe)
+    {
+        string key = Make(s, guard, recipe.Name, s.Name()).UniqueIdentifier;
+        KmipAttributes? said = recipe.Makes switch
+        {
+            KeyRequest.Pair pair => pair.CreateKeyPair.CommonAttributes,
+            KeyRequest.Key one => one.Create.Attributes,
+            _ => null,
+        };
+        foreach (Item item in said?.Items ?? [])
+        {
+            if (item.Tag is not (Tag.CryptographicAlgorithm or Tag.CryptographicLength))
+            {
+                continue;
+            }
+            Item? has = Kit.GetAttribute(s, key, item.Tag);
+            Session.Ensure(Kit.ItemEqual(has, item),
+                () => $"the key has {Kit.ItemLine(has)}, and the recipe says {Kit.ItemLine(item)}");
+        }
+    }
+
+    private static void TheirKeyRotated(Session s, Guard guard, string recipe)
+    {
+        string name = s.Name();
+        Created made = Make(s, guard, recipe, name);
+        foreach (string id in new[] { made.UniqueIdentifier, made.PublicKey }.OfType<string>())
+        {
+            try
+            {
+                Kit.Activate(s, id);
+            }
+            catch (Fail)
+            {
+                // The recipe may activate it.
+            }
+        }
+        Replaced(s, guard, name, Step(s, "Re-key by policy", c => guard.Rotate(c, recipe, name)));
     }
 }

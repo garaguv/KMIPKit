@@ -2291,6 +2291,31 @@ public static class Local
         return Der.Sequence(tbs, signedAlg, Der.BitString(sig));
     }
 
+    /// <summary>
+    /// A certificate of this machine alone (127.0.0.1) and its key, in PEM: its own
+    /// authority, for a server and a client that this program starts.
+    /// </summary>
+    public static (string Certificate, string Key) OfThisMachine()
+    {
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var request = new CertificateRequest(new X500DistinguishedName(SubjectDer("127.0.0.1")), key,
+            HashAlgorithmName.SHA256);
+        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+        var address = new SubjectAlternativeNameBuilder();
+        address.AddIpAddress(System.Net.IPAddress.Loopback);
+        request.CertificateExtensions.Add(address.Build());
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        using X509Certificate2 made = request.CreateSelfSigned(now, now.AddDays(1));
+        return (made.ExportCertificatePem(), key.ExportPkcs8PrivateKeyPem());
+    }
+
+    /// <summary>A new key that signs, and its public key, in PEM. .NET 8 has no Ed25519: it is ECDSA.</summary>
+    public static (string Private, string Public) SigningPem()
+    {
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        return (key.ExportPkcs8PrivateKeyPem(), key.ExportSubjectPublicKeyInfoPem());
+    }
+
     /// <summary>A PKCS#10 certificate request for <paramref name="key"/>, DER encoded.</summary>
     public static byte[] CertificateRequest(LocalKeyPair key, string commonName)
     {

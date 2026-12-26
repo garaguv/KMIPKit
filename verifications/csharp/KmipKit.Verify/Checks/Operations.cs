@@ -1357,7 +1357,7 @@ public static class Operations
         Kit.KeyPair(s, CryptographicAlgorithm.Rsa, 2048, 0,
             CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign, CryptographicUsageMask.Verify);
 
-    private static string Certify(Session s, string step, string? publicId, uint certificateRequestType,
+    internal static string Certify(Session s, string step, string? publicId, uint certificateRequestType,
         byte[]? certificateRequest, KmipAttributes? attributes)
     {
         CertifyRequest request = new CertifyRequest()
