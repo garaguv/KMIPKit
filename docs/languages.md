@@ -107,6 +107,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A message already encoded, sent through the library's own connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Client Correlation Value* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Fields of a vendor in any request, and those of a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

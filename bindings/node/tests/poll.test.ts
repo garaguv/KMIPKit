@@ -13,6 +13,7 @@ import {
   ObjectType,
   PollResponse,
   Tag,
+  Version,
 } from '../src/index.ts';
 
 test('the answer of Poll is the response of the operation polled', () => {
@@ -43,5 +44,8 @@ test('the answer of Poll is the response of the operation polled', () => {
     () => DestroyResponse.fromPoll(polled),
     (error: unknown) => error instanceof InvalidArgument && /Object Type/.test(error.message),
   );
+  // KMIP 3.0 writes an identifier in another way.
+  assert.equal(CreateResponse.fromPoll(polled, Version.V2_1).uniqueIdentifier, 'made-1');
+  assert.throws(() => CreateResponse.fromPoll(polled, Version.V3_0), InvalidArgument);
   assert.throws(() => CreateResponse.fromPoll(created as unknown as PollResponse), TypeError);
 });

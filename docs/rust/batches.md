@@ -205,7 +205,7 @@ let created: CreateResponse = match asked {
         match client.poll(correlation_value.clone()).send() {
             Err(Error::Pending(_)) => continue,
             // The answer to Poll is that of the operation polled.
-            polled => break polled?.payload(client.version())?,
+            polled => break polled?.response(client.version())?,
         }
     },
     answered => answered?,

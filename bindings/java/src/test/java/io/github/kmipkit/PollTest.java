@@ -33,5 +33,10 @@ class PollTest {
         KmipException other = assertThrows(KmipException.class, () -> DestroyResponse.fromPoll(polled));
         assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
         assertTrue(other.getMessage().contains("Object Type"), other.getMessage());
+
+        // KMIP 3.0 writes an identifier in another way.
+        assertEquals("made-1", CreateResponse.fromPoll(polled, KmipVersion.V2_1).uniqueIdentifier().text());
+        other = assertThrows(KmipException.class, () -> CreateResponse.fromPoll(polled, KmipVersion.V3_0));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
     }
 }

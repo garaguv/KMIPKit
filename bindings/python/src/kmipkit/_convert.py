@@ -659,8 +659,9 @@ def payload_from_c(
     return cls(**values)
 
 
-def response_from_poll(cls: type[_P], polled: Response) -> _P:
-    """The answer of a *Poll*, read as the response `cls`."""
+def response_from_poll(cls: type[_P], polled: Response, version: int | None = None) -> _P:
+    """The answer of a *Poll*, read as the response `cls`, in `version`; with
+    None, in the first it can."""
     from .operations import REQUESTS, PollResponse
 
     if not isinstance(polled, PollResponse):
@@ -668,7 +669,9 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
     operation = next((of for of, request in REQUESTS.items() if request._RESPONSE is cls), None)
     if operation is None:
         raise TypeError(f"{cls.__name__} is not the response of an operation")
-    lib = _library.lib_since("1.4.0")
+    if version is not None:
+        number(version, c_uint32, "version")
+    lib = _library.lib_since("1.4.0" if version is None else "1.5.0")
     given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]
     given.size, c.size = sizeof(given), sizeof(c)
     try:
@@ -681,7 +684,13 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
             keep,
             what="PollResponse.unread_attributes",
         )
-        check(lib.kmip_from_poll(byref(given), operation, byref(c), byref(error)), error)
+        if version is None:
+            status = lib.kmip_from_poll(byref(given), operation, byref(c), byref(error))
+        else:
+            status = lib.kmip_from_poll_version(
+                byref(given), operation, version, byref(c), byref(error)
+            )
+        check(status, error)
     finally:
         keep.wipe()
     try:

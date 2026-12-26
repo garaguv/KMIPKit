@@ -85,6 +85,7 @@ var noWrapper = map[string]string{
 	// And these with 1.2.0.
 	// And the structures of KMIP, with 1.4.0.
 	"kmip_type_to_item":                      "called by shim.c through a reference that may be null",
+	"kmip_from_poll_version":                 "called by shim.c through a reference that may be null",
 	"kmip_from_poll":                         "called by shim.c through a reference that may be null",
 	"kmip_type_from_item":                    "called by shim.c through a reference that may be null",
 	"kmip_type_free":                         "called by shim.c through a reference that may be null",

@@ -584,11 +584,13 @@ export function takeResponse<R extends Response>(
   }
 }
 
-/** The answer of a *Poll*, read as the response `Class` of `operation`. */
+/** The answer of a *Poll*, read as the response `Class` of `operation`, in
+ * `version`, or else in the first it can. */
 export function responseFromPoll<R extends Response>(
   Class: new (values: ResponseValues) => R,
   operation: number,
   polled: Response,
+  version?: number,
 ): R {
   const { SPECIFICATION } = Class as unknown as { SPECIFICATION: Specification };
   const given = (polled?.constructor as typeof Response | undefined)?.SPECIFICATION;
@@ -605,7 +607,11 @@ export function responseFromPoll<R extends Response>(
         .set('count', unread.length);
     }
     const response = keep.struct(SPECIFICATION.struct);
-    attempt(keep, (error) => lib().kmip_from_poll(c.address, operation, response.address, error));
+    attempt(keep, (error) =>
+      version === undefined
+        ? lib().kmip_from_poll(c.address, operation, response.address, error)
+        : lib().kmip_from_poll_version(c.address, operation, version, response.address, error),
+    );
     const raw: Raw = [polled.rawTtlv, polled.rawJson, polled.rawXml];
     return takeResponse(Class, response, raw);
   });

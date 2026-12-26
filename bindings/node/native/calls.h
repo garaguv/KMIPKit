@@ -1009,6 +1009,10 @@ static void call_kmip_from_poll(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const void *, uint32_t, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p);
 }
+static void call_kmip_from_poll_version(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const void *, uint32_t, uint32_t, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, (uint32_t)a[2].u, a[3].p, a[4].p);
+}
 static void call_kmip_send_operation(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, uint32_t, const kmip_item *, const kmip_call *, kmip_item **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p, a[5].p);
@@ -4067,6 +4071,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_send_with", call_kmip_send_with, "pupppp", 'u'},
     {"kmip_send_raw", call_kmip_send_raw, "pupppp", 'u'},
     {"kmip_from_poll", call_kmip_from_poll, "pupp", 'u'},
+    {"kmip_from_poll_version", call_kmip_from_poll_version, "puupp", 'u'},
     {"kmip_send_operation", call_kmip_send_operation, "pupppp", 'u'},
     {"kmip_client_exchange", call_kmip_client_exchange, "ppzppp", 'u'},
     {"kmip_request_validate", call_kmip_request_validate, "puppp", 'u'},

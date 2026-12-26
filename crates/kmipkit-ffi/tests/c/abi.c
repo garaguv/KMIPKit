@@ -2199,6 +2199,15 @@ static void test_from_poll(void)
     CHECK(strstr(kmip_error_message(error), "Object Type") != NULL);
     kmip_error_free(error);
     CHECK(kmip_from_poll(&polled, 0x7777, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* With the version of the connection, only as that version writes it. */
+    kmip_create_response again = KMIP_CREATE_RESPONSE_INIT;
+    OK(kmip_from_poll_version(&polled, KMIP_OPERATION_CREATE, KMIP_VERSION_2_1, &again, &error));
+    CHECK(strcmp(again.unique_identifier.text, "made-1") == 0 && again.extensions.count == 1);
+    kmip_response_free(&again);
+    CHECK(kmip_from_poll_version(&polled, KMIP_OPERATION_CREATE, KMIP_VERSION_3_0, &again, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_from_poll_version(&polled, KMIP_OPERATION_CREATE, 7, &again, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_from_poll(NULL, KMIP_OPERATION_DESTROY, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_from_poll(&polled, KMIP_OPERATION_GET, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_item_free(id);

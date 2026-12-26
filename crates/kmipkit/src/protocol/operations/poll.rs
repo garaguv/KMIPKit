@@ -56,9 +56,37 @@ impl fmt::Debug for PollResponse {
 impl PollResponse {
     /// Reads the payload as the response of the operation polled: for
     /// example, `payload::<CreateResponse>(version)` after polling a
-    /// *Create*.
+    /// *Create*. Only its fields: [`response`](Self::response) gives the rest
+    /// of the answer too.
     pub fn payload<P: Payload>(&self, version: Version) -> Result<P> {
         P::decode(&self.fields, version)
+    }
+
+    /// The answer as the response of the operation polled, with what the
+    /// client would have put in it had the server answered at once: the fields
+    /// with a vendor's tag, the message as it arrived and the attributes that
+    /// were not read. `version` is that of the connection. From 1.5.0 on.
+    ///
+    /// ```no_run
+    /// # fn f(client: &mut kmipkit::Client, value: Vec<u8>) -> Result<(), Box<dyn std::error::Error>> {
+    /// use kmipkit::protocol::operations::CreateResponse;
+    ///
+    /// let polled = client.poll(value).send()?;
+    /// let created: CreateResponse = polled.response(client.version())?;
+    /// println!("{} {:?}", created.unique_identifier, created.extensions);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn response<R: Response>(&self, version: Version) -> Result<R> {
+        let fields = [self.fields.as_slice(), &self.extensions].concat();
+        let mut response = R::decode(&fields, version)?;
+        response.set_raw(RawMessages {
+            ttlv: self.raw_ttlv.clone(),
+            json: self.raw_json.clone(),
+            xml: self.raw_xml.clone(),
+        });
+        response.set_unread_attributes(self.unread_attributes.clone());
+        Ok(response)
     }
 }
 

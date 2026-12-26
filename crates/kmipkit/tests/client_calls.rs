@@ -315,6 +315,12 @@ fn poll_returns_the_response_of_the_operation_polled() {
 
     let polled = client.poll([0xAB]).send().unwrap();
     assert_eq!(polled.payload::<CreateResponse>(version).unwrap(), created);
+    let whole: CreateResponse = polled.response(version).unwrap();
+    assert_eq!(whole.raw_ttlv.bytes(), polled.raw_ttlv.bytes());
+    assert!(!whole.raw_ttlv.is_empty());
+    assert_eq!(whole, created);
+    // KMIP 3.0 writes an identifier in another way.
+    assert!(polled.response::<CreateResponse>(Version::V3_0).is_err());
 }
 
 #[test]

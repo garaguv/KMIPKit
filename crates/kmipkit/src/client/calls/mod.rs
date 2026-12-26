@@ -171,7 +171,7 @@ impl<O: Operation, C> Call<'_, O, C> {
     ///             Err(kmipkit::Error::Pending(_)) => continue,
     ///             polled => {
     ///                 break polled?
-    ///                     .payload::<CreateResponse>(client.version())
+    ///                     .response::<CreateResponse>(client.version())
     ///                     .map_err(kmipkit::Error::InvalidResponse)?;
     ///             }
     ///         }

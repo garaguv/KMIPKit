@@ -4011,6 +4011,19 @@ kmip_status kmip_from_poll(
     kmip_error **error);
 
 /**
+ * `kmip_from_poll`, for a program that knows the KMIP version of the
+ * connection (`KMIP_VERSION_*`, or `kmip_client_version`): the answer is read
+ * in that version and no other, as the server's answer at once is.
+ * `kmip_from_poll` reads it in the first version it can. From 1.5.0 on.
+ */
+kmip_status kmip_from_poll_version(
+    const void *polled,
+    uint32_t operation,
+    uint32_t version,
+    void *response,
+    kmip_error **error);
+
+/**
  * Asks for an operation by its number, with a payload the program writes
  * itself: `operation` is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP
  * does not define, or, from 1.5.0 on, one of KMIP (`KMIP_OPERATION_*`), and

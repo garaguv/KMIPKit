@@ -4,7 +4,7 @@
 use std::ffi::{c_char, c_void};
 
 use kmipkit::client::{CallOptions, Pool, Settings};
-use kmipkit::protocol::operations::{Operation, Payload, Raw, RawMessages, Response};
+use kmipkit::protocol::operations::{Operation, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
@@ -432,6 +432,8 @@ pub unsafe extern "C" fn kmip_send_raw(
 
 struct FromPoll {
     polled: *const kmip_poll_response,
+    /// None: the first version it can be read in.
+    version: Option<Version>,
     response: *mut c_void,
 }
 
@@ -450,27 +452,30 @@ impl Visitor for FromPoll {
         // SAFETY: a structure of the caller, which starts with its size.
         let c = unsafe { memory::sized(self.polled) }.map_err(|failure| failure.at("polled"))?;
         // Items are copied as they are, whatever the version.
-        let polled = c
+        let mut polled = c
             .read(Context {
                 version: Version::V2_1,
             })
             .map_err(|failure| failure.at("polled"))?;
-        let fields = [polled.fields, polled.extensions].concat();
-        let (version, mut answer) = in_any_version(|version| {
-            Rs::Rust::decode(&fields, version).map(|answer| (version, answer))
-        })
-        .map_err(|why| Failure::detailed(&why))?;
         // SAFETY: bytes of the caller (kmipkit.h).
         let raw = |bytes: kmip_bytes| match unsafe { bytes.secret() } {
             Some(message) => Raw::new(message.to_vec()),
             None => Raw::default(),
         };
-        answer.set_raw(RawMessages {
+        polled.set_raw(RawMessages {
             ttlv: raw(c.raw_ttlv),
             json: raw(c.raw_json),
             xml: raw(c.raw_xml),
         });
-        answer.set_unread_attributes(polled.unread_attributes);
+        let read = |version| {
+            let answer = polled.response::<Rs::Rust>(version);
+            answer.map(|answer| (version, answer))
+        };
+        let (version, answer) = match self.version {
+            Some(version) => read(version),
+            None => in_any_version(read),
+        }
+        .map_err(|why| Failure::detailed(&why))?;
         // SAFETY: as above.
         unsafe { give::<Rs>(self.response, &answer, Context { version }) }
     }
@@ -492,8 +497,34 @@ pub unsafe extern "C" fn kmip_from_poll(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
-        let polled = polled.cast();
-        dispatch(operation, FromPoll { polled, response })?
+        let from = FromPoll {
+            polled: polled.cast(),
+            version: None,
+            response,
+        };
+        dispatch(operation, from)?
+    })
+}
+
+/// `kmip_from_poll`, for a program that knows the KMIP version of the
+/// connection (`KMIP_VERSION_*`, or `kmip_client_version`): the answer is read
+/// in that version and no other, as the server's answer at once is.
+/// `kmip_from_poll` reads it in the first version it can. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_from_poll_version(
+    polled: *const c_void,
+    operation: u32,
+    version: u32,
+    response: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let from = FromPoll {
+            polled: polled.cast(),
+            version: Some(crate::client::version(version)?),
+            response,
+        };
+        dispatch(operation, from)?
     })
 }
 
@@ -902,7 +933,7 @@ mod tests {
     use kmipkit::protocol::attributes::{Attribute, Name, RotateName};
     use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
     use kmipkit::protocol::operations::{
-        LocateRequest, LocateResponse, QueryResponse, RegisterRequest, ServerInformation,
+        LocateRequest, LocateResponse, Payload, QueryResponse, RegisterRequest, ServerInformation,
     };
     use kmipkit::spec::{
         CryptographicAlgorithm, ObjectType, Operation as OperationName, StorageStatusMask,
@@ -1000,6 +1031,8 @@ mod tests {
     struct AtOnceAndPolled<'a> {
         fields: &'a [Ttlv],
         version: Version,
+        /// The version `kmip_from_poll_version` is told; none, `kmip_from_poll`.
+        read_in: Option<Version>,
     }
 
     impl Visitor for AtOnceAndPolled<'_> {
@@ -1012,7 +1045,11 @@ mod tests {
             Rq::Rust: Operation<Response = Rs::Rust>,
             Rs::Rust: Response,
         {
-            let AtOnceAndPolled { fields, version } = self;
+            let AtOnceAndPolled {
+                fields,
+                version,
+                read_in,
+            } = self;
             // What the operation itself would refuse is not compared.
             let at_once = Rs::Rust::decode(fields, version).ok()?;
             let context = Context { version };
@@ -1029,6 +1066,7 @@ mod tests {
             unsafe { place.cast::<usize>().write(size_of::<Rs>()) };
             let visitor = FromPoll {
                 polled: &raw const polled,
+                version: read_in,
                 response: place.cast(),
             };
             if let Err(why) = visitor.visit::<Rq, Rs>() {
@@ -1065,17 +1103,20 @@ mod tests {
         let mut compare = |name: &str, operation: u32, fields: &[Ttlv], version: Version| {
             let mut fields = fields.to_vec();
             fields.push(vendors.clone());
-            let visitor = AtOnceAndPolled {
-                fields: &fields,
-                version,
-            };
-            match dispatch(operation, visitor).unwrap() {
-                Some(Ok(())) => {
-                    let place = Version::ALL.iter().position(|v| *v == version);
-                    compared[place.unwrap()] += 1;
+            for read_in in [None, Some(version)] {
+                let visitor = AtOnceAndPolled {
+                    fields: &fields,
+                    version,
+                    read_in,
+                };
+                match dispatch(operation, visitor).unwrap() {
+                    Some(Ok(())) => {
+                        let place = Version::ALL.iter().position(|v| *v == version);
+                        compared[place.unwrap()] += 1;
+                    }
+                    Some(Err(why)) => failures.push(format!("{name}, KMIP {version}: {why}")),
+                    None => {}
                 }
-                Some(Err(why)) => failures.push(format!("{name}, KMIP {version}: {why}")),
-                None => {}
             }
         };
         common::for_each_message(|name, message| {

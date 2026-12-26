@@ -632,12 +632,21 @@ public abstract class Response
     private protected readonly byte[]? _rawJson;
     private protected readonly byte[]? _rawXml;
 
-    /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>.</summary>
-    private protected static unsafe T FromPoll<T>(PollResponse polled, uint operation, nuint size, Func<nint, T> read)
+    /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>, in
+    /// <paramref name="version"/>; if it is null, in the first it can.</summary>
+    private protected static unsafe T FromPoll<T>(
+        PollResponse polled, uint operation, KmipVersion? version, nuint size, Func<nint, T> read)
         where T : Response
     {
         ArgumentNullException.ThrowIfNull(polled);
-        Library.Require("kmip_from_poll", "kmipkit_c 1.4.0");
+        if (version is null)
+        {
+            Library.Require("kmip_from_poll", "kmipkit_c 1.4.0");
+        }
+        else
+        {
+            Library.Require("kmip_from_poll_version", "kmipkit_c 1.5.0");
+        }
         using var arena = new MarshalArena();
         nuint given = (nuint)sizeof(PollResponse.NativeStruct);
         var c = (PollResponse.NativeStruct*)arena.Alloc(given);
@@ -650,7 +659,9 @@ public abstract class Response
         nint response = arena.Alloc(size);
         *(nuint*)response = size;
         nint error = arena.AllocPointer();
-        uint status = Native.kmip_from_poll((nint)c, operation, response, error);
+        uint status = version is { } known
+            ? Native.kmip_from_poll_version((nint)c, operation, (uint)known, response, error)
+            : Native.kmip_from_poll((nint)c, operation, response, error);
         try
         {
             KmipException.Check(status, error);

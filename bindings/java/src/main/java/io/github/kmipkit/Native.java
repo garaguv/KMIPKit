@@ -2958,6 +2958,23 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_FROM_POLL_VERSION =
+        Library.function("kmip_from_poll_version", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_from_poll}, for a program that knows the KMIP version of the
+     * connection ({@code KMIP_VERSION_*}, or {@code kmip_client_version}): the answer is read
+     * in that version and no other, as the server's answer at once is.
+     * {@code kmip_from_poll} reads it in the first version it can. From 1.5.0 on.
+     */
+    static int kmip_from_poll_version(MemorySegment polled, int operation, int version, MemorySegment response, MemorySegment error) {
+        try {
+            return (int) KMIP_FROM_POLL_VERSION.invokeExact(polled, operation, version, response, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_SEND_OPERATION =
         Library.function("kmip_send_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -6823,6 +6840,7 @@ final class Native {
         "kmip_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
+        "kmip_from_poll_version",
         "kmip_send_operation",
         "kmip_client_exchange",
         "kmip_request_validate",
