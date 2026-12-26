@@ -514,6 +514,110 @@ static size_t from_hex(const char *text, uint8_t *bytes)
     return len;
 }
 
+/* The suite 2: written when it is set, read without any setting, kept by a
+ * rewrap of an envelope of suite 1. */
+static void test_suite(kmip_client *client, const char *key, const char *other)
+{
+    kmip_error *error = NULL;
+    kmip_envelope *second = NULL, *plain = NULL, *of_other = NULL;
+    OK(kmip_envelope_new(key, &second, &error));
+    OK(kmip_envelope_set_suite(second, 2, &error));
+    OK(kmip_envelope_set_segment_size(second, 16, &error));
+    OK(kmip_envelope_new(key, &plain, &error));
+    OK(kmip_envelope_new(other, &of_other, &error));
+    const uint8_t data[40] = {7};
+    kmip_buffer sealed = KMIP_BUFFER_INIT, again = KMIP_BUFFER_INIT, moved = KMIP_BUFFER_INIT,
+                opened = KMIP_BUFFER_INIT;
+    OK(kmip_envelope_seal(second, client, data, sizeof data, CONTEXT, CONTEXT_LEN, &sealed, &error));
+    OK(kmip_envelope_seal(second, client, data, sizeof data, CONTEXT, CONTEXT_LEN, &again, &error));
+    CHECK(sealed.len > 40 + 3 * 28 && sealed.data[4] == 1 && sealed.data[5] == 2);
+    CHECK(again.len == sealed.len &&
+          memcmp(again.data + again.len - 124, sealed.data + sealed.len - 124, 12) != 0);
+    kmip_sealed_info *info = NULL;
+    OK(kmip_envelope_info(sealed.data, sealed.len, &info, &error));
+    CHECK(info != NULL && info->plaintext_size == 40 && info->sealed_size - info->header_size == 124);
+    kmip_sealed_info_free(info);
+    OK(kmip_envelope_rewrap(plain, client, sealed.data, sealed.len, other, &moved, &error));
+    CHECK(moved.len > 5 && moved.data[5] == 2);
+    OK(kmip_envelope_open(of_other, client, moved.data, moved.len, CONTEXT, CONTEXT_LEN, &opened,
+                          &error));
+    CHECK(opened.len == 40 && memcmp(opened.data, data, 40) == 0);
+    kmip_buffer_free(&opened);
+    OK(kmip_envelope_open(plain, client, again.data, again.len, CONTEXT, CONTEXT_LEN, &opened,
+                          &error));
+    CHECK(opened.len == 40 && memcmp(opened.data, data, 40) == 0);
+    kmip_buffer_free(&again);
+    OK(kmip_envelope_seal(plain, client, data, sizeof data, NULL, 0, &again, &error));
+    CHECK(again.len > 5 && again.data[5] == 1);
+    OK(kmip_envelope_set_suite(second, 3, &error));
+    CHECK(STATUS(kmip_envelope_seal(second, client, data, 1, NULL, 0, &again, &error)) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(STATUS(kmip_envelope_set_suite(NULL, 2, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_buffer_free(&sealed);
+    kmip_buffer_free(&again);
+    kmip_buffer_free(&moved);
+    kmip_buffer_free(&opened);
+    kmip_envelope_free(second);
+    kmip_envelope_free(plain);
+    kmip_envelope_free(of_other);
+}
+
+/* The vectors of suite 2, opened through a server that has their KMS key. */
+static void test_vectors_of_suite_2(void)
+{
+    kmip_error *error = NULL;
+    kmip_options opts = options();
+    opts.port = (uint16_t)atoi(env("KMIP_TEST_ENVELOPE_PORT"));
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_envelope *envelope = NULL;
+    OK(kmip_envelope_new("vector-kms-key", &envelope, &error));
+    char path[512], line[1024];
+    snprintf(path, sizeof path, "%s/suite-2/vectors.txt", env("KMIP_TEST_VECTORS"));
+    FILE *list = fopen(path, "r");
+    CHECK(list != NULL);
+    int opens = 0, refused = 0;
+    while (list != NULL && fgets(line, sizeof line, list) != NULL) {
+        char kind[16], file[128], words[5][256] = {"", "", "", "", ""};
+        if (line[0] == '#' ||
+            sscanf(line, "%15s %127s %255s %255s %255s %255s %255s", kind, file, words[0], words[1],
+                   words[2], words[3], words[4]) < 3 ||
+            strcmp(kind, "kms-key") == 0) {
+            continue;
+        }
+        const int valid = strcmp(kind, "valid") == 0;
+        const char *context_text = valid ? words[3] : strcmp(kind, "changed") == 0 ? words[0] : "-";
+        uint8_t sealed[4096], context[128], plaintext[128];
+        size_t context_len = from_hex(context_text, context);
+        size_t plaintext_len = from_hex(valid ? words[4] : "-", plaintext);
+        snprintf(path, sizeof path, "%s/suite-2/%s", env("KMIP_TEST_VECTORS"), file);
+        FILE *input = fopen(path, "rb");
+        CHECK(input != NULL);
+        size_t len = input == NULL ? 0 : fread(sealed, 1, sizeof sealed, input);
+        if (input != NULL) {
+            fclose(input);
+        }
+        kmip_buffer opened = KMIP_BUFFER_INIT;
+        kmip_status status = STATUS(kmip_envelope_open(envelope, client, sealed, len, context,
+                                                       context_len, &opened, &error));
+        if (valid) {
+            CHECK(status == KMIP_STATUS_OK && opened.len == plaintext_len &&
+                  (plaintext_len == 0 || memcmp(opened.data, plaintext, plaintext_len) == 0));
+            opens++;
+        } else {
+            CHECK(status == KMIP_STATUS_INTEGRITY);
+            refused++;
+        }
+        kmip_buffer_free(&opened);
+    }
+    if (list != NULL) {
+        fclose(list);
+    }
+    CHECK(opens == 11 && refused == 19);
+    kmip_envelope_free(envelope);
+    kmip_client_free(client);
+}
+
 /* The blind index: the vectors of docs/blind-index/vectors.txt, whose key
  * is sealed here, a new key, and what is not one. */
 static void test_blind_index(kmip_client *client, const char *key)
@@ -607,6 +711,8 @@ int main(void)
     test_files(client, key, other);
     test_rewrap_files(client, key, other);
     test_vectors();
+    test_suite(client, key, other);
+    test_vectors_of_suite_2();
     test_pool(key);
     test_blind_index(client, other);
     test_data_keys_kept(client, key);

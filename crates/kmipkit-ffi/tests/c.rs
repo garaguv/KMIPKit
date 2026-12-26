@@ -979,9 +979,13 @@ fn envelope_encryption_works_from_c() {
         (state.authenticates, state.unique_names) = (true, true);
     }
     let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/envelope/vectors");
+    let of_vectors = servers::serve_envelope_vectors(&ground.certificates);
     let printed = ground.run_test_program_with(
         "envelope",
-        &[("KMIP_TEST_VECTORS", vectors.display().to_string())],
+        &[
+            ("KMIP_TEST_VECTORS", vectors.display().to_string()),
+            ("KMIP_TEST_ENVELOPE_PORT", of_vectors.port.to_string()),
+        ],
     );
     assert_eq!(printed, "ok\n");
     let example = ground.run_example("envelope");
