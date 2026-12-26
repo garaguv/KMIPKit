@@ -83,6 +83,7 @@ under the table says so.
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
 | [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
 | [0080](0080-the-safe-way-beside-the-old-one.md) | The safe way beside the old one, until the next major version | Accepted |
+| [0081](0081-one-list-of-tests-for-every-language.md) | One list of tests for every language | Accepted |
 | [0082](0082-the-verification-in-suites.md) | The verification in suites: every function of KMIPKit against a server, a result for each, and nothing of the server changed | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -220,6 +221,7 @@ and not one.
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
 | Why are there two ways of making a batch, or of closing a pool, and which one is to be used? | [0080](0080-the-safe-way-beside-the-old-one.md) |
+| How is it known that the eight languages do the same? | [0081](0081-one-list-of-tests-for-every-language.md) |
 | Which suite of the verification tries each function, why has a function none, and what is never sent to a server? | [0082](0082-the-verification-in-suites.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |

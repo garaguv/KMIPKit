@@ -1,8 +1,10 @@
 // Signing tokens (docs/jwt.md), against the server of the tests whose signatures are real. There is
 // no JOSE library here: the test server verifies each token with josekit, from the JWK Set alone.
 // The program of the example is the argument.
+#include "cases.hpp"
 #include "test_harness.hpp"
 
+#include <fstream>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -79,6 +81,41 @@ int main(int argc, char** argv) {
                     KMIP_CHECK_EQ(receive(jwks, forged), std::string("receive refused"));
                 }
             }
+        }},
+        {"common_jwt_vectors", [&] {
+            auto client = connected();
+            const auto registered = [&](Item object, spec::CryptographicUsageMask use) {
+                const Id id = client.register_object(std::move(object)).usage(use).send().unique_identifier;
+                client.activate(id).send();
+                return id.text;
+            };
+            std::ifstream list("docs/jwt/vectors.txt");
+            int checked = 0;
+            for (std::string line; std::getline(list, line);) {
+                std::istringstream words(line);
+                std::string name, algorithm, kid, private_key, public_key, input, signature;
+                words >> name >> algorithm >> kid >> private_key >> public_key >> input >> signature;
+                if (name.empty() || name[0] == '#' || private_key == "-") {
+                    continue;
+                }
+                const bool ecdsa = algorithm.starts_with("ES");
+                const Algorithm kind = ecdsa ? Algorithm::ECDSA
+                    : algorithm.starts_with("RS") ? Algorithm::RSA : Algorithm::Ed25519;
+                const JwsKey key(client, registered(
+                    Structures::public_key(Structures::key_block(
+                        spec::KeyFormatType::X509, unhex_bytes(public_key), kind, 256)),
+                    spec::CryptographicUsageMask::Verify));
+                KMIP_CHECK_EQ(key.algorithm(), algorithm);
+                KMIP_CHECK_EQ(key.kid(), kid);
+                const std::string own = registered(
+                    Structures::private_key(Structures::key_block(
+                        spec::KeyFormatType::PKCS8, unhex_bytes(private_key), kind, 256)),
+                    spec::CryptographicUsageMask::Sign);
+                // ECDSA signs with a random number.
+                KMIP_CHECK_EQ(base64url(key.sign(client, own, input)) == signature, !ecdsa);
+                ++checked;
+            }
+            KMIP_CHECK_EQ(checked, 4);
         }},
         {"what_would_not_verify_is_refused", [&] {
             auto client = connected();

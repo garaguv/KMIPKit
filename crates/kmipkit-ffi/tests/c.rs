@@ -1020,6 +1020,29 @@ fn envelope_encryption_works_from_c() {
     );
 }
 
+/// The common tests that are here and not in the program of what they are of
+/// (`tests/c/common_cases.c`).
+#[test]
+fn the_common_tests_pass_from_c() {
+    let ground = Ground::new("c-common");
+    let server = servers::serve_signing_tokens(&ground.certificates);
+    let printed = ground.run_test_program_with(
+        "common_cases",
+        &[
+            ("KMIP_TEST_PORT", server.port.to_string()),
+            (
+                "KMIP_TEST_CASES",
+                root().join("tests/common/cases.txt").display().to_string(),
+            ),
+            (
+                "KMIP_TEST_JWT",
+                root().join("docs/jwt").display().to_string(),
+            ),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
 /// Tokens signed from C (`tests/c/jws.c`) and by its example, which josekit
 /// verifies with the JWK Set alone.
 #[test]

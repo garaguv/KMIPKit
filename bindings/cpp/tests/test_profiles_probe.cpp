@@ -141,7 +141,7 @@ int main() {
     auto server = TestServer::start();
 
     return run_suite("ProfilesAndProbe", {
-        {"scenarios_of_every_language", [&] {
+        {"common_probe_scenarios", [&] {
             int run = 0;
             for (const auto& entry : std::filesystem::directory_iterator(kScenarios)) {
                 if (entry.path().extension() == ".txt") {

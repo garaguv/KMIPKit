@@ -304,7 +304,7 @@ public sealed class EnvelopeTest
     }
 
     [Fact]
-    public void TheVectorsSayWhatTheyAre()
+    public void CommonEnvelopeVectors()
     {
         string vectors = Path.Combine(TestServer.RepositoryRoot(), "docs", "envelope", "vectors");
         int checkedLines = 0;

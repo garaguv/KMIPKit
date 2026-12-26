@@ -116,10 +116,10 @@ func canonical(result *kmipkit.ProbeResult, state string) string {
 		ReplaceAllString(out.String(), "kmipkit-probe X.Y.Z")
 }
 
-func TestEveryScenarioOfTheProbe(t *testing.T) {
+func TestCommonProbeScenarios(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join(probeTests, "scenarios", "*.txt"))
 	if len(files) < 6 {
-		t.Skip("the scenarios are not here")
+		t.Fatal("the scenarios are not here")
 	}
 	for _, file := range files {
 		t.Run(strings.TrimSuffix(filepath.Base(file), ".txt"), func(t *testing.T) {

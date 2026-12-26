@@ -535,7 +535,7 @@ void the_caller_is_not_blocked() {
     KMIP_CHECK(rotation.get().problems.empty());
 }
 
-void a_stop_does_not_lose_the_new_key() {
+void common_agility_cancelled_rotation_keeps_the_new_key() {
     Orders on;
     on.make("dek", "cpp-async-stop");
     std::stop_source stop;
@@ -619,7 +619,8 @@ int main() {
          {"the_inventory", the_inventory},
          {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"the_caller_is_not_blocked", the_caller_is_not_blocked},
-         {"a_stop_does_not_lose_the_new_key", a_stop_does_not_lose_the_new_key},
+         {"common_agility_cancelled_rotation_keeps_the_new_key",
+          common_agility_cancelled_rotation_keeps_the_new_key},
          {"what_is_stopped_ends_as_stopped", what_is_stopped_ends_as_stopped},
          {"a_newer_library_is_read", a_newer_library_is_read},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},

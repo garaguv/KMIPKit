@@ -132,7 +132,7 @@ func TestCertificatesOverAPool(t *testing.T) {
 
 // The pool drops the answer of a request whose context ends: here it would
 // lose the identifier of a key that exists.
-func TestAContextThatEndsOverAPoolDoesNotLoseTheNewKey(t *testing.T) {
+func TestCommonAgilityCancelledRotationKeepsTheNewKey(t *testing.T) {
 	port := needServer(t).port
 	on := connect(t, port)
 	on.make("dek", "go-async-ctx")
