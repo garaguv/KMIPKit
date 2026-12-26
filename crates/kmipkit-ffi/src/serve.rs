@@ -242,8 +242,9 @@ impl Handler for Foreign {
             {
                 refused(reason, refusal)?;
                 if let Some(answer) = answer {
+                    let answer = item::required(&*answer).map_err(self::unwritable)?;
                     answers.push(
-                        MessageExtension::decode(&answer, Tag::MessageExtension, version)
+                        MessageExtension::decode(answer, Tag::MessageExtension, version)
                             .map_err(unwritable)?,
                     );
                 }
@@ -1062,6 +1063,59 @@ mod tests {
         );
         assert_eq!(reason(false), None);
         assert_eq!(puts, 1, "only the one that is not critical");
+    }
+
+    /// The answer of the program is any item, also one deeper than the stack.
+    unsafe extern "C" fn bottomless(
+        _: *mut c_void,
+        _: u32,
+        _: *const kmip_item,
+        _: u32,
+        answer: *mut *mut kmip_item,
+        _: *mut kmip_refusal,
+    ) -> u32 {
+        let new = |tag: Tag| unsafe { item::kmip_item_structure(tag.value()) };
+        // SAFETY: items of this function, given once, and the place given.
+        unsafe {
+            let extension = new(Tag::MessageExtension);
+            let vendor = item::kmip_item_text(Tag::VendorIdentification.value(), c"a".as_ptr());
+            assert!(item::kmip_item_add(extension, vendor));
+            let critical = item::kmip_item_boolean(Tag::CriticalityIndicator.value(), false);
+            assert!(item::kmip_item_add(extension, critical));
+            assert!(item::kmip_item_add(extension, new(Tag::VendorExtension)));
+            let mut inside = item::kmip_item_at_mut(extension, 2);
+            for _ in 0..50_000 {
+                assert!(item::kmip_item_add(inside, new(Tag::VendorExtension)));
+                inside = item::kmip_item_at_mut(inside, 0);
+            }
+            answer.write(extension);
+        }
+        0
+    }
+
+    #[test]
+    fn an_extension_nested_without_limit_is_a_failure() {
+        let mut foreign = Foreign {
+            handler: kmip_handler {
+                size: size_of::<kmip_handler>(),
+                user: std::ptr::null_mut(),
+                on_put: None,
+                on_notify: None,
+                on_query: None,
+                on_message: None,
+                on_message_extension: Some(bottomless),
+            },
+            version: Version::V2_1,
+        };
+        let asked = MessageExtension {
+            vendor_identification: "a".into(),
+            criticality_indicator: false,
+            vendor_extension: Vec::new(),
+        };
+        let refusal = foreign
+            .on_message_extensions(Operation::Put.into(), &[asked], Version::V2_1)
+            .unwrap_err();
+        assert_eq!(refusal.reason, ResultReason::GeneralFailure);
     }
 
     /// No certificate to give (here, no connection either): a buffer too

@@ -335,6 +335,17 @@ impl Core {
         }
     }
 
+    /// Asks the request hook, if there is one, about a message to send. What
+    /// it adds is added to `message`: the answer is about the request that
+    /// was sent.
+    pub(crate) fn ask_hook(&self, message: &mut RequestMessage) -> Result<(), Error> {
+        let (_ids, _scope) = self.scope();
+        if let std::borrow::Cow::Owned(filled) = self.hooked(message)? {
+            *message = filled;
+        }
+        Ok(())
+    }
+
     /// What `Call::preview` and `Call::validate` do: the message of one
     /// request, checked and encoded, without sending it.
     pub(crate) fn prepared<O: Operation>(
@@ -354,14 +365,9 @@ impl Core {
     /// to the trace. With [`Core::incoming`], the one place where messages
     /// are encoded and decoded.
     ///
-    /// What the request hook adds is added to `message`: the answer is
-    /// about the request that was sent.
-    pub(crate) fn outgoing(&self, message: &mut RequestMessage) -> Result<Outgoing, Error> {
+    /// The request hook is asked before ([`Core::ask_hook`]).
+    pub(crate) fn outgoing(&self, message: &RequestMessage) -> Result<Outgoing, Error> {
         let (ids, _scope) = self.scope();
-        if let std::borrow::Cow::Owned(filled) = self.hooked(message)? {
-            *message = filled;
-        }
-        let message = &*message;
         let tree = self.checked(message)?;
         let bytes = Zeroizing::new(ttlv::encode(&tree)?);
         log_line_of!(

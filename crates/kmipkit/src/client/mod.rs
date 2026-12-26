@@ -1970,6 +1970,7 @@ impl Client {
         settings: &Settings,
         limit: Option<Option<Duration>>,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
+        self.core.ask_hook(message)?;
         let outgoing = self.core.outgoing(message)?;
         let naming = self.core.naming_for(settings);
         let received = {

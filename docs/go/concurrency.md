@@ -54,7 +54,7 @@ it is honoured as far as the library can be stopped:
 | `Client`: every operation, `Send`, `SendBatch`, `SendRaw` | returns `ctx.Err()`; nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
 | `Pool`: every operation, `Send` | returns `ctx.Err()`; nothing sent | **not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: `ctx.Err()`, and nothing sent. **Not noticed** while the request is out |
 | `Pool.Acquire` | returns `ctx.Err()` | **not noticed** while waiting: `Options.PoolWait` |
-| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed |
+| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open |
 | `Connect`, `NewPool`, `NewAsyncPool`, `Listen` | take no context | `Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails |
 
 The error returned for a context is the context's own (`context.Canceled`,

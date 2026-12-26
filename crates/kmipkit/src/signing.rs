@@ -664,7 +664,7 @@ pub fn not_one(why: ErrorStack) -> Result<bool, ErrorStack> {
     let of_it = |error: &openssl::error::Error| OF_THE_SIGNATURE.contains(&error.library_code());
     let wrong =
         |error: &openssl::error::Error| (error.library_code(), error.reason_code()) == WRONG;
-    match all.iter().any(of_it) || all.iter().all(wrong) {
+    match all.iter().any(of_it) || (!all.is_empty() && all.iter().all(wrong)) {
         true => Ok(false),
         false => Err(why),
     }
@@ -784,6 +784,8 @@ mod tests {
     /// What OpenSSL cannot check is not said to be the fault of the server.
     #[test]
     fn a_signature_that_cannot_be_checked_is_not_a_wrong_one() {
+        // A provider that failed and did not say why.
+        assert!(not_one(ErrorStack::get()).is_err());
         let checked = |public: &[u8], scheme, size| {
             let key = PublicKey::of_info(public).unwrap();
             let why = key.checked(

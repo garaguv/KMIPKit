@@ -231,9 +231,11 @@ kmip_attributes_free(attributes);
 
 Each returns `false`, and adds nothing, if the list is null, the tag is not
 a tag, or the value is not one (a null item; a text that is null or not
-UTF-8; an item nested too deep to be sent, more than 64 levels). **Look at
-it**: the list stays as it was, and a request sent with it goes without that
-attribute. The calls can be chained and checked once, as above.
+UTF-8; an item nested more than 128 levels deep, the most that is read).
+**Look at it**: the list stays as it was, and a request sent with it goes
+without that attribute. (A message has 64 levels at most: a request with an item
+that takes it further fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is
+sent.) The calls can be chained and checked once, as above.
 `kmip_item_add` does the same with a structure. From 1.4.0 on, the
 [logs](diagnostics.md#the-librarys-logs) say, as a warning, what was not added and why:
 

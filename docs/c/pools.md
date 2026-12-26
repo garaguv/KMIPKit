@@ -244,15 +244,19 @@ one alone. It returns 0 if they had all been answered.
 - The completion function is still called once, on the pool's thread, soon
   after; it is what says that `user` can be freed. Its status is
   `KMIP_STATUS_CANCELLED`, unless the answer arrived first.
-- A request that was waiting for a connection was not sent, and
-  `kmip_error_nothing_was_sent` says so. The connection of one already sent is
-  closed, and the next request opens another. **The server may have done it all
+- A request that was waiting for a connection, or whose request hook was being
+  asked, is not sent, and `kmip_error_nothing_was_sent` says so. The connection
+  of one already sent is closed before its completion function is called, and
+  the next request opens another. **The server may have done it all
   the same**, or be doing it: cancelling undoes nothing there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)).
 - A batch and a `kmip_async_retire` are cancelled the same way; the requests
-  that a retire had not sent yet are not sent.
+  that a retire had not sent yet are not sent, nor is its hook asked about them.
+- A connection with nothing under way stays in the pool: that of a request its
+  hook cancelled, or of a retire between two of its requests. So does a
+  transport of your own.
 - Never give the `user` of a request whose function has returned: a new request
   may have the same address.
 

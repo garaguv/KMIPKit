@@ -162,8 +162,9 @@ pub(crate) fn c(attributes: &[Attribute]) -> String {
          * and kmip_attributes_get_<name> reads the first one: false if the list\n \
          * has none, or has it as another type (kmip_attributes_get gives its\n \
          * item). A text is copied by kmip_attributes_copy_<name>, for the caller\n \
-         * to free with kmip_string_free. A list that could not be added something\n \
-         * is not sent, as kmip_attributes_add_integer says.\n \
+         * to free with kmip_string_free. What cannot be added leaves the list as\n \
+         * it was, and a request is sent without it: look at the answer, as\n \
+         * kmip_attributes_add_integer says. Of a structure, the error says why.\n \
          */\n\n",
     );
     for each in attributes {
@@ -198,7 +199,8 @@ pub(crate) fn c(attributes: &[Attribute]) -> String {
                 ),
                 &format!(
                     "    kmip_item *item = NULL;\n    \
-                     kmip_status status = {c}_to_item(value, &item, error);\n{retag}    \
+                     /* Without a list it is not made, and the error says it. */\n    \
+                     kmip_status status = {c}_to_item(value, attributes == NULL ? NULL : &item, error);\n{retag}    \
                      if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {{\n        \
                      status = KMIP_STATUS_INVALID_ARGUMENT;\n    }}\n    return status;\n"
                 ),

@@ -11,6 +11,7 @@ use std::ffi::{c_char, c_void};
 use std::future::poll_fn;
 use std::io;
 use std::pin::{Pin, pin};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::task::Poll;
 use std::thread;
@@ -131,7 +132,7 @@ async fn until<T>(
 ) -> Option<T> {
     let mut work = pin!(work);
     // Looked at first, for `work` sends what it has to send when it is
-    // polled; before each message it lets this look again.
+    // polled; before each request, and after its hook, it lets this look again.
     poll_fn(|context| match Pin::new(&mut *cancelled).poll(context) {
         Poll::Ready(_) => Poll::Ready(None),
         Poll::Pending => work.as_mut().poll(context).map(Some),
@@ -142,7 +143,7 @@ async fn until<T>(
 impl kmip_async_pool {
     /// Runs `work` with a client of the pool, on its thread, and gives what
     /// comes of it to `finish`: a failure, if the request is cancelled before
-    /// it ends, once its connection is closed.
+    /// it ends, once the connection of an exchange under way is closed.
     fn spawn<F, T, W>(
         &self,
         completion: Completion<F>,
@@ -162,10 +163,15 @@ impl kmip_async_pool {
             // completion function is called after, outside it.
             let request = async move {
                 match until(connections.get(), &mut cancelled).await {
-                    Some(Ok(client)) => match until(work(client), &mut cancelled).await {
-                        Some(done) => done.map_err(Failure::from),
-                        None => Err(Failure::Cancelled { sent: true }),
-                    },
+                    Some(Ok(mut client)) => {
+                        let sent = client.watch_sent();
+                        match until(work(client), &mut cancelled).await {
+                            Some(done) => done.map_err(Failure::from),
+                            None => Err(Failure::Cancelled {
+                                sent: sent.load(Ordering::Relaxed),
+                            }),
+                        }
+                    }
                     Some(Err(error)) => Err(error.into()),
                     None => Err(Failure::Cancelled { sent: false }),
                 }
@@ -462,11 +468,16 @@ pub unsafe extern "C" fn kmip_async_pool_in_flight(pool_pointer: *const kmip_asy
 ///
 /// Each still has its completion function called, once and on the thread of
 /// the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer
-/// arrived first. If it was still waiting for a connection nothing was sent
-/// (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
-/// connection is closed, and the next request opens another.
-/// **Nothing is undone in the server**, which may have done the request, or
-/// be doing it. Over a `kmip_async_transport` it is closed, and the pool sends no more.
+/// arrived first. If nothing of it had been sent (it was waiting for a
+/// connection, or its request hook was being asked), nothing is
+/// (`kmip_error_nothing_was_sent`), and a connection it had may stay in the pool.
+/// If its answer had not come, the exchange is abandoned: its connection is
+/// closed before that function is called, and the next request opens another;
+/// over a `kmip_async_transport`, the pool sends no more. Of a
+/// `kmip_async_retire`, the requests not sent yet are not sent; between two of
+/// them the connection stays too.
+/// **Nothing is undone in the server**, which may have done what was sent, or
+/// be doing it.
 ///
 /// It does not wait, and may be called from any thread, a completion function
 /// included, and while `kmip_async_pool_free` waits, if a request with this

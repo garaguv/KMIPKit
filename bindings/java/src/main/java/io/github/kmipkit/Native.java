@@ -687,7 +687,9 @@ final class Native {
      * checked once: {@code ok &amp;= kmip_item_add(p, kmip_item_integer(...))}. It is not
      * if either is null ({@code kmip_item_text} returns null for a text that is not
      * UTF-8, for example), if {@code parent} is not a structure, or, from 1.4.0 on, if
-     * {@code child} would then be nested deeper than an item can be sent (64 levels).
+     * {@code child} would then be nested deeper than 128 levels, the most an item is
+     * read with. (A message is sent with 64 at most: a request with more fails
+     * before anything is sent.)
      * {@code parent} stays as it was, and is sent without {@code child}: look at the answer.
      * The logs say, as a warning, what was not added and why.
      */
@@ -804,7 +806,8 @@ final class Native {
 
     /**
      * The first item with tag {@code tag} anywhere inside {@code item} (or {@code item}
-     * itself), looking in depth and in order; null if there is none.
+     * itself), looking in depth and in order; null if there is none, or if
+     * {@code item} is nested deeper than 128 levels.
      */
     static MemorySegment kmip_item_find(MemorySegment item, int tag) {
         try {
@@ -836,9 +839,10 @@ final class Native {
 
     /**
      * What {@code kmip_item_find} finds, in an item the caller owns, to change it
-     * ({@code kmip_item_add}); null if there is none. It belongs to {@code item} and is
-     * not freed. It lasts until a structure that holds it is next changed:
-     * adding to one may move its items, so find it again after that.
+     * ({@code kmip_item_add}); null if there is none, or if {@code item} is nested deeper
+     * than 128 levels. It belongs to {@code item} and is not freed. It lasts until a
+     * structure that holds it is next changed: adding to one may move its items,
+     * so find it again after that.
      */
     static MemorySegment kmip_item_find_mut(MemorySegment item, int tag) {
         try {
@@ -988,7 +992,8 @@ final class Native {
      * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
      * bytes of a Byte String or a Big Integer hidden, and so is a password or
      * what else a credential holds. For the caller to free with
-     * {@code kmip_string_free}.
+     * {@code kmip_string_free}. Null if {@code item} is null, or nested deeper than 128
+     * levels.
      */
     static MemorySegment kmip_item_describe(MemorySegment item) {
         try {
@@ -1104,7 +1109,7 @@ final class Native {
     /**
      * {@code kmip_item_describe} with the items and values of the products in
      * {@code names} (its {@code vendors}) by their names instead of their numbers. Null {@code names} is {@code kmip_item_describe}. For the
-     * caller to free with {@code kmip_string_free}. Null if {@code names} has a product
+     * caller to free with {@code kmip_string_free}. Null also if {@code names} has a product
      * the library does not know.
      */
     static MemorySegment kmip_item_describe_naming(MemorySegment item, MemorySegment names) {
@@ -3296,11 +3301,16 @@ final class Native {
      *
      * Each still has its completion function called, once and on the thread of
      * the pool, soon after: with {@code KMIP_STATUS_CANCELLED}, unless its answer
-     * arrived first. If it was still waiting for a connection nothing was sent
-     * ({@code kmip_error_nothing_was_sent}). If not, the exchange is abandoned: its
-     * connection is closed, and the next request opens another.
-     * <strong>Nothing is undone in the server</strong>, which may have done the request, or
-     * be doing it. Over a {@code kmip_async_transport} it is closed, and the pool sends no more.
+     * arrived first. If nothing of it had been sent (it was waiting for a
+     * connection, or its request hook was being asked), nothing is
+     * ({@code kmip_error_nothing_was_sent}), and a connection it had may stay in the pool.
+     * If its answer had not come, the exchange is abandoned: its connection is
+     * closed before that function is called, and the next request opens another;
+     * over a {@code kmip_async_transport}, the pool sends no more. Of a
+     * {@code kmip_async_retire}, the requests not sent yet are not sent; between two of
+     * them the connection stays too.
+     * <strong>Nothing is undone in the server</strong>, which may have done what was sent, or
+     * be doing it.
      *
      * It does not wait, and may be called from any thread, a completion function
      * included, and while {@code kmip_async_pool_free} waits, if a request with this

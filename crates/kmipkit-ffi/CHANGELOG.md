@@ -21,10 +21,11 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
-- An item nested deeper than a message can be, 64 levels, is refused when it is added
-  (`kmip_item_add` and `kmip_attributes_add_*` give `false`), and an item is copied,
-  searched and freed without a function that calls itself for each level: enough levels
-  used up the stack, and the program ended.
+- An item nested deeper than 128 levels, the most an item is read with, is refused when
+  it is added (`kmip_item_add` and `kmip_attributes_add_*` give `false`) and by every
+  function that reads, copies, searches or describes one, and any item is freed: enough
+  levels used up the stack, and the program ended. A request with an item that takes it
+  over 64 levels fails before it is sent, as before.
 - What `kmip_attributes_add_*` and `kmip_item_add` do not add (a text that is not UTF-8,
   a tag that is not one, a null item) is said in the logs, as a warning, with why. They
   give `false`, as before, and the request goes without it

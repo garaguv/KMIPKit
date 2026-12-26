@@ -2708,9 +2708,9 @@ impl Responder for Foreign {
         })?;
         request
             .map(|request| {
-                let request = self.carried.whole(request)?;
-                let encoding = self.carried.encoding;
-                encoding.read(request, &Limits::default(), &self.serving)
+                let (encoding, limits) = (self.carried.encoding, Limits::default());
+                let request = request.map_err(|_| encoding.request_over_limit(&limits))?;
+                encoding.read(request, &limits, &self.serving)
             })
             .transpose()
     }

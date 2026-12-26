@@ -118,7 +118,8 @@ try {
 ```
 
 One that was waiting for a connection is not sent. The connection of one
-already sent is closed, and the next request opens another. **The server may
+already sent is closed, and the next request opens another. A connection with
+nothing under way stays open. **The server may
 have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again

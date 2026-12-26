@@ -144,7 +144,7 @@ impl Pool {
     ///
     /// The pool cannot open the transport again: after a failure that
     /// leaves the connection in an unknown state, or a call whose future was
-    /// dropped before it ended, every later call fails, as with
+    /// dropped during its exchange, every later call fails, as with
     /// [`aio::Client::over`](Client::over).
     pub fn over(transport: impl AsyncTransport + 'static, version: Version) -> Pool {
         Pool::of(Client::over(transport, version))

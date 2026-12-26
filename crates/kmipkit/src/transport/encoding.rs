@@ -184,6 +184,22 @@ impl Encoding {
         }
     }
 
+    /// The error of a request of the server that is over `limits`: that of
+    /// one that comes over TLS. The one of an answer is
+    /// [`over_limit`](Encoding::over_limit), after which the connection goes
+    /// on.
+    #[doc(hidden)]
+    pub fn request_over_limit(self, limits: &Limits) -> Error {
+        Error::Framing(ttlv::DecodeError {
+            offset: match self {
+                // Where its header says the length.
+                Encoding::Ttlv => 4,
+                _ => limits.max_message_size,
+            },
+            kind: ttlv::DecodeErrorKind::TooLarge,
+        })
+    }
+
     /// Reads one message in this encoding, and nothing after it, from a
     /// stream that has nothing else to say where the message ends (TLS
     /// without HTTP).
