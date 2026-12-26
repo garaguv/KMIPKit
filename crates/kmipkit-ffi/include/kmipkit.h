@@ -1140,9 +1140,18 @@ kmip_item *kmip_item_name_reference(uint32_t tag, const char *text);
 /**
  * Adds `child` at the end of the structure `parent`, which becomes its
  * owner: `child` is not to be used or freed afterwards, whatever the
- * result. Returns whether it was added (it is not if either is null or
- * `parent` is not a structure), so that calls can be nested and checked
- * once: `ok &= kmip_item_add(p, kmip_item_integer(...))`.
+ * result. Returns whether it was added: it is not if either is null or
+ * `parent` is not a structure.
+ *
+ * A structure given a null `child` (`kmip_item_text` returns null for a
+ * text that is not UTF-8, for example) remembers it: from then on every
+ * call that would send it, encode it or check it, alone or inside another
+ * item or a list of attributes, fails with `KMIP_STATUS_INVALID_ARGUMENT`
+ * before anything is sent, and the error says so. Calls can be nested,
+ * `kmip_item_add(p, kmip_item_integer(...))`, without looking at each
+ * answer. Only this answer says that `parent` is null (what
+ * `kmip_item_find_mut` returns when it finds nothing) or is not a
+ * structure: that item is as it was, and is sent without `child`.
  */
 bool kmip_item_add(kmip_item *parent, kmip_item *child);
 
@@ -1998,8 +2007,14 @@ void kmip_attributes_free(kmip_attributes *attributes);
 
 /**
  * Adds an attribute whose value is an Integer (*Cryptographic Length*...;
- * for a bit mask, `kmip_attributes_add_mask`). Like every `kmip_attributes_add_*`,
- * returns false only if the list is null or `tag` is not a tag.
+ * for a bit mask, `kmip_attributes_add_mask`).
+ *
+ * Like every `kmip_attributes_add_*`, returns false if it adds nothing:
+ * the list is null, `tag` is not a tag, a text is null or not UTF-8, the
+ * bytes or an item are null. A list that is not null remembers it: from
+ * then on every call that would send it, or check it, fails with
+ * `KMIP_STATUS_INVALID_ARGUMENT` before anything is sent, and the error
+ * says what was not added and why. Looking at each answer is not needed.
  */
 bool kmip_attributes_add_integer(kmip_attributes *attributes, uint32_t tag, int32_t value);
 

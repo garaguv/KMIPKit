@@ -69,6 +69,18 @@ test('the life of a key', async () => {
   await assert.rejects(client.get(uniqueIdentifier), k.ServerError);
 });
 
+// C fails a list that was refused something. Here the program was told by the exception, and what
+// is sent is a copy, which was refused nothing.
+test('a list can be used after an attribute was refused', async () => {
+  const attributes = new k.Attributes()
+    .addEnumeration(k.Tag.CRYPTOGRAPHIC_ALGORITHM, k.CryptographicAlgorithm.AES)
+    .addInteger(k.Tag.CRYPTOGRAPHIC_LENGTH, 256);
+  assert.throws(() => attributes.addText(0x12, 'a'), /0x000012 is not a tag/);
+  attributes.addName('refused');
+  const { uniqueIdentifier } = await client.create(k.ObjectType.SYMMETRIC_KEY, { attributes });
+  assert.equal(typeof uniqueIdentifier, 'string');
+});
+
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
     const other = await Client.connect(

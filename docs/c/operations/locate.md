@@ -41,10 +41,11 @@ kmip_response_free(&found);
 kmip_attributes_free(wanted);
 ```
 
-**Always look at `built`.** `kmip_attributes_add_*` returns `false`, and adds
-nothing, if it cannot use what it is given: a text that is null or not UTF-8, a
-null item. A *Locate* sent without that attribute finds more objects, and one
-without any attribute finds every object.
+A *Locate* with one attribute less finds more objects, and one without any
+attribute finds every object. So what `kmip_attributes_add_*` cannot add (a text
+that is null or not UTF-8, a null item) is never left out in silence: it returns
+`false`, and a *Locate* with that list fails before it is sent
+([attributes](../messages.md#attributes)).
 
 ## Advanced example
 

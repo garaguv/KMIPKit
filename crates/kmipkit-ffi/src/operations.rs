@@ -480,7 +480,7 @@ pub unsafe extern "C" fn kmip_send_raw(
 /// The fields of the payload of an operation of a vendor: those of a
 /// *Request Payload* item, none if it is null.
 pub(crate) fn vendor_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Failure> {
-    let Some(item) = item::borrowed(payload) else {
+    let Some(item) = item::given(payload)? else {
         return Ok(Vec::new());
     };
     match &item.value {

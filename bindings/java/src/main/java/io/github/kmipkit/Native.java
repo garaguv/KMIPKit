@@ -683,9 +683,18 @@ final class Native {
     /**
      * Adds {@code child} at the end of the structure {@code parent}, which becomes its
      * owner: {@code child} is not to be used or freed afterwards, whatever the
-     * result. Returns whether it was added (it is not if either is null or
-     * {@code parent} is not a structure), so that calls can be nested and checked
-     * once: {@code ok &amp;= kmip_item_add(p, kmip_item_integer(...))}.
+     * result. Returns whether it was added: it is not if either is null or
+     * {@code parent} is not a structure.
+     *
+     * A structure given a null {@code child} ({@code kmip_item_text} returns null for a
+     * text that is not UTF-8, for example) remembers it: from then on every
+     * call that would send it, encode it or check it, alone or inside another
+     * item or a list of attributes, fails with {@code KMIP_STATUS_INVALID_ARGUMENT}
+     * before anything is sent, and the error says so. Calls can be nested,
+     * {@code kmip_item_add(p, kmip_item_integer(...))}, without looking at each
+     * answer. Only this answer says that {@code parent} is null (what
+     * {@code kmip_item_find_mut} returns when it finds nothing) or is not a
+     * structure: that item is as it was, and is sent without {@code child}.
      */
     static boolean kmip_item_add(MemorySegment parent, MemorySegment child) {
         try {
@@ -1673,8 +1682,14 @@ final class Native {
 
     /**
      * Adds an attribute whose value is an Integer (<em>Cryptographic Length</em>...;
-     * for a bit mask, {@code kmip_attributes_add_mask}). Like every {@code kmip_attributes_add_*},
-     * returns false only if the list is null or {@code tag} is not a tag.
+     * for a bit mask, {@code kmip_attributes_add_mask}).
+     *
+     * Like every {@code kmip_attributes_add_*}, returns false if it adds nothing:
+     * the list is null, {@code tag} is not a tag, a text is null or not UTF-8, the
+     * bytes or an item are null. A list that is not null remembers it: from
+     * then on every call that would send it, or check it, fails with
+     * {@code KMIP_STATUS_INVALID_ARGUMENT} before anything is sent, and the error
+     * says what was not added and why. Looking at each answer is not needed.
      */
     static boolean kmip_attributes_add_integer(MemorySegment attributes, int tag, int value) {
         try {
