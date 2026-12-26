@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -158,4 +159,26 @@ func TestACopyOfAnAsyncPoolIsTheOriginal(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && duplicate.Size() == 0, fmt.Sprint("a copy of a closed pool: ", err))
 	duplicate.Close()
 	expect(t, transport.closed == 1, "closed once")
+}
+
+func TestAPendingNamesTheOperationOfAVendor(t *testing.T) {
+	transport := newHeld()
+	pool := overAsync(t, transport, kmipkit.Version21)
+	pending, err := pool.GoOperation(0x80000001, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-transport.asked
+	expect(t, strings.Contains(pending.String(), "80000001"), pending.String())
+	close(transport.answer)
+	<-pending.Done
+	expect(t, strings.Contains(pending.String(), "80000001"), pending.String())
+}
+
+func TestAnEphemeralOperationOfAVendorThroughAnAsyncPool(t *testing.T) {
+	for _, version := range []kmipkit.Version{kmipkit.Version20, kmipkit.Version21, kmipkit.Version30} {
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		_, _ = overAsync(t, transport, version).SendBatch(ctx, vendorEphemeral(t))
+		expectEphemeral(t, version, transport.last)
+	}
 }

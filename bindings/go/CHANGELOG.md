@@ -28,6 +28,8 @@ its shared library: the notes of each release say which release of
 - A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
   object, as the documentation says. Closing one freed what the other went on
   using, and freed again.
+- A copy of a `SigningKey` or of a `JWSKey` (`other := *key`) keeps the native key. It
+  was freed with the original, when that was collected, and the copy went on using it.
 - The `Decrypter` of a `SigningKey` sends a nil ciphertext as an empty *Data*, and
   refuses a key whose private identifier is empty (`StatusConfiguration`). It sent
   neither, and with no identifier the server uses the last key of the connection.
@@ -139,7 +141,8 @@ its shared library: the notes of each release say which release of
 ### Changed
 
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
-  closed. It went on, and only its answer was dropped.
+  closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
+  stops where it is: the object may be left revoked, or deactivated, and not destroyed.
 
 ## [1.3.0] - 2026-12-24
 

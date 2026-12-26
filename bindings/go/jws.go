@@ -24,6 +24,8 @@ import (
 // many goroutines at once; it has nothing secret and nothing to close. From
 // 1.3.0 on; with a kmipkit_c older than that, ReadJWSKey fails.
 type JWSKey struct {
+	// self is what ReadJWSKey made, which frees handle: a copy of the struct keeps it.
+	self                *JWSKey
 	handle              *C.kmip_jws_key
 	algorithm, kid, jwk string
 }
@@ -77,6 +79,7 @@ func ReadJWSKey(client *Client, publicKey, algorithm string) (*JWSKey, error) {
 		kid:       C.GoString(C.kmipkit_go_jws_key_kid(read)),
 		jwk:       C.GoString(C.kmipkit_go_jws_key_jwk(read)),
 	}
+	k.self = k
 	runtime.AddCleanup(k, func(handle *C.kmip_jws_key) { C.kmipkit_go_jws_key_free(handle) }, read)
 	return k, nil
 }

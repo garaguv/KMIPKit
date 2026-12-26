@@ -6,6 +6,7 @@ package kmipkit_test
 // the memory of a long Serve, and how long a Serve makes Close wait.
 
 import (
+	"crypto"
 	"errors"
 	"fmt"
 	"net"
@@ -14,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -522,6 +524,44 @@ func TestACopyIsTheOriginal(t *testing.T) {
 	_, err = other.Accept()
 	expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && other.Port() == 0, fmt.Sprint("a copy of a closed listener: ", err))
 	other.Close()
+}
+
+// A copy of a key, and a view of the copy, keep what the original frees when it is collected.
+func TestACopyOfAKeyKeepsTheOriginal(t *testing.T) {
+	pool := signingPool(t)
+	private, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmEC, 256)
+	client, err := pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	var collected atomic.Int32
+	count := func(struct{}) { collected.Add(1) }
+	view, jws := func() (*kmipkit.SigningKey, *kmipkit.JWSKey) {
+		key, err := kmipkit.ReadSigningKey(pool, private, public)
+		if err != nil {
+			t.Fatal(err)
+		}
+		runtime.AddCleanup(key, count, struct{}{})
+		token, err := kmipkit.ReadJWSKey(client, public, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		runtime.AddCleanup(token, count, struct{}{})
+		return copied(key).WithContext(ctx), copied(token)
+	}()
+	for range 10 {
+		runtime.GC()
+		time.Sleep(time.Millisecond)
+	}
+	if collected.Load() != 0 {
+		// Not used: what they hold is freed.
+		t.Fatal("the original of a copy in use was collected")
+	}
+	_, err = view.SignMessage(nil, []byte("message"), crypto.SHA256)
+	expect(t, err == nil, fmt.Sprint("sign: ", err))
+	_, err = jws.Sign(client, private, []byte("a.b"))
+	expect(t, err == nil, fmt.Sprint("sign a token: ", err))
 }
 
 // usesItsClient is a transport whose first exchange fails if told, and
