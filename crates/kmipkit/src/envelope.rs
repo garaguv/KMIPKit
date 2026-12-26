@@ -1749,6 +1749,17 @@ mod tests {
         context: &[u8],
         cut: &[(u32, u8, &[u8])],
     ) -> (Vec<u8>, Vec<Vec<u8>>) {
+        committed(0, salt, segment, context, cut)
+    }
+
+    /// The same, with `flip` in the commitment: the tags are right with it.
+    fn committed(
+        flip: u8,
+        salt: u8,
+        segment: u32,
+        context: &[u8],
+        cut: &[(u32, u8, &[u8])],
+    ) -> (Vec<u8>, Vec<Vec<u8>>) {
         let data_key: Vec<u8> = (0x40..0x60).collect();
         let kms_key: Vec<u8> = (0x80..0xa0).collect();
         let gcm = |key: &[u8], nonce: &[u8], additional: &[u8], data: &[u8]| {
@@ -1768,7 +1779,8 @@ mod tests {
             )
         };
         let payload_key = derive(b"KMIPKit envelope payload key");
-        let fixed = [&head[..], &derive(b"KMIPKit envelope key commitment")].concat();
+        let mut fixed = [&head[..], &derive(b"KMIPKit envelope key commitment")].concat();
+        fixed[44] ^= flip;
         let iv: Vec<u8> = (0..12).collect();
         let (wrapped, tag) = gcm(&kms_key, &iv, &fixed[..12], &data_key);
         let header = [
@@ -1904,15 +1916,14 @@ mod tests {
         changed("end-mark-early", "end-mark", &header, &early);
         let late = by_hand(0x60, 16, context, &late).1;
         changed("end-mark-missing", "end-mark", &header, &late);
-        for (name, at) in [
-            ("suite-1", 5),
-            ("salt-changed", 12),
-            ("commitment-changed", 44),
-        ] {
+        for (name, at) in [("suite-1", 5), ("salt-changed", 12)] {
             let mut header = header.clone();
             header[at] ^= if at == 5 { 3 } else { 1 };
             changed(name, "header", &header, &segments);
         }
+        // Its tags are right: only the commitment says it.
+        let (header, segments) = committed(1, 0x60, 16, context, &whole);
+        changed("commitment-changed", "header", &header, &segments);
         let mut invalid = |name: &str, what: &str, sealed: Vec<u8>| {
             files.push((format!("{name}.sealed"), sealed));
             list += &format!("invalid {name}.sealed {} {what}\n", hexed(context));
@@ -2226,6 +2237,25 @@ mod tests {
             let mut out = Vec::new();
             open_with(&keys, &header, &mut slow, &mut out, b"c").unwrap();
             assert_eq!(out, data);
+        }
+    }
+
+    /// The tags are right for the commitment written, which is not the one of
+    /// the data key.
+    #[test]
+    fn a_wrong_commitment_is_refused_whatever_the_tags_say() {
+        for suite in [SUITE_1, SUITE_2] {
+            let mut sealed = sealed_in(suite, b"");
+            sealed[HEAD] ^= 1;
+            let fixed: [u8; FIXED] = sealed[..FIXED].try_into().unwrap();
+            let keys = Keys::derive(&[1; KEY], &fixed).unwrap();
+            let additional = additional_data(&fixed, b"c").unwrap();
+            sealed.truncate(FIXED + vector_part().len());
+            sealed.extend(keys.seal(0, true, &additional, b"data").unwrap());
+            assert_eq!(
+                opened(&sealed).unwrap_err().to_string(),
+                changed().to_string()
+            );
         }
     }
 

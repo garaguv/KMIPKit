@@ -440,6 +440,8 @@ fn nothing_shares_the_data_key_of_a_stream_until_it_ends() {
     let envelope = Envelope::new(kms_key(&mut client))
         .reuse_data_key(100, Duration::from_secs(3600))
         .reuse_data_key_bytes(150);
+    // The data key that the three find.
+    envelope.seal(&mut client, b"1", b"").unwrap();
     let all_have_a_key = std::sync::Barrier::new(3);
     let streams: Vec<Vec<u8>> = thread::scope(|scope| {
         let start = || {
