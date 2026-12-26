@@ -98,6 +98,8 @@ template <typename Enum>
 /// A Symmetric Key with `material` in the Raw format.
 [[nodiscard]] Item symmetric_key(
     std::span<const std::uint8_t> material, CryptographicAlgorithm algorithm, std::int32_t bits);
+/// A Secret Data that is a password in a key block of `format`, with neither algorithm nor length.
+[[nodiscard]] Item password_object(KeyFormatType format, std::span<const std::uint8_t> secret);
 /// Cryptographic parameters for a block cipher mode.
 [[nodiscard]] Item mode(
     CryptographicAlgorithm algorithm, BlockCipherMode mode, PaddingMethod padding = {});

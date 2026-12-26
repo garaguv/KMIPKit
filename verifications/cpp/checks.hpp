@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <filesystem>
+
 #include "kit.hpp"
 
 namespace kmipkit::verify {
@@ -43,14 +45,12 @@ std::string re_key(
     const std::string& old,
     std::optional<std::uint32_t> offset = {},
     const std::optional<Attributes>& attributes = {});
-/// Set Constraints; nothing clears them.
-void set_constraints(Session& s, const std::string& step, const std::optional<Item>& constraints);
-/// Set Constraints with none, so that the server does not keep those of a check: as the test
-/// cases TC-MD-22 to 24 do (no Constraints), and, if a server refuses that, with an empty
-/// Constraints (2.1 Table 325 has the field REQUIRED).
-void clear_constraints(Session& s);
-/// Set Defaults; nothing returns the server to its own.
-void set_defaults(Session& s, const std::string& step, const std::optional<Item>& defaults);
+/// What a check that changes the settings of the whole server needs: nobody runs it by accident
+/// where there are other clients.
+inline constexpr const char* OF_THE_SERVER[] = {"--server-settings", nullptr};
+/// Runs `body`, which changes a setting of the whole server, and leaves the server with the one it
+/// had, whatever happened in between.
+void keeping(Session& s, setting what, const std::function<void()>& body);
 /// Defaults Information with a Cryptographic Length of 256 for symmetric keys.
 [[nodiscard]] Item length_defaults();
 /// Registers and activates a password as Secret Data to derive keys from.
@@ -97,6 +97,52 @@ struct StoredCertificate {
 
 /// Get of a certificate.
 StoredCertificate get_certificate(Session& s, const std::string& id);
+
+// ---- settings.cpp ----
+
+/// The constraints or the defaults of the server, if it has some. It throws if a part of the answer
+/// could not be read: then this is not all there is.
+[[nodiscard]] std::optional<Item> read_setting(Client& client, setting what);
+/// Gives the server these, or none. A server may refuse to have no Constraints as the test cases
+/// TC-MD-22 to 24 say it, and is then given an empty one (2.1 Table 325 has the field REQUIRED).
+void write_setting(Client& client, setting what, const std::optional<Item>& had);
+
+// ---- checks_envelope.cpp ----
+
+/// What the server has to have for any of the envelope.
+inline constexpr const char* ENVELOPE_NEEDS[] = {"Encrypt", "Decrypt", nullptr};
+/// An Active AES-256 key that may Encrypt and Decrypt, destroyed when the check ends.
+std::string kms_key(Session& s);
+/// Fails unless `call` is refused as not authentic, and not for another reason.
+template <std::invocable Call>
+void refused(Session& s, const std::string& step, const Call& call) {
+    try {
+        call();
+    } catch (const Error& error) {
+        if (error.kind() == ErrorKind::Integrity) {
+            return;
+        }
+        throw s.failed(step, error);
+    }
+    throw Fail::wrong(std::format("{} was not refused", step));
+}
+
+/// A folder for the files of a check, removed when it ends.
+class Folder {
+public:
+    explicit Folder(Session& s);
+    Folder(const Folder&) = delete;
+    Folder& operator=(const Folder&) = delete;
+    ~Folder();
+    [[nodiscard]] std::string file(const std::string& name) const {
+        return (path_ / name).string();
+    }
+
+private:
+    std::filesystem::path path_;
+};
+/// Writes a file of the check.
+void write_file(const std::string& path, std::span<const std::uint8_t> bytes);
 
 // ---- checks_objects.cpp ----
 

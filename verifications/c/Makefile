@@ -16,6 +16,7 @@ KMIPKIT_LIB ?= $(ROOT)/target/debug
 
 CC      ?= cc
 CFLAGS  ?= -O1 -g
+CASES    = -DVERIFY_CASES='"$(abspath $(ROOT))/tests/common/cases.txt"'
 WARN     = -std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror
 ifdef SANITIZE
 CFLAGS  += -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -37,15 +38,15 @@ LIBS = -L$(KMIPKIT_LIB) -lkmipkit_agility_c -lkmipkit_c -Wl,-rpath,$(abspath $(K
 SOURCES = main.c options.c claims.c catalogue.c harness.c connection.c kit.c local.c report.c \
           checks_operations.c checks_messages.c checks_connection.c checks_objects.c checks_algorithms.c \
           checks_attributes.c checks_versions.c checks_agility.c checks_policies.c checks_envelope.c \
-          util.c
+          checks_data.c checks_client.c settings.c relay.c util.c
 OBJECTS = $(SOURCES:.c=.o)
-HEADERS = verify.h kit.h local.h checks.h $(wildcard $(KMIPKIT_INC)/*.h $(AGILITY_INC)/*.h)
+HEADERS = verify.h relay.h kit.h local.h checks.h $(wildcard $(KMIPKIT_INC)/*.h $(AGILITY_INC)/*.h)
 
 kmipkit-verify-c: $(OBJECTS)
 	$(CC) $(LDFLAGS) -o $@ $(OBJECTS) $(LIBS)
 
 %.o: %.c $(HEADERS)
-	$(CC) $(WARN) $(CFLAGS) -I$(KMIPKIT_INC) -I$(AGILITY_INC) -c $< -o $@
+	$(CC) $(WARN) $(CFLAGS) $(CASES) -I$(KMIPKIT_INC) -I$(AGILITY_INC) -c $< -o $@
 
 clean:
 	rm -f $(OBJECTS) kmipkit-verify-c

@@ -162,3 +162,24 @@ uint32_t version_from_label(const char *label)
     }
     return 0;
 }
+
+strings common_data(const char *name)
+{
+    strings found = {NULL, 0};
+    size_t length = 0;
+    char *list = (char *)read_file(VERIFY_CASES, &length);
+    bool inside = false;
+    for (char *line = list, *next; line != NULL && line < list + length; line = next) {
+        char *end = memchr(line, '\n', length - (size_t)(line - list));
+        next = end != NULL ? end + 1 : list + length;
+        *(end != NULL ? end : next) = '\0'; /* read_file() leaves a byte for it. */
+        line[strcspn(line, "\r")] = '\0';
+        if (strncmp(line, "case ", 5) == 0) {
+            inside = strcmp(line + 5, name) == 0;
+        } else if (inside && strncmp(line, "data ", 5) == 0) {
+            strings_add(&found, line + 5);
+        }
+    }
+    free(list);
+    return found;
+}

@@ -21,6 +21,9 @@
  *
  * A check never stops the run: its outcome is recorded (pass, the server
  * refuses, the library fails, the result is wrong) and the next one starts.
+ * --suite says what is tried (--list-suites): what KMIP defines, by default.
+ * Each suite has its own result. A check that needs an option or an operation
+ * that is not there is not run, which is no failure.
  * Every object a check creates has a name starting with `kmipkit-interop-`
  * and is destroyed when the check ends.
  *
@@ -31,7 +34,8 @@
  *
  * The process ends with 0 when the verification was done, whatever the
  * server supports; with 1 when it could not be done (the server cannot be
- * reached, an option is wrong) or left objects on the server.
+ * reached, an option is wrong), left objects on the server, or the constraints
+ * or the defaults of the server are not those of before.
  *
  * This is the C counterpart of verifications/rust: the same options, the
  * same checks and the same report, so that the two can be compared.
@@ -177,7 +181,7 @@ static char *command(void)
 {
     static const char *const shown[] = {"host",       "transports", "versions",   "tls-port",
                                         "https-port", "https-path", "connection", "vendor",
-                                        "name"};
+                                        "name",       "suite",      "file-size",  "concurrency"};
     text parts = {0};
     text_add(&parts, "");
     for (size_t i = 0; i < sizeof shown / sizeof shown[0]; i++) {
@@ -185,6 +189,9 @@ static char *command(void)
             text_addf(&parts, "%s--%s %s", parts.length > 0 ? " " : "", shown[i],
                       option(shown[i]));
         }
+    }
+    if (option("server-settings") != NULL) {
+        text_addf(&parts, "%s--server-settings", parts.length > 0 ? " " : "");
     }
     static const char *const files[] = {"profile", "claims"};
     for (size_t i = 0; i < sizeof files / sizeof files[0]; i++) {
@@ -237,6 +244,16 @@ static bool create_directories(const char *path)
     return made;
 }
 
+/* Prints the result of a suite, after `label`. */
+static void print_result(const char *label, const records *all, const suite *of,
+                         const config *only, bool doubt)
+{
+    suite_tally tally = tally_of(all, of, only);
+    printf("%s%s: %zu of %zu checks pass, %zu of them only the flexible way; %zu not run%s\n",
+           of->key, label, tally.pass, tally.pass + tally.fail, tally.flexible, tally.not_run,
+           doubt && tally.fail > 0 ? MAY_BE_THEIRS : "");
+}
+
 /* The run. Returns 0 if the verification was done, 1 if it left something
  * undone; `problem` (to free) is set if it could not be done at all. */
 static int run_verification(char **problem)
@@ -245,6 +262,12 @@ static int run_verification(char **problem)
         char *usage = options_usage();
         fputs(usage, stdout);
         free(usage);
+        return 0;
+    }
+    if (option("list-suites") != NULL) {
+        char *listed = options_suites();
+        fputs(listed, stdout);
+        free(listed);
         return 0;
     }
     if (option("host") == NULL) {
@@ -293,6 +316,8 @@ static int run_verification(char **problem)
     server_identity server = {NULL, NULL, NULL, NULL};
     records all = {NULL, 0};
     strings left_behind = {NULL, 0};
+    settings had = {{{FOUND_NONE, NULL, NULL}}}, now = {{{FOUND_NONE, NULL, NULL}}};
+    told said = {{NULL, 0}, {NULL, 0}};
     int result = 1;
 
     *problem = selected_transports(transports, &transport_count);
@@ -337,6 +362,16 @@ static int run_verification(char **problem)
         }
     }
 
+    /* Before anything else is asked, whatever the suites. */
+    had = settings_look(configs, config_count);
+    said = settings_before(&had);
+    for (size_t i = 0; i < said.notes.count; i++) {
+        printf("%s\n", said.notes.items[i]);
+    }
+    for (size_t i = 0; i < said.warnings.count; i++) {
+        printf("WARNING: %s\n", said.warnings.items[i]);
+    }
+
     for (size_t c = 0; c < config_count; c++) {
         char *label = config_label(configs[c]);
         printf("--- KMIP %s ---\n", label);
@@ -351,14 +386,17 @@ static int run_verification(char **problem)
         checks_attributes(&s);
         checks_versions(&s);
         checks_agility(&s);
-        size_t passed = 0, flexible = 0;
-        for (size_t i = 0; i < s.records.count; i++) {
-            const outcome *o = &s.records.items[i].outcome;
-            passed += outcome_is_pass(o) ? 1 : 0;
-            flexible += outcome_is_pass(o) && !outcome_is_standard_pass(o) ? 1 : 0;
+        checks_policies(&s);
+        checks_envelope(&s);
+        checks_data(&s);
+        checks_client(&s);
+        char *of_config = format_text(", %s", label);
+        for (size_t i = 0; i < SUITE_COUNT; i++) {
+            if (asks_suite(SUITES[i].key)) {
+                print_result(of_config, &s.records, &SUITES[i], &configs[c], false);
+            }
         }
-        printf("%s: %zu of %zu checks pass, %zu of them only the flexible way\n", label, passed,
-               s.records.count, flexible);
+        free(of_config);
         free(label);
         /* The records and what was left behind go to the run. */
         all.items = reallocate(all.items, (all.count + s.records.count) * sizeof *all.items);
@@ -374,9 +412,32 @@ static int run_verification(char **problem)
         session_close(&s);
     }
 
+    now = settings_look(configs, config_count);
+    size_t before = said.warnings.count;
+    settings_changed(&had, &now, &said.warnings);
+    bool kept = said.warnings.count == before, doubt = said.warnings.count > 0;
+    printf("--- result of each suite ---\n");
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        if (asks_suite(SUITES[i].key)) {
+            print_result("", &all, &SUITES[i], NULL, doubt);
+        }
+    }
+    for (size_t i = before; i < said.warnings.count; i++) {
+        printf("WARNING: %s\n", said.warnings.items[i]);
+    }
+
     char *command_line = command();
-    run r = {&all, configs, config_count, &server, &left_behind, documented, product,
-             options_profile(), command_line};
+    run r = {.records = &all,
+             .configs = configs,
+             .config_count = config_count,
+             .server = &server,
+             .left_behind = &left_behind,
+             .settings = &said,
+             .doubt = doubt,
+             .claims = documented,
+             .vendor = product,
+             .profile = options_profile(),
+             .command = command_line};
     char *document = report_render(&r);
     free(command_line);
     if (option("only") != NULL) {
@@ -398,7 +459,7 @@ static int run_verification(char **problem)
     }
     free(document);
 
-    result = 0;
+    result = kept ? 0 : 1;
     if (left_behind.count > 0) {
         char *left = strings_join(&left_behind, ", ");
         fprintf(stderr, "objects left on the server: %s\n", left);
@@ -421,6 +482,10 @@ static int run_verification(char **problem)
 done:
     records_free(&all);
     strings_free(&left_behind);
+    settings_free(&had);
+    settings_free(&now);
+    strings_free(&said.warnings);
+    strings_free(&said.notes);
     identity_free(&server);
     claims_free(documented);
     return result;

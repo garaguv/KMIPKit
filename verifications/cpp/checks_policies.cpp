@@ -27,8 +27,6 @@ namespace kmipkit::verify {
 
 namespace {
 
-constexpr area AREA = AREA_AGILITY;
-
 /// The plaintext the checks encrypt and sign.
 Bytes plaintext() {
     return kit::text_bytes("kmipkit crypto-agility");
@@ -262,16 +260,16 @@ void whether_it_can(Session& s, agility::Guard& guard) {
 
 void recipes(Session& s) {
     s.check(
-        AREA, "Policy: a key by recipe", "AES-256, named by the program",
+        AREA_POLICIES, "Policy: a key by recipe", "AES-256, named by the program",
         "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic "
         "Length); Locate (Name)",
         under_policy(key_by_recipe));
     s.check(
-        AREA, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
+        AREA_POLICIES, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
         "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
         under_policy(pair_by_recipe));
     s.check(
-        AREA, "Policy: whether the server can make its keys",
+        AREA_POLICIES, "Policy: whether the server can make its keys",
         "what the check says, and what the server does",
         "Query; Create and Create Key Pair (as each recipe says)", under_policy(whether_it_can));
 }
@@ -328,16 +326,16 @@ void warned(Session& s, agility::Guard& guard) {
 
 void rules(Session& s) {
     s.check(
-        AREA, "Policy: what a rule refuses is not sent",
+        AREA_POLICIES, "Policy: what a rule refuses is not sent",
         "an AES-128 key, where the policy asks for 256 bits",
         "Create (AES-128, refused before it is sent); Locate (Name)",
         under_policy(refused_before_sent));
     s.check(
-        AREA, "Policy: a field a rule fills in", "Contact Information",
+        AREA_POLICIES, "Policy: a field a rule fills in", "Contact Information",
         "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
         under_policy(filled_in));
     s.check(
-        AREA, "Policy: warn mode sends and reports", "a field it would fill in",
+        AREA_POLICIES, "Policy: warn mode sends and reports", "a field it would fill in",
         "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
         under_policy(warned, 256, agility::Mode::Warn));
 }
@@ -422,12 +420,12 @@ void the_inventory(Session& s) {
 
 void marks(Session& s) {
     s.check(
-        AREA, "Policy: the mark of the policies in a key", "Application Specific Information",
+        AREA_POLICIES, "Policy: the mark of the policies in a key", "Application Specific Information",
         "Create (as the recipe says, marked); Get Attributes (Application Specific Information); "
         "Locate (by it)",
         under_policy(mark));
     s.check(
-        AREA, "Policy: the inventory",
+        AREA_INVENTORY, "Policy: the inventory",
         "a key made under the policy, and one the policy would refuse today; whether each "
         "resists a quantum computer; the inventory as CSV and as a CBOM",
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get "
@@ -493,7 +491,7 @@ void from_folder(Session& s) {
 
 void new_versions(Session& s) {
     s.check(
-        AREA, "Policy: a new version while the program runs", "from a folder",
+        AREA_STORE, "Policy: a new version while the program runs", "from a folder",
         "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: "
         "AES-256); Get Attributes (Cryptographic Length)",
         from_folder);
@@ -534,17 +532,17 @@ void not_due(Session& s, agility::Guard& guard) {
 
 void rotation(Session& s) {
     s.check(
-        AREA, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
+        AREA_ROTATE, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
         "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt "
         "with the old key; Encrypt and Decrypt with the new one",
         under_policy(rotated));
     s.check(
-        AREA, "Policy: a key pair rotated by its name", "RSA-2048",
+        AREA_ROTATE, "Policy: a key pair rotated by its name", "RSA-2048",
         "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its "
         "name",
         under_policy(pair_rotated));
     s.check(
-        AREA, "Policy: a key that is not due is not rotated",
+        AREA_ROTATE, "Policy: a key that is not due is not rotated",
         "just made, with rotate_every 90 days",
         "Create (as the recipe says); Activate; Get Attributes (its dates)",
         under_policy(not_due));
@@ -570,7 +568,7 @@ void migrated(Session& s, agility::Guard& guard) {
 
 void migration(Session& s) {
     s.check(
-        AREA, "Policy: a key migrated to what the recipe says now",
+        AREA_MIGRATE, "Policy: a key migrated to what the recipe says now",
         "AES-128 to AES-256, with what the old key encrypted",
         "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create "
         "(AES-256); the links, the Name and Activate; the key by its name; Decrypt with the old "
@@ -606,13 +604,13 @@ void encrypting_again(Session& s) {
         "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and "
         "Encrypt with the new one; Decrypt";
     s.check(
-        AREA, "Policy: data encrypted again inside the server",
+        AREA_MIGRATE, "Policy: data encrypted again inside the server",
         "in one batch, without giving the plaintext", sent,
         under_policy([](Session& session, agility::Guard& guard) {
             encrypted_again(session, guard, false);
         }));
     s.check(
-        AREA, "Policy: data encrypted again through the program",
+        AREA_MIGRATE, "Policy: data encrypted again through the program",
         "the plaintext comes and goes back", sent,
         under_policy([](Session& session, agility::Guard& guard) {
             encrypted_again(session, guard, true);
@@ -663,7 +661,7 @@ void two_signatures(Session& s, agility::Guard& guard) {
 
 void signatures(Session& s) {
     s.check(
-        AREA, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
+        AREA_MIGRATE, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of "
         "both; the same with one altered",
         under_policy(two_signatures));
@@ -748,13 +746,13 @@ void certificate_issued_again(Session& s) {
 
 void certificates(Session& s) {
     s.check(
-        AREA, "Certificates: the one that ends soon",
+        AREA_CERTIFICATES, "Certificates: the one that ends soon",
         "of 30 days, asked for those that end within 60",
         "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
         "every certificate",
         certificate_ends_soon);
     s.check(
-        AREA, "Certificates: one issued again", "a certificate the server issued",
+        AREA_CERTIFICATES, "Certificates: one issued again", "a certificate the server issued",
         "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "
         "server refuses without one; Get and Get Attributes of both; their links",
         certificate_issued_again);

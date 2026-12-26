@@ -2149,15 +2149,64 @@ void delegated_login(Session& s) {
 
 } // namespace
 
-void set_constraints(Session& s, const std::string& step, const std::optional<Item>& constraints) {
-    s.go(step, SetConstraintsRequest{.constraints = constraints});
-}
-
-void clear_constraints(Session& s) {
+void keeping(Session& s, setting what, const std::function<void()>& body) {
+    const std::string name = SETTING_NAMES[what];
+    // It is read and compared the standard way, always: the flexible one reads an answer without
+    // what it does not understand, and that would be put back without it. What cannot be read
+    // cannot be put back, and then nothing is changed. It is put back on a connection of its own,
+    // since the one of the check may be what failed.
+    const auto read = [&] {
+        Client client = s.another_client(WAY_STANDARD);
+        return read_setting(client, what);
+    };
+    std::optional<Item> had;
     try {
-        set_constraints(s, "Set Constraints (none)", {});
-    } catch (const Fail&) {
-        set_constraints(s, "Set Constraints (empty)", Item::structure(Tag::Constraints));
+        had = read();
+    } catch (const Error& error) {
+        const Fail why("read the " + name, error);
+        if (why.was_not_in_version()) {
+            throw why;
+        }
+        throw Fail::not_run(std::format(
+            "the {} of the server cannot be read, so they could not be put back ({})", name,
+            why.what()));
+    }
+    std::exception_ptr failed;
+    try {
+        body();
+    } catch (...) {
+        failed = std::current_exception();
+    }
+    bool kept = false;
+    std::string left;
+    // The second time, in case the server takes only that.
+    for (const way behaving : {WAY_STANDARD, WAY_FLEXIBLE}) {
+        left.clear();
+        try {
+            Client client = s.another_client(behaving);
+            write_setting(client, what, had);
+        } catch (const Error& error) {
+            left = error.message();
+        }
+        try {
+            kept = read() == had;
+        } catch (const Error& error) {
+            left = left.empty() ? error.message() : left;
+        }
+        if (kept) {
+            break;
+        }
+    }
+    if (!kept) {
+        left = left.empty() ? "the server says others" : left;
+        // Said even if the body failed: somebody has to look at the server.
+        s.left_behind(std::format("the {} of before, not put back ({})", name, left));
+    }
+    if (failed) {
+        std::rethrow_exception(failed);
+    }
+    if (!kept) {
+        throw Fail::wrong(std::format("the {} of before were not put back: {}", name, left));
     }
 }
 
@@ -2167,12 +2216,7 @@ Item get_constraints(Session& s) {
     return s.go("Get Constraints", GetConstraintsRequest{}).constraints.value_or(Item{});
 }
 
-/// Whether a server with these Constraints has none.
-bool no_constraints(const Item& constraints) {
-    return constraints.empty() || constraints.count() == 0;
-}
-
-void set_constraints_and_clear(Session& s) {
+void set_and_get_constraints(Session& s) {
     const std::vector<ObjectType> object_types = {
         ObjectType::Certificate,  ObjectType::SymmetricKey, ObjectType::PublicKey,
         ObjectType::PrivateKey,   ObjectType::SplitKey,     ObjectType::SecretData,
@@ -2185,33 +2229,13 @@ void set_constraints_and_clear(Session& s) {
         Tag::Constraints,
         {Item::structure(Tag::Constraint, {Item::structure(Tag::ObjectTypes, types)})});
 
-    set_constraints(s, "Set Constraints", constraints);
     Item set;
-    std::optional<Fail> first;
-    try {
+    keeping(s, SETTING_CONSTRAINTS, [&] {
+        s.go("Set Constraints", SetConstraintsRequest{.constraints = constraints});
         set = get_constraints(s);
-    } catch (const Fail& f) {
-        first = f;
-    }
-    // Whatever happened, the server must not keep the constraints.
-    try {
-        clear_constraints(s);
-    } catch (const Fail& f) {
-        if (!first) {
-            first = f;
-        }
-    }
-    if (first) {
-        // The first of the two failures is the one that counts.
-        throw *first;
-    }
-    const Item got = set;
-    ensure(constraints == got, [&] {
-        return std::format("Get Constraints returned {}", maybe_line(got));
     });
-    const Item none = get_constraints(s);
-    ensure(no_constraints(none), [&] {
-        return std::format("after clearing, Get Constraints returned {}", maybe_line(none));
+    ensure(constraints == set, [&] {
+        return std::format("Get Constraints returned {}", maybe_line(set));
     });
 }
 
@@ -2226,10 +2250,6 @@ void get_no_constraints(Session& s) {
 
 } // namespace
 
-void set_defaults(Session& s, const std::string& step, const std::optional<Item>& defaults) {
-    s.go(step, SetDefaultsRequest{.defaults_information = defaults});
-}
-
 Item length_defaults() {
     return Item::structure(
         Tag::DefaultsInformation,
@@ -2242,8 +2262,9 @@ Item length_defaults() {
 namespace {
 
 void set_default_length(Session& s) {
-    set_defaults(s, "Set Defaults", length_defaults());
-    set_defaults(s, "Set Defaults (none)", {});
+    keeping(s, SETTING_DEFAULTS, [&] {
+        s.go("Set Defaults", SetDefaultsRequest{.defaults_information = length_defaults()});
+    });
 }
 
 void sessions(Session& s) {
@@ -2262,20 +2283,23 @@ void sessions(Session& s) {
         OP, "Delegated Login", "rights over one operation",
         "Delegated Login (Rights: Operations [Get])", delegated_login);
 
-    s.check(
-        OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-        "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
-        "(none, or else empty); Get "
-        "Constraints",
-        set_constraints_and_clear);
+    s.check_if(
+        OP, "Set Constraints",
+        "a constraint every object of this suite satisfies, then those of before",
+        "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; "
+        "Set Constraints (those of before, none or else empty); Get Constraints",
+        OF_THE_SERVER,
+        set_and_get_constraints);
     s.check(
         OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
         get_no_constraints);
 
-    s.check(
+    s.check_if(
         OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "
-        "(none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+        "Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query Defaults "
+        "Information)",
+        OF_THE_SERVER,
         set_default_length);
 }
 
@@ -2305,15 +2329,6 @@ void set_endpoint_role(Session& s) {
         throw;
     }
     s.reconnect();
-}
-
-void re_provision(Session& s) {
-    const auto der = local(s, local_certificate_request, local_rsa(), "kmipkit-interop-client");
-    const Item certificate_request = Item::structure(
-        Tag::CertificateRequest,
-        {Item::enumeration(Tag::CertificateRequestType, CertificateRequestType::PKCS10),
-         Item::bytes(Tag::CertificateRequestValue, der)});
-    s.go("Re-Provision", ReProvisionRequest{.certificate_request = certificate_request});
 }
 
 /// The answer to a request about an asynchronous request nobody made. A server that has the
@@ -2432,9 +2447,11 @@ void unsupported(Session& s) {
                 .interop_function = InteropFunction::Begin,
                 .interop_identifier = "kmipkit-interop"});
     });
-    s.check(
-        OP, "Re-Provision", "with a certificate request",
-        "Re-Provision (Certificate Request: PKCS#10)", re_provision);
+    // Never sent, whatever the options: the server that does it makes invalid the credential of
+    // whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+    s.not_run(
+        OP, "Re-Provision", "never sent", "nothing",
+        "it would make the credential of this run invalid");
 }
 
 } // namespace

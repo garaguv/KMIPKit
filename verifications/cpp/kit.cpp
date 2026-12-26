@@ -176,6 +176,13 @@ Item symmetric_key(
     return Structures::symmetric_key(key_block(KeyFormatType::Raw, material, algorithm, bits));
 }
 
+Item password_object(KeyFormatType format, std::span<const std::uint8_t> secret) {
+    return Item::structure(
+        Tag::SecretData,
+        {Item::enumeration(Tag::SecretDataType, SecretDataType::Password),
+         key_block(format, secret, {}, 0)});
+}
+
 Item mode(CryptographicAlgorithm algorithm, BlockCipherMode mode, PaddingMethod padding) {
     return CryptographicParameters{
         .block_cipher_mode = given(mode),

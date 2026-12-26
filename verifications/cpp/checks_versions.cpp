@@ -363,25 +363,11 @@ bool has_default_length(const Item& information) {
 }
 
 void defaults_are_returned(Session& s) {
-    set_defaults(s, "Set Defaults", length_defaults());
     std::optional<QueryResponse> answer;
-    std::optional<Fail> failure;
-    try {
+    keeping(s, SETTING_DEFAULTS, [&] {
+        s.go("Set Defaults", SetDefaultsRequest{.defaults_information = length_defaults()});
         answer = query(s, "Query", {QueryFunction::QueryDefaultsInformation});
-    } catch (const Fail& f) {
-        failure = f;
-    }
-    // Whatever happened, the server must not keep the defaults.
-    try {
-        set_defaults(s, "Set Defaults (none)", {});
-    } catch (const Fail&) {
-        if (!failure) {
-            throw;
-        }
-    }
-    if (failure) {
-        throw Fail(*failure);
-    }
+    });
     ensure(
         answer->defaults_information && has_default_length(*answer->defaults_information),
         "Query Defaults Information does not return the default that was set");
@@ -413,10 +399,12 @@ void since_2_1(Session& s) {
         "Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of "
         "the Create, and not Operation Pending",
         process_pending_create);
-    s.check(
+    s.check_if(
         AREA_OPERATION, "Set Defaults", "Query Defaults Information returns them",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query "
-        "Defaults Information); Set Defaults (none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+        "Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of "
+        "before, or none); Query (Query Defaults Information)",
+        OF_THE_SERVER,
         defaults_are_returned);
     s.check(
         AREA_ATTRIBUTE, "Rotate Latest", "not true on the key that was replaced",

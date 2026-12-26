@@ -281,19 +281,11 @@ void symmetric_register_and_get(Session& s) {
     ensure(kit::same(kit::get_bytes(s, id), material), "Get returned other key material");
 }
 
-/// A Secret Data that is a password in a key block of `format`, with neither algorithm nor length.
-Item password_object(KeyFormatType format, const Bytes& secret) {
-    return Item::structure(
-        Tag::SecretData,
-        {Item::enumeration(Tag::SecretDataType, SecretDataType::Password),
-         kit::key_block(format, secret, {}, 0)});
-}
-
 void secret_register_and_get(Session& s) {
     const auto secret = kit::text_bytes("a secret that is not a key");
     const auto attributes = Attributes{}.usage(CryptographicUsageMask::DeriveKey);
     const std::string id =
-        kit::register_object(s, password_object(KeyFormatType::Raw, secret), attributes);
+        kit::register_object(s, kit::password_object(KeyFormatType::Raw, secret), attributes);
     const Item got = kit::get(s, id);
     expect_object(got, Tag::SecretData);
     const auto type = kit::child_enumeration<SecretDataType>(got, Tag::SecretDataType);
@@ -1223,7 +1215,7 @@ void secret_raw_by_default(Session& s) {
 void secret_opaque(Session& s) {
     const auto secret = kit::bytes(42, 24);
     const std::string id =
-        kit::register_object(s, password_object(KeyFormatType::Opaque, secret), {});
+        kit::register_object(s, kit::password_object(KeyFormatType::Opaque, secret), {});
     const Item got = kit::get(s, id);
     expect_object(got, Tag::SecretData);
     const Item& block = kit::child(got, Tag::KeyBlock);

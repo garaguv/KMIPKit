@@ -1324,7 +1324,7 @@ void signatures(Session& s) {
         {"JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm::Ed25519, 256, {}}};
     for (const JwsSigner& signer : jws) {
         s.check(
-            AREA_SIGNATURE, signer.row, "a pair the server generates",
+            AREA_TOKENS, signer.row, "a pair the server generates",
             "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
             "gives); verify with OpenSSL the signature as JWS writes it",
             [&](Session& x) { sign_token(x, signer); });
