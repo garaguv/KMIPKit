@@ -30,7 +30,19 @@ import {
   readText,
   Struct,
 } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, present, snake, text } from './values.ts';
+import {
+  bytes,
+  fields,
+  flag,
+  kindOf,
+  list,
+  long,
+  milliseconds,
+  number,
+  present,
+  snake,
+  text,
+} from './values.ts';
 
 /** A structure whose fields are named by what is written in another place. */
 interface Loose {
@@ -403,7 +415,7 @@ export function callToC(
   if (given.exchangeTimeoutMs !== undefined) {
     c.set(
       'exchange_timeout_ms',
-      long(given.exchangeTimeoutMs, 'int64_t', 'Call.exchangeTimeoutMs'),
+      milliseconds(given.exchangeTimeoutMs, 'int64_t', 'Call.exchangeTimeoutMs'),
     );
   }
   if (given.clientCorrelationValue !== undefined && given.clientCorrelationValue !== null) {

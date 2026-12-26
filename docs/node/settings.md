@@ -59,7 +59,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 
 ### Timeouts
 
-In milliseconds. A negative number is no limit.
+In milliseconds; a fraction of one is rounded up. A negative number is no limit.
 
 | Field | Default | Meaning |
 |---|---|---|

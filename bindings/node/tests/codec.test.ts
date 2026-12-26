@@ -7,6 +7,7 @@ import { inspect } from 'node:util';
 
 import './server.ts';
 import * as k from '../src/index.ts';
+import { milliseconds } from '../src/values.ts';
 
 const { Attributes, Encoding, Item, ItemType, Tag, Version } = k;
 const USAGE = k.CryptographicUsageMask.ENCRYPT | k.CryptographicUsageMask.DECRYPT;
@@ -356,4 +357,14 @@ test('a large message and its many items', () => {
       .getBytes()!
       .every((b) => b === 1),
   );
+});
+
+test('a time of less than a millisecond is not none', () => {
+  const times = [0.9, 1, 1.1, 0, -0.5, 7n].map((ms) => milliseconds(ms, 'int64_t', 'ms'));
+  assert.deepEqual(times, [1n, 1n, 2n, 0n, -1n, 7n]);
+  assert.throws(() => milliseconds(-0.5, 'uint64_t', 'ms'), RangeError);
+  for (const wrong of [NaN, Infinity, 2 ** 53]) {
+    assert.throws(() => milliseconds(wrong, 'int64_t', 'ms'), RangeError);
+  }
+  assert.throws(() => milliseconds('1', 'int64_t', 'ms'), TypeError);
 });

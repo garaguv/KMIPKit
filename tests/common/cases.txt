@@ -116,7 +116,7 @@ then Nothing is sent, and it is an error of the program; or, where a text holds 
 case secrets_are_not_shown
 row Checking and showing a request without sending it
 server none
-do Shows (`preview`) a Register of a Secret Data whose bytes are `hunter2`, with a connection whose password is `hunter2`; and prints what the language prints by itself of the options, of the credential and of the request.
+do Shows (`preview`) a Register of a Secret Data whose bytes are `hunter2`, with a connection whose password is `hunter2`; and prints what the language prints by itself of the credential, of the request, and of the options if they are a type of the library.
 then None of the texts has `hunter2`, nor its bytes in hexadecimal, nor in Base64.
 
 # Functions of the program.
@@ -361,7 +361,7 @@ row Signing JWT and JWS
 server test
 file docs/jwt/vectors.txt
 do Registers the two keys of each line that has a private one, reads the public key as one of JWS, and signs the input of the line.
-then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; that of ES256 is another each time.
+then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; those of ECDSA are others each time.
 
 case transfer_of_a_key
 row Moving keys from a server to another
