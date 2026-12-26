@@ -202,8 +202,8 @@ fn print_help() {
         "usage: cargo xtask <command>\n\n\
          commands:\n  \
          check                    run repository rules (no hand-written KMIP tags, every payload fuzzed, versions and changelogs,\n                           \
-         the same catalogue in every verification battery, the common tests in every language, the supply chain page against Cargo.lock,\n                           \
-         the tests and cases the client profiles name, texts in ASCII)\n  \
+         the same catalogue in every verification battery, the common tests in every language, the supply chain page against Cargo.lock, the tests and cases the client profiles name,\n                           \
+         texts in ASCII)\n  \
          extract-spec <docs-dir>  copy the spec tables from the OASIS .docx files into spec/\n  \
          codegen [--check]        generate Rust from spec/, vendors/ and profiles/, and the schema of profile files (--check: fail if out of date)\n  \
          ffi [--check]            generate the C ABI of the operations and the C constants (--check: fail if out of date)\n  \
