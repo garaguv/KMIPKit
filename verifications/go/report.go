@@ -30,6 +30,7 @@ type run struct {
 	configs    []config // the configurations the checks ran in
 	server     serverIdentity
 	leftBehind []string // objects the suite could not destroy
+	settings   told     // of the constraints and the defaults of the server
 	claims     *claims  // nil without --claims
 	vendor     string   // the product --vendor named, or ""
 	// profile is the one --profile gave: what the flexible way was; nil
@@ -513,6 +514,15 @@ func (t tally) String() string {
 		t.pass, t.tried(), t.flexible, t.notRun)
 }
 
+// doubt is what goes next to the result of a suite with failures, if the
+// server has constraints or defaults of its own, or nobody knows.
+func (t told) doubt(of tally) string {
+	if len(t.warnings) == 0 || of.fail == 0 {
+		return ""
+	}
+	return " (see the WARNING: a failure may be of the server's settings)"
+}
+
 // askedSuites are the suites the run was asked for, in their order.
 func askedSuites() []suite {
 	return slices.DeleteFunc(slices.Clone(suites), func(of suite) bool { return !asksSuite(of.key) })
@@ -560,6 +570,16 @@ func (r *run) render() string {
 	fmt.Fprintf(w, "> **Generated file.** Written by `kmipkit-verify-go` (`verifications/go`), with "+
 		"KMIPKit %s, on %s. Do not edit it: run the verification again.\n\n",
 		kmipkit.LibraryVersion(), now)
+	if len(r.settings.warnings) > 0 {
+		warnings := make([]string, len(r.settings.warnings))
+		for i, text := range r.settings.warnings {
+			warnings[i] = cell(text)
+		}
+		fmt.Fprintf(w, "> [!WARNING]\n> %s\n\n", strings.Join(warnings, "\n>\n> "))
+	}
+	for _, note := range r.settings.notes {
+		fmt.Fprintf(w, "%s\n\n", cell(note))
+	}
 	w.WriteString("| | |\n|---|---|\n")
 	fmt.Fprintf(w, "| Server (from *Query*) | %s %s, vendor identification %s |\n",
 		cell(server.name), cell(server.version), codeSpan(server.vendor))
@@ -608,8 +628,8 @@ func (r *run) render() string {
 	w.WriteString("| Suite | Result | Pass | Flexible only | Fail | Not run |\n|---|---:|---:|---:|---:|---:|\n")
 	for _, of := range askedSuites() {
 		t := tallyOf(all, of, nil)
-		fmt.Fprintf(w, "| `%s` | %d of %d | %d | %d | %d | %d |\n", of.key, t.pass, t.tried(),
-			t.pass-t.flexible, t.flexible, t.fail, t.notRun)
+		fmt.Fprintf(w, "| `%s` | %d of %d%s | %d | %d | %d | %d |\n", of.key, t.pass, t.tried(),
+			r.settings.doubt(t), t.pass-t.flexible, t.flexible, t.fail, t.notRun)
 	}
 	for _, of := range askedSuites() {
 		fmt.Fprintf(w, "\n### `%s` in each configuration\n\n%s\n\n"+

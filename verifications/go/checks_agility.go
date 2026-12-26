@@ -624,26 +624,24 @@ func setConstraintsRefusesCreate(s *session) bool {
 		kmipkit.Structure(kmipkit.TagObjectTypes,
 			kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey)),
 		kmipkit.Structure(kmipkit.TagAttributes, kmipkit.Integer(kmipkit.TagCryptographicLength, 256))))
-	if !s.setConstraints("Set Constraints", constraints) {
-		return false
-	}
 	// 2.1 §6.1.52 says what the constraints are, not how a server applies
 	// them: this row measures whether it refuses a Create that does not meet
 	// them.
-	outside, connected, outsideErr := s.agilitySendCreate(128)
-	var inside string
-	var insideErr error
-	if connected {
-		inside, connected, insideErr = s.agilitySendCreate(256)
-	}
-	// Whatever happened, the server must not keep the constraints.
-	cleared := s.clearConstraints()
-	for _, id := range []string{outside, inside} {
-		if id != "" {
-			s.track(id)
+	var outsideErr, insideErr error
+	if !s.keeping(serverConstraints, func() bool {
+		if !s.setConstraints(constraints) {
+			return false
 		}
-	}
-	if !cleared || !connected {
+		var id string
+		var connected bool
+		if id, connected, outsideErr = s.agilitySendCreate(128); !connected {
+			return false
+		}
+		s.track(id)
+		id, connected, insideErr = s.agilitySendCreate(256)
+		s.track(id)
+		return connected
+	}) {
 		return false
 	}
 	if insideErr != nil {
@@ -659,10 +657,11 @@ func agilityEnforcing(s *session) {
 	s.check(areaRotation, "Protect Stop Date: past it, Encrypt is refused", "5 seconds after Create, 7 seconds later",
 		"Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
 		protectStopDateRefusesEncrypt)
-	s.check(areaRotation, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
-		"Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; Attributes: "+
-			"Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (none, or else empty)",
-		setConstraintsRefusesCreate)
+	s.checkIf(areaRotation, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
+		"Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: Symmetric Key; "+
+			"Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints "+
+			"(those of before, none or else empty); Get Constraints",
+		needsServerSettings, setConstraintsRefusesCreate)
 }
 
 // ---- Marks ---------------------------------------------------------------------------

@@ -56,15 +56,17 @@ reports can be compared line for line. `local.c` holds the OpenSSL code;
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ```sh
 C=/path/to/certs
@@ -80,8 +82,20 @@ verifications/go/kmipkit-verify-go \
 can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is
 written to `<output>/<name>-results.md`. The program ends with 0 when the
 battery ran, whatever the server answered, and with 1 when it could not
-run (wrong options, no connection) or it left objects on the server: it removes
-every object it creates, and names those it could not.
+run (wrong options, no connection), it left objects on the server (it removes
+every object it creates, and names those it could not), or the constraints or the
+defaults of the server are not those of before.
+
+`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
+standard defines, is the default. Each suite has its own result, and a check that needs an
+option or an operation that is not there is *not run*, which is no failure. The suites
+`oasis`, `security`, `load` and `tools` are only in the program of Rust
+([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+
+```sh
+verifications/go/kmipkit-verify-go --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem --suite data,client
+```
 
 `--profile FILE` gives a [server profile](../../docs/profiles/format.md),
 such as the one [`kmipkit-probe`](../../docs/probe.md) writes. The flexible
@@ -102,7 +116,8 @@ verifications/go/kmipkit-verify-go \
 | `main.go` | The run: configurations, identification of the server, the report file | `main.rs` |
 | `options.go` | The command line and its environment variables | `options.rs` |
 | `claims.go` | The claims file of a server | `claims.rs` |
-| `catalogue.go` | The tables of the report and their rows | `catalogue.rs` |
+| `catalogue.go` | The suites, the tables of the report and their rows | `catalogue.rs` |
+| `settings.go` | The constraints and the defaults of the server, before the checks and after | `settings.rs` |
 | `harness.go` | Connections, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `kit.go` | Steps many checks share: create, register, read, compare | `kit.rs` |
 | `local.go`, `local.c`, `local.h` | Cryptography on this side, with OpenSSL | `local.rs` |

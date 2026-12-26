@@ -344,13 +344,14 @@ func defaultsReadBack(s *session) bool {
 		kmipkit.Structure(kmipkit.TagObjectDefaults,
 			kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey),
 			kmipkit.Structure(kmipkit.TagAttributes, length)))
-	if !s.setDefaults("Set Defaults", defaults) {
-		return false
-	}
-	answer, answered := s.query("Query", kmipkit.QueryFunctionQueryDefaultsInformation)
-	// Whatever happened, the server must not keep the defaults.
-	cleared := s.setDefaults("Set Defaults (none)", nil)
-	if !answered || !cleared {
+	var answer *kmipkit.QueryResponse
+	if !s.keeping(serverDefaults, func() bool {
+		answered := false
+		if s.setDefaults(defaults) {
+			answer, answered = s.query("Query", kmipkit.QueryFunctionQueryDefaultsInformation)
+		}
+		return answered
+	}) {
 		return false
 	}
 	found := false
@@ -401,10 +402,11 @@ func versionsSince21(s *session) {
 		"Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of the "+
 			"Create, and not Operation Pending",
 		processPendingCreate)
-	s.check(areaOperation, "Set Defaults", "Query Defaults Information returns them",
-		"Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults "+
-			"Information); Set Defaults (none)",
-		defaultsReadBack)
+	s.checkIf(areaOperation, "Set Defaults", "Query Defaults Information returns them",
+		"Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic "+
+			"Length 256); Query (Query Defaults Information); Set Defaults (those of before, or none); "+
+			"Query (Query Defaults Information)",
+		needsServerSettings, defaultsReadBack)
 	s.check(areaAttribute, "Rotate Latest", "not true on the key that was replaced",
 		"Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
 		rotateLatestOfTheReplaced)

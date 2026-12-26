@@ -34,7 +34,8 @@
 //
 // The process ends with 0 when the verification was done, whatever the
 // server supports; with 1 when it could not be done (the server cannot be
-// reached, an option is wrong) or left objects on the server.
+// reached, an option is wrong), left objects on the server, or the
+// constraints or the defaults of the server are not those of before.
 //
 // This is the Go counterpart of verifications/rust and verifications/c: the
 // same options, the same checks and the same report, so that they can be
@@ -265,6 +266,17 @@ func runVerification() (int, error) {
 			configs = append(configs, config{v, t})
 		}
 	}
+
+	// Before anything else is asked, whatever the suites.
+	had := lookAtSettings(configs)
+	settings := had.before()
+	for _, note := range settings.notes {
+		fmt.Println(note)
+	}
+	for _, warning := range settings.warnings {
+		fmt.Printf("WARNING: %s\n", warning)
+	}
+
 	var all []record
 	var leftBehind []string
 	for _, c := range configs {
@@ -288,12 +300,18 @@ func runVerification() (int, error) {
 		s.close()
 	}
 
+	changed := had.changed(lookAtSettings(configs))
+	settings.warnings = append(settings.warnings, changed...)
 	fmt.Println("--- result of each suite ---")
 	for _, of := range askedSuites() {
-		fmt.Printf("%s: %s\n", of.key, tallyOf(all, of, nil))
+		t := tallyOf(all, of, nil)
+		fmt.Printf("%s: %s%s\n", of.key, t, settings.doubt(t))
+	}
+	for _, warning := range changed {
+		fmt.Printf("WARNING: %s\n", warning)
 	}
 
-	r := &run{records: all, configs: configs, server: server, leftBehind: leftBehind,
+	r := &run{records: all, configs: configs, server: server, leftBehind: leftBehind, settings: settings,
 		claims: documented, vendor: product, profile: profile, command: command()}
 	document := r.render()
 	if option("only") != "" {
@@ -314,6 +332,9 @@ func runVerification() (int, error) {
 	}
 
 	result := 0
+	if len(changed) > 0 {
+		result = 1
+	}
 	if len(leftBehind) > 0 {
 		fmt.Fprintf(os.Stderr, "objects left on the server: %s\n", strings.Join(leftBehind, ", "))
 		result = 1

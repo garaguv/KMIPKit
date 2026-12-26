@@ -2560,30 +2560,55 @@ func delegatedLogin(s *session) bool {
 		&kmipkit.DelegatedLoginResponse{})
 }
 
-// setConstraints is Set Constraints; nil clears them.
-func (s *session) setConstraints(step string, constraints *kmipkit.Item) bool {
-	return s.send(step, &kmipkit.SetConstraintsRequest{Constraints: constraints},
-		&kmipkit.SetConstraintsResponse{})
+// needsServerSettings is what a check that changes the settings of the whole
+// server needs: nobody runs it by accident where there are other clients.
+var needsServerSettings = []string{"--server-settings"}
+
+// keeping runs body, which changes a setting of the whole server, and leaves
+// the server with the one it had, whatever happened in between.
+//
+// It is read and compared the standard way, always: the flexible one reads an
+// answer without what it does not understand, and that would be put back
+// without it. What cannot be read cannot be put back, and then nothing is
+// changed. It is put back on a connection of its own, since the one of the
+// check may be what failed.
+func (s *session) keeping(of setting, body func() bool) bool {
+	had, err := of.readNow(s.config, wayStandard)
+	if err != nil {
+		result := classify("read the "+of.what, err)
+		if result.kind != outcomeNotInVersion {
+			result = notRunOutcome(fmt.Sprintf("the %s of the server cannot be read, so they could not be "+
+				"put back (%s)", of.what, result.text))
+		}
+		s.setFailure(result)
+		return false
+	}
+	done := body()
+	left := ""
+	// The second time, in case the server takes only that.
+	for _, w := range []way{wayStandard, wayFlexible} {
+		back := of.writeNow(s.config, w, had)
+		now, err := of.readNow(s.config, wayStandard)
+		switch {
+		case err == nil && itemEqual(now, had):
+			return done
+		case back != nil:
+			left = failure(back).Message
+		case err != nil:
+			left = failure(err).Message
+		default:
+			left = "the server says others"
+		}
+	}
+	// Said even if the body failed: somebody has to look at the server.
+	s.leftBehind = append(s.leftBehind, fmt.Sprintf("the %s of before, not put back (%s)", of.what, left))
+	return s.failWrong("the %s of before were not put back: %s", of.what, left)
 }
 
-// clearConstraints is Set Constraints with none, so that the server does not
-// keep those of a check: as the test cases TC-MD-22 to 24 do (no
-// Constraints), and, if a server refuses that, with an empty Constraints (2.1
-// Table 325 has the field REQUIRED). A failure the attempt had before is the
-// one that counts.
-func (s *session) clearConstraints() bool {
-	earlier, failed := s.failure, s.failed
-	s.forgive()
-	cleared := s.setConstraints("Set Constraints (none)", nil)
-	if !cleared {
-		s.forgive()
-		cleared = s.setConstraints("Set Constraints (empty)", kmipkit.Structure(kmipkit.TagConstraints))
-	}
-	if failed {
-		s.forgive()
-		s.setFailure(earlier)
-	}
-	return cleared
+// setConstraints is Set Constraints.
+func (s *session) setConstraints(constraints *kmipkit.Item) bool {
+	return s.send("Set Constraints", &kmipkit.SetConstraintsRequest{Constraints: constraints},
+		&kmipkit.SetConstraintsResponse{})
 }
 
 // getConstraints is Get Constraints.
@@ -2595,12 +2620,7 @@ func (s *session) getConstraints() (*kmipkit.Item, bool) {
 	return answer.Constraints, true
 }
 
-// noConstraints reports whether a server with these Constraints has none.
-func noConstraints(constraints *kmipkit.Item) bool {
-	return constraints == nil || len(constraints.Items) == 0
-}
-
-func setConstraintsAndClear(s *session) bool {
+func setConstraintsAndBack(s *session) bool {
 	objectTypes := []kmipkit.ObjectType{
 		kmipkit.ObjectTypeCertificate, kmipkit.ObjectTypeSymmetricKey,
 		kmipkit.ObjectTypePublicKey, kmipkit.ObjectTypePrivateKey,
@@ -2614,24 +2634,14 @@ func setConstraintsAndClear(s *session) bool {
 	}
 	constraints := kmipkit.Structure(kmipkit.TagConstraints, kmipkit.Structure(kmipkit.TagConstraint, types))
 
-	if !s.setConstraints("Set Constraints", constraints) {
-		return false
-	}
-	set, got := s.getConstraints()
-	// Whatever happened, the server must not keep the constraints.
-	cleared := s.clearConstraints()
-	if !got || !cleared {
-		// The first of the two failures is the one the session recorded.
-		return false
-	}
-	if !s.ensure(itemEqual(set, constraints), "Get Constraints returned %s", maybeLine(set)) {
-		return false
-	}
-	none, ok := s.getConstraints()
-	if !ok {
-		return false
-	}
-	return s.ensure(noConstraints(none), "after clearing, Get Constraints returned %s", maybeLine(none))
+	var set *kmipkit.Item
+	return s.keeping(serverConstraints, func() bool {
+		got := false
+		if s.setConstraints(constraints) {
+			set, got = s.getConstraints()
+		}
+		return got
+	}) && s.ensure(itemEqual(set, constraints), "Get Constraints returned %s", maybeLine(set))
 }
 
 func getNoConstraints(s *session) bool {
@@ -2647,9 +2657,9 @@ func getNoConstraints(s *session) bool {
 	return true
 }
 
-// setDefaults is Set Defaults; nil returns the server to its own.
-func (s *session) setDefaults(step string, defaults *kmipkit.Item) bool {
-	return s.send(step, &kmipkit.SetDefaultsRequest{DefaultsInformation: defaults},
+// setDefaults is Set Defaults.
+func (s *session) setDefaults(defaults *kmipkit.Item) bool {
+	return s.send("Set Defaults", &kmipkit.SetDefaultsRequest{DefaultsInformation: defaults},
 		&kmipkit.SetDefaultsResponse{})
 }
 
@@ -2659,11 +2669,7 @@ func setDefaultLength(s *session) bool {
 			kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey),
 			kmipkit.Structure(kmipkit.TagAttributes, kmipkit.Integer(kmipkit.TagCryptographicLength, 256))))
 
-	if !s.setDefaults("Set Defaults", defaults) {
-		return false
-	}
-	// Back to the server's own.
-	return s.setDefaults("Set Defaults (none)", nil)
+	return s.keeping(serverDefaults, func() bool { return s.setDefaults(defaults) })
 }
 
 func sessions(s *session) {
@@ -2677,18 +2683,19 @@ func sessions(s *session) {
 	s.check(areaOperation, "Delegated Login", "rights over one operation",
 		"Delegated Login (Rights: Operations [Get])", delegatedLogin)
 
-	s.check(areaOperation, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-		"Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "+
-			"(none, or else empty); "+
-			"Get Constraints",
-		setConstraintsAndClear)
+	s.checkIf(areaOperation, "Set Constraints",
+		"a constraint every object of this suite satisfies, then those of before",
+		"Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; "+
+			"Set Constraints (those of before, none or else empty); Get Constraints",
+		needsServerSettings, setConstraintsAndBack)
 	s.check(areaOperation, "Get Constraints", "with no constraints set by the client", "Get Constraints",
 		getNoConstraints)
 
-	s.check(areaOperation, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-		"Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "+
-			"(none)",
-		setDefaultLength)
+	s.checkIf(areaOperation, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+		"Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "+
+			"Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query "+
+			"Defaults Information)",
+		needsServerSettings, setDefaultLength)
 }
 
 // ---- Operations the server is expected to refuse --------------------------------------
