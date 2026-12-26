@@ -251,6 +251,8 @@ fn run() -> Result<bool, String> {
         checks::agility::run(&mut session);
         checks::policies::run(&mut session);
         checks::envelope::run(&mut session);
+        checks::data::run(&mut session);
+        checks::client::run(&mut session);
         for suite in report::asked_suites() {
             let tally = report::Tally::of(&session.records, suite, Some(*config));
             println!("{}, {}: {}", suite.key, config.label(), sentence(&tally));

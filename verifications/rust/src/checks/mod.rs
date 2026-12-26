@@ -3,7 +3,9 @@
 pub mod agility;
 pub mod algorithms;
 pub mod attributes;
+pub mod client;
 pub mod connection;
+pub mod data;
 pub mod envelope;
 pub mod messages;
 pub mod objects;

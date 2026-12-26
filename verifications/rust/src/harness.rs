@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use kmipkit::client::{Call, CallOptions, Connection};
+use kmipkit::client::{Call, CallOptions, ClientBuilder, Connection};
 use kmipkit::client::{EnumerationNames, ExtensionNames, MaskNames, UnreadableAttributes};
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::credential::Credential;
@@ -112,6 +112,12 @@ impl Transport {
         way: Way,
         reach: &Reach,
     ) -> Result<Client, Error> {
+        self.builder(version, way, reach).connect()
+    }
+
+    /// What [`Transport::connect`] connects, for a check that wants a pool, or
+    /// says more of the connection.
+    pub fn builder(self, version: Option<Version>, way: Way, reach: &Reach) -> ClientBuilder {
         let host = option("host").expect("--host was checked when the run started");
         let mut tls = TlsConfig::new();
         if let Some(minimum) = reach.minimum_tls {
@@ -157,12 +163,10 @@ impl Transport {
             builder = builder.version(version);
         }
         builder = builder.connection(connection());
-        builder = match self {
-            Transport::TtlvTls => builder.port(port("tls-port", 5696)),
-            _ => builder
-                .port(port("https-port", 9998))
-                .https_path(https_path()),
-        };
+        builder = builder.port(reach.port.unwrap_or(self.port()));
+        if self != Transport::TtlvTls {
+            builder = builder.https_path(https_path());
+        }
         builder = match self {
             Transport::JsonHttps => builder.encoding(Encoding::Json),
             Transport::XmlHttps => builder.encoding(Encoding::Xml),
@@ -192,7 +196,15 @@ impl Transport {
                 password: option("password").map(|password| password.as_str().into()),
             });
         }
-        builder.connect()
+        builder
+    }
+
+    /// The port of the server for this transport.
+    pub fn port(self) -> u16 {
+        match self {
+            Transport::TtlvTls => port("tls-port", 5696),
+            _ => port("https-port", 9998),
+        }
     }
 }
 
@@ -260,6 +272,8 @@ pub struct Reach {
     /// Another address of the server. Its certificate is still checked
     /// against `--server-name` or `--host`.
     pub address: Option<String>,
+    /// Another port.
+    pub port: Option<u16>,
     /// No credential in the requests, even if `--username` gives one.
     pub no_credential: bool,
     /// The TLS key exchange groups to offer, in OpenSSL's syntax.
@@ -568,6 +582,18 @@ impl Session {
     /// Another connection, that no check inherits.
     pub fn another_client(&self, way: Way) -> Result<Client, Error> {
         self.config.connect(way, &Reach::default())
+    }
+
+    /// How this check connects, for one that wants a pool or says more of the
+    /// connection.
+    pub fn builder(&self) -> ClientBuilder {
+        self.builder_to(&Reach::default())
+    }
+
+    /// The same, reaching the server as `reach` says.
+    pub fn builder_to(&self, reach: &Reach) -> ClientBuilder {
+        let transport = self.config.transport;
+        transport.builder(Some(self.config.version), self.way, reach)
     }
 
     /// The client, connecting first if there is no connection.

@@ -2,7 +2,9 @@
 //! server computes: a round trip through the server alone does not show that
 //! both ends mean the same algorithm.
 
+use std::path::PathBuf;
 use std::sync::OnceLock;
+use std::{fs, io};
 
 use openssl::asn1::Asn1Time;
 use openssl::bn::{BigNum, BigNumContext};
@@ -23,7 +25,7 @@ use openssl::x509::{X509, X509Name, X509Req};
 
 use kmipkit::spec::HashingAlgorithm;
 
-use crate::harness::{Checked, Fail};
+use crate::harness::{Checked, Fail, Session};
 
 /// Turns an OpenSSL failure on this side into the failure of the check.
 pub fn ok<T>(result: Result<T, ErrorStack>) -> Checked<T> {
@@ -481,4 +483,53 @@ pub fn pkcs12(key: &PKey<Private>, password: &str) -> Result<Vec<u8>, ErrorStack
         .cert(&certificate)
         .build2(password)?
         .to_der()
+}
+
+/// Turns a failure of the disk of this side into the failure of the check.
+pub fn io<T>(result: io::Result<T>) -> Checked<T> {
+    result.map_err(|error| Fail::wrong(format!("a file of this program: {error}")))
+}
+
+/// A folder for the files of a check, removed when it ends.
+pub struct Folder(PathBuf);
+
+impl Folder {
+    pub fn new(s: &mut Session) -> Checked<Folder> {
+        let folder = std::env::temp_dir().join(s.name());
+        io(fs::create_dir(&folder))?;
+        Ok(Folder(folder))
+    }
+
+    pub fn file(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The fields of each `data` line of a case of tests/common/cases.txt.
+pub fn common_data(case: &str) -> Vec<Vec<&'static str>> {
+    let list = include_str!("../../../tests/common/cases.txt");
+    let of_case = list
+        .lines()
+        .skip_while(|line| line.strip_prefix("case ") != Some(case))
+        .skip(1)
+        .take_while(|line| !line.starts_with("case "));
+    let found: Vec<Vec<&str>> = of_case
+        .filter_map(|line| line.strip_prefix("data "))
+        .map(|line| line.split(' ').collect())
+        .collect();
+    assert!(!found.is_empty(), "no data of {case}");
+    found
+}
+
+/// The bytes a line has in hexadecimal; `-` is none.
+pub fn unhex(text: &str) -> Vec<u8> {
+    let text = if text == "-" { "" } else { text };
+    let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).expect("hexadecimal");
+    (0..text.len()).step_by(2).map(byte).collect()
 }

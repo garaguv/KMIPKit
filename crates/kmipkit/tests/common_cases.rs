@@ -7,34 +7,26 @@ mod examples;
 mod fake;
 mod servers;
 
-use std::collections::HashSet;
-use std::io::{self, Read, Write};
+use std::io;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use std::thread;
-use std::time::Duration;
 use std::{env, fs};
 
 use certificates::Certificates;
 use fake::Shared;
 use fake::moving::Moves;
-use kmipkit::blind_index::BlindIndex;
-use kmipkit::client::{Batch, BatchResults, CallOptions, ClientBuilder, Verdict};
+use kmipkit::client::{Batch, BatchResults, CallOptions, ClientBuilder};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Name;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    CreateRequest, DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest,
-    RegisterRequest,
+    DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item, message::RequestMessage};
-use kmipkit::spec::{
-    BatchErrorContinuationOption, CryptographicUsageMask, Operation, QueryFunction, SecretDataType,
-    Tag,
-};
+use kmipkit::spec::{CryptographicUsageMask, QueryFunction, SecretDataType, Tag};
 use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
@@ -97,10 +89,6 @@ fn server() -> ClientBuilder {
 struct Key(String, ClientBuilder);
 
 impl Key {
-    fn new(client: &mut Client) -> Key {
-        Key::of(server(), client)
-    }
-
     fn of(server: ClientBuilder, client: &mut Client) -> Key {
         let created = client
             .create_aes_key(256)
@@ -156,10 +144,6 @@ fn destroy(id: impl Into<Identifier>) -> DestroyRequest {
     DestroyRequest {
         unique_identifier: Some(id.into()),
     }
-}
-
-fn data(size: usize) -> Vec<u8> {
-    (0..size).map(|byte| byte as u8).collect()
 }
 
 /// What an error says, and what each of its causes does.
@@ -299,27 +283,6 @@ fn common_secrets_are_not_shown() {
 // Functions of the program.
 
 #[test]
-fn common_hook_refuses() {
-    let mut client = server().connect().unwrap();
-    let id = client.create_aes_key(256).send().unwrap().unique_identifier;
-    client.set_request_hook(|message| {
-        let destroys =
-            |item: &protocol::message::RequestBatchItem| item.operation == Operation::Destroy;
-        if message.batch_items.iter().any(destroys) {
-            Verdict::Refuse("not on a friday".into())
-        } else {
-            Verdict::Send
-        }
-    });
-    let refused = client.destroy(&id).send().unwrap_err();
-    client.clear_request_hook();
-    client.destroy(&id).send().unwrap();
-    assert_eq!(refused.kind(), ErrorKind::Refused);
-    assert!(refused.to_string().contains("not on a friday"), "{refused}");
-    assert!(refused.nothing_was_sent());
-}
-
-#[test]
 fn common_hook_that_throws() {
     let (mut client, shared) = in_memory();
     client.set_request_hook(|_| panic!("the hook panics"));
@@ -361,59 +324,7 @@ fn common_nobody_listens() {
     assert!(error.nothing_was_sent());
 }
 
-#[test]
-fn common_error_of_the_server() {
-    let mut client = server().connect().unwrap();
-    let error = client.get("kmipkit-no-such-object").send().unwrap_err();
-    assert_eq!(error.kind(), ErrorKind::Server);
-    assert!(!error.nothing_was_sent());
-    let Error::Server {
-        status,
-        reason,
-        message,
-        ..
-    } = &error
-    else {
-        panic!("{error:?}")
-    };
-    assert_eq!(*status, kmipkit::spec::ResultStatus::OperationFailed);
-    assert!(reason.is_some() && message.as_ref().is_some_and(|message| !message.is_empty()));
-}
-
 // Batches.
-
-#[test]
-fn common_batch_each_request_has_its_answer() {
-    let mut client = server().connect().unwrap();
-    let (long, short): (CreateRequest, CreateRequest) = (
-        client.create_aes_key(256).into_request(),
-        client.create_aes_key(128).into_request(),
-    );
-    let mut batch = client
-        .batch()
-        .on_error(BatchErrorContinuationOption::Continue);
-    let first = batch.add(&long).unwrap();
-    let none = batch
-        .add(&GetRequest {
-            unique_identifier: Some("kmipkit-no-such-object".into()),
-            ..GetRequest::default()
-        })
-        .unwrap();
-    let last = batch.add(&short).unwrap();
-    let results = batch.send().unwrap();
-    let made = [
-        results.get(&first).unwrap().unique_identifier,
-        results.get(&last).unwrap().unique_identifier,
-    ];
-    assert_eq!(results.get(&none).unwrap_err().kind(), ErrorKind::Server);
-    assert_ne!(made[0], made[1]);
-    let lengths = made.map(|id| {
-        let object = client.get(&id).send().unwrap().object;
-        client.destroy(&id).send().unwrap();
-        object.key_block().unwrap().cryptographic_length
-    });
-    assert_eq!(lengths, [Some(256), Some(128)]);
-}
 
 /// Answers as the server does, with each Operation of *Query* an Integer.
 struct IntegerOperations(Shared);
@@ -520,117 +431,9 @@ fn common_pool_checks_without_a_connection() {
     assert_eq!((pool.in_use(), pool.idle()), (0, 0));
 }
 
-#[test]
-fn common_pool_shared_by_threads() {
-    let pool = server().pool(2);
-    let works = || {
-        let mut made = Vec::new();
-        for _ in 0..3 {
-            let mut client = pool.get().unwrap();
-            let id = client.create_aes_key(256).send().unwrap().unique_identifier;
-            let found = client.get(&id).send().unwrap().unique_identifier;
-            client.destroy(&id).send().unwrap();
-            assert_eq!(found, id);
-            made.push(id.to_string());
-        }
-        made
-    };
-    let made: HashSet<String> = thread::scope(|scope| {
-        let threads: Vec<_> = (0..8).map(|_| scope.spawn(works)).collect();
-        let made = threads.into_iter().map(|thread| thread.join().unwrap());
-        made.flatten().collect()
-    });
-    assert_eq!(made.len(), 24);
-    assert_eq!(pool.in_use(), 0);
-    assert!(pool.idle() <= 2);
-}
-
 #[cfg(feature = "tokio")]
 mod asynchronous {
     use super::*;
-
-    /// Waits for the pool to have nothing in use: a connection that was
-    /// abandoned is closed by a task of its own.
-    async fn at_rest(pool: &kmipkit::aio::Pool) {
-        for _ in 0..500 {
-            if pool.in_use() == 0 {
-                return;
-            }
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-        panic!("{} connections in use", pool.in_use());
-    }
-
-    #[tokio::test]
-    async fn common_async_pool_with_many_at_once() {
-        async fn all<T: Send + 'static>(
-            calls: Vec<impl Future<Output = Result<T, Error>> + Send + 'static>,
-        ) -> Vec<T> {
-            let tasks: Vec<_> = calls.into_iter().map(tokio::spawn).collect();
-            let mut answers = Vec::new();
-            for task in tasks {
-                answers.push(task.await.unwrap().unwrap());
-            }
-            answers
-        }
-        let pool = server().pool_async(2);
-        let made = all((0..8)
-            .map(|_| {
-                let pool = pool.clone();
-                async move { pool.get().await?.create_aes_key(256).send().await }
-            })
-            .collect())
-        .await;
-        let ids: Vec<Identifier> = made
-            .into_iter()
-            .map(|made| made.unique_identifier)
-            .collect();
-        let found = all(ids
-            .iter()
-            .map(|id| {
-                let (pool, id) = (pool.clone(), id.clone());
-                async move { pool.get().await?.get(id).send().await }
-            })
-            .collect())
-        .await;
-        all(ids
-            .iter()
-            .map(|id| {
-                let (pool, id) = (pool.clone(), id.clone());
-                async move { pool.get().await?.destroy(id).send().await }
-            })
-            .collect())
-        .await;
-        let found: Vec<Identifier> = found.into_iter().map(|got| got.unique_identifier).collect();
-        assert_eq!(found, ids);
-        let other: HashSet<String> = ids.iter().map(ToString::to_string).collect();
-        assert_eq!(other.len(), 8);
-        at_rest(&pool).await;
-        assert!(pool.idle() <= 2);
-    }
-
-    #[tokio::test]
-    async fn common_async_pool_after_a_cancel() {
-        let pool = server().pool_async(1);
-        let ask = |pool: kmipkit::aio::Pool| async move {
-            pool.get()
-                .await?
-                .send(&DiscoverVersionsRequest::default())
-                .await
-        };
-        let tasks: Vec<_> = (0..6).map(|_| tokio::spawn(ask(pool.clone()))).collect();
-        for task in tasks.iter().step_by(2) {
-            task.abort();
-        }
-        for (index, task) in tasks.into_iter().enumerate() {
-            match task.await {
-                Ok(answer) => drop(answer.unwrap()),
-                Err(error) => assert!(error.is_cancelled() && index % 2 == 0, "{error}"),
-            }
-        }
-        ask(pool.clone()).await.unwrap();
-        at_rest(&pool).await;
-    }
 
     struct NeverAsked;
 
@@ -648,19 +451,6 @@ mod asynchronous {
 }
 
 // Envelope encryption, and what is made with it.
-
-/// Gives at most `most` bytes in each read.
-struct Pieces<'a> {
-    left: &'a [u8],
-    most: usize,
-}
-
-impl Read for Pieces<'_> {
-    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
-        let most = self.most.min(buffer.len());
-        self.left.read(&mut buffer[..most])
-    }
-}
 
 #[test]
 fn common_envelope_vectors() {
@@ -686,193 +476,6 @@ fn common_envelope_vectors() {
 }
 
 #[test]
-fn common_envelope_streams_in_pieces() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    for row in rows("envelope_streams_in_pieces") {
-        let [segment, size, most] = [0, 1, 2].map(|field| row[field].parse::<usize>().unwrap());
-        let mut context = hex(row[3]);
-        let envelope = Envelope::new(&key.0).segment_size(segment as u32);
-        let (plain, mut sealed, mut opened) = (data(size), Vec::new(), Vec::new());
-        let left = &plain[..];
-        let source = &mut Pieces { left, most };
-        envelope
-            .seal_stream(&mut client, source, &mut sealed, &context)
-            .unwrap();
-        let left = &sealed[..];
-        let source = &mut Pieces { left, most };
-        envelope
-            .open_stream(&mut client, source, &mut opened, &context)
-            .unwrap();
-        assert!(opened == plain, "{row:?}");
-        let info = envelope::info(&sealed).unwrap();
-        assert_eq!(
-            (info.segment_size as usize, info.plaintext_size as usize),
-            (segment, size)
-        );
-        context.push(0);
-        let error = envelope.open(&mut client, &sealed, &context).unwrap_err();
-        assert_eq!(error.kind(), ErrorKind::Integrity, "{row:?}: {error}");
-    }
-}
-
-/// Takes at most 1000 bytes of what it is given.
-#[derive(Default)]
-struct Parts(Vec<u8>);
-
-impl Write for Parts {
-    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
-        let taken = buffer.len().min(1000);
-        self.0.extend_from_slice(&buffer[..taken]);
-        Ok(taken)
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-#[test]
-fn common_envelope_written_in_parts() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    let envelope = Envelope::new(&key.0);
-    let plain = data(100_000);
-    let (mut sealed, mut opened) = (Parts::default(), Parts::default());
-    envelope
-        .seal_stream(&mut client, &mut &plain[..], &mut sealed, b"")
-        .unwrap();
-    envelope
-        .open_stream(&mut client, &mut &sealed.0[..], &mut opened, b"")
-        .unwrap();
-    assert!(opened.0 == plain);
-}
-
-/// Takes, or gives, 1000 bytes and then fails.
-struct Fails(usize, &'static str);
-
-impl Write for Fails {
-    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
-        self.next(buffer.len())
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Read for Fails {
-    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
-        self.next(buffer.len())
-    }
-}
-
-impl Fails {
-    fn next(&mut self, wanted: usize) -> io::Result<usize> {
-        if self.0 == 0 {
-            return Err(io::Error::other(self.1));
-        }
-        let taken = wanted.min(self.0);
-        self.0 -= taken;
-        Ok(taken)
-    }
-}
-
-#[test]
-fn common_envelope_writer_that_fails() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    let target = &mut Fails(1000, "the disk is full");
-    let error = Envelope::new(&key.0)
-        .seal_stream(&mut client, &mut &data(100_000)[..], target, b"")
-        .unwrap_err();
-    let said = all_it_says(&error);
-    assert!(said.contains("the disk is full"), "{said}");
-}
-
-#[test]
-fn common_envelope_reader_that_fails() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    let source = &mut Fails(1000, "the line was cut");
-    let error = Envelope::new(&key.0)
-        .seal_stream(&mut client, source, &mut Vec::new(), b"")
-        .unwrap_err();
-    let said = all_it_says(&error);
-    assert!(said.contains("the line was cut"), "{said}");
-}
-
-#[test]
-fn common_envelope_of_a_large_file() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    let envelope = Envelope::new(&key.0);
-    let folder = Folder::new("large-file");
-    let [plain, sealed, opened, none] =
-        ["plain", "sealed", "opened", "none"].map(|name| folder.file(name));
-    fs::write(&plain, data((5 << 20) + 1)).unwrap();
-    envelope
-        .seal_file(&mut client, &plain, &sealed, b"a file")
-        .unwrap();
-    envelope
-        .open_file(&mut client, &sealed, &opened, b"a file")
-        .unwrap();
-    assert!(fs::read(&plain).unwrap() == fs::read(&opened).unwrap());
-    let error = envelope
-        .open_file(&mut client, &sealed, &none, b"another")
-        .unwrap_err();
-    assert_eq!(error.kind(), ErrorKind::Integrity);
-    assert!(!none.exists());
-}
-
-#[test]
-fn common_envelope_same_file_twice() {
-    let mut client = server().connect().unwrap();
-    let (old, new) = (Key::new(&mut client), Key::new(&mut client));
-    let folder = Folder::new("same-file-twice");
-    let [plain, sealed, broken] = ["plain", "sealed", "broken"].map(|name| folder.file(name));
-    fs::write(&plain, "some data").unwrap();
-    fs::write(&broken, "no sealed data").unwrap();
-    Envelope::new(&old.0)
-        .seal_file(&mut client, &plain, &sealed, b"")
-        .unwrap();
-    let report = Envelope::new(&new.0)
-        .accept(&old.0)
-        .rewrap_files(&mut client, [&sealed, &broken, &sealed, &broken]);
-    assert_eq!(
-        (report.rewrapped, report.already, report.failed.len()),
-        (1, 0, 1)
-    );
-}
-
-struct Clears<'a>(&'a Envelope, Vec<u8>);
-
-impl Write for Clears<'_> {
-    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
-        self.0.clear_data_keys();
-        self.1.write(buffer)
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-#[test]
-fn common_envelope_cleared_from_a_stream() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    let envelope = Envelope::new(&key.0).reuse_data_key(10, Duration::from_secs(60));
-    let plain = data(1000);
-    let mut target = Clears(&envelope, Vec::new());
-    envelope
-        .seal_stream(&mut client, &mut &plain[..], &mut target, b"")
-        .unwrap();
-    let opened = envelope.open(&mut client, &target.1, b"").unwrap();
-    assert!(opened[..] == plain);
-}
-
-#[test]
 fn common_envelope_limits() {
     let limits: Vec<Vec<String>> = [
         ("segment_size", u64::from(envelope::SEGMENT_SIZE)),
@@ -886,20 +489,6 @@ fn common_envelope_limits() {
     .to_vec();
     assert_eq!(limits, rows("envelope_limits"));
     assert_eq!(Envelope::new("a-key").key(), "a-key");
-}
-
-#[test]
-fn common_blind_index_with_a_new_key() {
-    let mut client = server().connect().unwrap();
-    let key = Key::new(&mut client);
-    let envelope = Envelope::new(&key.0);
-    let sealed = BlindIndex::new_key(&envelope, &mut client).unwrap();
-    let mut open = || BlindIndex::open(&envelope, &mut client, &sealed, b"table.column").unwrap();
-    let (one, again) = (open(), open());
-    let fingerprint = one.fingerprint(&[0x61, 0, 0xff]).unwrap();
-    assert_eq!(fingerprint.len(), 64);
-    assert_eq!(again.fingerprint(&[0x61, 0, 0xff]).unwrap(), fingerprint);
-    assert_ne!(one.fingerprint(&[0x61]).unwrap(), fingerprint);
 }
 
 #[test]
