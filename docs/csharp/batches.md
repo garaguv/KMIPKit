@@ -77,6 +77,7 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
     });
     batch.Ephemeral(decrypted);              // its output stays on the server
     BatchResults results = batch.Send();
+    results.Get(decrypted);                  // throws if it was refused
     return results.Get(encrypted);           // results.Get(decrypted).Data is null
 }
 ```
@@ -136,7 +137,7 @@ items; `Undo` asks the server to roll back earlier items where supported.
 ### Caveats
 
 - **Retries.** After a dropped connection, a batch is automatically retried only
-  if every request in it is read-only
+  if every request in it is read-only, or is of an operation `WithAlso` names
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** configured on the client are sent with the batch.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
@@ -175,9 +176,12 @@ reused:
 static BatchResults CreateTwoWithNumbers(Client client, CreateRequest first, CreateRequest second)
 {
     using var batch = client.Batch().WithMaskNames(MaskNames.Number);
-    batch.Add(first);
-    batch.Add(second);
-    return batch.Send();
+    Receipt<CreateResponse> one = batch.Add(first);
+    Receipt<CreateResponse> two = batch.Add(second);
+    BatchResults results = batch.Send();
+    results.Get(one);                        // throws if it was refused
+    results.Get(two);
+    return results;
 }
 ```
 

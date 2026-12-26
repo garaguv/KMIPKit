@@ -253,11 +253,13 @@ func (r *BatchResults) Payload(receipt Receipt) (*Item, error) {
 // it did not arrive in that one.
 func (r *BatchResults) Raw(encoding Encoding) Secret { return r.raw[encoding] }
 
-// Wipe overwrites the messages with zeros.
+// Wipe overwrites with zeros the messages and what Payload gives, also what it
+// gave before. The responses given to Batch.Add have their own.
 func (r *BatchResults) Wipe() {
 	for _, raw := range r.raw {
 		raw.Wipe()
 	}
+	wipeItems(r.payloads)
 }
 
 // sentBatch is a batch as it was when it was sent, with the receipts the
@@ -345,21 +347,17 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 			if status := C.kmipkit_go_batch_add_operation(batch, C.uint32_t(entry.operation), payload, &receipt, &failure); status != C.KMIP_STATUS_OK {
 				return nil, newError(status, failure)
 			}
-			if err := entry.mark(a, batch, receipt); err != nil {
-				return nil, err
+		} else {
+			if err := check(nil, entry.request, entry.response); err != nil {
+				return nil, argumentError("request %d of the batch: %s", n, unprefixed(err))
 			}
-			sent.receipts = append(sent.receipts, receipt)
-			continue
-		}
-		if err := check(nil, entry.request, entry.response); err != nil {
-			return nil, argumentError("request %d of the batch: %s", n, unprefixed(err))
-		}
-		request := entry.request.toC(a)
-		if a.err != nil {
-			return nil, a.err
-		}
-		if status := C.kmip_batch_add(batch, C.uint32_t(entry.request.requestOf()), request, &receipt, &failure); status != C.KMIP_STATUS_OK {
-			return nil, newError(status, failure)
+			request := entry.request.toC(a)
+			if a.err != nil {
+				return nil, a.err
+			}
+			if status := C.kmip_batch_add(batch, C.uint32_t(entry.request.requestOf()), request, &receipt, &failure); status != C.KMIP_STATUS_OK {
+				return nil, newError(status, failure)
+			}
 		}
 		if err := entry.mark(a, batch, receipt); err != nil {
 			return nil, err

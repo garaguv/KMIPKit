@@ -84,6 +84,7 @@ struct ClientState {
     TraceCallback trace;
     RequestHook hook;
     std::unique_ptr<CustomTransport> transport;
+    Responder* responder{nullptr}; // of `transport`, which is asked for it once
 
     ~ClientState() noexcept { kmip_client_free(handle); }
 };

@@ -1628,6 +1628,11 @@ func TestAnOperationOfAVendor(t *testing.T) {
 		t.Fatal(err)
 	}
 	says(results.Payload(first))
+	answered, _ := results.Payload(first)
+	kept := append(answered.Items, &kmipkit.Item{Bytes: []byte("secret")})
+	answered.Items = kept
+	results.Wipe()
+	expect(t, kept[0].Text == "" && bytes.Equal(kept[1].Bytes, make([]byte, 6)), "the payload is erased with the results")
 	_, err = results.Payload(refused)
 	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a batch")
 	_, err = results.Payload(query)
@@ -1641,15 +1646,48 @@ func TestAnOperationOfAVendor(t *testing.T) {
 	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large for the connection")
 	says(careful.SendOperation(ctx, echo, hello,
 		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 100_000}}))
+}
 
-	pool, err := kmipkit.NewAsyncPool(s.options(), 2)
+// vendorEphemeral is a batch of one ephemeral operation of a vendor.
+func vendorEphemeral(t *testing.T) *kmipkit.Batch {
+	t.Helper()
+	batch := kmipkit.NewBatch()
+	expect(t, batch.Ephemeral(batch.AddOperation(0x80000001, nil)) == nil, "ephemeral")
+	return batch
+}
+
+// expectEphemeral looks at what the batch item of a request says of its output.
+func expectEphemeral(t *testing.T, version kmipkit.Version, request []byte) {
+	t.Helper()
+	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, request)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer pool.Close()
-	says(pool.SendOperation(ctx, echo, hello, nil))
-	_, err = pool.SendOperation(ctx, unknown, nil, nil)
-	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a pool")
+	said := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagEphemeral)
+	if said == nil {
+		t.Fatalf("%v: no Ephemeral in\n%v", version, message)
+	}
+	if version == kmipkit.Version30 {
+		value, ok := said.AsEnumeration()
+		expect(t, ok && value == uint32(kmipkit.EphemeralData), "the enumeration of 3.0")
+	} else {
+		value, ok := said.AsBoolean()
+		expect(t, ok && value, "the Boolean of 2.x")
+	}
+}
+
+// The output of an operation of a vendor stays on the server too.
+func TestAnEphemeralOperationOfAVendor(t *testing.T) {
+	for _, version := range []kmipkit.Version{kmipkit.Version20, kmipkit.Version21, kmipkit.Version30} {
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client, err := kmipkit.ClientOver(transport, version)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		_, _ = client.SendBatch(ctx, vendorEphemeral(t))
+		expectEphemeral(t, version, transport.last)
+	}
 }
 
 // A loop that serves goes on after accept timeouts and ends when the

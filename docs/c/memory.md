@@ -204,7 +204,8 @@ kmip_response_free(&response);            /* `block` is gone */
 
 uint32_t format = 0;
 kmip_item_get_enumeration(kmip_item_child(mine, KMIP_TAG_KEY_FORMAT_TYPE), &format);
-printf("key format: %s\n", kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format));
+const char *name = kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format); /* null: a vendor's own */
+printf("key format: %s\n", name != NULL ? name : "?");
 kmip_item_free(mine);
 
 /* The text of an item, two ways. */

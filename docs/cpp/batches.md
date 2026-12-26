@@ -101,6 +101,7 @@ kmipkit::EncryptResponse reencrypt(
     });
     batch.ephemeral(decrypted); // its output stays on the server
     auto results = batch.send();
+    (void)results.get(decrypted); // throws if it was refused
     return results.get(encrypted); // results.get(decrypted).data is empty
 }
 ```

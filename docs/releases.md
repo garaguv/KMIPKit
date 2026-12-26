@@ -136,6 +136,7 @@ it is right before and after the change.
 |---|---|---|---|
 | `TransferOptions.Only` of `nil` moves everything the client can see | `nil` and an empty list are the same: nothing | Go | `OnlyThese: true` whenever there is a list |
 | An empty `ca_pem`, `certificate_pem`, `key_pem` or `pkcs12` is one not set | An empty one is an error | C++ | The path of the file, or a check that what was read is not empty |
+| An empty byte string of `CryptographicParameters` (`p_source`, `context_string`, `input_key_material`, `random`) is one not set, also in what `from_item` reads | An empty one is sent, and one not set is `std::nullopt` | C++ | The item itself, by tag, where an empty one matters |
 | A receipt of another batch gives the result in the same place | It is an error | Go | Each receipt with the results of its own batch |
 | `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
 | `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
@@ -145,6 +146,7 @@ it is right before and after the change.
 | `Guard.SignDual` and `Guard.VerifyDual` of crypto-agility take nil data, and a nil signature, as no bytes | It is an error | Go | `[]byte{}` for no bytes, and a look at the error of what gave the data |
 | An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |
 | `Mode` and `Tag` of a closed `Guard` give what it had | They give `ErrClosed` | Go | A look at them before `Close` |
+| No identifier (`None`, `null`, `ID{}`) in a shortcut, or no data in Python and Node.js, leaves the field out, with a warning: in a batch the server takes the object of the request before | It is an error, as in the others | Python, Node.js, Go | The placeholder (`Id.placeholder()`, `PlaceholderID`), and empty bytes for no data |
 | Zero in `every`, `ping_every`, `handshakes`, `handshakes_per_address`, `max_connections` and `page_size` of crypto-agility is the smallest value | It is the default, as in the others (of a store, `every` is then never) | Rust | Nothing, for the default: the method is not called |
 | A negative time turns the reuse of data keys, or their cache, off | It is an error, as in the others | Go | Zero |
 

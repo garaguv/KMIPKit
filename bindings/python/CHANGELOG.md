@@ -18,11 +18,15 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Deprecated
+
+- `None` as the identifier of a shortcut, and as its data unless the call gives a
+  digest or says that it is a part. It is sent as before, with a `DeprecationWarning`:
+  in a batch the server takes the object of the request before. The next MAJOR refuses
+  it. Write `Id.placeholder()`, and `b""` for no data.
+
 ### Fixed
 
-- `None` as the identifier of a shortcut is a `TypeError`, and so is `None` as its
-  data unless the call gives a digest or says that it is a part. In a batch the server
-  took the object of the request before. The placeholder is `Id.placeholder()`.
 - A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
   closed, or that refuses it, is not kept; and one given while another thread closes
   the pool no longer raises `IndexError`.

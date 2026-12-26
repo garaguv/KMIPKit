@@ -192,7 +192,7 @@ server to undo those already performed, where it can.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if every
-  request in it only reads
+  request in it only reads, or is of an operation `Retry` names (`Also`)
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
@@ -217,6 +217,8 @@ server to undo those already performed, where it can.
   `StatusInvalidResponse`. `batch.IdentifierCheck =
   kmipkit.IdentifierCheckOff` stops the comparison for the batch
   ([settings](settings.md#a-response-about-another-object)).
+- **Vendor fields.** A request in a batch does not take a vendor's fields
+  (`Extensions` of `CallOptions`): send one that needs them alone, with `SendWith`.
 - **The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML)
   is the response message as it arrived, readable even when no request
   succeeded; `results.Wipe()` erases it. `results.Len()` is how many
@@ -282,7 +284,7 @@ func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey k
 	if err != nil {
 		return nil, err
 	}
-	if err := results.Err(encrypt); err != nil {
+	if err := errors.Join(results.Err(decrypt), results.Err(encrypt)); err != nil {
 		return nil, err
 	}
 	return &encrypted, nil // decrypted.Data is nil

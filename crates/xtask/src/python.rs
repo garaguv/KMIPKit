@@ -393,7 +393,7 @@ const INSTEAD: &[(&str, &[&str])] = &[
     ),
 ];
 
-/// The function of the shortcuts (`given`, `given_data`) that refuses a
+/// The function of the shortcuts (`given`, `given_data`) that looks for a
 /// positional field left out, and the fields that may stand for it; `None`
 /// for a field that is not checked.
 pub(crate) fn refused_if_missing(

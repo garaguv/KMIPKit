@@ -193,15 +193,19 @@ from kmipkit.constants import Data
 def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
     # Encrypt with one key, then encrypt the output with a key made in the same message.
     batch = Batch()
-    batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
-    batch.create_aes_key(256, name="second")
-    batch.activate(Id.placeholder())
+    inner = batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
+    created = batch.create_aes_key(256, name="second")
+    activated = batch.activate(Id.placeholder())
     outer = batch.encrypt(
         Id.placeholder(),
         DataSource.output_of(Data.ENCRYPT),
         cryptographic_parameters=parameters,
     )
-    return client.send_batch(batch).get(outer).data
+    results = client.send_batch(batch)
+    results.get(inner)  # raises if it was refused
+    results.get(created)
+    results.get(activated)
+    return results.get(outer).data
 ```
 
 A `DataSource` is not bytes: outside a batch it is refused before it is

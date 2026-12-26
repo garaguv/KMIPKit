@@ -386,7 +386,8 @@ sends a KMIP *Credential* of type *Username and Password* with every
 request, besides or instead of the client certificate. `password` needs
 `username`.
 
-Any other credential (device, attestation, one-time password, ticket) is a
+Any other credential (device, attestation, one-time password, hashed
+password, ticket and, in KMIP 3.0, password and certificate) is a
 *Credential* structure built as an item
 ([items](messages.md#items-any-structure-of-kmip)) and given in
 `credentials`, as many as needed (from 1.4.0 on). Every connection made with the options

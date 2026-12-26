@@ -302,8 +302,9 @@ What to know of them
   (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`.
 - **A credential for a request's header** is `CredentialDevice`,
   `CredentialAttestation`, `CredentialOneTimePassword`,
-  `CredentialHashedPassword`, `CredentialTicket` or
-  `CredentialUsernameAndPassword`: its item goes in `ClientOptions.credential`
+  `CredentialHashedPassword`, `CredentialTicket`,
+  `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword`
+  and `CredentialCertificate`: its item goes in `ClientOptions.credential`
   or `client.addCredential`. The credentials KMIP 3.0 stores as objects are
   `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
   `HashedPasswordCredential`.

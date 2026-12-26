@@ -149,7 +149,7 @@ to continue; one that asks to undo is refused whole.
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
 | `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again |
 | `handshakeTimeoutMs` | `timeoutMs` | The longest a whole TLS handshake may take |
-| `messageTimeoutMs` | 120 seconds | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
+| `messageTimeoutMs` | 120 seconds, or `timeoutMs` if that is longer; none if that is off | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list | The TLS 1.2 and TLS 1.3 suites accepted |
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |

@@ -687,7 +687,7 @@ func withPassword(password string) *kmipkit.Options {
 ```
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
-password, ticket) are built as the *Credential* structure they are, and given
+password, ticket and, in KMIP 3.0, password and certificate) are built as the *Credential* structure they are, and given
 in `Credentials` (from 1.4.0 on):
 
 ```go
@@ -783,7 +783,7 @@ whose `ResultReason` is `ResultReasonOperationNotSupported`.
 A client waits 30 seconds for each read and write unless told otherwise
 (`Timeout`, `ConnectTimeout`; `ExchangeTimeout` bounds a whole exchange),
 opens its connection again when it is lost,
-and sends again only the requests that only read. The rules are in
+and by default sends again only the requests that only read. The rules are in
 [connections.md](../connections.md); the fields in
 [settings](settings.md#timeouts-and-retries).
 

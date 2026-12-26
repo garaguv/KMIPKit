@@ -264,7 +264,7 @@ func TestTheCallsOfAPoolHaveTheirContext(t *testing.T) {
 	_, err = pool.WithContext(ended).TryAcquire()
 	expect(t, errors.Is(err, context.Canceled), "ended")
 	// The mistakes of a view are those of what it is a view of.
-	err = view.Send(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}), nil)
+	err = view.Send(nil, &kmipkit.CreateRequest{}, nil)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && !errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
 	expect(t, view.Close() == nil && pool.Closed() && view.Closed(), "closed")
 	expect(t, errors.Is(view.Send(nil, query, nil), kmipkit.ErrClosed), "used after its Close")

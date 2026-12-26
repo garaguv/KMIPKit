@@ -74,7 +74,8 @@ using TraceCallback = std::function<void(const TraceEvent&)>;
 
 /// How the program's tracing library keeps what is current (its active span): what lets the trace
 /// of an asynchronous pool, which is called on the thread of the pool, run as where its request was
-/// made. `kmipkit/telemetry.hpp` gives the one of opentelemetry-cpp. From 1.4.0 on.
+/// made. `kmipkit/telemetry.hpp` gives the one of opentelemetry-cpp. Neither function can close an
+/// `AsyncPool`: that throws. From 1.4.0 on.
 struct TraceContext {
     /// What is current on the thread that calls it: called where a request of an asynchronous
     /// pool that has a trace is made. Kept with the request until it is answered.

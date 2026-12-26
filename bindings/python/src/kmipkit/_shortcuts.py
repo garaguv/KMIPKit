@@ -12,6 +12,7 @@ build the fields of their request; nothing here sends anything.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -55,26 +56,32 @@ def attributes(
 
 
 def given(identifier: str | Id | None, instead: object = None) -> str | Id | None:
-    """The identifier a shortcut was given. Without one a server would take the
-    object an earlier request of the batch left: that has to be asked for.
+    """The identifier a shortcut was given. Without one a server takes the
+    object an earlier request of the batch left, which should be asked for.
     `instead` is what the call may give in its place."""
     if identifier is None and instead is None:
-        raise TypeError(
-            "no identifier was given: in a batch, the object of an earlier request "
-            "is Id.placeholder()"
+        _deprecated(
+            "None as the identifier is deprecated, and the next major version refuses it: "
+            "for the object of an earlier request of the batch, write Id.placeholder()"
         )
     return identifier
 
 
 def given_data(data: Bytes | DataSource | None, *instead: object) -> Bytes | DataSource | None:
-    """The data a shortcut was given; without it, the call must say why: a
+    """The data a shortcut was given; without it, the call should say why: a
     digest in its place, or a part of a longer operation."""
     if data is None and all(other is None for other in instead):
-        raise TypeError(
-            "no data was given: for none, b''; None is for a call with a digest or "
-            "with a part of a longer operation (final_indicator)"
+        _deprecated(
+            "None as the data is deprecated, and the next major version refuses it: "
+            "for none, write b''; None is for a call with a digest or with a part of "
+            "a longer operation (final_indicator)"
         )
     return data
+
+
+def _deprecated(what: str) -> None:
+    # The line of the program: above this one, given or given_data, and the shortcut.
+    warnings.warn(what, DeprecationWarning, stacklevel=4)
 
 
 def usage_of(usage: tuple[int, int] | None, key: int) -> int | None:

@@ -15,8 +15,8 @@ import (
 // DetectProfile is Client.DetectProfile through the pool: it asks the
 // server what it is (Query with Query Server Information) on a connection
 // of the pool, and which profile the library has for it, and waits for the
-// answer, or for the end of the context (then the request goes on and its
-// answer is dropped). Only a suggestion: the pool goes on exactly as it
+// answer, or for the end of the context (then the request is abandoned: see
+// AsyncPool). Only a suggestion: the pool goes on exactly as it
 // was, and the program decides whether to make another with the profile.
 // A refusal of Query, or an answer that cannot be read, is the error of
 // that call.

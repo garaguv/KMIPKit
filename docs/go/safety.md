@@ -175,7 +175,7 @@ at all.
 | The library's own memory | Erased (overwritten with zeros) when freed, as [secrets.md](../secrets.md#what-is-erased-and-when) lists. |
 | C memory the binding uses to pass a request or read a response | Lives for one call. Every byte of it is overwritten with zeros when the call ends, then freed. |
 | A `[]byte` the program gave (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`) | The program's: the binding copies it into C and keeps nothing. |
-| A response nobody asked for (`Send` with a nil response, `Batch.Add` with one) | Not copied into Go; of a batch, `results.Raw` still has the message. |
+| A response nobody asked for (`Send` with a nil response, `Batch.Add` with one) | Not copied into Go; of a batch, `results.Raw` still has the message, and `results.Payload` what an operation of a vendor gave: `results.Wipe` erases both. |
 | A `Secret` in a response (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...) | A fresh slice on the Go heap. `Wipe` on the response erases every secret it holds, its raw message included; `Wipe` on the slice erases that one. |
 | An `*Item` (the object of a *Get*, a credential built by hand) | Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside. |
 | A `string` (`SecretText`, a password in an item, an identifier) | Cannot be erased in Go. |

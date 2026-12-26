@@ -20,11 +20,13 @@ DestroyResponse from_c(const kmip_destroy_response& c);
 
 namespace {
 
+// `user` of each is the `ClientState`, whose handle the library frees before its transport goes.
+
 extern "C" void transport_exchange_trampoline(
     void* user, const std::uint8_t* data, std::size_t len, kmip_reply* reply) {
-    auto* transport = static_cast<CustomTransport*>(user);
+    const auto* client = static_cast<detail::ClientState*>(user);
     try {
-        auto response = transport->exchange(std::span<const std::uint8_t>(data, len));
+        auto response = client->transport->exchange(std::span<const std::uint8_t>(data, len));
         kmip_reply_set(reply, detail::address(response), response.size());
         secure_erase(response);
     } catch (const std::exception& ex) {
@@ -36,7 +38,7 @@ extern "C" void transport_exchange_trampoline(
 
 extern "C" bool transport_limit_trampoline(void* user, std::int64_t timeout_ms) {
     try {
-        return static_cast<CustomTransport*>(user)->limit_next_exchange(
+        return static_cast<detail::ClientState*>(user)->transport->limit_next_exchange(
             std::chrono::milliseconds(timeout_ms));
     } catch (...) {
         return false;
@@ -45,7 +47,7 @@ extern "C" bool transport_limit_trampoline(void* user, std::int64_t timeout_ms) 
 
 extern "C" void transport_receive_trampoline(void* user, kmip_reply* reply) {
     try {
-        auto request = static_cast<CustomTransport*>(user)->responder()->receive();
+        auto request = static_cast<detail::ClientState*>(user)->responder->receive();
         if (request) {
             kmip_reply_set(reply, detail::address(*request), request->size());
             secure_erase(*request);
@@ -60,7 +62,7 @@ extern "C" void transport_receive_trampoline(void* user, kmip_reply* reply) {
 extern "C" void transport_reply_trampoline(
     void* user, const std::uint8_t* data, std::size_t len, kmip_reply* failure) {
     try {
-        static_cast<CustomTransport*>(user)->responder()->reply(
+        static_cast<detail::ClientState*>(user)->responder->reply(
             std::span<const std::uint8_t>(data, len));
     } catch (const std::exception& ex) {
         kmip_reply_fail(failure, ex.what());
@@ -70,7 +72,7 @@ extern "C" void transport_reply_trampoline(
 }
 
 extern "C" void transport_close_trampoline(void* user) {
-    static_cast<CustomTransport*>(user)->close();
+    static_cast<detail::ClientState*>(user)->transport->close();
 }
 
 } // namespace
@@ -143,13 +145,14 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
 
     kmip_transport c_transport = {};
     c_transport.size = sizeof(c_transport);
-    c_transport.user = state->transport.get();
+    c_transport.user = state.get();
     c_transport.exchange = &transport_exchange_trampoline;
     c_transport.close = &transport_close_trampoline;
     detail::Arena arena;
     detail::say_carried(c_transport, *state->transport, arena);
     c_transport.limit_next_exchange = &transport_limit_trampoline;
-    if (state->transport->responder() != nullptr) {
+    state->responder = state->transport->responder();
+    if (state->responder != nullptr) {
         c_transport.receive = &transport_receive_trampoline;
         c_transport.reply = &transport_reply_trampoline;
     }

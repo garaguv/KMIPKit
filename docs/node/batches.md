@@ -37,7 +37,9 @@ const batch = new Batch();
 const created = batch.createAesKey(256, { name: 'backups' });
 const activated = batch.activate(Id.placeholder()); // the key just made
 const results = await client.sendBatch(batch); // or asyncPool.sendBatch(batch)
-console.log(results.get(created).uniqueIdentifier, results.length);
+const { uniqueIdentifier } = results.get(created); // each `get` throws if that request was refused
+results.get(activated);
+console.log(uniqueIdentifier, 'is Active');
 ```
 
 | | |
@@ -50,6 +52,9 @@ console.log(results.get(created).uniqueIdentifier, results.length);
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
 | `results.error(receipt)` | Its error, or `null` |
 | `results.rawTtlv`, `rawJson`, `rawXml` | The response message as it arrived |
+
+A request in a batch does not take a vendor's fields (`extensions` of a
+[`Call`](settings.md#call)): send one that needs them alone.
 
 A receipt of another batch, or of a request added after the batch was sent, is
 a `RangeError`.
@@ -123,6 +128,7 @@ const decrypted = batch.decrypt(key, stored.data, {
 const encrypted = batch.encrypt(newKey, DataSource.outputOf(Data.DECRYPT));
 batch.ephemeral(decrypted); // its answer has no data
 const results = await client.sendBatch(batch);
+results.get(decrypted); // throws if it was refused
 const moved = results.get(encrypted); // with its own IV and tag
 ```
 
