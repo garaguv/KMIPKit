@@ -15,6 +15,8 @@
 // Linked if the library has it, the static one too; null if it does not.
 #pragma weak kmip_agility_inventory_export
 #pragma weak kmip_agility_step_identifier_kind
+#pragma weak kmip_agility_connecting_use
+#pragma weak kmip_agility_connecting_fail
 #endif
 
 namespace kmipkit::agility::detail {
@@ -74,6 +76,25 @@ inline bool older_than_1_2() noexcept {
 inline bool older_than_1_3() noexcept {
     return find("kmip_agility_abi_version") != nullptr &&
         find("kmip_agility_status_has_trouble") == nullptr;
+}
+
+/// What answers the library that asks for a connection, in the same way: null if it is older than
+/// 1.5.0, which does not ask.
+struct Connecting {
+#ifdef __ELF__
+    decltype(&::kmip_agility_connecting_use) use = &::kmip_agility_connecting_use;
+    decltype(&::kmip_agility_connecting_fail) fail = &::kmip_agility_connecting_fail;
+#else
+    decltype(&::kmip_agility_connecting_use) use =
+        reinterpret_cast<decltype(use)>(find("kmip_agility_connecting_use"));
+    decltype(&::kmip_agility_connecting_fail) fail =
+        reinterpret_cast<decltype(fail)>(find("kmip_agility_connecting_fail"));
+#endif
+};
+
+inline const Connecting& connecting_functions() noexcept {
+    static const Connecting functions;
+    return functions;
 }
 
 /// The kind of an identifier for the library, which one older than 1.3.0 does not look at.
