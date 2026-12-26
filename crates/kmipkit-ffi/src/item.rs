@@ -49,8 +49,8 @@ pub(crate) fn required<'a>(item: *const kmip_item) -> Result<&'a kmip_item, Fail
 }
 
 /// Why an item could not be added, when it was null.
-pub(crate) const NULL: &str = "it was null, as what kmip_item_* returns for a text that is not \
-                               UTF-8 or a tag that is not one";
+pub(crate) const NULL: &str = "it was null, as when it could not be made: a text that is not \
+                               UTF-8, a tag that is not one, a field that is missing";
 
 /// The tag of a mark: of no field of any item.
 const MARK: Tag = Tag::RequestMessage;

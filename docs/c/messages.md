@@ -311,6 +311,9 @@ if (kmip_attributes_add_usage_limits(limited, &limits, &error) == KMIP_STATUS_OK
 kmip_attributes_free(limited);
 ```
 
+One that cannot be added (a text that is not UTF-8, a structure that lacks a
+field) is remembered by the list, as above: the list is not sent without it.
+
 The first attribute of that name is read, and `false` (a null pointer for a text or bytes) if the list has none, or
 has it as another type than KMIP says: its item is still there, by tag. One that
 is a structure ([below](#every-structure-as-a-structure-of-c)) says in `found`

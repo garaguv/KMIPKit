@@ -3800,6 +3800,24 @@ static void test_nothing_sent_without_what_was_not_added(void)
     kmip_batch_free(batch);
     kmip_attributes_free(attributes);
 
+    /* The functions named after an attribute: a text, and a structure that
+     * lacks a field, for which there is no item to add. */
+    attributes = kmip_attributes_new();
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
+    kmip_attributes_add_comment(attributes, "caf\xe9");
+    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
+                   "Comment was not added to the list: the text is not UTF-8");
+    kmip_attributes_free(attributes);
+    attributes = kmip_attributes_new();
+    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
+    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
+    kmip_usage_limits no_unit = KMIP_USAGE_LIMITS_INIT;
+    (void)kmip_attributes_add_usage_limits(attributes, &no_unit, NULL);
+    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
+                   "an item was not added to the list: it was null");
+    kmip_attributes_free(attributes);
+
     /* A structure: in a list, in a field of its own, and beside the request. */
     kmip_item *limits = kmip_item_structure(KMIP_TAG_USAGE_LIMITS);
     kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_TOTAL, 1000));
