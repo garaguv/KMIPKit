@@ -16,7 +16,8 @@ and said in different words in the rest.
 ## Decision
 
 A mistake of a program has one outcome in every language, unless the language
-cannot tell it from something right:
+cannot tell it from something right, or a documented program relies on it (the
+last point):
 
 - **What is missing is refused, and what is empty is sent.** A null identifier
   or null data is an error before anything is sent; an empty text or empty data
@@ -35,7 +36,10 @@ cannot tell it from something right:
   that connects today must connect.
 - **Nothing that a documented program does stops working in a MINOR.** What
   would is in [the list for the next MAJOR](../releases.md#what-waits-for-a-major-version),
-  with what to write until then.
+  with what to write until then. So in Python `None` as the identifier of a
+  shortcut, or as its data, which the guide of 1.3.0 said leaves the field out,
+  is sent as it was, with a `DeprecationWarning`. The guides of Node.js and Go
+  did not say it of their shortcuts, and there it is refused.
 
 ## Consequences
 

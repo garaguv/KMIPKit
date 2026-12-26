@@ -66,14 +66,18 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 
-An identifier that is missing (`None`) is a `TypeError` in a
-[shortcut](shortcuts.md) (`client.destroy(None)`, `batch.get(None)`): it is never
-taken for the placeholder, which is said with `Id.placeholder()`. An empty text is sent as
+`None` as the identifier of a [shortcut](shortcuts.md) (`client.destroy(None)`,
+`batch.get(None)`) leaves it out, and in a batch the server then uses the
+placeholder: the object of the request before is destroyed. It is a
+`DeprecationWarning`, and the next MAJOR version refuses it: look at an
+identifier that may be `None` before giving it, and write `Id.placeholder()`
+when it is what you mean. An empty text is sent as
 it is, and the server says that there is no such object. `certify` takes `None`
 with a `certificate_request_value`, which has the key in it. A request object
 is sent as written, and so is an operation whose fields are all optional
-(`client.archive()`): without an identifier, the server uses the placeholder. Data is as strict: `None` is a `TypeError`, and `b""` is
-sent, unless the call gives a digest (`digested_data`) or says that it is a part
+(`client.archive()`): without an identifier, the server uses the placeholder.
+`None` as the data is a `DeprecationWarning` too, and `b""` is no data. It is
+right where the call gives a digest (`digested_data`) or says that it is a part
 of a longer operation (`correlation_value`, `init_indicator`,
 `final_indicator`).
 
