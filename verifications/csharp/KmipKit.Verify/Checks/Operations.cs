@@ -1909,34 +1909,19 @@ public static class Operations
         s.Go("Delegated Login", new DelegatedLoginRequest().WithRights(rights));
     }
 
-    internal static void SetConstraints(Session s, string step, Item? constraints) =>
-        s.Go(step, new SetConstraintsRequest().WithConstraints(constraints));
-
     /// <summary>
-    /// Set Constraints with none, so that the server does not keep those of a
-    /// check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-    /// server refuses that, with an empty Constraints (2.1 Table 325 has the
-    /// field REQUIRED).
+    /// What a check that changes the settings of the whole server needs: nobody runs it by
+    /// accident where there are other clients.
     /// </summary>
-    internal static void ClearConstraints(Session s)
-    {
-        try
-        {
-            SetConstraints(s, "Set Constraints (none)", null);
-        }
-        catch (Fail)
-        {
-            SetConstraints(s, "Set Constraints (empty)", Item.Structure(Tag.Constraints));
-        }
-    }
+    internal static readonly string[] OfTheServer = ["--server-settings"];
+
+    internal static void SetConstraints(Session s, Item constraints) =>
+        s.Go("Set Constraints", new SetConstraintsRequest().WithConstraints(constraints));
 
     private static Item? GetConstraints(Session s) =>
         s.Go("Get Constraints", new GetConstraintsRequest()).Constraints;
 
-    private static bool NoConstraints(Item? constraints) =>
-        constraints is null || constraints.Count == 0;
-
-    private static void SetConstraintsAndClear(Session s)
+    private static void SetConstraintsOfTheSuite(Session s)
     {
         uint[] objectTypes = [
             ObjectType.Certificate, ObjectType.SymmetricKey, ObjectType.PublicKey,
@@ -1951,33 +1936,12 @@ public static class Operations
         Item constraints = Item.Structure(Tag.Constraints,
             Item.Structure(Tag.Constraint, Item.Structure(Tag.ObjectTypes, types)));
 
-        SetConstraints(s, "Set Constraints", constraints);
-        Item? set = null;
-        Fail? first = null;
-        try
+        Item? set = Setting.Constraints.Keeping(s, () =>
         {
-            set = GetConstraints(s);
-        }
-        catch (Fail f)
-        {
-            first = f;
-        }
-        try
-        {
-            ClearConstraints(s);
-        }
-        catch (Fail f)
-        {
-            first ??= f;
-        }
-        if (first is not null)
-        {
-            throw first;
-        }
-        Item? got = set;
-        Session.Ensure(constraints.Equals(got), () => $"Get Constraints returned {MaybeLine(got)}");
-        Item? none = GetConstraints(s);
-        Session.Ensure(NoConstraints(none), () => $"after clearing, Get Constraints returned {MaybeLine(none)}");
+            SetConstraints(s, constraints);
+            return GetConstraints(s);
+        });
+        Session.Ensure(constraints.Equals(set), () => $"Get Constraints returned {MaybeLine(set)}");
     }
 
     private static void GetNoConstraints(Session s)
@@ -1996,9 +1960,8 @@ public static class Operations
         Item defaults = Item.Structure(Tag.DefaultsInformation, Item.Structure(Tag.ObjectDefaults,
             Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey),
             Item.Structure(Tag.Attributes, Item.Integer(Tag.CryptographicLength, 256))));
-        s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults));
-        // Back to the server's own.
-        s.Go("Set Defaults (none)", new SetDefaultsRequest());
+        Setting.Defaults.Keeping(s,
+            () => s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults)));
     }
 
     private static void Sessions(Session s)
@@ -2014,15 +1977,16 @@ public static class Operations
         s.Check(Op, "Delegated Login", "rights over one operation", "Delegated Login (Rights: Operations [Get])",
             DelegatedLogin);
 
-        s.Check(Op, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-            "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else "
-                + "empty); Get Constraints",
-            SetConstraintsAndClear);
+        s.CheckIf(Op, "Set Constraints", "a constraint every object of this suite satisfies, then those of before",
+            "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
+                + "(those of before, none or else empty); Get Constraints",
+            OfTheServer, SetConstraintsOfTheSuite);
         s.Check(Op, "Get Constraints", "with no constraints set by the client", "Get Constraints", GetNoConstraints);
 
-        s.Check(Op, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
-            SetDefaultLength);
+        s.CheckIf(Op, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
+            OfTheServer, SetDefaultLength);
     }
 
     // ---- Operations the server is expected to refuse

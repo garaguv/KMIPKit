@@ -27,15 +27,17 @@ the projects of the two packages, which are built with it.
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ```sh
 C=/path/to/certs
@@ -53,7 +55,24 @@ dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll \
 can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is
 written to `<output>/<name>-results.md`. The program ends with 0 when the
 battery ran, whatever the server answered, and with 1 when it could not run
-(wrong options, no connection) or left objects on the server.
+(wrong options, no connection), left objects on the server, or the constraints
+or the defaults of the server are not those of before.
+
+### The suites
+
+`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
+standard defines, is the default. Each suite has its own result, and a check that needs an
+option or an operation that is not there is *not run*, which is no failure. The suites
+`oasis`, `security`, `load` and `tools` are only in the program of Rust
+([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+
+```sh
+KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so \
+KMIPKIT_AGILITY_LIBRARY=$PWD/target/debug/libkmipkit_agility_c.so \
+dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net8.0/KmipKit.Verify.dll \
+    --host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem \
+    --suite data,client
+```
 
 ### With a profile
 
@@ -80,7 +99,8 @@ In `KmipKit.Verify/`:
 | `Main.cs` | The run: configurations, identification of the server, the report file | `main.rs` |
 | `Options.cs` | The command line and its environment variables | `options.rs` |
 | `Claims.cs` | The claims file of a server | `claims.rs` |
-| `Catalogue.cs` | The tables of the report and their rows | `catalogue.rs` |
+| `Catalogue.cs` | The suites, the tables of the report and their rows | `catalogue.rs` |
+| `Settings.cs` | The constraints and the defaults of the server, before the checks and after | `settings.rs` |
 | `Session.cs`, `Outcome.cs`, `Fail.cs`, `Record.cs`, `Transport.cs`, `Config.cs`, `Way.cs`, `Area.cs`, `Reach.cs` | Connections, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `Kit.cs` | Steps many checks share: create, register, read, compare | `kit.rs` |
 | `Local.cs`, `Ec.cs`, `Der.cs` | Cryptography on this side | `local.rs` |

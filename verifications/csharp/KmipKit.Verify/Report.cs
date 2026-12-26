@@ -29,6 +29,7 @@ public static class Report
         IReadOnlyList<Config> Configs,
         Server Server,
         IReadOnlyList<string> LeftBehind,
+        Told Settings,
         Claims? Claims,
         string? Vendor,
         Profile? Profile,
@@ -528,6 +529,14 @@ public static class Report
         w.Append("> **Generated file.** Written by `").Append(Options.Program)
             .Append("` (`verifications/csharp`), with KMIPKit ").Append(Kmip.LibraryVersion).Append(", on ")
             .Append(now).Append(" UTC. Do not edit it: run the verification again.\n\n");
+        if (r.Settings.Warnings.Count > 0)
+        {
+            w.Append("> [!WARNING]\n> ").AppendJoin("\n>\n> ", r.Settings.Warnings.Select(Cell)).Append("\n\n");
+        }
+        foreach (string note in r.Settings.Notes)
+        {
+            w.Append(Cell(note)).Append("\n\n");
+        }
         w.Append("| | |\n|---|---|\n");
         w.Append("| Server (from *Query*) | ").Append(Cell(server.Name)).Append(' ').Append(Cell(server.Version))
             .Append(", vendor identification ").Append(CodeSpan(server.Vendor))
@@ -581,7 +590,7 @@ public static class Report
         foreach (Catalogue.Suite suite in Options.AskedSuites())
         {
             SuiteTally tally = SuiteTally.Of(all, suite, null);
-            w.Append($"| `{suite.Key}` | {tally.Pass} of {tally.Tried} | ")
+            w.Append($"| `{suite.Key}` | {tally.Pass} of {tally.Tried}{r.Settings.Beside(tally)} | ")
                 .Append($"{tally.Pass - tally.Flexible} | {tally.Flexible} | {tally.Fail} | {tally.NotRun} |\n");
         }
         foreach (Catalogue.Suite suite in Options.AskedSuites())

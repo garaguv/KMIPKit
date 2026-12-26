@@ -292,6 +292,12 @@ public static class Program
                 configs.Add(new Config(v, t));
             }
         }
+        // Before anything else is asked, whatever the suites.
+        var had = new ServerSettings(configs);
+        Told told = had.Before();
+        told.Notes.ForEach(Console.WriteLine);
+        told.Warnings.ForEach(warning => Console.WriteLine($"WARNING: {warning}"));
+
         var all = new List<Record>();
         var leftBehind = new List<string>();
         foreach (Config c in configs)
@@ -317,17 +323,20 @@ public static class Program
             leftBehind.AddRange(s.LeftBehind);
         }
 
+        List<string> changed = had.Changed(new ServerSettings(configs));
+        told.Warnings.AddRange(changed);
         Console.WriteLine("--- result of each suite ---");
         foreach (Catalogue.Suite suite in Options.AskedSuites())
         {
             Report.SuiteTally tally = Report.SuiteTally.Of(all, suite, null);
-            Console.WriteLine($"{suite.Key}: {tally}");
+            Console.WriteLine($"{suite.Key}: {tally}{told.Beside(tally)}");
         }
+        changed.ForEach(warning => Console.WriteLine($"WARNING: {warning}"));
 
         string document;
         try
         {
-            document = Report.Render(new Report.Run(all, configs, server, leftBehind, documented, product, profile,
+            document = Report.Render(new Report.Run(all, configs, server, leftBehind, told, documented, product, profile,
                 Command()));
         }
         catch (InvalidOperationException e)
@@ -355,7 +364,7 @@ public static class Program
             Console.WriteLine($"report written to {directory}/{file}");
         }
 
-        int result = 0;
+        int result = changed.Count > 0 ? 1 : 0;
         if (leftBehind.Count > 0)
         {
             Console.Error.WriteLine("objects left on the server: " + string.Join(", ", leftBehind));

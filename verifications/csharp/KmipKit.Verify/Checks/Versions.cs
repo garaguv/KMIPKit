@@ -370,30 +370,12 @@ public static class Versions
         Item defaults = Item.Structure(Tag.DefaultsInformation, Item.Structure(Tag.ObjectDefaults,
             Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey),
             Item.Structure(Tag.Attributes, Item.Integer(Tag.CryptographicLength, 256))));
-        s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults));
-        QueryResponse? answer = null;
-        Fail? failure = null;
-        try
+        QueryResponse answer = Setting.Defaults.Keeping(s, () =>
         {
-            answer = Operations.Query(s, "Query", QueryFunction.QueryDefaultsInformation);
-        }
-        catch (Fail f)
-        {
-            failure = f;
-        }
-        try
-        {
-            s.Go("Set Defaults (none)", new SetDefaultsRequest());
-        }
-        catch (Fail f)
-        {
-            failure ??= f;
-        }
-        if (failure is not null)
-        {
-            throw failure;
-        }
-        Session.Ensure(HasDefaultLength(answer!.DefaultsInformation),
+            s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults));
+            return Operations.Query(s, "Query", QueryFunction.QueryDefaultsInformation);
+        });
+        Session.Ensure(HasDefaultLength(answer.DefaultsInformation),
             "Query Defaults Information does not return the default that was set");
     }
 
@@ -421,10 +403,11 @@ public static class Versions
             "Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of the Create, "
                 + "and not Operation Pending",
             ProcessPendingCreate);
-        s.Check(Area.Operation, "Set Defaults", "Query Defaults Information returns them",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults "
-                + "Information); Set Defaults (none)",
-            DefaultsAreReturned);
+        s.CheckIf(Area.Operation, "Set Defaults", "Query Defaults Information returns them",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Query (Query Defaults Information); Set Defaults (those of before, or none); Query (Query "
+                + "Defaults Information)",
+            Operations.OfTheServer, DefaultsAreReturned);
         s.Check(Area.Attribute, "Rotate Latest", "not true on the key that was replaced",
             "Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
             RotateLatestOfTheReplaced);
