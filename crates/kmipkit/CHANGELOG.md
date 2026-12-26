@@ -24,6 +24,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - An asynchronous call lets other tasks run before each of its requests, and after its
   request hook: one that is dropped there (a hook that cancels it, a `retire` between two
   requests) sends nothing more, even when every answer is ready at once.

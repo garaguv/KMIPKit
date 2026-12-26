@@ -213,7 +213,12 @@ pub(crate) const fn enumeration_names<T: Enumeration>() -> TagValues {
     TagValues::Enumeration(ValueNames {
         name_of: |v| T::from_value(v).map(Enumeration::wire_name),
         spec_name_of: |v| T::from_value(v).map(Enumeration::name),
-        value_of: |n| T::from_wire_name(n).map(Enumeration::value),
+        value_of: |n| {
+            // A typo of the specification's table, which `spec/corrections.csv`
+            // corrects: a server that follows the table writes it.
+            let typo = T::SPEC_NAME == "Mask Generator" && n == "MFG1";
+            T::from_wire_name(if typo { "MGF1" } else { n }).map(Enumeration::value)
+        },
         // INTEROP
         // Setting:  `TextReading::Lenient` (the default) reads these names
         //           too; `TextReading::Strict` does not.

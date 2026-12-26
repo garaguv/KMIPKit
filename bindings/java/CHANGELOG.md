@@ -21,6 +21,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - An item nested deeper than 128 levels, the most an item is read with, is refused before
   the request is written, with an error that names it.
 - A `Retry` whose delay is above zero and below a millisecond waits one, not none.
