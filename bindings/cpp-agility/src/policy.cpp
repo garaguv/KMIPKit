@@ -1,10 +1,14 @@
 #include "kmipkit/agility/policy.hpp"
 
 #include <cstdint>
+#include <future>
+#include <memory>
 #include <string>
+#include <utility>
 
 #include "detail/call.hpp"
 #include "detail/read.hpp"
+#include "detail/steps.hpp"
 
 namespace kmipkit::agility {
 
@@ -86,12 +90,39 @@ Policy Policy::from_signed_yaml(std::string_view text, const std::vector<Trusted
 }
 
 KmsReport Policy::check(Client& client) const {
+    // Before the request: nothing is sent for it.
+    if (policy_ == nullptr) {
+        detail::fail(Status::InvalidArgument, "the policy was moved from");
+    }
     // Taken before the request, whose trace may destroy or close either.
     const Policy policy = *this;
     const Version version = client.version();
     QueryRequest query{};
     query.query_functions.assign(kCheckAsks.begin(), kCheckAsks.end());
     return policy.check_answer(client.send_raw(query), version);
+}
+
+std::future<KmsReport> Policy::check_async(AsyncPool& pool, std::stop_token stop) const {
+    return detail::later([&] {
+        if (policy_ == nullptr) {
+            detail::fail(Status::InvalidArgument, "the policy was moved from");
+        }
+        QueryRequest query{};
+        query.query_functions.assign(kCheckAsks.begin(), kCheckAsks.end());
+        auto promise = std::make_shared<std::promise<KmsReport>>();
+        auto future = promise->get_future();
+        pool.send_raw_then(
+            query, {}, detail::before(stop),
+            [promise, policy = *this, version = pool.version()](Item answer) {
+                try {
+                    promise->set_value(policy.check_answer(answer, version));
+                } catch (...) {
+                    promise->set_exception(std::current_exception());
+                }
+            },
+            [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
+        return future;
+    });
 }
 
 KmsReport Policy::check_answer(const Item& answer, Version version) const {
