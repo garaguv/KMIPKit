@@ -1236,7 +1236,7 @@ fn write_field_expr(class: &str, field: &OperationField, source: &str) -> String
         Kind::Id => format!("arena.WriteId({source}, \"{label}\")"),
         Kind::Ids => format!("arena.WriteIds({source}, \"{label}\")"),
         Kind::Bytes => format!("arena.WriteBytes({source})"),
-        Kind::BytesList => format!("arena.WriteBytesList({source})"),
+        Kind::BytesList => format!("arena.WriteBytesList({source}, \"{label}\")"),
         Kind::Text => format!("arena.WriteText({source}, \"{label}\")"),
         Kind::Texts => format!("arena.WriteTexts({source}, \"{label}\")"),
         Kind::Attributes => format!("arena.WriteAttributes({source})"),

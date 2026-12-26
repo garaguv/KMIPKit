@@ -17,6 +17,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- A null inside a list of texts or of bytes is a `KmipException` of kind
+  `InvalidArgument`. It was sent as an empty value.
+- A null `byte[]` given to `Envelope.Seal`, `Open`, `Rewrap` and `Info`, `JwsKey.Sign`
+  or a `BlindIndex` is an `ArgumentNullException`. It was taken for an empty one.
 - A `Retry` whose delay is above zero and below a millisecond waits one, not none.
 - What a trace throws is written to `System.Diagnostics.Trace` as `a trace failed; the
   call goes on`. It was dropped.
