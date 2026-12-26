@@ -3323,7 +3323,7 @@ uint32_t kmip_client_version(kmip_client *client);
 
 /**
  * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
- * for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_details`.
+ * for `kmip_client_copy_tls_detail`.
  */
 #define KMIP_TLS_DETAIL_VERSION 1u
 
