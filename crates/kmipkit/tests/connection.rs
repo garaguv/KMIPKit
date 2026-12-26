@@ -167,20 +167,15 @@ fn retries_can_be_turned_off_and_a_client_over_a_transport_never_retries() {
     assert!(client.get(id).send().is_err(), "it cannot connect again");
 }
 
-/// A port nothing listens on, and what holds it, so that the server of
-/// another test does not get it: it is that of the other end of a connection.
-fn closed_port() -> (u16, (TcpListener, TcpStream)) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let other = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-    (other.local_addr().unwrap().port(), (listener, other))
-}
+/// A port nothing listens on. It is not one the system gives: a connection to
+/// one of those may get it as its own port, and then it connects to itself.
+const CLOSED_PORT: u16 = 1;
 
 #[test]
 fn nothing_is_repeated_when_the_server_is_gone() {
     let certificates = Certificates::new();
-    let (port, _held) = closed_port();
     let error = Client::builder("localhost")
-        .port(port)
+        .port(CLOSED_PORT)
         .tls(certificates.config())
         .connect()
         .unwrap_err();
@@ -241,7 +236,7 @@ fn connecting_is_tried_again_only_when_told() {
     let target = server.port;
     thread::spawn(move || {
         for incoming in listener.incoming().flatten() {
-            let outgoing = std::net::TcpStream::connect(("127.0.0.1", target)).unwrap();
+            let outgoing = TcpStream::connect(("127.0.0.1", target)).unwrap();
             let (mut read_in, mut write_out) =
                 (incoming.try_clone().unwrap(), outgoing.try_clone().unwrap());
             let (mut read_out, mut write_in) = (outgoing, incoming);
@@ -548,11 +543,10 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
     use std::time::Duration;
 
     let certificates = Certificates::new();
-    let (port, _held) = closed_port(); // Connecting is refused at once.
     let armed = Arc::new(AtomicBool::new(false));
     let trigger = Arc::clone(&armed);
     let pool = Client::builder("127.0.0.1")
-        .port(port)
+        .port(CLOSED_PORT) // Connecting is refused at once.
         .tls(certificates.config().server_name("localhost"))
         // One retry: the only event a connect gives the trace is Retrying.
         .connect_retry(Retry::times(1).delay(Duration::ZERO))

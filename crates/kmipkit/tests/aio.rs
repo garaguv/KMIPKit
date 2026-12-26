@@ -8,7 +8,7 @@ mod certificates;
 mod fake;
 mod servers;
 
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpListener;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -30,13 +30,9 @@ fn builder(certificates: &Certificates, server: &Server) -> ClientBuilder {
         .version(Version::V2_1)
 }
 
-/// A port nothing listens on, and what holds it, so that the server of
-/// another test does not get it: it is that of the other end of a connection.
-fn closed_port() -> (u16, (TcpListener, TcpStream)) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let other = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-    (other.local_addr().unwrap().port(), (listener, other))
-}
+/// A port nothing listens on. It is not one the system gives: a connection to
+/// one of those may get it as its own port, and then it connects to itself.
+const CLOSED_PORT: u16 = 1;
 
 /// Creates, fetches and destroys a key.
 async fn use_a_key(client: &mut Client) {
@@ -373,10 +369,9 @@ async fn retrying_waits_without_blocking() {
 
 #[tokio::test]
 async fn nothing_is_repeated_when_the_server_is_gone() {
-    let (port, _held) = closed_port();
     let certificates = Certificates::new();
     let error = Client::builder("localhost")
-        .port(port)
+        .port(CLOSED_PORT)
         .tls(certificates.config())
         .connect_async()
         .await
@@ -535,10 +530,9 @@ async fn a_pool_shares_its_connections_between_tasks() {
 
 #[tokio::test]
 async fn a_pool_that_cannot_connect_says_so_and_recovers() {
-    let (port, _held) = closed_port();
     let certificates = Certificates::new();
     let pool = Client::builder("localhost")
-        .port(port)
+        .port(CLOSED_PORT)
         .tls(certificates.config())
         .version(Version::V2_1)
         .pool_async(1);
