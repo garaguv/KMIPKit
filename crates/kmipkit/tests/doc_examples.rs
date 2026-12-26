@@ -140,6 +140,57 @@ mod crates_kmipkit_readme_3 {
     }
 }
 
+/// `docs/client-profiles.md`, example 1.
+#[rustfmt::skip]
+mod docs_client_profiles_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Client;
+        use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+
+        let tls = TlsConfig::new()
+            .ca_file("ca.pem")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256");
+        let client = Client::builder("kms.example.com").tls(tls).connect()?;
+        Ok(())
+    }
+}
+
+/// `docs/client-profiles.md`, example 2.
+#[rustfmt::skip]
+mod docs_client_profiles_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut handler = AnyHandler;
+        use kmipkit::Version;
+        use kmipkit::protocol::operations::{ProfileInformation, QueryRequest, QueryResponse};
+        use kmipkit::s2c::default_query;
+        use kmipkit::spec::{ProfileName, QueryFunction};
+
+        /// For the `on_query` of the handler.
+        fn with_profiles(query: &QueryRequest, version: Version) -> QueryResponse {
+            let mut answer = default_query(query, version);
+            if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
+                answer.profile_information = vec![ProfileInformation {
+                    profile_name: ProfileName::BaselineClient.into(),
+                    profile_version: None,
+                    server_uri: None,
+                    server_port: None,
+                }];
+            }
+            answer
+        }
+        Ok(())
+    }
+}
+
 /// `docs/envelope.md`, example 1.
 #[rustfmt::skip]
 mod docs_envelope_1 {

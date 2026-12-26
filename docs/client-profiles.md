@@ -244,14 +244,23 @@ languages: [Rust](rust/operations/server/query.md),
 [`a_client_says_its_profiles_when_the_server_asks`](../crates/kmipkit-oasis-player/tests/client_profiles.rs):
 
 ```rust
-let mut answer = default_query(&query, version);
-if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
-    answer.profile_information = vec![ProfileInformation {
-        profile_name: ProfileName::BaselineClient.into(),
-        profile_version: None,
-        server_uri: None,
-        server_port: None,
-    }];
+use kmipkit::Version;
+use kmipkit::protocol::operations::{ProfileInformation, QueryRequest, QueryResponse};
+use kmipkit::s2c::default_query;
+use kmipkit::spec::{ProfileName, QueryFunction};
+
+/// For the `on_query` of the handler.
+fn with_profiles(query: &QueryRequest, version: Version) -> QueryResponse {
+    let mut answer = default_query(query, version);
+    if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
+        answer.profile_information = vec![ProfileInformation {
+            profile_name: ProfileName::BaselineClient.into(),
+            profile_version: None,
+            server_uri: None,
+            server_port: None,
+        }];
+    }
+    answer
 }
 ```
 

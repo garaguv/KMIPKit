@@ -452,10 +452,8 @@ fn offer(set: fn(TlsConfig) -> TlsConfig) -> Offer {
         field
     }
     let numbers = |bytes: &[u8]| -> Vec<u16> {
-        let pairs = bytes.chunks_exact(2);
-        pairs
-            .map(|pair| u16::from_be_bytes([pair[0], pair[1]]))
-            .collect()
+        let (pairs, _) = bytes.as_chunks();
+        pairs.iter().copied().map(u16::from_be_bytes).collect()
     };
     // The type and length of the message, its version and its random bytes.
     let mut rest = &hello[4 + 2 + 32..];

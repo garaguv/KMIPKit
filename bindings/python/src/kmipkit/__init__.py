@@ -215,6 +215,7 @@ __all__ = [
     "ErrorValues",
     "Event",
     "Fill",
+    "FipsState",
     "Handler",
     "HeaderFields",
     "HttpError",

@@ -103,7 +103,10 @@ def test_the_state_of_the_fips_module(tmp_path: Path) -> None:
     # The properties alone are not the module. In a process of its own:
     # OpenSSL reads its configuration once.
     configuration = tmp_path / "openssl.cnf"
-    configuration.write_text("openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n")
+    configuration.write_text(
+        "openssl_conf = init\n[init]\nalg_section = algorithms\n"
+        "[algorithms]\ndefault_properties = fips=yes\n"
+    )
     ran = subprocess.run(
         [sys.executable, "-c", "import kmipkit; print(kmipkit.fips_state())"],
         env={**os.environ, "OPENSSL_CONF": str(configuration)},
