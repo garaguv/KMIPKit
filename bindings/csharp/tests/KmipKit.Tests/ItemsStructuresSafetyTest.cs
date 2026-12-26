@@ -361,6 +361,20 @@ public sealed class ItemsStructuresSafetyTest
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1 << 20);
     }
 
+    /// <summary>More levels than an item may have: a mistake of the program, and nothing was sent.</summary>
+    [Fact]
+    public void AnItemTooDeepIsAnInvalidArgument()
+    {
+        Item deep = Item.Integer(Tag.State, 1);
+        for (int level = 0; level < 200; level++)
+        {
+            deep = Item.Structure(Tag.Attributes, [deep]);
+        }
+        var refused = Assert.Throws<KmipLibraryException>(() => deep.Encode(Encoding.Ttlv));
+        Assert.Equal(ErrorKind.InvalidArgument, refused.Kind);
+        Assert.True(refused.NothingWasSent);
+    }
+
     [Fact]
     public void AKeyThatIsReplacedIsErased()
     {

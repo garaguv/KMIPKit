@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <stdexcept>
+#include <stop_token>
 
 #include "agility_harness.hpp"
 #include "detail/steps.hpp"
@@ -178,6 +179,28 @@ void the_same_over_an_asynchronous_pool() {
     KMIP_CHECK_EQ(renewed.created.unique_identifier, named(client, "web").unique_identifier);
 }
 
+/// It asks for nothing more: it has one problem, and not one for each thing not read.
+void a_stop_does_not_lose_the_new_certificate() {
+    const auto port = certificates_port();
+    auto client = Client::connect(options(port, nullptr));
+    std::stop_source stop;
+    bool made = false;
+    auto pool = AsyncPool::open(
+        options(port, [&](Item message) -> Verdict {
+            made = made || operation_of(message) == Operation::ReCertify;
+            if (made && operation_of(message) == Operation::GetAttributes) {
+                stop.request_stop();
+            }
+            return Verdict::send();
+        }),
+        1);
+    const std::string old = named(client, "web").unique_identifier;
+    const Renewed renewed = renew_certificate_async(pool, old, {}, stop.get_token()).get();
+    KMIP_CHECK_EQ(renewed.problems.size(), 1u);
+    KMIP_CHECK_EQ(
+        renew_certificate(client, old).created.unique_identifier, renewed.created.unique_identifier);
+}
+
 } // namespace
 
 int main() {
@@ -187,6 +210,7 @@ int main() {
          {"the_cbom_has_them_and_needs_no_policy", the_cbom_has_them_and_needs_no_policy},
          {"the_same_key_and_a_new_one", the_same_key_and_a_new_one},
          {"what_cannot_be_renewed", what_cannot_be_renewed},
+         {"a_stop_does_not_lose_the_new_certificate", a_stop_does_not_lose_the_new_certificate},
          {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"an_error_after_the_re_certify_loses_nothing",
           an_error_after_the_re_certify_loses_nothing}});

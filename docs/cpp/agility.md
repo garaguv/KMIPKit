@@ -349,7 +349,9 @@ std::cout << "the new key is " << rotation.get().created.unique_identifier << "\
 A stop is looked at before each request, and the one under way is waited for:
 the future then throws a `CancelledError` (a `TimeoutError`). If the server had
 already made the new key, or the new certificate, it does not throw, and gives
-it, with what was left to do in its `problems`.
+it, with what was left to do in its `problems`. If it is that request that fails
+in a task that makes one, the future throws its error: the server may have made
+it. `policy.check_async`, whose one request makes nothing, does not wait for it.
 
 ## Certificates that expire, and their renewal
 

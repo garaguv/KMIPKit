@@ -113,7 +113,8 @@ public:
         kmip_id out{};
         out.kind = static_cast<std::uint32_t>(value.kind);
         out.number = value.number;
-        if (!value.text.empty()) {
+        // No text is no identifier; an empty reference or name is one, for the server to refuse.
+        if (!value.empty()) {
             out.text = c_str(value.text);
         }
         return out;

@@ -365,6 +365,37 @@ func TestTheEndOfCtxIsNotTakenForAnotherFailure(t *testing.T) {
 	}
 }
 
+// Whatever the request on its way fails with: here it is the second Locate,
+// which only says more of a key that is not there.
+func TestAContextThatEndsIsTheError(t *testing.T) {
+	on := connect(t, needServer(t).port)
+	for what, task := range map[string]func(context.Context) error{
+		"a key": func(ctx context.Context) error {
+			_, err := on.guard.Key(ctx, on.client, "go-ctx-nobody")
+			return err
+		},
+		"a rotation": func(ctx context.Context) error {
+			_, err := on.guard.Rotate(ctx, on.client, "dek", "go-ctx-nobody", nil)
+			return err
+		},
+	} {
+		ctx, cancel := context.WithCancel(on.ctx)
+		on.sent, on.before = nil, func() error {
+			if len(on.sent) < 1 {
+				return nil
+			}
+			cancel()
+			return errors.New("the program stopped")
+		}
+		var core *kmipkit.Error
+		if err := task(ctx); !errors.Is(err, context.Canceled) || (what == "a key" && !errors.As(err, &core)) {
+			t.Errorf("%s: %v", what, err)
+		}
+		on.before = nil
+		cancel()
+	}
+}
+
 // The guard lives until the task ends, whoever else has it.
 func TestAGuardLivesAsLongAsItsTask(t *testing.T) {
 	policy := must(agility.PolicyFromYAML(recipes))

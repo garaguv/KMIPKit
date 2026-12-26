@@ -314,7 +314,8 @@ A cancelled one sends nothing more and throws `OperationCanceledException`.
 Those that make a key or a certificate wait first for the request under way,
 within the [timeouts](settings.md#timeouts) of the pool: if the server had
 already made it they do not throw, and give it, with what was left to do in
-its `Problems`.
+its `Problems`. If it is that request that fails, they throw its error: the
+server may have made it.
 
 ```csharp
 Rotated rotated = await guard.RotateAsync(pool, "orders-dek", "orders", cancellationToken: cancelled);

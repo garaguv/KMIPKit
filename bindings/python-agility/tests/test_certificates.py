@@ -171,6 +171,22 @@ def test_what_stops_after_the_re_certify_loses_nothing(server: Server, ctrl_c: A
     assert signal.getsignal(signal.SIGINT) is signal.default_int_handler
 
 
+def test_a_renewal_that_is_stopped_has_one_problem(server: Server, ctrl_c: Any) -> None:
+    """And not one for each thing that was not read: it asks for nothing more."""
+    with connect(server) as client:
+        old = named(client, "web").unique_identifier
+
+        def answered(payload: Item) -> Item:
+            if through.sent[-2:] == [Operation.RE_CERTIFY, Operation.GET_ATTRIBUTES]:
+                ctrl_c()
+            return payload
+
+        through: Any = Between(client, after=answered)
+        with pytest.raises(KeyboardInterrupt) as interrupted:
+            renew_certificate(through, old)
+        assert len(interrupted.value.renewed.problems) == 1  # type: ignore[attr-defined]
+
+
 def test_a_date_python_does_not_have() -> None:
     year_0 = -62_167_219_200
     assert _date(year_0) == datetime.min.replace(tzinfo=timezone.utc)

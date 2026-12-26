@@ -854,6 +854,10 @@ void Batch::send_async_then(
     const auto state = async_pool_;
     const auto number = number_;
     const auto count = extractors_.size();
+    if (gone_ == nullptr) {
+        gone_ = std::make_shared<bool>(false);
+    }
+    const auto gone = gone_;
     launch(
         state,
         stop,
@@ -867,6 +871,9 @@ void Batch::send_async_then(
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
             // The capture of the program (TraceContext) ran after the batch was read: what it did
             // to it, such as putting another in its place, must not be sent as that one.
+            if (*gone) {
+                throw ClosedError("the Batch was destroyed by a function called to send it");
+            }
             auto* batch = static_cast<kmip_batch*>(require_handle());
             if (number_ != number || extractors_.size() != count) {
                 throw InvalidArgumentError("the batch was changed by a function called to send it");

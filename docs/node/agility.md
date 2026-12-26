@@ -267,7 +267,8 @@ request under way in an `AsyncPool`; with a `Client`, which nothing interrupts, 
 does. `createKey`, `rotate`, `rotateIfDue`, `migrate` and `renewCertificate` wait
 for it with both, within its [time limit](settings.md): its answer may be the identifier of a new
 key. If the server had made the key, or the certificate, they do not fail: they
-give it, with what was left to do in its `problems`.
+give it, with what was left to do in its `problems`. If it is that request that
+fails, they fail with its error: the server may have made it.
 
 ## Certificates that expire, and their renewal
 

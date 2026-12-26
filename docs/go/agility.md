@@ -223,7 +223,9 @@ by name ([why](../agility.md#rotating-a-key)).
 Once the server has made the new key, a rotation gives no error, whatever
 happens to the requests that follow, `ctx` done too: look at `Problems`. In
 any other case, once `ctx` is done the error is that of `ctx`, and nothing
-more is sent: there is no half of an inventory.
+more is sent: there is no half of an inventory. If it is the request under way
+that fails in a task that makes a key, the error is that of the request, as
+above.
 
 The texts of the problems and of the inventory come from the server: escape
 them before they go to a terminal, as the example does with `%q`
@@ -365,7 +367,8 @@ request.
 With both, `ctx`, or that of `WithContext` if it is `nil`, is looked at before
 each request: the one under way is waited for, within the
 [timeouts](settings.md#timeouts-and-retries) of the pool, because its answer
-may be the identifier of a new key.
+may be the identifier of a new key. `policy.CheckAsync`, whose one request makes
+nothing, does not wait for it.
 
 ```go
 func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (string, error) {

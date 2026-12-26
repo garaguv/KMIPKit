@@ -204,7 +204,9 @@ internal static unsafe partial class Steps
         fixed (byte* answer = payload)
         {
             AgilityNative.kmip_agility_steps_answer(
-                steps, (nint)answer, (nuint)(payload?.Length ?? 0), told, failure is KmipException { IsConnectionFailure: true });
+                steps, (nint)answer, (nuint)(payload?.Length ?? 0), told,
+                // Nor is anything else asked once it is cancelled.
+                failure is OperationCanceledException or KmipException { IsConnectionFailure: true });
         }
         CryptographicOperations.ZeroMemory(payload);
     }
@@ -451,14 +453,23 @@ internal static partial class Steps
                         failure = ExceptionDispatchInfo.Capture(answer.Failure);
                     }
                 }
-                // Not an answer of the client's: out of memory, a mistake of the program, an order to stop.
-                if (failure?.SourceException is not (null or KmipException or ObjectDisposedException))
+                ExceptionDispatchInfo? serious = failure?.SourceException switch
+                {
+                    null => null,
+                    KmipException or ObjectDisposedException when !sender.Cancelled.IsCancellationRequested => null,
+                    // It was stopped, whatever else its last request failed with.
+                    KmipException or ObjectDisposedException => ExceptionDispatchInfo.Capture(new OperationCanceledException(
+                        "the task was cancelled", failure.SourceException, sender.Cancelled)),
+                    // Not an answer of the client's: out of memory, a mistake of the program, an order to stop.
+                    _ => failure,
+                };
+                if (serious is not null)
                 {
                     if (!makes)
                     {
-                        failure.Throw();
+                        serious.Throw();
                     }
-                    stopped = failure;
+                    stopped = serious;
                 }
             }
         }

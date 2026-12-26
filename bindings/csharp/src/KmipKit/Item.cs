@@ -401,7 +401,7 @@ public sealed class Item : IEquatable<Item>
                     // kmip_item_add takes the child whatever it returns: freeing it here would free it twice.
                     if (!Native.kmip_item_add(ptr, childPtr))
                     {
-                        throw KmipException.OfBinding(ErrorKind.Internal, "failed to add child to structure");
+                        throw KmipException.OfBinding(ErrorKind.InvalidArgument, "failed to add child to structure");
                     }
                 }
             }

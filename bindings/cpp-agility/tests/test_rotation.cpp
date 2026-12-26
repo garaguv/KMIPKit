@@ -6,6 +6,7 @@
 #include <future>
 #include <new>
 #include <optional>
+#include <stdexcept>
 #include <stop_token>
 #include <thread>
 #include <utility>
@@ -555,6 +556,33 @@ void a_stop_does_not_lose_the_new_key() {
     cancelled(on.guard.inventory_async(pool, 0, stop.get_token()));
 }
 
+/// Not as a key that is not there: the second Locate, which fails too, only says more of it.
+void what_is_stopped_ends_as_stopped() {
+    Orders on;
+    std::stop_source stop;
+    std::atomic<int> asked{0};
+    auto pool = pool_of(on.guard, server().port, [&](Operation) {
+        if (++asked == 2) {
+            stop.request_stop();
+            throw std::runtime_error("the hook failed");
+        }
+    });
+    const auto stopped = [&](auto future) {
+        bool cancelled = false;
+        try {
+            (void)future.get();
+        } catch (const CancelledError&) {
+            cancelled = true;
+        }
+        KMIP_CHECK(cancelled);
+        KMIP_CHECK_EQ(asked.load(), 2);
+    };
+    stopped(on.guard.rotate_async(pool, "dek", "cpp-async-nobody", {}, stop.get_token()));
+    stop = std::stop_source();
+    asked = 0;
+    stopped(on.guard.key_async(pool, "cpp-async-nobody", stop.get_token()));
+}
+
 } // namespace
 
 int main() {
@@ -573,6 +601,7 @@ int main() {
          {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"the_caller_is_not_blocked", the_caller_is_not_blocked},
          {"a_stop_does_not_lose_the_new_key", a_stop_does_not_lose_the_new_key},
+         {"what_is_stopped_ends_as_stopped", what_is_stopped_ends_as_stopped},
          {"a_newer_library_is_read", a_newer_library_is_read},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_request_this_package_does_not_know", a_request_this_package_does_not_know}});

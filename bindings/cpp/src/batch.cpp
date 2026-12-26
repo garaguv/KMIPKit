@@ -41,6 +41,9 @@ Batch& Batch::operator=(Batch&& other) noexcept {
 }
 
 Batch::~Batch() noexcept {
+    if (gone_ != nullptr) {
+        *gone_ = true;
+    }
     kmip_batch_free(static_cast<kmip_batch*>(handle_));
 }
 

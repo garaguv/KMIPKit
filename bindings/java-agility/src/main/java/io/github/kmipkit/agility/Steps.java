@@ -126,7 +126,12 @@ final class Steps {
 
         /** The one request {@code sent}, which cannot be taken back. */
         static <T> Stoppable<T> sent(CompletableFuture<T> sent) {
-            Stoppable<T> given = new Stoppable<>(() -> { });
+            return sent(sent, () -> { });
+        }
+
+        /** The one request {@code sent}, which {@code stop} ends. */
+        static <T> Stoppable<T> sent(CompletableFuture<T> sent, Runnable stop) {
+            Stoppable<T> given = new Stoppable<>(stop);
             sent.whenComplete((value, why) -> given.end(value, why, same -> same));
             return given;
         }
@@ -162,11 +167,16 @@ final class Steps {
         try {
             return task.join();
         } catch (CompletionException why) {
-            if (cause(why) instanceof Error serious) {
-                throw serious;
-            }
-            throw (RuntimeException) cause(why);
+            throw thrown(cause(why));
         }
+    }
+
+    /** {@code why}, to throw it as it is; an {@code Error} is thrown here. */
+    private static RuntimeException thrown(Throwable why) {
+        if (why instanceof Error serious) {
+            throw serious;
+        }
+        return (RuntimeException) why;
     }
 
     private static Throwable cause(Throwable why) {
@@ -244,7 +254,8 @@ final class Steps {
         private final boolean makes;
         private final Runnable last;
         private Throwable failure;
-        private Error stopped;
+        /** What it ends with if the library takes the failure for less than it is. */
+        private Throwable stopped;
         /** Set by {@code end}: the steps are freed, and nothing more is asked of them. */
         private volatile boolean over;
         /** Set by whoever cancels {@code ended}: looked at before each request. */
@@ -328,17 +339,8 @@ final class Steps {
             try {
                 Native.check(arena, error -> (int) Native.STEPS_NEXT.invokeExact(steps, step, error));
             } catch (AgilityException ended) {
-                // The library may take the failure for less than it is.
-                if (stopped != null) {
-                    throw stopped;
-                }
-                if (ended.status() == AgilityException.SENDING) {
-                    if (failure instanceof Error serious) {
-                        throw serious;
-                    }
-                    throw (RuntimeException) failure;
-                }
-                throw ended;
+                Throwable why = ended.status() == AgilityException.SENDING ? failure : stopped;
+                throw why != null ? thrown(why) : ended;
             }
             return step;
         }
@@ -354,11 +356,18 @@ final class Steps {
                 Steps.tell(steps, answer.payload(), answer.failure());
                 failure = failure == null ? answer.failure() : failure;
             }
-            if (failure instanceof Error error) {
+            Throwable serious = null;
+            if (failure instanceof Error || failure instanceof CancellationException) {
+                serious = failure;
+            } else if (failure != null && cancelled) {
+                // Whatever else its last request failed with.
+                serious = new CancellationException("the task was cancelled").initCause(failure);
+            }
+            if (serious != null) {
                 if (!makes) {
-                    throw error;
+                    throw thrown(serious);
                 }
-                stopped = error;
+                stopped = serious;
             }
         }
     }

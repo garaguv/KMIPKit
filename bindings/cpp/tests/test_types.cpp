@@ -331,6 +331,16 @@ void the_answer_of_poll_is_the_response_of_the_operation_polled() {
     KMIP_CHECK(std::string(refused.what()).find("Object Type") != std::string::npos);
 }
 
+/// As in the other languages: it is the server that refuses it. `Id{}` is still no identifier.
+void an_empty_reference_or_name_is_sent() {
+    auto client = Client::over(std::make_unique<LoopBack>(), Version::V3_0);
+    for (const Id& id : {Id::reference(""), Id::by_name("")}) {
+        KMIP_CHECK(!client.preview_request(GetRequest{.unique_identifier = id}).empty());
+    }
+    (void)error_of<InvalidArgumentError>(
+        [] { (void)types::Link{spec::LinkType::ParentLink, Id{}}.to_item(); });
+}
+
 } // namespace
 
 int main() {
@@ -346,5 +356,6 @@ int main() {
         {"a wrapping specification", a_wrapping_specification},
         {"what has no place is an error that names it",
             what_has_no_place_is_an_error_that_names_it},
+        {"an empty reference or name is sent", an_empty_reference_or_name_is_sent},
     });
 }

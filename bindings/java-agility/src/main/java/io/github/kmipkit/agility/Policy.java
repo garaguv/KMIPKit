@@ -148,7 +148,9 @@ public final class Policy extends Owned {
             release();
             throw why;
         }
-        return answer.thenApply(payload -> report(payload, version)).whenComplete((report, why) -> release());
+        return Steps.Stoppable.sent(
+            answer.thenApply(payload -> report(payload, version)).whenComplete((report, why) -> release()),
+            () -> answer.cancel(true));
     }
 
     /**

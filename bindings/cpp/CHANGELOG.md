@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- An empty `Id::reference("")` or `Id::by_name("")` is sent, for the server to refuse, as
+  in the other languages: it was an `InvalidArgumentError`, `has no text`. `Id{}` is
+  still no identifier.
 - `BatchResults::get` and `Batch::ephemeral` refuse a receipt of another batch. They
   took the request in the same place.
 - `Envelope::seal_stream` and `open_stream` throw if the stream they read has failed,
