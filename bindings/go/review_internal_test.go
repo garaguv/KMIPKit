@@ -5,6 +5,7 @@ package kmipkit
 import (
 	"context"
 	"testing"
+	"time"
 )
 
 // When the answer arrives as the context of a Send ends, the answer was
@@ -45,5 +46,49 @@ func TestThePlaintextOfAKeyIsGivenOnce(t *testing.T) {
 	}
 	if string(message) != string(make([]byte, len(message))) {
 		t.Error("the message is still there")
+	}
+}
+
+type answersLater struct{ asked, answer chan struct{} }
+
+func (a answersLater) Exchange([]byte) ([]byte, error) {
+	a.asked <- struct{}{}
+	<-a.answer
+	return nil, nil
+}
+
+func copyOf[T any](value *T) *T {
+	other := *value
+	return &other
+}
+
+// A copy of a Pending, made while its request was in flight, cancels as the
+// original: with its lock, and so not on a pool that is gone.
+func TestACopyOfAPendingIsTheOriginal(t *testing.T) {
+	transport := answersLater{make(chan struct{}, 1), make(chan struct{})}
+	pool, err := AsyncPoolOver(transport, Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	pending, err := pool.Go(&DiscoverVersionsRequest{}, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-transport.asked
+	duplicate := copyOf(pending)
+	close(transport.answer)
+	<-pending.Done
+	pending.mu.Lock()
+	cancelled := make(chan bool, 1)
+	go func() { cancelled <- duplicate.Cancel() }()
+	select {
+	case <-cancelled:
+		t.Fatal("it did not wait for the lock of the original")
+	case <-time.After(50 * time.Millisecond):
+	}
+	pending.mu.Unlock()
+	if <-cancelled {
+		t.Error("cancelled once it was answered")
 	}
 }

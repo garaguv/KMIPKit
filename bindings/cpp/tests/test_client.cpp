@@ -4,6 +4,7 @@
 #include <chrono>
 #include <optional>
 #include <thread>
+#include <utility>
 #include <vector>
 
 using namespace kmipkit;
@@ -78,7 +79,8 @@ struct Whole : Written, Responder {
         carriage->limits.push_back(timeout);
         return true;
     }
-    Responder* responder() override { return this; }
+    /// It is asked once, and so it says it once.
+    Responder* responder() override { return std::exchange(asked, true) ? nullptr : this; }
     /// What the client sent last, as if the server sent it; then, the end.
     std::optional<std::vector<std::uint8_t>> receive() override {
         return carriage->to_come-- > 0 ? std::optional(carriage->last) : std::nullopt;
@@ -90,6 +92,7 @@ struct Whole : Written, Responder {
         KMIP_CHECK(!rewritten(response, carriage->encoding, Encoding::Ttlv).empty());
         ++carriage->replies;
     }
+    bool asked = false;
 };
 
 struct WrittenAsync : AsyncTransport {

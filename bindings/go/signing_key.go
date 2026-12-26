@@ -39,7 +39,8 @@ type SigningKey struct {
 	privateKey string
 	public     crypto.PublicKey
 	handle     *C.kmip_signing_key
-	// self is what a view (WithContext) is of, which frees handle.
+	// self is what ReadSigningKey made, which frees handle: a copy, and a view
+	// (WithContext), keep it.
 	self *SigningKey
 }
 
@@ -98,6 +99,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 		return nil, err
 	}
 	k := &SigningKey{pool: original(pool.self, pool), privateKey: privateKey, handle: read}
+	k.self = k
 	runtime.AddCleanup(k, func(handle *C.kmip_signing_key) { C.kmipkit_go_signing_key_free(handle) }, read)
 	var length C.size_t
 	der := C.kmipkit_go_signing_key_public_key(read, &length)

@@ -87,7 +87,9 @@ nothing is undone on the server: **a *Create* that was abandoned may have
 created the key**, or be creating it. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)). What `Go`, `GoRaw` and `GoBatch` gave,
+([was anything sent](errors.md#was-anything-sent)). **`AsyncPool.Retire`** is up to
+three requests: those not sent yet are not sent, and the object may be left revoked (or
+deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave,
 which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
 still sent on `Done`, with an `Err` of kind `StatusCancelled`. With a kmipkit_c older
 than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
