@@ -295,6 +295,10 @@ def test_what_is_nested_too_deep_is_not_added() -> None:
     for _ in range(63):
         deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
     assert Item.decode(deepest.encode()) == deepest
+    for _ in range(64):  # as deep as what is read; a message has less
+        deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
+    with pytest.raises(kmipkit.KmipLibraryError, match="deeper than 64 levels"):
+        deepest.encode()
     with pytest.raises(ValueError, match="nested too deep"):
         Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
 

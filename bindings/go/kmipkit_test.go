@@ -208,6 +208,16 @@ func TestItems(t *testing.T) {
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "negative "+encoding.String())
 	}
 
+	// As deep as what is read is made again for C; more is refused.
+	deepest := kmipkit.Structure(kmipkit.TagAttributeValue)
+	for range 127 {
+		deepest = kmipkit.Structure(kmipkit.TagAttributeValue, deepest)
+	}
+	_, err = deepest.DescribeNaming(&kmipkit.Naming{})
+	expect(t, err == nil, "128 levels are described")
+	_, err = kmipkit.Structure(kmipkit.TagAttributeValue, deepest).DescribeNaming(&kmipkit.Naming{})
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "129 levels are refused")
+
 	// Whether the options of a listener ask who connects for a certificate.
 	expect(t, (&kmipkit.ListenerOptions{}).VerifiesClients(), "verifies by default")
 	expect(t, !(&kmipkit.ListenerOptions{InsecureAcceptAnyone: true}).VerifiesClients(), "accepts anyone")

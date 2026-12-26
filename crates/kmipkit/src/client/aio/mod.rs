@@ -6,6 +6,8 @@ pub use pool::{Pool, PooledClient};
 
 use std::fmt;
 use std::mem::take;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use zeroize::Zeroizing;
@@ -43,6 +45,8 @@ pub struct Client {
     closed_tls: Option<crate::transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
+    /// Set when a message is given to the transport.
+    sent: Arc<AtomicBool>,
     /// Everything that is not the connection: the same as the synchronous
     /// client's.
     pub(crate) core: Core,
@@ -61,6 +65,14 @@ impl Client {
     async fn close_after_request(&mut self) {
         self.closed_tls = self.tls_details();
         self.close().await;
+    }
+
+    /// Says, from now on, whether something was sent: for the C library, which
+    /// drops a cancelled call and has to say it.
+    #[doc(hidden)]
+    pub fn watch_sent(&mut self) -> Arc<AtomicBool> {
+        self.sent = Arc::default();
+        Arc::clone(&self.sent)
     }
 
     /// Speaks `version` from now on, also over a connection opened later.
@@ -84,7 +96,7 @@ impl Client {
     /// The client cannot open the transport again: if the connection fails
     /// it reconnects nothing and repeats nothing. A client made by the
     /// builder does both. After a failure that leaves the connection in an
-    /// unknown state, or a call whose future was dropped before it ended,
+    /// unknown state, or a call whose future was dropped during its exchange,
     /// the client drops the transport and every later call fails: see
     /// [`Client::over`](crate::Client::over).
     pub fn over(transport: impl AsyncTransport + 'static, version: Version) -> Client {
@@ -105,6 +117,7 @@ impl Client {
             transport: Some(Box::new(transport)),
             closed_tls: None,
             connector: None,
+            sent: Arc::default(),
             core,
         }
     }
@@ -387,6 +400,9 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
+        // Whoever cancels a call of several requests can do it here, before
+        // each begins: an answer that is ready at once gives no other chance.
+        tokio::task::yield_now().await;
         let operation = crate::protocol::Enumerated::from(O::OPERATION);
         let begun = self.core.begun(&operation);
         let result = self.exchange(request, true, options).await;
@@ -419,6 +435,13 @@ impl Client {
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
+        let asked = self.core.ask_hook(message);
+        // A hook may cancel its request, which then has not left, whatever
+        // the hook said of it.
+        if self.core.hook.is_some() {
+            tokio::task::yield_now().await;
+        }
+        asked?;
         let outgoing = self.core.outgoing(message)?;
         let naming = self.core.naming_for(settings);
         // What the transport logs is about this call.
@@ -477,9 +500,6 @@ impl Client {
         naming: Option<&Naming>,
         limit: Option<Option<Duration>>,
     ) -> Result<Received, (transport::Error, bool)> {
-        // Whoever cancels this can do it here, before each message leaves:
-        // an answer that is ready at once gives no other chance between two.
-        tokio::task::yield_now().await;
         // The connection is out of the client while the exchange is under
         // way, and goes back only once the exchange ends in a known state.
         // If the future is dropped half way (a timeout, `select!`), the
@@ -522,6 +542,7 @@ impl Client {
                 false,
             ));
         }
+        self.sent.store(true, Ordering::Relaxed);
         let exchanged = match naming {
             Some(naming) => transport.exchange_naming(request, naming).await,
             None => transport.exchange_keeping_text(request).await,

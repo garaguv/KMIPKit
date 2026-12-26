@@ -159,7 +159,8 @@ pub unsafe extern "C" fn kmip_item_link(
 }
 
 /// The link an attribute says, whichever version it came in.
-fn link_of(item: &Ttlv) -> Option<Link> {
+fn link_of(item: *const kmip_item) -> Option<Link> {
+    let item = crate::item::given(item).ok()??;
     Version::ALL
         .into_iter()
         .rev()
@@ -174,11 +175,7 @@ fn link_of(item: &Ttlv) -> Option<Link> {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_link_type(attribute: *const kmip_item) -> u32 {
     guard_value(0, || {
-        // SAFETY: null or an item of the caller (kmipkit.h).
-        let Some(item) = (unsafe { attribute.as_ref() }) else {
-            return 0;
-        };
-        link_of(item).map_or(0, |link| link.link_type.value())
+        link_of(attribute).map_or(0, |link| link.link_type.value())
     })
 }
 
@@ -189,11 +186,7 @@ pub unsafe extern "C" fn kmip_item_link_type(attribute: *const kmip_item) -> u32
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_copy_linked_object(attribute: *const kmip_item) -> *mut c_char {
     guard_value(ptr::null_mut(), || {
-        // SAFETY: null or an item of the caller (kmipkit.h).
-        let Some(item) = (unsafe { attribute.as_ref() }) else {
-            return ptr::null_mut();
-        };
-        match link_of(item).map(|link| link.linked_object) {
+        match link_of(attribute).map(|link| link.linked_object) {
             Some(Identifier::Id(id) | Identifier::Reference(id) | Identifier::Name(id))
                 if !id.contains('\0') =>
             {

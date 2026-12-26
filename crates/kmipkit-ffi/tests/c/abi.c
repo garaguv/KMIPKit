@@ -1545,6 +1545,7 @@ struct written {
     /* The requests of the server still to come, and the answers to them. */
     int to_come;
     int replies;
+    bool too_much;
 };
 
 /* The same message in another encoding. */
@@ -1561,7 +1562,8 @@ static kmip_buffer rewritten(uint32_t from, const uint8_t *data, size_t len, uin
 static void written_exchange(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
 {
     struct written *written = user;
-    CHECK(len > 0 && request[0] == (written->encoding == KMIP_ENCODING_JSON ? '{' : '<'));
+    const int first[] = {0x42, '{', '<'};
+    CHECK(len > 0 && request[0] == first[written->encoding]);
     kmip_buffer_free(&written->kept);
     written->kept = rewritten(written->encoding, request, len, written->encoding);
     kmip_buffer ttlv = rewritten(written->encoding, request, len, KMIP_ENCODING_TTLV);
@@ -1583,10 +1585,15 @@ static bool written_limit(void *user, int64_t timeout_ms)
     return written->can_limit;
 }
 
-/* What the client sent last, as if the server sent it; then, the end. */
+/* What the client sent last, as if the server sent it; then, the end; or
+ * more than a message may have. */
 static void written_receive(void *user, kmip_reply *reply)
 {
     struct written *written = user;
+    if (written->too_much) {
+        kmip_reply_set(reply, one_byte, TOO_MANY);
+        return;
+    }
     if (written->to_come-- > 0) {
         kmip_reply_set(reply, written->kept.data, written->kept.len);
     }
@@ -1717,8 +1724,8 @@ static void test_message_extensions(void)
 
 static void test_transport_in_text(void)
 {
-    const uint32_t encodings[] = {KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
-    for (size_t i = 0; i < 2; i++) {
+    const uint32_t encodings[] = {KMIP_ENCODING_TTLV, KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
+    for (size_t i = 0; i < 3; i++) {
         struct received received = {0};
         struct written written = {.encoding = encodings[i], .handler = handler_for(&received)};
         written.kept = (kmip_buffer)KMIP_BUFFER_INIT;
@@ -1788,6 +1795,18 @@ static void test_transport_in_text(void)
         CHECK(kmip_client_serve(client, &written.handler, &how, &error) ==
               KMIP_STATUS_CONNECTION);
         CHECK(error != NULL && strstr(kmip_error_detail(error), "the tunnel is down") != NULL);
+        kmip_error_free(error);
+        error = NULL;
+        kmip_client_free(client);
+
+        /* A request over the limit fails as one that comes over TLS. */
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        written.too_much = true;
+        CHECK(kmip_client_serve(client, &written.handler, &how, &error) ==
+              KMIP_STATUS_INVALID_RESPONSE);
+        const kmip_error_values *values = kmip_error_get_values(error);
+        CHECK(values->ttlv_problem == KMIP_TTLV_PROBLEM_TOO_LARGE);
+        CHECK(values->ttlv_offset == (encodings[i] == KMIP_ENCODING_TTLV ? 4 : 16 << 20));
         kmip_error_free(error);
         kmip_client_free(client);
         kmip_buffer_free(&written.kept);
@@ -3816,7 +3835,18 @@ struct canceller {
     kmip_async_pool *pool;
     struct outcomes *of;
     int asked;
+    /* How many requests its hook was asked about, and which cancels: the
+     * first, or none. */
+    int judged;
+    bool hook_cancels;
+    int closed;
 };
+
+static void count_cancelled_close(void *user)
+{
+    struct canceller *canceller = user;
+    canceller->closed++;
+}
 
 static void cancel_and_answer(void *user, const uint8_t *request, size_t len,
                               kmip_async_reply *reply)
@@ -3825,7 +3855,9 @@ static void cancel_and_answer(void *user, const uint8_t *request, size_t len,
     (void)request;
     (void)len;
     canceller->asked++;
-    CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+    if (!canceller->hook_cancels) {
+        CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+    }
     kmip_item *payload = kmip_item_structure(KMIP_TAG_RESPONSE_PAYLOAD);
     kmip_item_add(payload, kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, "k"));
     kmip_item *revoked = went_well(KMIP_OPERATION_REVOKE, payload);
@@ -3840,34 +3872,46 @@ static void cancel_when_asked(void *user, const uint8_t *message, size_t len,
     struct canceller *canceller = user;
     (void)message;
     (void)len;
-    (void)verdict;
-    CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+    canceller->judged++;
+    if (canceller->hook_cancels) {
+        CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+    }
+    if (canceller->hook_cancels || canceller->judged > 1) {
+        OK(kmip_verdict_refuse(verdict, "not this one", &error));
+    }
 }
 
 /* Once it is cancelled, no other request of a retirement leaves, though the
- * answer to the first is there at once; nor one its hook cancelled. */
+ * answer to the first is there at once; nor one its hook cancelled. It ends as
+ * cancelled, whatever its hook says, nobody is told of a request that did not
+ * leave, and the transport, which had nothing under way, is not closed. */
 static void test_async_cancel_between_requests(void)
 {
     for (int hooked = 0; hooked < 2; hooked++) {
         struct outcomes outcomes;
         outcomes_start(&outcomes);
-        struct canceller canceller = {.of = &outcomes};
+        struct canceller canceller = {.of = &outcomes, .hook_cancels = hooked != 0};
+        struct told told = {0};
         kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
         transport.user = &canceller;
         transport.exchange = cancel_and_answer;
+        transport.close = count_cancelled_close;
         OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &canceller.pool, &error));
-        if (hooked) {
-            OK(kmip_async_pool_set_request_hook(canceller.pool, cancel_when_asked, &canceller,
-                                                &error));
-        }
+        OK(kmip_async_pool_set_request_hook(canceller.pool, cancel_when_asked, &canceller,
+                                            &error));
+        OK(kmip_async_pool_set_trace(canceller.pool, on_told, &told, &error));
         kmip_item *reason = kmip_item_revocation_reason(
             KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
         OK(kmip_async_retire(canceller.pool, "k", reason, KMIP_STATE_ACTIVE, on_outcome,
                              &outcomes, &error));
         kmip_item_free(reason);
         CHECK(outcome(&outcomes, 1) == KMIP_STATUS_CANCELLED);
+        CHECK(outcomes.nothing_was_sent == (hooked != 0));
+        CHECK(canceller.closed == 0 && kmip_async_pool_idle(canceller.pool) == 1);
         kmip_async_pool_free(canceller.pool);
-        CHECK(canceller.asked == (hooked ? 0 : 1));
+        CHECK(canceller.asked == (hooked ? 0 : 1) && canceller.judged == 1);
+        CHECK(told.requests == canceller.asked && told.responses == canceller.asked);
+        CHECK(canceller.closed == 1);
         outcomes_end(&outcomes);
     }
 }
@@ -4446,6 +4490,21 @@ static void test_profile_list_and_live_settings(void)
 /* The name of the keys the calls below must never create: tests/c.rs checks
  * that no request with it reached the server. */
 #define NEVER_SENT "abi-never-sent"
+
+/* Structures one inside another, so many levels; null if one is refused. */
+static kmip_item *nested(int levels)
+{
+    kmip_item *item = NULL;
+    for (int level = 0; level < levels; level++) {
+        kmip_item *outer = kmip_item_structure(KMIP_TAG_ATTRIBUTE_VALUE);
+        if (item != NULL && !kmip_item_add(outer, item)) {
+            kmip_item_free(outer);
+            return NULL;
+        }
+        item = outer;
+    }
+    return item;
+}
 
 /* The call is refused for an argument of the caller, with a message that
  * has `what`, and says that nothing was sent. */
@@ -5228,7 +5287,62 @@ static void test_attribute_names(void)
     CHECK(why != NULL && strstr(kmip_error_message(why), "unit") != NULL);
     CHECK(kmip_attributes_count(list) == 1);
     kmip_error_free(why);
+    /* So does a list that is null. */
+    limits.unit = KMIP_USAGE_LIMITS_UNIT_BYTE;
+    REFUSED_UNSENT(kmip_attributes_add_usage_limits(NULL, &limits, &error), "list of attributes");
     kmip_attributes_free(list);
+}
+
+static void never_asked(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    (void)request;
+    (void)len;
+    (void)reply;
+    (*(int *)user)++;
+}
+
+/* An item read with more levels than a message is sent with is made again
+ * level by level, as the bindings do, and described; a request with it fails
+ * before anything is sent, and says why. */
+static void test_deep_items(void)
+{
+    kmip_item *whole = nested(128);
+    CHECK(whole != NULL);
+    kmip_item *outer = kmip_item_structure(KMIP_TAG_ATTRIBUTE_VALUE);
+    CHECK(!kmip_item_add(outer, kmip_item_clone(whole)));
+    kmip_item_free(outer);
+    char *described = kmip_item_describe(whole);
+    CHECK(described != NULL);
+    kmip_string_free(described);
+    kmip_item_free(whole);
+
+    int asked = 0;
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &asked;
+    transport.exchange = never_asked;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    kmip_attributes *list = kmip_attributes_new();
+    kmip_item *deep = nested(70);
+    kmip_vendor_attribute vendor = KMIP_VENDOR_ATTRIBUTE_INIT;
+    vendor.vendor_identification = "x";
+    vendor.attribute_name = "y";
+    vendor.attribute_value = deep;
+    kmip_item *attribute = NULL;
+    OK(kmip_vendor_attribute_to_item(&vendor, &attribute, &error));
+    CHECK(kmip_attributes_add_item(list, attribute));
+    kmip_item_free(deep);
+    kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
+    request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
+    request.attributes = list;
+    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
+    kmip_error *why = NULL;
+    CHECK(kmip_create(client, &request, &created, &why) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(strstr(kmip_error_message(why), "nested deeper than 64 levels") != NULL);
+    CHECK(kmip_error_nothing_was_sent(why) && asked == 0);
+    kmip_error_free(why);
+    kmip_attributes_free(list);
+    kmip_client_free(client);
 }
 
 /* The structures of KMIP as structures of C (KMIP_TYPE_*): what the samples
@@ -5797,6 +5911,7 @@ int main(void)
     test_async_pool_request_hook();
     test_async_cancel();
     test_async_cancel_between_requests();
+    test_deep_items();
     test_async_answer_too_large();
     test_async_events_say_their_request();
     test_async_transport();

@@ -440,11 +440,13 @@ mod tests {
 
     use super::*;
     use crate::convert::{Context, get};
+    use crate::generated::query::kmip_query_response;
     use crate::item::{
         KMIP_ENCODING_TTLV, kmip_item_add, kmip_item_at_mut, kmip_item_clone, kmip_item_count,
         kmip_item_describe, kmip_item_encode, kmip_item_find, kmip_item_find_mut, kmip_item_free,
         kmip_item_integer, kmip_item_structure,
     };
+    use crate::operations::Structure;
 
     const LATIN_1: *const c_char = c"caf\xe9".as_ptr();
     const CONTEXT: Context = Context {
@@ -495,10 +497,10 @@ mod tests {
         }
     }
 
-    /// What is as deep as the encoder writes is added, and what is deeper is
-    /// refused; and a tree that a program made deeper all the same, adding in
-    /// an item inside another, is copied, read and freed without filling the
-    /// stack.
+    /// What is as deep as what is read is added, and what is deeper is refused,
+    /// though a message takes less; and a tree that a program made deeper all
+    /// the same, adding in an item inside another, is given to every function
+    /// that takes one, and freed, without filling the stack.
     #[test]
     fn an_item_is_not_nested_without_limit() {
         fn nested(levels: usize) -> *mut kmip_item {
@@ -511,17 +513,21 @@ mod tests {
                 }
             })
         }
-        let deepest = ttlv::Limits::default().max_depth;
+        let deepest = ttlv::Limits::DEEPEST;
         let test = move || {
             // SAFETY: items of this test, freed or given once.
             unsafe {
                 let whole = nested(deepest);
-                assert!(ttlv::encode(&*whole).is_ok());
+                assert!(ttlv::encode(&*whole).is_err());
+                let sent = nested(ttlv::Limits::default().max_depth);
+                assert!(ttlv::encode(&*sent).is_ok());
+                kmip_item_free(sent);
                 let mut list = kmip_attributes::default();
                 assert!(!kmip_attributes_add_item(&mut list, kmip_item_clone(whole)));
                 assert!(!kmip_attributes_add_raw(&mut list, kmip_item_clone(whole)));
                 assert!(kmip_attributes_add_item(&mut list, nested(deepest - 1)));
-                let outer = kmip_item_structure(Tag::KeyWrappingData.value());
+                // Whose items, those of a vendor, are copied as they are.
+                let outer = kmip_item_structure(Tag::ServerInformation.value());
                 assert!(!kmip_item_add(outer, whole));
                 let block = kmip_item_structure(Tag::KeyBlock.value());
                 assert!(kmip_item_add(block, nested(deepest - 1)));
@@ -540,6 +546,20 @@ mod tests {
                 assert!(kmip_item_describe(outer).is_null());
                 assert!(kmip_item_find(outer, tag).is_null());
                 assert!(kmip_item_find_mut(outer, tag).is_null());
+                assert_eq!(crate::structures::kmip_item_link_type(outer), 0);
+                assert!(crate::structures::kmip_item_copy_linked_object(outer).is_null());
+                let mut version = 0;
+                assert!(!crate::structures::kmip_item_get_protocol_version(
+                    outer,
+                    &mut version
+                ));
+                let mut answer = kmip_query_response::empty();
+                answer.size = size_of_val(&answer);
+                answer.server_information = outer;
+                let mut detected = ptr::null_mut();
+                let status =
+                    crate::detect::kmip_profile_identify(&answer, &mut detected, ptr::null_mut());
+                assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
                 assert!(item::required(outer).is_err());
                 let mut bytes = memory::kmip_buffer::EMPTY;
                 let status =

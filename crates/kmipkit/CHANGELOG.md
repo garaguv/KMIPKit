@@ -24,6 +24,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- An asynchronous call lets other tasks run before each of its requests, and after its
+  request hook: one that is dropped there (a hook that cancels it, a `retire` between two
+  requests) sends nothing more, even when every answer is ready at once.
 - A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
   `Configuration` error that names it. It failed as the system said, or as a
   connection refused.

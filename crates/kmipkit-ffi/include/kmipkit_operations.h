@@ -4780,8 +4780,9 @@ static inline void kmip_message_extension_free(kmip_message_extension *value)
  * and kmip_attributes_get_<name> reads the first one: false if the list
  * has none, or has it as another type (kmip_attributes_get gives its
  * item). A text is copied by kmip_attributes_copy_<name>, for the caller
- * to free with kmip_string_free. A list that could not be added something
- * is not sent, as kmip_attributes_add_integer says.
+ * to free with kmip_string_free. What cannot be added leaves the list as
+ * it was, and a request is sent without it: look at the answer, as
+ * kmip_attributes_add_integer says. Of a structure, the error says why.
  */
 
 /**
@@ -4810,7 +4811,8 @@ static inline kmip_status kmip_attributes_add_alternative_name(
     kmip_attributes *attributes, const kmip_alternative_name *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_alternative_name_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_alternative_name_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -4855,7 +4857,8 @@ static inline kmip_status kmip_attributes_add_application_specific_information(
     kmip_attributes *attributes, const kmip_application_specific_information *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_application_specific_information_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_application_specific_information_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -5575,7 +5578,8 @@ static inline kmip_status kmip_attributes_add_cryptographic_domain_parameters(
     kmip_attributes *attributes, const kmip_cryptographic_domain_parameters *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_cryptographic_domain_parameters_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_cryptographic_domain_parameters_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -5620,7 +5624,8 @@ static inline kmip_status kmip_attributes_add_cryptographic_parameters(
     kmip_attributes *attributes, const kmip_cryptographic_parameters *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_cryptographic_parameters_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_cryptographic_parameters_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -5691,7 +5696,8 @@ static inline kmip_status kmip_attributes_add_deactivation_reason(
     kmip_attributes *attributes, const kmip_deactivation_reason *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_deactivation_reason_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_deactivation_reason_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -5755,7 +5761,8 @@ static inline kmip_status kmip_attributes_add_digest(
     kmip_attributes *attributes, const kmip_digest *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_digest_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_digest_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -5891,7 +5898,8 @@ static inline kmip_status kmip_attributes_add_key_value_location(
     kmip_attributes *attributes, const kmip_key_value_location *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_key_value_location_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_key_value_location_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -5974,7 +5982,8 @@ static inline kmip_status kmip_attributes_add_link(
     kmip_attributes *attributes, const kmip_link *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_link_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_link_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -6685,7 +6694,8 @@ static inline kmip_status kmip_attributes_add_random_number_generator(
     kmip_attributes *attributes, const kmip_rng_parameters *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_rng_parameters_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_rng_parameters_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK) {
         /* The same fields, with the tag of the attribute. */
         kmip_item *own = kmip_item_structure(KMIP_TAG_RANDOM_NUMBER_GENERATOR);
@@ -6723,7 +6733,8 @@ static inline kmip_status kmip_attributes_add_revocation_reason(
     kmip_attributes *attributes, const kmip_revocation_reason *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_revocation_reason_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_revocation_reason_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -6840,7 +6851,8 @@ static inline kmip_status kmip_attributes_add_rotate_name(
     kmip_attributes *attributes, const kmip_rotate_name *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_rotate_name_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_rotate_name_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -7031,7 +7043,8 @@ static inline kmip_status kmip_attributes_add_usage_limits(
     kmip_attributes *attributes, const kmip_usage_limits *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_usage_limits_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_usage_limits_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -7059,7 +7072,8 @@ static inline kmip_status kmip_attributes_add_x509_certificate_identifier(
     kmip_attributes *attributes, const kmip_x509_certificate_identifier *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_x509_certificate_identifier_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_x509_certificate_identifier_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -7087,7 +7101,8 @@ static inline kmip_status kmip_attributes_add_x509_certificate_issuer(
     kmip_attributes *attributes, const kmip_x509_certificate_issuer *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_x509_certificate_issuer_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_x509_certificate_issuer_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
@@ -7115,7 +7130,8 @@ static inline kmip_status kmip_attributes_add_x509_certificate_subject(
     kmip_attributes *attributes, const kmip_x509_certificate_subject *value, kmip_error **error)
 {
     kmip_item *item = NULL;
-    kmip_status status = kmip_x509_certificate_subject_to_item(value, &item, error);
+    /* Without a list it is not made, and the error says it. */
+    kmip_status status = kmip_x509_certificate_subject_to_item(value, attributes == NULL ? NULL : &item, error);
     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }

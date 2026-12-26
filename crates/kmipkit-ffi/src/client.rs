@@ -2127,7 +2127,7 @@ pub unsafe extern "C" fn kmip_client_version(client: *mut kmip_client) -> u32 {
 }
 
 /// The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-/// for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_details`.
+/// for `kmip_client_copy_tls_detail`.
 pub const KMIP_TLS_DETAIL_VERSION: u32 = 1;
 /// The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
 pub const KMIP_TLS_DETAIL_CIPHER_SUITE: u32 = 2;
@@ -2708,9 +2708,9 @@ impl Responder for Foreign {
         })?;
         request
             .map(|request| {
-                let request = self.carried.whole(request)?;
-                let encoding = self.carried.encoding;
-                encoding.read(request, &Limits::default(), &self.serving)
+                let (encoding, limits) = (self.carried.encoding, Limits::default());
+                let request = request.map_err(|_| encoding.request_over_limit(&limits))?;
+                encoding.read(request, &limits, &self.serving)
             })
             .transpose()
     }

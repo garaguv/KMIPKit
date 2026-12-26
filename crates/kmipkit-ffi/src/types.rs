@@ -165,7 +165,11 @@ pub unsafe extern "C" fn kmip_type_to_item(
 ) -> kmip_status {
     guard(error, || {
         if item.is_null() {
-            return Err(Failure::argument("item is required"));
+            // The functions of the header that add a structure to a list of
+            // attributes give no place when the list is null.
+            return Err(Failure::argument(
+                "the place for the item, or the list of attributes to add it to, is required",
+            ));
         }
         let made = dispatch(structure_type, ToItem(structure))??;
         // SAFETY: the caller gave a place for one pointer.

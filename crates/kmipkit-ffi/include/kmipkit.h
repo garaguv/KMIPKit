@@ -1144,7 +1144,9 @@ kmip_item *kmip_item_name_reference(uint32_t tag, const char *text);
  * checked once: `ok &= kmip_item_add(p, kmip_item_integer(...))`. It is not
  * if either is null (`kmip_item_text` returns null for a text that is not
  * UTF-8, for example), if `parent` is not a structure, or, from 1.4.0 on, if
- * `child` would then be nested deeper than an item can be sent (64 levels).
+ * `child` would then be nested deeper than 128 levels, the most an item is
+ * read with. (A message is sent with 64 at most: a request with more fails
+ * before anything is sent.)
  * `parent` stays as it was, and is sent without `child`: look at the answer.
  * The logs say, as a warning, what was not added and why.
  */
@@ -1189,7 +1191,8 @@ const kmip_item *kmip_item_child(const kmip_item *item, uint32_t tag);
 
 /**
  * The first item with tag `tag` anywhere inside `item` (or `item`
- * itself), looking in depth and in order; null if there is none.
+ * itself), looking in depth and in order; null if there is none, or if
+ * `item` is nested deeper than 128 levels.
  */
 const kmip_item *kmip_item_find(const kmip_item *item, uint32_t tag);
 
@@ -1203,9 +1206,10 @@ kmip_item *kmip_item_at_mut(kmip_item *item, size_t index);
 
 /**
  * What `kmip_item_find` finds, in an item the caller owns, to change it
- * (`kmip_item_add`); null if there is none. It belongs to `item` and is
- * not freed. It lasts until a structure that holds it is next changed:
- * adding to one may move its items, so find it again after that.
+ * (`kmip_item_add`); null if there is none, or if `item` is nested deeper
+ * than 128 levels. It belongs to `item` and is not freed. It lasts until a
+ * structure that holds it is next changed: adding to one may move its items,
+ * so find it again after that.
  */
 kmip_item *kmip_item_find_mut(kmip_item *item, uint32_t tag);
 
@@ -1265,7 +1269,8 @@ kmip_bytes kmip_item_get_bytes(const kmip_item *item);
  * line (a line break in a text is written `\n`, a backslash `\\`), the
  * bytes of a Byte String or a Big Integer hidden, and so is a password or
  * what else a credential holds. For the caller to free with
- * `kmip_string_free`.
+ * `kmip_string_free`. Null if `item` is null, or nested deeper than 128
+ * levels.
  */
 char *kmip_item_describe(const kmip_item *item);
 
@@ -1434,7 +1439,7 @@ kmip_status kmip_item_decode_with(
 /**
  * `kmip_item_describe` with the items and values of the products in
  * `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
- * caller to free with `kmip_string_free`. Null if `names` has a product
+ * caller to free with `kmip_string_free`. Null also if `names` has a product
  * the library does not know.
  */
 char *kmip_item_describe_naming(const kmip_item *item, const kmip_naming *names);
@@ -3318,7 +3323,7 @@ uint32_t kmip_client_version(kmip_client *client);
 
 /**
  * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
- * for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_details`.
+ * for `kmip_client_copy_tls_detail`.
  */
 #define KMIP_TLS_DETAIL_VERSION 1u
 
@@ -4206,11 +4211,16 @@ size_t kmip_async_pool_in_flight(const kmip_async_pool *pool_pointer);
  *
  * Each still has its completion function called, once and on the thread of
  * the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer
- * arrived first. If it was still waiting for a connection nothing was sent
- * (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
- * connection is closed, and the next request opens another.
- * **Nothing is undone in the server**, which may have done the request, or
- * be doing it. Over a `kmip_async_transport` it is closed, and the pool sends no more.
+ * arrived first. If nothing of it had been sent (it was waiting for a
+ * connection, or its request hook was being asked), nothing is
+ * (`kmip_error_nothing_was_sent`), and a connection it had may stay in the pool.
+ * If its answer had not come, the exchange is abandoned: its connection is
+ * closed before that function is called, and the next request opens another;
+ * over a `kmip_async_transport`, the pool sends no more. Of a
+ * `kmip_async_retire`, the requests not sent yet are not sent; between two of
+ * them the connection stays too.
+ * **Nothing is undone in the server**, which may have done what was sent, or
+ * be doing it.
  *
  * It does not wait, and may be called from any thread, a completion function
  * included, and while `kmip_async_pool_free` waits, if a request with this

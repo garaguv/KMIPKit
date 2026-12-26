@@ -79,12 +79,13 @@ test('items are built and read, and a child is a copy', () => {
   assert.deepEqual([inner.length, outer.at(0)!.length], [3, 2]);
   const length = Item.integer(Tag.TAG_LENGTH, 12);
   assert.equal(Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS, length, length).length, 2);
-  // What is nested deeper than a message can be is not added.
+  // What is nested deeper than what is read is not added; a message has less.
   let deepest = Item.structure(Tag.ATTRIBUTE_VALUE);
-  for (let level = 1; level < 64; level += 1) {
+  for (let level = 1; level < 128; level += 1) {
+    if (level === 64) assert.ok(Item.decode(deepest.encode()).equals(deepest));
     deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest);
   }
-  assert.ok(Item.decode(deepest.encode()).equals(deepest));
+  assert.throws(() => deepest.encode(), /deeper than 64 levels/);
   assert.throws(() => Item.structure(Tag.ATTRIBUTE_VALUE, deepest), /nested too deep/);
   assert.equal(length.value, 12);
   assert.throws(() => length.add(Item.integer(Tag.TAG_LENGTH, 1)));

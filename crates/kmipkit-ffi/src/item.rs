@@ -62,10 +62,11 @@ fn within(item: &Ttlv, levels: usize) -> bool {
     levels > 0 && (item.children().iter()).all(|child| within(child, levels - 1))
 }
 
-/// Why `child` cannot be put in a structure: `None` if it can.
+/// Why `child` cannot be put in a structure: `None` if it can. The limit is
+/// the one of what is read, for an item that was read to be made again: what
+/// is sent is refused by the encoder, over the 64 levels of a message.
 pub(crate) fn unfit(child: &Ttlv) -> Option<&'static str> {
-    let deepest = Limits::default().max_depth;
-    (!within(child, deepest - 1)).then_some("it would be nested deeper than can be sent")
+    (!within(child, Limits::DEEPEST - 1)).then_some("it would be nested deeper than 128 levels")
 }
 
 /// Why an item could not be added, when it was null.
@@ -268,7 +269,9 @@ pub unsafe extern "C" fn kmip_item_name_reference(tag: u32, text: *const c_char)
 /// checked once: `ok &= kmip_item_add(p, kmip_item_integer(...))`. It is not
 /// if either is null (`kmip_item_text` returns null for a text that is not
 /// UTF-8, for example), if `parent` is not a structure, or, from 1.4.0 on, if
-/// `child` would then be nested deeper than an item can be sent (64 levels).
+/// `child` would then be nested deeper than 128 levels, the most an item is
+/// read with. (A message is sent with 64 at most: a request with more fails
+/// before anything is sent.)
 /// `parent` stays as it was, and is sent without `child`: look at the answer.
 /// The logs say, as a warning, what was not added and why.
 ///
@@ -376,7 +379,8 @@ fn find(item: &kmip_item, tag: u32) -> Option<&kmip_item> {
 }
 
 /// The first item with tag `tag` anywhere inside `item` (or `item`
-/// itself), looking in depth and in order; null if there is none.
+/// itself), looking in depth and in order; null if there is none, or if
+/// `item` is nested deeper than 128 levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_find(item: *const kmip_item, tag: u32) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
@@ -418,9 +422,10 @@ pub unsafe extern "C" fn kmip_item_at_mut(item: *mut kmip_item, index: usize) ->
 }
 
 /// What `kmip_item_find` finds, in an item the caller owns, to change it
-/// (`kmip_item_add`); null if there is none. It belongs to `item` and is
-/// not freed. It lasts until a structure that holds it is next changed:
-/// adding to one may move its items, so find it again after that.
+/// (`kmip_item_add`); null if there is none, or if `item` is nested deeper
+/// than 128 levels. It belongs to `item` and is not freed. It lasts until a
+/// structure that holds it is next changed: adding to one may move its items,
+/// so find it again after that.
 ///
 /// # Safety
 /// `item` is null or an item the caller owns.
@@ -581,7 +586,8 @@ pub unsafe extern "C" fn kmip_item_get_bytes(item: *const kmip_item) -> kmip_byt
 /// line (a line break in a text is written `\n`, a backslash `\\`), the
 /// bytes of a Byte String or a Big Integer hidden, and so is a password or
 /// what else a credential holds. For the caller to free with
-/// `kmip_string_free`.
+/// `kmip_string_free`. Null if `item` is null, or nested deeper than 128
+/// levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_describe(item: *const kmip_item) -> *mut c_char {
     guard_pointer(|| Some(memory::owned_text(&codec::describe(given(item).ok()??))))
@@ -921,7 +927,7 @@ pub unsafe extern "C" fn kmip_item_decode_with(
 
 /// `kmip_item_describe` with the items and values of the products in
 /// `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
-/// caller to free with `kmip_string_free`. Null if `names` has a product
+/// caller to free with `kmip_string_free`. Null also if `names` has a product
 /// the library does not know.
 ///
 /// # Safety
