@@ -515,17 +515,17 @@ pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
     cipher_suite: *mut *mut c_char,
     group: *mut *mut c_char,
 ) -> bool {
-    let places = [
-        (version, client::KMIP_TLS_DETAIL_VERSION),
-        (cipher_suite, client::KMIP_TLS_DETAIL_CIPHER_SUITE),
-        (group, client::KMIP_TLS_DETAIL_GROUP),
-    ];
-    let places = places.into_iter().filter(|(place, _)| !place.is_null());
-    for (place, _) in places.clone() {
-        // SAFETY: the caller gave a place for a pointer.
-        unsafe { place.write(std::ptr::null_mut()) };
-    }
     guard_value(false, || {
+        let places = [
+            (version, client::KMIP_TLS_DETAIL_VERSION),
+            (cipher_suite, client::KMIP_TLS_DETAIL_CIPHER_SUITE),
+            (group, client::KMIP_TLS_DETAIL_GROUP),
+        ];
+        let places = places.into_iter().filter(|(place, _)| !place.is_null());
+        for (place, _) in places.clone() {
+            // SAFETY: the caller gave a place for a pointer.
+            unsafe { place.write(std::ptr::null_mut()) };
+        }
         let Ok(pool) = pool(pool_pointer) else {
             return false;
         };
