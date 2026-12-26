@@ -40,7 +40,8 @@ used instead. On Linux the archive's library uses the system's OpenSSL 3
 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in
 `PATH` when the program runs. `cmake --install` does not install the C
 library: for an installed binding, install the C library too (below).
-`kmipkit::openssl_version()` says which OpenSSL the program runs with.
+`kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS
+140](../fips.md) says how to run it with a FIPS provider.
 `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for
 [crypto-agility](agility.md), and for the core's library.
 

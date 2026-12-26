@@ -237,7 +237,8 @@ The feature `vendored-openssl` builds OpenSSL from source (the version
 `Cargo.lock` pins) and links it into the library, instead of linking the
 system's. The library then needs no OpenSSL where it runs; the build needs
 Perl rather than OpenSSL's headers. The price: a fix of
-OpenSSL reaches the program only through a new build of the library. The
+OpenSSL reaches the program only through a new build of the library. To run
+with a FIPS provider: [FIPS 140](../fips.md). The
 macOS and Windows archives of a release are built this way, the Linux ones
 are not
 ([why](../releases.md#openssl-in-the-prebuilt-libraries)).

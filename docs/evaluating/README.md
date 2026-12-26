@@ -15,6 +15,7 @@ reading; nothing is a plan.
 | [Security](security.md) | Application security: threat model, attack surface, fuzzing, `unsafe`, CI checks |
 | [Stack](stack.md) | Application security: how much of the caller's stack a call uses, measured |
 | [Supply chain](supply-chain.md) | Application security, architecture: the dependency tree, building and verifying |
+| [Preparing an audit](audits.md) | Compliance: what PCI DSS, NIS2, DORA, ISO 27002 and the ENS ask, what the library gives and what stays with you; the Cyber Resilience Act |
 | [Licensing](licensing.md) | Legal, open-source office: licences, notices, patents, cryptography |
 | [Governance](governance.md) | Third-party risk: maintainer, releases, stability, support, privacy |
 
@@ -164,7 +165,7 @@ the current state is described.
 |---|---|
 | A release, a tag | 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0). Before it, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
 | Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
-| Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has `SHA256SUMS`, a build provenance attestation signed by GitHub and an SBOM (the two editor plugins, after 1.2.0); PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. No SLSA level is claimed. [Supply chain](supply-chain.md#known-gaps) |
+| Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has `SHA256SUMS`, a build provenance attestation signed by GitHub and an SBOM (the two editor plugins, after 1.2.0); PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. SLSA Build L2 by the project's own reading. [Supply chain](supply-chain.md#slsa) |
 | A second maintainer; an organisation; adopters | None named. [Governance](governance.md#who-maintains-it) |
 | Review of every change by a second person | No. Contributions come as pull requests that the maintainer reviews; the maintainer's own commits go to `main` directly, which is not protected yet beyond a check of branch names on pull requests. [Governance](governance.md#how-changes-are-made) |
 | Stable or long-term-support branches, backports | None. A release can be stabilised on a `release/` branch (a freeze: fixes, documentation and release preparation only) and a published version fixed from its tag on a `hotfix/` branch, both protected; no long-lived line exists. [Branching](../branching.md) |
@@ -172,7 +173,7 @@ the current state is described.
 | A support contract, response times | None. [Governance](governance.md#support) |
 | An external security audit, a bug bounty | None. [Security](security.md#known-gaps) |
 | A record of vulnerabilities handled | None yet to show. |
-| FIPS validation, or tests with OpenSSL's FIPS provider | None. |
+| FIPS 140 validation | None: the module is OpenSSL's. Tests with its FIPS provider, on Linux; what is not an approved service. [FIPS 140](../fips.md) |
 | A statement of conformance to a KMIP profile | None; the OASIS test cases are the evidence. [Adoption](adoption.md#what-it-is-and-what-it-is-not) |
 | More than two real servers tested | Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](../interop/README.md) |
 | Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server | None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML. |
@@ -192,7 +193,7 @@ for a line above:
 | What the library links | `cargo tree -p kmipkit -e normal --locked` |
 | The licence of each crate | `cargo tree -p kmipkit-ffi -e normal --locked --prefix none --format "{p} {l}"` |
 | That the library has no `unsafe` | `grep -rn "unsafe" crates/kmipkit/src` (only two comments, which say it has none), and `unsafe_code = "forbid"` in `Cargo.toml` |
-| Every use of cryptographic code | `grep -rn "openssl::" crates/kmipkit/src` |
+| Every use of cryptographic code | `grep -rn "openssl::" crates/*/src`; Java and .NET hash the long messages they sign ([licensing](licensing.md#cryptography-for-an-export-or-compliance-review)) |
 | That nothing is typed by hand that should be generated | `cargo xtask check`, `cargo xtask codegen --check`, `cargo xtask ffi --check` |
 | That it works on your system | `cargo test --workspace --locked` |
 | Who wrote it, and when | `git shortlog -sn`, `git log --reverse --format=%ad --date=short` |
