@@ -20,7 +20,10 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -100,6 +103,38 @@ class CheckTest {
                 assertEquals("could not connect, or the connection was lost",
                     answer.outcome().connections().get(1).error());
             }
+            // A function gives the connection of each check: the host, and whether there is one.
+            String secret = "hunter2";
+            List<Callable<Connection>> turns = List.of(() -> gone, () -> kms, () -> {
+                throw new IllegalStateException(secret);
+            });
+            AtomicInteger calls = new AtomicInteger();
+            AtomicInteger ended = new AtomicInteger();
+            CountDownLatch slow = new CountDownLatch(1);
+            store.checkWith("gone", () -> {
+                int turn = calls.getAndIncrement();
+                if (turn < turns.size()) {
+                    return turns.get(turn).call();
+                }
+                slow.countDown();
+                Thread.sleep(500);
+                ended.incrementAndGet();
+                return kms;
+            });
+            // Not what the program says of it: that is its own.
+            for (String error : new String[] {"could not connect, or the connection was lost", null,
+                "the connection's settings are not valid"}) {
+                CheckAnswer answer = central.check(ASKED, "client", LONG).get(0);
+                assertEquals(error, answer.outcome().connections().get(1).error());
+                assertFalse(answer.toString().contains(secret));
+            }
+            // Replaced while it runs: that waits, and it is called no more.
+            central.check(ASKED, "client", Duration.ofMillis(100));
+            assertTrue(slow.await(10, TimeUnit.SECONDS));
+            assertEquals(0, ended.get());
+            store.checkWith("gone", gone);
+            assertEquals(1, ended.get());
+
             assertEquals(List.of(), central.check(ASKED, "nobody", Duration.ZERO));
 
             AgilityException invalid = assertThrows(AgilityException.class,

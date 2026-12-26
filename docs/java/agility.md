@@ -799,6 +799,43 @@ try (Store store = Store.of(Source.kmip(new Connection(kms), List.of("payments")
 }
 ```
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (a `Callable<Connection>`) that returns
+the `Connection`. `Source.kmip`, `Source.central` and `store.checkWith` take
+it. The store calls it for each connection it opens. From 1.5.0 on; it needs
+`kmipkit_agility_c` 1.5.0.
+
+```java
+// The password that is in the file when the store connects.
+Store store = Store.of(Source.kmip(
+    () -> new Connection(new ClientOptions().host("kms.example.com")
+        .caFile(Path.of("ca.pem")).certificateFile(Path.of("client.pem")).keyFile(Path.of("client.key"))
+        .credential("payments", java.nio.file.Files.readString(Path.of("/run/secrets/kms-password")).strip())),
+    List.of("payments")));
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it throws**, or returns null, it is as if the server could not be
+  reached: the first `guard()` throws `AgilityException` with `UNAVAILABLE`,
+  and later `whenUnavailable` says what happens. The message of the exception
+  is in that error and in the logs, so it must have no password. A central
+  server is never told it.
+- **It has to return.** The store waits for it, and so do `refresh()`,
+  `close()` and the `checkWith` that replaces it. The `timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `refresh()`, `guard()` and
+  `checkWith()` throw `AgilityException` with `INVALID_ARGUMENT`, and `close()`
+  throws `IllegalStateException`.
+- The copies the library makes of a password are wiped. A `String` of Java
+  cannot be ([secrets](../secrets.md)).
+
 A folder, changed while the program runs
 ([`StoreExample.java`](../../bindings/java-agility/examples/StoreExample.java)):
 
