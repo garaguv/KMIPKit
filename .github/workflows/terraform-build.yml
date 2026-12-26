@@ -170,6 +170,8 @@ jobs:
           set -euo pipefail
           mkdir unpacked
           python3 -m zipfile -e built/terraform/*.zip unpacked
+          # MPL-2.0, 3.2: who has the program is told where the source is.
+          grep 'https://proxy.golang.org/github.com/hashicorp/terraform-plugin-framework/@v/' unpacked/LICENSE-third-party.txt
           program="$(find "$PWD/unpacked" -name 'terraform-provider-kmip_v*')"
           chmod +x "$program"
           if [ "$RUNNER_OS" = Windows ]; then program="$(cygpath -m "$program")"; fi

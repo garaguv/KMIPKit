@@ -138,7 +138,10 @@ package has:
   and what they bring). HashiCorp's own, all but `go-hclog` (MIT), are under
   the Mozilla Public License 2.0, a copyleft licence that covers their files;
   they are used unchanged. All the modules are in
-  `bindings/go-terraform/go.mod` and in the SBOM of the release.
+  `bindings/go-terraform/go.mod` and in the SBOM of the release. Its section
+  3.2 asks who gives the program to say where the source of those files is:
+  `LICENSE-third-party.txt`, in the zip of each platform after 1.3.0, has the
+  licence of every Go module and the address of its source.
 - **The [image for Kubernetes](../kubernetes.md)** has some two hundred crates
   under the licences `deny.toml` allows; their texts are in the image, in
   `LICENSE-third-party.txt`.

@@ -13,6 +13,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The zip has `LICENSE-third-party.txt`: the licence of each Go module inside the program and
+  the address of its source, as the Mozilla Public License 2.0 of HashiCorp's asks.
 - The documentation of `id` says that it is the private key's only for `kmip_key_pair`.
 - A *State* that the server gives and cannot be read is said with a warning, in the
   resources and in `kmip_object`: the object may have been revoked outside Terraform.
