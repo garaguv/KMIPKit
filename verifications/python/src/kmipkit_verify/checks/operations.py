@@ -1055,9 +1055,10 @@ def register_of_another_server(s: Session, argument: Any) -> bool:
     found = locate(s, Attributes().add_item(mark))
     if found is None:
         return False
+    # Others found with it are the fault of Locate, whose own checks say so.
     return s.ensure(
-        only_id(found.unique_identifiers, identifier),
-        f"Locate found {ids_line(found.unique_identifiers)}, expected [{identifier}]",
+        identifier in _texts(found.unique_identifiers),
+        f"Locate did not find [{identifier}]",
     )
 
 

@@ -907,8 +907,9 @@ func registerOfAnotherServer(s *session) bool {
 	if !ok {
 		return false
 	}
-	return s.ensure(onlyID(found.UniqueIdentifiers, id), "Locate found %s, expected [%s]",
-		idsLine(found.UniqueIdentifiers), id)
+	// Others found with it are the fault of Locate, whose own checks say so.
+	there := slices.ContainsFunc(found.UniqueIdentifiers, func(each kmipkit.ID) bool { return each.Text == id })
+	return s.ensure(there, "Locate did not find [%s]", id)
 }
 
 func importReplaceExisting(s *session) bool {

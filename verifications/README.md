@@ -330,10 +330,10 @@ Three servers have been verified
 same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
 run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
 program of Node.js came after: it has met Cosmian KMS alone, [every night](#every-night),
-where the eight said the same on 2026-12-24.
+where the eight said the same on 2026-12-26.
 
-- **Cosmian KMS 5.30.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3798
-  checks, 1880 pass the standard way and 833 more only the flexible way, 443
+- **Cosmian KMS 5.30.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3804
+  checks, 1886 pass the standard way and 833 more only the flexible way, 443
   are refused, 4 are library errors, 332 wrong results and 306 not in the
   version (most of them, of KMIP 3.0). Over JSON almost every check passes
   only the flexible way, because the server refuses masks by name.
