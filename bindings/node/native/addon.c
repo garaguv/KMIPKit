@@ -160,7 +160,8 @@ struct callback {
     struct environment *owner;
     uint32_t id;
     /* For a request hook: kmip_verdict_refuse, called when JavaScript is
-     * gone, so that no request leaves without having been judged. */
+     * gone, so that no request leaves without having been judged. For the
+     * transport of a pool: kmip_async_reply_fail, for the answers it owes. */
     void *refuse;
 };
 
@@ -177,6 +178,7 @@ static void notice(struct callback *callback, int kind, const char *types, int c
                    const value *arguments, const struct flat *flat);
 static int64_t ask(struct callback *callback, int kind, const char *types, int count,
                    const value *arguments, int64_t failure);
+static bool owe(struct callback *callback, void *reply);
 
 #include "calls.h"
 
@@ -195,6 +197,14 @@ struct block {
     _Alignas(16) unsigned char bytes[];
 };
 
+/* An answer that JavaScript was asked for without a thread that waits: if it
+ * ends without having given it, the library is told that there is none. */
+struct owed {
+    void *reply;
+    void *fail;
+    struct owed *next;
+};
+
 struct environment {
     mutex lock;
     /* Every answer to a thread that waits, and the end. */
@@ -206,6 +216,7 @@ struct environment {
      * gone, left them: the last one that ends frees it. */
     int running;
     struct block *left;
+    struct owed *owed;
     napi_threadsafe_function queue;
     napi_ref dispatcher;
     /* What keeps the event loop alive. Only the thread of JavaScript. */
@@ -529,14 +540,7 @@ static bool leave_message(struct message *message) {
     return last;
 }
 
-/* Tells JavaScript and does not wait: what is lent for the call is copied.
- *
- * shortcut: an exchange of an asynchronous pool (kmip_async_transport.exchange)
- * told to a JavaScript that has ended, or that ends before it answers, gets
- * no reply, and its request waits for its time (120 seconds, or for ever with
- * -1). Keep kmip_async_reply_fail on the callback, as `refuse` is, and call it
- * here, in `deliver` without `env` and in `close_environment`, if a worker
- * that ends with such a pool must fail its requests at once. */
+/* Tells JavaScript and does not wait: what is lent for the call is copied. */
 static void notice(struct callback *callback, int kind, const char *types, int count,
                    const value *arguments, const struct flat *flat) {
     struct environment *owner = callback->owner;
@@ -598,6 +602,48 @@ static void notice(struct callback *callback, int kind, const char *types, int c
         message = NULL;
     unlock(&owner->lock);
     if (message != NULL) free_message(message);
+}
+
+/* Fails the answers of `owed`, which it frees. */
+static void fail_owed(struct owed *owed) {
+    while (owed != NULL) {
+        struct owed *next = owed->next;
+        ((void (*)(kmip_async_reply *, const char *))owed->fail)(
+            owed->reply, "the program that carries the messages has ended");
+        free(owed);
+        owed = next;
+    }
+}
+
+/* Whether JavaScript, which is about to be told of `reply`, will answer it or
+ * have it failed when it ends. If not, it has failed already. */
+static bool owe(struct callback *callback, void *reply) {
+    struct environment *owner = callback->owner;
+    struct owed *owed = calloc(1, sizeof *owed);
+    /* Told all the same: it fails when its time passes, as without this. */
+    if (owed == NULL) return true;
+    owed->reply = reply;
+    owed->fail = callback->refuse;
+    lock(&owner->lock);
+    bool closed = owner->closed;
+    if (!closed) {
+        owed->next = owner->owed;
+        owner->owed = owed;
+    }
+    unlock(&owner->lock);
+    if (closed) fail_owed(owed);
+    return !closed;
+}
+
+/* JavaScript answers `reply`. */
+static void settle(struct environment *owner, const void *reply) {
+    lock(&owner->lock);
+    struct owed **at = &owner->owed;
+    while (*at != NULL && (*at)->reply != reply) at = &(*at)->next;
+    struct owed *found = *at;
+    if (found != NULL) *at = found->next;
+    unlock(&owner->lock);
+    free(found);
 }
 
 /* Asks JavaScript and waits for its answer, during which the arguments are
@@ -747,6 +793,10 @@ static napi_value js_call(napi_env env, napi_callback_info info) {
     memset(&result, 0, sizeof result);
     const struct function *function = read_call(env, given, &address, arguments);
     if (function == NULL) return NULL;
+    /* In the same call: a worker may be terminated between two. */
+    if (function->call == call_kmip_async_reply_set ||
+        function->call == call_kmip_async_reply_fail)
+        settle(owner, arguments[0].p);
     on_javascript = true;
     function->call(address, arguments, &result);
     on_javascript = false;
@@ -1019,8 +1069,11 @@ static void close_environment(void *data) {
     struct environment *owner = data;
     lock(&owner->lock);
     owner->closed = true;
+    struct owed *owed = owner->owed;
+    owner->owed = NULL;
     wake_all(&owner->answered);
     unlock(&owner->lock);
+    fail_owed(owed);
     release_environment(owner);
 }
 

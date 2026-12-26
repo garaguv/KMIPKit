@@ -513,6 +513,9 @@ fn callback(
                 }
                 None => "NULL",
             };
+            if name == "kmip_async_transport.exchange" {
+                out.push_str("    if (!owe(user, a2)) return;\n");
+            }
             let _ = writeln!(
                 out,
                 "    notice(user, {kind}, \"{letters}\", {count}, {arguments}, {flat});"

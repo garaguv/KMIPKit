@@ -712,6 +712,12 @@ export interface Callbacks {
   readonly handlers: Handlers;
 }
 
+/** What says to the library, by the callback, that the program has no answer for it. */
+const REFUSE: Readonly<Record<string, string>> = {
+  kmip_request_hook: 'kmip_verdict_refuse',
+  'kmip_async_transport.exchange': 'kmip_async_reply_fail',
+};
+
 /** Apart, so that it refers to nothing else. */
 function releaser(id: number, user: Pointer): () => void {
   let released = false;
@@ -733,7 +739,9 @@ export function callbacks(given: Handlers, weak = false): Callbacks {
   if (functions.length === 0) functions = addon().callbacks();
   lastId += 1;
   const id = lastId;
-  const refuse = 'kmip_request_hook' in given ? library().address('kmip_verdict_refuse') : null;
+  // What the addon calls when this thread has ended.
+  const without = Object.keys(REFUSE).find((kind) => kind in given);
+  const refuse = without === undefined ? null : library().address(REFUSE[without]!);
   const user = addon().callback(id, refuse);
   handlers.set(id, weak ? new WeakRef(given) : given);
   return {

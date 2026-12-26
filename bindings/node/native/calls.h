@@ -4214,6 +4214,7 @@ static void back_kmip_batch_completion(void *user, kmip_status a0, const kmip_ba
 }
 static void back_kmip_async_transport_exchange(void *user, const uint8_t *a0, size_t a1, kmip_async_reply *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
+    if (!owe(user, a2)) return;
     notice(user, 7, "dzp", 3, given, NULL);
 }
 static void back_kmip_async_transport_close(void *user) {
