@@ -82,7 +82,8 @@ a pool of 4 connections
 | `kmip_pool_idle` | How many are open and not in use. |
 | `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
 | `kmip_pool_request_validate`, `kmip_pool_request_preview` | Check and describe a request as a client of the pool would send it ([diagnostics](diagnostics.md#checking-and-previewing-a-request)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on. |
-| `kmip_pool_free` | Closes the pool. Every client it lent must have been freed first: a call of one of them is not waited for. |
+| `kmip_pool_close` | Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on. |
+| `kmip_pool_free` | Closes the pool and frees it. Every client it lent must have been freed first: a call of one of them is not waited for. |
 
 - The pool itself can be used by every thread at once. A client taken
   from it is, like any client, for one thread at a time.

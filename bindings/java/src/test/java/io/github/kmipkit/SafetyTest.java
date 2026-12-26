@@ -285,6 +285,8 @@ class SafetyTest {
         assertEquals(1, delay(Duration.ofNanos(1)), "less than a millisecond is one, not none");
         assertEquals(0, delay(Duration.ZERO));
         assertEquals(5, delay(Duration.ofMillis(5)));
+        assertEquals(0, delay(new Retry(1, Duration.ofMillis(5), 0, Duration.ZERO, null)), "a longest wait of zero is none");
+        assertEquals(5, delay(new Retry(1, Duration.ofMillis(5), 0, Duration.ofNanos(1), null)));
 
         // As long as Java can say: no ArithmeticException, and it connects.
         ClientOptions longest = TestServer.get().options()
@@ -298,8 +300,12 @@ class SafetyTest {
 
     /** The delay of a retry, in milliseconds, as C is given it. */
     private static long delay(Duration delay) {
+        return delay(Retry.of(1, delay));
+    }
+
+    private static long delay(Retry retry) {
         try (Marshal marshal = new Marshal()) {
-            return Retry.of(1, delay).write(marshal)
+            return retry.write(marshal)
                 .get(java.lang.foreign.ValueLayout.JAVA_LONG, Layouts.offset(Structs.KMIP_RETRY, "delay_ms"));
         }
     }

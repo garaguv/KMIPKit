@@ -140,11 +140,17 @@ it is right before and after the change.
 | `TransferOptions.Only` of `nil` moves everything the client can see | `nil` and an empty list are the same: nothing | Go | `OnlyThese: true` whenever there is a list |
 | An empty `ca_pem`, `certificate_pem`, `key_pem` or `pkcs12` is one not set | An empty one is an error | C++ | The path of the file, or a check that what was read is not empty |
 | An empty byte string of `CryptographicParameters` (`p_source`, `context_string`, `input_key_material`, `random`) is one not set, also in what `from_item` reads | An empty one is sent, and one not set is `std::nullopt` | C++ | The item itself, by tag, where an empty one matters |
-| A receipt of another batch gives the result in the same place | It is an error | Go | Each receipt with the results of its own batch |
+| A receipt of another batch gives the result in the same place | It is an error | C, Go | `kmip_batch_set_own_receipts` in C and `NewBatchOnce` in Go, where it is one already |
 | `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
 | `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
-| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | A new batch for each sending |
-| A request is read when the batch is sent | It is read when it is added | Python, Go, Node.js | A request object of its own for each `add` |
+| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | `Batch(once=True)`, `NewBatchOnce()`, `new Batch({ once: true })`, where a second sending is an error |
+| A request is read when the batch is sent | It is read when it is added | Go | `NewBatchOnce()`, which reads it then |
+| A client that a pool lent goes on working after `Pool.Close` | It is closed with the pool | Go | `Pool.CloseAll` |
+| `ValidateRequest` and `PreviewRequest` of a `Pool` take one of its connections | They need none | Go | `ValidateRequestOffline`, `PreviewRequestOffline` |
+| The error of a call whose context ended is that of the context, which does not say whether the request had been sent | It is an `*Error` that says it | Go | `Options.CancelledError: true`, and `errors.Is` rather than `==` |
+| A length of 0 in a *Key Block* or a *Qlength* of 0 is one not set | It is sent, and one not set is `None` or `nil` | Python, Go | The `..._is_zero` or `...IsZero` field beside it |
+| A pool of size zero has one connection | It is an error, as in the others | Rust | A size of 1 or more |
+| A longest wait of zero for a retry is the default, or 1 ms in C# | It is no wait | C, C++, C#, Python, Go, Node.js | No `delay`, to not wait |
 | `clientCorrelationValue` is ignored by a `kmipkit_c` older than 1.2.0 | It is an error | Java, C#, C++, Python, Go | Use the library that comes with the package, or look at its version |
 | `Guard.SignDual` and `Guard.VerifyDual` of crypto-agility take nil data, and a nil signature, as no bytes | It is an error | Go | `[]byte{}` for no bytes, and a look at the error of what gave the data |
 | An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |

@@ -53,21 +53,22 @@ func TestAPayloadOfTheProgramForAnOperationOfKMIP(t *testing.T) {
 	answer, err := client.SendOperation(ctx, kmipkit.OperationDiscoverVersions, nil, nil)
 	expect(t, err == nil && answer.Child(kmipkit.TagProtocolVersion) != nil, fmt.Sprint(err))
 
-	batch := kmipkit.NewBatch()
-	batch.KeepPayloads = true
-	asked, err := batch.AddOperation(kmipkit.OperationDiscoverVersions, nil)
-	expect(t, err == nil, fmt.Sprint(err))
-	response := &kmipkit.DiscoverVersionsResponse{}
-	read := batch.Add(&kmipkit.DiscoverVersionsRequest{}, response)
-	results, err := client.SendBatch(ctx, batch)
-	expect(t, err == nil && len(response.ProtocolVersions) > 0, fmt.Sprint(err))
-	for _, receipt := range []kmipkit.Receipt{asked, read} {
-		payload, err := results.Payload(receipt)
-		expect(t, err == nil && payload.Child(kmipkit.TagProtocolVersion) != nil, fmt.Sprint(err))
+	for _, batch := range []*kmipkit.Batch{kmipkit.NewBatch(), kmipkit.NewBatchOnce()} {
+		batch.KeepPayloads = true
+		asked, err := batch.AddOperation(kmipkit.OperationDiscoverVersions, nil)
+		expect(t, err == nil, fmt.Sprint(err))
+		response := &kmipkit.DiscoverVersionsResponse{}
+		read := batch.Add(&kmipkit.DiscoverVersionsRequest{}, response)
+		results, err := client.SendBatch(ctx, batch)
+		expect(t, err == nil && len(response.ProtocolVersions) > 0, fmt.Sprint(err))
+		for _, receipt := range []kmipkit.Receipt{asked, read} {
+			payload, err := results.Payload(receipt)
+			expect(t, err == nil && payload.Child(kmipkit.TagProtocolVersion) != nil, fmt.Sprint(err))
+		}
 	}
 
 	// One the version of the connection does not have.
-	batch = kmipkit.NewBatch()
+	batch := kmipkit.NewBatch()
 	_, err = batch.AddOperation(kmipkit.OperationDeactivate, nil)
 	expect(t, err == nil, fmt.Sprint(err))
 	_, err = client.SendBatch(ctx, batch)

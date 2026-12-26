@@ -84,7 +84,7 @@ func (p *AsyncPool) Acquire(ctx context.Context) (*AsyncClient, error) {
 	if C.kmipkit_go_client_exchange_present() == 0 {
 		return nil, olderThan("1.5.0", "AsyncPool.Acquire")
 	}
-	ctx, err := contextOf(ctx, p.ctx)
+	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +102,7 @@ func (p *AsyncPool) Acquire(ctx context.Context) (*AsyncClient, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := wait(ctx, pending); err != nil {
+	if err := p.wait(ctx, pending); err != nil {
 		return nil, err
 	}
 	pending.client.ctx = p.ctx
@@ -118,6 +118,7 @@ func goClientCompletion(user C.uintptr_t, status C.kmip_status, taken *C.kmip_as
 	if status == C.KMIP_STATUS_OK {
 		client = &AsyncClient{}
 		client.from = pending.from
+		client.cancelledError = pending.from.cancelledError
 		client.hold(&asyncHeld{
 			pool:     C.kmipkit_go_async_client_pool(taken),
 			requests: requests,

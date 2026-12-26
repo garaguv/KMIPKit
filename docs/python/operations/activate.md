@@ -35,7 +35,7 @@ program does not know yet. Each request of the batch has its own result.
 from kmipkit import Batch, Id
 from kmipkit.constants import CryptographicUsageMask
 
-batch = Batch()
+batch = Batch(once=True)
 created = batch.create_aes_key(
     256,
     name="sessions-2026",

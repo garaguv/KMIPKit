@@ -277,6 +277,7 @@ A `Vendor`:
 | `Trace` | `nil`: nothing | A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](diagnostics.md#tracing-every-exchange)). |
 | `RequestHook` | `nil`: nothing | A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](request-hook.md)). |
 | `KeepUnreadAnswer` | 0: nothing kept | How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](#an-answer-that-cannot-be-read)). |
+| `CancelledError` | false: the context's own error | Whether a call of an `AsyncPool` whose context ends fails with an `*Error` that says if the request had been sent ([contexts](concurrency.md#whether-it-had-been-sent)). From 1.5.0 on. |
 
 Unless its logs are turned on
 ([from the program or with `KMIPKIT_LOG`](diagnostics.md#the-librarys-logs)),

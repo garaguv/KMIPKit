@@ -313,6 +313,12 @@ int kmipkit_go_copy_fips_state(bool *fips_by_default, bool *provider_loaded, cha
                                char **provider_version);
 /* Whether the library has it, and so those that follow (1.4.0). */
 int kmipkit_go_send_operation_present(void);
+kmip_status kmipkit_go_pool_request_validate(const kmip_pool *pool, uint32_t operation,
+                                             const void *request, const kmip_call *call,
+                                             kmip_error **error);
+kmip_status kmipkit_go_pool_request_preview(const kmip_pool *pool, uint32_t operation,
+                                            const void *request, const kmip_call *call, char **text,
+                                            kmip_error **error);
 kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
                                       const kmip_item *payload, const kmip_call *call,
                                       kmip_item **response_payload, kmip_error **error);

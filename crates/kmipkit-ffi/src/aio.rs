@@ -1678,6 +1678,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
         let waiting = std::mem::take(&mut batch.waiting);
         let ephemeral = std::mem::take(&mut batch.ephemeral);
         let mut extensions = std::mem::take(&mut batch.extensions);
+        let receipts = batch.receipts.renewed();
         let (on_error, asynchronous) = (batch.on_error, batch.asynchronous);
         let settings = batch.settings;
         let timeout = batch.timeout;
@@ -1719,6 +1720,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                     results,
                     outcomes,
                     context,
+                    receipts,
                 })
             },
             |completion, sent| match sent {

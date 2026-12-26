@@ -33,7 +33,7 @@ its request and gives a `Receipt`:
 ```ts
 import { Batch, Id } from 'kmipkit';
 
-const batch = new Batch();
+const batch = new Batch({ once: true });
 const created = batch.createAesKey(256, { name: 'backups' });
 const activated = batch.activate(Id.placeholder()); // the key just made
 const results = await client.sendBatch(batch); // or asyncPool.sendBatch(batch)
@@ -49,7 +49,7 @@ console.log(uniqueIdentifier, 'is Active');
 | the operations, `batch.add(request)` | Add one request; give its `Receipt`, whose `request` is the copy the batch has |
 | `batch.extensions(receipt, [item])` | Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. It needs kmipkit_c 1.4.0 ([vendors](vendors.md)). |
 | `batch.requests`, `batch.length` | What it has |
-| `client.sendBatch(batch)` | Sends it and gives its `BatchResults`. A request the library cannot write fails it before anything is sent. The batch can be sent again, and then does everything again. |
+| `client.sendBatch(batch)` | Sends it and gives its `BatchResults`. A request the library cannot write fails it before anything is sent. Without `once`, the batch can be sent again, and then does everything again. |
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
 | `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](requests.md#a-payload-you-write-yourself)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`. It needs kmipkit_c 1.4.0. |
 | `results.error(receipt)` | Its error, or `null` |
@@ -58,8 +58,13 @@ console.log(uniqueIdentifier, 'is Active');
 A receipt of another batch, or of a request added after the batch was sent, is
 a `RangeError`.
 
-Sending a batch again repeats every request it has, also those that worked (a
-second key, a second destruction): for more requests, make another batch.
+Sending a batch again would repeat every request it has, also those that worked
+(a second key, a second destruction). With `once: true` (from 1.5.0 on) it is
+sent once: the second time `sendBatch` rejects with an `InvalidArgument` and
+nothing is sent, whether the first time worked or not. For more requests, make
+another batch. One that was refused before it reached a connection, as with a
+request the library cannot write, can still be sent. Without `once`, a batch can
+be sent again.
 
 The batch has a copy of each request as it was when it was added, so an object
 can be changed and added again. (Before 1.4.0 the request was read when the
@@ -70,7 +75,7 @@ copied, for the program to erase it: do not change it before the batch is sent.
 import { Batch, DestroyRequest } from 'kmipkit';
 
 const old = ['key-1', 'key-2', 'key-3'];
-const all = new Batch();
+const all = new Batch({ once: true });
 const request = new DestroyRequest();
 for (const id of old) {
   request.uniqueIdentifier = id;
@@ -120,7 +125,7 @@ import { Batch, Data, DataSource } from 'kmipkit';
 const newKey = wrappingKey;
 const stored = await client.encrypt(key, data);
 
-const batch = new Batch();
+const batch = new Batch({ once: true });
 const decrypted = batch.decrypt(key, stored.data, {
   ivCounterNonce: stored.ivCounterNonce,
   authenticatedEncryptionTag: stored.authenticatedEncryptionTag,

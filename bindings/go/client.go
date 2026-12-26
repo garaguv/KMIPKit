@@ -258,7 +258,7 @@ func (h *clientHeld) free() {
 	// which the library calls once: in kmip_client_free, or earlier, when
 	// an exchange fails.
 	if h.pool != nil {
-		h.pool.returned()
+		h.pool.returned(h)
 	}
 }
 

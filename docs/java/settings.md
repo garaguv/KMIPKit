@@ -113,7 +113,7 @@ or `Retry.of(attempts, delay)` for the usual case.
 | `attempts` | | How many more times, at most. 0 is never, whatever the others say: the [log](diagnostics.md) warns if one is given. |
 | `delay` | | The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused. |
 | `backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
-| `maxDelay` | null, which means 30 seconds | The longest wait, however much it has grown. |
+| `maxDelay` | null, which means 30 seconds | The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one. |
 | `also` | an empty list | Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read. |
 
 A negative number or duration is refused with `IllegalArgumentException`.

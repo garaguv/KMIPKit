@@ -580,6 +580,14 @@ type Options struct {
 	// client of a pool made with these options asks it. Nil, the default:
 	// nothing is asked, and what the program wrote is sent.
 	RequestHook RequestHook
+	// CancelledError makes a call of an AsyncPool whose context ends fail with
+	// an *Error of kind StatusCancelled, whose NothingWasSent says whether the
+	// request can be sent again without doing anything twice. errors.Is still
+	// finds context.Canceled or context.DeadlineExceeded in it; comparing with
+	// == does not. The call waits for the library to let the request go, which
+	// is at once. False, the default: the error is that of the context. It
+	// needs kmipkit_c 1.4.0. From 1.5.0 on.
+	CancelledError bool
 }
 
 // optionHandles are the handles of the functions of Options given to the

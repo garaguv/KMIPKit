@@ -80,7 +80,7 @@ _pending: dict[
     int,
     tuple[
         asyncio.AbstractEventLoop,
-        asyncio.Future[Any],
+        _Answer,
         Any,
         AsyncPool,
         _Given,
@@ -92,10 +92,36 @@ _pending_lock = threading.Lock()
 _numbers = itertools.count(1)
 
 
-def _settle(future: asyncio.Future[Any], outcome: Any) -> None:
+class _Answer(asyncio.Future[Any]):
+    """The answer of a request. `after` is what became of it if the program
+    cancelled this one meanwhile."""
+
+    def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
+        super().__init__(loop=loop)
+        self.after: asyncio.Future[Any] = loop.create_future()
+
+
+async def _waited(answer: _Answer) -> Any:
+    """The answer. The `CancelledError` of a task that is cancelled has the
+    error of the library, which says whether the request had been sent, as its
+    `__cause__`."""
+    try:
+        return await answer
+    except asyncio.CancelledError as cancelled:
+        if answer.cancelled() and _library.has_release("1.4.0"):
+            # At once, but for a request hook that is taking its time.
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({answer.after}, timeout=1)
+            if answer.after.done() and isinstance(answer.after.result(), KmipError):
+                raise cancelled from answer.after.result()
+        raise
+
+
+def _settle(future: _Answer, outcome: Any) -> None:
     if future.cancelled():
         if isinstance(outcome, AsyncClient):
             outcome.close()  # Nobody waits for it: back to its pool.
+        future.after.set_result(outcome)
         return
     if isinstance(outcome, BaseException):
         future.set_exception(outcome)
@@ -103,7 +129,7 @@ def _settle(future: asyncio.Future[Any], outcome: Any) -> None:
         future.set_result(outcome)
 
 
-def _abandon(pool: int, user: int, future: asyncio.Future[Any]) -> None:
+def _abandon(pool: int, user: int, future: _Answer) -> None:
     """Cancels in C the request whose future was cancelled."""
     if not future.cancelled() or not _library.has_release("1.4.0"):
         return
@@ -839,9 +865,9 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     # ---- Sending ---------------------------------------------------------
 
-    def _register(self, how: Any) -> tuple[int, asyncio.Future[Any]]:
+    def _register(self, how: Any) -> tuple[int, _Answer]:
         loop = asyncio.get_running_loop()
-        future: asyncio.Future[Any] = loop.create_future()
+        future = _Answer(loop)
         number = next(_numbers)
         traced = self._traced
         made_in = None if traced.given is None else contextvars.copy_context()
@@ -853,7 +879,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         with _pending_lock:
             _pending.pop(number, None)
 
-    def _submit(self, how: Any, give: Callable[[int, int, Any], int]) -> asyncio.Future[Any]:
+    def _submit(self, how: Any, give: Callable[[int, int, Any], int]) -> _Answer:
         """What is to be awaited for the answer, read as `how` says, of the
         request `give(pool, ticket, error)` gives to C."""
         error = c_void_p()
@@ -881,10 +907,10 @@ class AsyncPool(_Changeable, AsyncOperations):
     async def send(self, request: Request[_R], call: Call | None = None) -> _R:
         """Sends a request without blocking and waits for its answer: the
         response, or a `KmipError`."""
-        response: _R = await self._answer(request, call)
+        response: _R = await _waited(self._answer(request, call))
         return response
 
-    def _answer(self, request: Request[Any], call: Call | None = None) -> asyncio.Future[Any]:
+    def _answer(self, request: Request[Any], call: Call | None = None) -> _Answer:
         """The future `send` awaits; `_answer_raw` and `_answer_batch` are those of
         the others. No task has it: who must have an answer although its task
         is cancelled (kmipkit_agility, of a request that makes a key) waits
@@ -896,7 +922,7 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     def _give_request(
         self, request: Request[Any], call: Call | None, how: Any, give: Callable[..., int]
-    ) -> asyncio.Future[Any]:
+    ) -> _Answer:
         _convert.check_request(request)
         keep = _convert.Keep()
         try:
@@ -922,10 +948,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         `UnreadableAttributes.KEEP` does not set attributes apart here,
         whether the call, the pool or its profile says it; the settings of
         JSON and XML still say how the message is written and read."""
-        payload: Item = await self._answer_raw(request, call)
+        payload: Item = await _waited(self._answer_raw(request, call))
         return payload
 
-    def _answer_raw(self, request: Request[Any], call: Call | None = None) -> asyncio.Future[Any]:
+    def _answer_raw(self, request: Request[Any], call: Call | None = None) -> _Answer:
         return self._give_request(
             request, call, _RAW, lambda *given: _lib().kmip_async_send_raw(*given)
         )
@@ -954,7 +980,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         finally:
             # The library copied what it needs: nothing given is kept.
             keep.wipe()
-        answer: Item = await future
+        answer: Item = await _waited(future)
         return answer
 
     async def exchange(
@@ -979,7 +1005,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             # The library copied what it needs: nothing given is kept.
             wipe(data)
             keep.wipe()
-        answer: bytes = await future
+        answer: bytes = await _waited(future)
         return answer
 
     async def acquire(self) -> AsyncClient:
@@ -1005,7 +1031,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             ),
         )
         try:
-            client: AsyncClient = await future
+            client: AsyncClient = await _waited(future)
         except BaseException:
             if future.done() and not future.cancelled() and future.exception() is None:
                 future.result().close()  # The task was cancelled as it came.
@@ -1039,15 +1065,15 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         finally:
             keep.wipe()
-        response: DestroyResponse = await future
+        response: DestroyResponse = await _waited(future)
         return response
 
     async def send_batch(self, batch: Batch) -> BatchResults:
         """Sends a batch without blocking and waits for its results."""
-        results: BatchResults = await self._answer_batch(batch)
+        results: BatchResults = await _waited(self._answer_batch(batch))
         return results
 
-    def _answer_batch(self, batch: Batch) -> asyncio.Future[Any]:
+    def _answer_batch(self, batch: Batch) -> _Answer:
         from .batch import Batch, _fill
 
         if not isinstance(batch, Batch):
@@ -1076,11 +1102,13 @@ class AsyncPool(_Changeable, AsyncOperations):
         and the profiles for the server's answer. Only a suggestion: the pool
         goes on as it was. A refusal of *Query*, or an answer that cannot be
         read, raises its `KmipError`."""
-        detected: DetectedProfile = await self._submit(
-            _DETECTED,
-            lambda pool, ticket, error: _lib().kmip_async_detect_profile(
-                pool, _COMPLETION, ticket, error
-            ),
+        detected: DetectedProfile = await _waited(
+            self._submit(
+                _DETECTED,
+                lambda pool, ticket, error: _lib().kmip_async_detect_profile(
+                    pool, _COMPLETION, ticket, error
+                ),
+            )
         )
         return detected
 

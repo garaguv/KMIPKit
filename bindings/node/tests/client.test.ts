@@ -739,6 +739,26 @@ test('the fields of a vendor go in one request of a batch', async () => {
   assert.ok(items[2]!.child(Tag.EPHEMERAL));
 });
 
+test('a batch is sent once', async () => {
+  const transport: k.Transport = {
+    async exchange(request) {
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const over = await Client.over(transport, Version.V2_1);
+  const batch = new Batch({ once: true, errorContinuation: 'x' as never });
+  const receipt = batch.discoverVersions();
+  await assert.rejects(over.sendBatch(batch), TypeError);
+  // Nothing reached a connection: it can still be sent.
+  batch.options.errorContinuation = 0;
+  assert.equal((await over.sendBatch(batch)).error(receipt), null);
+  await assert.rejects(
+    over.sendBatch(batch),
+    (error) => error instanceof k.InvalidArgument && error.nothingWasSent,
+  );
+  await over.close();
+});
+
 test('the payload of a response that cannot be read', async () => {
   const operation = (type: number) =>
     Buffer.from([0x42, 0, 0x5c, type, 0, 0, 0, 4, 0, 0, 0, k.Operation.DISCOVER_VERSIONS]);

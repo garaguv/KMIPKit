@@ -2306,6 +2306,7 @@ kmip_pkcs11_response	Pkcs11Response
 kmip_poll	Client.Poll
 kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
+kmip_pool_close	Pool.Dispose()
 kmip_pool_get	Pool.Get()
 kmip_pool_idle	Pool.Idle
 kmip_pool_in_use	Pool.InUse

@@ -20,12 +20,12 @@ from kmipkit import (
     Item,
     Refuse,
 )
-from kmipkit.constants import Encoding, Operation, QueryFunction, Tag, Version
+from kmipkit.constants import Encoding, Operation, QueryFunction, Status, Tag, Version
 from kmipkit.operations import QueryRequest
 
 from .conftest import Servers
+from .test_async_changes import Held, _why_cancelled, user, written
 from .test_async_changes import echo as echoing
-from .test_async_changes import user, written
 from .test_safety import clean, isolated, options
 
 QUERY = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
@@ -196,6 +196,25 @@ def test_a_message_already_encoded(servers: Servers) -> None:
             assert Item.decode(answer).tag == Tag.RESPONSE_MESSAGE
 
     asyncio.run(main())
+
+
+def test_a_cancelled_one_says_whether_it_was_sent() -> None:
+    async def main() -> None:
+        transport = Held()
+        async with await AsyncPool.over(transport, Version.V2_1) as pool:
+            client = await pool.acquire()
+            under_way = asyncio.ensure_future(client.exchange(encoded()))
+            await transport.asked.wait()
+            for asked in (pool.exchange(encoded()), client.exchange(encoded()), pool.acquire()):
+                waiting = asyncio.ensure_future(asked)
+                await asyncio.sleep(0)
+                waiting.cancel()
+                assert await _why_cancelled(waiting) == (Status.CANCELLED, True)
+            under_way.cancel()
+            assert await _why_cancelled(under_way) == (Status.CANCELLED, False)
+            client.close()
+
+    asyncio.run(asyncio.wait_for(main(), 30))
 
 
 def test_a_payload_of_the_program_for_an_operation_of_kmip(servers: Servers) -> None:

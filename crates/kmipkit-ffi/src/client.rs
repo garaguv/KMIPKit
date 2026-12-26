@@ -2453,8 +2453,26 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::in_use))
 }
 
-/// Closes the pool. The clients it lent are to be freed first. Null is
-/// accepted.
+/// Closes the pool and the clients it lent, each after the call it is in,
+/// which ends as it would have. May be called from any thread.
+///
+/// Then `kmip_pool_get`, one that waits for a connection too, and every call
+/// of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
+/// is sent. The connections nobody uses are closed now, and that of each
+/// client lent when it is freed. The clients, and after them the pool, are
+/// still to be freed. Closing twice does nothing. Null is accepted. From
+/// 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
+    guard_void(|| {
+        if let Ok(pool) = pool(pool_pointer) {
+            pool.close();
+        }
+    })
+}
+
+/// Closes the pool and frees it. The clients it lent are to be freed first.
+/// Null is accepted.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_free(pool: *mut kmip_pool) {
     guard_void(|| {

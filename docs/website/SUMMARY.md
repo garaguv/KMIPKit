@@ -1161,3 +1161,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0077. Whether the KMS's certificate was revoked: a list the program gives](../decisions/0077-revocation-of-the-servers-certificate.md)
   - [0078. One release for every package](../decisions/0078-one-release-for-every-package.md)
   - [0079. The connection of a store is asked for, each time](../decisions/0079-the-connection-of-a-store-is-asked-for.md)
+  - [0080. The safe way beside the old one, until the next major version](../decisions/0080-the-safe-way-beside-the-old-one.md)

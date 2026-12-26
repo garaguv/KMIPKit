@@ -28,7 +28,7 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
   //    output of the last Decrypt of the batch instead of bytes. The IV and the
   //    tag the server chose (AES-GCM has both) go back with the ciphertext.
   // [batch]
-  const batch = new Batch();
+  const batch = new Batch({ once: true });
   const decrypted = batch.decrypt(old, stored.data, {
     ivCounterNonce: stored.ivCounterNonce,
     authenticatedEncryptionTag: stored.authenticatedEncryptionTag,

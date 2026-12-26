@@ -70,9 +70,9 @@ the client, as Rust does.
 | Java | `client.batch()` | `batch.add(call.request())` | `batch.send()` | `results.get(receipt)` |
 | C# | `client.Batch()` | `batch.Add(call.Request)` | `batch.Send()` | `results.Get(receipt)` |
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
-| Python | `Batch()` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
-| Go | `kmipkit.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
-| Node.js | `new Batch()` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
+| Python | `Batch(once=True)` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
+| Go | `kmipkit.NewBatchOnce()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
+| Node.js | `new Batch({ once: true })` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
 
 Each guide's batches page has the whole of it:

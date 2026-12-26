@@ -337,10 +337,36 @@ A connection with nothing under way stays open.
 **The server may have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)). The `CancelledError` is
-Python's own and does not say whether the request had left: take it as sent.
+([was anything sent](errors.md#was-anything-sent)).
 (With a kmipkit_c older than 1.4.0 the request is
 sent and answered all the same, and only the answer is dropped.)
+
+From 1.5.0 on, the `CancelledError` says whether the request had left: its
+`__cause__` is the `KmipError` of the library, and
+`cancelled.__cause__.nothing_was_sent` is true if nothing was. With no
+`__cause__` take it as sent: its answer arrived at that moment, or a request
+hook of the pool took more than a second to return.
+
+```python
+import asyncio
+
+from kmipkit import AsyncPool, KmipError
+
+
+async def create(pool: AsyncPool) -> None:
+    try:
+        await pool.create_aes_key(256, name="k")
+    except asyncio.CancelledError as cancelled:
+        cause = cancelled.__cause__
+        if not (isinstance(cause, KmipError) and cause.nothing_was_sent):
+            print("the key k may exist")
+        raise
+```
+
+`asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that
+`CancelledError`: it is the `__cause__` of theirs. With Python 3.10, who awaits a
+task that was cancelled gets another `CancelledError`, whose `__context__` is
+this one.
 
 ```python
 import asyncio

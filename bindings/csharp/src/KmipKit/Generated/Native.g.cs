@@ -517,6 +517,9 @@ internal static unsafe partial class Native
     internal static partial nuint kmip_pool_in_use(nint poolPointer);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_pool_close(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_pool_free(nint pool);
 
     [LibraryImport(LibraryName)]
@@ -602,6 +605,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_set_any_order(nint batchPointer, [MarshalAs(UnmanagedType.U1)] bool anyOrder, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_set_own_receipts(nint batchPointer, [MarshalAs(UnmanagedType.U1)] bool own, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_set_call(nint batchPointer, nint call, nint error);
@@ -1282,6 +1288,7 @@ internal static unsafe partial class Native
         "kmip_pool_size",
         "kmip_pool_idle",
         "kmip_pool_in_use",
+        "kmip_pool_close",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
@@ -1311,6 +1318,7 @@ internal static unsafe partial class Native
         "kmip_batch_set_error_continuation",
         "kmip_batch_set_asynchronous",
         "kmip_batch_set_any_order",
+        "kmip_batch_set_own_receipts",
         "kmip_batch_set_call",
         "kmip_batch_add",
         "kmip_batch_add_operation",

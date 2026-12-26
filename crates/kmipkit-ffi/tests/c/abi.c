@@ -998,6 +998,96 @@ static void test_kmip_3_0(void)
     kmip_client_free(client);
 }
 
+/* A batch with receipts of its own refuses those of another. */
+static void test_own_receipts(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_batch *batches[3];
+    size_t receipts[3], written[3];
+    kmip_batch_results *results[3] = {NULL, NULL, NULL};
+    kmip_discover_versions_request asked = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    for (int n = 0; n < 3; n++) { /* The third has the receipts of 1.4.0. */
+        batches[n] = kmip_batch_new(client);
+        if (n < 2) OK(kmip_batch_set_own_receipts(batches[n], true, &error));
+        OK(kmip_batch_add_discover_versions(batches[n], &asked, &receipts[n], &error));
+        CHECK(kmip_batch_set_own_receipts(batches[n], true, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    }
+    CHECK(receipts[2] == 0);
+    for (int n = 0; n < 3; n++) {
+        for (int of = 0; of < 3; of++) {
+            CHECK(kmip_batch_set_ephemeral(batches[n], receipts[of], NULL) ==
+                  (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+            CHECK(kmip_batch_set_extensions(batches[n], receipts[of], NULL, 0, NULL) ==
+                  (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+        }
+        kmip_batch_free(batches[n]);
+        batches[n] = kmip_batch_new(client);
+        if (n < 2) OK(kmip_batch_set_own_receipts(batches[n], true, &error));
+        OK(kmip_batch_add_discover_versions(batches[n], &asked, &receipts[n], &error));
+        OK(kmip_batch_add_operation(batches[n], KMIP_OPERATION_DISCOVER_VERSIONS, NULL, &written[n], &error));
+        OK(kmip_batch_send(batches[n], &results[n], &error));
+    }
+    for (int n = 0; n < 3; n++) {
+        for (int of = 0; of < 3; of++) {
+            kmip_discover_versions_response answer = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+            CHECK(kmip_batch_get_discover_versions(results[n], receipts[of], &answer, NULL) ==
+                  (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+            if (n == of) kmip_response_free(&answer);
+            /* The payload of every answer, by the same receipts. */
+            const size_t both[] = {receipts[of], written[of]};
+            for (int which = 0; which < 2; which++) {
+                kmip_item *payload = NULL;
+                CHECK(kmip_batch_get_payload(results[n], both[which], &payload, NULL) ==
+                      (n == of ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_ARGUMENT));
+                CHECK((payload != NULL) == (n == of));
+                kmip_item_free(payload);
+            }
+        }
+    }
+    /* What is added to a batch that was sent is of another. */
+    size_t next = 0;
+    OK(kmip_batch_add_discover_versions(batches[0], &asked, &next, &error));
+    CHECK(next != receipts[0]);
+    CHECK(kmip_batch_set_ephemeral(batches[0], receipts[0], NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    for (int n = 0; n < 3; n++) {
+        kmip_batch_results_free(results[n]);
+        kmip_batch_free(batches[n]);
+    }
+    kmip_client_free(client);
+}
+
+/* A pool that is closed closes the clients it lent. */
+static void test_closed_pool(void)
+{
+    kmip_options opts = options();
+    kmip_pool *pool = NULL;
+    kmip_client *lent = NULL, *none = NULL;
+    OK(kmip_pool_new(&opts, 2, &pool, &error));
+    OK(kmip_pool_get(pool, &lent, &error));
+    kmip_discover_versions_request asked = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    kmip_discover_versions_response answer = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+    OK(kmip_discover_versions(lent, &asked, &answer, &error));
+    kmip_response_free(&answer);
+    kmip_pool_close(pool);
+    kmip_pool_close(pool);
+    kmip_pool_close(NULL);
+    kmip_error *refused = NULL;
+    CHECK(kmip_discover_versions(lent, &asked, &answer, &refused) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(refused));
+    kmip_error_free(refused);
+    kmip_buffer unsent = KMIP_BUFFER_INIT;
+    CHECK(kmip_client_exchange(lent, (const uint8_t *)"any", 3, NULL, &unsent, NULL) ==
+          KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_pool_get(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_pool_try_get(pool, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(none == NULL);
+    kmip_client_free(lent);
+    CHECK(kmip_pool_in_use(pool) == 0 && kmip_pool_idle(pool) == 0);
+    kmip_pool_free(pool);
+}
+
 static void test_batch(void)
 {
     kmip_options opts = options();
@@ -6268,6 +6358,8 @@ int main(void)
     test_key_lifecycle();
     test_kmip_3_0();
     test_batch();
+    test_own_receipts();
+    test_closed_pool();
     test_pool();
     test_pool_request();
     test_connection_errors();

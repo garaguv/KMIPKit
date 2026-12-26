@@ -52,7 +52,7 @@ start-up check or a log line.
 | Type | Holds in C | `Close` |
 |---|---|---|
 | `*Client` | a connection | Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead. |
-| `*Pool` | connections, opened as needed | Closes the pool. Clients it lent keep working; the connections go when the last of them is given back. |
+| `*Pool` | connections, opened as needed | Closes the pool. Clients it lent keep working, unless `CloseAll` (from 1.5.0 on) closes them too; the connections go when the last of them is given back. |
 | `*AsyncClient` | one connection of an `AsyncPool` | Gives it back once its requests in flight end, without waiting for them. |
 | `*AsyncPool` | connections and a thread | Closes the clients it lent, waits for every request in flight to be answered, then closes the connections and stops the thread. |
 | `*Listener` | a listening socket | Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |

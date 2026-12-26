@@ -451,6 +451,8 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_incoming_handshake
 #pragma weak kmip_incoming_free
 #pragma weak kmip_send_operation
+#pragma weak kmip_pool_request_validate
+#pragma weak kmip_pool_request_preview
 #pragma weak kmip_batch_add_operation
 #pragma weak kmip_batch_get_payload
 #pragma weak kmip_batch_set_any_order
@@ -988,6 +990,20 @@ int kmipkit_go_copy_fips_state(bool *fips_by_default, bool *provider_loaded, cha
 int kmipkit_go_send_operation_present(void)
 {
     return KMIPKIT_GO_C(kmip_send_operation) != NULL;
+}
+
+kmip_status kmipkit_go_pool_request_validate(const kmip_pool *pool, uint32_t operation,
+                                             const void *request, const kmip_call *call,
+                                             kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_pool_request_validate)(pool, operation, request, call, error);
+}
+
+kmip_status kmipkit_go_pool_request_preview(const kmip_pool *pool, uint32_t operation,
+                                            const void *request, const kmip_call *call, char **text,
+                                            kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_pool_request_preview)(pool, operation, request, call, text, error);
 }
 
 kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,

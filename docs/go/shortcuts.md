@@ -258,7 +258,7 @@ A constructor's request is a request: it goes wherever one goes.
 
 ```go
 func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	var created kmipkit.CreateResponse
 	create := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
 	activate := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
@@ -299,7 +299,8 @@ func checkFirst(client *kmipkit.Client) error {
 
 `ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an
 `AsyncPool` too, with the same arguments: a `Pool`'s take one of its
-connections for the check, an `AsyncPool`'s need none, and neither sends
+connections for the check (its `ValidateRequestOffline` and
+`PreviewRequestOffline` do not), an `AsyncPool`'s need none, and none sends
 anything ([pools](concurrency.md#several-goroutines-a-pool)). An `AsyncPool` has
 the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)`
 waits for the answer while the pool's thread carries the request
@@ -336,7 +337,7 @@ struct written whole, is the other way
 // reEncrypt decrypts with one key and encrypts the result with another, in
 // one message: the plaintext never leaves the server.
 func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, ciphertext []byte) (*kmipkit.EncryptResponse, error) {
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	decrypt := batch.Add(kmipkit.NewDecryptRequest(oldKey, ciphertext), nil)
 	if err := batch.Ephemeral(decrypt); err != nil { // its output stays on the server
 		return nil, err

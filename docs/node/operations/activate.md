@@ -34,7 +34,7 @@ program does not know yet. Each request of the batch has its own result.
 ```ts
 import { Batch, CryptographicUsageMask, Id } from 'kmipkit';
 
-const batch = new Batch();
+const batch = new Batch({ once: true });
 const created = batch.createAesKey(256, {
   name: 'sessions-2026',
   usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,

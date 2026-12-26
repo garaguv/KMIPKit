@@ -90,8 +90,8 @@ connection, every language has `try_get` (`tryGet`, `TryGet`).
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.
 
-The longest wait of a retry (`max_delay`) of zero is no wait in Rust, one
-millisecond in Java and C#, and the default, 30 seconds, in C, C++, Python, Go
+The longest wait of a retry (`max_delay`) of zero is no wait in Rust and Java
+(Java from 1.5.0 on), one millisecond in C#, and the default, 30 seconds, in C, C++, Python, Go
 and Node.js. To repeat without waiting, in every language, give no `delay`:
 that is the default.
 
