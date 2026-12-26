@@ -98,9 +98,28 @@ public sealed class CentralOptions(string folder)
     /// How long a whole message may take on a connection, from its first byte to its last, however its bytes are
     /// spread; 120 seconds by default. Past it the connection is closed, so that whoever sends a byte now and then
     /// cannot hold it. From 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, which would ignore it,
-    /// <see cref="CentralServer.Start"/> throws <see cref="NotSupportedException"/>.
+    /// <see cref="CentralServer.Start"/> throws <see cref="NotSupportedException"/>. Negative, no bound beyond
+    /// <see cref="Timeout"/> (from 1.4.0 on).
     /// </summary>
     public TimeSpan? MessageTimeout { get; init; }
+
+    /// <summary>
+    /// How long to wait for each read and write on a connection, and so for the next request of a program; 30 seconds by
+    /// default. Negative, for ever. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later, as the three settings after it.
+    /// </summary>
+    public TimeSpan? Timeout { get; init; }
+
+    /// <summary>
+    /// How long each wait for a connection lasts before the server waits again; 5 minutes by default. Negative, for as long
+    /// as it takes.
+    /// </summary>
+    public TimeSpan? AcceptTimeout { get; init; }
+
+    /// <summary>The largest message accepted, in bytes; 16 MiB by default (or 0).</summary>
+    public int MaxMessageSize { get; init; }
+
+    /// <summary>The deepest nesting accepted, at most 128; 64 by default (or 0).</summary>
+    public int MaxDepth { get; init; }
 
     /// <summary>Connections open at once; 2048 by default (or 0).</summary>
     public int MaxConnections { get; init; }
@@ -160,6 +179,16 @@ public sealed unsafe class CentralServer : NativeObject
         {
             AgilityNative.RequireCentralSettings();
         }
+        long message = Given.Limit(options.MessageTimeout);
+        long timeout = Given.Limit(options.Timeout);
+        long accept = Given.Limit(options.AcceptTimeout);
+        nuint size = Count(options.MaxMessageSize);
+        nuint depth = Count(options.MaxDepth);
+        if (message < 0 || timeout != 0 || accept != 0 || size != 0 || depth != 0)
+        {
+            // It came with them: an older library would pass over them.
+            AgilityNative.RequireFrom130("kmip_agility_status_has_trouble");
+        }
         if (options.CertificatePem is not null || options.KeyPem is not null || options.Pkcs12 is not null
             || options.Pkcs12Password is not null || options.KeyPassphrase is not null || options.CaPem is not null)
         {
@@ -192,7 +221,11 @@ public sealed unsafe class CentralServer : NativeObject
         made.CipherList = arena.WriteText(options.CipherList, nameof(options.CipherList));
         made.CipherSuites = arena.WriteText(options.CipherSuites, nameof(options.CipherSuites));
         made.MinimumTlsVersion = (uint)(options.MinimumTlsVersion ?? 0);
-        made.MessageTimeoutMs = Given.Millis(options.MessageTimeout);
+        made.MessageTimeoutMs = unchecked((ulong)message);
+        made.TimeoutMs = timeout;
+        made.AcceptTimeoutMs = accept;
+        made.MaxMessageSize = size;
+        made.MaxDepth = depth;
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);
@@ -229,7 +262,7 @@ public sealed unsafe class CentralServer : NativeObject
 
     /// <summary>
     /// What it knows now, in the JSON of its <c>status.json</c>: the policies and their state, each program and the state
-    /// of each of its policies there.
+    /// of each of its policies there. <see cref="CentralStatus.Of"/> reads it.
     /// </summary>
     public string Status()
     {

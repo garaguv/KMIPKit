@@ -80,7 +80,9 @@ public sealed class CertificatesTest
         Assert.Contains($"\"subjectPublicKeyRef\": \"key:{web.PublicKey}\"", cbom, StringComparison.Ordinal);
         CertificateInventory made = new(found.Certificates, true);
         Assert.Equal(found, made);
-        Assert.Throws<InvalidOperationException>(() => keys.Cbom(made));
+        // Those there are now, and not those that were read.
+        Assert.Equal(cbom, keys.Cbom(made));
+        Assert.Equal(keys.Cbom(), keys.Cbom(new CertificateInventory([], true)));
         Assert.Throws<ArgumentOutOfRangeException>(() => Inventory.Read(client, -1));
     }
 

@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -50,6 +52,27 @@ public sealed record InventoryCertificate(
     bool? Expiring,
     string? Error)
 {
+    /// <summary>What <see cref="Of"/> reads.</summary>
+    internal JsonObject Written() => new()
+    {
+        ["unique_identifier"] = UniqueIdentifier,
+        ["names"] = Json.Texts(Names),
+        ["state"] = State,
+        ["subject"] = Subject,
+        ["alternative_names"] = Json.Texts(AlternativeNames),
+        ["issuer"] = Issuer,
+        ["serial_number"] = SerialNumber,
+        ["not_before"] = NotBefore?.ToUnixTimeSeconds(),
+        ["not_after"] = NotAfter?.ToUnixTimeSeconds(),
+        ["public_key"] = PublicKey,
+        ["replaced_by"] = ReplacedBy,
+        ["expiring"] = Expiring,
+        ["error"] = Error,
+        ["signature_algorithm"] = SignatureAlgorithm,
+        ["key_algorithm"] = KeyAlgorithm,
+        ["key_length"] = KeyLength,
+    };
+
     internal static InventoryCertificate Of(JsonElement json) => new(
         json.Word("unique_identifier"),
         json.GetProperty("names").All(name => name.GetString()!),
@@ -101,7 +124,17 @@ public sealed record CertificateInventory(IReadOnlyList<InventoryCertificate> Ce
         Json = json.GetRawText(),
     };
 
-    /// <summary>The library's JSON of it, for <see cref="Inventory.Cbom(CertificateInventory)"/> (from 1.4.0 on).</summary>
+    /// <summary>The JSON the library reads, of the certificates there are now.</summary>
+    internal string Written() => new JsonObject
+    {
+        ["complete"] = Complete,
+        ["certificates"] = new JsonArray([.. Certificates.Select(certificate => certificate.Written())]),
+    }.ToJsonString();
+
+    /// <summary>
+    /// The library's JSON of it, as it was read (from 1.4.0 on). <see cref="Inventory.Cbom(CertificateInventory)"/> does
+    /// not look at it: it writes the <see cref="Certificates"/> there are.
+    /// </summary>
     public string? Json { get; init; }
 
     /// <summary>Whether they have the same certificates and are as complete, as before 1.4.0: <see cref="Json"/> says the
@@ -116,7 +149,7 @@ public sealed record CertificateInventory(IReadOnlyList<InventoryCertificate> Ce
 }
 
 /// <summary>
-/// What <see cref="Certificates.Renew"/> did: the server has the new certificate, whatever the problems are. From 1.3.0 on.
+/// What <see cref="Certificates.Renew(Client, string, RenewOptions?)"/> did: the server has the new certificate, whatever the problems are. From 1.3.0 on.
 /// </summary>
 /// <param name="Created">The new certificate, read afterwards.</param>
 /// <param name="Replaced">The one it replaces, which the server keeps.</param>
@@ -132,7 +165,7 @@ public sealed record Renewed(
         json.GetProperty("problems").All(RotationProblem.Of));
 }
 
-/// <summary>The options of <see cref="Certificates.Renew"/>. From 1.3.0 on.</summary>
+/// <summary>The options of <see cref="Certificates.Renew(Client, string, RenewOptions?)"/>. From 1.3.0 on.</summary>
 public sealed record RenewOptions
 {
     /// <summary>
@@ -145,6 +178,22 @@ public sealed record RenewOptions
     /// (<i>Re-certify</i>).
     /// </summary>
     public string? PublicKey { get; init; }
+
+    /// <summary>
+    /// <see cref="PublicKey"/> as an <see cref="Id"/>, which may be an <see cref="Id.Reference"/>, a <i>Reference</i> of KMIP
+    /// 3.0: set one of the two. From 1.4.0 on, a reference with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public Id? PublicKeyId
+    {
+        get => PublicKey is null ? null : Reference ? Id.Reference(PublicKey) : Id.Of(PublicKey);
+        init
+        {
+            Reference = value is not null && AgilityNative.IsReference(value);
+            PublicKey = value?.Text;
+        }
+    }
+
+    internal bool Reference { get; init; }
 
     /// <summary>
     /// A PKCS#10 certificate request, DER or PEM, or null; not together with <see cref="PublicKey"/>. If its key is that of
@@ -168,7 +217,7 @@ public sealed record RenewOptions
 public static unsafe class Certificates
 {
     /// <summary>
-    /// What is added to the name of a certificate while <see cref="Renew"/> has a <i>Certify</i> make the new one.
+    /// What is added to the name of a certificate while <see cref="Renew(Client, string, RenewOptions?)"/> has a <i>Certify</i> make the new one.
     /// </summary>
     public const string RenewingSuffix = "-renewing";
 
@@ -224,10 +273,17 @@ public static unsafe class Certificates
     /// not known which one renews it, <see cref="AgilityStatus.Refused"/> if what is asked cannot be done.
     /// </exception>
     public static Renewed Renew(Client client, string certificate, RenewOptions? options = null) =>
+        Renew(client, Id.Of(certificate), options);
+
+    /// <summary>
+    /// <see cref="Renew(Client, string, RenewOptions?)"/> of a certificate that may be an <see cref="Id.Reference"/>, a
+    /// <i>Reference</i> of KMIP 3.0. From 1.4.0 on, a reference with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public static Renewed Renew(Client client, Id certificate, RenewOptions? options = null) =>
         Steps.Now(RenewWith(Steps.Sender.Of(client), certificate, options));
 
     /// <summary>
-    /// <see cref="Renew"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// <see cref="Renew(Client, string, RenewOptions?)"/> over the connections of <paramref name="pool"/>, without blocking a thread.
     /// <para>
     /// A cancelled one stops before its next request, never in the middle of one that may make the new certificate: once it is
     /// made this gives what was done, with the rest in <see cref="Renewed.Problems"/>.
@@ -235,9 +291,17 @@ public static unsafe class Certificates
     /// </summary>
     public static Task<Renewed> RenewAsync(
         AsyncPool pool, string certificate, RenewOptions? options = null, CancellationToken cancellationToken = default) =>
+        RenewAsync(pool, Id.Of(certificate), options, cancellationToken);
+
+    /// <summary>
+    /// <see cref="Renew(Client, Id, RenewOptions?)"/> over the connections of <paramref name="pool"/>, without blocking a
+    /// thread. From 1.4.0 on.
+    /// </summary>
+    public static Task<Renewed> RenewAsync(
+        AsyncPool pool, Id certificate, RenewOptions? options = null, CancellationToken cancellationToken = default) =>
         RenewWith(Steps.Sender.Of(pool, cancellationToken), certificate, options);
 
-    private static Task<Renewed> RenewWith(Steps.Sender sender, string certificate, RenewOptions? options)
+    private static Task<Renewed> RenewWith(Steps.Sender sender, Id certificate, RenewOptions? options)
     {
         AgilityNative.RequireCertificates();
         options ??= new RenewOptions();
@@ -245,7 +309,9 @@ public static unsafe class Certificates
         {
             KmipAgilityRenewal renewal = default;
             renewal.Size = (nuint)sizeof(KmipAgilityRenewal);
-            renewal.Certificate = arena.WriteText(certificate, nameof(certificate));
+            renewal.CertificateKind = AgilityNative.Kind(AgilityNative.IsReference(certificate));
+            renewal.Certificate = arena.WriteText(certificate.Text, nameof(certificate));
+            renewal.PublicKeyKind = AgilityNative.Kind(options.Reference);
             renewal.Offset = arena.WriteOptionalUInt(Guard.Seconds(options.Offset));
             renewal.PublicKey = arena.WriteText(options.PublicKey, nameof(options.PublicKey));
             renewal.CertificateRequest = arena.WriteBytes(options.CertificateRequest);
