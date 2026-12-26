@@ -126,7 +126,7 @@ impl Life {
     }
 }
 
-/// A tag of a vendor: one row of its `tags.csv`.
+/// A tag of a vendor: one row of `tags` of its `vendor.yaml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TagEntry {
     /// The tag's number, in the range KMIP reserves for extensions.
@@ -155,8 +155,8 @@ impl TagEntry {
     }
 }
 
-/// A value a vendor adds to an enumeration of KMIP: one row of its
-/// `enumerations.csv`.
+/// A value a vendor adds to an enumeration of KMIP: one row of the
+/// `enumerations` of its `vendor.yaml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ValueEntry {
     /// The enumeration's name in the specification: `"Recommended Curve"`.

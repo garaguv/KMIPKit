@@ -153,9 +153,9 @@ vendors page says how.
 
 ## The tables
 
-For contributors who add or change a vendor. `vendors/<vendor>/` has three CSV files, described in
-[`vendors/README.md`](../vendors/README.md). `cargo xtask codegen` generates
-`crates/kmipkit/src/vendors/generated/<vendor>.rs` from them, and
+For contributors who add or change a vendor. `vendors/<vendor>/vendor.yaml` has them, in the
+format of [`vendors/README.md`](../vendors/README.md). `cargo xtask codegen` generates
+`crates/kmipkit/src/vendors/generated/<vendor>.rs` from it, and
 `cargo xtask codegen --check` (run by CI) fails if it is out of date. The
 generated module has:
 
@@ -169,6 +169,8 @@ generated module has:
 
 Generation fails, instead of guessing, if a row:
 
+- has a key the format does not have, or the same key twice;
+- has no `source`;
 - has no `since`, or one that is not `major.minor.patch`; has `until` before
   `since`; has a `since_is` that is not `introduced` or `verified`;
 - has a tag outside the extension range, or a value outside `80000000` to
@@ -184,8 +186,8 @@ Generation fails, instead of guessing, if a row:
 ### Adding a vendor
 
 1. Make sure the tables may be published (see `vendors/README.md`).
-2. Create `vendors/<vendor>/` with the three files. Fill `source` in every
-   row, and mark as `verified` what you did not find the first version of.
+2. Create `vendors/<vendor>/vendor.yaml`. Say the `source` of every table (or
+   of a row), and mark as `verified` what you did not find the first version of.
 3. Run `cargo xtask codegen` and `cargo test`.
 4. Add what was exchanged with a real server to
    [interop.md](interop.md).

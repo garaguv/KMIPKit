@@ -164,9 +164,9 @@ on them; they are recorded for the encoding work:
 
 ## Vendor tables
 
-The same command generates one module per directory of `vendors/`, from
-tables of the same kind with the version of the product in every row. The
-format, the checks and how to add a vendor are in [vendors.md](vendors.md).
+The same command generates one module per directory of `vendors/`, from its
+`vendor.yaml`: tables of the same kind, with the version of the product each
+row exists since. The format, the checks and how to add a vendor are in [vendors.md](vendors.md).
 
 ## Server profiles
 
