@@ -38,6 +38,13 @@ async function example(client: Client, key: string): Promise<void> {
     console.log(`opened: ${opened.toString()}`);
     opened.fill(0);
 
+    // The suite 2: the nonces are made inside the cryptographic module. The setting is for what this
+    // envelope seals from now on; any envelope reads both suites. docs/envelope.md says when to use it.
+    await envelope.suite(2);
+    const second = await envelope.open(client, await envelope.seal(client, iban, context), context);
+    console.log(`with suite 2: ${String(second.length)} bytes open too`);
+    second.fill(0);
+
     // With another context it does not open.
     try {
       await envelope.open(client, sealed, Buffer.from('table=users;column=name'));

@@ -57,6 +57,23 @@ func example(client *kmipkit.Client, key string) error {
 	defer opened.Wipe()
 	fmt.Printf("opened: %s\n", []byte(opened))
 
+	// The suite 2: the nonces are made inside the cryptographic module. The
+	// setting is for what this envelope seals from now on; any envelope reads
+	// both suites. docs/envelope.md says when to use it.
+	if err := envelope.SetSuite(2); err != nil {
+		return err
+	}
+	second, err := envelope.Seal(client, iban, context)
+	if err != nil {
+		return err
+	}
+	again, err := envelope.Open(client, second, context)
+	if err != nil {
+		return err
+	}
+	defer again.Wipe()
+	fmt.Printf("with suite 2: %d bytes open too\n", len(again))
+
 	// With another context it does not open.
 	_, err = envelope.Open(client, sealed, []byte("table=users;column=name"))
 	var failed *kmipkit.Error

@@ -139,6 +139,12 @@ fn example(client: &mut Client, key: &str) -> Result<(), Error> {
     let opened = envelope.open(client, &sealed, context)?;
     println!("opened: {}", String::from_utf8_lossy(&opened));
 
+    // The suite 2: the nonces are made inside the cryptographic module. Any
+    // envelope reads both suites. docs/envelope.md says when to use it.
+    let second = Envelope::new(key).suite(2).seal(client, iban, context)?;
+    let opened = envelope.open(client, &second, context)?;
+    println!("with suite 2: {} bytes open too", opened.len());
+
     // With another context it does not open.
     let moved = envelope.open(client, &sealed, b"table=users;column=name");
     match moved {

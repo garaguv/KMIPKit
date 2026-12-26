@@ -79,6 +79,7 @@ public sealed class ExamplesTest
         string output = Run("EnvelopeExample", ("KMIP_PORT", port.ToString(CultureInfo.InvariantCulture)));
         Assert.Contains("under the KMS key created here", output, StringComparison.Ordinal);
         Assert.Contains("opened: ES91 2100 0418 4502 0005 1332", output, StringComparison.Ordinal);
+        Assert.Contains("with suite 2: 29 bytes open too", output, StringComparison.Ordinal);
         Assert.Contains("with another context: Integrity", output, StringComparison.Ordinal);
         Assert.Contains("rewrap_files: 2 rewrapped, 0 failed", output, StringComparison.Ordinal);
         Assert.Contains("again: 0 rewrapped, 2 already done", output, StringComparison.Ordinal);

@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -272,6 +273,64 @@ class EnvelopeTest {
             checked++;
         }
         assertTrue(checked >= 17);
+    }
+
+    @Test
+    void aSuiteIsWrittenWhenSetAndReadWithoutSaying() {
+        try (Client client = Client.connect(options())) {
+            String key = kmsKey(client);
+            String other = kmsKey(client);
+            try (Envelope plain = new Envelope(key); Envelope second = new Envelope(key).suite(2).segmentSize(16);
+                 Envelope ofOther = new Envelope(other)) {
+                assertEquals(1, plain.seal(client, bytes(40), CONTEXT)[5]);
+                byte[] sealed = second.seal(client, bytes(40), CONTEXT);
+                assertEquals(2, sealed[5]);
+                SealedInfo info = Envelope.info(sealed);
+                assertEquals(40, info.plaintextSize());
+                assertEquals(40 + 3 * 28, info.sealedSize() - info.headerSize());
+                assertArrayEquals(bytes(40), plain.open(client, sealed, CONTEXT));
+                byte[] moved = plain.rewrap(client, sealed, other);
+                assertEquals(2, moved[5]);
+                assertArrayEquals(bytes(40), ofOther.open(client, moved, CONTEXT));
+                second.suite(3);
+                assertEquals(ErrorKind.CONFIGURATION,
+                    assertThrows(KmipException.class, () -> second.seal(client, bytes(1), CONTEXT)).kind());
+            }
+        }
+    }
+
+    @Test
+    void theVectorsOfSuite2OpenThroughAKms() throws IOException {
+        TestServer test = TestServer.get();
+        int port = Integer.parseInt(test.ask("envelope").split(" ")[1]);
+        Path vectors = TestServer.repository().resolve("docs/envelope/vectors/suite-2");
+        int opened = 0;
+        int refused = 0;
+        try (Client client = Client.connect(test.options().port(port));
+             Envelope envelope = new Envelope("vector-kms-key")) {
+            for (String line : Files.readAllLines(vectors.resolve("vectors.txt"))) {
+                if (line.startsWith("#") || line.startsWith("kms-key ") || line.isBlank()) {
+                    continue;
+                }
+                String[] fields = line.split(" ");
+                byte[] sealed = Files.readAllBytes(vectors.resolve(fields[1]));
+                if (fields[0].equals("valid")) {
+                    assertArrayEquals(fromHex(fields[6]), envelope.open(client, sealed, fromHex(fields[5])), line);
+                    opened++;
+                } else {
+                    byte[] context = fromHex(fields[0].equals("changed") ? fields[2] : "-");
+                    assertEquals(ErrorKind.INTEGRITY,
+                        assertThrows(KmipException.class, () -> envelope.open(client, sealed, context)).kind(), line);
+                    refused++;
+                }
+            }
+        }
+        assertEquals(List.of(11, 19), List.of(opened, refused));
+    }
+
+    /** {@code -} or hexadecimal digits, as bytes. */
+    private static byte[] fromHex(String digits) {
+        return digits.equals("-") ? new byte[0] : HexFormat.of().parseHex(digits);
     }
 
     /** The same bytes in two sealed values when they share a data key. */

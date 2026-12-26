@@ -126,6 +126,11 @@ class Servers:
         assert started == "signing"
         return int(port), int(stored)
 
+    def envelope(self) -> int:
+        """The port of a new server that has the KMS key of
+        docs/envelope/vectors/suite-2, and encrypts with it for real."""
+        return int(self._ask("envelope").removeprefix("envelope "))
+
     def wraps(self, how: str) -> int:
         """The port of a new server that wraps keys as `how` says, and writes
         `wrapping-key.pem`, the public key of a cloud, beside the certificates."""

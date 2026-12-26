@@ -994,6 +994,10 @@ fn envelope_encryption_works_from_c() {
         "{example}"
     );
     assert!(
+        example.contains("with suite 2: 29 bytes open too"),
+        "{example}"
+    );
+    assert!(
         example.contains("with another context: INTEGRITY"),
         "{example}"
     );

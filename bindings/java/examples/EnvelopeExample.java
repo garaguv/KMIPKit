@@ -46,6 +46,14 @@ public final class EnvelopeExample {
             System.out.println("opened: " + new String(opened, StandardCharsets.UTF_8));
             Arrays.fill(opened, (byte) 0);
 
+            // The suite 2: the nonces are made inside the cryptographic module.
+            // Any envelope reads both suites. docs/envelope.md says when to use it.
+            try (Envelope second = new Envelope(key).suite(2)) {
+                opened = envelope.open(client, second.seal(client, iban, context), context);
+            }
+            System.out.println("with suite 2: " + opened.length + " bytes open too");
+            Arrays.fill(opened, (byte) 0);
+
             // With another context it does not open.
             try {
                 envelope.open(client, sealed, "table=users;column=name".getBytes(StandardCharsets.UTF_8));

@@ -242,6 +242,48 @@ test('the vectors say what they are', () => {
   assert.ok(checked >= 17);
 });
 
+test('a suite is written when set, and read without saying', async () => {
+  const [key, other] = [await kmsKey(), await kmsKey()];
+  const plain = closing(new Envelope(key));
+  const second = closing(new Envelope(key, { suite: 2, segmentSize: 16 }));
+  assert.equal((await plain.seal(client, data(40), CONTEXT))[5], 1);
+  const sealed = await second.seal(client, data(40), CONTEXT);
+  assert.equal(sealed[5], 2);
+  const info = Envelope.info(sealed);
+  assert.deepEqual([info.plaintextSize, info.sealedSize - info.headerSize], [40, 40 + 3 * 28]);
+  assert.deepEqual(await plain.open(client, sealed, CONTEXT), data(40));
+  const moved = await plain.rewrap(client, sealed, other);
+  assert.equal(moved[5], 2);
+  assert.deepEqual(await closing(new Envelope(other)).open(client, moved, CONTEXT), data(40));
+  await second.suite(3);
+  await assert.rejects(second.seal(client, data(1), CONTEXT), ConfigurationError);
+  assert.throws(() => new Envelope(key, { suite: 2 ** 32 + 2 }), RangeError);
+});
+
+test('the vectors of suite 2 open through a KMS', async () => {
+  const vectors = join(ROOT, 'docs/envelope/vectors/suite-2');
+  const fromHex = (digits: string) => Buffer.from(digits === '-' ? '' : digits, 'hex');
+  const [port] = await server.tell('envelope', 'envelope');
+  const kms = closing(await Client.connect(server.options({ port: port! })));
+  const envelope = closing(new Envelope('vector-kms-key'));
+  let opened = 0;
+  let refused = 0;
+  for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split(/\r?\n/)) {
+    const words = line.split(' ');
+    if (['#', 'kms-key', ''].includes(words[0]!)) continue;
+    const sealed = readFileSync(join(vectors, words[1]!));
+    if (words[0] === 'valid') {
+      assert.deepEqual(await envelope.open(kms, sealed, fromHex(words[5]!)), fromHex(words[6]!));
+      opened += 1;
+    } else {
+      const context = fromHex(words[0] === 'changed' ? words[2]! : '-');
+      await assert.rejects(envelope.open(kms, sealed, context), Integrity, line);
+      refused += 1;
+    }
+  }
+  assert.deepEqual([opened, refused], [11, 19]);
+});
+
 test('many calls share an envelope and a pool, and a setting waits for them', async () => {
   const pool = closing(await Pool.connect(server.options({ port: server.identity[2]! }), 3));
   const envelope = new Envelope(await kmsKey(), {

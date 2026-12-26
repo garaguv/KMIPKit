@@ -67,6 +67,7 @@ const PRINTED: [string, (server: Server) => number, string[]][] = [
     [
       'under the KMS key created here',
       'opened: ES91 2100 0418 4502 0005 1332',
+      'with suite 2: 29 bytes open too',
       'with another context: INTEGRITY',
       '100 values sealed and opened with 2 calls to the KMS',
       'rewrapFiles: 2 rewrapped, 0 failed',

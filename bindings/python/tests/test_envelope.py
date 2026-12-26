@@ -332,6 +332,51 @@ def test_the_vectors_say_what_they_are() -> None:
     assert checked >= 17
 
 
+def test_a_suite_is_written_when_set_and_read_without_saying(servers: Servers) -> None:
+    with Client(options(servers)) as client:
+        key, other = kms_key(client), kms_key(client)
+        with Envelope(key) as plain, Envelope(key) as second, Envelope(other) as of_other:
+            second.suite(2).segment_size(16)
+            assert plain.seal(client, data(40), CONTEXT)[5] == 1
+            sealed = second.seal(client, data(40), CONTEXT)
+            assert sealed[5] == 2
+            info = Envelope.info(sealed)
+            assert info.plaintext_size == 40
+            assert info.sealed_size - info.header_size == 40 + 3 * 28
+            assert plain.open(client, sealed, CONTEXT) == data(40)
+            moved = plain.rewrap(client, sealed, other)
+            assert moved[5] == 2
+            assert of_other.open(client, moved, CONTEXT) == data(40)
+            second.suite(3)
+            with pytest.raises(ConfigurationError, match="it is 1 or 2"):
+                second.seal(client, data(1), CONTEXT)
+
+
+def test_the_vectors_of_suite_2_open_through_a_kms(servers: Servers) -> None:
+    def from_hex(digits: str) -> bytes:
+        return b"" if digits == "-" else bytes.fromhex(digits)
+
+    vectors = REPOSITORY / "docs" / "envelope" / "vectors" / "suite-2"
+    opened = refused = 0
+    of_vectors = options(servers)
+    of_vectors.port = servers.envelope()
+    with Client(of_vectors) as client, Envelope("vector-kms-key") as envelope:
+        for line in (vectors / "vectors.txt").read_text().splitlines():
+            fields = line.split(" ")
+            if fields[0] in ("#", "kms-key"):
+                continue
+            sealed = (vectors / fields[1]).read_bytes()
+            if fields[0] == "valid":
+                assert envelope.open(client, sealed, from_hex(fields[5])) == from_hex(fields[6])
+                opened += 1
+            else:
+                context = from_hex(fields[2]) if fields[0] == "changed" else b""
+                with pytest.raises(Integrity):
+                    envelope.open(client, sealed, context)
+                refused += 1
+    assert (opened, refused) == (11, 19)
+
+
 def test_threads_share_an_envelope_and_a_pool(servers: Servers) -> None:
     with Client(options(servers)) as client:
         key = kms_key(client)
@@ -464,6 +509,7 @@ def test_the_example_opens_what_it_sealed(servers: Servers) -> None:
     )
     assert "under the KMS key created here" in printed
     assert "opened: ES91 2100 0418 4502 0005 1332" in printed
+    assert "with suite 2: 29 bytes open too" in printed
     assert "with another context: INTEGRITY" in printed
     assert "rewrap_files: 2 rewrapped, 0 failed" in printed
     assert "again: 0 rewrapped, 2 already done" in printed

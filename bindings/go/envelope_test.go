@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/hex"
 	"errors"
 	"io"
 	"os"
@@ -442,6 +443,113 @@ func TestEnvelopeTheVectorsSayWhatTheyAre(t *testing.T) {
 	}
 }
 
+func TestASuiteIsWrittenWhenSetAndReadWithoutSaying(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	key, other := kmsKey(t, client), kmsKey(t, client)
+	envelopeOf := func(key string) *kmipkit.Envelope {
+		envelope, err := kmipkit.NewEnvelope(key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { envelope.Close() })
+		return envelope
+	}
+	plain, second, ofOther := envelopeOf(key), envelopeOf(key), envelopeOf(other)
+	if err := errors.Join(second.SetSuite(2), second.SetSegmentSize(16)); err != nil {
+		t.Fatal(err)
+	}
+	data, sealed := envelopeData(40), map[string][]byte{}
+	for name, envelope := range map[string]*kmipkit.Envelope{"plain": plain, "second": second} {
+		out, err := envelope.Seal(client, data, []byte("c"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sealed[name] = out
+	}
+	if sealed["plain"][5] != 1 || sealed["second"][5] != 2 {
+		t.Fatal(sealed["plain"][5], sealed["second"][5])
+	}
+	info, err := kmipkit.EnvelopeInfo(sealed["second"])
+	if err != nil || info.PlaintextSize != 40 || info.SealedSize-info.HeaderSize != 40+3*28 {
+		t.Fatal(info, err)
+	}
+	if opened, err := plain.Open(client, sealed["second"], []byte("c")); err != nil || !bytes.Equal(opened, data) {
+		t.Fatal(opened, err)
+	}
+	moved, err := plain.Rewrap(client, sealed["second"], other)
+	if err != nil || moved[5] != 2 {
+		t.Fatal(err)
+	}
+	if opened, err := ofOther.Open(client, moved, []byte("c")); err != nil || !bytes.Equal(opened, data) {
+		t.Fatal(opened, err)
+	}
+	if err := second.SetSuite(3); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := second.Seal(client, data, nil); kindOf(err) != kmipkit.StatusConfiguration {
+		t.Fatal(err)
+	}
+}
+
+func TestTheVectorsOfSuite2OpenThroughAKMS(t *testing.T) {
+	s := needServer(t)
+	port, err := strconv.Atoi(strings.TrimPrefix(s.ask(t, "envelope"), "envelope "))
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := s.options()
+	options.Port = uint16(port)
+	client := s.connect(t, options)
+	envelope, err := kmipkit.NewEnvelope("vector-kms-key")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer envelope.Close()
+	fromHex := func(digits string) []byte {
+		out, err := hex.DecodeString(strings.TrimPrefix(digits, "-"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	vectors := filepath.Join("..", "..", "docs", "envelope", "vectors", "suite-2")
+	list, err := os.ReadFile(filepath.Join(vectors, "vectors.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	opened, refused := 0, 0
+	for line := range strings.Lines(string(list)) {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || fields[0] == "#" || fields[0] == "kms-key" {
+			continue
+		}
+		sealed, err := os.ReadFile(filepath.Join(vectors, fields[1]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fields[0] == "valid" {
+			data, err := envelope.Open(client, sealed, fromHex(fields[5]))
+			if err != nil || !bytes.Equal(data, fromHex(fields[6])) {
+				t.Fatal(line, data, err)
+			}
+			opened++
+			continue
+		}
+		sealedWith := []byte{}
+		if fields[0] == "changed" {
+			sealedWith = fromHex(fields[2])
+		}
+		if _, err := envelope.Open(client, sealed, sealedWith); kindOf(err) != kmipkit.StatusIntegrity {
+			t.Fatal(line, err)
+		}
+		refused++
+	}
+	if opened != 11 || refused != 19 {
+		t.Fatal(opened, refused)
+	}
+}
+
 // keyPart is the same bytes in two sealed values when they share a data key.
 func keyPart(t *testing.T, sealed []byte) []byte {
 	t.Helper()
@@ -619,7 +727,7 @@ func TestEnvelopeTheExampleOpensWhatItSealed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY",
+	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with suite 2: 29 bytes open too", "with another context: INTEGRITY",
 		"rewrap_files: 2 rewrapped, 0 failed", "again: 0 rewrapped, 2 already done",
 		"100 values sealed and opened with 2 calls to the KMS"} {
 		if !strings.Contains(string(out), line) {

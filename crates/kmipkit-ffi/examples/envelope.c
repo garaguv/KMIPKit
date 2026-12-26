@@ -50,6 +50,27 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     }
     printf("opened: %.*s\n", (int)opened.len, (const char *)opened.data);
 
+    /* The suite 2: the nonces are made inside the cryptographic module. The
+     * setting is for what this envelope seals from now on; any envelope reads
+     * both suites. docs/envelope.md says when to use it. */
+    status = kmip_envelope_set_suite(envelope, 2, error);
+    if (status != KMIP_STATUS_OK) {
+        goto done;
+    }
+    kmip_buffer_free(&sealed);
+    status = kmip_envelope_seal(envelope, client, (const uint8_t *)iban, sizeof iban - 1,
+                                (const uint8_t *)context, sizeof context - 1, &sealed, error);
+    if (status != KMIP_STATUS_OK) {
+        goto done;
+    }
+    kmip_buffer_free(&opened);
+    status = kmip_envelope_open(envelope, client, sealed.data, sealed.len,
+                                (const uint8_t *)context, sizeof context - 1, &opened, error);
+    if (status != KMIP_STATUS_OK) {
+        goto done;
+    }
+    printf("with suite 2: %zu bytes open too\n", opened.len);
+
     /* With another context it does not open: KMIP_STATUS_INTEGRITY. */
     const char other[] = "table=users;column=name";
     kmip_buffer refused = KMIP_BUFFER_INIT;
