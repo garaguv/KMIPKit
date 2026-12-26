@@ -163,6 +163,8 @@ The job `fips` of [`ci.yml`](../.github/workflows/ci.yml) compiles OpenSSL 3.5.9
 with its FIPS provider, turns it on, and runs with it the tests of the Rust
 crates, of the C libraries and of the PKCS#11 module. It fails if the provider
 is not really on. The tests that need a refused algorithm say that they were
-not tried: among them the stores of policies and the central server from C, whose test
-gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are tried). It proves that the library works with that code; the
-provider compiled there is not a validated module. The bindings of the other languages are not tested with it.
+not tried: among them the stores of policies and the central server from C, whose
+test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are
+tried). It proves that the library works with that code; the provider compiled
+there is not a validated module. The bindings of the other languages are not
+tested with it.
