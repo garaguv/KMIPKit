@@ -104,6 +104,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -266,6 +267,7 @@ A note keeps its number when another goes, so some are missing.
 - **(24)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
 - **(25)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 - **(26)** Only Rust calls a function of the program each time (`Source::kmip`, `Source::central`, `Store::check_with`). The others take a description of the connection, with every option of a client but the hooks, and open each one as it says. The files of the certificate, the key and the authorities are read again each time, so one renewed on disk is used; a host, a password or a certificate in memory is the one the program gave, until it makes another store, or registers the check again.
+- **(27)** In Python and Go a 0 in these two is one that is not there. A structure that has to have the 0 is made, or read, as an [item](python/requests.md).
 
 ## How it is known
 
