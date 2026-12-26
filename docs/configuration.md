@@ -357,10 +357,17 @@ installs it; without it, nothing here exists. The Rust names, as in
 
 The settings of the central server, the program `kmipkit-agility-server`,
 are on [its page](agility/central-server.md#running-it). A central server
-inside a program also chooses its minimum TLS version, its cipher list and
-its cipher suites, with the names and the defaults of
+inside a program also chooses its minimum TLS version, its cipher list, its
+cipher suites, how long it waits for each read and write and for a connection,
+how long a whole message may take, and the largest message and the deepest
+nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
 the other languages, in its own options.
+
+**Zero, and not given**, are the same in these settings, in every language: a
+time, a number or a size of zero is the default, and an interval of zero for
+`StoreBuilder::every` is no periodic refresh. An interval above zero and under
+10 ms is 10 ms.
 
 In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`,
 `VerifyOptions` and `CentralOptions` ([the page](cpp/agility.md)).

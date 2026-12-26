@@ -41,7 +41,7 @@ functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 | `guard.key(&mut client, name)` | The identifier of the one *Active* key with that *Name*. None, or several, is a `KeyError`. |
 | `guard.rotate(&mut client, recipe, name, options)` | Gives the key in use new material, and returns `Rotated` ([below](#keys-by-name-rotation-and-the-inventory)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap. |
 | `guard.rotate_if_due(&mut client, recipe, name, options)` | The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due. |
-| `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and 0 is 1, not the default as in the other languages. |
+| `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0. |
 | `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.2.0 on). |
 | `inventory(&mut client, options)`, `inventory.cbom_with(&certificates)` | [What is in the KMS, without policies](#what-is-in-the-kms-without-policies), and its CBOM with the certificates (from 1.3.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
@@ -647,7 +647,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `certificates(client, within, options)`, `certificates_async` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*. |
 | `renew_certificate(client, id, &options)`, `renew_certificate_async` | Has the server issue it again: a `Renewed`, or a `KeyError`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
-| `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`. |
+| `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server (an `Identifier`: `Identifier::Reference` for a *Reference* of KMIP 3.0); `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`; from 1.3.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `RotationProblemKind::NotAsReplaced` is only of a renewal. |
 
@@ -1141,10 +1141,10 @@ each new version in force in the guards it gives
 | `Source::kmip(connect, names)` | The policies `names` (`["base", "payments"]`), each the *Opaque Object* of that name on a KMIP server: a KMS knows nothing of who follows what, so the program names them (at least one: with none, the first guard fails). `connect` is a function that makes the store's client, `Fn() -> Result<Client, Error>`: it is called the first time, and again after a failure. A connection the server closed while it was idle is opened again at once, before the policies are said to be unavailable. |
 | `Source::central(connect)` | A [central server](#a-central-server): every policy it gives the program (what its line of [`clients.yaml`](../agility/clients-format.md) names; the *Opaque Objects* its *Locate* finds), read as `Source::kmip` reads; after the first guard, on a connection of its own, the store listens to what the server pushes, and reads its set again each time that connection comes back. |
 | `Store::builder(source)` | A `StoreBuilder`, then `.build()`. It reads nothing yet. |
-| `.every(interval)` | Refreshes every `interval`, at least `SHORTEST_INTERVAL` (10 ms), on a thread of the store's own (`kmipkit-agility-store`): 0 is that shortest one, and not "never" as in the other languages. Without it there is no thread, and the program calls `store.refresh()`. |
+| `.every(interval)` | Refreshes every `interval`, at least `SHORTEST_INTERVAL` (10 ms), on a thread of the store's own (`kmipkit-agility-store`). Without it, or with zero, there is no thread, and the program calls `store.refresh()`. |
 | `.floor(policy)` | A local policy whose rules come first in every policy of the store (`Policy::under`): none from outside can lower it. Its rules are named `floor/<rule>`. |
 | `.signed_by(trusted_key)` | Accepts only policies signed with the private key of `trusted_key`, or of another key given the same way: a version not signed by one is invalid. Without it, no signature is asked for. |
-| `.reconnect_between(shortest, longest)` | For `Source::central`: the waits before opening a lost connection again, doubling from `shortest` to `longest`, each less a random part of up to half. `RECONNECT_BETWEEN` by default: 1 second to 5 minutes. |
+| `.reconnect_between(shortest, longest)` | For `Source::central`: the waits before opening a lost connection again, doubling from `shortest` to `longest`, each less a random part of up to half. `RECONNECT_BETWEEN` by default, and with zero: 1 second to 5 minutes. |
 | `.when_unavailable(WhenUnavailable::Refuse)` | When a policy cannot be had, every request of its guards in `Mode::Enforce` is refused, and in `Mode::Warn` reported and sent (a `Finding` of kind `FindingKind::Unavailable`) until it is back. The default, `WhenUnavailable::KeepLast`, keeps the last valid one in force. |
 | `store.guard(mode)` | A `Guard` that applies every policy of the store at once. The first one reads them all, and fails with `StoreError::Unavailable(why)` or `StoreError::Invalid(error)` if one cannot be had or put in force: a program does not start with part of its policies; the next ones get the policies in force. Each guard has its own mode, and is kept up to date while the program holds it or a clone of it: ask once, then clone. `set_policy` on a store's guard holds until the store's next change. |
 | `store.policies()` | Every policy the store holds, deprecated ones too: `StoredPolicy`, with `policy` (`name()`, `serial()`, `deprecated()`) and `fingerprint`. |
@@ -1653,10 +1653,16 @@ with its settings on the command line. A store listens to it with
 | `server.check(policy, cn, wait)` | Asks the programs whose Common Name matches `cn` whether their KMSs can make the keys of `policy`, a text ([below](#whether-a-kms-can-make-the-keys)). |
 | `server.stop()` | Stops listening, releasing the port, and reading the folder; closes the connections that listen, and the others at their next request. Dropping it does the same. |
 
-**Zero is a value here, and not the default** as it is in C and in the other
-languages: of `every` and `ping_every` it is `SHORTEST_INTERVAL` (10 ms), and of
-`handshakes`, `handshakes_per_address` and `max_connections` it is 1. For the
-default, do not call the method.
+**Zero is the default** of each of these times and numbers, as in the other
+languages, and as if the method was not called. An interval above zero and
+under `SHORTEST_INTERVAL` (10 ms) is that one. Before 1.3.0, zero was the
+smallest value there is.
+
+The rest of the listener is in the `ListenerConfig` the server is given: how
+long to wait for each read and write (`timeout`) and for a connection
+(`accept_timeout`), how long a whole message may take (`message_timeout`), and
+the largest message and the deepest nesting accepted (`limits`)
+([the settings of a listener](../configuration.md#listeners)).
 
 What it does is logged under `kmipkit::agility`: versions published at
 `info`, files left out and versions refused at `warn`.

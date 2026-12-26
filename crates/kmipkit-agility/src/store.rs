@@ -1478,6 +1478,16 @@ impl Shared {
     }
 }
 
+/// `given`, or `default` if it is zero: an option at zero is one not given,
+/// in every language.
+pub(crate) fn or_default<T: Default + PartialEq>(given: T, default: T) -> T {
+    if given == T::default() {
+        default
+    } else {
+        given
+    }
+}
+
 /// How a [`Store`] is made: [`Store::builder`].
 #[derive(Debug)]
 #[must_use]
@@ -1497,12 +1507,11 @@ pub const RECONNECT_BETWEEN: (Duration, Duration) =
     (Duration::from_secs(1), Duration::from_secs(300));
 
 impl StoreBuilder {
-    /// Refreshes every `interval` (at least [`SHORTEST_INTERVAL`], which is
-    /// what zero is: not "never", as in the C library), on a thread of the
-    /// store's own. Without it there is no thread, and the
-    /// program calls [`Store::refresh`].
+    /// Refreshes every `interval` (at least [`SHORTEST_INTERVAL`]), on a
+    /// thread of the store's own. Without it, and with zero, there is no
+    /// thread, and the program calls [`Store::refresh`].
     pub fn every(mut self, interval: Duration) -> StoreBuilder {
-        self.every = Some(interval.max(SHORTEST_INTERVAL));
+        self.every = (!interval.is_zero()).then(|| interval.max(SHORTEST_INTERVAL));
         self
     }
 
@@ -1530,10 +1539,14 @@ impl StoreBuilder {
     /// each attempt that fails, up to `longest`; each wait is cut by a
     /// random part of up to half, so that a thousand programs do not all
     /// come back at once. [`RECONNECT_BETWEEN`] by default: 1 second to 5
-    /// minutes. `shortest` is at least [`SHORTEST_INTERVAL`].
+    /// minutes, and zero is the default of each. `shortest` is at least
+    /// [`SHORTEST_INTERVAL`], and `longest` at least `shortest`.
     pub fn reconnect_between(mut self, shortest: Duration, longest: Duration) -> StoreBuilder {
-        let shortest = shortest.max(SHORTEST_INTERVAL);
-        self.reconnect = (shortest, longest.max(shortest));
+        let shortest = or_default(shortest, RECONNECT_BETWEEN.0).max(SHORTEST_INTERVAL);
+        self.reconnect = (
+            shortest,
+            or_default(longest, RECONNECT_BETWEEN.1).max(shortest),
+        );
         self
     }
 

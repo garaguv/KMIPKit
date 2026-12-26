@@ -551,8 +551,12 @@ fn every_page_is_read_and_a_server_without_pages_is_told() {
     assert_eq!((inventory.keys.len(), inventory.complete), (5, true));
     let asked = format!("{:?}", shared.0.lock().unwrap().received[0]);
     assert!(asked.contains("Integer(2)"), "{asked}");
+    // Zero is the default.
+    shared.0.lock().unwrap().received.clear();
     let none = InventoryOptions::default().page_size(0);
     assert_eq!(guard.inventory(&mut client, none).unwrap().keys.len(), 5);
+    let asked = format!("{:?}", shared.0.lock().unwrap().received[0]);
+    assert!(asked.contains("Integer(500)"), "{asked}");
     shared.0.lock().unwrap().longest_page = 2;
     // It says there are five, and lets four be reached.
     shared.0.lock().unwrap().furthest = 4;
