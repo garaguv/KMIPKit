@@ -225,7 +225,7 @@ kmipkit-ffi v1.3.0
 │   │   └── tokio v1.54.2 (*)
 │   └── zeroize v1.9.2
 ├── kmipkit-probe v1.1.0
-│   ├── kmipkit v1.3.0 (*)
+│   ├── kmipkit v1.3.0
 │   ├── log v0.4.35
 │   ├── nix v0.32.0
 │   │   ├── bitflags v2.13.2
