@@ -80,7 +80,8 @@ server refused is thrown. For a response that was read it is an
 `IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before
 it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
-`results.succeeded(receipt)` says which without throwing. What the server
+`results.succeeded(receipt)` says which without throwing, and
+`results.error(receipt)`, from 1.5.0 on, gives the error, or `null`. What the server
 does with the rest of a batch when a request fails is said on the batch:
 
 ```java

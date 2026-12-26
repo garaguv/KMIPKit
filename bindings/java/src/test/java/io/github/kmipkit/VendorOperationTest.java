@@ -186,6 +186,9 @@ class VendorOperationTest {
                 assertThrows(KmipException.class, () -> results.get(query)).kind());
             assertFalse(results.payload(query).childrenWith(Tag.OPERATION).isEmpty());
             assertTrue(results.succeeded(read));
+            assertEquals(ErrorKind.INVALID_RESPONSE, results.error(query).kind());
+            assertNull(results.error(read));
+            assertThrows(IllegalArgumentException.class, () -> results.error(batch.add(new DiscoverVersionsRequest())));
             assertThrows(IllegalArgumentException.class, () -> results.payload(read));
         }
     }

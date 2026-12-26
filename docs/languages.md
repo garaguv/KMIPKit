@@ -96,13 +96,15 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | Every field of every request and response: 325 fields in 132 payloads | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One call for each operation, with the client and with the asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The error of one request of a batch as a value, without an exception | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of an answer of a batch that could not be read, by its receipt | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, of an answer that was read [(1)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A receipt of another batch is refused [(2)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A batch has its requests as they were when they were added [(3)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A batch that was sent cannot be sent again by mistake [(4)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A request that the KMIP version does not have is refused when it is added to a batch [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| An identifier that is an empty text is sent, and is never the *ID Placeholder* [(6)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A batch as new for other requests, without the options of the one before | 🟡 [(5)](#notes) | ✅ | ✅ | ✅ | 🟡 [(5)](#notes) | 🟡 [(5)](#notes) | 🟡 [(5)](#notes) | 🟡 [(5)](#notes) |
+| A request that the KMIP version does not have is refused when it is added to a batch [(6)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| An identifier that is an empty text is sent, and is never the *ID Placeholder* [(7)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A payload the program writes itself, for an operation of KMIP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A message already encoded, sent through the library's own connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -114,10 +116,10 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters [(7)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters [(8)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same with a pool for threads, without a connection [(8)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same with a pool for threads, without a connection [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Tags, attributes and objects
 
@@ -131,7 +133,6 @@ language have a type as objects.
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A number KMIP does not define, sent and read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A batch as new for other requests, without the options of the one before | 🟡 [(9)](#notes) | ✅ | ✅ | ✅ | 🟡 [(9)](#notes) | 🟡 [(9)](#notes) | 🟡 [(9)](#notes) | 🟡 [(9)](#notes) |
 | Any attribute, of KMIP or of a vendor, by its tag | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A method of its own for each attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any object or structure, as items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -282,11 +283,11 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 - **(2)** In C, once `kmip_batch_set_own_receipts` asks for it: without it a receipt is the place of the request, which programs of 1.3.0 may count on. In Go, of the batches of `NewBatchOnce`: a receipt of `NewBatch` is the place too.
 - **(3)** In Go, with `NewBatchOnce`: a batch of `NewBatch` reads its requests when it is sent, as its guide says since 1.3.0. In Python, Go and Node.js a `bytearray`, a `[]byte` or a `Buffer` is the program's own, not a copy, for it to be erased.
 - **(4)** In Rust, C, Java, C# and C++ a batch is spent, or empty, once sent. The guides of 1.3.0 of Python, Go and Node.js say that it can be sent again, so there the program asks for one that is sent once: `Batch(once=True)`, `NewBatchOnce()`, `new Batch({ once: true })`.
-- **(5)** In the others it is refused when the batch is sent, before anything is. In C, Java and C# the batch is then empty, and in C++ it is spent, as their pages say since 1.3.0; in Python, Go and Node.js it keeps its requests. The validate function of each language tells it before. The next major version can refuse it in `add`.
-- **(6)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
-- **(7)** In Python and Go the field itself is 0 for both, as since 1.3.0, and another beside it says that the 0 is there: `cryptographic_length_is_zero`, `CryptographicLengthIsZero`.
-- **(8)** In Go with `ValidateRequestOffline` and `PreviewRequestOffline`: `ValidateRequest` of a pool takes one of its connections, as in 1.3.0.
-- **(9)** Make another batch. In Rust and C++ one that was sent is spent, and nothing is carried to the next. In Python, Go and Node.js the options are fields of the batch, which another batch does not have. In C, Java and C# a batch that was sent is used again and keeps its options, until `kmip_batch_reset`, `reset()` or `Reset()`.
+- **(5)** Make another batch. In Rust and C++ one that was sent is spent, and nothing is carried to the next. In Python, Go and Node.js the options are fields of the batch, which another batch does not have. In C, Java and C# a batch that was sent is used again and keeps its options, until `kmip_batch_reset`, `reset()` or `Reset()`.
+- **(6)** In the others it is refused when the batch is sent, before anything is. In C, Java and C# the batch is then empty, and in C++ it is spent, as their pages say since 1.3.0; in Python, Go and Node.js it keeps its requests. The validate function of each language tells it before. The next major version can refuse it in `add`.
+- **(7)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
+- **(8)** In Python and Go the field itself is 0 for both, as since 1.3.0, and another beside it says that the 0 is there: `cryptographic_length_is_zero`, `CryptographicLengthIsZero`.
+- **(9)** In Go with `ValidateRequestOffline` and `PreviewRequestOffline`: `ValidateRequest` of a pool takes one of its connections, as in 1.3.0.
 - **(10)** In Rust a pool of size zero has one connection: `Pool::new` returns the pool and not a `Result`, and its page says "at least one". The next major version can refuse it.
 - **(11)** In Rust with `Pool::close`, since dropping the pool leaves the clients it lent working; in C with `kmip_pool_close`, and `kmip_pool_free` goes last, once each client was freed; in Go with `CloseAll`, since `Close` leaves them working, as its guide says since 1.3.0. Closing an asynchronous pool closes the clients taken from it and waits for the requests in flight; in Rust and C, where a pool is dropped or freed, a client that is still kept goes on working until it is given back.
 - **(12)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In C# it is one millisecond, as its guide says. No `delay`, the default, is no wait in every language, so another way of saying it would add nothing; the next major version can tell a zero from one not given.

@@ -117,6 +117,9 @@ public sealed class VendorOperationTest
         Assert.Equal(ErrorKind.InvalidResponse, Assert.ThrowsAny<KmipException>(() => results.Get(query)).Kind);
         Assert.NotEmpty(results.Payload(query).ChildrenWith(Tag.Operation));
         Assert.True(results.Succeeded(read));
+        Assert.Equal(ErrorKind.InvalidResponse, results.Error(query)!.Kind);
+        Assert.Null(results.Error(read));
+        Assert.Throws<ArgumentException>(() => results.Error(batch.Add(new DiscoverVersionsRequest())));
         Assert.Throws<ArgumentException>(() => results.Payload(read));
     }
 

@@ -519,6 +519,19 @@ public sealed class BatchResults
         return outcome;
     }
 
+    /// <summary>
+    /// The error of the request of <paramref name="receipt"/>, which <see cref="Get"/> would throw, or null if it has a
+    /// response. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is of another batch.</exception>
+    public KmipException? Error(Receipt receipt)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        return _outcomes.TryGetValue(receipt, out object? outcome)
+            ? outcome as KmipException
+            : throw new ArgumentException($"{receipt} is not of these results", nameof(receipt));
+    }
+
     /// <summary>Whether the operation for <paramref name="receipt"/> succeeded.</summary>
     public bool Succeeded(Receipt receipt) =>
         receipt is not null && _outcomes.TryGetValue(receipt, out object? outcome) && outcome is not KmipException;

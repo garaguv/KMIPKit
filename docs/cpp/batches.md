@@ -38,6 +38,9 @@ auto fetched = results.get(r_get);
 Each `results.get(receipt)` returns the typed response or rethrows the specific
 `kmipkit::Error` for that batch item if it failed while earlier or later items
 succeeded under `BatchErrorContinuationOption::Continue`.
+`results.error(receipt)`, from 1.5.0 on, gives that error without throwing it, or
+nothing if the request has a response: a `std::optional<Error>`, whose `kind()`
+says which it is.
 
 **`results.payload(receipt)`** is the payload of an answer that could not be
 read, as an item with every field the server sent, and of the answer to a

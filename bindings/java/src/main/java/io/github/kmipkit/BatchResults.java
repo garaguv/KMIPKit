@@ -153,6 +153,22 @@ public final class BatchResults {
     }
 
     /**
+     * The error of one request: what {@link #get} would throw, without throwing it. From 1.5.0 on.
+     *
+     * @param receipt what adding it gave
+     * @return its error, or null if it has a response
+     * @throws IllegalArgumentException if the receipt is not of this batch
+     */
+    public KmipException error(Receipt<?> receipt) {
+        try {
+            answered(outcomes, receipt);
+            return null;
+        } catch (KmipException failure) {
+            return failure;
+        }
+    }
+
+    /**
      * How many requests the batch had.
      *
      * @return how many

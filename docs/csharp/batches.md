@@ -129,7 +129,8 @@ server refused is thrown. For a response that was read it is an
 it was sent, from 1.5.0 on: then every answer has its payload, and is kept
 twice.
 
-`results.Succeeded(receipt)` checks without throwing. Control what the server
+`results.Succeeded(receipt)` checks without throwing, and
+`results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server
 does after an item fails with `WithOnError`:
 
 ```csharp
