@@ -101,6 +101,7 @@ mod samples;
 mod server_pages;
 mod site;
 mod supply_chain;
+mod unsafe_code;
 mod vendors;
 mod verifications;
 mod verify;
@@ -331,12 +332,17 @@ fn check() -> ExitCode {
         client_profiles::problems(&root),
     );
     rule("texts that are not ASCII", ascii::problems(&root));
+    rule(
+        "`unsafe` outside its file of the library",
+        unsafe_code::problems(&root),
+    );
     if failed.is_empty() {
         println!(
             "check: ok (no hand-written KMIP tags outside generated code; every payload is fuzzed; \
              versions, changelogs and licences agree; the catalogues of the verifications agree; \
              the supply chain page agrees with Cargo.lock; the tests and cases \
-             of the client profiles exist; the texts of the library are ASCII)"
+             of the client profiles exist; the texts of the library are ASCII; \
+             its `unsafe` is in one file)"
         );
         ExitCode::SUCCESS
     } else {

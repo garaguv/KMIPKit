@@ -1,0 +1,226 @@
+//! What OpenSSL does and the crate `openssl` has no function for: which FIPS
+//! module is loaded (`docs/decisions/0072-the-state-of-the-fips-module.md`),
+//! AES-GCM with a nonce of the module's own, which has to be read
+//! afterwards, and KBKDF (`docs/decisions/0071-envelope-suite-2.md`). It is
+//! the only file of the library with `unsafe`, which `cargo xtask check`
+//! looks after. Every function called here is a public one of OpenSSL 3.0
+//! and later.
+#![allow(unsafe_code)]
+
+use std::ffi::{CStr, c_char, c_int, c_void};
+use std::ptr;
+
+use foreign_types::ForeignType;
+use openssl::cipher::Cipher;
+use openssl::cipher_ctx::CipherCtx;
+use openssl::error::ErrorStack;
+use openssl_sys as ffi;
+
+use crate::Secret;
+
+/// The bytes of a nonce of AES-GCM.
+pub(crate) const NONCE: usize = 12;
+const TAG: usize = 16;
+
+unsafe extern "C" {
+    // Not in `openssl-sys`.
+    fn EVP_CIPHER_CTX_get_updated_iv(
+        context: *mut ffi::EVP_CIPHER_CTX,
+        buffer: *mut c_void,
+        length: usize,
+    ) -> c_int;
+    fn EVP_default_properties_is_fips_enabled(context: *mut c_void) -> c_int;
+    fn OSSL_PROVIDER_do_all(context: *mut c_void, inspect: Inspect, data: *mut c_void) -> c_int;
+    fn OSSL_PROVIDER_get0_name(provider: *const c_void) -> *const c_char;
+    fn OSSL_PROVIDER_get_params(provider: *const c_void, params: *mut ffi::OSSL_PARAM) -> c_int;
+    fn OSSL_PARAM_construct_utf8_ptr(
+        key: *const c_char,
+        place: *mut *mut c_char,
+        size: usize,
+    ) -> ffi::OSSL_PARAM;
+    fn OSSL_PARAM_construct_end() -> ffi::OSSL_PARAM;
+}
+
+type Inspect = unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int;
+
+/// What the provider `fips` says of itself.
+#[derive(Default)]
+pub(crate) struct Provider {
+    pub(crate) name: Option<String>,
+    pub(crate) version: Option<String>,
+}
+
+/// Whether the default properties of OpenSSL ask for `fips=yes`.
+pub(crate) fn fips_by_default() -> bool {
+    // SAFETY: null is the default library context, the one this crate uses.
+    unsafe { EVP_default_properties_is_fips_enabled(ptr::null_mut()) == 1 }
+}
+
+/// The provider with the name `fips`, if it is loaded and active.
+pub(crate) fn fips_provider() -> Option<Provider> {
+    let mut found: Option<Provider> = None;
+    // SAFETY: null is the default library context. `inspect` has the type
+    // OpenSSL asks for, and is called only before this call returns, with
+    // the `found` given here.
+    unsafe { OSSL_PROVIDER_do_all(ptr::null_mut(), inspect, (&raw mut found).cast()) };
+    found
+}
+
+/// Called by OpenSSL with each active provider; 1 is to go on.
+unsafe extern "C" fn inspect(provider: *mut c_void, found: *mut c_void) -> c_int {
+    // SAFETY: `provider` is alive during this call, and so is its name;
+    // `found` is the one of `fips_provider`, which nothing else uses
+    // meanwhile. The two places outlive the parameters that point to them,
+    // the list has its end, and what a provider writes there is null or a
+    // text of its own, alive as long as it, and copied here.
+    unsafe {
+        if text(OSSL_PROVIDER_get0_name(provider)).as_deref() != Some("fips") {
+            return 1;
+        }
+        let (mut name, mut version) = (ptr::null_mut(), ptr::null_mut());
+        let mut params = [
+            OSSL_PARAM_construct_utf8_ptr(c"name".as_ptr(), &raw mut name, 0),
+            OSSL_PARAM_construct_utf8_ptr(c"version".as_ptr(), &raw mut version, 0),
+            OSSL_PARAM_construct_end(),
+        ];
+        OSSL_PROVIDER_get_params(provider, params.as_mut_ptr());
+        *found.cast::<Option<Provider>>() = Some(Provider {
+            name: text(name),
+            version: text(version),
+        });
+    }
+    1
+}
+
+/// A copy of a text of C, or `None` if it is null.
+///
+/// # Safety
+/// `text` is null or ends in a zero.
+unsafe fn text(text: *const c_char) -> Option<String> {
+    (!text.is_null()).then(|| {
+        // SAFETY: what this function asks, and it is not null.
+        unsafe { CStr::from_ptr(text) }
+            .to_string_lossy()
+            .into_owned()
+    })
+}
+
+/// `data` encrypted with AES-256-GCM: a nonce, the ciphertext and the tag.
+/// The nonce is random and made by the provider as it encrypts, which is why
+/// it is not a parameter: OpenSSL makes one when it is given none.
+pub(crate) fn seal(key: &[u8], additional: &[u8], data: &[u8]) -> Result<Vec<u8>, ErrorStack> {
+    let mut context = CipherCtx::new()?;
+    context.encrypt_init(Some(Cipher::aes_256_gcm()), Some(key), None)?;
+    context.cipher_update(additional, None)?;
+    let end = NONCE + data.len();
+    // `cipher_update` wants room for one block more than it writes.
+    let mut sealed = vec![0; end + TAG];
+    context.cipher_update(data, Some(&mut sealed[NONCE..]))?;
+    context.cipher_final(&mut sealed[end..])?;
+    context.tag(&mut sealed[end..])?;
+    // SAFETY: the context is alive and has a cipher whose nonce is of `NONCE`
+    // bytes, those the buffer has room for.
+    let read = unsafe {
+        EVP_CIPHER_CTX_get_updated_iv(context.as_ptr(), sealed.as_mut_ptr().cast(), NONCE)
+    };
+    match read {
+        1.. => Ok(sealed),
+        _ => Err(ErrorStack::get()),
+    }
+}
+
+/// 32 bytes derived from `key` with KBKDF (SP 800-108r1, counter mode,
+/// HMAC-SHA-256): one block, `HMAC(key, 1 || label || 0 || context || 256)`,
+/// both numbers of 32 bits.
+pub(crate) fn kbkdf(
+    key: &[u8],
+    label: &[u8],
+    context: &[u8],
+) -> Result<Secret<Vec<u8>>, ErrorStack> {
+    // OSSL_PARAM_UTF8_STRING and OSSL_PARAM_OCTET_STRING of core.h.
+    let text = |name: &'static CStr, value: &'static CStr| ffi::OSSL_PARAM {
+        key: name.as_ptr(),
+        data_type: 4,
+        data: value.as_ptr().cast_mut().cast(),
+        data_size: value.to_bytes().len(),
+        return_size: usize::MAX,
+    };
+    let bytes = |name: &'static CStr, value: &[u8]| ffi::OSSL_PARAM {
+        key: name.as_ptr(),
+        data_type: 5,
+        data: value.as_ptr().cast_mut().cast(),
+        data_size: value.len(),
+        return_size: usize::MAX,
+    };
+    let end = ffi::OSSL_PARAM {
+        key: ptr::null(),
+        data_type: 0,
+        data: ptr::null_mut(),
+        data_size: 0,
+        return_size: 0,
+    };
+    // The names OpenSSL gives the label and the context are `salt` and `info`.
+    // Counter mode, 32 bits, the separator and the length are its defaults.
+    let parameters = [
+        text(c"mac", c"HMAC"),
+        text(c"digest", c"SHA256"),
+        bytes(c"key", key),
+        bytes(c"salt", label),
+        bytes(c"info", context),
+        end,
+    ];
+    let mut derived = Secret::new(vec![0; 32]);
+    // SAFETY: the parameters end with the empty one, and what they point to
+    // outlives the call, which only reads it; `derived` has the length given;
+    // OpenSSL takes a null pointer in both `free`, and the context holds a
+    // reference of its own to the function.
+    let done = unsafe {
+        let function = ffi::EVP_KDF_fetch(ptr::null_mut(), c"KBKDF".as_ptr(), ptr::null());
+        let kdf = match function.is_null() {
+            true => ptr::null_mut(),
+            false => ffi::EVP_KDF_CTX_new(function),
+        };
+        ffi::EVP_KDF_free(function);
+        let length = derived.len();
+        let done = !kdf.is_null()
+            && ffi::EVP_KDF_derive(
+                kdf,
+                derived.value_mut().as_mut_ptr(),
+                length,
+                parameters.as_ptr(),
+            ) > 0;
+        ffi::EVP_KDF_CTX_free(kdf);
+        done
+    };
+    match done {
+        true => Ok(derived),
+        false => Err(ErrorStack::get()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use openssl::hash::MessageDigest;
+    use openssl::pkey::PKey;
+    use openssl::sign::Signer;
+
+    #[test]
+    fn kbkdf_is_the_hmac_the_format_writes() {
+        let (key, label, context) = ([7; 32], b"a label", [9; 44]);
+        let hmac_key = PKey::hmac(&key).unwrap();
+        let mut hmac = Signer::new(MessageDigest::sha256(), &hmac_key).unwrap();
+        let input = [&[0, 0, 0, 1], &label[..], &[0], &context, &[0, 0, 1, 0]].concat();
+        let expected = hmac.sign_oneshot_to_vec(&input).unwrap();
+        assert_eq!(kbkdf(&key, label, &context).unwrap()[..], expected);
+    }
+
+    #[test]
+    fn every_nonce_is_another() {
+        let nonces: std::collections::HashSet<Vec<u8>> = (0..1000)
+            .map(|_| seal(&[7; 32], b"", b"data").unwrap()[..NONCE].to_vec())
+            .collect();
+        assert_eq!(nonces.len(), 1000);
+        assert!(!nonces.contains(&vec![0; NONCE]));
+    }
+}

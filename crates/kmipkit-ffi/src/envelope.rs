@@ -162,6 +162,24 @@ pub unsafe extern "C" fn kmip_envelope_accept_any_key(
     guard(error, || set(envelope, Envelope::accept_any_key))
 }
 
+/// The suite of what it seals: 1, the default, which every library since 1.1.0
+/// opens, or 2, which needs 1.5.0 to open. In 2 the nonces of AES-GCM are made
+/// inside OpenSSL's provider and the keys are derived with SP 800-108: for a
+/// program that must use approved services (docs/fips.md). It takes 12 bytes
+/// more for each segment. Any other number makes sealing fail. Opening reads
+/// the suite from the data, and rewrapping keeps it.
+///
+/// # Safety
+/// `envelope` is an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_set_suite(
+    envelope: *mut kmip_envelope,
+    suite: u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || set(envelope, |envelope| envelope.suite(suite)))
+}
+
 /// The size of the segments of what it seals, from 16 bytes to 16 MiB; 64
 /// KiB by default. A size out of those bounds makes sealing fail.
 ///

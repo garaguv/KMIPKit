@@ -333,6 +333,10 @@ fn a_data_key_is_reused_within_its_limits_only() {
     let resized = resized.segment_size(1024);
     let sealed = resized.seal(&mut client, b"b", b"").unwrap();
     assert_eq!(&resized.open(&mut client, &sealed, b"").unwrap()[..], b"b");
+    // Nor in the other suite.
+    let resized = resized.suite(2);
+    let sealed = resized.seal(&mut client, b"c", b"").unwrap();
+    assert_eq!(&resized.open(&mut client, &sealed, b"").unwrap()[..], b"c");
     // Off by default: one Encrypt per message.
     let plain = Envelope::new(&key);
     let before = count(&shared, Operation::Encrypt);
@@ -498,6 +502,88 @@ fn a_data_key_asked_for_before_a_clear_is_not_kept_after_it() {
     envelope.open(&mut client, &sealed, CONTEXT).unwrap();
     assert_eq!(count(&shared, Operation::Encrypt), 2);
     assert_eq!(count(&shared, Operation::Decrypt), 2);
+}
+
+#[test]
+fn every_envelope_opens_both_suites_and_writes_the_one_it_is_told() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let hour = Duration::from_secs(3600);
+    let one = Envelope::new(&key).segment_size(16);
+    let two = Envelope::new(&key)
+        .segment_size(16)
+        .suite(2)
+        .reuse_data_key(10, hour)
+        .cache_data_keys(10, hour);
+    for size in [0, 1, 16, 17, 100] {
+        let data: Vec<u8> = (0..size).map(|byte| byte as u8).collect();
+        let first = one.seal(&mut client, &data, CONTEXT).unwrap();
+        let second = two.seal(&mut client, &data, CONTEXT).unwrap();
+        assert_eq!((first[5], second[5]), (1, 2));
+        let segments = usize::max(1, data.len().div_ceil(16));
+        assert_eq!(second.len(), first.len() + 12 * segments);
+        for envelope in [&one, &two] {
+            for sealed in [&first, &second] {
+                let opened = envelope.open(&mut client, sealed, CONTEXT).unwrap();
+                assert_eq!(opened[..], data);
+                let error = envelope.open(&mut client, sealed, b"other").unwrap_err();
+                assert!(is_changed(&error));
+            }
+        }
+        // The same data key and the same data: nothing is the same.
+        let again = two.seal(&mut client, &data, CONTEXT).unwrap();
+        let header = envelope::info(&second).unwrap().header_size as usize;
+        assert_eq!(again[76..header], second[76..header]);
+        assert_ne!(again[header..header + 12], second[header..header + 12]);
+    }
+    assert!(count(&shared, Operation::Encrypt) <= 6);
+}
+
+/// The suite of the data and the suite of the setting, the four times.
+#[test]
+fn rewrapping_keeps_the_suite_of_the_data() {
+    let (mut client, _) = connected();
+    let (old, new) = (kms_key(&mut client), kms_key(&mut client));
+    let file = std::env::temp_dir().join(format!("kmipkit-rewrap-suite-{}", std::process::id()));
+    for of_data in [1, 2] {
+        for of_setting in [1, 2] {
+            let sealed = Envelope::new(&old)
+                .suite(of_data)
+                .seal(&mut client, b"value", CONTEXT)
+                .unwrap();
+            let envelope = Envelope::new(&new).accept(&old).suite(of_setting);
+            let moved = envelope.rewrap(&mut client, &sealed, &new).unwrap();
+            fs::write(&file, &sealed).unwrap();
+            assert_eq!(envelope::info_file(&file).unwrap().plaintext_size, 5);
+            let report = envelope.rewrap_files(&mut client, [&file]);
+            assert_eq!((report.rewrapped, report.failed.len()), (1, 0));
+            for moved in [moved, fs::read(&file).unwrap()] {
+                // The fixed part and the payload are the ones it had.
+                assert_eq!(moved[..76], sealed[..76]);
+                assert_eq!(moved[moved.len() - 21..], sealed[sealed.len() - 21..]);
+                assert_eq!(envelope::info(&moved).unwrap().key, new);
+                let only_new = Envelope::new(&new);
+                let opened = only_new.open(&mut client, &moved, CONTEXT).unwrap();
+                assert_eq!(&opened[..], b"value");
+            }
+        }
+    }
+    fs::remove_file(&file).unwrap();
+}
+
+#[test]
+fn a_suite_that_is_not_known_is_refused_before_the_kms() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    for suite in [0, 3, 257, 258, u32::MAX] {
+        let error = Envelope::new(&key)
+            .suite(suite)
+            .seal(&mut client, b"", b"")
+            .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration);
+        assert!(error.to_string().contains("it is 1 or 2"), "{error}");
+    }
+    assert_eq!(count(&shared, Operation::Encrypt), 0);
 }
 
 #[test]

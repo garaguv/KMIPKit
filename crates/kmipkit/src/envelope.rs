@@ -47,7 +47,7 @@ use openssl::symm::{self, Cipher};
 
 use crate::protocol::attributes::CryptographicParameters;
 use crate::spec::{BlockCipherMode, CryptographicAlgorithm, ResultReason};
-use crate::{Client, Error, Secret};
+use crate::{Client, Error, Secret, module};
 
 /// The size of a segment unless told otherwise: 64 KiB.
 pub const SEGMENT_SIZE: u32 = 64 * 1024;
@@ -68,8 +68,12 @@ pub const MAX_REUSE_BYTES: u64 = 1 << 40;
 
 const MAGIC: &[u8; 4] = b"KKEV";
 const VERSION: u8 = 1;
-/// AES-256-GCM, with keys derived by HKDF-SHA-256.
-const SUITE: u8 = 1;
+/// AES-256-GCM with nonces derived here, and keys derived by HKDF-SHA-256.
+const SUITE_1: u8 = 1;
+/// AES-256-GCM with nonces made by OpenSSL and written with each segment, and
+/// keys derived by KBKDF (SP 800-108):
+/// `docs/decisions/0071-envelope-suite-2.md`.
+const SUITE_2: u8 = 2;
 /// The data key encrypted by the KMS with *Encrypt*, AES-GCM.
 const METHOD_KMIP_GCM: u8 = 1;
 /// Magic, version, suite, flags and segment size: what the KMS binds the
@@ -77,6 +81,8 @@ const METHOD_KMIP_GCM: u8 = 1;
 const BOUND: usize = 12;
 /// The fixed part: [`BOUND`], the salt and the key commitment.
 const FIXED: usize = BOUND + 32 + 32;
+/// What the keys of a message are derived for: [`BOUND`] and the salt.
+const HEAD: usize = BOUND + 32;
 const TAG: usize = 16;
 const KEY: usize = 32;
 const NONCE_PREFIX: usize = 7;
@@ -101,6 +107,13 @@ fn io_error(what: &str, error: &io::Error) -> Error {
     Error::Envelope(format!("{what}: {error}"))
 }
 
+/// An OpenSSL built, or configured, without what suite 2 needs.
+fn no_suite_2(error: &openssl::error::ErrorStack) -> Error {
+    Error::Envelope(format!(
+        "the OpenSSL in use cannot do the envelope's suite 2: {error}"
+    ))
+}
+
 fn crypto(error: &openssl::error::ErrorStack) -> Error {
     Error::Envelope(format!("OpenSSL failed: {error}"))
 }
@@ -118,6 +131,7 @@ pub struct Envelope {
     key: String,
     accepted: Vec<String>,
     any_key: bool,
+    suite: u32,
     segment: u32,
     reuse: Option<(u64, Duration)>,
     reuse_bytes: u64,
@@ -216,6 +230,7 @@ impl Envelope {
             key: key.into(),
             accepted: Vec::new(),
             any_key: false,
+            suite: SUITE_1.into(),
             segment: SEGMENT_SIZE,
             reuse: None,
             reuse_bytes: REUSE_BYTES,
@@ -239,6 +254,21 @@ impl Envelope {
     #[must_use]
     pub fn accept_any_key(mut self) -> Envelope {
         self.any_key = true;
+        self
+    }
+
+    /// The suite of what it seals: 1, the default, which every version since
+    /// 1.1.0 opens, or 2, which needs 1.5.0 to open. In 2 the nonces of
+    /// AES-GCM are made inside OpenSSL's provider, as NIST SP 800-38D asks of
+    /// a cryptographic module, and the keys are derived with SP 800-108: it is
+    /// for a program that must use approved services, and takes 12 bytes more
+    /// for each segment. Any other number fails at the first seal. Opening
+    /// reads the suite from the data, and rewrapping keeps the one it has.
+    #[must_use]
+    pub fn suite(mut self, suite: u32) -> Envelope {
+        self.suite = suite;
+        // The KMS bound the data key kept to the suite before.
+        self.forget(true, false);
         self
     }
 
@@ -383,15 +413,25 @@ impl Envelope {
                 self.segment
             )));
         }
-        let (data_key, part) = self.data_key(client, size)?;
+        let suite = match u8::try_from(self.suite) {
+            Ok(suite @ (SUITE_1 | SUITE_2)) => suite,
+            _ => {
+                return Err(Error::Envelope(format!(
+                    "the suite {} is not known: it is 1 or 2",
+                    self.suite
+                )));
+            }
+        };
+        let bound = bound(suite, self.segment);
+        let (data_key, part) = self.data_key(client, &bound, size)?;
         let mut salt = [0; 32];
         openssl::rand::rand_bytes(&mut salt).map_err(|error| crypto(&error))?;
         let mut reader = Counted(reader, 0);
         let sealed = seal_with(
             &data_key,
             &part,
+            &bound,
             &salt,
-            self.segment,
             &mut reader,
             &mut writer,
             context,
@@ -557,9 +597,8 @@ impl Envelope {
     ) -> Result<(), Error> {
         let header = Header::read(&mut reader)?;
         let data_key = self.unwrap(client, &header)?;
-        Keys::derive(&data_key, &header.fixed[BOUND..BOUND + 32], header.segment)?
-            .check(&header.fixed)?;
-        let part = wrap(client, new_key, &data_key, header.segment)?;
+        Keys::derive(&data_key, &header.fixed)?.check(&header.fixed)?;
+        let part = wrap(client, new_key, &data_key, &header.fixed[..BOUND])?;
         let failed = |error: io::Error| io_error("the data cannot be copied", &error);
         writer.write_all(&header.fixed).map_err(failed)?;
         writer.write_all(&part).map_err(failed)?;
@@ -601,6 +640,7 @@ impl Envelope {
     fn data_key(
         &self,
         client: &mut Client,
+        bound: &[u8; BOUND],
         size: u64,
     ) -> Result<(Secret<Vec<u8>>, Vec<u8>), Error> {
         let mut state = self.state();
@@ -617,7 +657,7 @@ impl Envelope {
         let made = Instant::now();
         let mut key = Secret::new(vec![0; KEY]);
         openssl::rand::rand_bytes(key.value_mut()).map_err(|error| crypto(&error))?;
-        let part = wrap(client, &self.key, &key, self.segment)?;
+        let part = wrap(client, &self.key, &key, bound)?;
         let reused = Reused {
             key: key.clone(),
             part: part.clone(),
@@ -663,7 +703,7 @@ impl Envelope {
             Some(key) => key,
             None => self.unwrap(client, header)?,
         };
-        let keys = Keys::derive(&data_key, &header.fixed[BOUND..BOUND + 32], header.segment)?;
+        let keys = Keys::derive(&data_key, &header.fixed)?;
         keys.check(&header.fixed)?;
         if let (true, Some(entries)) = (from_kms, self.keeps_opened(at)) {
             let mut state = self.state();
@@ -723,6 +763,7 @@ impl std::fmt::Debug for Envelope {
             .field("key", &self.key)
             .field("accepted", &self.accepted)
             .field("any_key", &self.any_key)
+            .field("suite", &self.suite)
             .field("segment_size", &self.segment)
             .field("reuse", &self.reuse)
             .field("reuse_bytes", &self.reuse_bytes)
@@ -758,18 +799,24 @@ fn described(header: Header, header_size: u64, sealed_size: u64) -> Result<Info,
     let payload = sealed_size
         .checked_sub(header_size)
         .ok_or_else(|| not_sealed("it ends too early"))?;
-    let full = u64::from(header.segment) + TAG as u64;
+    let overhead = overhead(header.fixed[5]) as u64;
+    let full = u64::from(header.segment) + overhead;
     let segments = payload.div_ceil(full);
     let last = payload - (segments.saturating_sub(1)) * full;
-    if segments == 0 || last < TAG as u64 {
+    // Suite 2 has one way to cut the data: no empty segment after others.
+    let empty_last = header.fixed[5] == SUITE_2 && segments > 1 && last == overhead;
+    if segments == 0 || last < overhead || empty_last {
         return Err(not_sealed("it ends too early"));
+    }
+    if segments > 1 << 32 {
+        return Err(not_sealed("it has more segments than the format allows"));
     }
     Ok(Info {
         key: header.key,
         segment_size: header.segment,
         header_size,
         sealed_size,
-        plaintext_size: payload - segments * TAG as u64,
+        plaintext_size: payload - segments * overhead,
     })
 }
 
@@ -782,12 +829,13 @@ fn gcm() -> CryptographicParameters {
     }
 }
 
-/// The key part of `data_key` encrypted by the KMS with `kms_key`.
+/// The key part of `data_key` encrypted by the KMS with `kms_key`, for data
+/// whose header starts with `bound`.
 fn wrap(
     client: &mut Client,
     kms_key: &str,
     data_key: &[u8],
-    segment: u32,
+    bound: &[u8],
 ) -> Result<Vec<u8>, Error> {
     if kms_key.is_empty() || kms_key.len() > MAX_IDENTIFIER {
         return Err(Error::Envelope(format!(
@@ -809,7 +857,7 @@ fn wrap(
         .encrypt(kms_key, data_key)
         .parameters(gcm())
         .iv(iv.clone())
-        .additional_data(bound(segment).to_vec())
+        .additional_data(bound.to_vec())
         .send()?;
     let unusable = |what: &str| {
         Error::UnexpectedResponse(format!("the KMS's Encrypt of the data key has {what}"))
@@ -843,17 +891,17 @@ fn wrap(
 fn seal_with(
     data_key: &[u8],
     part: &[u8],
+    bound: &[u8; BOUND],
     salt: &[u8; 32],
-    segment: u32,
     reader: &mut dyn Read,
     writer: &mut dyn Write,
     context: &[u8],
 ) -> Result<(), Error> {
     let mut fixed = [0; FIXED];
-    fixed[..BOUND].copy_from_slice(&bound(segment));
-    fixed[BOUND..BOUND + 32].copy_from_slice(salt);
-    let keys = Keys::derive(data_key, salt, segment)?;
-    fixed[BOUND + 32..].copy_from_slice(&keys.commitment);
+    fixed[..BOUND].copy_from_slice(bound);
+    fixed[BOUND..HEAD].copy_from_slice(salt);
+    let keys = Keys::derive(data_key, &fixed)?;
+    fixed[HEAD..].copy_from_slice(&keys.commitment);
     let write = |writer: &mut dyn Write, bytes: &[u8]| {
         writer
             .write_all(bytes)
@@ -862,7 +910,7 @@ fn seal_with(
     write(writer, &fixed)?;
     write(writer, part)?;
     let additional = additional_data(&fixed, context);
-    let size = segment as usize;
+    let size = segment_of(&fixed) as usize;
     let read = |reader: &mut dyn Read, buffer: &mut Vec<u8>| {
         read_up_to(reader, buffer, size)
             .map_err(|error| io_error("the data to seal cannot be read", &error))
@@ -902,7 +950,7 @@ fn open_with(
     context: &[u8],
 ) -> Result<(), Error> {
     let additional = additional_data(&header.fixed, context);
-    let size = header.segment as usize + TAG;
+    let size = header.segment as usize + overhead(header.fixed[5]);
     let read = |reader: &mut dyn Read, buffer: &mut Vec<u8>| {
         read_up_to(reader, buffer, size)
             .map_err(|error| io_error("the sealed data cannot be read", &error))
@@ -914,6 +962,10 @@ fn open_with(
         read(reader, &mut next)?;
         let last = next.is_empty();
         let opened = keys.open(counter, last, &additional, &current)?;
+        // Data that ends at the edge of a segment has no empty one after it.
+        if header.fixed[5] == SUITE_2 && last && counter > 0 && opened.is_empty() {
+            return Err(changed());
+        }
         writer
             .write_all(&opened)
             .map_err(|error| io_error("the opened data cannot be written", &error))?;
@@ -929,17 +981,30 @@ fn open_with(
 }
 
 /// Magic, version, suite, flags (none) and segment size.
-fn bound(segment: u32) -> [u8; BOUND] {
+fn bound(suite: u8, segment: u32) -> [u8; BOUND] {
     let mut bound = [0; BOUND];
     bound[..4].copy_from_slice(MAGIC);
     bound[4] = VERSION;
-    bound[5] = SUITE;
+    bound[5] = suite;
     bound[8..].copy_from_slice(&segment.to_be_bytes());
     bound
 }
 
+/// The segment size that a fixed part says.
+fn segment_of(fixed: &[u8; FIXED]) -> u32 {
+    u32::from_be_bytes(fixed[8..BOUND].try_into().unwrap_or_default())
+}
+
+/// What a segment takes beside its data: the tag and, in suite 2, the nonce.
+fn overhead(suite: u8) -> usize {
+    match suite {
+        SUITE_2 => module::NONCE + TAG,
+        _ => TAG,
+    }
+}
+
 /// The additional data of every segment: the fixed part and the SHA-256 of
-/// the context.
+/// the context. Suite 2 adds the number of the segment and its end mark.
 fn additional_data(fixed: &[u8; FIXED], context: &[u8]) -> Vec<u8> {
     let mut additional = fixed.to_vec();
     additional.extend_from_slice(&openssl::sha::sha256(context));
@@ -959,7 +1024,7 @@ impl Header {
                 fixed[4]
             )));
         }
-        if fixed[5] != SUITE {
+        if !matches!(fixed[5], SUITE_1 | SUITE_2) {
             return Err(not_sealed(&format!(
                 "its suite, {}, is not known",
                 fixed[5]
@@ -968,7 +1033,7 @@ impl Header {
         if fixed[6..8] != [0, 0] {
             return Err(not_sealed("it has flags that are not known"));
         }
-        let segment = u32::from_be_bytes(fixed[8..12].try_into().unwrap_or_default());
+        let segment = segment_of(&fixed);
         if !(MIN_SEGMENT_SIZE..=MAX_SEGMENT_SIZE).contains(&segment) {
             return Err(not_sealed("its segment size is out of bounds"));
         }
@@ -1043,18 +1108,34 @@ fn read_up_to(reader: &mut dyn Read, buffer: &mut Vec<u8>, size: usize) -> io::R
 /// The keys derived from a data key for one message.
 struct Keys {
     payload: Secret<Vec<u8>>,
-    prefix: [u8; NONCE_PREFIX],
+    /// The start of every nonce of suite 1. Suite 2 has none.
+    prefix: Option<[u8; NONCE_PREFIX]>,
     commitment: [u8; 32],
 }
 
 impl Keys {
-    fn derive(data_key: &[u8], salt: &[u8], segment: u32) -> Result<Keys, Error> {
+    /// The keys of the message whose fixed part starts as `fixed` does, up to
+    /// the salt.
+    fn derive(data_key: &[u8], fixed: &[u8; FIXED]) -> Result<Keys, Error> {
+        if fixed[5] == SUITE_2 {
+            let derive = |label: &str| {
+                module::kbkdf(data_key, label.as_bytes(), &fixed[..HEAD])
+                    .map_err(|error| no_suite_2(&error))
+            };
+            let commitment = derive("KMIPKit envelope key commitment")?;
+            return Ok(Keys {
+                payload: derive("KMIPKit envelope payload key")?,
+                prefix: None,
+                commitment: commitment[..].try_into().unwrap_or_default(),
+            });
+        }
+        let (salt, segment) = (&fixed[BOUND..HEAD], segment_of(fixed));
         let payload = hkdf(data_key, salt, segment, "payload key", KEY)?;
         let commitment = hkdf(data_key, salt, segment, "key commitment", 32)?;
         let prefix = hkdf(data_key, salt, segment, "nonce prefix", NONCE_PREFIX)?;
         Ok(Keys {
             payload,
-            prefix: prefix[..].try_into().unwrap_or_default(),
+            prefix: Some(prefix[..].try_into().unwrap_or_default()),
             commitment: commitment[..].try_into().unwrap_or_default(),
         })
     }
@@ -1062,18 +1143,10 @@ impl Keys {
     /// Compares the commitment, in constant time, before anything is
     /// decrypted.
     fn check(&self, fixed: &[u8; FIXED]) -> Result<(), Error> {
-        match openssl::memcmp::eq(&self.commitment, &fixed[BOUND + 32..]) {
+        match openssl::memcmp::eq(&self.commitment, &fixed[HEAD..]) {
             true => Ok(()),
             false => Err(changed()),
         }
-    }
-
-    fn nonce(&self, counter: u32, last: bool) -> [u8; 12] {
-        let mut nonce = [0; 12];
-        nonce[..NONCE_PREFIX].copy_from_slice(&self.prefix);
-        nonce[NONCE_PREFIX..11].copy_from_slice(&counter.to_be_bytes());
-        nonce[11] = u8::from(last);
-        nonce
     }
 
     fn seal(
@@ -1083,11 +1156,16 @@ impl Keys {
         additional: &[u8],
         data: &[u8],
     ) -> Result<Vec<u8>, Error> {
+        let Some(prefix) = &self.prefix else {
+            let additional = numbered(additional, counter, last);
+            return module::seal(&self.payload, &additional, data)
+                .map_err(|error| no_suite_2(&error));
+        };
         let mut tag = [0; TAG];
         let mut sealed = symm::encrypt_aead(
             Cipher::aes_256_gcm(),
             &self.payload,
-            Some(&self.nonce(counter, last)),
+            Some(&nonce(prefix, counter, last)),
             additional,
             data,
             &mut tag,
@@ -1104,21 +1182,37 @@ impl Keys {
         additional: &[u8],
         sealed: &[u8],
     ) -> Result<Secret<Vec<u8>>, Error> {
-        let Some(split) = sealed.len().checked_sub(TAG) else {
-            return Err(changed());
+        let open = |nonce: &[u8], additional: &[u8], sealed: &[u8]| {
+            let split = sealed.len().checked_sub(TAG).ok_or_else(changed)?;
+            let (data, tag) = sealed.split_at(split);
+            let cipher = Cipher::aes_256_gcm();
+            symm::decrypt_aead(cipher, &self.payload, Some(nonce), additional, data, tag)
+                .map(Secret::new)
+                .map_err(|_| changed())
         };
-        let (data, tag) = sealed.split_at(split);
-        symm::decrypt_aead(
-            Cipher::aes_256_gcm(),
-            &self.payload,
-            Some(&self.nonce(counter, last)),
-            additional,
-            data,
-            tag,
-        )
-        .map(Secret::new)
-        .map_err(|_| changed())
+        match &self.prefix {
+            Some(prefix) => open(&nonce(prefix, counter, last), additional, sealed),
+            None => {
+                let (nonce, sealed) = sealed.split_at_checked(module::NONCE).ok_or_else(changed)?;
+                open(nonce, &numbered(additional, counter, last), sealed)
+            }
+        }
     }
+}
+
+/// The nonce of a segment of suite 1.
+fn nonce(prefix: &[u8; NONCE_PREFIX], counter: u32, last: bool) -> [u8; 12] {
+    let mut nonce = [0; 12];
+    nonce[..NONCE_PREFIX].copy_from_slice(prefix);
+    nonce[NONCE_PREFIX..11].copy_from_slice(&counter.to_be_bytes());
+    nonce[11] = u8::from(last);
+    nonce
+}
+
+/// The additional data of a segment of suite 2: `additional`, the number of
+/// the segment and its end mark.
+fn numbered(additional: &[u8], counter: u32, last: bool) -> Vec<u8> {
+    [additional, &counter.to_be_bytes(), &[u8::from(last)]].concat()
 }
 
 /// HKDF-SHA-256 of `key` with `salt`, for `label`; the information binds
@@ -1131,7 +1225,7 @@ fn hkdf(
     length: usize,
 ) -> Result<Secret<Vec<u8>>, Error> {
     let info =
-        format!("KMIPKit envelope|version {VERSION}|suite {SUITE}|segment {segment}|{label}");
+        format!("KMIPKit envelope|version {VERSION}|suite {SUITE_1}|segment {segment}|{label}");
     let derive = || -> Result<Secret<Vec<u8>>, openssl::error::ErrorStack> {
         let mut context = PkeyCtx::new_id(Id::HKDF)?;
         context.derive_init()?;
@@ -1435,8 +1529,8 @@ mod tests {
             seal_with(
                 &key,
                 &vector_part(),
+                &bound(SUITE_1, segment),
                 &salt,
-                segment,
                 &mut &plaintext[..],
                 &mut again,
                 &context,
@@ -1445,7 +1539,7 @@ mod tests {
             assert_eq!(again, sealed, "{line}");
             let mut reader = &sealed[..];
             let header = Header::read(&mut reader).unwrap();
-            let keys = Keys::derive(&key, &salt, segment).unwrap();
+            let keys = Keys::derive(&key, &header.fixed).unwrap();
             keys.check(&header.fixed).unwrap();
             let mut opened = Vec::new();
             open_with(&keys, &header, &mut reader, &mut opened, &context).unwrap();
@@ -1510,8 +1604,8 @@ mod tests {
             seal_with(
                 &key,
                 &vector_part(),
+                &bound(SUITE_1, segment),
                 &salt32,
-                segment,
                 &mut &plaintext[..],
                 &mut sealed,
                 context,
@@ -1537,7 +1631,7 @@ mod tests {
         };
         broken("bad-magic", "magic", &|sealed| sealed[0] = b'X');
         broken("unknown-version", "version", &|sealed| sealed[4] = 2);
-        broken("unknown-suite", "suite", &|sealed| sealed[5] = 2);
+        broken("unknown-suite", "suite", &|sealed| sealed[5] = 3);
         broken("unknown-flags", "flags", &|sealed| sealed[7] = 1);
         broken("segment-too-small", "segment-size", &|sealed| {
             sealed[11] = 15
@@ -1651,16 +1745,155 @@ mod tests {
     #[test]
     fn the_bound_part_is_magic_version_suite_flags_and_segment() {
         assert_eq!(
-            bound(65536),
+            bound(SUITE_1, 65536),
             [b'K', b'K', b'E', b'V', 1, 1, 0, 0, 0, 1, 0, 0]
+        );
+        assert_eq!(bound(SUITE_2, 65536)[5], 2);
+    }
+
+    #[test]
+    fn every_segment_of_suite_1_has_its_own_nonce() {
+        let prefix = [7; NONCE_PREFIX];
+        assert_ne!(nonce(&prefix, 0, false), nonce(&prefix, 0, true));
+        assert_ne!(nonce(&prefix, 0, false), nonce(&prefix, 1, false));
+        assert_eq!(&nonce(&prefix, 258, true)[7..], [0, 0, 1, 2, 1]);
+    }
+
+    /// `data` sealed in `suite`, in segments of 16 bytes, with the salt and
+    /// data key of the vectors.
+    fn sealed_in(suite: u8, data: &[u8]) -> Vec<u8> {
+        let mut sealed = Vec::new();
+        let (part, bound) = (vector_part(), bound(suite, 16));
+        let mut data = data;
+        let (key, salt) = ([1; KEY], [2; 32]);
+        seal_with(&key, &part, &bound, &salt, &mut data, &mut sealed, b"c").unwrap();
+        sealed
+    }
+
+    fn opened(sealed: &[u8]) -> Result<Vec<u8>, Error> {
+        let mut reader = sealed;
+        let header = Header::read(&mut reader)?;
+        let keys = Keys::derive(&[1; KEY], &header.fixed)?;
+        keys.check(&header.fixed)?;
+        let mut opened = Vec::new();
+        open_with(&keys, &header, &mut reader, &mut opened, b"c")?;
+        Ok(opened)
+    }
+
+    /// The nonce written is the one OpenSSL used: it opens with it, with
+    /// OpenSSL told it, and with no other.
+    #[test]
+    fn suite_2_writes_the_nonce_openssl_used_and_never_the_same() {
+        let start = FIXED + vector_part().len();
+        let (one, two) = (sealed_in(SUITE_2, b"data"), sealed_in(SUITE_2, b"data"));
+        assert_eq!(one[..start], two[..start]);
+        let nonce = start..start + module::NONCE;
+        assert_ne!(one[nonce.clone()], two[nonce.clone()]);
+        assert_eq!(opened(&one).unwrap(), b"data");
+        assert_eq!(opened(&two).unwrap(), b"data");
+        let mut exchanged = one.clone();
+        exchanged[nonce.clone()].copy_from_slice(&two[nonce]);
+        assert_eq!(
+            opened(&exchanged).unwrap_err().to_string(),
+            changed().to_string()
+        );
+        // Suite 1 is the same each time.
+        assert_eq!(sealed_in(SUITE_1, b"data"), sealed_in(SUITE_1, b"data"));
+    }
+
+    /// Gives one byte at a time: a short read is not the end.
+    struct Slow<'a>(&'a [u8]);
+
+    impl Read for Slow<'_> {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            let one = buffer.len().min(1);
+            self.0.read(&mut buffer[..one])
+        }
+    }
+
+    /// The table of docs/envelope/format.md, "How the data is cut".
+    #[test]
+    fn the_data_is_cut_in_one_way_and_info_knows_its_size() {
+        let start = FIXED + vector_part().len();
+        for (segment, size, payload) in [
+            (16, 0, 28),
+            (16, 1, 29),
+            (16, 15, 43),
+            (16, 16, 44),
+            (16, 17, 73),
+            (16, 31, 87),
+            (16, 32, 88),
+            (16, 33, 117),
+            (100, 0, 28),
+            (100, 99, 127),
+            (100, 100, 128),
+            (100, 101, 157),
+            (100, 200, 256),
+        ] {
+            let data: Vec<u8> = (0..size).map(|byte| byte as u8).collect();
+            let mut sealed = Vec::new();
+            seal_with(
+                &[1; KEY],
+                &vector_part(),
+                &bound(SUITE_2, segment),
+                &[2; 32],
+                &mut Slow(&data),
+                &mut sealed,
+                b"c",
+            )
+            .unwrap();
+            assert_eq!(sealed.len() - start, payload, "{segment} {size}");
+            assert_eq!(info(&sealed).unwrap().plaintext_size, size, "{segment}");
+            assert_eq!(opened(&sealed).unwrap(), data);
+            let mut slow = Slow(&sealed);
+            let header = Header::read(&mut slow).unwrap();
+            let keys = Keys::derive(&[1; KEY], &header.fixed).unwrap();
+            let mut out = Vec::new();
+            open_with(&keys, &header, &mut slow, &mut out, b"c").unwrap();
+            assert_eq!(out, data);
+        }
+    }
+
+    /// One written by hand, whose tags are right: no sealer cuts so.
+    #[test]
+    fn suite_2_refuses_an_empty_segment_after_others() {
+        let mut sealed = sealed_in(SUITE_2, b"");
+        let start = FIXED + vector_part().len();
+        let fixed: [u8; FIXED] = sealed[..FIXED].try_into().unwrap();
+        let keys = Keys::derive(&[1; KEY], &fixed).unwrap();
+        let additional = additional_data(&fixed, b"c");
+        sealed.truncate(start);
+        sealed.extend(keys.seal(0, false, &additional, &[5; 16]).unwrap());
+        sealed.extend(keys.seal(1, true, &additional, b"").unwrap());
+        assert!(info(&sealed).is_err());
+        assert_eq!(
+            opened(&sealed).unwrap_err().to_string(),
+            changed().to_string()
         );
     }
 
     #[test]
-    fn every_segment_has_its_own_nonce() {
-        let keys = Keys::derive(&[7; 32], &[1; 32], 64).unwrap();
-        assert_ne!(keys.nonce(0, false), keys.nonce(0, true));
-        assert_ne!(keys.nonce(0, false), keys.nonce(1, false));
-        assert_eq!(&keys.nonce(258, true)[7..], [0, 0, 1, 2, 1]);
+    fn info_refuses_more_segments_than_the_format_has() {
+        for (suite, overhead) in [(SUITE_1, 16), (SUITE_2, 28)] {
+            let sealed = sealed_in(suite, b"data");
+            let start = (FIXED + vector_part().len()) as u64;
+            let most = start + (1 << 32) * (16 + overhead);
+            let read = |size| described(Header::read(&mut &sealed[..]).unwrap(), start, size);
+            assert_eq!(read(most).unwrap().plaintext_size, 1 << 36);
+            assert!(read(most + overhead + 1).is_err());
+        }
+    }
+
+    #[test]
+    fn a_suite_is_not_read_as_the_other() {
+        for (from, to) in [(SUITE_1, SUITE_2), (SUITE_2, SUITE_1)] {
+            let mut sealed = sealed_in(from, &[5; 40]);
+            assert_eq!(opened(&sealed).unwrap(), [5; 40]);
+            sealed[5] = to;
+            assert_eq!(
+                opened(&sealed).unwrap_err().to_string(),
+                changed().to_string()
+            );
+        }
     }
 }
