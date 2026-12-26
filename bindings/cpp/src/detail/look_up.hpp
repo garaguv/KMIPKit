@@ -11,6 +11,8 @@
 
 #ifdef _WIN32
 #include <windows.h>
+// A field of the PKCS#11 operation, in kmipkit_operations.h.
+#undef interface
 #else
 #include <dlfcn.h>
 #endif

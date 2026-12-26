@@ -795,13 +795,15 @@ mod tests {
             );
             why.unwrap_err()
         };
-        let other = PKey::generate_x25519().unwrap();
-        let why = checked(
-            &other.public_key_to_der().unwrap(),
-            Scheme::Ecdsa(Hash::Sha256, 32),
-            64,
-        );
-        assert!(matches!(&why, Error::Key(text) if text.contains("could not be checked here")));
+        // The FIPS provider has no X25519.
+        if let Ok(other) = PKey::generate_x25519() {
+            let why = checked(
+                &other.public_key_to_der().unwrap(),
+                Scheme::Ecdsa(Hash::Sha256, 32),
+                64,
+            );
+            assert!(matches!(&why, Error::Key(text) if text.contains("could not be checked here")));
+        }
 
         let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
         let ec = openssl::ec::EcKey::generate(&group).unwrap();

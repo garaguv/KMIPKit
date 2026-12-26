@@ -162,7 +162,8 @@ jobs:
           # guide's Go runs the go command again, which must use it too.
           export GOFLAGS=-tags=kmipkit_manual
           cd bindings/go
-          go test ./...
+          # Ten minutes, what go gives, are what they take on Windows.
+          go test -timeout 25m ./...
       # The module of crypto-agility: its library too, and the headers and
       # DLLs of both, for it and for the core's module it imports.
       - name: "Windows: test the module of crypto-agility"

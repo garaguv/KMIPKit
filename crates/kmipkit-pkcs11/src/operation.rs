@@ -676,10 +676,12 @@ mod tests {
                 }
             }
             assert!(!valid_ec(&public, &[8; 32], &good).unwrap());
-            // OpenSSL cannot check it: that is not a wrong signature.
-            let other = PKey::generate_x25519().unwrap().raw_public_key().unwrap();
-            let other = PKey::public_key_from_raw_bytes(&other, openssl::pkey::Id::X25519);
-            assert!(valid_ec(&other.unwrap(), &hashed, &good).is_err());
+            // OpenSSL cannot check it: that is not a wrong signature. Its FIPS provider has no X25519.
+            if let Ok(other) = PKey::generate_x25519() {
+                let other = other.raw_public_key().unwrap();
+                let other = PKey::public_key_from_raw_bytes(&other, openssl::pkey::Id::X25519);
+                assert!(valid_ec(&other.unwrap(), &hashed, &good).is_err());
+            }
         }
     }
 }

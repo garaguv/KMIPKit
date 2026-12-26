@@ -365,6 +365,7 @@ class AsyncChangesTest {
         Held transport = new Held();
         try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
             CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+            assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
             for (int turn = 0; turn < 200; turn++) {
                 CompletableFuture<LocateResponse> waiting = pool.locate().send();
                 assertTrue(waiting.cancel(true));

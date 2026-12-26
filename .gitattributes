@@ -3,7 +3,7 @@ crates/kmipkit/src/spec/generated/** linguist-generated=true
 
 # Golden files compared byte for byte by tests: LF on every platform
 # (Windows checkouts would otherwise get CRLF and the comparison fails).
-crates/kmipkit-ffi/tests/hints.txt text eol=lf
+crates/kmipkit-ffi/tests/*.txt text eol=lf
 # A recorded run the tests play back: LF, as it was recorded.
 crates/kmipkit-probe/tests/transcripts/*.jsonl text eol=lf
 # What a run of the probe must give, compared as a text by every language.
