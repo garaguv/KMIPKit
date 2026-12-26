@@ -11,7 +11,7 @@ namespace KmipKit;
 /// A list of KMIP attributes for requests and responses.
 /// Mutable while building a request; value-copied out of C on responses.
 /// </summary>
-public sealed class Attributes : IEnumerable<Item>, IEquatable<Attributes>
+public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attributes>
 {
     private readonly List<Item> _items;
     private readonly HashSet<int> _rawIndices = new();

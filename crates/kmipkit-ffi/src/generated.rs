@@ -8162,7 +8162,10 @@ pub mod types {
     }
 
     impl Typed for kmip_rng_parameters {
-        const TAGS: &'static [kmipkit::spec::Tag] = &[kmipkit::spec::Tag::RngParameters];
+        const TAGS: &'static [kmipkit::spec::Tag] = &[
+            kmipkit::spec::Tag::RngParameters,
+            kmipkit::spec::Tag::RandomNumberGenerator,
+        ];
         const OWNER: usize = std::mem::offset_of!(kmip_rng_parameters, owner);
     }
 

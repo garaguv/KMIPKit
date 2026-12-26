@@ -99,6 +99,7 @@ add_library(kmipkit_cpp STATIC
     src/jws.cpp
     src/byok.cpp
     src/kmip_key.cpp
+    src/generated/attributes.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
     src/generated/types.cpp

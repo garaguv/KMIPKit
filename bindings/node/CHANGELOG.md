@@ -9,6 +9,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`addActivationDate`, `addUsageLimits`...), and what reads it (the properties `activationDate`, `usageLimits`...), with
+  no tag
+  ([docs/node/requests.md](../../docs/node/requests.md#every-attribute-by-its-name)).
 - `types` (and `kmipkit/types`): each structure of KMIP by its fields, as a plain object
   (`usageLimits`, `keyWrappingSpecification`, `splitKey`, `opaqueObject`, `digest`, the
   transparent keys, every credential...). `types.usageLimits.toItem({ ... })` makes the item a

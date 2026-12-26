@@ -17,6 +17,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes::{self, Attribute};
 use crate::codegen::{self, Spec, Table};
 use crate::ident;
 
@@ -25,6 +26,7 @@ const RUST_OUT: &str = "crates/kmipkit-ffi/src/generated.rs";
 const SAMPLES_OUT: &str = "crates/kmipkit-ffi/src/samples.rs";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
 const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
+const ATTRIBUTES_TEST: &str = "crates/kmipkit-ffi/tests/c/attributes.inc";
 
 /// Where every payload can be named from.
 const OPERATIONS: &str = "kmipkit::protocol::operations";
@@ -102,7 +104,7 @@ const TYPES: [(&str, &[&str]); 76] = [
     ("Digest", &["Digest"]),
     ("KeyValueLocation", &["KeyValueLocation"]),
     ("Link", &["Link"]),
-    ("RngParameters", &["RngParameters"]),
+    ("RngParameters", &["RngParameters", "RandomNumberGenerator"]),
     ("RevocationReason", &["RevocationReason"]),
     ("DeactivationReason", &["DeactivationReason"]),
     ("UsageLimits", &["UsageLimits"]),
@@ -185,6 +187,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let spec = Spec::load(&root.join("spec"))?;
     let operations = load(root)?;
     let types = load_types(root)?;
+    let attributes = attributes::load(root)?;
     every_structure_has_a_type(&operations)?;
     let files = [
         (
@@ -193,13 +196,20 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         ),
         (
             SAMPLES_OUT,
-            codegen::rustfmt(root, &crate::samples::rust(&types, &spec, NOTICE)?)?,
+            codegen::rustfmt(
+                root,
+                &crate::samples::rust(&types, &attributes, &spec, NOTICE)?,
+            )?,
         ),
         (
             OPERATIONS_HEADER,
-            operations_header(&operations, &types, &spec)?,
+            operations_header(&operations, &types, &attributes, &spec)?,
         ),
         (CONSTANTS_HEADER, constants_header(root, &spec)?),
+        (
+            ATTRIBUTES_TEST,
+            format!("/* {NOTICE} */\n\n{}", attributes::test_list(&attributes)),
+        ),
         (
             crate::ffi_header::HEADER,
             crate::ffi_header::generate(root)?,
@@ -388,7 +398,7 @@ fn every_structure_has_a_type(operations: &[Operation]) -> Result<(), String> {
 
 /// The name of a type in C, without `kmip_`. A function has the name one of
 /// them would have.
-fn type_snake(name: &str) -> String {
+pub(crate) fn type_snake(name: &str) -> String {
     match name {
         "ProfileVersion" => "profile_version_number".to_string(),
         name => snake(name),
@@ -1094,7 +1104,7 @@ const C_KEYWORDS: [&str; 12] = [
     "union", "void",
 ];
 
-fn c_comment(out: &mut String, indent: &str, lines: &[String]) {
+pub(crate) fn c_comment(out: &mut String, indent: &str, lines: &[String]) {
     if lines.is_empty() {
         return;
     }
@@ -1112,6 +1122,7 @@ fn c_comment(out: &mut String, indent: &str, lines: &[String]) {
 fn operations_header(
     operations: &[Operation],
     types: &[Type],
+    attributes: &[Attribute],
     spec: &Spec,
 ) -> Result<String, String> {
     let table = spec
@@ -1147,6 +1158,7 @@ fn operations_header(
          #ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n"
     );
     c_types(&mut out, types)?;
+    out.push_str(&attributes::c(attributes));
     for operation in operations {
         let mut constant = None;
         for entry in table.entries.values() {

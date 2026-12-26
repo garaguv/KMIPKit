@@ -51,6 +51,10 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with
+  no tag
+  ([docs/python/requests.md](../../docs/python/requests.md#every-attribute-by-its-name)).
 - `kmipkit.structures` has a class for each structure of KMIP (`UsageLimits`,
   `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
   every credential...), and all of them, those there were too, are read from an item with

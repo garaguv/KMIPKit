@@ -48,6 +48,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`addActivationDate`, `addUsageLimits`...), and what reads it (`activationDate()`, `usageLimits()`...), with
+  no tag
+  ([docs/java/requests.md](../../docs/java/requests.md#every-attribute-by-its-name)).
 - The package `io.github.kmipkit.types`: a class for each structure of KMIP
   (`UsageLimits`, `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the
   transparent keys, every credential...), with a method for each field. `item()` makes the

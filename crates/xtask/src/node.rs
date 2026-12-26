@@ -23,6 +23,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes;
 use crate::codegen::Spec;
 use crate::ident;
 use crate::python::{self, Operation, Payload, PayloadField, Shortcut};
@@ -87,6 +88,13 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             source("types.ts"),
             types::module(&crate::ffi::load_types(root)?)?,
+        ),
+        (
+            source("standard_attributes.ts"),
+            format!(
+                "// {NOTICE}\n\n{}",
+                attributes::node(&attributes::load(root)?, comment)
+            ),
         ),
         (
             format!("{AGILITY_DIR}/src/ffi.ts"),

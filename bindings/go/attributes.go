@@ -32,6 +32,8 @@ type attribute struct {
 	// the connection writes a Name.
 	name     bool
 	nameType NameType
+	// err: why a structure could not be made an item, said when the list is used.
+	err error
 }
 
 // NewAttributes is an empty list.
@@ -54,6 +56,18 @@ func (a *Attributes) Add(items ...*Item) *Attributes {
 // does not say, and for testing servers; the standard way is Add.
 func (a *Attributes) AddRaw(item *Item) *Attributes {
 	a.entries = append(a.entries, attribute{item: item, raw: true})
+	return a
+}
+
+// addStructure adds the item of a structure. What is wrong with its fields is
+// the error of the request that takes the list.
+func (a *Attributes) addStructure(tag Tag, value interface{ ToItem() (*Item, error) }) *Attributes {
+	item, err := value.ToItem()
+	if item != nil {
+		// A Random Number Generator has the fields of RNG Parameters.
+		item.Tag = tag
+	}
+	a.entries = append(a.entries, attribute{item: item, err: err})
 	return a
 }
 
@@ -207,6 +221,10 @@ func (a *arena) attributes(list *Attributes) *C.kmip_attributes {
 	c := C.kmip_attributes_new()
 	a.lists = append(a.lists, c)
 	for n, entry := range list.entries {
+		if entry.err != nil {
+			a.fail(entry.err)
+			continue
+		}
 		if entry.item == nil {
 			a.fail(argumentError("attribute %d is nil", n))
 			continue

@@ -50,6 +50,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
+  no tag
+  ([docs/csharp/requests.md](../../docs/csharp/requests.md#every-attribute-by-its-name)).
 - The namespace `KmipKit.Types`: a class for each structure of KMIP (`UsageLimits`,
   `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
   every credential...), with a property for each field. `ToItem()` makes the item a request
