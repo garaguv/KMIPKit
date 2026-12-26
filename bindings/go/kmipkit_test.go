@@ -1571,15 +1571,6 @@ func TestAnOperationOfAVendor(t *testing.T) {
 	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large for the connection")
 	says(careful.SendOperation(ctx, echo, hello,
 		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 100_000}}))
-
-	pool, err := kmipkit.NewAsyncPool(s.options(), 2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
-	says(pool.SendOperation(ctx, echo, hello, nil))
-	_, err = pool.SendOperation(ctx, unknown, nil, nil)
-	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a pool")
 }
 
 // vendorEphemeral is a batch of one ephemeral operation of a vendor.

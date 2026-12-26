@@ -182,3 +182,33 @@ func TestAnEphemeralOperationOfAVendorThroughAnAsyncPool(t *testing.T) {
 		expectEphemeral(t, version, transport.last)
 	}
 }
+
+func TestAnOperationOfAVendorThroughAnAsyncPool(t *testing.T) {
+	pool := openAsync(t, needServer(t).options(), 2)
+	hello := []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")}
+	answer, err := pool.SendOperation(ctx, 0x80000001, hello, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	said, _ := answer.Child(kmipkit.TagComment).AsText()
+	expect(t, answer.Tag == kmipkit.TagResponsePayload && said == "hello", "the answer")
+	_, err = pool.SendOperation(ctx, 0x80000002, nil, nil)
+	var failure *kmipkit.Error
+	expect(t, errors.As(err, &failure) && failure.ResultReason == kmipkit.ResultReasonOperationNotSupported, "an unknown one")
+}
+
+func TestTheEncodingOfAnAsyncTransport(t *testing.T) {
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	for encoding, first := range map[kmipkit.Encoding]byte{
+		kmipkit.EncodingTTLV: 0x42, kmipkit.EncodingJSON: '{', kmipkit.EncodingXML: '<',
+	} {
+		again := &written{encoding: encoding}
+		pool := overAsync(t, again, kmipkit.Version21)
+		if err := pool.Send(t.Context(), query, nil); err != nil || again.last[0] != first {
+			t.Errorf("%v: %v, %q", encoding, err, again.last)
+		}
+		if details, ok := pool.TLSDetails(); !ok || details != overTLS {
+			t.Errorf("TLSDetails: %v, %v", details, ok)
+		}
+	}
+}

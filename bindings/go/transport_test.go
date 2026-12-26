@@ -128,21 +128,6 @@ func TestTransportInEachEncoding(t *testing.T) {
 			t.Errorf("%v", err)
 		}
 		_ = client.Close()
-
-		again := &written{encoding: encoding}
-		pool, err := kmipkit.AsyncPoolOver(again, kmipkit.Version21)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := pool.Send(t.Context(), query, nil); err != nil || again.last[0] != first {
-			t.Errorf("%v: %v, %q", encoding, err, again.last)
-		}
-		if details, ok := pool.TLSDetails(); !ok || details != overTLS {
-			t.Errorf("TLSDetails: %v, %v", details, ok)
-		}
-		if err := pool.Close(); err != nil {
-			t.Error(err)
-		}
 	}
 }
 
