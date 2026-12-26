@@ -506,6 +506,82 @@ pub fn certificate_request(key: &PKey<Private>, common_name: &str) -> Result<Vec
     builder.build().to_der()
 }
 
+/// What a PKCS#10 request for `public` signs, and the algorithm of its signature
+/// (ECDSA with SHA-256), for a private key that is not here. OpenSSL writes a
+/// request with a key of its own, whose signature is left out.
+pub fn request_to_sign(
+    public: &PKey<Public>,
+    common_name: &str,
+) -> Result<(Vec<u8>, Vec<u8>), ErrorStack> {
+    let mut builder = X509Req::builder()?;
+    builder.set_version(0)?;
+    let name = subject(common_name)?;
+    builder.set_subject_name(&name)?;
+    builder.set_pubkey(public)?;
+    builder.sign(ec(Nid::X9_62_PRIME256V1), MessageDigest::sha256())?;
+    let request = builder.build().to_der()?;
+    // SEQUENCE { what is signed, its algorithm, the signature }
+    let (_, fields) = first(&request);
+    let (head, size) = first(fields);
+    let to_sign = &fields[..head + size.len()];
+    let rest = &fields[to_sign.len()..];
+    let (head, size) = first(rest);
+    Ok((to_sign.to_vec(), rest[..head + size.len()].to_vec()))
+}
+
+/// That request, with its signature.
+pub fn signed_request(to_sign: &[u8], algorithm: &[u8], signature: &[u8]) -> Vec<u8> {
+    // A BIT STRING says first how many bits of its last byte are not used.
+    let signature = element(0x03, &[&[0], signature].concat());
+    element(0x30, &[to_sign, algorithm, &signature].concat())
+}
+
+/// The first DER element of `der`: how long its head is, and its content.
+fn first(der: &[u8]) -> (usize, &[u8]) {
+    let (head, size) = match der[1] {
+        short @ ..0x80 => (2, usize::from(short)),
+        long => {
+            let head = 2 + usize::from(long & 0x7F);
+            let size = der[2..head].iter();
+            (
+                head,
+                size.fold(0, |size, byte| size << 8 | usize::from(*byte)),
+            )
+        }
+    };
+    (head, &der[head..head + size])
+}
+
+/// A DER element.
+fn element(tag: u8, content: &[u8]) -> Vec<u8> {
+    let size = content.len().to_be_bytes();
+    let size: Vec<u8> = size.into_iter().skip_while(|byte| *byte == 0).collect();
+    let mut der = vec![tag];
+    if content.len() >= 0x80 {
+        der.push(0x80 | size.len() as u8);
+    }
+    der.extend(size);
+    der.extend(content);
+    der
+}
+
+/// A certificate for `public`, whose private key is not here: its authority is
+/// a key of this run.
+pub fn certificate_for(public: &PKey<Public>, host: &str) -> Result<X509, ErrorStack> {
+    let mut builder = X509::builder()?;
+    builder.set_version(2)?;
+    let name = subject("kmipkit-interop authority")?;
+    builder.set_issuer_name(&name)?;
+    builder.set_pubkey(public)?;
+    builder.set_not_before(Asn1Time::days_from_now(0)?.as_ref())?;
+    builder.set_not_after(Asn1Time::days_from_now(1)?.as_ref())?;
+    let context = builder.x509v3_context(None, None);
+    let host = SubjectAlternativeName::new().dns(host).build(&context)?;
+    builder.append_extension(host)?;
+    builder.sign(ec(Nid::X9_62_PRIME256V1), MessageDigest::sha256())?;
+    Ok(builder.build())
+}
+
 /// A PKCS#12 archive with `key` and a self-signed certificate for it.
 pub fn pkcs12(key: &PKey<Private>, password: &str) -> Result<Vec<u8>, ErrorStack> {
     let certificate = x509(key, "kmipkit-interop-pkcs12")?;

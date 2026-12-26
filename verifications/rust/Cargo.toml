@@ -20,6 +20,8 @@ kmipkit-agility = { path = "../../crates/kmipkit-agility", features = ["tokio"] 
 # `KMIPKIT_LOG`: the logger that writes the library's logs.
 log = "0.4"
 openssl = "0.10"
+# The TLS server of the suite `signing`, whose key is in the KMS.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 
 [lints]
