@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.EventKind;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
@@ -221,11 +223,12 @@ class SameEverywhereTest {
         }
     }
 
-    /** The Query names no key: it is not waited for, and the policy can be closed. */
+    /** The Query names no key: it is cancelled too, and not only what waits for it. */
     @Test
     void aCancelledCheckIsAbandoned() throws Exception {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch go = new CountDownLatch(1);
+        CompletableFuture<ErrorKind> ended = new CompletableFuture<>();
         AsyncPool pool = AsyncPool.open(TestServer.get().options().requestHook(message -> {
             reached.countDown();
             try {
@@ -234,6 +237,10 @@ class SameEverywhereTest {
                 throw new IllegalStateException(why);
             }
             return Verdict.send();
+        }).trace(event -> {
+            if (event.kind() == EventKind.CALL) {
+                ended.complete(event.errorKind());
+            }
         }), 1);
         try (pool) {
             Policy policy = only("signing");
@@ -242,8 +249,8 @@ class SameEverywhereTest {
             assertTrue(check.cancel(true));
             assertTrue(check.isCancelled());
             policy.close();
-            assertEquals(1, go.getCount());
             go.countDown();
+            assertEquals(ErrorKind.CANCELLED, ended.get(20, TimeUnit.SECONDS));
         }
     }
 
