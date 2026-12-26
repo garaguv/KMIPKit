@@ -14,6 +14,8 @@ namespace KmipKit.Tests;
 /// <summary>The structures of KMIP as classes (<see cref="KmipStructure"/>).</summary>
 public sealed class TypesTest
 {
+    static TypesTest() => TestServer.EnsureLibraryLoaded();
+
     private sealed record Line(string Field, string Kind, string Value);
 
     private sealed record Sample(string Type, List<Line> Lines, byte[] Ttlv);

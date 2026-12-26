@@ -15,6 +15,8 @@ namespace KmipKit.Tests;
 /// <summary>The events of a call and <see cref="Telemetry"/> (docs/telemetry.md).</summary>
 public sealed class TelemetryTest
 {
+    static TelemetryTest() => TestServer.EnsureLibraryLoaded();
+
     [Fact]
     public void EveryCallIsAnEventAMeasureAndAnActivity()
     {

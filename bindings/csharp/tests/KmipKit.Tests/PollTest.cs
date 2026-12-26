@@ -6,6 +6,8 @@ namespace KmipKit.Tests;
 /// <summary>The answer of a <em>Poll</em>, read as the response of the operation polled.</summary>
 public class PollTest
 {
+    static PollTest() => TestServer.EnsureLibraryLoaded();
+
     [Fact]
     public void TheAnswerIsTheResponseOfTheOperationPolled()
     {

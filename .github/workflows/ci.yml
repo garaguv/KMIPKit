@@ -371,8 +371,9 @@ jobs:
       # provider" and which.
       - name: Test
         run: >
-          cargo test --locked --offline -p kmipkit -p kmipkit-agility
-          -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-pkcs11
+          cargo test --locked --offline --no-fail-fast -p kmipkit
+          -p kmipkit-agility -p kmipkit-ffi -p kmipkit-agility-ffi
+          -p kmipkit-pkcs11
 
   msrv:
     name: minimum supported Rust version

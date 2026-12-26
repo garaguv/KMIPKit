@@ -263,7 +263,8 @@ fn in_a_cluster() {
 
     // And to a file of a pod, and to the Secret the driver makes.
     apply(include_str!("../examples/pod.yaml"));
-    run("wait --for=condition=Ready pod/web --timeout=300s");
+    kubectl("wait --for=condition=Ready pod/web --timeout=300s", "")
+        .unwrap_or_else(|error| panic!("{error}{}", run("describe pod web")));
     assert_eq!(run("exec web -- cat /secrets/password"), "hunter2");
     until(
         "the driver makes its Secret",

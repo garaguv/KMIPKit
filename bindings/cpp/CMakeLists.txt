@@ -141,7 +141,8 @@ if(UNIX)
 endif()
 
 if(MSVC)
-    target_compile_options(kmipkit_cpp PRIVATE /W4 /utf-8)
+    # operations.cpp has more sections than an object file takes without it.
+    target_compile_options(kmipkit_cpp PRIVATE /W4 /utf-8 /bigobj)
     if(KMIPKIT_CPP_WARNINGS_AS_ERRORS)
         target_compile_options(kmipkit_cpp PRIVATE /WX)
     endif()

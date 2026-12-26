@@ -6,6 +6,7 @@
 //! server that sends requests is a client for as long as it does.
 
 mod certificates;
+mod fips;
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -846,6 +847,10 @@ fn a_listener_can_offer_the_cipher_suites_kmip_profiles_require() {
         "ECDHE-RSA-AES256-GCM-SHA384",
     );
     refused(&default, &client("AES256-SHA256"));
+    // docs/fips.md: some of its configurations refuse them.
+    if fips::refuses("the suites of TLS 1.2 with RSA key transport") {
+        return;
+    }
     let config = default
         .cipher_list("AES256-SHA256:AES128-SHA256")
         .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");

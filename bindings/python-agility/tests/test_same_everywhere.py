@@ -116,8 +116,12 @@ def test_two_listeners_do_not_wait_for_each_other(server: Server) -> None:
         guards = Guard(one, Mode.WARN), Guard(one, Mode.WARN)
     guards[0].on_finding(changes(guards[0], guards[1]))
     guards[1].on_finding(changes(guards[1], guards[0]))
-    for guard in guards:
-        threading.Thread(target=send, args=(guard,), daemon=True).start()
+    sending = [threading.Thread(target=send, args=(guard,), daemon=True) for guard in guards]
+    for thread in sending:
+        thread.start()
     assert [said.get(timeout=10), said.get(timeout=10)] == [agility.INVALID_ARGUMENT] * 2
+    # Before the server of the test ends.
+    for thread in sending:
+        thread.join(30)
     for guard in guards:
         guard.close()

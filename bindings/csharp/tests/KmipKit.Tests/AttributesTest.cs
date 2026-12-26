@@ -9,6 +9,8 @@ namespace KmipKit.Tests;
 /// <summary>The attributes of KMIP by their names (<c>AddActivationDate</c>, <c>ActivationDate</c>...).</summary>
 public class AttributesTest
 {
+    static AttributesTest() => TestServer.EnsureLibraryLoaded();
+
     private static object ValueOf(string kind, string text, Type type, Item item) => kind switch
     {
         "text" => text,

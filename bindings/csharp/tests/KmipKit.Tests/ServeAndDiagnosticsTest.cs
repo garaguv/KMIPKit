@@ -17,6 +17,8 @@ namespace KmipKit.Tests;
 
 public sealed class ServeAndDiagnosticsTest
 {
+    static ServeAndDiagnosticsTest() => TestServer.EnsureLibraryLoaded();
+
     [Fact]
     public async Task ListenerAcceptTimeoutAndDisposeInterruptWork()
     {
