@@ -660,8 +660,10 @@ test('the fields of a vendor go in one request of a batch', async () => {
   const sent: k.Item[] = [];
   const field = (value: number) => Item.integer(0x54ffff, value);
   const handler: k.Handler = {
-    // eslint-disable-next-line @typescript-eslint/no-misused-spread
-    onQuery: (_, _version, response) => new k.QueryResponse({ ...response, extensions: [field(9)] }),
+    onQuery: (_, _version, response) => {
+      // eslint-disable-next-line @typescript-eslint/no-misused-spread
+      return new k.QueryResponse({ ...response, extensions: [field(9)] });
+    },
   };
   const transport: k.Transport = {
     async exchange(request) {
