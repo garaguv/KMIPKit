@@ -611,6 +611,12 @@ impl Folder {
     pub fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
     }
+
+    /// Its name, which no other check of any run has.
+    pub fn name(&self) -> String {
+        let name = self.0.file_name().expect("the name of the check");
+        name.to_string_lossy().into_owned()
+    }
 }
 
 impl Drop for Folder {
