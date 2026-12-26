@@ -1129,7 +1129,10 @@ impl FakeServer {
         if self.sends_unreadable_attribute {
             attributes.push(Attribute::Other(unreadable_attribute(&id)));
         }
-        let mut all = stored.all_attributes();
+        let mut all = match self.moves() {
+            true => self.says(&id)?,
+            false => stored.all_attributes(),
+        };
         if !self.says_states {
             all.retain(|attribute| !matches!(attribute, Attribute::State(_)));
         }
@@ -1475,14 +1478,19 @@ impl FakeServer {
     }
 
     fn encrypt(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = EncryptRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = EncryptRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier.clone())?;
         if self.computes {
+            // The server makes the IV that it was not given, and says it.
+            let made = request.iv_counter_nonce.is_none().then(real::random_iv);
+            request.iv_counter_nonce = request.iv_counter_nonce.or_else(|| made.clone());
+            request.data = Some(Data::Bytes(self.given(request.data)?.into()));
             let (data, tag) = real::encrypt(self.active(&id)?, &request)?;
+            self.outputs.insert(spec::Data::Encrypt, data.clone());
             let response = EncryptResponse {
                 unique_identifier: Some(id.into()),
                 data: Some(Secret::new(data)),
-                iv_counter_nonce: self.own_iv.clone(),
+                iv_counter_nonce: self.own_iv.clone().or(made),
                 authenticated_encryption_tag: tag,
                 ..Default::default()
             };
@@ -1521,12 +1529,15 @@ impl FakeServer {
     }
 
     fn decrypt(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
-        let request = DecryptRequest::decode(fields, version).map_err(invalid)?;
+        let mut request = DecryptRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier.clone())?;
         if self.computes {
+            request.data = Some(Data::Bytes(self.given(request.data)?.into()));
+            let data = real::decrypt(self.active(&id)?, &request)?;
+            self.outputs.insert(spec::Data::Decrypt, data.clone());
             let response = DecryptResponse {
                 unique_identifier: Some(id.clone().into()),
-                data: Some(Secret::new(real::decrypt(self.active(&id)?, &request)?)),
+                data: Some(Secret::new(data)),
                 ..Default::default()
             };
             return response.encode(version).map_err(invalid);
@@ -1630,12 +1641,10 @@ impl FakeServer {
         }
     }
 
-    /// What Encrypt and Decrypt both answer (see the module): each byte of
-    /// `data` XOR the byte of the key of `id` at the same position.
-    fn transform(&self, id: &str, data: Option<Data>) -> Result<Vec<u8>, Failure> {
-        let key = self.active(id)?;
-        let data = match data {
-            Some(Data::Bytes(data)) => data.to_vec(),
+    /// The data of a request, which may be the output of another of its batch.
+    fn given(&self, data: Option<Data>) -> Result<Vec<u8>, Failure> {
+        match data {
+            Some(Data::Bytes(data)) => Ok(data.to_vec()),
             Some(Data::OutputOf(operation)) => operation
                 .known()
                 .and_then(|operation| self.outputs.get(&operation))
@@ -1645,9 +1654,16 @@ impl FakeServer {
                         ResultReason::InvalidField,
                         format!("no output of {operation} earlier in the batch"),
                     )
-                })?,
-            _ => return Err((ResultReason::InvalidField, "the Data is missing".into())),
-        };
+                }),
+            _ => Err((ResultReason::InvalidField, "the Data is missing".into())),
+        }
+    }
+
+    /// What Encrypt and Decrypt both answer (see the module): each byte of
+    /// `data` XOR the byte of the key of `id` at the same position.
+    fn transform(&self, id: &str, data: Option<Data>) -> Result<Vec<u8>, Failure> {
+        let key = self.active(id)?;
+        let data = self.given(data)?;
         Ok(data
             .iter()
             .zip(key.iter().cycle())

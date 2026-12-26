@@ -264,10 +264,11 @@ fn tls(s: &mut Session) {
     s.check_if(
         Area::PlatformKeys,
         "Platform key: a TLS server",
-        "TLS 1.3 on this machine, of rustls, with a P-256 key",
+        "TLS 1.3 on this machine, with a P-256 key",
         "Create Key Pair; Activate; Get the public key; Sign (in the handshake)",
         NEEDS,
         |s| {
+            s.note("the TLS server is of rustls");
             let key = Arc::new(signer(s, CryptographicAlgorithm::Ec, 256)?);
             let public = local::ok(PKey::public_key_from_der(key.public_key_der()))?;
             let certificate = local::ok(local::certificate_for(&public, "localhost"))?;

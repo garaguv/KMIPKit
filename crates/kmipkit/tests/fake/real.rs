@@ -207,6 +207,13 @@ fn bytes(data: Option<&Data>) -> Result<&[u8], Failure> {
     }
 }
 
+/// An IV of GCM.
+// shortcut: of 12 bytes also for CBC, which then refuses it; when a test
+// encrypts with CBC and no IV.
+pub fn random_iv() -> Vec<u8> {
+    random_key(96)
+}
+
 /// The ciphertext and, with GCM, its tag.
 pub fn encrypt(
     key: &[u8],
