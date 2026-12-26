@@ -47,6 +47,8 @@ target_compile_definitions(kmipkit-verify-cpp PRIVATE
 )
 # ../c/verify.h takes its types (kmip_bytes) from kmipkit.h, which the binding keeps private.
 target_include_directories(kmipkit-verify-cpp PRIVATE ${KMIPKIT_C_INCLUDE_DIR})
+# config_secret.hpp: the function of the guide.
+target_include_directories(kmipkit-verify-cpp PRIVATE ../../bindings/cpp/examples)
 set_target_properties(kmipkit-verify-cpp PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON

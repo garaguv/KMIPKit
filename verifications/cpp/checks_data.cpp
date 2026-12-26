@@ -9,6 +9,7 @@
  */
 
 #include "checks.hpp"
+#include "config_secret.hpp"
 
 #include <algorithm>
 
@@ -151,6 +152,21 @@ void secret_by_identifier(Session& s) {
     is_the_password(s, made, made.id);
 }
 
+void secret_revoked(Session& s) {
+    const Registered made = secret(s);
+    kit::activate(s, made.id);
+    kit::revoke(s, made.id, RevocationReasonCode::CessationOfOperation);
+    std::string why;
+    try {
+        (void)config_secret(s.client(), "name=" + made.name);
+    } catch (const std::runtime_error& error) {
+        why = error.what();
+    }
+    ensure(!why.empty(), "a revoked secret was given");
+    ensure(why.find("it was revoked") != std::string::npos,
+           [&] { return "refused, but for another reason: " + why; });
+}
+
 } // namespace
 
 } // namespace kmipkit::verify
@@ -181,7 +197,9 @@ void checks_data(session* raw) {
     static constexpr const char* by_identifier[] = {"Register", "Get", nullptr};
     s.check_if(AREA_SECRETS, "Secrets: one by its identifier", "a password",
                "Register (Secret Data, Name); Get", by_identifier, secret_by_identifier);
-    s.not_run(AREA_SECRETS, "Secrets: a revoked one is refused", "a password",
-              "Register (Secret Data, Name); Activate; Revoke; Locate; Get Attributes (State)",
-              "C++ has no such thing");
+    static constexpr const char* by_state[] = {"Register", "Activate", "Revoke",
+                                               "Locate", "Get Attributes", nullptr};
+    s.check_if(AREA_SECRETS, "Secrets: a revoked one is refused", "a password",
+               "Register (Secret Data, Name); Activate; Revoke; Locate; Get Attributes (State)",
+               by_state, secret_revoked);
 }
