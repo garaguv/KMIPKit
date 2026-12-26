@@ -3478,6 +3478,7 @@ export interface Functions {
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_error_get_values: '1.4.0',
+  kmip_item_text_of: '1.4.0',
   kmip_message_length: '1.4.0',
   kmip_item_decode_with: '1.4.0',
   kmip_item_describe_naming: '1.4.0',

@@ -3326,6 +3326,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # feature.
 OPTIONAL: dict[str, str] = {
     "kmip_error_get_values": "1.4.0",
+    "kmip_item_text_of": "1.4.0",
     "kmip_message_length": "1.4.0",
     "kmip_item_decode_with": "1.4.0",
     "kmip_item_describe_naming": "1.4.0",

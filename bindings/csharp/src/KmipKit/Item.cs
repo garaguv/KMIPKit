@@ -418,10 +418,13 @@ public sealed class Item : IEquatable<Item>
     {
         string text = (string)_value;
         nint utf8 = arena.WriteUtf8(text, field);
-        // C text would end at a NUL, which an item that was read can have.
-        return text.Contains('\0')
-            ? Native.kmip_item_text_of(Tag, Type, utf8, (nuint)System.Text.Encoding.UTF8.GetByteCount(text))
-            : ctor(Tag, utf8);
+        if (!text.Contains('\0'))
+        {
+            return ctor(Tag, utf8);
+        }
+        // C text would end there; an item that was read can have it.
+        Library.Require("kmip_item_text_of", "kmipkit_c 1.4.0");
+        return Native.kmip_item_text_of(Tag, Type, utf8, (nuint)System.Text.Encoding.UTF8.GetByteCount(text));
     }
 
     private nint MakeBytes(Func<uint, nint, nuint, nint> ctor, MarshalArena arena, byte[] data)

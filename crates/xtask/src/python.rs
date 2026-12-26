@@ -1045,6 +1045,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_error_get_values"
         | "kmip_item_decode_with"
         | "kmip_item_describe_naming"
+        | "kmip_item_text_of"
         | "kmip_listener_address"
         | "kmip_listener_incoming"
         | "kmip_listener_is_closed"
