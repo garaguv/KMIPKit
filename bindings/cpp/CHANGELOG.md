@@ -147,12 +147,11 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
   that of `InvalidArgumentError` first, as the compiler warns.
 - The `std::stop_token` of a call of an `AsyncPool` cancels it while it is under way, not only
-  before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was.
+  before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was,
+  and its `kind()` is `ErrorKind::Cancelled`: no time ran out.
 - The option of CMake that downloads the C library looks for it in the release of KMIPKit that
   has it, `KMIPKIT_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
-  before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was,
-  and its `kind()` is `ErrorKind::Cancelled`: no time ran out.
 
 ## [1.3.0] - 2026-12-24
 
