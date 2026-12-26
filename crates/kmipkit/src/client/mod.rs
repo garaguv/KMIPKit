@@ -2562,7 +2562,8 @@ impl ClientBuilder {
     /// ```
     ///
     /// The function is called on the thread that makes the call, and by
-    /// every client of a [`Pool`].
+    /// every client of a [`Pool`]. A function that panics is logged at
+    /// `error`, `a trace failed; the call goes on`.
     pub fn trace(mut self, function: impl Fn(&Event) + Send + Sync + 'static) -> ClientBuilder {
         self.tracer = Some(Tracer::new(function));
         self

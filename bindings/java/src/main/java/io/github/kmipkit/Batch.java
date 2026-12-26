@@ -31,7 +31,8 @@ import java.util.concurrent.CompletableFuture;
  * <p>Each result fails as the operation alone would have; one that the server
  * did not do because an earlier one failed is {@link ErrorKind#NOT_PERFORMED}.
  * A batch is for one thread at a time; after it is sent it is empty and can
- * be filled again.
+ * be filled again. It keeps its options (what to do after an error, the
+ * settings...) for the next one: for others, make another batch.
  */
 public final class Batch implements AutoCloseable {
     private final Handle handle;

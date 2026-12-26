@@ -533,12 +533,11 @@ fn a_wait_for_a_connection_of_the_pool_is_traced() {
     assert_eq!((pool.in_use(), pool.idle()), (0, 1));
 }
 
-/// A trace function that panics while a pool opens a connection does not
-/// cost the pool that connection for good: the count of connections is
-/// given back as the panic unwinds, and the next `get` tries again.
+/// A trace function that panics while a pool opens a connection changes
+/// nothing of it: the pool connects, or not, as without a trace, and the count
+/// of connections is given back.
 #[test]
 fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
-    use std::panic::{AssertUnwindSafe, catch_unwind};
     use std::sync::atomic::AtomicBool;
     use std::time::Duration;
 
@@ -560,8 +559,12 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
         .pool(1);
 
     armed.store(true, Ordering::SeqCst);
-    let panicked = catch_unwind(AssertUnwindSafe(|| pool.get().map(drop)));
-    assert!(panicked.is_err(), "the trace should have panicked");
+    let failed = pool.get().map(drop).unwrap_err();
+    assert!(failed.is_connection_failure(), "{failed:?}");
+    assert!(
+        !armed.load(Ordering::SeqCst),
+        "the trace should have panicked"
+    );
     assert!(format!("{pool:?}").contains("open: 0"), "{pool:?}");
 
     let again = pool.get().map(drop).unwrap_err();
@@ -587,7 +590,7 @@ fn a_trace_that_panics_on_a_wait_does_not_lose_the_connection() {
         let waits = scope.spawn(|| pool.get().map(drop));
         std::thread::sleep(Duration::from_millis(100));
         drop(lent);
-        assert!(waits.join().is_err(), "the trace should have panicked");
+        waits.join().unwrap().unwrap();
     });
     assert_eq!(pool.in_use(), 0);
     pool.get().unwrap();
