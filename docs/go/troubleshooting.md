@@ -606,7 +606,7 @@ The issue tracker of the repository is where to report. Say:
   and `kmipkit.ABIVersion()`; where the library came from (the archive of
   a C release, with its platform, or the commit it was built from:
   `git rev-parse HEAD` in the clone); and the module's version as `go.mod`
-  has it (`v1.3.0`, or a pseudo-version for a commit not released).
+  has it (`v1.4.0`, or a pseudo-version for a commit not released).
 - `go version`, `go env CGO_ENABLED CC`, the system and processor, the
   OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`; if it returns an
   error, how the library was built), and from 1.3.0 on the file that was

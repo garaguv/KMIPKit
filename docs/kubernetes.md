@@ -22,7 +22,7 @@ its [changelog](../crates/kmipkit-kubernetes/CHANGELOG.md) says how to go on.
 Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):
 
 ```sh
-files=https://github.com/garaguv/KMIPKit/releases/download/kubernetes-v1.3.0
+files=https://github.com/garaguv/KMIPKit/releases/download/kubernetes-v1.3.1
 kubectl apply -f $files/crds.yaml
 kubectl apply -f $files/operator.yaml       # the operator, in kmipkit-system
 kubectl apply -f $files/csi-provider.yaml   # the provider, in kmipkit-csi
@@ -31,7 +31,7 @@ kubectl apply -f $files/csi-provider.yaml   # the provider, in kmipkit-csi
 They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a
 release name the image by its digest. The image of a release is on `ghcr.io` a
 little after its files; while pulling it answers `denied`, copy
-`kmipkit-kubernetes-1.3.0-image.tar` of the release to a registry of yours, and
+`kmipkit-kubernetes-1.3.1-image.tar` of the release to a registry of yours, and
 name it there in the `image:` of the last two. Those of the repository
 ([`manifests/`](../crates/kmipkit-kubernetes/manifests)) name it by its version.
 
@@ -314,11 +314,11 @@ library's lines, which have none either.
 ## Check the image
 
 ```sh
-gh attestation verify oci://ghcr.io/garaguv/kmipkit-kubernetes:1.3.0 --repo garaguv/KMIPKit
+gh attestation verify oci://ghcr.io/garaguv/kmipkit-kubernetes:1.3.1 --repo garaguv/KMIPKit
 ```
 
 The [release](releases.md#checking-a-download) has the SBOM and the image as a
-file, `kmipkit-kubernetes-1.3.0-image.tar`, for a cluster without Internet. The
+file, `kmipkit-kubernetes-1.3.1-image.tar`, for a cluster without Internet. The
 image has one program, linked whole, with OpenSSL inside, and its licences: no
 shell and no package. A fix of OpenSSL comes with a new version of the image
 ([releases](releases.md#openssl-in-the-prebuilt-libraries)).

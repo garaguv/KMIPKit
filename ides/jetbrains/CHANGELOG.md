@@ -10,6 +10,8 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-26
+
 ### Changed
 
 - The snippet that encrypts asks the server to make the IV (*Random IV*): some
@@ -41,6 +43,7 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
   validate`, with the tool's path in *Settings | Tools | KMIPKit*. Nothing
   runs in a project that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.2.1...HEAD
+[1.2.1]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.2.1
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.1.0

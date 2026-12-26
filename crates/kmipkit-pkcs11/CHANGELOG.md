@@ -11,6 +11,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - The module is also a provider of OpenSSL 3 and 4 (`OSSL_provider_init`): a program that
@@ -53,5 +55,6 @@ The first release.
   made, changed or destroyed. What a child of `fork` keeps of its parent is in
   docs/pkcs11.md, *Safety*.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/pkcs11-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/pkcs11-v1.3.0

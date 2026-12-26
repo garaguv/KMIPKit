@@ -10,15 +10,15 @@ is what they mean for a Java program.
 
 | | Today |
 |---|---|
-| Version | `1.3.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0 and 1.3.0, tagged `java-v1.3.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
+| Version | `1.4.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0 and 1.4.0, tagged `java-v1.4.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
 | Changelog | [`bindings/java/CHANGELOG.md`](../../bindings/java/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). Between two releases, the interface of `main` can change from one commit to the next. |
 | The jar and the native library | Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `1`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](install.md#the-library-and-the-jar)). |
 
 A jar built from a clone says the version of its `pom.xml`, which stays
 the last release's until the next release is prepared: a build of `main`
-after 1.3.0 also says `1.3.0`. For such a build, the commit it was built
+after 1.4.0 also says `1.4.0`. For such a build, the commit it was built
 from is what tells it apart from the release:
 
 ```bash

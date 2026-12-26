@@ -27,7 +27,7 @@ kmip_response_free(&response);                      /* frees what its fields poi
 | **Building the library needs** | Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](c/building.md#requirements)). |
 | **Systems** | Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](platforms.md#where-it-is-tested)). |
 | **Is not** | A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](c/envelope.md) and its blind index, the check of a signature) is OpenSSL's. For C++ there is a [binding](cpp.md) over it; C++ can include the C header too. |
-| **State** | Version 1.3.0 (the first stable release was 1.0.0), ABI 1 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
+| **State** | Version 1.4.0 (the first stable release was 1.0.0), ABI 1 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
 | **License** | Apache-2.0. |
 
 Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
@@ -36,21 +36,21 @@ Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
 ## Installation
 
 The GitHub release of the C library,
-[`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0),
-has a prebuilt archive per platform: `kmipkit_c-1.3.0-<platform>.tar.gz`
+[`c-v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.4.0),
+has a prebuilt archive per platform: `kmipkit_c-1.4.0-<platform>.tar.gz`
 for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`,
-and `kmipkit_c-1.3.0-windows-x86_64.zip`. Each holds the three headers,
+and `kmipkit_c-1.4.0-windows-x86_64.zip`. Each holds the three headers,
 the shared and the static library and, except on Windows,
 `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs
 on](releases.md#what-a-release-contains)). No Rust is needed. On Linux
 x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.3.0/kmipkit_c-1.3.0-linux-x86_64.tar.gz
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.3.0/SHA256SUMS
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.4.0/kmipkit_c-1.4.0-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.4.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-tar -xzf kmipkit_c-1.3.0-linux-x86_64.tar.gz
-KMIPKIT=$PWD/kmipkit_c-1.3.0-linux-x86_64
+tar -xzf kmipkit_c-1.4.0-linux-x86_64.tar.gz
+KMIPKIT=$PWD/kmipkit_c-1.4.0-linux-x86_64
 ```
 
 A program is then built with what pkg-config says. The archive's

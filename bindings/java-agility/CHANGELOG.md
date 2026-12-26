@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - `Inventory.cbom(certificates)` writes the CBOM with the certificates that
@@ -73,6 +75,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   own was: two that set each other's from two threads waited for ever.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
 
 ## [1.3.0] - 2026-12-24
 
@@ -175,7 +180,8 @@ carries.
   `Policy.check`, `Store.checkWith` and `CentralServer.check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.1.0

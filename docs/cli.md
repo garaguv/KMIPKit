@@ -585,7 +585,7 @@ password of the connection, use `--password-file`.
 
 ### `kmipkit --version`
 
-The version of the program, `kmipkit 1.3.0`, and nothing else. Also `-V`. From 1.3.0 on.
+The version of the program, `kmipkit 1.4.0`, and nothing else. Also `-V`. From 1.4.0 on.
 
 ### `kmipkit completions SHELL`
 

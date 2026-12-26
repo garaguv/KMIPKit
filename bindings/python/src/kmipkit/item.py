@@ -803,7 +803,7 @@ def status_name(status: int) -> str | None:
 
 
 def library_version() -> str:
-    """The version of the C library (`"1.3.0"`), for information: which release
+    """The version of the C library (`"1.4.0"`), for information: which release
     of `kmipkit_c` was loaded. Whether the package can use it is
     `abi_version()`."""
     return bytes(_lib().kmip_library_version()).decode("utf-8")

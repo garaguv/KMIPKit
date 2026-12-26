@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kmipkit-agility"
-version = "1.3.0"
+version = "1.4.0"
 description = "Crypto-agility for KMIPKit: policies kept outside the program, applied to every KMIP request, and keys made by recipe (the KMIPKit crypto-agility C library through ctypes)."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,7 +25,7 @@ classifiers = [
 ]
 # The core package, at least of the version next to this one (`cargo xtask
 # check` holds it); the rest is the standard library's ctypes and the C library.
-dependencies = ["kmipkit>=1.3.0"]
+dependencies = ["kmipkit>=1.4.0"]
 
 [project.urls]
 Repository = "https://github.com/garaguv/KMIPKit"

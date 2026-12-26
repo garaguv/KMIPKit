@@ -17,7 +17,7 @@ import (
 
 // version is the version of the provider, released under the tag
 // terraform-v<version> (docs/releases.md).
-const version = "1.3.0"
+const version = "1.3.1"
 
 func main() {
 	debug := flag.Bool("debug", false, "run for a debugger, and print how Terraform reaches this process")

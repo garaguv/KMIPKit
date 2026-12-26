@@ -19,47 +19,7 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
-### Fixed
-
-- An item nested deeper than 128 levels, the most an item is read with, is refused before
-  the request is written, with an error that names it.
-- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
-- What a trace throws is logged on `io.github.kmipkit` as `a trace failed; the call
-  goes on`. It was dropped.
-- A *Rotate Name* given as an item is sent in the form of the connection's version,
-  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
-  as a *Name* is: it was refused when the two differed.
-- A request message whose *Credential* is of a type for which KMIP gives no structure
-  (any but Username and Password, Device, Attestation, One Time Password, Hashed
-  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
-  as it came: one that was not a structure was refused, and the whole message with it.
-- A listener on macOS does not fail with an error of the connection when a server is
-  gone just after connecting: it is the handshake of that connection that fails, as on
-  the other systems.
-- `setTrace(null)` removes the trace in the library as well: an empty one stayed there,
-  for which the text of every exchange was still made.
-- `client.tlsDetails()`, with a connection for each request, gives what TLS agreed on for
-  the last one, closed after its request: it gave an empty `Optional`, because no
-  connection is open between requests.
-- `close` and the settings of an `Envelope`, called from one of its own streams or from
-  another function that its call calls (a trace), throw `IllegalStateException`, as
-  those of a `Client` do: they waited for ever.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
-  taken for an *Active* one.
-- The hint of a refused connection says that HTTPS may be on another port, not that it
-  usually is: KMIP asks for 5696 for both.
-- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
-  is that of a configuration), and not that the server's signature is wrong. The signature is
-  not given, as before.
-- The answer of a transport of the program is refused by its size, over 16 MiB, before the
-  library copies it, not after.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
+## [1.4.0] - 2026-12-26
 
 ### Added
 
@@ -106,8 +66,6 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
-- The internal class that `kmipkit-agility` calls gives a `ClientOptions` to
-  another C library of KMIPKit.
 - `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
   server holds no other; and `Listener.address()`, the whole address a listener is at
   ([docs/java/server-requests.md](../../docs/java/server-requests.md)).
@@ -132,6 +90,48 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
+
+### Fixed
+
+- An item nested deeper than 128 levels, the most an item is read with, is refused before
+  the request is written, with an error that names it.
+- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
+- What a trace throws is logged on `io.github.kmipkit` as `a trace failed; the call
+  goes on`. It was dropped.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `setTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave an empty `Optional`, because no
+  connection is open between requests.
+- `close` and the settings of an `Envelope`, called from one of its own streams or from
+  another function that its call calls (a trace), throw `IllegalStateException`, as
+  those of a `Client` do: they waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ## [1.3.0] - 2026-12-24
 
@@ -850,7 +850,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   one, and otherwise build it with cargo; they delete the directories they
   make in the system's temporary directory.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.1.1

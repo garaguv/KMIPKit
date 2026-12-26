@@ -7,6 +7,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
@@ -31,17 +33,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   (`usageLimits`, `keyWrappingSpecification`, `splitKey`, `opaqueObject`, `digest`, the
   transparent keys, every credential...). `types.usageLimits.toItem({ ... })` makes the item a
   request takes and `types.usageLimits.fromItem(item)` reads the one of a response.
-- The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
-  calls: the inventory without policies, the CBOM with certificates, what a recipe says, a
-  policy under another and another digest to sign one with.
-- The addon has the options of a central server of `kmipkit_agility_c` 1.3.0: its certificate
-  from memory or in PKCS#12, and an encrypted key.
-- The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
-  central server.
-- The addon has the options of a connection of `kmipkit_agility_c` 1.3.0.
-- The addon has the functions of `kmipkit_agility_c` 1.3.0 that say the policies of a central
-  server and the kind of the identifier of a step, and ends the central server of a worker
-  (`node:worker_threads`) that ended.
+- The addon has what `kmipkit-agility` 1.4.0 calls in `kmipkit_agility_c` 1.3.0.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
@@ -77,6 +69,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The trace of an `AsyncPool` runs in the asynchronous context (`AsyncLocalStorage`) of the
   code that made the request, so the span of the call is under that of the program. It had no
   parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
+
+### Changed
+
+- The warning of a trace that throws says `a trace failed; the call goes on`, as in
+  every language.
 
 ### Deprecated
 
@@ -134,11 +131,6 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
 
-### Changed
-
-- The warning of a trace that throws says `a trace failed; the call goes on`, as in
-  every language.
-
 ## [1.3.0] - 2026-12-24
 
 The first release.
@@ -167,5 +159,6 @@ The first release.
   Windows (x86-64). With an older one of yours, what it lacks is a `LibraryError`, and the
   rest works.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-v1.3.0

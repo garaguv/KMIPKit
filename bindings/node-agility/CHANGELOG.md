@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - Every task takes an `AsyncPool` where it took a `Client`, and keeps no thread while it waits:
@@ -71,6 +73,9 @@ follow [Semantic Versioning](https://semver.org/) as
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 - A central server ends with the worker (`node:worker_threads`) that started it, if it did not
   close it: it went on listening, with nobody to stop it, until the end of the process.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
 
 ## [1.3.0] - 2026-12-24
 
@@ -90,5 +95,6 @@ The first release.
 - It needs `kmipkit` of the same minor version, and has its own native library inside, for
   the same systems.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-agility-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-agility-v1.3.0

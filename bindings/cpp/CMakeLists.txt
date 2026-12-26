@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(kmipkit-cpp VERSION 1.3.0 LANGUAGES CXX)
+project(kmipkit-cpp VERSION 1.4.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -16,7 +16,7 @@ set(KMIPKIT_C_LIBRARY "" CACHE FILEPATH "Path to libkmipkit_c (.so/.dylib/.dll.l
 # downloaded, checked against the release's SHA256SUMS (cmake/KmipkitFetch.cmake).
 option(KMIPKIT_CPP_FETCH_C "Download the release archive of kmipkit_c when it is not found" OFF)
 # The release it downloads: the one this binding was released with (`cargo xtask check` holds it).
-set(KMIPKIT_C_RELEASE 1.3.0)
+set(KMIPKIT_C_RELEASE 1.4.0)
 
 # Locate C ABI headers (in-repo first, then standard paths)
 if(NOT KMIPKIT_C_INCLUDE_DIR)

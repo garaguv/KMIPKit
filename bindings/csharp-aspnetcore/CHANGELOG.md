@@ -10,11 +10,16 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-26
+
 ### Fixed
 
 - `AddKmipSecrets` erases the bytes of a secret once it has its text.
 - A check of health that ends after its time was given up no longer raises
   `TaskScheduler.UnobservedTaskException` with what it failed with.
+- The documentation in the code of `Timeout` says what it is: how long each read and each
+  write may take, and the whole TLS handshake. It said that it was the time of a whole
+  request, which is `ClientOptions.ExchangeTimeout`.
 
 ## [1.3.0] - 2026-12-24
 
@@ -65,7 +70,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `AddDataProtection().ProtectKeysWithKmip()`, the key ring sealed with the
   envelope, keys of former KMS keys opened through `Envelope:Accept`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.3.1...HEAD
+[1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.3.1
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.1.1

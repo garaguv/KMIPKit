@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - `Inventory.cbom` takes the `CertificateInventory` of `certificates`, and then the CBOM
@@ -82,6 +84,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 - A duration of a store or of a central server that is a whole number of milliseconds is that
   number: now and then it was one less (1.001 seconds, 1000).
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
 
 ## [1.3.0] - 2026-12-24
 
@@ -190,7 +195,8 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.1.0

@@ -39,7 +39,7 @@ exception, concurrency, troubleshooting. The examples, one per task, are in
 ## Installing
 
 Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`:
-[releases](https://github.com/garaguv/KMIPKit/blob/main/docs/releases.md#nuget)). The latest is 1.3.0.
+[releases](https://github.com/garaguv/KMIPKit/blob/main/docs/releases.md#nuget)). The latest is 1.4.0.
 
 ```bash
 dotnet add package KmipKit

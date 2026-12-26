@@ -11,6 +11,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-26
+
+### Fixed
+
+- The description of `kmipkit.timeout`, which an IDE shows, says what it is: how long each
+  read and each write may take, and the whole TLS handshake. It said that it was the time of
+  a whole request, which is `ClientOptions.exchangeTimeout`.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added
@@ -64,7 +72,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.3.1...HEAD
+[1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.3.1
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.1.1

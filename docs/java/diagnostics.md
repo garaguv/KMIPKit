@@ -323,7 +323,7 @@ done ([secrets](safety.md#secrets)).
 Three things need no connection at all:
 
 ```java
-System.out.println(Kmip.libraryVersion());                        // the native library loaded, "1.3.0"
+System.out.println(Kmip.libraryVersion());                        // the native library loaded, "1.4.0"
 System.out.println(Kmip.tagName(Tag.CRYPTOGRAPHIC_LENGTH));        // "Cryptographic Length"
 System.out.println(Kmip.valueName(Tag.STATE, State.PRE_ACTIVE));  // "Pre-Active"
 ```

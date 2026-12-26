@@ -30,7 +30,7 @@ with Client(options) as client:
 | **Brings in** | No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Typed** | Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`. |
 | **Is not** | A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](python/envelope.md), the check of each signature made for a [token](python/jwt.md) or with a [private key of the KMS](python/platform-keys.md), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code. |
-| **State** | Version 1.3.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.3.0`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
+| **State** | Version 1.4.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.4.0`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Go](go.md), [Node.js](node.md).
@@ -76,7 +76,7 @@ print("package", kmipkit.__version__, "library", kmipkit.library_version())
 
 <!-- python-output: guide#library-version -->
 ```text
-package 1.3.0 library 1.3.0
+package 1.4.0 library 1.4.0
 ```
 
 The package alone can also be installed from the repository at a commit,

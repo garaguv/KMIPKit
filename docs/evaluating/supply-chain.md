@@ -27,7 +27,7 @@ cargo tree -p kmipkit -e normal --locked
 ```
 
 ```text
-kmipkit v1.3.0
+kmipkit v1.4.0
 ├── log v0.4.35
 ├── openssl v0.10.82
 │   ├── bitflags v2.13.2
@@ -174,8 +174,8 @@ cargo tree -p kmipkit-ffi -e normal --locked --target x86_64-unknown-linux-gnu
 ```
 
 ```text
-kmipkit-ffi v1.3.0
-├── kmipkit v1.3.0
+kmipkit-ffi v1.4.0
+├── kmipkit v1.4.0
 │   ├── log v0.4.35
 │   ├── openssl v0.10.82
 │   │   ├── bitflags v2.13.2
@@ -224,8 +224,8 @@ kmipkit-ffi v1.3.0
 │   │   ├── openssl-sys v0.9.118 (*)
 │   │   └── tokio v1.54.2 (*)
 │   └── zeroize v1.9.2
-├── kmipkit-probe v1.1.0
-│   ├── kmipkit v1.3.0
+├── kmipkit-probe v1.1.1
+│   ├── kmipkit v1.4.0
 │   ├── log v0.4.35
 │   ├── nix v0.32.0
 │   │   ├── bitflags v2.13.2
@@ -476,7 +476,7 @@ git rev-parse HEAD
 ```
 
 Record that commit (or check out the tag of a release, such as
-`c-v1.3.0`): it is the version you reviewed. Then, with the
+`c-v1.4.0`): it is the version you reviewed. Then, with the
 dependencies exactly as locked:
 
 ```bash
@@ -486,7 +486,7 @@ cargo build --release --locked -p kmipkit-ffi
 leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and
 `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step:
 it depends on the crate (from crates.io, whose `.crate` file is the one
-of the release `rust-v1.3.0`; or as a `git` dependency, the commit in its
+of the release `rust-v1.4.0`; or as a `git` dependency, the commit in its
 `Cargo.lock`; or on a clone by path), and cargo builds it with the
 program.
 

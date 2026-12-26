@@ -14,6 +14,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
@@ -21,48 +23,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   its operation and how long it had taken. Such a call left no event before, and so no
   measure and no span: `telemetry::Telemetry` now records it as a call with `error.type`
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
-
-### Fixed
-
-- An asynchronous call lets other tasks run before each of its requests, and after its
-  request hook: one that is dropped there (a hook that cancels it, a `retire` between two
-  requests) sends nothing more, even when every answer is ready at once.
-- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
-  `Configuration` error that names it. It failed as the system said, or as a
-  connection refused.
-- A request whose *Credential* is of a type for which KMIP gives no structure (any
-  but Username and Password, Device, Attestation, One Time Password, Hashed Password
-  and Ticket) is read whatever its *Credential Value* is, and the value is kept as it
-  came, in `Credential::Other`: one that was not a structure was refused, and the whole
-  request with it.
-- `Listener::incoming` and `Listener::accept` do not fail with `Error::Io` when the
-  system refuses to set the timeouts of a connection whose other end is already gone
-  (macOS does): the handshake of that connection fails, `Error::Handshake`, as on the
-  other systems, and a loop that goes on after it keeps serving.
-- `Client::tls_details` and `aio::Client::tls_details`, with a connection for each
-  request (`Connection::PerRequest`), give what TLS agreed on for the last one, closed
-  after its request: they gave `None`, because no connection is open between requests.
-- `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
-  be read: it took the key for an *Active* one. The report says it of an object that
-  was not moved too, and of the *State* in the target.
-- The hint of a connection that is refused said that HTTPS usually has another
-  port than 5696. The KMIP Profiles ask for 5696 for HTTPS too, so it says that
-  HTTPS may be on another.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- A `ttlv::Value` with thousands of structures one inside another, which a program can
-  build, is freed without using up the stack: the program ended.
-- When OpenSSL cannot check here a signature that the server made, the error says so
-  (`Error::Key`), and not that the server's signature is wrong. The signature is not
-  given, as before.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
-
-### Added
-
 - `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
   an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
   fields of its payload
@@ -90,6 +50,44 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `TlsDetails::new`: a transport of the program can say what TLS agreed on
   (`Transport::tls_details`), with the fields it knows set after.
+
+### Fixed
+
+- An asynchronous call lets other tasks run before each of its requests, and after its
+  request hook: one that is dropped there (a hook that cancels it, a `retire` between two
+  requests) sends nothing more, even when every answer is ready at once.
+- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
+  `Configuration` error that names it. It failed as the system said, or as a
+  connection refused.
+- A request whose *Credential* is of a type for which KMIP gives no structure (any
+  but Username and Password, Device, Attestation, One Time Password, Hashed Password
+  and Ticket) is read whatever its *Credential Value* is: one that is not a structure is
+  kept as it came, in `Credential::Other`. It was refused, and the whole request with it.
+- `Listener::incoming` and `Listener::accept` do not fail with `Error::Io` when the
+  system refuses to set the timeouts of a connection whose other end is already gone
+  (macOS does): the handshake of that connection fails, `Error::Handshake`, as on the
+  other systems, and a loop that goes on after it keeps serving.
+- `Client::tls_details` and `aio::Client::tls_details`, with a connection for each
+  request (`Connection::PerRequest`), give what TLS agreed on for the last one, closed
+  after its request: they gave `None`, because no connection is open between requests.
+- `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
+  be read: it took the key for an *Active* one. The report says it of an object that
+  was not moved too, and of the *State* in the target.
+- The hint of a connection that is refused said that HTTPS usually has another
+  port than 5696. The KMIP Profiles ask for 5696 for HTTPS too, so it says that
+  HTTPS may be on another.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- A `ttlv::Value` with thousands of structures one inside another, which a program can
+  build, is freed without using up the stack: the program ended.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`Error::Key`), and not that the server's signature is wrong. The signature is not
+  given, as before.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ## [1.3.0] - 2026-12-24
 
@@ -955,7 +953,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.1.0

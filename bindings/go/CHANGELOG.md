@@ -18,71 +18,7 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
-### Deprecated
-
-- No identifier (`ID{}`, `TextID("")`) in a request that a constructor makes. It is
-  sent as before, with a warning in the log (`log/slog`): in a batch the server takes
-  the object of the request before. The next MAJOR refuses it. Write
-  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
-
-### Fixed
-
-- What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
-  on`. It was dropped.
-- A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
-  object, as the documentation says. Closing one freed what the other went on
-  using, and freed again.
-- A copy of a `SigningKey` or of a `JWSKey` (`other := *key`) keeps the native key. It
-  was freed with the original, when that was collected, and the copy went on using it.
-- A `Pool` that `NewPool` did not make (`&Pool{}`) is a closed one, as an `AsyncPool` is:
-  its `Close`, `Acquire`, `Idle` and `InUse` panicked.
-- The `String` of a copy of a `Pending` says how the request went: it could wait for ever.
-- The `Decrypter` of a `SigningKey` sends a nil ciphertext as an empty *Data*, and
-  refuses a key whose private identifier is empty (`StatusConfiguration`). It sent
-  neither, and with no identifier the server uses the last key of the connection.
-- A call of a `Client`, a `Connection` or an `AsyncPool` could, very rarely, be
-  taken for one made in a function of the same object, and fail with
-  `StatusInvalidArgument`: when its goroutine moved to the thread that such a
-  function had just left.
-- A *Rotate Name* given as an item is sent in the form of the connection's version,
-  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
-  as a *Name* is: it was refused when the two differed. With the shared library 1.4.0.
-- A request message whose *Credential* is of a type for which KMIP gives no structure
-  (any but Username and Password, Device, Attestation, One Time Password, Hashed
-  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
-  as it came: one that was not a structure was refused, and the whole message with it.
-  With the shared library 1.4.0.
-- A listener on macOS does not fail with an error of the connection when a server is
-  gone just after connecting: it is the handshake of that connection that fails, as on
-  the other systems. With the shared library 1.4.0.
-- `SetTrace(nil)` removes the trace in the library as well: an empty one stayed there, for
-  which the text of every exchange was still made. With the shared library 1.4.0.
-- `client.TLSDetails()`, with a connection for each request, gives what TLS agreed on for
-  the last one, closed after its request: it gave `false`, because no connection is open
-  between requests. With the shared library 1.4.0.
-- `Close` and the settings of an `Envelope`, called from one of its own streams or from
-  another function that its call calls (a trace), are an error of kind
-  `StatusInvalidArgument`, as those of a `Client` are: they waited for ever. And a
-  stream that seals or opens with its own envelope no longer waits for ever while
-  another goroutine closes it.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
-  taken for an *Active* one. With the shared library 1.4.0.
-- The hint of a refused connection says that HTTPS may be on another port, not that it
-  usually is: KMIP asks for 5696 for both. With the shared library 1.4.0.
-- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
-  is that of a configuration), and not that the server's signature is wrong. The signature is
-  not given, as before.
-- The answer of a transport of the program is refused by its size, over 16 MiB, before the
-  library copies it, not after.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same. With
-  the shared library 1.4.0.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md). With the shared
-  library 1.4.0.
+## [1.4.0] - 2026-12-26
 
 ### Added
 
@@ -157,6 +93,73 @@ its shared library: the notes of each release say which release of
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
   closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
   stops where it is: the object may be left revoked, or deactivated, and not destroyed.
+
+### Deprecated
+
+- No identifier (`ID{}`, `TextID("")`) in a request that a constructor makes. It is
+  sent as before, with a warning in the log (`log/slog`): in a batch the server takes
+  the object of the request before. The next MAJOR refuses it. Write
+  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
+
+### Fixed
+
+- What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
+  on`. It was dropped.
+- A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
+  object, as the documentation says. Closing one freed what the other went on
+  using, and freed again.
+- A copy of a `SigningKey` or of a `JWSKey` (`other := *key`) keeps the native key. It
+  was freed with the original, when that was collected, and the copy went on using it.
+- A `Pool` that `NewPool` did not make (`&Pool{}`) is a closed one, as an `AsyncPool` is:
+  its `Close`, `Acquire`, `Idle` and `InUse` panicked.
+- The `String` of a copy of a `Pending` says how the request went: it could wait for ever.
+- The `Decrypter` of a `SigningKey` sends a nil ciphertext as an empty *Data*, and
+  refuses a key whose private identifier is empty (`StatusConfiguration`). It sent
+  neither, and with no identifier the server uses the last key of the connection.
+- A call of a `Client`, a `Connection` or an `AsyncPool` could, very rarely, be
+  taken for one made in a function of the same object, and fail with
+  `StatusInvalidArgument`: when its goroutine moved to the thread that such a
+  function had just left.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed. With the shared library 1.4.0.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+  With the shared library 1.4.0.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems. With the shared library 1.4.0.
+- `SetTrace(nil)` removes the trace in the library as well: an empty one stayed there, for
+  which the text of every exchange was still made. With the shared library 1.4.0.
+- `client.TLSDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `false`, because no connection is open
+  between requests. With the shared library 1.4.0.
+- `Close` and the settings of an `Envelope`, called from one of its own streams or from
+  another function that its call calls (a trace), are an error of kind
+  `StatusInvalidArgument`, as those of a `Client` are: they waited for ever. And a
+  stream that seals or opens with its own envelope no longer waits for ever while
+  another goroutine closes it.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one. With the shared library 1.4.0.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both. With the shared library 1.4.0.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before. With the shared library 1.4.0.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+  With the shared library 1.4.0.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same. With
+  the shared library 1.4.0.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md). With the shared
+  library 1.4.0.
 
 ## [1.3.0] - 2026-12-24
 
@@ -850,7 +853,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.1.1

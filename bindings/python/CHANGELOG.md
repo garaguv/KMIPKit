@@ -18,64 +18,7 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
-### Deprecated
-
-- `None` as the identifier of a shortcut, and as its data unless the call gives a
-  digest or says that it is a part. It is sent as before, with a `DeprecationWarning`:
-  in a batch the server takes the object of the request before. The next MAJOR refuses
-  it. Write `Id.placeholder()`, and `b""` for no data.
-
-### Fixed
-
-- `JwsKey`, its `sign`, `byok.wrap`, `transfer.run` and `jwk_set` raise `TypeError` for
-  an object that is not the `Client`, or the `JwsKey`, they take: a `Pool` there could
-  end the program.
-- The `repr` of `Attributes` with a negative Integer, or with a mask that has its
-  highest bit, shows it: it raised `ValueError`, and that of the `Item` left the value out.
-- `BatchResults.get` and `error` raise `ValueError` for the receipt of a request added
-  after the batch was sent, and not `IndexError`; what is not a receipt is a `TypeError`.
-- An item nested deeper than 128 levels, the most an item is read with, is refused when it is
-  added, with a `ValueError`: enough levels ended the program. A request of more than 64 levels
-  fails when it is written, before it is sent, as before.
-- A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
-  closed, or that refuses it, is not kept; and one given while another thread closes
-  the pool no longer raises `IndexError`.
-- `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
-  too.
-- A *Rotate Name* given as an item is sent in the form of the connection's version,
-  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
-  as a *Name* is: it was refused when the two differed.
-- A request message whose *Credential* is of a type for which KMIP gives no structure
-  (any but Username and Password, Device, Attestation, One Time Password, Hashed
-  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
-  as it came: one that was not a structure was refused, and the whole message with it.
-- A listener on macOS does not fail with an error of the connection when a server is
-  gone just after connecting: it is the handshake of that connection that fails, as on
-  the other systems.
-- `set_trace(None)` removes the trace in the library as well: an empty one stayed there,
-  for which the text of every exchange was still made.
-- `client.tls_details`, with a connection for each request, gives what TLS agreed on for
-  the last one, closed after its request: it gave `None`, because no connection is open
-  between requests.
-- A setting of an `Envelope`, changed from one of its own streams or from another
-  function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
-  waited for ever.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
-  taken for an *Active* one.
-- The hint of a refused connection says that HTTPS may be on another port, not that it
-  usually is: KMIP asks for 5696 for both.
-- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
-  is that of a configuration), and not that the server's signature is wrong. The signature is
-  not given, as before.
-- The answer of a transport of the program is refused by its size, over 16 MiB, before the
-  library copies it, not after.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
+## [1.4.0] - 2026-12-26
 
 ### Added
 
@@ -140,6 +83,65 @@ of the package (docs/releases.md).
   on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
+
+### Deprecated
+
+- `None` as the identifier of a shortcut, and as its data unless the call gives a
+  digest or says that it is a part. It is sent as before, with a `DeprecationWarning`:
+  in a batch the server takes the object of the request before. The next MAJOR refuses
+  it. Write `Id.placeholder()`, and `b""` for no data.
+
+### Fixed
+
+- `JwsKey`, its `sign`, `byok.wrap`, `transfer.run` and `jwk_set` raise `TypeError` for
+  an object that is not the `Client`, or the `JwsKey`, they take: a `Pool` there could
+  end the program.
+- The `repr` of `Attributes` with a negative Integer, or with a mask that has its
+  highest bit, shows it: it raised `ValueError`, and that of the `Item` left the value out.
+- `BatchResults.get` and `error` raise `ValueError` for the receipt of a request added
+  after the batch was sent, and not `IndexError`; what is not a receipt is a `TypeError`.
+- An item nested deeper than 128 levels, the most an item is read with, is refused when it is
+  added, with a `ValueError`: enough levels ended the program. A request of more than 64 levels
+  fails when it is written, before it is sent, as before.
+- A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
+  closed, or that refuses it, is not kept; and one given while another thread closes
+  the pool no longer raises `IndexError`.
+- `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
+  too.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `set_trace(None)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tls_details`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `None`, because no connection is open
+  between requests.
+- A setting of an `Envelope`, changed from one of its own streams or from another
+  function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
+  waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ## [1.3.0] - 2026-12-24
 
@@ -864,7 +866,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.1.0

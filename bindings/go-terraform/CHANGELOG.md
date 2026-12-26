@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-26
+
 ### Fixed
 
 - The documentation of `id` says that it is the private key's only for `kmip_key_pair`.
@@ -43,5 +45,6 @@ The first release.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.1...HEAD
+[1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/terraform-v1.3.1
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/terraform-v1.3.0

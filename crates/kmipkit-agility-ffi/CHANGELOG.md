@@ -10,6 +10,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
 ### Added
 
 - The connection of a store and of the reading of a server takes
@@ -69,6 +71,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
   valid. C and the languages over it read another name, U+FFFD in its place, which could be that
   of another recipe.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
 
 ## [1.2.0] - 2026-12-24
 
@@ -180,7 +185,8 @@ program links `kmipkit_c` 1.0.0 (ABI 1), or a newer one of that ABI, too.
   (x86-64), with the header, the shared and the static library and
   `kmipkit_agility.pc`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.0.1

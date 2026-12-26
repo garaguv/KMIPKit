@@ -12,6 +12,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-26
+
 ### Fixed
 
 - `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
@@ -35,5 +37,6 @@ The first release.
   KMS as files. The operator reads no Secret until it is let into a namespace,
   and no key or secret is in a status, an event or a log.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.3.1...HEAD
+[1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/kubernetes-v1.3.1
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/kubernetes-v1.3.0

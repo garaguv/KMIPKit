@@ -9,8 +9,8 @@ policies are in [releases](../releases.md) and
 
 | | Today |
 |---|---|
-| Version | `1.3.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](../releases.md#each-package-has-its-own-version)). |
-| Release line | Tagged `csharp-vX.Y.Z` ([`csharp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.3.0) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](../releases.md#nuget)). |
+| Version | `1.4.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](../releases.md#each-package-has-its-own-version)). |
+| Release line | Tagged `csharp-vX.Y.Z` ([`csharp-v1.4.0`](https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.4.0) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](../releases.md#nuget)). |
 | Changelog | [`bindings/csharp/CHANGELOG.md`](../../bindings/csharp/CHANGELOG.md): Keep a Changelog format, with unreleased work under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). |
 | The package and `kmipkit_c` | Released apart. `KmipKit` is generated for `Abi.AbiVersion` (`1`) and verifies `kmip_abi_version()` on load, refusing a library of another ABI ([the library and the package](install.md#the-library-and-the-package)). |

@@ -48,7 +48,7 @@ uses the crate `opentelemetry` (the API, 0.33) and the global providers the
 program installs, or its own:
 
 ```toml
-kmipkit = { version = "1.3", features = ["opentelemetry"] }
+kmipkit = { version = "1.4", features = ["opentelemetry"] }
 ```
 
 - `Telemetry::new()` makes the instruments, with the global meter and

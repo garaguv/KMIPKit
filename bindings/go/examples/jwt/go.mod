@@ -6,7 +6,7 @@ module github.com/garaguv/KMIPKit/bindings/go/examples/jwt
 go 1.24.0
 
 require (
-	github.com/garaguv/KMIPKit/bindings/go v1.3.0
+	github.com/garaguv/KMIPKit/bindings/go v1.4.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 )
 

@@ -15,55 +15,7 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
-### Fixed
-
-- A null inside a list of texts or of bytes is a `KmipException` of kind
-  `InvalidArgument`. It was sent as an empty value.
-- A null `byte[]` given to `Envelope.Seal`, `Open`, `Rewrap` and `Info`, `JwsKey.Sign`
-  or a `BlindIndex` is an `ArgumentNullException`. It was taken for an empty one.
-- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
-- What a trace throws is written to `System.Diagnostics.Trace` as `a trace failed; the
-  call goes on`. It was dropped.
-- A function that a call of an `Envelope` calls (a stream it reads or writes, the
-  trace of the client) can use that envelope, and changing its settings from there
-  fails with `InvalidOperationException`, as the documentation says. Both failed
-  with `LockRecursionException`.
-- `KmipRsa.TryDecrypt` erases the copy of the plaintext it makes. It was the one of
-  `RSA`, which leaves that copy in memory.
-- A *Rotate Name* given as an item is sent in the form of the connection's version,
-  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
-  as a *Name* is: it was refused when the two differed.
-- A request message whose *Credential* is of a type for which KMIP gives no structure
-  (any but Username and Password, Device, Attestation, One Time Password, Hashed
-  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
-  as it came: one that was not a structure was refused, and the whole message with it.
-- A listener on macOS does not fail with an error of the connection when a server is
-  gone just after connecting: it is the handshake of that connection that fails, as on
-  the other systems.
-- `SetTrace(null)` removes the trace in the library as well: an empty one stayed there,
-  for which the text of every exchange was still made.
-- `client.TlsDetails()`, with a connection for each request, gives what TLS agreed on for
-  the last one, closed after its request: it gave `null`, because no connection is open
-  between requests.
-- `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
-  `NotSupportedException`, which says the release that has them, as everything else that
-  came later: it was `EntryPointNotFoundException`.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
-  taken for an *Active* one.
-- The hint of a refused connection says that HTTPS may be on another port, not that it
-  usually is: KMIP asks for 5696 for both.
-- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
-  is that of a configuration), and not that the server's signature is wrong. The signature is
-  not given, as before.
-- The answer of a transport of the program is refused by its size, over 16 MiB, before the
-  library copies it, not after.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
+## [1.4.0] - 2026-12-26
 
 ### Added
 
@@ -136,6 +88,56 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
   was not sent: its task is cancelled at once, and its connection closed.
+
+### Fixed
+
+- A null inside a list of texts or of bytes is a `KmipException` of kind
+  `InvalidArgument`. It was sent as an empty value.
+- A null `byte[]` given to `Envelope.Seal`, `Open`, `Rewrap` and `Info`, `JwsKey.Sign`
+  or a `BlindIndex` is an `ArgumentNullException`. It was taken for an empty one.
+- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
+- What a trace throws is written to `System.Diagnostics.Trace` as `a trace failed; the
+  call goes on`. It was dropped.
+- A function that a call of an `Envelope` calls (a stream it reads or writes, the
+  trace of the client) can use that envelope, and changing its settings from there
+  fails with `InvalidOperationException`, as the documentation says. Both failed
+  with `LockRecursionException`.
+- `KmipRsa.TryDecrypt` erases the copy of the plaintext it makes. It was the one of
+  `RSA`, which leaves that copy in memory.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `SetTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.TlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `null`, because no connection is open
+  between requests.
+- `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
+  `NotSupportedException`, which says the release that has them, as everything else that
+  came later: it was `EntryPointNotFoundException`.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ## [1.3.0] - 2026-12-24
 
@@ -319,7 +321,8 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.1.0

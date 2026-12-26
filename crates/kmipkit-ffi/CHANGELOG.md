@@ -19,47 +19,7 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
-### Fixed
-
-- An item nested deeper than 128 levels, the most an item is read with, is refused when
-  it is added (`kmip_item_add` and `kmip_attributes_add_*` give `false`) and by every
-  function that reads, copies, searches or describes one, and any item is freed: enough
-  levels used up the stack, and the program ended. A request with an item that takes it
-  over 64 levels fails before it is sent, as before.
-- What `kmip_attributes_add_*` and `kmip_item_add` do not add (a text that is not UTF-8,
-  a tag that is not one, a null item) is said in the logs, as a warning, with why. They
-  give `false`, as before, and the request goes without it
-  ([docs/c/messages.md](../../docs/c/messages.md#attributes)).
-- A request message whose *Credential* is of a type for which KMIP gives no structure
-  (any but Username and Password, Device, Attestation, One Time Password, Hashed
-  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
-  as it came: one that was not a structure was refused, and the whole message with it.
-- The answer that a transport of the program gives with `kmip_reply_set` or
-  `kmip_async_reply_set` is refused by its size (over 16 MiB) before it is copied, not
-  after; and `kmip_async_reply_set` copies nothing for a call that is over.
-- `kmip_listener_accept` does not fail with `KMIP_STATUS_CONNECTION` when the system
-  refuses to set the timeouts of a connection whose other end is already gone (macOS
-  does): the handshake of that connection fails, `KMIP_STATUS_TLS`, as on the other
-  systems.
-- `kmip_client_set_trace` and `kmip_async_pool_set_trace` with no function remove the
-  trace: they left an empty one, for which the text of every exchange was still made.
-- `kmip_client_copy_tls_detail`, with `KMIP_CONNECTION_PER_REQUEST`, gives what TLS
-  agreed on for the last connection, closed after its request: it gave null, because no
-  connection is open between requests.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
-  taken for an *Active* one.
-- The hint of a refused connection says that HTTPS may be on another port, not that it
-  usually is: KMIP asks for 5696 for both.
-- When OpenSSL cannot check here a signature that the server made, the error says so
-  (`KMIP_STATUS_CONFIGURATION`), and not that the server's signature is wrong. The signature is not
-  given, as before.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
+## [1.4.0] - 2026-12-26
 
 ### Added
 
@@ -127,7 +87,9 @@ says so, and the heading of the release gives the new number.
   a certificate ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
-  `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+  `KMIP_STATUS_CANCELLED`, which no time that ran out has. The trace is
+  told before of one that was under way, with a `KMIP_EVENT_CALL` of that `error_kind`; one
+  that still waited for a connection had made no call, and tells none.
 - A transport of the program (`kmip_transport`) may carry JSON or XML (`encoding`),
   say its TLS details (`tls_version`, `tls_cipher_suite`, `tls_group`), limit one exchange
   (`limit_next_exchange`) and receive the requests of the server for `kmip_client_serve`
@@ -146,18 +108,6 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
-- A request of an asynchronous pool that is cancelled while it is under way
-  (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
-  `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
-  still waited for a connection had made no call, and tells none.
-
-### Changed
-
-A program that gave a wrong list sees this:
-
-- A *Rotate Name* given as an item is sent in the form of the connection's version,
-  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
-  as a *Name* is: it was refused when the two differed.
 - A list of the caller that counts items and has a null `items` is refused with
   `KMIP_STATUS_INVALID_ARGUMENT`: `versions`, `vendors` and `credentials` of
   `kmip_options`, `also` of a `kmip_retry`, `extensions` of a `kmip_call`, `vendors` of a
@@ -165,6 +115,51 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
+
+### Fixed
+
+- An item nested deeper than 128 levels, the most an item is read with, is refused when
+  it is added (`kmip_item_add` and `kmip_attributes_add_*` give `false`) and by every
+  function that reads, copies, searches or describes one, and any item is freed: enough
+  levels used up the stack, and the program ended. A request with an item that takes it
+  over 64 levels fails before it is sent, as before.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- What `kmip_attributes_add_*` and `kmip_item_add` do not add (a text that is not UTF-8,
+  a tag that is not one, a null item) is said in the logs, as a warning, with why. They
+  give `false`, as before, and the request goes without it
+  ([docs/c/messages.md](../../docs/c/messages.md#attributes)).
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- The answer that a transport of the program gives with `kmip_reply_set` or
+  `kmip_async_reply_set` is refused by its size (over 16 MiB) before it is copied, not
+  after; and `kmip_async_reply_set` copies nothing for a call that is over.
+- `kmip_listener_accept` does not fail with `KMIP_STATUS_CONNECTION` when the system
+  refuses to set the timeouts of a connection whose other end is already gone (macOS
+  does): the handshake of that connection fails, `KMIP_STATUS_TLS`, as on the other
+  systems.
+- `kmip_client_set_trace` and `kmip_async_pool_set_trace` with no function remove the
+  trace: they left an empty one, for which the text of every exchange was still made.
+- `kmip_client_copy_tls_detail`, with `KMIP_CONNECTION_PER_REQUEST`, gives what TLS
+  agreed on for the last connection, closed after its request: it gave null, because no
+  connection is open between requests.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`KMIP_STATUS_CONFIGURATION`), and not that the server's signature is wrong. The signature is not
+  given, as before.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ## [1.3.0] - 2026-12-24
 
@@ -933,7 +928,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0

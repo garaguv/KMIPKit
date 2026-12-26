@@ -19,7 +19,7 @@ public final class Kmip {
     private Kmip() {}
 
     /**
-     * The version of the native library ({@code "1.3.0"}), for information:
+     * The version of the native library ({@code "1.4.0"}), for information:
      * which release of {@code kmipkit_c} was loaded. Whether this jar can use
      * it is decided by {@link #abiVersion()}.
      *
