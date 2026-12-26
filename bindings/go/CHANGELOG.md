@@ -62,6 +62,8 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `TransferOptions.OnlyThese`: `Only` is the whole list, even if it is empty. Without
+  it a `nil` list still moves all the client can see.
 - A struct for each structure of KMIP (`UsageLimits`, `KeyWrappingSpecification`,
   `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys, every credential...), with a
   field for each of its own. `ToItem` makes the item a request takes, and says why when it

@@ -100,9 +100,13 @@ type TransferOptions struct {
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
 	// each object. Nothing is written in either, nor is the journal written.
 	DryRun bool
-	// Only these objects, by their Unique Identifier in the source; an empty
-	// list that is not nil moves none. Nil: all that the client can see.
+	// Only these objects, by their Unique Identifier in the source. Nil moves
+	// everything the client can see, and a slice nothing was appended to is
+	// nil: with a list that is found or filtered, set OnlyThese.
 	Only []string
+	// OnlyThese says that Only is the whole list, even if it is empty: nil
+	// then moves none. From 1.4.0 on.
+	OnlyThese bool
 	// WrappingKeyInSource is the key that wraps the others on the way: an AES
 	// key Active in both servers, by its Unique Identifier in the source. With
 	// WrappingKeyInTarget.
@@ -216,6 +220,10 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 	if options == nil {
 		options = &TransferOptions{}
 	}
+	only := options.Only
+	if options.OnlyThese && only == nil {
+		only = []string{}
+	}
 	a := newArena()
 	defer a.free()
 	name, file := a.cText(sourceName), a.cText(journal)
@@ -227,7 +235,7 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		check_use:              C.bool(options.CheckUse),
 		wrapping_key_in_source: a.cTextOrNil(options.WrappingKeyInSource),
 		wrapping_key_in_target: a.cTextOrNil(options.WrappingKeyInTarget),
-		only:                   a.texts(options.Only),
+		only:                   a.texts(only),
 	}
 	if a.err != nil {
 		return nil, a.err
