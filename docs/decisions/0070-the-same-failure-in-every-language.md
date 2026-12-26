@@ -24,7 +24,7 @@ last point):
   is a value, and the server answers. The *ID Placeholder* is always said, never
   the meaning of a missing identifier. A request written field by field is sent
   as written. Go cannot tell an empty text from a missing one in an `ID`, and
-  refuses both. C cannot tell either from a field not wanted, and its page says
+  takes both as missing. C cannot tell either from a field not wanted, and its page says
   so.
 - **A closed object says so in a type of its own**, which is still of the type
   it had.
@@ -36,10 +36,10 @@ last point):
   that connects today must connect.
 - **Nothing that a documented program does stops working in a MINOR.** What
   would is in [the list for the next MAJOR](../releases.md#what-waits-for-a-major-version),
-  with what to write until then. So in Python `None` as the identifier of a
-  shortcut, or as its data, which the guide of 1.3.0 said leaves the field out,
-  is sent as it was, with a `DeprecationWarning`. The guides of Node.js and Go
-  did not say it of their shortcuts, and there it is refused.
+  with what to write until then. The guides of 1.3.0 for Python, Node.js and Go
+  said that a missing value leaves the field out. So there a shortcut with no
+  identifier, or in Python and Node.js with no data, is sent as it was, with a
+  warning: a `DeprecationWarning` in Python and Node.js, a line of the log in Go.
 
 ## Consequences
 

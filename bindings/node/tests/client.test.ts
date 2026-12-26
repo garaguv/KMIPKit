@@ -817,38 +817,56 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
   assert.equal(said, '3\n0\n');
 });
 
-test('an identifier or data left out is not the placeholder, nor empty data', async () => {
+test('an identifier or data left out is sent as before, and is deprecated', async (t) => {
+  const said: string[] = [];
+  t.mock.method(
+    process,
+    'emitWarning',
+    (what: string, { type, code }: { type: string; code: string }) => {
+      assert.equal(type, 'DeprecationWarning');
+      said.push(`${code} ${what}`);
+    },
+  );
   const batch = new Batch();
-  const none = null as unknown as string;
-  const nothing = null as unknown as Uint8Array;
+  const none = undefined as unknown as null;
+  const [text, bytes] = ['key', Buffer.from('data')];
   for (const add of [
-    () => batch.activate(none),
-    () => batch.destroy(undefined as unknown as string),
-    () => batch.get(none),
-    () => batch.certify(none),
-    () => batch.encrypt(none, Buffer.from('data')),
+    () => batch.activate(null),
+    () => batch.destroy(none),
+    () => batch.get(null),
+    () => batch.certify(null),
+    () => batch.encrypt(null, bytes),
   ]) {
-    assert.throws(add, /TypeError: no identifier was given.*Id\.placeholder\(\)/);
+    add();
+    assert.match(
+      said.splice(0).join('\n'),
+      /^KMIPKIT_DEP0001 null as the identifier.*Id\.placeholder\(\)$/,
+    );
   }
   for (const add of [
-    () => batch.encrypt('key', nothing),
-    () => batch.sign('key', nothing),
-    () => batch.signatureVerify('key', nothing, Buffer.from('signature')),
+    () => batch.encrypt(text, null),
+    () => batch.sign(text, none),
+    () => batch.signatureVerify(text, null, bytes),
   ]) {
-    assert.throws(add, /TypeError: no data was given/);
+    add();
+    assert.match(
+      said.splice(0).join('\n'),
+      /^KMIPKIT_DEP0002 null as the data.*an empty Uint8Array/,
+    );
   }
-  assert.equal(batch.length, 0);
+  assert.equal(batch.length, 8);
+  // It is left out of the message, as in 1.3.0; an empty text is sent as it is, and the server answers.
+  const told = closing(await Client.connect(echo()));
+  assert.doesNotMatch(await echoed(told.activate(null)), /UniqueIdentifier/);
+  assert.equal(said.splice(0).length, 1);
+  assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
   // What the call says is another thing.
   batch.activate(k.Id.placeholder());
-  batch.certify(none, { certificateRequestValue: Buffer.from('request') });
-  batch.encrypt('key', Buffer.alloc(0));
-  batch.encrypt('key', nothing, { correlationValue: Buffer.from('part'), finalIndicator: true });
-  batch.sign('key', nothing, { digestedData: Buffer.from('digest') });
-  assert.equal(batch.length, 5);
-  // An empty text is sent as it is, and the server answers.
-  const told = closing(await Client.connect(echo()));
-  assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
-  await assert.rejects(async () => client.activate(none), TypeError);
+  batch.certify(null, { certificateRequestValue: bytes });
+  batch.encrypt(text, Buffer.alloc(0));
+  batch.encrypt(text, null, { correlationValue: bytes, finalIndicator: true });
+  batch.sign(text, null, { digestedData: bytes });
+  assert.deepEqual(said, []);
 });
 
 test('a trace that throws is told in the words of every language', async () => {

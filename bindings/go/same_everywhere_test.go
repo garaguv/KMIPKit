@@ -14,23 +14,32 @@ import (
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
-// A constructor that is given no identifier makes a request that is not
-// sent: a server would take the object an earlier request of the batch left.
+// A constructor that is given no identifier makes a request that is sent
+// without one, as in 1.3.0, and the log says that it is deprecated: a server
+// takes the object an earlier request of the batch left.
 func TestAConstructorNeedsAnIdentifier(t *testing.T) {
+	before := slog.Default()
+	lines := &lineHandler{level: slog.LevelWarn}
+	slog.SetDefault(slog.New(lines))
+	defer slog.SetDefault(before)
 	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
 	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer client.Close()
-	refused := func(what string, err error) {
+	warned := func(what any, times int) {
 		t.Helper()
-		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "PlaceholderID"),
-			fmt.Sprint(what, ": ", err))
+		levels, text := lines.take()
+		expect(t, levels[slog.LevelWarn] == times && len(levels) <= 1 &&
+			strings.Count(text, "is deprecated, and the next major version refuses it") == times &&
+			strings.Count(text, "PlaceholderID") == times, fmt.Sprint(what, ": ", text))
 	}
-	preview := func(request kmipkit.Request) error {
-		_, err := client.PreviewRequest(request, nil)
-		return err
+	preview := func(request kmipkit.Request) string {
+		t.Helper()
+		text, err := client.PreviewRequest(request, nil)
+		expect(t, err == nil, fmt.Sprintf("%T: %v", request, err))
+		return text
 	}
 	var none kmipkit.ID
 	reason := kmipkit.Structure(kmipkit.TagRevocationReason,
@@ -43,30 +52,33 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 		kmipkit.NewEncryptRequest(none, []byte("data")), kmipkit.NewDecryptRequest(none, []byte("data")),
 		kmipkit.NewSignRequest(none, []byte("data")), kmipkit.NewMACRequest(none, []byte("data")),
 	} {
-		refused(fmt.Sprintf("%T", request), preview(request))
+		text := preview(request)
+		expect(t, !strings.Contains(text, "UniqueIdentifier"), text)
+		warned(fmt.Sprintf("%T", request), 1)
 	}
 
 	exchanges := transport.exchanges
 	batch := kmipkit.NewBatch()
 	batch.Add(kmipkit.NewAESKeyRequest(256), nil)
 	batch.Add(kmipkit.NewDestroyRequest(none), nil)
+	warned("nothing is sent yet", 0)
 	_, err = client.SendBatch(context.Background(), batch)
-	refused("a batch", err)
-	expect(t, transport.exchanges == exchanges, "nothing of the batch was sent")
+	expect(t, err == nil && transport.exchanges == exchanges+1, fmt.Sprint("the batch is sent: ", err))
+	warned("a batch", 1)
 
 	// Filled in later, asked for, or left out by who writes the fields.
 	later := kmipkit.NewDestroyRequest(none)
 	expect(t, later.UniqueIdentifier.IsZero(), "there is none yet")
 	later.UniqueIdentifier = kmipkit.TextID("a-key")
-	expect(t, preview(later) == nil, fmt.Sprint("filled in later: ", preview(later)))
-	last := kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)
-	expect(t, preview(kmipkit.NewDestroyRequest(last)) == nil, "the placeholder")
-	expect(t, preview(&kmipkit.DestroyRequest{}) == nil, "the fields")
+	expect(t, strings.Contains(preview(later), "a-key"), "filled in later")
+	preview(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)))
+	preview(&kmipkit.DestroyRequest{})
 	// The public key to certify may be in the request itself.
 	certify := kmipkit.NewCertifyRequest(none)
 	certify.CertificateRequestType = kmipkit.CertificateRequestTypePKCS10
 	certify.CertificateRequestValue = []byte("a certificate request")
-	expect(t, preview(certify) == nil, fmt.Sprint("a certificate request: ", preview(certify)))
+	preview(certify)
+	warned("what is right", 0)
 }
 
 // A view of a client (WithContext) is the client: the same mistakes, said alike,
@@ -87,15 +99,15 @@ func TestAViewMakesTheSameMistakes(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	view := client.WithContext(ctx)
 	exchanges := transport.exchanges
-	_, err = view.Destroy(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}))
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "PlaceholderID"), fmt.Sprint(err))
+	_, err = view.Create(nil, &kmipkit.CreateRequest{})
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "ObjectType"), fmt.Sprint(err))
 	expect(t, transport.exchanges == exchanges, "it was sent")
 	_, _ = view.Get(nil, kmipkit.NewGetRequest(kmipkit.TextID("a-key")))
 	_, text := lines.take()
 	expect(t, strings.Contains(text, "a trace failed; the call goes on"), text)
 	exchanges = transport.exchanges
 	cancel()
-	_, err = view.Destroy(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}))
+	_, err = view.Create(nil, &kmipkit.CreateRequest{})
 	expect(t, errors.Is(err, context.Canceled) && transport.exchanges == exchanges, fmt.Sprint(err))
 	// Closing one closes the other.
 	view = client.WithContext(context.Background())

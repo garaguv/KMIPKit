@@ -59,17 +59,20 @@ forms:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
-An identifier that is missing (`null`, `undefined`) is a `TypeError` in a
-[shortcut](shortcuts.md) (`client.destroy(id)`, `batch.get(id)`): it is never
-taken for the placeholder, which is said with `Id.placeholder()`. An empty text
-is sent as it is, and the server says that there is no such object. `certify`
-takes `null` with a `certificateRequestValue`, which has the key in it. A
-request object is sent as written, and so is an operation whose fields are all
-optional (`client.archive()`): one with no identifier is about the
-placeholder. Data is as strict: `null` is a `TypeError`, and an empty
-`Uint8Array` is sent, unless the call gives a digest (`digestedData`) or says
-that it is a part of a longer operation (`correlationValue`, `initIndicator`,
-`finalIndicator`).
+`null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
+(`client.destroy(null)`, `batch.get(null)`) leaves it out, and in a batch the
+server then uses the placeholder: the object of the request before is
+destroyed. It is a `DeprecationWarning` of the process (`KMIPKIT_DEP0001`), and
+the next MAJOR version refuses it: look at an identifier that may be missing
+before giving it, and write `Id.placeholder()` when it is what you mean. An
+empty text is sent as it is, and the server says that there is no such object.
+`certify` takes `null` with a `certificateRequestValue`, which has the key in
+it. A request object is sent as written, and so is an operation whose fields are
+all optional (`client.archive()`): without an identifier, the server uses the
+placeholder. `null` as the data is a `DeprecationWarning` too
+(`KMIPKIT_DEP0002`), and an empty `Uint8Array` is no data. It is right where the
+call gives a digest (`digestedData`) or says that it is a part of a longer
+operation (`correlationValue`, `initIndicator`, `finalIndicator`).
 
 `id.kind` is a member of `IdKind`. A form the KMIP version of the connection
 does not have is refused before it is sent. Inside an item built by hand,
