@@ -283,9 +283,9 @@ fn of_file(file: &str, source: &str, cases: &[Case]) -> Vec<Test> {
             file: file.into(),
             fault: if !marked {
                 Some("is not run as a test")
-            } else if body.iter().any(|line| skipped(line)) {
+            } else if body.iter().any(skipped) {
                 Some("is skipped, or can be")
-            } else if !lines.iter().any(|line| quoted(line)) {
+            } else if !lines.iter().any(quoted) {
                 Some("does not read the data of the list")
             } else {
                 None
