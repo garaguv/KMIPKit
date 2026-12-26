@@ -18,7 +18,6 @@ valid other-segment.sealed 50 404142434445464748494a4b4c4d4e4f505152535455565758
 valid default-segment.sealed 65536 404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f 606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f 696e766f696365203432 4b4d49504b697420656e76656c6f7065207465737420766563746f722c207365676d656e74206166746572207365676d656e742e
 changed segments-moved.sealed 696e766f696365203432 order
 changed segment-repeated.sealed 696e766f696365203432 one-twice
-changed last-repeated.sealed 696e766f696365203432 one-twice
 changed segment-lost.sealed 696e766f696365203432 one-less
 changed cut-at-a-segment.sealed 696e766f696365203432 cut
 changed cut-inside-a-segment.sealed 696e766f696365203432 cut
@@ -27,6 +26,7 @@ changed nonces-exchanged.sealed 696e766f696365203432 nonce
 changed data-changed.sealed 696e766f696365203432 ciphertext
 changed tag-changed.sealed 696e766f696365203432 tag
 changed segment-of-another.sealed 696e766f696365203432 other-envelope
+changed last-repeated.sealed 696e766f696365203432 one-twice
 changed end-mark-early.sealed 696e766f696365203432 end-mark
 changed end-mark-missing.sealed 696e766f696365203432 end-mark
 changed suite-1.sealed 696e766f696365203432 header

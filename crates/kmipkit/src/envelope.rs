@@ -1875,7 +1875,6 @@ mod tests {
         change("segment-repeated", "one-twice", &|of| {
             of.insert(1, of[1].clone());
         });
-        change("last-repeated", "one-twice", &|of| of.push(of[3].clone()));
         change("segment-lost", "one-less", &|of| drop(of.remove(1)));
         change("cut-at-a-segment", "cut", &|of| drop(of.pop()));
         change("cut-inside-a-segment", "cut", &|of| of[3].truncate(31));
@@ -1892,6 +1891,11 @@ mod tests {
         change("segment-of-another", "other-envelope", &|of| {
             of[1].clone_from(&others[1]);
         });
+        // Of whole segments: a short one would be refused for its length.
+        let pair: [(u32, u8, &[u8]); 2] = [(0, 0, &text[..16]), (1, 1, &text[16..32])];
+        let pair = by_hand(0x60, 16, context, &pair).1;
+        let repeated = [&pair[..], &pair[1..]].concat();
+        changed("last-repeated", "one-twice", &header, &repeated);
         // The end marks, which are not written: segments sealed with another.
         let (mut early, mut late) = (whole, whole);
         early[1].1 = 1;
