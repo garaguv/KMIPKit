@@ -228,7 +228,7 @@ func (e *Envelope) AcceptAnyKey() error {
 func (e *Envelope) SetSuite(suite uint32) error {
 	e = original(e.self, e)
 	if C.kmipkit_go_envelope_suite_present() == 0 {
-		return olderThan("SetSuite", "1.5.0")
+		return olderThan("1.5.0", "Envelope.SetSuite")
 	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_suite(handle, C.uint32_t(suite), failure)
@@ -268,7 +268,7 @@ func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
 	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
-		return olderThan("ReuseDataKeyBytes", "1.3.0")
+		return olderThan("1.3.0", "Envelope.ReuseDataKeyBytes")
 	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_reuse_data_key_bytes(handle, C.uint64_t(bytes), failure)
@@ -302,7 +302,7 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 func (e *Envelope) ClearDataKeys() error {
 	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
-		return olderThan("ClearDataKeys", "1.3.0")
+		return olderThan("1.3.0", "Envelope.ClearDataKeys")
 	}
 	defer e.share()()
 	if e.handle == nil {
@@ -313,14 +313,6 @@ func (e *Envelope) ClearDataKeys() error {
 		return newError(status, failure)
 	}
 	return nil
-}
-
-func olderThan(what, version string) error {
-	return &Error{
-		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library has no " + what + ": it is older than kmipkit_c " + version,
-		NothingWasSent: true,
-	}
 }
 
 // call runs f with the envelope shared and the client held.
