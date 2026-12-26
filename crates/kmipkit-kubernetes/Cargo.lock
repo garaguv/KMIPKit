@@ -882,8 +882,10 @@ dependencies = [
 name = "kmipkit"
 version = "1.3.0"
 dependencies = [
+ "foreign-types",
  "log",
  "openssl",
+ "openssl-sys",
  "roxmltree",
  "serde_json",
  "zeroize",

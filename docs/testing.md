@@ -232,6 +232,10 @@ the signature, for the tests of [keys of the platform](platform-keys.md) in C an
 which have nothing else to do it with. To `digests` it answers `digests <n>`: how many
 digests that server has been asked to sign, and not messages.
 
+To the line `envelope` it answers `envelope <port>`: the port of a new server that has the KMS key
+of the [vectors of suite 2](envelope/format.md#test-vectors) and encrypts for real, so that every
+language opens them.
+
 To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
 wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the
 certificates. `well` is a server that wraps as KMIP says; `in-clear` gives the key without
