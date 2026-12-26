@@ -69,7 +69,9 @@ kmip_attributes_free(attributes);
   the connection before sending anything: one that cannot be written fails
   the whole send with `KMIP_STATUS_INVALID_REQUEST`, and nothing was sent.
   A batch with no request fails the same way. Whether it worked or not,
-  the batch is left empty.
+  the batch is left empty. To know before sending whether a request can be
+  written, check it with `kmip_request_validate`
+  ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
   another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.

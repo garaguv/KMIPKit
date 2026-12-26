@@ -36,6 +36,9 @@ a guide says stays true.
   the error of an ended context is always an `*Error`.
 - Python and Go: a length that is not there is `None` or `nil`, and a 0 is a 0.
 - Rust: `Pool::new` and `ClientBuilder::pool` refuse a size of zero.
+- In every language but Rust, where it is so already: adding to a batch a request
+  that the KMIP version of the connection does not have is refused at once, and
+  not when the batch is sent.
 - C, C++, C#, Python, Go and Node.js: a longest wait of zero is no wait, and one
   that is not given is null.
 

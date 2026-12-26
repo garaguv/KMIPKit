@@ -42,8 +42,10 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)
   built, `.request()`. A request the connection's KMIP version does not have is
-  refused when the batch is sent: `batch.send()` throws, and nothing was
-  sent.
+  refused when the batch is sent: `batch.send()` throws, nothing was sent, and
+  the batch is empty. To know before sending whether a request can be written,
+  check it with `client.validateRequest(request)`
+  ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 - **`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID
   Placeholder*: the object of the last request of the batch that had one.
   The server keeps it; the client never sees the identifier in between.

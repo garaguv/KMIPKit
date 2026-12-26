@@ -64,7 +64,12 @@ the fields of that request, and of no other, and adds when it is called again
 (from 1.4.0 on). Send a request that needs `values_as_given` on its own.
 
 A batch is sent once, also if the sending fails: using it again throws
-`ClosedError`. Ask the client or the pool for another. If the client is closed,
+`ClosedError`. Ask the client or the pool for another. So it is with a request
+that the KMIP version of the connection does not have, which `send()` refuses
+before anything is sent: to know before sending whether a request can be written,
+check it with `client.validate_request(request)`
+([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
+If the client is closed,
 `send()` throws `LibraryError`; if the pool is, the future of `send_async()`
 does. The batch then keeps its requests.
 

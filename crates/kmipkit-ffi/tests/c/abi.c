@@ -1142,6 +1142,19 @@ static void test_batch(void)
     CHECK(destroyed.raw_ttlv.len > 8 && destroyed.raw_ttlv.data[0] == 0x42);
     kmip_response_free(&destroyed);
 
+    /* A request the version does not have is refused when the batch is sent,
+     * and the batch is empty then too. */
+    kmip_deactivate_request later = KMIP_DEACTIVATE_REQUEST_INIT;
+    later.unique_identifier.text = "any";
+    OK(kmip_batch_add_get(batch, &missing, NULL, &error));
+    OK(kmip_batch_add_deactivate(batch, &later, NULL, &error));
+    kmip_error *refused = NULL;
+    CHECK(kmip_batch_send(batch, &results, &refused) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_error_nothing_was_sent(refused));
+    kmip_error_free(refused);
+    OK(kmip_batch_add_get(batch, &missing, &first, &error));
+    CHECK(first == 0);
+
     kmip_batch_free(batch);
     free(id);
     kmip_client_free(client);

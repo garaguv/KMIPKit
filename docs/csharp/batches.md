@@ -32,7 +32,9 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
   operation's response. Pass a request directly (`new CreateRequest()...`) or
   `.Request` from a [shortcut](shortcuts.md#in-a-batch). Requests unsupported by
   the negotiated KMIP version fail when `Send()` is called, before anything is
-  sent.
+  sent, and the batch is then empty. To know before sending whether a request
+  can be written, check it with `client.ValidateRequest(request)`
+  ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 - **`Id.Placeholder()`** (equivalent to
   `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`) references the *ID
   Placeholder* maintained by the server across items in the same batch.

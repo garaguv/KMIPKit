@@ -144,6 +144,7 @@ it is right before and after the change.
 | `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
 | `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
 | A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | `Batch(once=True)`, `NewBatchOnce()`, `new Batch({ once: true })`, where a second sending is an error |
+| A request that the KMIP version of the connection does not have is refused when the batch is sent | It is refused when it is added, as in Rust | C, Java, C#, C++, Python, Go, Node.js | A look at the answer of adding it, and the validate function to know it before |
 | A request is read when the batch is sent | It is read when it is added | Go | `NewBatchOnce()`, which reads it then |
 | A client that a pool lent goes on working after `Pool.Close` | It is closed with the pool | Go | `Pool.CloseAll` |
 | `ValidateRequest` and `PreviewRequest` of a `Pool` take one of its connections | They need none | Go | `ValidateRequestOffline`, `PreviewRequestOffline` |
