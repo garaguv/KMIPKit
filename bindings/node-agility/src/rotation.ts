@@ -283,13 +283,13 @@ export async function runSteps(
         } catch (error) {
           const sending = ffi.KMIP_AGILITY_STATUS_SENDING;
           // The library may take a task that was stopped for a key it could not read.
-          const stopped = signal?.aborted === true && failure === signal.reason;
-          if (error instanceof AgilityError && (error.status === sending || stopped)) throw failure;
+          if (error instanceof AgilityError && error.status === sending) throw failure;
+          if (signal?.aborted && failure !== undefined) throw signal.reason;
           throw error;
         }
         try {
           if (step.get('operation') === 0) done = doneOf(step);
-          else if (signal?.aborted) tellSteps(steps, null, (failure = signal.reason));
+          else if (signal?.aborted) tellSteps(steps, null, (failure = signal.reason), true);
           else failure = await exchange(client, steps, step, makes ? null : signal);
         } finally {
           lib().kmip_agility_step_free(step.address);
@@ -404,15 +404,21 @@ function payloadOf(response: Response, secrets: Secret[]): Buffer {
   return payload.encode();
 }
 
-/** Gives the library an answer, which is erased, or why there is none. */
-function tellSteps(steps: Pointer, payload: Buffer | null, failure: unknown): void {
+/** Gives the library an answer, which is erased, or why there is none: after the failure of a
+ * connection, or if it was `stopped`, it asks for nothing more than it has to. */
+function tellSteps(
+  steps: Pointer,
+  payload: Buffer | null,
+  failure: unknown,
+  stopped = false,
+): void {
   withArena((arena) => {
     lib().kmip_agility_steps_answer(
       steps,
       payload === null ? null : arena.bytes(payload),
       payload?.length ?? 0,
       payload === null ? arena.text(reasonOf(failure)) : null,
-      failure instanceof KmipError && failure.isConnectionFailure,
+      stopped || (failure instanceof KmipError && failure.isConnectionFailure),
     );
   });
   payload?.fill(0);

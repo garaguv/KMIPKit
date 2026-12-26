@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import {
   Client,
   CryptographicAlgorithm,
+  GetAttributesRequest,
   Item,
   KmipError,
   Operation,
@@ -149,6 +150,19 @@ test('what cannot be renewed is said', async () => {
   await assert.rejects(renewCertificate(client, 'no such one'), KmipError);
   await assert.rejects(renewCertificate(client, web, { offset: -1 }), RangeError);
   await assert.rejects(renewCertificate(client, web, { public_key: 'x' } as never), TypeError);
+});
+
+test('a renewal that is stopped has one problem, and not one for each thing not read', async () => {
+  const client = await connect();
+  const { uniqueIdentifier: old } = await named(client, 'web');
+  const stop = new AbortController();
+  const through = new Between(client, (request) => {
+    if (through.sent.includes(Operation.RE_CERTIFY) && request instanceof GetAttributesRequest) {
+      stop.abort();
+    }
+  });
+  const { problems } = await renewCertificate(through.client, old, { signal: stop.signal });
+  assert.equal(problems.length, 1, JSON.stringify(problems));
 });
 
 test('what fails after the Re-certify loses nothing', async () => {

@@ -219,6 +219,25 @@ for (const over of ['client', 'pool'] as const) {
       why,
     );
     assert.deepEqual([...sent], [Operation.LOCATE]);
+    // Nor is it taken for a key that is not there: the second Locate, which fails too, says more.
+    let locates = 0;
+    const halfway = new AbortController();
+    const failing = closing(
+      await Client.connect(
+        options(server, {
+          requestHook: (message) => {
+            if (++locates < 2) return guard.decide(message);
+            halfway.abort(why);
+            throw new Error('the hook failed');
+          },
+        }),
+      ),
+    );
+    await assert.rejects(
+      guard.rotate(failing, 'dek', 'node-nobody', null, { signal: halfway.signal }),
+      why,
+    );
+    assert.equal(locates, 2);
     // Nor is what was left to read taken for something that cannot be read.
     await assert.rejects(
       stopped(Operation.GET_ATTRIBUTES, (more) => guard.inventory(client, 500, more)),
