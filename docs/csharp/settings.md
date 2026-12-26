@@ -247,7 +247,7 @@ methods:
 | `Extensions` / `WithExtension(Item)` | none | Appends a vendor extension field to the request payload. |
 | `ValuesAsGiven` / `WithValuesAsGiven(bool)` | `false` | Sends enumeration values without version-table validation. |
 | `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithIdentifierCheck`, `WithKeepUnreadAnswer` | `null` (inherit) | Same meaning as on `ClientOptions`, scoped to this call. |
-| `WithExchangeTimeout(TimeSpan?)` | `null` (inherit) | Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, because such a transport cannot limit one exchange; `AsyncPool.Over` applies it. |
+| `WithExchangeTimeout(TimeSpan?)` | `null` (inherit) | Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, unless the transport has `LimitNextExchange`; `AsyncPool.Over` applies it. |
 | `ClientCorrelationValue` / `WithClientCorrelationValue(string?)` | `null`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `WithSettings(Settings)` | | Applies all non-null fields from `Settings`. |
 

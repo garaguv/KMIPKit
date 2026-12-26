@@ -220,6 +220,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_item_encode_naming(nint item, uint encodingNumber, nint names, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_message_length(nint header, nuint len, nuint maxMessageSize, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_decode_naming(uint encodingNumber, nint data, nuint len, nint names, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1130,6 +1133,7 @@ internal static unsafe partial class Native
         "kmip_item_encode",
         "kmip_item_decode",
         "kmip_item_encode_naming",
+        "kmip_message_length",
         "kmip_item_decode_naming",
         "kmip_item_decode_with",
         "kmip_item_describe_naming",

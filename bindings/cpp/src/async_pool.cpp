@@ -536,6 +536,8 @@ AsyncPool AsyncPool::over(
     c_transport.user = state->transport.get();
     c_transport.exchange = &async_exchange_trampoline;
     c_transport.close = &async_close_trampoline;
+    detail::Arena arena;
+    detail::say_carried(c_transport, *state->transport, arena);
 
     kmip_error* err = nullptr;
     const kmip_status st = kmip_async_pool_over(

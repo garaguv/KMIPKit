@@ -1,0 +1,168 @@
+package io.github.kmipkit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.kmipkit.spec.QueryFunction;
+import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/** What a transport of the program says of itself, and the requests of the server over it. */
+class TransportTest {
+    private static final QueryRequest QUERY =
+        new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
+    private static final TlsDetails TLS =
+        new TlsDetails("TLSv1.3", Optional.empty(), Optional.of("X25519MLKEM768"));
+
+    /** Over a handler in memory, in an encoding. */
+    private static class Carried implements Transport {
+        final Encoding encoding;
+        byte[] last;
+
+        Carried(Encoding encoding) {
+            this.encoding = encoding;
+        }
+
+        @Override
+        public Encoding encoding() {
+            return encoding;
+        }
+
+        @Override
+        public Optional<TlsDetails> tlsDetails() {
+            return Optional.of(TLS);
+        }
+
+        @Override
+        public byte[] exchange(byte[] request) {
+            last = request.clone();
+            byte[] answer = Kmip.respond(new Handler(), rewritten(encoding, request, Encoding.TTLV)).reply();
+            return rewritten(Encoding.TTLV, answer, encoding);
+        }
+    }
+
+    /** The same, which can do the rest too. */
+    private static final class Whole extends Carried implements Responder {
+        Duration limit;
+        int toCome;
+        int replies;
+        String broken;
+
+        Whole(Encoding encoding) {
+            super(encoding);
+        }
+
+        @Override
+        public boolean limitNextExchange(Duration timeout) {
+            limit = timeout;
+            return true;
+        }
+
+        /** What the client sent last, as if the server sent it; then, the end. */
+        @Override
+        public byte[] receive() {
+            return toCome-- > 0 ? last : null;
+        }
+
+        @Override
+        public void reply(byte[] response) {
+            if (broken != null) {
+                throw new IllegalStateException(broken);
+            }
+            Item.decode(encoding, response);
+            replies++;
+        }
+    }
+
+    private static byte[] rewritten(Encoding from, byte[] message, Encoding to) {
+        return Item.decode(from, message).encode(to);
+    }
+
+    private static ErrorKind failure(org.junit.jupiter.api.function.Executable call) {
+        return assertThrows(KmipException.class, call).kind();
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void aTransportInAnEncoding(Encoding encoding) {
+        Carried carried = new Carried(encoding);
+        try (Client client = Client.over(carried, KmipVersion.V2_1)) {
+            client.send(QUERY);
+            assertEquals(encoding == Encoding.TTLV ? 0x42 : encoding == Encoding.JSON ? '{' : '<', carried.last[0]);
+            assertEquals(Optional.of(TLS), client.tlsDetails());
+            // One that says no more can do neither.
+            assertEquals(ErrorKind.CONFIGURATION,
+                failure(() -> client.send(QUERY, new Call().exchangeTimeout(Duration.ofSeconds(1)))));
+            assertEquals(ErrorKind.CONFIGURATION, failure(() -> client.serve(new Handler())));
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void aLimitAndTheRequestsOfTheServer(Encoding encoding) {
+        Whole whole = new Whole(encoding);
+        try (Client client = Client.over(whole, KmipVersion.V2_1)) {
+            client.send(QUERY, new Call().exchangeTimeout(Duration.ofMillis(1500)));
+            assertEquals(Duration.ofMillis(1500), whole.limit);
+            client.send(QUERY, new Call().exchangeTimeout(Duration.ofMillis(-1)));
+            assertTrue(whole.limit.isNegative());
+            whole.toCome = 2;
+            assertEquals(ServeEnd.CLOSED, client.serve(new Handler()));
+            assertEquals(2, whole.replies);
+        }
+        Whole broken = new Whole(encoding);
+        broken.broken = "the tunnel is down";
+        broken.toCome = 1;
+        try (Client client = Client.over(broken, KmipVersion.V2_1)) {
+            KmipException down = assertThrows(KmipException.class, () -> client.serve(new Handler()));
+            assertEquals(ErrorKind.CONNECTION, down.kind());
+            assertTrue(down.toString().contains("the tunnel is down"), down.toString());
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void anAsynchronousTransportInAnEncoding(Encoding encoding) throws Exception {
+        Carried carried = new Carried(encoding);
+        AsyncTransport transport = new AsyncTransport() {
+            @Override
+            public Encoding encoding() {
+                return encoding;
+            }
+
+            @Override
+            public Optional<TlsDetails> tlsDetails() {
+                return Optional.of(TLS);
+            }
+
+            @Override
+            public CompletionStage<byte[]> exchange(byte[] request) {
+                return CompletableFuture.completedFuture(carried.exchange(request));
+            }
+        };
+        try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
+            pool.send(QUERY).get();
+            assertEquals(Optional.of(TLS), pool.tlsDetails());
+        }
+        assertFalse(carried.last.length == 0);
+    }
+
+    @Test
+    void messageLength() {
+        byte[] header = {0x42, 0x00, 0x7b, 0x01, 0, 0, 0, 0x10, 0x42};
+        assertEquals(24, Kmip.messageLength(header));
+        assertEquals(24, Kmip.messageLength(header, 24));
+        assertThrows(KmipException.class, () -> Kmip.messageLength(header, 23));
+        assertThrows(KmipException.class, () -> Kmip.messageLength(new byte[7]));
+        header[3] = 2; // no structure
+        assertThrows(KmipException.class, () -> Kmip.messageLength(header));
+    }
+}

@@ -31,7 +31,7 @@ import logging
 import os
 import weakref
 from collections.abc import Callable, Iterator
-from ctypes import addressof, byref, c_uint32, c_void_p, memset, pointer, sizeof
+from ctypes import addressof, byref, c_size_t, c_uint32, c_void_p, memset, pointer, sizeof
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
@@ -41,8 +41,9 @@ from ._life import Life, Uncopied, received, taken
 from ._values import set_field
 from .constants import EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ListenerClosed, check
-from .item import Naming, _new_buffer, _take_buffer, _take_string
+from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
 from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
+from .structures import MessageExtension
 
 _log = logging.getLogger("kmipkit")
 
@@ -93,6 +94,21 @@ class Handler:
         `kmipkit`, and does not stop the serving."""
         raise NotImplementedError
 
+    def on_message_extension(
+        self, operation: int, extension: MessageExtension, version: Version
+    ) -> MessageExtension | None:
+        """A *Message Extension*, what a vendor adds to a request: called
+        for each one, before any request of the message is performed.
+        `operation` is that of the request (`Operation`). Return the
+        *Message Extension* to put in the response, or None. For one it
+        does not understand, raise `Refusal` with
+        `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is
+        ignored, or the whole message refused if it is critical, as KMIP
+        asks. Any other refusal refuses the whole message, of which
+        nothing is performed. From 1.4.0 on: with an older kmipkit_c,
+        serving raises `NotImplementedError`."""
+        raise NotImplementedError
+
 
 def _defines(handler: Handler, name: str) -> bool:
     return getattr(type(handler), name) is not getattr(Handler, name)
@@ -123,7 +139,7 @@ class _Functions:
         # the library reads it after the function returns. Kept until the
         # next answer, or the end of serving.
         self.answer = _convert.Keep()
-        for name in ("on_put", "on_notify", "on_query", "on_message"):
+        for name in ("on_put", "on_notify", "on_query", "on_message", "on_message_extension"):
             if inspect.iscoroutinefunction(getattr(handler, name)):
                 raise TypeError(f"{name} of a Handler is a function, not a coroutine function")
         fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_handler._fields_}
@@ -137,6 +153,9 @@ class _Functions:
             self.c.on_query = fields["on_query"](self._query)
         if _defines(handler, "on_message"):
             self.c.on_message = fields["on_message"](self._message)
+        if _defines(handler, "on_message_extension"):
+            _library.lib_since("1.4.0")
+            self.c.on_message_extension = fields["on_message_extension"](self._extension)
 
     @staticmethod
     def _refuse(refusal: int | None, error: BaseException) -> int:
@@ -184,6 +203,33 @@ class _Functions:
                 _convert.payload_from_c(NotifyRequest, request.contents)
             ),
         )
+
+    def _extension(  # noqa: PLR0917 - what C calls it with
+        self,
+        user: int | None,
+        operation: int,
+        extension: int | None,
+        version: int,
+        given: Any,
+        refusal: int | None,
+    ) -> int:
+        del user
+
+        def read() -> object:
+            answer = self.handler.on_message_extension(
+                operation,
+                MessageExtension.from_item(Item._own(_lib().kmip_item_clone(extension))),
+                Version(version),
+            )
+            if isinstance(answer, MessageExtension):
+                given[0] = answer.to_item()._copied()
+            elif answer is not None and not inspect.isawaitable(answer):
+                raise TypeError(
+                    f"on_message_extension returns a MessageExtension, not {type(answer).__name__}"
+                )
+            return answer
+
+        return self._answer(refusal, read)
 
     def _message(self, user: int | None, version: int) -> None:
         del user
@@ -255,6 +301,23 @@ def respond(handler: Handler, request: bytes) -> tuple[bytes, EndpointRole]:
         functions.answer.wipe()
     check(status, error)
     return _take_buffer(reply), EndpointRole(role.value)
+
+
+def message_length(header: bytes, max_message_size: int = 0) -> int:
+    """The size in bytes, header included, of the TTLV message that starts
+    with `header`, its first 8 bytes or more: for a transport that reads its
+    messages from a stream. A `KmipError` if they do not start a KMIP
+    message, or it is larger than `max_message_size` (0: 16 MiB). From 1.4.0
+    on."""
+    lib = _library.lib_since("1.4.0")
+    keep = _convert.Keep()
+    given = keep.data(header, True, "header")
+    limit = _convert._number(max_message_size, c_size_t, "max_message_size")
+    length = c_size_t()
+    error = c_void_p()
+    status = lib.kmip_message_length(given.data, given.len, limit, byref(length), byref(error))
+    check(status, error)
+    return length.value
 
 
 @dataclass(kw_only=True)

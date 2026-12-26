@@ -24,6 +24,7 @@ use kmipkit::spec::{
     QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, SplitKeyMethod, Tag,
     TicketType,
 };
+use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version, ttlv};
@@ -233,7 +234,7 @@ fn response(version: Version, item: ResponseBatchItem) -> Vec<u8> {
     ttlv::encode(&message.encode().unwrap()).unwrap()
 }
 
-/// A transport that answers with the same bytes and says it carries TTLV.
+/// A transport that answers with the same bytes, and says that it carries TTLV and its TLS.
 struct SaysTtlv(Vec<u8>);
 
 impl Transport for SaysTtlv {
@@ -243,6 +244,10 @@ impl Transport for SaysTtlv {
 
     fn encoding(&self) -> Option<Encoding> {
         Some(Encoding::Ttlv)
+    }
+
+    fn tls_details(&self) -> Option<TlsDetails> {
+        Some(TlsDetails::new("TLSv1.3"))
     }
 }
 
@@ -258,6 +263,7 @@ fn a_transport_that_says_its_encoding_gets_hints_that_fit_it() {
     };
     // Over TTLV a mask is a number: the hint is about the values.
     let mut client = Client::over(SaysTtlv(response(version, refused.clone())), version);
+    assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
     let error = client.create_aes_key(256).send().unwrap_err();
     let Error::Server {
         sent: Some(sent), ..

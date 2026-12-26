@@ -1574,6 +1574,7 @@ kmip_async_sign	AsyncPool.sign
 kmip_async_signature_verify	AsyncPool.signatureVerify
 kmip_async_transport	AsyncTransport
 kmip_async_transport.close	AsyncTransport.close()
+kmip_async_transport.encoding	AsyncTransport.encoding()
 kmip_async_validate	AsyncPool.validate
 kmip_asynchronous_correlation_values	AsynchronousCorrelationValues
 kmip_asynchronous_request	AsynchronousRequest
@@ -1951,6 +1952,7 @@ kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.onMessage
+kmip_handler.on_message_extension	Handler.onMessageExtension
 kmip_handler.on_notify	Handler.onNotify
 kmip_handler.on_put	Handler.onPut
 kmip_handler.on_query	Handler.onQuery
@@ -2059,6 +2061,7 @@ kmip_mac_verify_request	MacVerifyRequest
 kmip_mac_verify_response	MacVerifyResponse
 kmip_mask_describe	Kmip.maskDescribe
 kmip_message_extension	MessageExtension
+kmip_message_length	Kmip.messageLength
 kmip_modify_attribute	Client.modifyAttribute
 kmip_modify_attribute_request	ModifyAttributeRequest
 kmip_modify_attribute_response	ModifyAttributeResponse
@@ -2326,6 +2329,8 @@ kmip_transparent_rsa_public_key	TransparentRsaPublicKey
 kmip_transparent_symmetric_key	TransparentSymmetricKey
 kmip_transport	Transport
 kmip_transport.close	Transport.close()
+kmip_transport.encoding	Transport.encoding()
+kmip_transport.limit_next_exchange	Transport.limitNextExchange
 kmip_usage_limits	UsageLimits
 kmip_validate	Client.validate
 kmip_validate_request	ValidateRequest

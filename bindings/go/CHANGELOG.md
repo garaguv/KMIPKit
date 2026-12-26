@@ -94,6 +94,13 @@ its shared library: the notes of each release say which release of
   ([docs/go/server-requests.md](../../docs/go/server-requests.md)).
 - `Pending.Cancel`, and `StatusCancelled`: a request given with `Go`, `GoRaw` or `GoBatch` can be
   abandoned.
+- A `Transport` may carry JSON or XML (`Encoding`), say its TLS details
+  (`TLSDetails`) and limit one exchange (`LimitNextExchange`), and one that is a `Responder` carries
+  the requests of the server for `Client.Serve`. They need kmipkit_c 1.4.0.
+- `MessageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - `Event.Context`: the `context.Context` of the call an event is of, for a client, a pool and
   an `AsyncPool`; and `Client.WithContext`, `Pool.WithContext`, `AsyncPool.WithContext` and
   `SigningKey.WithContext`, a view whose calls have a context, for what takes a client and no

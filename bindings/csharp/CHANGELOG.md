@@ -88,6 +88,14 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Listener.Incoming()`, which gives an `Incoming` before the TLS handshake, and its `Handshake()`: a slow
   server holds no other; and `Listener.Address`, the whole address a listener is at
   ([docs/csharp/server-requests.md](../../docs/csharp/server-requests.md)).
+- An `ITransport` may carry JSON or XML (`Encoding`), say its TLS details
+  (`TlsDetails`) and limit one exchange (`LimitNextExchange`), and one that is also an `IResponder`
+  carries the requests of the server for `Client.Serve`. `IAsyncTransport` has the first two.
+  They need kmipkit_c 1.4.0.
+- `Kmip.MessageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - The trace of an `AsyncPool` runs in the `ExecutionContext` of the code that made the
   request, so the activity of the call is under that of the program, and every `AsyncLocal`
   is there. It had no parent. With `kmipkit_c` 1.4.0

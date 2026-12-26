@@ -80,6 +80,14 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- A `CustomTransport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tls_details`), limit one exchange (`limit_next_exchange`) and carry the requests of the server for
+  `Client::serve` (`responder`, a `Responder`). `AsyncTransport` has the first two. They need
+  kmipkit_c 1.4.0.
+- `message_length`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler::on_message_extension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - `kmipkit::Telemetry`, of the new header `<kmipkit/telemetry.hpp>`: metrics and spans of
   every call through opentelemetry-cpp, each under the span of the program, also in an
   `AsyncPool`. Only a program that includes it needs opentelemetry-cpp

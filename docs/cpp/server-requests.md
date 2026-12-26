@@ -63,9 +63,32 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the whole
-message is refused with *Unknown Message Extension*, as KMIP asks, and nothing
-of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `on_message_extension` of the `Handler`. It
+is called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (a
+`types::MessageExtension`: *Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or
+`std::nullopt`. If not, it throws `Refusal` with
+`ResultReason::UnknownMessageExtension`: that extension is ignored, or the
+message refused if it is critical. Any other refusal refuses the whole
+message.
+
+```cpp
+handler.on_message_extension =
+    [&](kmipkit::spec::Operation, const kmipkit::types::MessageExtension& extension,
+        kmipkit::Version) -> std::optional<kmipkit::types::MessageExtension> {
+    if (extension.vendor_identification != "acme") {
+        throw kmipkit::Refusal(kmipkit::spec::ResultReason::UnknownMessageExtension);
+    }
+    std::cout << extension.vendor_extension.size() << " things from acme\n";
+    return std::nullopt; // no extension in the response
+};
+```
 
 A program that carries the messages on its own calls
 `kmipkit::respond(handler, request)`: it returns the `response` and the `role`

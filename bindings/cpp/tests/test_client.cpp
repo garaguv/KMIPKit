@@ -1,6 +1,7 @@
 #include "test_harness.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <optional>
 #include <thread>
 #include <vector>
@@ -34,12 +35,130 @@ private:
     std::shared_ptr<State> state_;
 };
 
+std::vector<std::uint8_t> rewritten(
+    std::span<const std::uint8_t> message, Encoding from, Encoding to) {
+    return Item::decode(from, message).encode(to);
+}
+
+/// What a transport in an encoding was given.
+struct Carriage {
+    Encoding encoding{Encoding::Ttlv};
+    std::vector<std::uint8_t> last{};
+    std::vector<std::chrono::milliseconds> limits{};
+    int to_come{0};
+    int replies{0};
+    bool broken{false};
+};
+
+const TlsDetails kOver{"TLSv1.3", std::nullopt, "X25519MLKEM768"};
+
+std::vector<std::uint8_t> answer_to(Carriage& carriage, std::span<const std::uint8_t> request) {
+    carriage.last.assign(request.begin(), request.end());
+    const auto response =
+        respond(Handler{}, rewritten(request, carriage.encoding, Encoding::Ttlv)).response;
+    return rewritten(response, Encoding::Ttlv, carriage.encoding);
+}
+
+/// Over a handler in memory, in an encoding.
+struct Written : CustomTransport {
+    explicit Written(std::shared_ptr<Carriage> of) : carriage(std::move(of)) {}
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        return answer_to(*carriage, request);
+    }
+    Encoding encoding() const override { return carriage->encoding; }
+    std::optional<TlsDetails> tls_details() const override { return kOver; }
+
+    std::shared_ptr<Carriage> carriage;
+};
+
+/// The same, which can do the rest too.
+struct Whole : Written, Responder {
+    using Written::Written;
+    bool limit_next_exchange(std::chrono::milliseconds timeout) override {
+        carriage->limits.push_back(timeout);
+        return true;
+    }
+    Responder* responder() override { return this; }
+    /// What the client sent last, as if the server sent it; then, the end.
+    std::optional<std::vector<std::uint8_t>> receive() override {
+        return carriage->to_come-- > 0 ? std::optional(carriage->last) : std::nullopt;
+    }
+    void reply(std::span<const std::uint8_t> response) override {
+        if (carriage->broken) {
+            throw std::runtime_error("the tunnel is down");
+        }
+        KMIP_CHECK(!rewritten(response, carriage->encoding, Encoding::Ttlv).empty());
+        ++carriage->replies;
+    }
+};
+
+struct WrittenAsync : AsyncTransport {
+    explicit WrittenAsync(std::shared_ptr<Carriage> of) : carriage(std::move(of)) {}
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        reply.set(answer_to(*carriage, request));
+    }
+    Encoding encoding() const override { return carriage->encoding; }
+    std::optional<TlsDetails> tls_details() const override { return kOver; }
+
+    std::shared_ptr<Carriage> carriage;
+};
+
+void a_transport_in(Encoding encoding, std::uint8_t first) {
+    const auto carriage = std::make_shared<Carriage>();
+    carriage->encoding = encoding;
+    const auto is_over_tls = [](const std::optional<TlsDetails>& tls) {
+        return tls && tls->version == kOver.version && !tls->cipher_suite && tls->group == kOver.group;
+    };
+    CallOptions limited{};
+    limited.exchange_timeout = std::chrono::milliseconds(1500);
+    {
+        auto client = Client::over(std::make_unique<Written>(carriage));
+        (void)client.query(query_operations());
+        KMIP_CHECK_EQ(static_cast<int>(carriage->last.at(0)), static_cast<int>(first));
+        KMIP_CHECK(is_over_tls(client.tls_details()));
+        // One that says no more can do neither.
+        (void)error_of<ConfigurationError>(
+            [&] { (void)client.send(query_operations(), limited); }, ErrorKind::Configuration);
+        (void)error_of<ConfigurationError>(
+            [&] { (void)client.serve(Handler{}); }, ErrorKind::Configuration);
+    }
+    {
+        auto client = Client::over(std::make_unique<Whole>(carriage));
+        (void)client.send(query_operations(), limited);
+        limited.exchange_timeout = std::chrono::milliseconds(-1);
+        (void)client.send(query_operations(), limited);
+        KMIP_CHECK(carriage->limits ==
+            (std::vector{std::chrono::milliseconds(1500), std::chrono::milliseconds(-1)}));
+        carriage->to_come = 2;
+        KMIP_CHECK(client.serve(Handler{}) == ServeEnd::Closed);
+        KMIP_CHECK_EQ(carriage->replies, 2);
+    }
+    {
+        carriage->broken = true;
+        carriage->to_come = 1;
+        auto client = Client::over(std::make_unique<Whole>(carriage));
+        const auto down = error_of<ConnectionError>(
+            [&] { (void)client.serve(Handler{}); }, ErrorKind::Connection);
+        KMIP_CHECK(std::string(down.what()).find("the tunnel is down") != std::string::npos);
+    }
+    carriage->last.clear();
+    auto pool = AsyncPool::over(std::make_unique<WrittenAsync>(carriage));
+    (void)pool.query(query_operations()).get();
+    KMIP_CHECK_EQ(static_cast<int>(carriage->last.at(0)), static_cast<int>(first));
+    KMIP_CHECK(is_over_tls(pool.tls_details()));
+}
+
 } // namespace
 
 int main() {
     auto server = TestServer::start();
 
     return run_suite("Client", {
+        {"a_transport_in_each_encoding", [] {
+            a_transport_in(Encoding::Ttlv, 0x42);
+            a_transport_in(Encoding::Json, '{');
+            a_transport_in(Encoding::Xml, '<');
+        }},
         {"tls_lifecycle_and_operations", [&] {
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(client.is_open());

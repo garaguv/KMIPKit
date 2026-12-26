@@ -2074,6 +2074,7 @@ kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.OnMessage()
+kmip_handler.on_message_extension	Handler.OnMessageExtension()
 kmip_handler.on_notify	Handler.OnNotify()
 kmip_handler.on_put	Handler.OnPut()
 kmip_handler.on_query	Handler.OnQuery()
@@ -2185,6 +2186,7 @@ kmip_mac_verify_request	MacVerifyRequest
 kmip_mac_verify_response	MacVerifyResponse
 kmip_mask_describe	Kmip.MaskDescribe()
 kmip_message_extension	MessageExtension
+kmip_message_length	Kmip.MessageLength()
 kmip_modify_attribute	Client.ModifyAttribute
 kmip_modify_attribute_request	ModifyAttributeRequest
 kmip_modify_attribute_response	ModifyAttributeResponse

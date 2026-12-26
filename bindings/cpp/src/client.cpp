@@ -33,6 +33,41 @@ extern "C" void transport_exchange_trampoline(
     }
 }
 
+extern "C" bool transport_limit_trampoline(void* user, std::int64_t timeout_ms) {
+    try {
+        return static_cast<CustomTransport*>(user)->limit_next_exchange(
+            std::chrono::milliseconds(timeout_ms));
+    } catch (...) {
+        return false;
+    }
+}
+
+extern "C" void transport_receive_trampoline(void* user, kmip_reply* reply) {
+    try {
+        auto request = static_cast<CustomTransport*>(user)->responder()->receive();
+        if (request) {
+            kmip_reply_set(reply, detail::address(*request), request->size());
+            secure_erase(*request);
+        }
+    } catch (const std::exception& ex) {
+        kmip_reply_fail(reply, ex.what());
+    } catch (...) {
+        kmip_reply_fail(reply, "the responder threw an unknown exception");
+    }
+}
+
+extern "C" void transport_reply_trampoline(
+    void* user, const std::uint8_t* data, std::size_t len, kmip_reply* failure) {
+    try {
+        static_cast<CustomTransport*>(user)->responder()->reply(
+            std::span<const std::uint8_t>(data, len));
+    } catch (const std::exception& ex) {
+        kmip_reply_fail(failure, ex.what());
+    } catch (...) {
+        kmip_reply_fail(failure, "the responder threw an unknown exception");
+    }
+}
+
 extern "C" void transport_close_trampoline(void* user) {
     static_cast<CustomTransport*>(user)->close();
 }
@@ -110,6 +145,13 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
     c_transport.user = state->transport.get();
     c_transport.exchange = &transport_exchange_trampoline;
     c_transport.close = &transport_close_trampoline;
+    detail::Arena arena;
+    detail::say_carried(c_transport, *state->transport, arena);
+    c_transport.limit_next_exchange = &transport_limit_trampoline;
+    if (state->transport->responder() != nullptr) {
+        c_transport.receive = &transport_receive_trampoline;
+        c_transport.reply = &transport_reply_trampoline;
+    }
 
     kmip_client* client = nullptr;
     kmip_error* err = nullptr;

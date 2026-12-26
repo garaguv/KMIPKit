@@ -1119,6 +1119,17 @@ pub struct TlsDetails {
 }
 
 impl TlsDetails {
+    /// Those of a connection a program opened itself, for the
+    /// [`Transport::tls_details`] of its own transport: the version alone.
+    /// The other two are `None` until set.
+    pub fn new(version: impl Into<String>) -> TlsDetails {
+        TlsDetails {
+            version: version.into(),
+            cipher_suite: None,
+            group: None,
+        }
+    }
+
     pub(crate) fn of(ssl: &SslRef) -> TlsDetails {
         // The crate openssl has no call for the negotiated group, and the
         // library has no unsafe code: OpenSSL (3.0 and later) writes it in

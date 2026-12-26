@@ -143,6 +143,9 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.AsyncTransportExchangePtr;
             cTransport->Close = Upcalls.AsyncTransportClosePtr;
+            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
+            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
+                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(

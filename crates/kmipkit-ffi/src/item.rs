@@ -830,6 +830,43 @@ pub unsafe extern "C" fn kmip_item_encode_naming(
     })
 }
 
+/// The size in bytes, header included, of the TTLV message that starts with
+/// the `len` bytes of `header`, 8 or more: for a transport of the program
+/// that reads its messages from a stream. It fails if they are not the
+/// start of a KMIP message, or if the message is larger than
+/// `max_message_size` (0: 16 MiB, as a connection of the library). Since
+/// 1.4.0.
+///
+/// # Safety
+/// `header` points to `len` bytes; `out` to a `size_t`; `error` is null or a
+/// place for a pointer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_message_length(
+    header: *const u8,
+    len: usize,
+    max_message_size: usize,
+    out: *mut usize,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: the caller's promise.
+        let header = unsafe { (kmip_bytes { data: header, len }).lent() }
+            .and_then(<[u8]>::first_chunk)
+            .ok_or_else(|| Failure::argument("the header of a message has 8 bytes"))?;
+        let mut limits = ttlv::Limits::default();
+        if max_message_size != 0 {
+            limits.max_message_size = max_message_size;
+        }
+        let length = ttlv::message_length(header, &limits).map_err(codec_failure)?;
+        if out.is_null() {
+            return Err(Failure::argument("out is required"));
+        }
+        // SAFETY: the caller gave a place for a number.
+        unsafe { out.write(length) };
+        Ok(())
+    })
+}
+
 /// `kmip_item_decode` with the names said by `names` (null: those of the
 /// specification only), which TTLV does not use.
 ///
