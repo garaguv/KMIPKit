@@ -259,6 +259,21 @@ func TestWhatHasNoPlaceIsAnErrorThatNamesIt(t *testing.T) {
 	}
 	refused(limits.FromItem(item.Clone().Add(kmipkit.Integer(0x540001, 7))), "540001")
 	refused(limits.FromItem(kmipkit.Structure(kmipkit.TagUsageLimits)), "Usage Limits Total")
+	values := func(err error) kmipkit.ErrorValues {
+		t.Helper()
+		var said *kmipkit.Error
+		if !errors.As(err, &said) || said.Values == nil {
+			t.Fatalf("no values: %v", err)
+		}
+		return *said.Values
+	}
+	if extra := values(limits.FromItem(item.Clone().Add(kmipkit.Integer(0x540001, 7)))); !extra.Unexpected || extra.Missing {
+		t.Errorf("not expected: %+v", extra)
+	}
+	if less := values(limits.FromItem(kmipkit.Structure(kmipkit.TagUsageLimits))); !less.Missing || less.Unexpected ||
+		less.Tag != kmipkit.TagUsageLimitsTotal {
+		t.Errorf("missing: %+v", less)
+	}
 	refused(limits.FromItem(kmipkit.Structure(kmipkit.TagName)), "Name")
 	refused(limits.FromItem(nil), "no item")
 	if limits.Total != 100 {

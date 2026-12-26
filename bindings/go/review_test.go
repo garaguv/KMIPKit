@@ -6,11 +6,13 @@ package kmipkit_test
 // the memory of a long Serve, and how long a Serve makes Close wait.
 
 import (
+	"bytes"
 	"crypto"
 	"errors"
 	"fmt"
 	"net"
 	"os"
+	"reflect"
 	"runtime"
 	"strconv"
 	"strings"
@@ -22,12 +24,27 @@ import (
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
+// An item takes a text with a zero byte, as one that was read can have.
+func TestAnItemWithAZeroByteIsWrittenAgain(t *testing.T) {
+	for _, make := range []func(kmipkit.Tag, string) *kmipkit.Item{
+		kmipkit.Text, kmipkit.Identifier, kmipkit.Reference, kmipkit.NameReference,
+	} {
+		item := make(kmipkit.TagComment, "ab\x00cd")
+		for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingTTLV, kmipkit.EncodingJSON} {
+			written, err := kmipkit.Encode(item, encoding)
+			if err != nil {
+				t.Fatalf("%v in %v: %v", item.Type, encoding, err)
+			}
+			read, err := kmipkit.Decode(encoding, written)
+			expect(t, err == nil && reflect.DeepEqual(read, item), fmt.Sprint(read, err))
+			again, err := kmipkit.Encode(read, encoding)
+			expect(t, err == nil && bytes.Equal(again, written), fmt.Sprint(encoding, " again: ", err))
+		}
+	}
+}
+
 // A text C would cut at its zero byte is refused, not sent shorter.
 func TestTextWithZeroByteIsRefused(t *testing.T) {
-	_, err := kmipkit.Encode(kmipkit.Text(kmipkit.TagUsername, "ab\x00cd"), kmipkit.EncodingTTLV)
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "zero byte"),
-		fmt.Sprint("an item: ", err))
-
 	client, err := kmipkit.ClientOver(failingTransport{}, kmipkit.Version21)
 	if err != nil {
 		t.Fatalf("client over: %v", err)
