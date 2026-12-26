@@ -225,6 +225,7 @@ def _run() -> int:
                 f"--vendor {vendor}: KMIPKit has tables for {', '.join(vendor_products())}"
             )
     adapted = profile()
+    profile("to-profile")
     documented = None
     claims_path = option("claims")
     if claims_path is not None:
@@ -281,6 +282,7 @@ def _run() -> int:
             checks.envelope.run(session)
             checks.data.run(session)
             checks.signing.run(session)
+            checks.transfer.run(session)
             checks.client.run(session)
         finally:
             session.close()

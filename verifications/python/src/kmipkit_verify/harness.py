@@ -420,6 +420,35 @@ def _exists(client: Client, identifier: str) -> bool:
     )
 
 
+def destroy_all(client: Client, made: Sequence[str]) -> tuple[list[str], bool]:
+    """Destroys what a check made in the server of `client`, the last one first
+    and whatever state it is in. What it still has, and whether the connection
+    was lost before the end."""
+    left: list[str] = []
+    reason = Item.structure(
+        Tag.REVOCATION_REASON,
+        Item.enumeration(Tag.REVOCATION_REASON_CODE, RevocationReasonCode.CESSATION_OF_OPERATION),
+    )
+    for i, identifier in reversed(list(enumerate(made))):
+        # Only an active object needs revoking; the result does not matter.
+        try:
+            client.revoke(unique_identifier=identifier, revocation_reason=reason)
+        except KmipError:
+            pass
+        try:
+            _destroy(client, identifier)
+        except KmipError as error:
+            if error.kind != Status.SERVER:
+                # Nor were the ones before it destroyed.
+                return left + list(made[: i + 1]), True
+            # Destroyed already, with its key pair or by the check, or refused
+            # and still there. Some servers still answer for the record of what
+            # they destroyed.
+            if error.result_reason != ResultReason.ITEM_NOT_FOUND and _exists(client, identifier):
+                left.append(identifier)
+    return left, False
+
+
 Body = Callable[["Session", Any], bool]
 
 
@@ -695,35 +724,12 @@ class Session:
                 self.left_behind.extend(created + system)
                 return
         client = self._client
-        reason = Item.structure(
-            Tag.REVOCATION_REASON,
-            Item.enumeration(
-                Tag.REVOCATION_REASON_CODE, RevocationReasonCode.CESSATION_OF_OPERATION
-            ),
-        )
-        for i, identifier in reversed(list(enumerate(created))):
-            # Only an active object needs revoking; the result does not matter.
-            try:
-                client.revoke(unique_identifier=identifier, revocation_reason=reason)
-            except KmipError:
-                pass
-            try:
-                _destroy(client, identifier)
-            except KmipError as error:
-                if error.kind == Status.SERVER:
-                    # Destroyed already, with its key pair or by the check, or
-                    # refused and still there. Some servers still answer for
-                    # the record of what they destroyed.
-                    if error.result_reason != ResultReason.ITEM_NOT_FOUND and _exists(
-                        client, identifier
-                    ):
-                        self.left_behind.append(identifier)
-                else:
-                    # Nor were the ones before it destroyed.
-                    self.left_behind.extend(created[: i + 1])
-                    self.left_behind.extend(system)
-                    self._drop_client()
-                    return
+        left, lost = destroy_all(client, created)
+        self.left_behind.extend(left)
+        if lost:
+            self.left_behind.extend(system)
+            self._drop_client()
+            return
         # The last one made first: a user before its credential.
         for identifier in reversed(system):
             try:

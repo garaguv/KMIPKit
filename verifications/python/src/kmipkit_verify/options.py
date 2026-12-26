@@ -406,17 +406,18 @@ def _version_key(version: str) -> tuple[int, ...]:
 
 
 @cache
-def profile() -> Profile | None:
-    """The profile in the file --profile names, at the newest version it
-    lists; None if the option is not set. Read once."""
-    path = option("profile")
+def profile(name: str = "profile") -> Profile | None:
+    """The profile in the file --profile names (or --to-profile, for the second
+    server), at the newest version it lists; None if the option is not set. Read
+    once."""
+    path = option(name)
     if path is None:
         return None
     try:
         Profile.load(path)
     except InvalidArgument as error:
         reason = error.message.removeprefix(LIBRARY_PREFIX)
-        raise OptionError(f"--profile {path}: {reason}") from None
+        raise OptionError(f"--{name} {path}: {reason}") from None
     # Profile.load does not say which versions the file lists, but they are
     # now among those the library knows: the newest the file accepts is its
     # newest.
@@ -426,7 +427,7 @@ def profile() -> Profile | None:
             return Profile.from_file(path, version)
         except InvalidArgument:
             continue
-    raise OptionError(f"--profile {path}: it lists no version")
+    raise OptionError(f"--{name} {path}: it lists no version")
 
 
 def usage() -> str:

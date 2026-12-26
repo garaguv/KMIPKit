@@ -119,6 +119,7 @@ The report says which profile it was.
 | `checks/envelope.py` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, streams, files and data keys used again ([what these rows are](../README.md#envelope-encryption)) | `checks_envelope.c` | `checks/envelope.rs` |
 | `checks/data.py` | The suite `data`: a column, a blind index and a secret of the configuration | | `checks/data.rs` |
 | `checks/signing.py` | The suite `signing`: the keys of tokens over a change, and a key of the KMS as a private key of the package `cryptography`. `ssl` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it | | `checks/signing.rs` |
+| `checks/transfer.py` | The suite `transfer`: keys wrapped for the clouds, and keys moved within the server and to that of `--to-host` | | `checks/transfer.rs` |
 | `checks/client.py` | The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles | | `checks/client.rs` |
 
 A check is a function `body(s: Session, argument) -> bool` given to

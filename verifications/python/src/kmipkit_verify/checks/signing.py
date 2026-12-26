@@ -51,7 +51,7 @@ DECRYPTS = (CryptographicUsageMask.DECRYPT, CryptographicUsageMask.ENCRYPT)
 
 
 @contextmanager
-def _named(s: Session, name: str) -> Iterator[None]:
+def named(s: Session, name: str) -> Iterator[None]:
     """A step that goes through the pool of the key, called so if it fails."""
     try:
         yield
@@ -60,22 +60,22 @@ def _named(s: Session, name: str) -> Iterator[None]:
         raise Stop from None
 
 
-def _pair(s: Session, algorithm: int, bits: int, usage: tuple[int, int] = SIGNS) -> tuple[str, str]:
+def pair(s: Session, algorithm: int, bits: int, usage: tuple[int, int] = SIGNS) -> tuple[str, str]:
     """A pair of the server: the private key and the public one."""
     curve = RecommendedCurve.P_256 if algorithm == CryptographicAlgorithm.EC else 0
     return need(kit.key_pair(s, algorithm, bits, curve, *usage))
 
 
 @contextmanager
-def _platform_key(
+def platform_key(
     s: Session, algorithm: int, bits: int, usage: tuple[int, int] = SIGNS
 ) -> Iterator[Any]:
     """A pair of the server, as the class of `cryptography` for its kind."""
-    private, public = _pair(s, algorithm, bits, usage)
-    with _named(s, "connect"):
+    private, public = pair(s, algorithm, bits, usage)
+    with named(s, "connect"):
         pool = Pool(s.options(), 1)
     with pool:
-        with _named(s, "Read the public key"):
+        with named(s, "Read the public key"):
             key = private_key(pool, private, public)
         yield key
 
@@ -86,7 +86,7 @@ def _platform_key(
 def _changed_keys(s: Session) -> None:
     keys: list[JwsKey] = []
     for _ in range(2):
-        private, public = _pair(s, CryptographicAlgorithm.EC, 256)
+        private, public = pair(s, CryptographicAlgorithm.EC, 256)
         key = step(s, "Read the public key", partial(JwsKey, public_key=public, algorithm="ES256"))
         step(s, "Sign", partial(key.sign, private_key=private, signing_input=MESSAGE))
         keys.append(key)
@@ -110,27 +110,27 @@ def _signature(algorithm: int, bits: int, digested: bool) -> Callable[[Session],
             ways = ((padding.PKCS1v15(), its), (pss, its))
         elif algorithm == CryptographicAlgorithm.ED25519:
             ways = ((),)
-        with _platform_key(s, algorithm, bits) as key:
+        with platform_key(s, algorithm, bits) as key:
             for way in ways:
-                with _named(s, "Sign a digest" if digested else "Sign"):
+                with named(s, "Sign a digest" if digested else "Sign"):
                     key.sign(given, *way)
 
     return body
 
 
 def _decrypts(s: Session) -> None:
-    with _platform_key(s, CryptographicAlgorithm.RSA, 2048, DECRYPTS) as key:
+    with platform_key(s, CryptographicAlgorithm.RSA, 2048, DECRYPTS) as key:
         public: rsa.RSAPublicKey = key.public_key()
         encrypted = need(local.ok(s, local.rsa_encrypt(public, HashingAlgorithm.SHA_256, MESSAGE)))
-        with _named(s, "Decrypt"):
+        with named(s, "Decrypt"):
             opened = key.decrypt(encrypted, padding.OAEP(padding.MGF1(SHA_256), SHA_256, None))
         ensure(s, opened == MESSAGE, "Decrypt gave something else than what was encrypted")
 
 
 def _certificate_request(s: Session) -> None:
     name = s.new_name()
-    with _platform_key(s, CryptographicAlgorithm.EC, 256) as key:
-        with _named(s, "Sign"):
+    with platform_key(s, CryptographicAlgorithm.EC, 256) as key:
+        with named(s, "Sign"):
             der = need(local.ok(s, local.certificate_request(key, name)))
         request = x509.load_der_x509_csr(der)
         ensure(s, request.is_signature_valid, "OpenSSL does not accept the request")
@@ -244,9 +244,11 @@ def _tls(s: Session) -> None:
         s.fail_not_run("the PKCS#11 module takes --cert and --key, and not --pkcs12")
         raise Stop
     s.note(f"the TLS of the module ssl ({ssl.OPENSSL_VERSION}), with the PKCS#11 module")
-    private, _ = pair = _pair(s, CryptographicAlgorithm.EC, 256)
-    with Pool(s.options(), 1) as pool, _named(s, "Read the public key"):
-        certificate = local.certificate_for(private_key(pool, *pair).public_key(), "localhost")
+    private, public = pair(s, CryptographicAlgorithm.EC, 256)
+    with Pool(s.options(), 1) as pool, named(s, "Read the public key"):
+        certificate = local.certificate_for(
+            private_key(pool, private, public).public_key(), "localhost"
+        )
     with tempfile.TemporaryDirectory() as folder:
 
         def write(name: str, text: str) -> str:
