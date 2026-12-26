@@ -261,4 +261,28 @@ public static class Kmip
             }
         });
     }
+
+    /// <summary>
+    /// The size in bytes, header included, of the TTLV message that starts with <paramref name="header"/>, its first
+    /// 8 bytes or more: for an <see cref="ITransport"/> that reads its messages from a stream. Throws
+    /// <see cref="KmipException"/> if they do not start a KMIP message, or it is larger than
+    /// <paramref name="maxMessageSize"/> (0: 16 MiB). From 1.4.0 on: with an older kmipkit_c it is a
+    /// <see cref="NotSupportedException"/>.
+    /// </summary>
+    public static unsafe long MessageLength(byte[] header, long maxMessageSize = 0)
+    {
+        ArgumentNullException.ThrowIfNull(header);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxMessageSize);
+        Library.Require("kmip_message_length", "kmipkit_c 1.4.0");
+        nuint length = 0;
+        nint error = 0;
+        fixed (byte* at = header)
+        {
+            KmipException.Check(
+                Native.kmip_message_length(
+                    (nint)at, (nuint)header.Length, (nuint)maxMessageSize, (nint)(&length), (nint)(&error)),
+                (nint)(&error));
+        }
+        return (long)length;
+    }
 }

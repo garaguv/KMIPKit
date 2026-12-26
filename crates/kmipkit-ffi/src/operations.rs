@@ -4,16 +4,16 @@
 use std::ffi::{c_char, c_void};
 
 use kmipkit::client::{CallOptions, Settings};
-use kmipkit::protocol::operations::{Operation, Payload, Response};
-use kmipkit::spec::{AsynchronousIndicator, Enumeration};
-use kmipkit::ttlv::Ttlv;
+use kmipkit::protocol::operations::{Operation, Payload, Raw, RawMessages, Response};
+use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
+use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version, protocol};
 
-use crate::client::{SettingNumbers, kmip_client};
-use crate::convert::Context;
-use crate::generated;
-use crate::item::kmip_item;
-use crate::memory::{self, kmip_list, kmip_owner};
+use crate::client::{SettingNumbers, kmip_client, kmip_header_fields};
+use crate::convert::{Context, in_any_version};
+use crate::generated::{self, poll::kmip_poll_response};
+use crate::item::{self, kmip_item};
+use crate::memory::{self, kmip_bytes, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_void, kmip_error, kmip_status};
 
 /// A C structure that mirrors a payload.
@@ -199,6 +199,10 @@ pub struct kmip_call {
     /// return, so that both sides find the same request. Not a place for a
     /// secret. Null: the header has none.
     pub client_correlation_value: *const c_char,
+    /// Other fields of the request's header, before those of
+    /// `kmip_options.header_fields`, one by one. Null: those of the
+    /// connection.
+    pub header_fields: *const kmip_header_fields,
 }
 
 /// What a `kmip_call` says, read.
@@ -234,6 +238,8 @@ impl Call {
         options.timeout = crate::client::wait(call.exchange_timeout_ms);
         // SAFETY: null or C text of the caller (kmipkit.h).
         options.client_correlation_value = unsafe { memory::text(call.client_correlation_value) }?;
+        // SAFETY: null or fields of the caller, which start with their size.
+        options.header_fields = unsafe { crate::client::header_fields_of(call.header_fields) }?;
         Ok(Call {
             options,
             values_as_given: call.values_as_given,
@@ -471,6 +477,141 @@ pub unsafe extern "C" fn kmip_send_raw(
     })
 }
 
+struct FromPoll {
+    polled: *const kmip_poll_response,
+    response: *mut c_void,
+}
+
+impl Visitor for FromPoll {
+    type Output = Result<(), Failure>;
+
+    fn visit<Rq, Rs>(self) -> Self::Output
+    where
+        Rq: Structure,
+        Rs: Structure,
+        Rq::Rust: Operation<Response = Rs::Rust>,
+        Rs::Rust: Response,
+    {
+        // SAFETY: the structure is the one of the operation (kmipkit.h).
+        unsafe { check_response(self.response) }?;
+        // SAFETY: a structure of the caller, which starts with its size.
+        let c = unsafe { memory::sized(self.polled) }.map_err(|failure| failure.at("polled"))?;
+        // Items are copied as they are, whatever the version.
+        let polled = c
+            .read(Context {
+                version: Version::V2_1,
+            })
+            .map_err(|failure| failure.at("polled"))?;
+        let fields = [polled.fields, polled.extensions].concat();
+        let (version, mut answer) = in_any_version(|version| {
+            Rs::Rust::decode(&fields, version).map(|answer| (version, answer))
+        })
+        .map_err(|why| Failure::detailed(&why))?;
+        // SAFETY: bytes of the caller (kmipkit.h).
+        let raw = |bytes: kmip_bytes| match unsafe { bytes.secret() } {
+            Some(message) => Raw::new(message.to_vec()),
+            None => Raw::default(),
+        };
+        answer.set_raw(RawMessages {
+            ttlv: raw(c.raw_ttlv),
+            json: raw(c.raw_json),
+            xml: raw(c.raw_xml),
+        });
+        answer.set_unread_attributes(polled.unread_attributes);
+        // SAFETY: as above.
+        unsafe { give::<Rs>(self.response, &answer, Context { version }) }
+    }
+}
+
+/// Reads the answer of a *Poll* as the response of the operation polled:
+/// `polled` is the `kmip_poll_response` that `kmip_poll` filled,
+/// `operation` the operation that was left pending (`KMIP_OPERATION_*`),
+/// and `response` its response structure, filled as if the server had
+/// answered at once and freed with `kmip_response_free`. `polled` is only
+/// read, and is freed apart. Nothing is sent. An answer that is not one of
+/// that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
+/// `kmip_<operation>_from_poll` functions of the header call this.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_from_poll(
+    polled: *const c_void,
+    operation: u32,
+    response: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let polled = polled.cast();
+        dispatch(operation, FromPoll { polled, response })?
+    })
+}
+
+/// The fields of the payload of an operation of a vendor: those of a
+/// *Request Payload* item, none if it is null.
+pub(crate) fn vendor_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Failure> {
+    let Some(item) = item::given(payload)? else {
+        return Ok(Vec::new());
+    };
+    match &item.value {
+        Value::Structure(fields) if item.tag == Tag::RequestPayload => Ok(fields.clone()),
+        _ => Err(Failure::argument(
+            "payload is not a structure with the tag KMIP_TAG_REQUEST_PAYLOAD",
+        )),
+    }
+}
+
+/// Reads the payload of an operation of a vendor and what it is sent with.
+///
+/// # Safety
+/// `payload` is null or an item of this library; `call` is null or points
+/// to a `kmip_call` the caller initialised.
+pub(crate) unsafe fn vendor_request(
+    payload: *const kmip_item,
+    call: *const kmip_call,
+    context: Context,
+) -> Result<(Vec<Ttlv>, CallOptions), Failure> {
+    let payload = vendor_payload(payload)?;
+    // SAFETY: the caller's promise.
+    let call = unsafe { Call::read(call, context) }?;
+    Ok((payload, call.options))
+}
+
+/// Asks for an operation of a vendor, one KMIP does not define: `operation`
+/// is its number, 0x80000000 to 0x8FFFFFFF, and `payload` a *Request
+/// Payload* item with its fields (`kmip_item_structure`), or null if it
+/// has none. `response_payload` receives the payload of the response as the
+/// server sent it, a *Response Payload* item for the caller to free with
+/// `kmip_item_free`.
+///
+/// It is a call as any other: the version, the credentials and the header
+/// of the connection, with what `call` says (it may be null), its errors,
+/// its trace. The payload is sent as given. The library cannot know what
+/// the operation does, so the request is only sent again
+/// (`kmip_options.retry`) if nothing of it had been sent. An operation of
+/// KMIP is not asked for here but with its own function or
+/// `kmip_send_raw`: another number fails with
+/// `KMIP_STATUS_INVALID_REQUEST` and nothing is sent.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_send_operation(
+    client: *mut kmip_client,
+    operation: u32,
+    payload: *const kmip_item,
+    call: *const kmip_call,
+    response_payload: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: null or a client of the caller (kmipkit.h).
+        let client = unsafe { kmip_client::of(client) }?;
+        crate::client::place_for(response_payload)?;
+        let context = Context {
+            version: client.version(),
+        };
+        // SAFETY: the caller's promises, passed on.
+        let (payload, options) = unsafe { vendor_request(payload, call, context) }?;
+        let answer = client.send_operation(operation, payload, &options)?;
+        crate::client::hand_over(response_payload, answer)
+    })
+}
+
 /// What to do with a request that is not sent.
 #[derive(Clone, Copy)]
 pub(crate) enum Asked {
@@ -698,6 +839,13 @@ mod tests {
         assert!(rotated.encode(Version::V2_0).is_err());
         let other = kmip_attributes::of(std::slice::from_ref(&rotated), Version::V2_0).unwrap();
         assert_eq!(other.items, [rotated.encode(Version::V3_0).unwrap()]);
+        // And it is read as it is written, whatever the connection writes.
+        assert_eq!(
+            other.read(Version::V2_1).unwrap(),
+            std::slice::from_ref(&rotated)
+        );
+        let structure = kmip_attributes::of(std::slice::from_ref(&rotated), Version::V2_1);
+        assert_eq!(structure.unwrap().read(Version::V3_0).unwrap(), [rotated]);
         // What no version has is the fault of who answered.
         let none = |version| {
             Err(protocol::Error::NotInVersion {

@@ -71,6 +71,8 @@ public final class KmipKey {
             case ECPublicKey ec -> new Ec(this, ec.getParams());
             default -> new Ed25519(this);
         };
+        // The cleaner must not free it while it is read here.
+        Reference.reachabilityFence(this);
     }
 
     /**
@@ -187,7 +189,9 @@ public final class KmipKey {
                     MemorySegment error = marshal.pointer();
                     try {
                         KmipException.check(asked.call(client.pointer(), marshal, buffer, error), error);
-                        return Read.buffer(buffer);
+                        // No bytes are a buffer without any: what was encrypted may be empty.
+                        byte[] bytes = Read.buffer(buffer);
+                        return bytes == null ? new byte[0] : bytes;
                     } finally {
                         Native.kmip_buffer_free(buffer);
                     }

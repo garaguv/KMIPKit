@@ -14,8 +14,34 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
+  before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
+  its operation and how long it had taken. Such a call left no event before, and so no
+  measure and no span: `telemetry::Telemetry` now records it as a call with `error.type`
+  `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
+
 ### Fixed
 
+- An asynchronous call lets other tasks run before each of its requests, and after its
+  request hook: one that is dropped there (a hook that cancels it, a `retire` between two
+  requests) sends nothing more, even when every answer is ready at once.
+- A `timeout` or a `connect_timeout` of zero is refused when connecting, with a
+  `Configuration` error that names it. It failed as the system said, or as a
+  connection refused.
+- A request whose *Credential* is of a type for which KMIP gives no structure (any
+  but Username and Password, Device, Attestation, One Time Password, Hashed Password
+  and Ticket) is read whatever its *Credential Value* is, and the value is kept as it
+  came, in `Credential::Other`: one that was not a structure was refused, and the whole
+  request with it.
+- `Listener::incoming` and `Listener::accept` do not fail with `Error::Io` when the
+  system refuses to set the timeouts of a connection whose other end is already gone
+  (macOS does): the handshake of that connection fails, `Error::Handshake`, as on the
+  other systems, and a loop that goes on after it keeps serving.
+- `Client::tls_details` and `aio::Client::tls_details`, with a connection for each
+  request (`Connection::PerRequest`), give what TLS agreed on for the last one, closed
+  after its request: they gave `None`, because no connection is open between requests.
 - `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
   be read: it took the key for an *Active* one. The report says it of an object that
   was not moved too, and of the *State* in the target.
@@ -24,14 +50,46 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   HTTPS may be on another.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
+- A `ttlv::Value` with thousands of structures one inside another, which a program can
+  build, is freed without using up the stack: the program ended.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`Error::Key`), and not that the server's signature is wrong. The signature is not
+  given, as before.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ### Added
 
+- `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
+  ([vendors](../../docs/rust/vendors.md#operations-of-a-vendor)).
+  `BatchResults::payload` gives the payload of any request of a batch as the
+  server sent it.
+- `HeaderFields`, in `ClientBuilder::header_fields`, `Call::header_fields` and
+  `Batch::header_fields`: the fields of the request header only the program
+  knows, such as the *Maximum Response Size*
+  ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
+- `Batch::any_order`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
+- `Batch::extensions(&receipt, fields)`: fields of a vendor for one request of a
+  batch, as `extension_field` gives them to one sent alone.
 - `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+- `Credential::Password` and `Credential::Certificate`: the two types of credential of
+  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
+  have the fields of the *Password Credential* and *Certificate* objects, and one with
+  others is still a `Credential::Other`. A program that matched `Credential::Other` for
+  those two types gets the new variants.
+- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
 - `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
   program that acts as the server.
 - `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `TlsDetails::new`: a transport of the program can say what TLS agreed on
+  (`Transport::tls_details`), with the fields it knows set after.
 
 ## [1.3.0] - 2026-12-24
 

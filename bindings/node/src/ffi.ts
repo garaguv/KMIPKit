@@ -132,7 +132,7 @@ export const kmip_naming = {
 } as const;
 
 export const kmip_cryptographic_parameters = {
-  size: 208,
+  size: 216,
   fields: {
     size: [0, 'z'],
     block_cipher_mode: [8, 'u'],
@@ -160,6 +160,7 @@ export const kmip_cryptographic_parameters = {
     internal: [176, 'p'],
     external_mu: [184, 'p'],
     random: [192, kmip_bytes],
+    owner: [208, 'p'],
   },
 } as const;
 
@@ -206,6 +207,19 @@ export const kmip_retry = {
   },
 } as const;
 
+export const kmip_header_fields = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    maximum_response_size: [8, 'i'],
+    attestation_capable: [16, 'p'],
+    attestation_types: [24, kmip_u32_list],
+    server_correlation_value: [40, 'p'],
+    time_stamp: [48, 'u'],
+    time_stamp_at: [56, 'l'],
+  },
+} as const;
+
 export const kmip_vendor = {
   size: 24,
   fields: {
@@ -227,7 +241,7 @@ export const kmip_vendor_list = {
 } as const;
 
 export const kmip_event = {
-  size: 112,
+  size: 120,
   fields: {
     size: [0, 'z'],
     kind: [8, 'u'],
@@ -244,11 +258,12 @@ export const kmip_event = {
     duration_us: [88, 'U'],
     error_kind: [96, 'u'],
     result_reason: [104, 'p'],
+    call_user: [112, 'p'],
   },
 } as const;
 
 export const kmip_options = {
-  size: 440,
+  size: 448,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -305,6 +320,7 @@ export const kmip_options = {
     request_hook_user: [408, 'p'],
     groups: [416, 'p'],
     credentials: [424, kmip_item_list],
+    header_fields: [440, 'p'],
   },
 } as const;
 
@@ -356,12 +372,19 @@ export const kmip_profile_identity = {
 } as const;
 
 export const kmip_transport = {
-  size: 32,
+  size: 88,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
     exchange: [16, 'p'],
     close: [24, 'p'],
+    encoding: [32, 'u'],
+    tls_version: [40, 'p'],
+    tls_cipher_suite: [48, 'p'],
+    tls_group: [56, 'p'],
+    limit_next_exchange: [64, 'p'],
+    receive: [72, 'p'],
+    reply: [80, 'p'],
   },
 } as const;
 
@@ -382,7 +405,7 @@ export const kmip_vendor_entry = {
 } as const;
 
 export const kmip_call = {
-  size: 112,
+  size: 120,
   fields: {
     size: [0, 'z'],
     asynchronous: [8, 'u'],
@@ -402,16 +425,893 @@ export const kmip_call = {
     identifier_check: [88, 'u'],
     exchange_timeout_ms: [96, 'l'],
     client_correlation_value: [104, 'p'],
+    header_fields: [112, 'p'],
   },
 } as const;
 
 export const kmip_async_transport = {
-  size: 32,
+  size: 64,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
     exchange: [16, 'p'],
     close: [24, 'p'],
+    encoding: [32, 'u'],
+    tls_version: [40, 'p'],
+    tls_cipher_suite: [48, 'p'],
+    tls_group: [56, 'p'],
+  },
+} as const;
+
+export const kmip_protocol_version = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    major: [16, 'i'],
+    minor: [20, 'i'],
+  },
+} as const;
+
+export const kmip_name = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    value: [16, 'p'],
+    name_type: [24, 'u'],
+  },
+} as const;
+
+export const kmip_rotate_name = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    value: [16, 'p'],
+    name_type: [24, 'u'],
+  },
+} as const;
+
+export const kmip_alternative_name = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    value: [16, 'p'],
+    name_type: [24, 'u'],
+  },
+} as const;
+
+export const kmip_application_specific_information = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    namespace_: [16, 'p'],
+    data: [24, 'p'],
+  },
+} as const;
+
+export const kmip_cryptographic_domain_parameters = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    qlength: [16, 'p'],
+    recommended_curve: [24, 'u'],
+  },
+} as const;
+
+export const kmip_digest = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    hashing_algorithm: [16, 'u'],
+    digest_value: [24, kmip_bytes],
+    key_format_type: [40, 'u'],
+  },
+} as const;
+
+export const kmip_key_value_location = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    value: [16, 'p'],
+    location_type: [24, 'u'],
+  },
+} as const;
+
+export const kmip_link = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    link_type: [16, 'u'],
+    linked_object: [24, kmip_id],
+  },
+} as const;
+
+export const kmip_rng_parameters = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    rng_algorithm: [16, 'u'],
+    cryptographic_algorithm: [20, 'u'],
+    cryptographic_length: [24, 'p'],
+    hashing_algorithm: [32, 'u'],
+    drbg_algorithm: [36, 'u'],
+    recommended_curve: [40, 'u'],
+    fips186_variation: [44, 'u'],
+    prediction_resistance: [48, 'p'],
+    tag: [56, 'u'],
+  },
+} as const;
+
+export const kmip_revocation_reason = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    code: [16, 'u'],
+    message: [24, 'p'],
+  },
+} as const;
+
+export const kmip_deactivation_reason = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    code: [16, 'u'],
+    message: [24, 'p'],
+  },
+} as const;
+
+export const kmip_usage_limits = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    total: [16, 'l'],
+    count: [24, 'p'],
+    unit: [32, 'u'],
+  },
+} as const;
+
+export const kmip_x509_certificate_identifier = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    issuer_distinguished_name: [16, kmip_bytes],
+    certificate_serial_number: [32, kmip_bytes],
+  },
+} as const;
+
+export const kmip_x509_certificate_issuer = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    issuer_distinguished_name: [16, kmip_bytes],
+    issuer_alternative_names: [32, kmip_bytes_list],
+  },
+} as const;
+
+export const kmip_x509_certificate_subject = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    subject_distinguished_name: [16, kmip_bytes],
+    subject_alternative_names: [32, kmip_bytes_list],
+  },
+} as const;
+
+export const kmip_vendor_attribute = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    vendor_identification: [16, 'p'],
+    attribute_name: [24, 'p'],
+    attribute_value: [32, 'p'],
+  },
+} as const;
+
+export const kmip_key_information = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    unique_identifier: [16, kmip_id],
+    cryptographic_parameters: [32, 'p'],
+    tag: [40, 'u'],
+  },
+} as const;
+
+export const kmip_key_wrapping_data = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    wrapping_method: [16, 'u'],
+    encryption_key_information: [24, 'p'],
+    mac_signature_key_information: [32, 'p'],
+    mac_signature: [40, kmip_bytes],
+    iv_counter_nonce: [56, kmip_bytes],
+    encoding_option: [72, 'u'],
+  },
+} as const;
+
+export const kmip_key_wrapping_specification = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    wrapping_method: [16, 'u'],
+    encryption_key_information: [24, 'p'],
+    mac_signature_key_information: [32, 'p'],
+    attribute_names: [40, kmip_text_list],
+    encoding_option: [56, 'u'],
+  },
+} as const;
+
+export const kmip_transparent_symmetric_key = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    key: [16, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_dsa_private_key = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    p: [16, kmip_bytes],
+    q: [32, kmip_bytes],
+    g: [48, kmip_bytes],
+    x: [64, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_dsa_public_key = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    p: [16, kmip_bytes],
+    q: [32, kmip_bytes],
+    g: [48, kmip_bytes],
+    y: [64, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_rsa_private_key = {
+  size: 144,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    modulus: [16, kmip_bytes],
+    private_exponent: [32, kmip_bytes],
+    public_exponent: [48, kmip_bytes],
+    p: [64, kmip_bytes],
+    q: [80, kmip_bytes],
+    prime_exponent_p: [96, kmip_bytes],
+    prime_exponent_q: [112, kmip_bytes],
+    crt_coefficient: [128, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_rsa_public_key = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    modulus: [16, kmip_bytes],
+    public_exponent: [32, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_dh_private_key = {
+  size: 96,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    p: [16, kmip_bytes],
+    q: [32, kmip_bytes],
+    g: [48, kmip_bytes],
+    j: [64, kmip_bytes],
+    x: [80, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_dh_public_key = {
+  size: 96,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    p: [16, kmip_bytes],
+    q: [32, kmip_bytes],
+    g: [48, kmip_bytes],
+    j: [64, kmip_bytes],
+    y: [80, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_ec_private_key = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    recommended_curve: [16, 'u'],
+    d: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_transparent_ec_public_key = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    recommended_curve: [16, 'u'],
+    q_string: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_seed_private_key = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    seed: [16, kmip_bytes],
+    key: [32, kmip_bytes],
+  },
+} as const;
+
+export const kmip_key_block = {
+  size: 96,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    key_format_type: [16, 'u'],
+    key_compression_type: [20, 'u'],
+    key_material: [24, kmip_bytes],
+    key_material_structure: [40, 'p'],
+    attributes: [48, 'p'],
+    wrapped_key_value: [56, kmip_bytes],
+    cryptographic_algorithm: [72, 'u'],
+    cryptographic_length: [80, 'p'],
+    key_wrapping_data: [88, 'p'],
+  },
+} as const;
+
+export const kmip_certificate = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    certificate_type: [16, 'u'],
+    certificate_value: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_certificate_request = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    certificate_request_type: [16, 'u'],
+    certificate_request_value: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_opaque_object = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    opaque_data_type: [16, 'u'],
+    opaque_data_value: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_pgp_key = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    pgp_key_version: [16, 'i'],
+    key_block: [24, 'p'],
+  },
+} as const;
+
+export const kmip_private_key = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    key_block: [16, 'p'],
+  },
+} as const;
+
+export const kmip_public_key = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    key_block: [16, 'p'],
+  },
+} as const;
+
+export const kmip_secret_data = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    secret_data_type: [16, 'u'],
+    key_block: [24, 'p'],
+  },
+} as const;
+
+export const kmip_split_key = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    split_key_parts: [16, 'i'],
+    key_part_identifier: [20, 'i'],
+    split_key_threshold: [24, 'i'],
+    split_key_method: [28, 'u'],
+    prime_field_size: [32, kmip_bytes],
+    key_block: [48, 'p'],
+  },
+} as const;
+
+export const kmip_symmetric_key = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    key_block: [16, 'p'],
+  },
+} as const;
+
+export const kmip_password_credential = {
+  size: 72,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    password: [16, 'p'],
+    password_salt: [24, kmip_bytes],
+    password_salt_algorithm: [40, 'u'],
+    salted_password: [48, kmip_bytes],
+    iteration_count: [64, 'p'],
+  },
+} as const;
+
+export const kmip_device_credential = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    device_serial_number: [16, 'p'],
+    device_identifier: [24, 'p'],
+    network_identifier: [32, 'p'],
+    machine_identifier: [40, 'p'],
+    media_identifier: [48, 'p'],
+  },
+} as const;
+
+export const kmip_otp_credential = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    otp_algorithm: [16, 'u'],
+    otp_digest: [20, 'u'],
+    otp_serial: [24, 'p'],
+    otp_seed: [32, kmip_bytes],
+    otp_interval: [48, 'p'],
+    otp_digits: [56, 'p'],
+  },
+} as const;
+
+export const kmip_hashed_password_credential = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    hashing_algorithm: [16, 'u'],
+    hashed_username_password: [24, kmip_bytes],
+    hashed_password_username: [40, kmip_bytes],
+  },
+} as const;
+
+export const kmip_nonce = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    id: [16, kmip_bytes],
+    value: [32, kmip_bytes],
+  },
+} as const;
+
+export const kmip_ticket = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    ticket_type: [16, 'u'],
+    ticket_value: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_credential_username_and_password = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    username: [16, 'p'],
+    password: [24, 'p'],
+  },
+} as const;
+
+export const kmip_credential_device = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    device_serial_number: [16, 'p'],
+    password: [24, 'p'],
+    device_identifier: [32, 'p'],
+    network_identifier: [40, 'p'],
+    machine_identifier: [48, 'p'],
+    media_identifier: [56, 'p'],
+  },
+} as const;
+
+export const kmip_credential_attestation = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    nonce: [16, 'p'],
+    attestation_type: [24, 'u'],
+    attestation_measurement: [32, kmip_bytes],
+    attestation_assertion: [48, kmip_bytes],
+  },
+} as const;
+
+export const kmip_credential_one_time_password = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    username: [16, 'p'],
+    password: [24, 'p'],
+    one_time_password: [32, 'p'],
+  },
+} as const;
+
+export const kmip_credential_hashed_password = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    username: [16, 'p'],
+    timestamp: [24, 'l'],
+    hashing_algorithm: [32, 'u'],
+    hashed_password: [40, kmip_bytes],
+  },
+} as const;
+
+export const kmip_credential_ticket = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    ticket: [16, 'p'],
+  },
+} as const;
+
+export const kmip_credential_password = {
+  size: 72,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    password: [16, 'p'],
+    password_salt: [24, kmip_bytes],
+    password_salt_algorithm: [40, 'u'],
+    salted_password: [48, kmip_bytes],
+    iteration_count: [64, 'p'],
+  },
+} as const;
+
+export const kmip_credential_certificate = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    certificate_type: [16, 'u'],
+    certificate_value: [24, kmip_bytes],
+  },
+} as const;
+
+export const kmip_derivation_parameters = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    cryptographic_parameters: [16, 'p'],
+    initialization_vector: [24, kmip_bytes],
+    derivation_data: [40, kmip_bytes_list],
+    salt: [56, kmip_bytes],
+    iteration_count: [72, 'p'],
+  },
+} as const;
+
+export const kmip_operations = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    operations: [16, kmip_u32_list],
+  },
+} as const;
+
+export const kmip_object_types = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    object_types: [16, kmip_u32_list],
+  },
+} as const;
+
+export const kmip_object_groups = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    groups: [16, kmip_id_list],
+  },
+} as const;
+
+export const kmip_object_defaults = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    object_type: [16, 'u'],
+    object_types: [24, 'p'],
+    attributes: [32, 'p'],
+    object_groups: [40, 'p'],
+  },
+} as const;
+
+export const kmip_object_defaults_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_defaults_information = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    object_defaults: [16, kmip_object_defaults_list],
+  },
+} as const;
+
+export const kmip_constraint = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    object_types: [16, 'p'],
+    object_groups: [24, 'p'],
+    attributes: [32, 'p'],
+  },
+} as const;
+
+export const kmip_constraint_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_constraints = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    constraints: [16, kmip_constraint_list],
+  },
+} as const;
+
+export const kmip_objects = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    unique_identifiers: [16, kmip_id_list],
+  },
+} as const;
+
+export const kmip_right = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    usage_limits: [16, 'p'],
+    operations: [24, 'p'],
+    objects: [32, 'p'],
+    object_groups: [40, 'p'],
+  },
+} as const;
+
+export const kmip_right_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_rights = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    rights: [16, kmip_right_list],
+  },
+} as const;
+
+export const kmip_server_information = {
+  size: 112,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    server_name: [16, 'p'],
+    server_serial_number: [24, 'p'],
+    server_version: [32, 'p'],
+    server_load: [40, 'p'],
+    product_name: [48, 'p'],
+    build_level: [56, 'p'],
+    build_date: [64, 'p'],
+    cluster_info: [72, 'p'],
+    alternate_failover_endpoints: [80, kmip_text_list],
+    vendor_specific: [96, kmip_item_list],
+  },
+} as const;
+
+export const kmip_extension_information = {
+  size: 72,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    extension_name: [16, 'p'],
+    extension_tag: [24, 'p'],
+    extension_type: [32, 'u'],
+    extension_enumeration: [40, 'p'],
+    extension_attribute: [48, 'p'],
+    extension_parent_structure_tag: [56, 'p'],
+    extension_description: [64, 'p'],
+  },
+} as const;
+
+export const kmip_profile_version_number = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    major: [16, 'i'],
+    minor: [20, 'i'],
+  },
+} as const;
+
+export const kmip_profile_information = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    profile_name: [16, 'u'],
+    profile_version: [24, 'p'],
+    server_uri: [32, 'p'],
+    server_port: [40, 'p'],
+  },
+} as const;
+
+export const kmip_validation_information = {
+  size: 104,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    validation_authority_type: [16, 'u'],
+    validation_authority_country: [24, 'p'],
+    validation_authority_uri: [32, 'p'],
+    validation_version_major: [40, 'i'],
+    validation_version_minor: [48, 'p'],
+    validation_type: [56, 'u'],
+    validation_level: [60, 'i'],
+    validation_certificate_identifier: [64, 'p'],
+    validation_certificate_uri: [72, 'p'],
+    validation_vendor_uri: [80, 'p'],
+    validation_profiles: [88, kmip_text_list],
+  },
+} as const;
+
+export const kmip_capability_information = {
+  size: 88,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    streaming_capability: [16, 'p'],
+    asynchronous_capability: [24, 'p'],
+    attestation_capability: [32, 'p'],
+    batch_undo_capability: [40, 'p'],
+    batch_continue_capability: [48, 'p'],
+    unwrap_mode: [56, 'u'],
+    destroy_action: [60, 'u'],
+    shredding_algorithm: [64, 'u'],
+    rng_mode: [68, 'u'],
+    quantum_safe_capability: [72, 'p'],
+    performs_crl_checks: [80, 'p'],
+  },
+} as const;
+
+export const kmip_credential_information = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    credential_types: [16, kmip_u32_list],
+  },
+} as const;
+
+export const kmip_asynchronous_correlation_values = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    values: [16, kmip_bytes_list],
+  },
+} as const;
+
+export const kmip_asynchronous_request = {
+  size: 56,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    asynchronous_correlation_value: [16, kmip_bytes],
+    operation: [32, 'u'],
+    submission_date: [40, 'l'],
+    processing_stage: [48, 'u'],
+  },
+} as const;
+
+export const kmip_message_extension = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    vendor_identification: [16, 'p'],
+    criticality_indicator: [24, 'b'],
+    vendor_extension: [32, kmip_item_list],
   },
 } as const;
 
@@ -2061,7 +2961,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 48,
+  size: 56,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -2069,6 +2969,7 @@ export const kmip_handler = {
     on_notify: [24, 'p'],
     on_query: [32, 'p'],
     on_message: [40, 'p'],
+    on_message_extension: [48, 'p'],
   },
 } as const;
 
@@ -2286,6 +3187,7 @@ export interface Functions {
   kmip_item_encode(item: Memory, encodingNumber: number, out: Memory, error: Memory): number;
   kmip_item_decode(encodingNumber: number, data: Memory, len: number, out: Memory, error: Memory): number;
   kmip_item_encode_naming(item: Memory, encodingNumber: number, names: Memory, out: Memory, error: Memory): number;
+  kmip_message_length(header: Memory, len: number, maxMessageSize: number, out: Memory, error: Memory): number;
   kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number, names: Memory, out: Memory, error: Memory): number;
   kmip_item_decode_with(encodingNumber: number, data: Memory, len: number, names: Memory, maxMessageSize: number, maxDepth: number, out: Memory, error: Memory): number;
   kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
@@ -2316,6 +3218,9 @@ export interface Functions {
   kmip_item_get_protocol_version(item: Memory, version: Memory): boolean;
   kmip_version_name(version: number): Pointer | null;
   kmip_item_cosmian_certificate_attributes(attributes: Memory): Pointer | null;
+  kmip_type_to_item(structureType: number, structure: Memory, item: Memory, error: Memory): number;
+  kmip_type_from_item(structureType: number, item: Memory, structure: Memory, error: Memory): number;
+  kmip_type_free(structureType: number, structure: Memory): undefined;
   kmip_attributes_new(): Pointer | null;
   kmip_attributes_free(attributes: Memory): undefined;
   kmip_attributes_add_integer(attributes: Memory, tag: number, value: number): boolean;
@@ -2389,6 +3294,8 @@ export interface Functions {
   kmip_send(client: Memory, operation: number, request: Memory, response: Memory, error: Memory): number;
   kmip_send_with(client: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
+  kmip_from_poll(polled: Memory, operation: number, response: Memory, error: Memory): number;
+  kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_request_preview(client: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_response_free(response: Memory): undefined;
@@ -2396,11 +3303,15 @@ export interface Functions {
   kmip_batch_free(batch: Memory): undefined;
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
   kmip_batch_set_asynchronous(batchPointer: Memory, indicator: number, error: Memory): number;
+  kmip_batch_set_any_order(batchPointer: Memory, anyOrder: boolean, error: Memory): number;
   kmip_batch_set_call(batchPointer: Memory, call: Memory, error: Memory): number;
   kmip_batch_add(batchPointer: Memory, operation: number, request: Memory, receipt: Memory, error: Memory): number;
+  kmip_batch_add_operation(batchPointer: Memory, operation: number, payload: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_set_ephemeral(batchPointer: Memory, receipt: number, error: Memory): number;
+  kmip_batch_set_extensions(batchPointer: Memory, receipt: number, extensions: Memory, count: number, error: Memory): number;
   kmip_batch_send(batchPointer: Memory, results: Memory, error: Memory): number;
   kmip_batch_get(resultsPointer: Memory, receipt: number, operation: number, response: Memory, error: Memory): number;
+  kmip_batch_get_payload(resultsPointer: Memory, receipt: number, payload: Memory, error: Memory): number;
   kmip_batch_results_count(resultsPointer: Memory): number;
   kmip_batch_results_raw(resultsPointer: Memory, encoding: number): ByValue;
   kmip_batch_results_free(results: Memory): undefined;
@@ -2410,7 +3321,7 @@ export interface Functions {
   kmip_async_pool_cancel(poolPointer: Memory, user: Memory): number;
   kmip_async_pool_size(poolPointer: Memory): number;
   kmip_async_pool_idle(poolPointer: Memory): number;
-  kmip_async_pool_copy_tls_detail(poolPointer: Memory, detail: number): Pointer | null;
+  kmip_async_pool_copy_tls_details(poolPointer: Memory, version: Memory, cipherSuite: Memory, group: Memory): boolean;
   kmip_async_pool_in_use(poolPointer: Memory): number;
   kmip_async_pool_add_credential(poolPointer: Memory, credential: Memory, error: Memory): number;
   kmip_async_pool_remove_credential(poolPointer: Memory, credential: Memory, removed: Memory, error: Memory): number;
@@ -2427,6 +3338,7 @@ export interface Functions {
   kmip_async_send(poolPointer: Memory, operation: number, request: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_with(poolPointer: Memory, operation: number, request: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_send_raw(poolPointer: Memory, operation: number, request: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_send_operation(poolPointer: Memory, operation: number, payload: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_async_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_async_retire(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, state: number, completion: Memory, user: Memory, error: Memory): number;
@@ -2563,21 +3475,31 @@ export interface Functions {
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_error_get_values: '1.4.0',
+  kmip_message_length: '1.4.0',
   kmip_item_decode_with: '1.4.0',
   kmip_item_describe_naming: '1.4.0',
   kmip_openssl_version: '1.1.0',
+  kmip_type_to_item: '1.4.0',
+  kmip_type_from_item: '1.4.0',
+  kmip_type_free: '1.4.0',
   kmip_pool_in_use: '1.2.0',
   kmip_vendor_tag_count: '1.4.0',
   kmip_vendor_tag_at: '1.4.0',
   kmip_vendor_value_count: '1.4.0',
   kmip_vendor_value_at: '1.4.0',
+  kmip_from_poll: '1.4.0',
+  kmip_send_operation: '1.4.0',
+  kmip_batch_set_any_order: '1.4.0',
+  kmip_batch_add_operation: '1.4.0',
+  kmip_batch_set_extensions: '1.4.0',
+  kmip_batch_get_payload: '1.4.0',
   kmip_async_pool_new: 'async',
   kmip_async_pool_version: 'async',
   kmip_async_pool_in_flight: 'async',
   kmip_async_pool_cancel: 'async 1.4.0',
   kmip_async_pool_size: 'async',
   kmip_async_pool_idle: 'async',
-  kmip_async_pool_copy_tls_detail: 'async 1.4.0',
+  kmip_async_pool_copy_tls_details: 'async 1.4.0',
   kmip_async_pool_in_use: 'async 1.2.0',
   kmip_async_pool_add_credential: 'async',
   kmip_async_pool_remove_credential: 'async',
@@ -2594,6 +3516,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_send: 'async',
   kmip_async_send_with: 'async',
   kmip_async_send_raw: 'async',
+  kmip_async_send_operation: 'async 1.4.0',
   kmip_async_request_validate: 'async',
   kmip_async_request_preview: 'async',
   kmip_async_retire: 'async',

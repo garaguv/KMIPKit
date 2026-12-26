@@ -220,6 +220,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_item_encode_naming(nint item, uint encodingNumber, nint names, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_message_length(nint header, nuint len, nuint maxMessageSize, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_decode_naming(uint encodingNumber, nint data, nuint len, nint names, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
@@ -310,6 +313,15 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_item_cosmian_certificate_attributes(nint attributes);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_type_to_item(uint structureType, nint structure, nint item, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_type_from_item(uint structureType, nint item, nint structure, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_type_free(uint structureType, nint structure);
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_attributes_new();
@@ -546,6 +558,12 @@ internal static unsafe partial class Native
     internal static partial uint kmip_send_raw(nint client, uint operation, nint request, nint call, nint payload, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_from_poll(nint polled, uint operation, nint response, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_send_operation(nint client, uint operation, nint payload, nint call, nint responsePayload, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_request_validate(nint client, uint operation, nint request, nint call, nint error);
 
     [LibraryImport(LibraryName)]
@@ -567,19 +585,31 @@ internal static unsafe partial class Native
     internal static partial uint kmip_batch_set_asynchronous(nint batchPointer, uint indicator, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_set_any_order(nint batchPointer, [MarshalAs(UnmanagedType.U1)] bool anyOrder, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_set_call(nint batchPointer, nint call, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_add(nint batchPointer, uint operation, nint request, nint receipt, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_add_operation(nint batchPointer, uint operation, nint payload, nint receipt, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_set_ephemeral(nint batchPointer, nuint receipt, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_set_extensions(nint batchPointer, nuint receipt, nint extensions, nuint count, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_send(nint batchPointer, nint results, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_get(nint resultsPointer, nuint receipt, uint operation, nint response, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_get_payload(nint resultsPointer, nuint receipt, nint payload, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_batch_results_count(nint resultsPointer);
@@ -609,7 +639,8 @@ internal static unsafe partial class Native
     internal static partial nuint kmip_async_pool_idle(nint poolPointer);
 
     [LibraryImport(LibraryName)]
-    internal static partial nint kmip_async_pool_copy_tls_detail(nint poolPointer, uint detail);
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_async_pool_copy_tls_details(nint poolPointer, nint version, nint cipherSuite, nint group);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_in_use(nint poolPointer);
@@ -658,6 +689,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_send_raw(nint poolPointer, uint operation, nint request, nint call, nint completion, nint user, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_send_operation(nint poolPointer, uint operation, nint payload, nint call, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_request_validate(nint poolPointer, uint operation, nint request, nint call, nint error);
@@ -1121,6 +1155,7 @@ internal static unsafe partial class Native
         "kmip_item_encode",
         "kmip_item_decode",
         "kmip_item_encode_naming",
+        "kmip_message_length",
         "kmip_item_decode_naming",
         "kmip_item_decode_with",
         "kmip_item_describe_naming",
@@ -1151,6 +1186,9 @@ internal static unsafe partial class Native
         "kmip_item_get_protocol_version",
         "kmip_version_name",
         "kmip_item_cosmian_certificate_attributes",
+        "kmip_type_to_item",
+        "kmip_type_from_item",
+        "kmip_type_free",
         "kmip_attributes_new",
         "kmip_attributes_free",
         "kmip_attributes_add_integer",
@@ -1224,6 +1262,8 @@ internal static unsafe partial class Native
         "kmip_send",
         "kmip_send_with",
         "kmip_send_raw",
+        "kmip_from_poll",
+        "kmip_send_operation",
         "kmip_request_validate",
         "kmip_request_preview",
         "kmip_response_free",
@@ -1231,11 +1271,15 @@ internal static unsafe partial class Native
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
         "kmip_batch_set_asynchronous",
+        "kmip_batch_set_any_order",
         "kmip_batch_set_call",
         "kmip_batch_add",
+        "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
+        "kmip_batch_set_extensions",
         "kmip_batch_send",
         "kmip_batch_get",
+        "kmip_batch_get_payload",
         "kmip_batch_results_count",
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
@@ -1245,7 +1289,7 @@ internal static unsafe partial class Native
         "kmip_async_pool_cancel",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
-        "kmip_async_pool_copy_tls_detail",
+        "kmip_async_pool_copy_tls_details",
         "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
@@ -1262,6 +1306,7 @@ internal static unsafe partial class Native
         "kmip_async_send",
         "kmip_async_send_with",
         "kmip_async_send_raw",
+        "kmip_async_send_operation",
         "kmip_async_request_validate",
         "kmip_async_request_preview",
         "kmip_async_retire",
@@ -1402,7 +1447,7 @@ internal static unsafe partial class Native
         ("kmip_async_pool_cancel", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
-        ("kmip_async_pool_copy_tls_detail", "async"),
+        ("kmip_async_pool_copy_tls_details", "async"),
         ("kmip_async_pool_in_use", "async"),
         ("kmip_async_pool_add_credential", "async"),
         ("kmip_async_pool_remove_credential", "async"),
@@ -1419,6 +1464,7 @@ internal static unsafe partial class Native
         ("kmip_async_send", "async"),
         ("kmip_async_send_with", "async"),
         ("kmip_async_send_raw", "async"),
+        ("kmip_async_send_operation", "async"),
         ("kmip_async_request_validate", "async"),
         ("kmip_async_request_preview", "async"),
         ("kmip_async_retire", "async"),

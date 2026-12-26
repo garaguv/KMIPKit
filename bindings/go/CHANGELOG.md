@@ -18,8 +18,48 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Deprecated
+
+- No identifier (`ID{}`, `TextID("")`) in a request that a constructor makes. It is
+  sent as before, with a warning in the log (`log/slog`): in a batch the server takes
+  the object of the request before. The next MAJOR refuses it. Write
+  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
+
 ### Fixed
 
+- What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
+  on`. It was dropped.
+- A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
+  object, as the documentation says. Closing one freed what the other went on
+  using, and freed again.
+- A copy of a `SigningKey` or of a `JWSKey` (`other := *key`) keeps the native key. It
+  was freed with the original, when that was collected, and the copy went on using it.
+- A `Pool` that `NewPool` did not make (`&Pool{}`) is a closed one, as an `AsyncPool` is:
+  its `Close`, `Acquire`, `Idle` and `InUse` panicked.
+- The `String` of a copy of a `Pending` says how the request went: it could wait for ever.
+- The `Decrypter` of a `SigningKey` sends a nil ciphertext as an empty *Data*, and
+  refuses a key whose private identifier is empty (`StatusConfiguration`). It sent
+  neither, and with no identifier the server uses the last key of the connection.
+- A call of a `Client`, a `Connection` or an `AsyncPool` could, very rarely, be
+  taken for one made in a function of the same object, and fail with
+  `StatusInvalidArgument`: when its goroutine moved to the thread that such a
+  function had just left.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed. With the shared library 1.4.0.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+  With the shared library 1.4.0.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems. With the shared library 1.4.0.
+- `SetTrace(nil)` removes the trace in the library as well: an empty one stayed there, for
+  which the text of every exchange was still made. With the shared library 1.4.0.
+- `client.TLSDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `false`, because no connection is open
+  between requests. With the shared library 1.4.0.
 - `Close` and the settings of an `Envelope`, called from one of its own streams or from
   another function that its call calls (a trace), are an error of kind
   `StatusInvalidArgument`, as those of a `Client` are: they waited for ever. And a
@@ -31,9 +71,48 @@ its shared library: the notes of each release say which release of
   taken for an *Active* one. With the shared library 1.4.0.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both. With the shared library 1.4.0.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same. With
+  the shared library 1.4.0.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md). With the shared
+  library 1.4.0.
 
 ### Added
 
+- `PollResponse.Into(&response)`: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/go/operations/poll.md](../../docs/go/operations/poll.md#basic-example)).
+- `Client.SendOperation`, `AsyncPool.SendOperation`, `AsyncPool.GoOperation`
+  and `Batch.AddOperation`: an operation of a vendor (`0x80000000` to
+  `0x8FFFFFFF`) by its number and the fields of its payload
+  ([vendors](../../docs/go/vendors.md#operations-of-a-vendor)).
+- `HeaderFields`, in `Options`, `CallOptions` and `Batch`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/go/settings.md#the-fields-of-the-request-header)).
+- `Batch.AnyOrder`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
+- `Batch.Extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `CallOptions.Extensions` gives them to one sent alone.
+- `ErrClosed`: what `errors.Is` finds in the error of an object used after its
+  `Close`.
+- `TransferOptions.OnlyThese`: `Only` is the whole list, even if it is empty. Without
+  it a `nil` list still moves all the client can see.
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
+  no tag
+  ([docs/go/requests.md](../../docs/go/requests.md#every-attribute-by-its-name)).
+- A struct for each structure of KMIP (`UsageLimits`, `KeyWrappingSpecification`,
+  `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys, every credential...), with a
+  field for each of its own. `ToItem` makes the item a request takes, and says why when it
+  cannot; `FromItem` reads the one of a response. Those there were have both too, and
+  `KeyBlock` has fields for a key that is wrapped or transparent.
 - `Options.Credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
@@ -59,11 +138,25 @@ its shared library: the notes of each release say which release of
   ([docs/go/server-requests.md](../../docs/go/server-requests.md)).
 - `Pending.Cancel`, and `StatusCancelled`: a request given with `Go`, `GoRaw` or `GoBatch` can be
   abandoned.
+- A `Transport` may carry JSON or XML (`Encoding`), say its TLS details
+  (`TLSDetails`) and limit one exchange (`LimitNextExchange`), and one that is a `Responder` carries
+  the requests of the server for `Client.Serve`. They need kmipkit_c 1.4.0.
+- `MessageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
+- `Event.Context`: the `context.Context` of the call an event is of, for a client, a pool and
+  an `AsyncPool`; and `Client.WithContext`, `Pool.WithContext`, `AsyncPool.WithContext` and
+  `SigningKey.WithContext`, a view whose calls have a context, for what takes a client and no
+  `ctx` (an `Envelope`, `Transfer`). `Record` of the module `otel` makes the span of each call under
+  that of its context. It had no parent
+  ([docs/go/telemetry.md](../../docs/go/telemetry.md#the-parent-of-a-span)).
 
 ### Changed
 
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
-  closed. It went on, and only its answer was dropped.
+  closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
+  stops where it is: the object may be left revoked, or deactivated, and not destroyed.
 
 ## [1.3.0] - 2026-12-24
 

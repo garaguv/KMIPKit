@@ -11,6 +11,7 @@ import socket
 import threading
 import time
 from collections.abc import Iterator
+from typing import Any, cast
 
 import pytest
 
@@ -23,6 +24,7 @@ from kmipkit import (
     Client,
     Event,
     Handler,
+    HeaderFields,
     Id,
     Item,
     Listener,
@@ -34,6 +36,7 @@ from kmipkit import (
 )
 from kmipkit.constants import (
     AsynchronousIndicator,
+    AttestationType,
     BatchErrorContinuationOption,
     CryptographicAlgorithm,
     Encoding,
@@ -41,6 +44,7 @@ from kmipkit.constants import (
     ItemType,
     KeyFormatType,
     ObjectType,
+    Operation,
     PutFunction,
     QueryFunction,
     ResultReason,
@@ -48,6 +52,7 @@ from kmipkit.constants import (
     State,
     Status,
     Tag,
+    TimeStamp,
     TlsVersion,
     UnreadableAttributes,
     Version,
@@ -59,6 +64,7 @@ from kmipkit.operations import (
     QueryRequest,
     QueryResponse,
 )
+from kmipkit.structures import MessageExtension
 
 from .conftest import Servers
 from .test_exchange import TRICKLE, Relay
@@ -136,11 +142,11 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
     assert client.send(request, call).unique_identifier == key
 
     # An attribute of a later version is refused, unless it is given raw.
-    checked = Attributes().add_item(Item.text(Tag.ROTATE_NAME, "next"))
+    checked = Attributes().add_item(Item.text(Tag.CERTIFICATE_SUBJECT_DN, "x"))
     create = operations.CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=checked)
     with pytest.raises(kmipkit.InvalidRequest):
         client.validate_request(create)
-    create.attributes = Attributes().add_raw(Item.text(Tag.ROTATE_NAME, "next"))
+    create.attributes = Attributes().add_raw(Item.text(Tag.CERTIFICATE_SUBJECT_DN, "x"))
     client.validate_request(create)
 
     # A value of a later version, unless the call says to send it as given.
@@ -181,6 +187,16 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
 
     assert client.destroy(unique_identifier=key).unique_identifier == key
     assert servers.stored() == 0
+
+
+def test_a_list_can_be_used_after_an_attribute_was_refused(client: Client) -> None:
+    """The program was told by the exception, and the list stays as it was."""
+    attributes = aes_attributes("refused")
+    with pytest.raises(ValueError, match="not a tag"):
+        attributes.add_text(0x12, "a")
+    attributes.add_text(Tag.OBJECT_GROUP, "payments")
+    created = client.create(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes)
+    client.destroy(unique_identifier=created.unique_identifier)
 
 
 def test_kmip_3_0_over_https_in_json(servers: Servers) -> None:
@@ -454,6 +470,99 @@ class LoopBack:
 
     def close(self) -> None:
         self.closed += 1
+
+
+class Written(LoopBack):
+    """The same in an encoding, with what it says of itself."""
+
+    tls_details = kmipkit.TlsDetails("TLSv1.3", None, "X25519MLKEM768")
+
+    def __init__(self, encoding: Encoding) -> None:
+        super().__init__(Handler())
+        self.encoding = encoding
+        self.last = b""
+
+    def to_ttlv(self, message: bytes) -> bytes:
+        return Item.decode(message, self.encoding).encode()
+
+    def exchange(self, request: bytes) -> bytes:
+        self.last = request
+        return Item.decode(super().exchange(self.to_ttlv(request))).encode(self.encoding)
+
+
+class Whole(Written):
+    """The same, which can do the rest too."""
+
+    def __init__(self, encoding: Encoding, to_come: int, broken: str = "") -> None:
+        super().__init__(encoding)
+        self.to_come = to_come
+        self.broken = broken
+        self.limits: list[int] = []
+        self.replies: list[bytes] = []
+
+    def limit_next_exchange(self, timeout_ms: int) -> bool:
+        self.limits.append(timeout_ms)
+        return True
+
+    def receive(self) -> bytes | None:
+        # What the client sent last, as if the server sent it; then, the end.
+        self.to_come -= 1
+        return self.last if self.to_come >= 0 else None
+
+    def reply(self, response: bytes) -> None:
+        if self.broken:
+            raise OSError(self.broken)
+        self.replies.append(self.to_ttlv(response))
+
+
+@pytest.mark.parametrize(
+    ("encoding", "first"),
+    [(Encoding.TTLV, b"B"), (Encoding.JSON, b"{"), (Encoding.XML, b"<")],
+)
+def test_a_transport_in_each_encoding(encoding: Encoding, first: bytes) -> None:
+    written = Written(encoding)
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    with Client.over(written, Version.V2_1) as client:
+        client.send(query)
+        assert written.last.startswith(first)
+        assert client.tls_details == Written.tls_details
+        # One that says no more can do neither.
+        with pytest.raises(kmipkit.ConfigurationError):
+            client.send(query, Call(exchange_timeout_ms=1000))
+        with pytest.raises(kmipkit.ConfigurationError):
+            client.serve(Handler())
+    whole = Whole(encoding, 2)
+    with Client.over(whole, Version.V2_1) as client:
+        client.send(query, Call(exchange_timeout_ms=1500))
+        client.send(query, Call(exchange_timeout_ms=-1))
+        assert whole.limits == [1500, -1]
+        assert client.serve(Handler()) == ServeEnd.CLOSED
+        assert len(whole.replies) == 2
+    broken = Whole(encoding, 1, "the tunnel is down")
+    with (
+        Client.over(broken, Version.V2_1) as client,
+        pytest.raises(kmipkit.ConnectionFailure, match="the tunnel is down"),
+    ):
+        client.serve(Handler())
+
+
+def test_an_asynchronous_transport_in_json() -> None:
+    written = Written(Encoding.JSON)
+
+    class Carried:
+        encoding = written.encoding
+        tls_details = written.tls_details
+
+        async def exchange(self, request: bytes) -> bytes:
+            return written.exchange(request)
+
+    async def ask() -> None:
+        async with await kmipkit.AsyncPool.over(Carried(), Version.V2_1) as pool:
+            await pool.send(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
+            assert pool.tls_details == Written.tls_details
+
+    asyncio.run(ask())
+    assert written.last.startswith(b"{")
 
 
 class Broken:
@@ -763,6 +872,159 @@ def test_the_client_correlation_value_arrives() -> None:
     assert b"order-5678" in sent[2]
 
 
+def value_of(structure: Item, tag: int) -> object:
+    child = structure.child(tag)
+    return None if child is None else child.value
+
+
+def test_the_fields_of_the_header_a_program_says_arrive() -> None:
+    sent: list[Item] = []
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            header = Item.decode(request).child(Tag.REQUEST_HEADER)
+            assert header is not None
+            sent.append(header)
+            return super().exchange(request)
+
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    fields = HeaderFields(
+        maximum_response_size=4096,
+        attestation_capable=False,
+        attestation_types=[AttestationType.TPM_QUOTE, AttestationType.SAML_ASSERTION],
+        server_correlation_value="answer-1",
+        time_stamp=TimeStamp.AT,
+        time_stamp_at=7,
+    )
+    batch = Batch(header_fields=fields, any_order=True)
+    batch.add(query)
+    with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        client.send(query)
+        client.send(query, call=Call(header_fields=fields))
+        client.send_batch(batch)
+    for tag in (Tag.MAXIMUM_RESPONSE_SIZE, Tag.TIME_STAMP, Tag.BATCH_ORDER_OPTION):
+        assert sent[0].child(tag) is None
+    for header in sent[1:]:
+        assert value_of(header, Tag.MAXIMUM_RESPONSE_SIZE) == 4096
+        assert value_of(header, Tag.ATTESTATION_CAPABLE_INDICATOR) is False
+        types = [each.value for each in header if each.tag == Tag.ATTESTATION_TYPE]
+        assert types == [AttestationType.TPM_QUOTE, AttestationType.SAML_ASSERTION]
+        assert value_of(header, Tag.SERVER_CORRELATION_VALUE) == "answer-1"
+        time_stamp = header.child(Tag.TIME_STAMP)
+        assert time_stamp is not None
+        assert time_stamp.type == ItemType.DATE_TIME
+    assert sent[1].child(Tag.BATCH_ORDER_OPTION) is None
+    assert value_of(sent[2], Tag.BATCH_ORDER_OPTION) is False
+
+    with Client.over(LoopBack(Handler()), Version.V3_0) as client:
+        with pytest.raises(kmipkit.InvalidRequest):
+            client.send_batch(batch)  # 3.0 has no Batch Order Option
+        with pytest.raises(kmipkit.KmipError, match="Maximum Response Size"):
+            client.send(query, call=Call(header_fields=HeaderFields(maximum_response_size=-1)))
+        with pytest.raises(TypeError, match=r"Call\.header_fields"):
+            client.send(query, call=Call(header_fields=cast(Any, {"time_stamp": 1})))
+
+
+VENDOR_OPERATION = 0x8000_0001
+"""The one of a vendor the server of the tests has: it answers its payload."""
+
+
+def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
+    sent: list[Item] = []
+
+    def field(value: int) -> Item:
+        return Item.integer(0x54FFFF, value)
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(Item.decode(request))
+            return super().exchange(request)
+
+    class Extended(Handler):
+        def on_query(
+            self, request: QueryRequest, version: int, response: QueryResponse
+        ) -> QueryResponse | None:
+            return dataclasses.replace(response, extensions=(field(9),))
+
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    batch = Batch()
+    first = batch.add(query)
+    second = batch.add(query)
+    asked = batch.add_operation(VENDOR_OPERATION, [Item.text(Tag.COMMENT, "hello")])
+    batch.extensions(second, [field(1), field(2)])
+    batch.extensions(second, [field(3)])  # Added after those of before.
+    batch.extensions(asked, [field(4)])
+    batch.ephemeral(asked)
+    with pytest.raises(ValueError, match="receipt"):
+        batch.extensions(Batch().add(query), [field(5)])
+    with pytest.raises(TypeError, match="extensions"):
+        batch.extensions(first, cast(Any, None))
+    with pytest.raises(TypeError, match="extensions"):
+        batch.extensions(first, cast(Any, [None]))
+    with Client.over(Keeping(Extended()), Version.V2_1) as client:
+        results = client.send_batch(batch)
+    # Those of a response are read there too.
+    assert [each.value for each in results.get(first).extensions] == [9]
+    items = [each for each in sent[0] if each.tag == Tag.BATCH_ITEM]
+    payloads = [each.child(Tag.REQUEST_PAYLOAD) for each in items]
+    fields = [
+        [each.value for each in payload or () if each.tag == 0x54FFFF] for payload in payloads
+    ]
+    assert fields == [[], [1, 2, 3], [4]]
+    assert [each.tag for each in payloads[2] or ()] == [Tag.COMMENT, 0x54FFFF]
+    assert items[2].child(Tag.EPHEMERAL) is not None
+
+
+def test_an_operation_of_a_vendor(servers: Servers) -> None:
+    hello = Item.text(Tag.COMMENT, "hello")
+    small = HeaderFields(maximum_response_size=64)
+    with Client(options(servers)) as client:
+        answer = client.send_operation(VENDOR_OPERATION, [hello])
+        assert answer.tag == Tag.RESPONSE_PAYLOAD
+        assert value_of(answer, Tag.COMMENT) == "hello"
+        assert len(client.send_operation(VENDOR_OPERATION)) == 0
+        with pytest.raises(kmipkit.InvalidRequest):
+            client.send_operation(Operation.GET)
+        with pytest.raises(TypeError, match="payload"):
+            client.send_operation(VENDOR_OPERATION, cast(Any, ["hello"]))
+        with pytest.raises(TypeError, match="payload"):
+            client.send_operation(VENDOR_OPERATION, cast(Any, None))
+        with pytest.raises(kmipkit.ServerError) as refused:
+            client.send_operation(0x8000_0002)
+        assert refused.value.result_reason == ResultReason.OPERATION_NOT_SUPPORTED
+        with pytest.raises(kmipkit.ServerError) as refused:
+            client.send_operation(VENDOR_OPERATION, [hello], Call(header_fields=small))
+        assert refused.value.result_reason == ResultReason.RESPONSE_TOO_LARGE
+
+        batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
+        first = batch.add_operation(VENDOR_OPERATION, [hello])
+        unknown = batch.add_operation(0x8000_0002)
+        found = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+        results = client.send_batch(batch)
+        assert value_of(results.get(first), Tag.COMMENT) == "hello"
+        assert isinstance(results.error(unknown), kmipkit.ServerError)
+        assert results.get(found).operations
+
+    # What the connection says, a call says over it.
+    large = Call(header_fields=HeaderFields(maximum_response_size=100_000))
+    with Client(options(servers, header_fields=small)) as client:
+        with pytest.raises(kmipkit.ServerError):
+            client.send_operation(VENDOR_OPERATION, [hello])
+        client.send_operation(VENDOR_OPERATION, [hello], large)
+
+    async def run() -> None:
+        async with await AsyncPool.connect(options(servers), 2) as pool:
+            answer = await pool.send_operation(VENDOR_OPERATION, [hello])
+            assert value_of(answer, Tag.COMMENT) == "hello"
+            with pytest.raises(kmipkit.InvalidRequest):
+                await pool.send_operation(Operation.GET)
+            batch = Batch()
+            asked = batch.add_operation(VENDOR_OPERATION, [hello])
+            assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"
+
+    asyncio.run(run())
+
+
 def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers) -> None:
     received = Received()
     timeouts: list[int] = []
@@ -1061,3 +1323,96 @@ def test_a_credential_of_any_type_in_the_options(servers: Servers) -> None:
         Client(wrong)
     with pytest.raises(TypeError, match=r"Options\.credentials"):
         Client(options(servers, credentials=["alice"]))
+
+
+def test_message_length() -> None:
+    header = bytes.fromhex("42007b0100000010") + b"B"
+    assert kmipkit.message_length(header) == kmipkit.message_length(header, 24) == 24
+    for wrong, limit in ((header, 23), (header[:7], 0), (bytes.fromhex("42007b0200000004"), 0)):
+        with pytest.raises(kmipkit.KmipError):
+            kmipkit.message_length(wrong, limit)
+
+
+def test_message_length_erases_its_copy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from kmipkit import _convert
+
+    given: list[Any] = []
+
+    class Watched(_convert.Keep):
+        def wipe(self) -> None:
+            given.extend(self.secrets)
+            super().wipe()
+
+    monkeypatch.setattr(_convert, "Keep", Watched)
+    message = bytes.fromhex("42007b0100000010") + b"a password"
+    assert kmipkit.message_length(message) == 24
+    with pytest.raises(kmipkit.KmipError):
+        kmipkit.message_length(message, 8)
+    assert [bytes(copy) for copy in given] == [bytes(len(copy)) for copy in given]
+    assert [len(copy) >= len(message) for copy in given] == [True, True]
+
+
+def extended(vendor: str, critical: bool) -> bytes:
+    """A *Discover Versions* of a server with two extensions: one of "acme"
+    and one of `vendor`."""
+
+    def extension(name: str, critical: bool) -> Item:
+        return Item.structure(
+            Tag.MESSAGE_EXTENSION,
+            Item.text(Tag.VENDOR_IDENTIFICATION, name),
+            Item.boolean(Tag.CRITICALITY_INDICATOR, critical),
+            Item.structure(Tag.VENDOR_EXTENSION, Item.text(Tag.COMMENT, "ticket")),
+        )
+
+    return Item.structure(
+        Tag.REQUEST_MESSAGE,
+        Item.structure(
+            Tag.REQUEST_HEADER,
+            Item.protocol_version(Version.V2_1),
+            Item.integer(Tag.BATCH_COUNT, 1),
+        ),
+        Item.structure(
+            Tag.BATCH_ITEM,
+            Item.enumeration(Tag.OPERATION, Operation.DISCOVER_VERSIONS),
+            Item.structure(Tag.REQUEST_PAYLOAD),
+            extension("acme", True),
+            extension(vendor, critical),
+        ),
+    ).encode()
+
+
+def test_message_extensions_of_the_server() -> None:
+    class Acme(Handler):
+        def __init__(self) -> None:
+            self.asked: list[tuple[int, Version]] = []
+
+        def on_message_extension(
+            self, operation: int, extension: MessageExtension, version: Version
+        ) -> MessageExtension | None:
+            self.asked.append((operation, version))
+            if extension.vendor_identification == "broken":
+                raise RuntimeError("a secret of the program")
+            if extension.vendor_identification != "acme":
+                raise Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
+            return extension
+
+    def answered(handler: Handler, vendor: str, critical: bool) -> tuple[int | None, list[Item]]:
+        response, _role = kmipkit.respond(handler, extended(vendor, critical))
+        item = Item.decode(response).child(Tag.BATCH_ITEM)
+        assert item is not None
+        reason = item.child(Tag.RESULT_REASON)
+        extensions = item.children(Tag.MESSAGE_EXTENSION)
+        return (None if reason is None else reason.get_enumeration()), extensions
+
+    acme = Acme()
+    reason, extensions = answered(acme, "other", False)
+    assert reason is None
+    assert acme.asked == [(Operation.DISCOVER_VERSIONS, Version.V2_1)] * 2
+    assert [text and text.get_text() for text in (e.find(Tag.COMMENT) for e in extensions)] == [
+        "ticket"
+    ]
+    # One it does not understand and is critical refuses the message; so does a failure.
+    assert answered(acme, "other", True) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])
+    assert answered(acme, "broken", False) == (ResultReason.GENERAL_FAILURE, [])
+    # Without the method none is understood, and that of "acme" is critical.
+    assert answered(Handler(), "other", False) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])

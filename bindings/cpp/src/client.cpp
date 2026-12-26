@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <cstring>
@@ -19,11 +20,13 @@ DestroyResponse from_c(const kmip_destroy_response& c);
 
 namespace {
 
+// `user` of each is the `ClientState`, whose handle the library frees before its transport goes.
+
 extern "C" void transport_exchange_trampoline(
     void* user, const std::uint8_t* data, std::size_t len, kmip_reply* reply) {
-    auto* transport = static_cast<CustomTransport*>(user);
+    const auto* client = static_cast<detail::ClientState*>(user);
     try {
-        auto response = transport->exchange(std::span<const std::uint8_t>(data, len));
+        auto response = client->transport->exchange(std::span<const std::uint8_t>(data, len));
         kmip_reply_set(reply, detail::address(response), response.size());
         secure_erase(response);
     } catch (const std::exception& ex) {
@@ -33,8 +36,43 @@ extern "C" void transport_exchange_trampoline(
     }
 }
 
+extern "C" bool transport_limit_trampoline(void* user, std::int64_t timeout_ms) {
+    try {
+        return static_cast<detail::ClientState*>(user)->transport->limit_next_exchange(
+            std::chrono::milliseconds(timeout_ms));
+    } catch (...) {
+        return false;
+    }
+}
+
+extern "C" void transport_receive_trampoline(void* user, kmip_reply* reply) {
+    try {
+        auto request = static_cast<detail::ClientState*>(user)->responder->receive();
+        if (request) {
+            kmip_reply_set(reply, detail::address(*request), request->size());
+            secure_erase(*request);
+        }
+    } catch (const std::exception& ex) {
+        kmip_reply_fail(reply, ex.what());
+    } catch (...) {
+        kmip_reply_fail(reply, "the responder threw an unknown exception");
+    }
+}
+
+extern "C" void transport_reply_trampoline(
+    void* user, const std::uint8_t* data, std::size_t len, kmip_reply* failure) {
+    try {
+        static_cast<detail::ClientState*>(user)->responder->reply(
+            std::span<const std::uint8_t>(data, len));
+    } catch (const std::exception& ex) {
+        kmip_reply_fail(failure, ex.what());
+    } catch (...) {
+        kmip_reply_fail(failure, "the responder threw an unknown exception");
+    }
+}
+
 extern "C" void transport_close_trampoline(void* user) {
-    static_cast<CustomTransport*>(user)->close();
+    static_cast<detail::ClientState*>(user)->transport->close();
 }
 
 } // namespace
@@ -100,16 +138,24 @@ Client Client::connect(const ClientOptions& options) {
 Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Version> version) {
     check_abi();
     if (!transport) {
-        throw LibraryError(ErrorKind::InvalidArgument, "CustomTransport must not be null");
+        throw InvalidArgumentError("CustomTransport must not be null");
     }
     auto state = std::make_shared<detail::ClientState>();
     state->transport = std::move(transport);
 
     kmip_transport c_transport = {};
     c_transport.size = sizeof(c_transport);
-    c_transport.user = state->transport.get();
+    c_transport.user = state.get();
     c_transport.exchange = &transport_exchange_trampoline;
     c_transport.close = &transport_close_trampoline;
+    detail::Arena arena;
+    detail::say_carried(c_transport, *state->transport, arena);
+    c_transport.limit_next_exchange = &transport_limit_trampoline;
+    state->responder = state->transport->responder();
+    if (state->responder != nullptr) {
+        c_transport.receive = &transport_receive_trampoline;
+        c_transport.reply = &transport_reply_trampoline;
+    }
 
     kmip_client* client = nullptr;
     kmip_error* err = nullptr;
@@ -206,7 +252,9 @@ std::optional<TlsDetails> Client::tls_details() const {
     const detail::Use use(state_);
     auto* c = use.handle();
     return detail::tls_details(
-        [c](std::uint32_t which) { return kmip_client_copy_tls_detail(c, which); });
+        {kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_VERSION),
+         kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_CIPHER_SUITE),
+         kmip_client_copy_tls_detail(c, KMIP_TLS_DETAIL_GROUP)});
 }
 
 void Client::add_credential(const Item& credential) {
@@ -323,6 +371,21 @@ Item Client::send_raw_c(std::uint32_t op, const void* c_request, const CallOptio
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
+    return detail::get_item(raw_item);
+}
+
+Item Client::send_operation(
+    std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call) {
+    auto function = KMIPKIT_C(kmip_send_operation);
+    const detail::Use use(state_);
+    auto* c = use.handle();
+    detail::Arena arena;
+    kmip_item* raw_item = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = function(
+        c, operation, arena.vendor_payload(payload), arena.call_options(call), &raw_item, &err);
+    const detail::ItemPtr owned(raw_item);
+    detail::check(st, &err);
     return detail::get_item(raw_item);
 }
 

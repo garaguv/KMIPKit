@@ -65,6 +65,7 @@ from kmipkit_agility import (
     Mode,
     Policy,
     PolicyTag,
+    PublishedPolicy,
     SigningKey,
     Source,
     Store,
@@ -208,6 +209,8 @@ def test_what_is_inside_a_recipe() -> None:
         key = policy.recipe("payments-dek")
         pair = policy.recipe("payments-signing")
         assert policy.recipe("other") is None
+    with pytest.raises(ValueError, match="closed"):  # Not None: closed, it has none to say.
+        policy.recipe("other")
     assert key is not None and pair is not None
     assert key.name == "payments-dek" and key.rotate_every == timedelta(days=90)
     assert isinstance(key.makes, CreateRequest)
@@ -219,6 +222,13 @@ def test_what_is_inside_a_recipe() -> None:
     ]
     assert key.makes.attributes[1].value == 256
     assert pair.rotate_every is None
+    # A time that a timedelta cannot hold is not said as another, nor an OverflowError.
+    with (
+        Policy.from_yaml(text.replace("90 days", "4000000000 days")) as slow,
+        pytest.raises(AgilityError, match="does not fit") as longest,
+    ):
+        slow.recipe("payments-dek")
+    assert longest.value.status == agility.INVALID_POLICY
     assert isinstance(pair.makes, CreateKeyPairRequest)
     for attributes, mask in (
         (pair.makes.private_key_attributes, CryptographicUsageMask.SIGN),
@@ -506,6 +516,7 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         version = central.status()["policies"][0]["version"]
         applied = Delivery("payments", version, DeliveryAnswer.APPLIED, None)
         assert client_of(central, lambda client: applied in client.deliveries).listening
+        assert central.policies() == [PublishedPolicy("payments", version)]
 
         with pytest.raises(AgilityError) as failed:
             agility.deprecate(tmp_path, "nothing")
@@ -941,6 +952,29 @@ def test_a_profile_is_loaded_into_the_agility_library(server: Server) -> None:
     with pytest.raises(AgilityError) as refused:
         agility.load_profile_text("format: 1\nnothing: here\n")
     assert refused.value.status == agility.INVALID_ARGUMENT
+
+
+def test_what_a_listener_raises_is_logged(
+    server: Server, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    def broken(told: object) -> None:
+        raise OSError("of the listener")
+
+    guard = Guard(Policy.from_yaml(POLICY), Mode.WARN)
+    guard.on_finding(broken)
+    with Client(options(server, request_hook=guard.hook)) as client:
+        client.send(aes(128))  # It goes on.
+    guard.close()
+    (tmp_path / "payments.yaml").write_text(POLICY, encoding="utf-8")
+    with Store(Source.folder(tmp_path)) as store:
+        store.on_change(broken)
+        store.guard(Mode.WARN).close()
+    said = [each.message for each in caplog.records if each.name == "kmipkit_agility"]
+    assert said == [
+        "a listener of findings failed; the request goes on",
+        "a listener of changes failed; the store goes on",
+    ]
+    assert all(each.exc_info for each in caplog.records if each.name == "kmipkit_agility")
 
 
 def test_a_listener_that_is_being_changed_is_still_refused(server: Server) -> None:

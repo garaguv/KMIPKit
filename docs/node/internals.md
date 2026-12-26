@@ -10,12 +10,12 @@ to decide whether to trust it. The reasons are in
 |---|---|
 | `native/addon.c` | The addon, in C over Node-API: it opens `kmipkit_c`, calls its functions on the thread of JavaScript or on threads of its own, and brings to JavaScript the functions that the library calls back. It knows nothing of KMIP. |
 | `native/calls.h`, `src/ffi.ts` (and that of `bindings/node-agility`) | Generated from the headers of the two C libraries: how each function is called, and where each field of each structure is |
-| `src/constants.ts`, `src/vendors.ts`, `src/names.ts`, `src/operations.ts` | Generated: tags and enumerations; the vendor extensions; the JavaScript names of what the library names in its messages; the request and response classes and the methods |
+| `src/constants.ts`, `src/vendors.ts`, `src/names.ts`, `src/operations.ts`, `src/types.ts` | Generated: tags and enumerations; the vendor extensions; the JavaScript names of what the library names in its messages; the request and response classes and the methods; the structures by their fields |
 | `src/native.ts` | Finds and loads the library and the addon, and checks the ABI and the functions |
 | `src/values.ts`, `src/convert.ts` | Check each value before it crosses, copy it to memory of the call, erase it after, and turn a C response into its class |
 | `src/life.ts` | When a native object may be freed: the calls in progress, closing, and what was collected without being closed |
 | `src/client.ts`, `src/pool.ts`, `src/batch.ts`, `src/serve.ts` | `Client`, `Pool` and `AsyncPool`, `Batch`, `Listener` and handlers |
-| `src/item.ts`, `src/attributes.ts`, `src/structures.ts` | `Item`, `Attributes`, the structures with named fields |
+| `src/item.ts`, `src/attributes.ts`, `src/structures.ts`, `src/structure.ts` | `Item`, `Attributes`, the functions that make the structures used most, and how those of `src/types.ts` cross |
 | `src/errors.ts`, `src/logs.ts`, `src/telemetry.ts` | What a program is told |
 | `src/envelope.ts`, `src/encrypted.ts` | The envelope and encrypted fields |
 | `src/probe.ts`, `src/profiles.ts` | The probe and the profiles |
@@ -37,6 +37,8 @@ settled.
 The memory of a call on another thread is the addon's, not JavaScript's: a
 worker that is terminated during the call frees its own at once, and the call
 still writes its result. The last call of the worker that ends frees it.
+What the library asked the transport of an `AsyncPool` in that worker, and has
+no answer, fails when the worker ends.
 
 The addon makes a thread when a call needs one and there is none free, and a
 thread without work ends after ten seconds. They are not those of libuv: a

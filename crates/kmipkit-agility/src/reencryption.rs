@@ -429,7 +429,8 @@ impl Guard {
         data: &Encrypted,
         options: &ReencryptOptions,
     ) -> Result<Option<Encrypted>, KeyError> {
-        let (recipe, _) = self.recipe(recipe)?;
+        let policies = self.as_it_is();
+        let (recipe, _) = policies.recipe(recipe)?;
         let only = "and data is re-encrypted under a symmetric key";
         if is_pair(&recipe, only)? {
             return Err(KeyError::Client(Error::Refused(format!(
@@ -437,11 +438,11 @@ impl Guard {
                 recipe.name()
             ))));
         }
-        let against = Against::new(self, client.version());
+        let against = Against::new(&policies, client.version());
         let (key, read) = find(client, name, &against.to_compare_and_use()).await?;
         let who = format!("{key}, named {name:?},");
         let kind = kind_of(&recipe);
-        as_recipe(&read, &recipe, kind, self.tag(), client.version(), &who)?;
+        as_recipe(&read, &recipe, kind, policies.tag(), client.version(), &who)?;
         let dates = [Tag::ProtectStopDate, Tag::DeactivationDate];
         if let Some(tag) = unread(&read, &dates) {
             let tag = tag.name();
@@ -476,7 +477,7 @@ impl Guard {
             rule,
             message,
         } = against.rules_to_use(Operation::Encrypt, kind, &read, parameters)
-            && self.mode() == Mode::Enforce
+            && policies.mode() == Mode::Enforce
         {
             return Err(KeyError::Client(Error::Refused(format!(
                 "{who} does not encrypt so: policy {policy:?}, rule {rule:?}: {message}"

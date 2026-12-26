@@ -204,7 +204,8 @@ kmip_response_free(&response);            /* `block` is gone */
 
 uint32_t format = 0;
 kmip_item_get_enumeration(kmip_item_child(mine, KMIP_TAG_KEY_FORMAT_TYPE), &format);
-printf("key format: %s\n", kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format));
+const char *name = kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format); /* null: a vendor's own */
+printf("key format: %s\n", name != NULL ? name : "?");
 kmip_item_free(mine);
 
 /* The text of an item, two ways. */
@@ -259,7 +260,7 @@ return one:
   `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`,
   `kmip_mask_describe`
 - `kmip_request_preview`, `kmip_async_request_preview`
-- `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_detail`,
+- `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_details`,
   `kmip_connection_peer`, `kmip_listener_address`, `kmip_incoming_peer`
 - `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set`
 

@@ -83,10 +83,11 @@ kmipkit::Secret key_bytes = client.key_bytes(got.object);
 ```
 
 To export a key wrapped under a Key Encryption Key (KEK), set
-`key_wrapping_specification` on `GetRequest` or `ExportRequest` using
-`Structures::key_wrapping_specification(...)`, whose last argument is the KMIP
-version to write it for (`client.version()`; see
-[`wrap_export.cpp`](../../bindings/cpp/examples/wrap_export.cpp)).
+`key_wrapping_specification` on `GetRequest` or `ExportRequest` to the item of a
+[`types::KeyWrappingSpecification`](requests.md#every-structure-of-kmip-by-its-fields)
+(see [`wrap_export.cpp`](../../bindings/cpp/examples/wrap_export.cpp)).
+`Structures::key_wrapping_specification(...)` makes the usual one in one call; its
+last argument is the KMIP version to write it for (`client.version()`).
 
 ## Certificates
 

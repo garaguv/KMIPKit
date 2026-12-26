@@ -453,11 +453,15 @@ int main() {
             auto connecting = std::async(std::launch::async, [&] { return Client::connect(options); });
             auto second = listener.incoming();
             KMIP_CHECK(first->peer().rfind("127.0.0.1:", 0) == 0 && first->peer() != second.peer());
+            KMIP_CHECK(second.is_open());
             auto connection = second.handshake();
             auto peer = connecting.get();
+            KMIP_CHECK(!second.is_open() && first->is_open());
             KMIP_CHECK(connection.is_open() && connection.peer() == second.peer());
             (void)error_of<LibraryError>([&] { (void)second.handshake(); }, ErrorKind::InvalidArgument);
             // Its handshake is never made: closing it ends the wait of the one that connected.
+            first->close();
+            KMIP_CHECK(!first->is_open());
             first.reset();
             bool refused = false;
             try {
@@ -495,6 +499,106 @@ int main() {
             (void)batch.add(query_operations());
             (void)batch.send();
             KMIP_CHECK(has("order-5678"));
+        }},
+        {"the_fields_of_the_header_a_program_says_arrive", [&] {
+            struct Keeping : CustomTransport {
+                explicit Keeping(std::vector<Item>& all) : sent(all) {}
+                std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+                    sent.push_back(*Item::decode(Encoding::Ttlv, request).child(Tag::RequestHeader));
+                    return respond(Handler{}, request).response;
+                }
+                std::vector<Item>& sent;
+            };
+            std::vector<Item> sent;
+            HeaderFields fields{};
+            fields.maximum_response_size = 4096;
+            fields.attestation_capable = false;
+            fields.attestation_types = {spec::AttestationType::TPMQuote};
+            fields.server_correlation_value = "answer-1";
+            fields.time_stamp = TimeStamp::At;
+            fields.time_stamp_at = std::chrono::sys_seconds(std::chrono::seconds(7));
+            CallOptions call{};
+            call.header_fields = fields;
+            {
+                auto client = Client::over(std::make_unique<Keeping>(sent), Version::V2_1);
+                (void)client.query(query_operations());
+                (void)client.send(query_operations(), call);
+                auto batch = client.batch();
+                batch.call_options(call).any_order();
+                (void)batch.add(query_operations());
+                (void)batch.send();
+            }
+            KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+            KMIP_CHECK(sent[0].child(Tag::MaximumResponseSize) == nullptr);
+            KMIP_CHECK(sent[0].child(Tag::TimeStamp) == nullptr);
+            for (std::size_t i = 1; i < 3; ++i) {
+                KMIP_CHECK(sent[i].child(Tag::MaximumResponseSize)->as_integer() == 4096);
+                KMIP_CHECK(sent[i].child(Tag::AttestationCapableIndicator)->as_boolean() == false);
+                KMIP_CHECK(
+                    sent[i].child(Tag::AttestationType)->as_enumeration() ==
+                    spec::to_raw(spec::AttestationType::TPMQuote));
+                KMIP_CHECK(sent[i].child(Tag::ServerCorrelationValue)->as_text() == "answer-1");
+                KMIP_CHECK(sent[i].child(Tag::TimeStamp) != nullptr);
+            }
+            KMIP_CHECK(sent[1].child(Tag::BatchOrderOption) == nullptr);
+            KMIP_CHECK(sent[2].child(Tag::BatchOrderOption)->as_boolean() == false);
+
+            // KMIP 3.0 has no Batch Order Option.
+            auto newer = Client::over(std::make_unique<Keeping>(sent), Version::V3_0);
+            auto refused = newer.batch();
+            (void)refused.any_order().add(query_operations());
+            (void)error_of<InvalidRequestError>(
+                [&] { (void)refused.send(); }, ErrorKind::InvalidRequest);
+            call.header_fields->maximum_response_size = 0;
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)newer.send(query_operations(), call); });
+            KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+        }},
+        {"the_fields_of_a_vendor_go_in_one_request_of_a_batch", [&] {
+            constexpr auto tag = static_cast<Tag>(0x54FFFF);
+            const auto field = [](std::int32_t value) { return Item::integer(tag, value); };
+            struct Whole : CustomTransport {
+                Whole(Handler asked, std::vector<Item>& all) : handler(std::move(asked)), sent(all) {}
+                std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+                    sent.push_back(Item::decode(Encoding::Ttlv, request));
+                    return respond(handler, request).response;
+                }
+                Handler handler;
+                std::vector<Item>& sent;
+            };
+            Handler handler{};
+            handler.on_query = [&](const QueryRequest&, Version, QueryResponse& answer) {
+                answer.info.extensions = {field(9)};
+            };
+            std::vector<Item> sent;
+            auto client = Client::over(std::make_unique<Whole>(handler, sent), Version::V2_1);
+            auto batch = client.batch();
+            auto other = client.batch();
+            const auto first = batch.add(query_operations());
+            const auto second = batch.add(query_operations());
+            const auto asked =
+                batch.add_operation(0x80000001, {Item::text(Tag::Comment, "hello")});
+            // The second time, added after those of before.
+            batch.extensions(second, {field(1), field(2)}).extensions(second, {field(3)});
+            batch.extensions(asked, {field(4)}).ephemeral(asked);
+            const auto stray = other.add(query_operations());
+            (void)error_of<InvalidArgumentError>([&] { batch.extensions(stray, {field(5)}); });
+            const auto results = batch.send();
+            // Those of a response are read there too.
+            KMIP_CHECK(results.get(first).info.extensions == std::vector{field(9)});
+            (void)error_of<ClosedError>([&] { batch.extensions(first, {field(6)}); });
+
+            const auto items = sent.at(0).children_with(Tag::BatchItem);
+            KMIP_CHECK_EQ(items.size(), std::size_t{3});
+            const auto payload = [&](std::size_t i) { return items[i]->child(Tag::RequestPayload); };
+            KMIP_CHECK(payload(0)->children_with(tag).empty());
+            const auto& extended = payload(1)->children();
+            KMIP_CHECK_EQ(extended.size(), payload(0)->children().size() + 3);
+            KMIP_CHECK(std::vector(extended.end() - 3, extended.end()) ==
+                       std::vector({field(1), field(2), field(3)}));
+            KMIP_CHECK(payload(2)->children() ==
+                       std::vector({Item::text(Tag::Comment, "hello"), field(4)}));
+            KMIP_CHECK(items[2]->child(Tag::Ephemeral) != nullptr);
         }},
         {"a_handler_knows_who_asks_and_cannot_use_or_close_its_connection", [&] {
             ListenerOptions opts{};
@@ -568,6 +672,56 @@ int main() {
             auto client = Client::over(std::make_unique<Shares>(handler), Version::V2_1);
             KMIP_CHECK(!client.query(query_operations()).operations.empty());
             KMIP_CHECK_EQ(asked, 1);
+        }},
+        {"message_extensions_of_the_server", [&] {
+            const auto extension = [](const char* vendor, bool critical) {
+                return Item::structure(Tag::MessageExtension,
+                    {Item::text(Tag::VendorIdentification, vendor),
+                     Item::boolean(Tag::CriticalityIndicator, critical),
+                     Item::structure(Tag::VendorExtension, {Item::text(Tag::Comment, "ticket")})});
+            };
+            // The answer to a Discover Versions with an extension of "acme" and one of `vendor`.
+            const auto answered = [&](const Handler& handler, const char* vendor, bool critical) {
+                const Item request = Item::structure(Tag::RequestMessage,
+                    {Item::structure(Tag::RequestHeader,
+                         {Item::structure(Tag::ProtocolVersion,
+                              {Item::integer(Tag::ProtocolVersionMajor, 2),
+                               Item::integer(Tag::ProtocolVersionMinor, 1)}),
+                          Item::integer(Tag::BatchCount, 1)}),
+                     Item::structure(Tag::BatchItem,
+                         {Item::enumeration(Tag::Operation, spec::Operation::DiscoverVersions),
+                          Item::structure(Tag::RequestPayload), extension("acme", true),
+                          extension(vendor, critical)})});
+                const auto reply = respond(handler, request.encode(Encoding::Ttlv)).response;
+                return *Item::decode(Encoding::Ttlv, reply).child(Tag::BatchItem);
+            };
+            const auto refused = [&](const Item& answer, spec::ResultReason reason) {
+                KMIP_CHECK(answer.child(Tag::ResultReason)->as_enumeration() == spec::to_raw(reason));
+                KMIP_CHECK(answer.children_with(Tag::MessageExtension).empty());
+            };
+            int asked = 0;
+            Handler acme{};
+            acme.on_message_extension = [&](spec::Operation operation, const types::MessageExtension& given,
+                                            Version version) -> std::optional<types::MessageExtension> {
+                KMIP_CHECK(operation == spec::Operation::DiscoverVersions);
+                KMIP_CHECK(version == Version::V2_1);
+                ++asked;
+                const auto& vendor = given.vendor_identification;
+                if (vendor == "broken") throw std::runtime_error("a secret of the program");
+                if (vendor != "acme") throw Refusal(spec::ResultReason::UnknownMessageExtension);
+                return given;
+            };
+            const Item answer = answered(acme, "other", false);
+            KMIP_CHECK_EQ(asked, 2);
+            KMIP_CHECK(answer.child(Tag::ResultReason) == nullptr);
+            const auto extensions = answer.children_with(Tag::MessageExtension);
+            KMIP_CHECK(extensions.size() == 1 && *extensions[0] == extension("acme", true));
+            // One it does not understand and is critical refuses the message; so does a failure.
+            refused(answered(acme, "other", true), spec::ResultReason::UnknownMessageExtension);
+            refused(answered(acme, "broken", false), spec::ResultReason::GeneralFailure);
+            // Without the function none is understood, and that of "acme" is critical.
+            refused(answered(Handler{}, "other", false),
+                spec::ResultReason::UnknownMessageExtension);
         }},
         {"a_logger_may_be_changed_from_anywhere", [&] {
             // From the callback itself, and while another thread waits for that callback.

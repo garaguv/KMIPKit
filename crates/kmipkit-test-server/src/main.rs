@@ -129,6 +129,12 @@
 //! (`fake/authority.rs`). It is answered with `certificates <port>`: what the
 //! tests of the expiry and the renewal of certificates send to.
 //!
+//! The line `references` starts a new server each time, of KMIP 3.0, that names
+//! by *Reference* what a *Locate* finds and wants it back so
+//! (`servers::serve_references`). It is answered with `references <port>`: what
+//! the tests of the crypto-agility packages, which send what the library says,
+//! send to.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -332,6 +338,12 @@ fn main() {
             _ if line == "certificates" => {
                 let server = servers::serve_certificates(&certificates);
                 let answer = format!("certificates {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "references" => {
+                let server = servers::serve_references(&certificates);
+                let answer = format!("references {}", server.port);
                 authorities.push(server);
                 answer
             }

@@ -38,6 +38,38 @@ export function attributes(
   return made;
 }
 
+/** The identifier a shortcut was given. Without one a server takes the object an earlier request of the
+ * batch left: that has to be asked for, and the next MAJOR refuses the rest. `instead` is what the call
+ * may give in its place. */
+export function given<T>(identifier: T, instead?: unknown): T {
+  if (identifier == null && instead == null) {
+    deprecated(
+      'KMIPKIT_DEP0001',
+      'null as the identifier is deprecated, and the next major version refuses it: ' +
+        'for the object of an earlier request of the batch, write Id.placeholder()',
+    );
+  }
+  return identifier;
+}
+
+/** The data a shortcut was given; without it, the call has to say why: a digest in its place, or a part
+ * of a longer operation. */
+export function givenData<T>(data: T, ...instead: readonly unknown[]): T {
+  if (data == null && instead.every((other) => other == null)) {
+    deprecated(
+      'KMIPKIT_DEP0002',
+      'null as the data is deprecated, and the next major version refuses it: ' +
+        'for none, write an empty Uint8Array; null is for a call with a digest or with a part of ' +
+        'a longer operation (finalIndicator)',
+    );
+  }
+  return data;
+}
+
+function deprecated(code: string, what: string): void {
+  process.emitWarning(what, { type: 'DeprecationWarning', code });
+}
+
 /** The usage mask of one key of a pair (0: the private key, 1: the public key) from
  * `usage: [private, public]`. */
 export function usageOf(

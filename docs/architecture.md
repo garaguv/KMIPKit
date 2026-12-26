@@ -312,7 +312,7 @@ version negotiation, and fluent calls such as
   ([decision 0015](decisions/0015-async-is-a-second-client.md)).
 - A lost connection is opened again (one the server closed while idle,
   before anything is written: `Transport::can_be_reused`), and a request is repeated only when
-  doing it twice cannot differ from doing it once; `client/pool.rs` shares
+  doing it twice cannot differ from doing it once, or the program says so (`Retry::also`); `client/pool.rs` shares
   connections between threads
   ([connections.md](connections.md),
   [decision 0014](decisions/0014-connections-reconnect-retry-pool.md)).

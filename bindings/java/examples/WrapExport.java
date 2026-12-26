@@ -5,9 +5,13 @@ import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.EncodingOption;
-import io.github.kmipkit.spec.ItemType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.spec.WrappingMethod;
+import io.github.kmipkit.types.KeyBlock;
+import io.github.kmipkit.types.KeyInformation;
+import io.github.kmipkit.types.KeyWrappingData;
+import io.github.kmipkit.types.KeyWrappingSpecification;
+import io.github.kmipkit.types.SymmetricKey;
 import java.util.Arrays;
 
 /**
@@ -22,48 +26,37 @@ public final class WrapExport {
 
     /**
      * How to wrap: encrypt the key bytes with the wrapping key, using AES Key
-     * Wrap (RFC 3394), the algorithm made for this. Key Wrapping
-     * Specification is a structure built as an item, with two more inside.
+     * Wrap (RFC 3394), the algorithm made for this.
      */
-    static Item specification(Client client, String wrappingKey) {
-        Item parameters = new CryptographicParameters()
-            .blockCipherMode(BlockCipherMode.NISTKEYWRAP)
-            .cryptographicAlgorithm(CryptographicAlgorithm.AES)
-            .item();
-        // Inside an item, an identifier has the type the version of KMIP of
-        // the connection gives it; the client chooses it.
-        Item identifier = client.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey);
-        return Item.structure(Tag.KEY_WRAPPING_SPECIFICATION,
-            Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-            Item.structure(Tag.ENCRYPTION_KEY_INFORMATION, identifier, parameters),
+    static Item specification(String wrappingKey) {
+        return new KeyWrappingSpecification()
+            .wrappingMethod(WrappingMethod.ENCRYPT)
+            .encryptionKeyInformation(new KeyInformation()
+                .uniqueIdentifier(wrappingKey)
+                .cryptographicParameters(new CryptographicParameters()
+                    .blockCipherMode(BlockCipherMode.NISTKEYWRAP)
+                    .cryptographicAlgorithm(CryptographicAlgorithm.AES)))
             // Wrap the key bytes alone, not a TTLV structure around them: what
             // any other implementation of RFC 3394 unwraps.
-            Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING));
+            .encodingOption(EncodingOption.NO_ENCODING)
+            .item();
     }
 
     static void example(Client client, String wrappingKey, String dataKey) {
         client.activate(wrappingKey).send();
         client.activate(dataKey).send();
 
-        Item wrapped = client.get(dataKey).wrappedWith(specification(client, wrappingKey)).send().object();
-        // The object is an item: a Symmetric Key, with a Key Block inside. The
-        // Key Value of a wrapped key is a Byte String; of one in the clear, a
-        // structure with the Key Material in it.
-        Item block = wrapped.child(Tag.KEY_BLOCK);
-        Item value = block != null ? block.child(Tag.KEY_VALUE) : null;
-        if (value == null || value.type() != ItemType.BYTE_STRING) {
+        Item wrapped = client.get(dataKey).wrappedWith(specification(wrappingKey)).send().object();
+        KeyBlock block = SymmetricKey.of(wrapped).keyBlock();
+        byte[] value = block.wrappedKeyValue();
+        // The key block says how it was wrapped, for whoever unwraps it.
+        KeyWrappingData how = block.keyWrappingData();
+        if (value == null || how == null) {
             throw new IllegalStateException("the server returned the key unwrapped");
         }
         // 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
-        System.out.println("the key, wrapped: " + value.bytesValue().length + " bytes");
-
-        // The key block says how it was wrapped, for whoever unwraps it.
-        Item how = block.child(Tag.KEY_WRAPPING_DATA);
-        Item method = how != null ? how.child(Tag.WRAPPING_METHOD) : null;
-        if (method == null) {
-            throw new IllegalStateException("the wrapped key does not say how it was wrapped");
-        }
-        System.out.println("wrapping method: " + Common.nameOf(Tag.WRAPPING_METHOD, method.enumerationValue()));
+        System.out.println("the key, wrapped: " + value.length + " bytes");
+        System.out.println("wrapping method: " + Common.nameOf(Tag.WRAPPING_METHOD, how.wrappingMethod()));
 
         // For comparison, the same key in the clear. A server lets a key out
         // like this only if it is extractable and not sensitive; many keys

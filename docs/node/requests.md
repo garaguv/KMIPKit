@@ -44,7 +44,8 @@ lenient client could not read: [settings](settings.md#server-compatibility)).
 `console.log` of a response does not show the first three.
 
 What a request holds is read when it is sent. A response is a copy: it stays
-valid after the client is closed.
+valid after the client is closed. A zero byte in a text of the server is U+FFFD
+there; an `Item` has the text whole.
 
 ## Identifiers
 
@@ -57,6 +58,21 @@ forms:
 | Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
+
+`null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
+(`client.destroy(null)`, `batch.get(null)`) leaves it out, and in a batch the
+server then uses the placeholder: the object of the request before is
+destroyed. It is a `DeprecationWarning` of the process (`KMIPKIT_DEP0001`), and
+the next MAJOR version refuses it: look at an identifier that may be missing
+before giving it, and write `Id.placeholder()` when it is what you mean. An
+empty text is sent as it is, and the server says that there is no such object.
+`certify` takes `null` with a `certificateRequestValue`, which has the key in
+it. A request object is sent as written, and so is an operation whose fields are
+all optional (`client.archive()`): without an identifier, the server uses the
+placeholder. `null` as the data is a `DeprecationWarning` too
+(`KMIPKIT_DEP0002`), and an empty `Uint8Array` is no data. It is right where the
+call gives a digest (`digestedData`) or says that it is a part of a longer
+operation (`correlationValue`, `initIndicator`, `finalIndicator`).
 
 `id.kind` is a member of `IdKind`. A form the KMIP version of the connection
 does not have is refused before it is sent. Inside an item built by hand,
@@ -105,6 +121,25 @@ first with that tag, or `null`), `getAll(tag)` and `name` (the text of the
 first *Name*). What is read is a copy. `clone()` copies the list, to change
 it apart.
 
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
+value, and a property that reads it, so that no tag is needed:
+
+```js
+const limited = new Attributes()
+  .addComment('rotated each quarter')
+  .addActivationDate(1767225600)
+  .addUsageLimits({ total: 1000, unit: UsageLimitsUnit.OBJECT });
+console.log(limited.comment, limited.activationDate, limited.usageLimits?.total);
+```
+
+The first attribute of that name is read, and `null` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what `fromItem` does ([below](#every-structure-of-kmip-by-its-fields)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items
 
 An `Item` is a tag, a type and a value, or a structure of items: anything
@@ -146,7 +181,7 @@ true
 | *Link* | `Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version |
 | *Protocol Version* | `Item.protocolVersion(version)`; read with `getProtocolVersion()` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding?, naming?)` |
-| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. Left out, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
+| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
@@ -172,8 +207,9 @@ true
 
 ### Structures from named fields
 
-The structures a program builds most have a function that takes their fields
-by name and gives the item:
+Every structure of KMIP can be written and read [by its
+fields](#every-structure-of-kmip-by-its-fields). Those a program builds most
+also have a function that gives the item:
 
 | Function | Structure | Where it goes |
 |---|---|---|
@@ -224,6 +260,77 @@ An enumeration takes any number, a vendor's too. A value of the wrong type is
 a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`,
 `deterministic`...) makes a request of an older version fail before anything
 leaves.
+
+### Every structure of KMIP by its fields
+
+`types` (also `kmipkit/types`) has each structure the Rust API has as a type,
+as a plain object with the same fields: `types.usageLimits`,
+`types.keyWrappingSpecification`, `types.digest`, `types.splitKey`,
+`types.opaqueObject`, `types.keyBlock` and the rest. `toItem` makes the `Item`
+that a request, a list of attributes or another item takes, and `fromItem`
+reads the one of a response. One inside another is given as it is, with no
+item in between:
+
+```ts
+import { BlockCipherMode, types, UsageLimitsUnit, WrappingMethod } from 'kmipkit';
+
+// Ask for a key wrapped with AES Key Wrap by the key `wrappingKey`.
+const how = types.keyWrappingSpecification.toItem({
+  wrappingMethod: WrappingMethod.ENCRYPT,
+  encryptionKeyInformation: {
+    uniqueIdentifier: wrappingKey,
+    cryptographicParameters: { blockCipherMode: BlockCipherMode.NISTKEYWRAP },
+  },
+});
+const { object } = await client.get(key, { keyWrappingSpecification: how });
+const { keyBlock } = types.symmetricKey.fromItem(object);
+console.log(keyBlock.wrappedKeyValue?.length, keyBlock.keyWrappingData?.wrappingMethod);
+
+// An attribute: at most 1000 objects encrypted with a key.
+const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJECT });
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **Two types for each**: `types.UsageLimits` is what `fromItem` gives, every
+  field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>`
+  is what `toItem` takes, where what may be absent can be left out. What was
+  read can be given again.
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the structure has no place for, a
+  required one that is absent or one repeated where it cannot be is an
+  `InvalidArgument` that names it, and the item can still be read by tag.
+- **The key of a key block is one of three**: `keyMaterial`, the bytes of most
+  formats; `keyMaterialStructure`, an item that
+  `types.transparentRsaPrivateKey` and the other transparent formats make and
+  read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with
+  `keyWrappingData`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `types.keyInformation` is an *Encryption Key Information* or, with
+  `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*;
+  `types.rngParameters` is *RNG Parameters* or, with
+  `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the
+  first. Reading an item fills it, so what is read is written with the same
+  tag; inside another structure the field decides it.
+- **A credential for a request's header** is `types.credentialDevice`,
+  `credentialAttestation`, `credentialOneTimePassword`,
+  `credentialHashedPassword`, `credentialTicket`,
+  `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword`
+  and `credentialCertificate`: its item goes in `credentials` of the
+  options or `client.addCredential`. The credentials KMIP 3.0 stores as objects
+  are `types.passwordCredential`, `deviceCredential`, `otpCredential` and
+  `hashedPasswordCredential`.
+- **Keys and passwords**: `console.log` and `JSON.stringify` show
+  `<redacted>` for those of what `fromItem` gave (not of a copy made with
+  `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase
+  with `fill(0)`; a password is a string, which JavaScript cannot erase.
+- They need `kmipkit_c` 1.4.0 or later: with an older one, `toItem` and
+  `fromItem` throw a `LibraryError`.
 
 ## Constants
 
@@ -355,6 +462,7 @@ try {
 | `exchangeTimeoutMs` | the connection's | The longest the exchange of this request may take, in milliseconds |
 | `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | The *Client Correlation Value* of the header: a text a server may write in its logs |
+| `headerFields` | the connection's | Other fields of the header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)) |
 | the fields of `Settings` | the connection's | How this request is written and read ([settings](settings.md#call)) |
 
 ## Without a server

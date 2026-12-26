@@ -146,8 +146,17 @@ impl Drop for Value {
             | Value::Identifier(text)
             | Value::Reference(text)
             | Value::NameReference(text) => text.zeroize(),
-            Value::Structure(_)
-            | Value::Integer(_)
+            // One after another: a level inside another would take stack for
+            // each, and a tree a program builds has no limit of depth.
+            Value::Structure(items) => {
+                let mut left = std::mem::take(items);
+                while let Some(mut item) = left.pop() {
+                    if let Value::Structure(inside) = &mut item.value {
+                        left.append(inside);
+                    }
+                }
+            }
+            Value::Integer(_)
             | Value::LongInteger(_)
             | Value::Enumeration(_)
             | Value::Boolean(_)

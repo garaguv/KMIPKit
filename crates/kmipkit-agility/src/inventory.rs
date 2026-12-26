@@ -27,7 +27,8 @@ use crate::{CertificateInventory, Guard, Makes, MarkedPolicy, Policy, PolicyTag,
 #[non_exhaustive]
 pub struct InventoryOptions {
     /// How many objects each *Locate* asks for (*Maximum Items*): 500 by
-    /// default. The server may give fewer. Zero is taken for 1.
+    /// default. The server may give fewer. Zero is taken for 1, and
+    /// not for the default, as in the C library.
     pub page_size: u32,
 }
 
@@ -1150,7 +1151,7 @@ fn certificate_components(
                 certificate["subjectPublicKeyRef"] = json!(reference);
                 let mut material = json!({ "type": "public-key" });
                 let algorithm = text("key_algorithm");
-                let length = one["key_length"].as_i64();
+                let length = one["key_length"].as_u64();
                 if let Some(name) = algorithm {
                     material["algorithmRef"] = json!(algorithm_ref(algorithms, name));
                 }

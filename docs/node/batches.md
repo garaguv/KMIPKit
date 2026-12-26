@@ -37,13 +37,16 @@ const batch = new Batch();
 const created = batch.createAesKey(256, { name: 'backups' });
 const activated = batch.activate(Id.placeholder()); // the key just made
 const results = await client.sendBatch(batch); // or asyncPool.sendBatch(batch)
-console.log(results.get(created).uniqueIdentifier, results.length);
+const { uniqueIdentifier } = results.get(created); // each `get` throws if that request was refused
+results.get(activated);
+console.log(uniqueIdentifier, 'is Active');
 ```
 
 | | |
 |---|---|
 | `new Batch(options?)` | [Its settings](settings.md#batch), and `errorContinuation`: what the server does after a failure |
 | the operations, `batch.add(request)` | Add one request; give its `Receipt`, whose `request` is what was added |
+| `batch.extensions(receipt, [item])` | Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. It needs kmipkit_c 1.4.0 ([vendors](vendors.md)). |
 | `batch.requests`, `batch.length` | What it has |
 | `client.sendBatch(batch)` | Sends it and gives its `BatchResults`. A request the library cannot write fails it before anything is sent. The batch can be sent again. |
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
@@ -52,6 +55,25 @@ console.log(results.get(created).uniqueIdentifier, results.length);
 
 A receipt of another batch, or of a request added after the batch was sent, is
 a `RangeError`.
+
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And a request object is read when the batch
+is sent, not when it is added, so each `add` needs one of its own:
+
+```ts
+import { Batch, DestroyRequest } from 'kmipkit';
+
+const old = ['key-1', 'key-2', 'key-3'];
+const all = new Batch();
+// Wrong: one object, added three times. key-3 is destroyed three times, the others never.
+//
+//   const request = new DestroyRequest();
+//   for (const id of old) {
+//     request.uniqueIdentifier = id;
+//     all.add(request);
+//   }
+for (const id of old) all.add(new DestroyRequest({ uniqueIdentifier: id })); // or all.destroy(id)
+```
 
 ## Each request has its own outcome
 
@@ -103,6 +125,7 @@ const decrypted = batch.decrypt(key, stored.data, {
 const encrypted = batch.encrypt(newKey, DataSource.outputOf(Data.DECRYPT));
 batch.ephemeral(decrypted); // its answer has no data
 const results = await client.sendBatch(batch);
+results.get(decrypted); // throws if it was refused
 const moved = results.get(encrypted); // with its own IV and tag
 ```
 
@@ -118,6 +141,17 @@ the new key opens it: the payroll of December
 as Cosmian KMS 5.30.0 does
 ([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
 
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `BatchOptions.anyOrder`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `InvalidResponse`, with
+`IdentifierCheck.OFF` too: the order of the answers says nothing here.
+
 ## Asynchronous operations
 
 This is KMIP's word for a server that answers later; it has nothing to do
@@ -129,7 +163,7 @@ is then a `Pending` error, whose `correlationValue` is what *Poll* and
 ```ts
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { AsynchronousIndicator, Pending } from 'kmipkit';
+import { AsynchronousIndicator, Pending, ReKeyResponse } from 'kmipkit';
 
 try {
   await client.reKey(key, { call: { asynchronous: AsynchronousIndicator.OPTIONAL } });
@@ -139,7 +173,8 @@ try {
   for (;;) {
     try {
       const polled = await client.poll({ asynchronousCorrelationValue });
-      console.log(polled); // the payload of the answer, as items
+      // The answer is that of Re-key; `polled.fields` has it as items.
+      console.log(ReKeyResponse.fromPoll(polled).uniqueIdentifier);
       break;
     } catch (still) {
       if (!(still instanceof Pending)) throw still;
@@ -150,4 +185,5 @@ try {
 }
 ```
 
+Every response has `fromPoll` (from 1.4.0 on).
 `client.cancel({ asynchronousCorrelationValue })` gives up on it.

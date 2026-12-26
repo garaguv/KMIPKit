@@ -21,6 +21,9 @@ import (
 // pool lets them send at the same time, each on a connection of its own.
 type Pool struct {
 	operations
+	// self is what a view (WithContext) is of, and ctx that of its calls.
+	self    *Pool
+	ctx     context.Context
 	held    *poolHeld
 	cleanup runtime.Cleanup
 }
@@ -86,22 +89,24 @@ func NewPool(options *Options, size int) (*Pool, error) {
 // as long as Options.PoolWait says (StatusPoolTimeout then). The context is
 // looked at before waiting, not during. Close gives the client back.
 func (p *Pool) Acquire(ctx context.Context) (*Client, error) {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-	}
-	return p.take(true)
+	return p.take(ctx, true)
 }
 
 // TryAcquire is Acquire without waiting: nil, and no error, if every
 // connection is in use.
-func (p *Pool) TryAcquire() (*Client, error) { return p.take(false) }
+func (p *Pool) TryAcquire() (*Client, error) { return p.take(nil, false) }
 
-func (p *Pool) take(wait bool) (*Client, error) {
+func (p *Pool) take(ctx context.Context, wait bool) (*Client, error) {
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return nil, err
+	}
 	// To the end: collected, the pool is closed, and what it lent refused.
 	defer runtime.KeepAlive(p)
 	h := p.held
+	if h == nil {
+		return nil, errClosed("pool")
+	}
 	h.mu.Lock()
 	if h.closed || h.pool == nil {
 		h.mu.Unlock()
@@ -114,11 +119,16 @@ func (p *Pool) take(wait bool) (*Client, error) {
 	var client *C.kmip_client
 	var failure *C.kmip_error
 	var status C.kmip_status
+	// The trace is told of the wait on this thread.
+	runtime.LockOSThread()
+	leave := enter(ctx)
 	if wait {
 		status = C.kmip_pool_get(pool, &client, &failure)
 	} else {
 		status = C.kmip_pool_try_get(pool, &client, &failure)
 	}
+	leave()
+	runtime.UnlockOSThread()
 	if status != C.KMIP_STATUS_OK || client == nil {
 		h.returned()
 		if status != C.KMIP_STATUS_OK {
@@ -128,6 +138,7 @@ func (p *Pool) take(wait bool) (*Client, error) {
 	}
 	c := newClient(&clientHeld{client: client, pool: h})
 	c.borrowed = true
+	c.ctx = p.ctx
 	h.mu.Lock()
 	closed := h.closed
 	h.mu.Unlock()
@@ -158,6 +169,9 @@ func (p *Pool) InUse() int {
 func (p *Pool) count(f func(*C.kmip_pool) C.size_t) int {
 	defer runtime.KeepAlive(p)
 	h := p.held
+	if h == nil {
+		return 0
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.pool == nil {
@@ -192,7 +206,7 @@ func (p *Pool) ValidateRequest(request Request, options *CallOptions) error {
 	if err := check(nil, request, nil); err != nil {
 		return err
 	}
-	client, err := p.take(true)
+	client, err := p.take(nil, true)
 	if err != nil {
 		return err
 	}
@@ -207,7 +221,7 @@ func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, er
 	if err := check(nil, request, nil); err != nil {
 		return "", err
 	}
-	client, err := p.take(true)
+	client, err := p.take(nil, true)
 	if err != nil {
 		return "", err
 	}
@@ -219,6 +233,10 @@ func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, er
 // given back, and an Acquire that waits for one of them fails then. Closing
 // twice does nothing.
 func (p *Pool) Close() error {
+	p = original(p.self, p)
+	if p.held == nil {
+		return nil
+	}
 	p.cleanup.Stop()
 	p.held.close()
 	return nil

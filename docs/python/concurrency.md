@@ -104,8 +104,8 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 | `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`. |
 | `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
 | `client.close()`, or the end of its `with` | Gives the connection back. |
-| `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on: `NotImplementedError` with an older `kmipkit_c`). |
-| `pool.close()`, or the end of its `with` | Gives back what it lent (each client after the call it is in), waits for a `get` in progress, and closes the connections. |
+| `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on: `NotImplementedError` with an older `kmipkit_c`). On a closed pool, a `ClosedError`. |
+| `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections. |
 
 - The first connection agrees the KMIP version with the server; the others
   speak it without asking.
@@ -294,6 +294,7 @@ A coroutine of the pool that is cancelled (`task.cancel()`,
 `asyncio.wait_for` running out, a `TaskGroup` that fails) abandons its
 request: one that was waiting for a connection of the pool is not sent; the
 connection of one already sent is closed, and the next request opens another.
+A connection with nothing under way stays open.
 **The server may have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
@@ -375,8 +376,9 @@ Rules for all of them:
   [library's logs](diagnostics.md#the-librarys-logs), which may run on it:
   `RuntimeError`. A trace of
   it may [change it](#changing-the-asynchronous-pool).
-- An exception a trace raises does not reach the client: Python reports it
-  through `sys.unraisablehook`, and the request goes on. An exception a
+- An exception a trace raises does not reach the client: it is logged on
+  `kmipkit` (`a trace failed; the call goes on`), Python reports it through
+  `sys.unraisablehook` too, and the request goes on. An exception a
   transport raises fails that request; one a handler raises refuses the
   server's request ([answering the server](server-requests.md#what-a-handler-does)).
 - A function given to a client lives as long as the client; one that refers

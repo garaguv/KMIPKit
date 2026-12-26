@@ -79,8 +79,12 @@ public sealed class ItemsStructuresSafetyTest
     {
         TestServer.EnsureLibraryLoaded();
         byte[] data = new byte[17 << 20];
-        byte[] read = Item.Decode(Encoding.Ttlv, Item.Bytes(Tag.Data, data).Encode(Encoding.Ttlv)).BytesValue!;
+        byte[] whole = Item.Bytes(Tag.Data, data).Encode(Encoding.Ttlv);
+        byte[] read = Item.Decode(Encoding.Ttlv, whole).BytesValue!;
         Assert.Equal(data.Length, read.Length);
+        // Unless limits are given: 0 is the default one, 16 MiB.
+        var large = Assert.Throws<KmipLibraryException>(() => Item.Decode(Encoding.Ttlv, whole, null, 0, 0));
+        Assert.Equal(ErrorKind.InvalidArgument, large.Kind);
     }
 
     /// <summary>An item read within limits of the program's own: its size in bytes, and how deep it nests.</summary>
@@ -98,6 +102,27 @@ public sealed class ItemsStructuresSafetyTest
             var deep = Assert.Throws<KmipLibraryException>(() => Item.Decode(enc, whole, null, 0, 1));
             Assert.Equal(ErrorKind.InvalidArgument, deep.Kind);
         }
+    }
+
+    /// <summary>What was read deeper than a message is sent is handed back to the library all the same.</summary>
+    [Fact]
+    public void AnItemReadDeepIsUsed()
+    {
+        TestServer.EnsureLibraryLoaded();
+        string xml = "<SymmetricKey><KeyBlock><KeyFormatType type=\"Enumeration\" value=\"Raw\"/><KeyValue>"
+            + "<KeyMaterial type=\"ByteString\" value=\"010203\"/><Attributes><Attribute>"
+            + "<VendorIdentification type=\"TextString\" value=\"acme\"/>"
+            + "<AttributeName type=\"TextString\" value=\"deep\"/>"
+            + string.Concat(System.Linq.Enumerable.Repeat("<AttributeValue>", 70))
+            + string.Concat(System.Linq.Enumerable.Repeat("</AttributeValue>", 70))
+            + "</Attribute></Attributes></KeyValue></KeyBlock></SymmetricKey>";
+        Item key = Item.Decode(Encoding.Xml, System.Text.Encoding.UTF8.GetBytes(xml), null, 0, 100);
+        Assert.StartsWith("SymmetricKey\n", key.Describe());
+        Assert.Contains("Symmetric", key.ToString());
+        Assert.Null(key.AsLink());
+        Assert.Equal(ObjectType.SymmetricKey, ShortcutStarts.Register(key).ObjectType);
+        Assert.Equal(new byte[] { 1, 2, 3 }, key.KeyBytes(KmipVersion.V2_1));
+        Assert.Equal("deep", KmipKit.Types.VendorAttribute.Of(key.Find(Tag.Attribute)!).AttributeName);
     }
 
     /// <summary>The text for a person names what is a vendor's only when told whose.</summary>
@@ -127,6 +152,51 @@ public sealed class ItemsStructuresSafetyTest
         Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.Zero).MaxDelayMs);
         Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.FromMicroseconds(500)).MaxDelayMs);
         Assert.Equal(1500ul, Retry.Of(1, TimeSpan.FromSeconds(1.5)).DelayMs);
+        Assert.Equal(1ul, Retry.Of(1, TimeSpan.FromMicroseconds(1)).DelayMs);
+        Assert.Equal(0ul, Retry.Of(1, TimeSpan.Zero).DelayMs);
+    }
+
+    [Fact]
+    public void ANullInAListIsNotAnEmptyValue()
+    {
+        var texts = Assert.ThrowsAny<KmipException>(
+            () => new KmipKit.Types.KeyWrappingSpecification { AttributeNames = ["Name", null!] }.ToItem());
+        Assert.Equal(ErrorKind.InvalidArgument, texts.Kind);
+        Assert.Contains("KeyWrappingSpecification.AttributeNames: null in the list", texts.Message);
+        var bytes = Assert.ThrowsAny<KmipException>(
+            () => new KmipKit.Types.DerivationParameters { DerivationData = [null!] }.ToItem());
+        Assert.Contains("DerivationParameters.DerivationData: null in the list", bytes.Message);
+    }
+
+    /// <summary>An empty text is the server's to refuse; a null is refused here.</summary>
+    [Fact]
+    public void AnEmptyIdentifierIsSentAsItIs()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        var refused = Assert.ThrowsAny<KmipException>(() => client.Destroy("").Send());
+        Assert.NotEqual(0u, refused.ResultReason);
+        Assert.Throws<ArgumentNullException>(() => client.Destroy((Id)null!).Send());
+    }
+
+    /// <summary>What a trace throws stays on this side, where it is traced, and the call goes on.</summary>
+    [Fact]
+    public void ATraceThatThrowsIsSaidAndTheCallGoesOn()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        using var traced = new System.IO.StringWriter();
+        using var listener = new System.Diagnostics.TextWriterTraceListener(System.IO.TextWriter.Synchronized(traced));
+        client.SetTrace(_ => throw new InvalidOperationException("the file is gone"));
+        System.Diagnostics.Trace.Listeners.Add(listener);
+        try
+        {
+            client.DiscoverVersions(new DiscoverVersionsRequest());
+        }
+        finally
+        {
+            System.Diagnostics.Trace.Listeners.Remove(listener);
+        }
+        Assert.Contains("a trace failed; the call goes on: System.InvalidOperationException: the file is gone",
+            traced.ToString());
     }
 
     [Fact]
@@ -289,6 +359,20 @@ public sealed class ItemsStructuresSafetyTest
         Assert.True(one.Equals(two));
         Assert.Equal(one.GetHashCode(), two.GetHashCode());
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1 << 20);
+    }
+
+    /// <summary>More levels than an item may have: a mistake of the program, and nothing was sent.</summary>
+    [Fact]
+    public void AnItemTooDeepIsAnInvalidArgument()
+    {
+        Item deep = Item.Integer(Tag.State, 1);
+        for (int level = 0; level < 200; level++)
+        {
+            deep = Item.Structure(Tag.Attributes, [deep]);
+        }
+        var refused = Assert.Throws<KmipLibraryException>(() => deep.Encode(Encoding.Ttlv));
+        Assert.Equal(ErrorKind.InvalidArgument, refused.Kind);
+        Assert.True(refused.NothingWasSent);
     }
 
     [Fact]

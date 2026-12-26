@@ -9,16 +9,16 @@ import type {
   Version,
 } from './constants.ts';
 import { Encoding, Status } from './constants.ts';
-import type { Settings } from './core.ts';
+import type { HeaderFields, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import { Keep, loose, settingsToC } from './convert.ts';
+import { headerFieldsToC, Keep, loose, needs, settingsToC } from './convert.ts';
 import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
-import { reasonOf, tell } from './life.ts';
+import { reasonOf, tell, TRACE } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
-import { callback, lib, readStruct, readText, Struct } from './native.ts';
+import { asWhereMade, callback, lib, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
 import { Profile } from './profiles.ts';
 import {
@@ -37,7 +37,8 @@ import {
 
 /** When to send a request again after the connection failed. */
 export interface Retry {
-  /** How many times more, at most. 0: never. */
+  /** How many times more, at most. 0: never, whatever the other fields say: if one is given, the
+   * logs warn of it. */
   attempts?: number | undefined;
   /** How long to wait before the first, in milliseconds. */
   delayMs?: number | bigint | undefined;
@@ -208,6 +209,9 @@ export interface Options extends Settings {
    * version is agreed. `also` means nothing here. Not given: one attempt, and its failure is the
    * error. */
   connectRetry?: Retry | null | undefined;
+  /** Fields of the header of every request, such as the *Maximum Response Size*, but of those that
+   * agree on the version. A call or a batch may say others. They need kmipkit_c 1.4.0. */
+  headerFields?: HeaderFields | null | undefined;
   /** One connection kept open, or one per request. */
   connection?: ConnectionMode | undefined;
   /** A function told what the client does. */
@@ -260,6 +264,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'profile',
   'retry',
   'connectRetry',
+  'headerFields',
   'trace',
   'requestHook',
 ]);
@@ -417,6 +422,8 @@ export function optionsToC(
       keep.item(credentialOf(each)),
     );
     if (credentials.length > 0) {
+      // Every request would leave without them: 1.2.0 and 1.3.0 refuse them themselves.
+      needs('1.2.0', 'Options.credentials', '1.4.0');
       const items = keep.array('p', credentials);
       struct.get('credentials').set('items', items).set('count', credentials.length);
     }
@@ -432,6 +439,9 @@ export function optionsToC(
   if (present(given.retry)) c.set('retry', retryToC(given.retry, keep, 'Options.retry'));
   if (present(given.connectRetry)) {
     c.set('connect_retry', retryToC(given.connectRetry, keep, 'Options.connectRetry'));
+  }
+  if (present(given.headerFields)) {
+    c.set('header_fields', headerFieldsToC(given.headerFields, keep, 'Options.headerFields'));
   }
   const trace = present(given.trace) ? callable(given.trace, 'Options.trace') : null;
   const hook = present(given.requestHook)
@@ -471,7 +481,7 @@ export function traceCallback(trace: Trace): Callback {
       const hint = readText(c.get('hint'));
       const errorKind = c.get('error_kind');
       const known = Object.values(Status).some((each) => each === errorKind);
-      tell('the trace function', trace, {
+      const event: Event = {
         kind: c.get('kind'),
         text: eventText(readText(c.get('text')) ?? ''),
         message: readText(c.get('message')),
@@ -487,7 +497,8 @@ export function traceCallback(trace: Trace): Callback {
         durationUs: Number(c.get('duration_us')),
         errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
         resultReason: readText(c.get('result_reason')),
-      });
+      };
+      asWhereMade(c.get('call_user'), () => tell(TRACE, trace, event));
     },
     true,
   );

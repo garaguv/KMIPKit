@@ -14,6 +14,7 @@ page. [vendors.md](../vendors.md) explains the cross-language rules and
 | `Attributes.AddItem(item)` | Adds a vendor attribute alongside standard attributes. |
 | `GetAttributes(id).WithAttribute(reference)`, `DeleteAttribute(id, reference)` | Queries or deletes a vendor attribute by *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.WithExtension(item)` | Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut). |
+| `Batch.Extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.Extensions` | Vendor extension items returned in a response. |
 | `Kmip.VendorProduct`, `Kmip.VendorProducts`, `Kmip.VendorTag`, `Kmip.VendorValue` | Runtime vendor registry lookups. |
 | `Kmip.VendorTags(product)`, `Kmip.VendorValues(product)` | Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on). |
@@ -160,6 +161,26 @@ var naming = new Naming().WithVendor(Cosmian.Product).WithVendorNames();
 byte[] json = item.Encode(Encoding.Json, naming);
 Item back = Item.Decode(Encoding.Json, json, naming);
 ```
+
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperationAsync`). What
+comes back is the *Response Payload* as the server sent it:
+
+```csharp
+// 0x80000001 stands for the number the vendor documents.
+Item answer = client.SendOperation(0x80000001, [Item.Text(Tag.Comment, "hello")]);
+Console.WriteLine(answer.Child(Tag.Comment)?.TextValue);
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `ErrorKind.InvalidRequest` and nothing is sent: an
+operation of KMIP has its own request. In a batch it is `Batch.AddOperation`,
+whose answer `BatchResults.Payload` gives. From 1.4.0 on.
 
 ## Limits
 

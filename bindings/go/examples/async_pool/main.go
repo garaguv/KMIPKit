@@ -10,7 +10,7 @@
 //
 // Send and the methods named after the operations do the same and wait for
 // the answer: they are what most programs use, and they stop waiting when
-// the context ends (the request goes on; its answer is dropped).
+// the context ends, and abandon the request.
 //
 //	go run ./examples/async_pool
 package main

@@ -86,7 +86,8 @@ back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
 
 `pool.close()` closes the clients it lent, each after the call it is in, and
-waits for them; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
+waits for them. On a closed pool `size`, `idle` and `inUse` throw a
+`StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
 waiting for (a request hook): it is a `StateError`.
 
 ## One client from several places
@@ -117,7 +118,8 @@ try {
 ```
 
 One that was waiting for a connection is not sent. The connection of one
-already sent is closed, and the next request opens another. **The server may
+already sent is closed, and the next request opens another. A connection with
+nothing under way stays open. **The server may
 have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again

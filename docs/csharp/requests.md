@@ -98,9 +98,15 @@ provides static factories:
 | `Id.Reference(text)` | A KMIP 3.0 Reference (`IdKind.Reference`). | 3.0 |
 | `Id.Name(text)` | A KMIP 3.0 Name Reference (`IdKind.Name`). | 3.0 |
 
-A form unsupported by the negotiated KMIP version is refused locally before
+An identifier that is missing (`null`) is refused by the shortcuts: it is never
+taken for the placeholder, which is said with `Id.Placeholder()`. An empty text
+(`""`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before
 anything is sent. In a response, `id.Text` returns the identifier string and
-`id.ToString()` formats it.
+`id.ToString()` formats it. A zero byte in a text of a response is given as
+U+FFFD; an `Item` has the text whole.
+
+A null inside a list of texts or of bytes is a `KmipException` of kind
+`InvalidArgument`, and nothing is sent.
 
 ### Fields of every response
 
@@ -146,6 +152,27 @@ server attributes.
 Responses return the same `Attributes` class: inspect it with `First(tag)`,
 `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, or `foreach`. See
 [Keys](keys.md#attributes) for reading and modifying attributes on the server.
+
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name that reads it, so that no tag is needed:
+
+```csharp
+var limited = new Attributes()
+    .AddComment("rotated each quarter")
+    .AddActivationDate(1767225600)
+    .AddUsageLimits(new UsageLimits { Total = 1000, Unit = UsageLimitsUnit.Object });
+long? activation = limited.ActivationDate();
+UsageLimits? limits = limited.UsageLimits();
+Console.WriteLine($"{limited.Comment()} {limits?.Total} {activation is not null}");
+```
+
+The first attribute of that name is read, and `null` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what `Of` does ([below](#every-structure-as-a-class)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
 
 ## Items: any structure of KMIP
 
@@ -214,7 +241,7 @@ tags by hand:
 | *Attribute Reference* | `Structures.AttributeReference(attributeTag)` |
 | *Cryptographic Domain Parameters* | `Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`) |
 | *Key Block* and managed objects for *Register* | `Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](keys.md#importing-and-exporting-keys)) |
-| *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions* |
+| *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one |
 | Cosmian KMS *Certificate Attributes* | `KmipKit.Vendors.CosmianCertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
 
 ```csharp
@@ -227,6 +254,75 @@ Item reason = Structures.RevocationReason(RevocationReasonCode.KeyCompromise, "l
 
 Every builder returns a standard `Item` that can be inspected, extended with
 `.With(...)`, or passed anywhere an `Item` is accepted.
+
+### Every structure as a class
+
+From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of
+`KmipKit.Types`, with the same fields as properties: `UsageLimits`,
+`KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock`
+and the rest. `ToItem()` makes the item that a request, a list of attributes
+or another item takes, and `Of(item)` reads the one of a response. One inside
+another is given as it is, with no item in between:
+
+```csharp
+using KmipKit.Types;
+
+// Ask for a key wrapped with AES Key Wrap by the key `wrappingKey`.
+var wrapping = new KeyWrappingSpecification
+{
+    WrappingMethod = WrappingMethod.Encrypt,
+    EncryptionKeyInformation = new KeyInformation
+    {
+        UniqueIdentifier = wrappingKey,
+        CryptographicParameters = new CryptographicParameters()
+            .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap),
+    },
+};
+GetResponse got = client.Get(new GetRequest()
+    .WithUniqueIdentifier(key)
+    .WithKeyWrappingSpecification(wrapping.ToItem()));
+SymmetricKey wrapped = SymmetricKey.Of(got.Object!);
+Console.WriteLine($"{wrapped.KeyBlock.WrappedKeyValue?.Length} bytes of wrapped key");
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the class has no place for, a required
+  one that is absent or one repeated where it cannot be is a `KmipException`
+  (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag.
+- **The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of
+  most formats; `KeyMaterialStructure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`.
+- **Two of them have a `Tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `Tag.MacSignatureKeyInformation`, a *MAC/Signature Key Information*;
+  `RngParameters` is *RNG Parameters* or, with `Tag.RandomNumberGenerator`,
+  a *Random Number Generator*. 0 is the first. Reading an item fills it, so
+  what is read is written with the same tag; inside another structure the
+  field decides it.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket`,
+  `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword`
+  and `CredentialCertificate`: its item goes in `ClientOptions.WithCredential`
+  or `client.AddCredential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
+  `HashedPasswordCredential`.
+- **Secrets are not shown.** `ToString()` says how many bytes there are and
+  that there is a password, not what they are ([secrets](safety.md#secrets)).
+- `Equals` compares the properties. Bytes and lists are kept as they are given,
+  not copied.
+- **`using KmipKit.Types;`** goes only where they are used: some have a name of
+  .NET too (`CertificateRequest` of `X509Certificates`).
+- C# has no member with the name of its class, so the only list of `Operations`,
+  `ObjectTypes`, `Constraints` and `Rights` is called `Values`.
 
 ## More than the fields: a `Call`
 

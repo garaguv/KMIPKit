@@ -6,7 +6,7 @@ mod certificates;
 mod fake;
 mod servers;
 
-use std::net::TcpListener;
+use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -167,15 +167,18 @@ fn retries_can_be_turned_off_and_a_client_over_a_transport_never_retries() {
     assert!(client.get(id).send().is_err(), "it cannot connect again");
 }
 
+/// A port nothing listens on, and what holds it, so that the server of
+/// another test does not get it: it is that of the other end of a connection.
+fn closed_port() -> (u16, (TcpListener, TcpStream)) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let other = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    (other.local_addr().unwrap().port(), (listener, other))
+}
+
 #[test]
 fn nothing_is_repeated_when_the_server_is_gone() {
     let certificates = Certificates::new();
-    // A port nothing listens on.
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
+    let (port, _held) = closed_port();
     let error = Client::builder("localhost")
         .port(port)
         .tls(certificates.config())
@@ -261,7 +264,9 @@ fn a_connection_can_be_opened_and_closed_for_each_request() {
         .trace(move |event| log.lock().unwrap().push(event.clone()))
         .connect()
         .unwrap();
-    // Connecting checked that the server is there, and kept nothing open.
+    // Connecting checked that the server is there, and kept nothing open:
+    // only what TLS agreed on for that connection.
+    assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
 
     // There is no connection to receive requests on: the server is not asked.
     let refused = client.serve(&mut Nobody).unwrap_err();
@@ -543,12 +548,7 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
     use std::time::Duration;
 
     let certificates = Certificates::new();
-    // A port nothing listens on: connecting is refused at once.
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
+    let (port, _held) = closed_port(); // Connecting is refused at once.
     let armed = Arc::new(AtomicBool::new(false));
     let trigger = Arc::clone(&armed);
     let pool = Client::builder("127.0.0.1")
@@ -738,4 +738,31 @@ fn an_example_that_stops_leaves_no_key() {
     assert!(error.contains("did not return an IV"), "{error}");
     assert_eq!(output.status.code(), Some(1), "{error}");
     assert_eq!(server.state.lock().unwrap().stored(), 0);
+}
+
+/// Every wait of zero is over before it starts: said before the system is
+/// asked, whose own words name no setting.
+#[test]
+fn a_timeout_of_zero_is_refused_when_connecting() {
+    use std::time::Duration;
+
+    let certificates = Certificates::new();
+    let zero = Some(Duration::ZERO);
+    let builder = || {
+        // Nothing listens there: it does not get that far.
+        Client::builder("localhost")
+            .port(1)
+            .tls(certificates.config())
+    };
+    for (name, builder) in [
+        ("timeout", builder().timeout(zero)),
+        ("connect_timeout", builder().connect_timeout(zero)),
+    ] {
+        let error = builder.connect().unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");
+        assert!(
+            error.to_string().contains(&format!("{name} is zero")),
+            "{error}"
+        );
+    }
 }

@@ -48,7 +48,8 @@ servers:
 
 Each server of the file is a token, whose label is its name. The one that
 `default:` names (without that line, the one called `default`) is the first slot,
-and the others follow by name. Every setting of the command line works here, `profile`,
+and the others follow by name. If `default:` names none of them, the module does not
+start. Every setting of the command line works here, `profile`,
 `profile-file`, `transport` and `kmip-version` too. Two more are only for the module:
 
 | | Default | |
@@ -245,7 +246,9 @@ It is for an address of up to 98 characters. The address has `token` (without it
 called `default`), `object` or `id`, and `type=private`, and nothing else. It has to be of one key
 alone. If the KMS wants a PIN, it goes in the configuration, as `password-file`.
 
-It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing.
+It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing. A
+hash, a padding or a salt that it does not sign with, or that a program gives in a type it does
+not read, is an error: nothing is signed in another way than asked.
 
 #### Which provider
 
@@ -426,7 +429,8 @@ kept until the last one, and comes out then.
 - **Each signature is verified** with the public key before a program gets it. One
   that is not right, from a server that understood something else, is
   `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not
-  the one of the program.
+  the one of the program. If OpenSSL cannot check a signature here, that is
+  `CKR_FUNCTION_FAILED` too, and the log says so: it is not a fault of the KMS.
 - **No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard
   error or in the file of `KMIPKIT_LOG_FILE` ([logs](diagnostics.md#the-librarys-logs)).
   PKCS#11 has only numbers for errors, so look there first.
@@ -454,7 +458,7 @@ kept until the last one, and comes out then.
 | `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file |
 | No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
-| `CKR_FUNCTION_FAILED` | The answer of the KMS, in the log. A server with habits of its own may need its [profile](profiles.md) |
+| `CKR_FUNCTION_FAILED` | The log: the answer of the KMS, or that a signature could not be checked here. A server with habits of its own may need its [profile](profiles.md) |
 
 The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:
 

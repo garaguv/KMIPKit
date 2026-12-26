@@ -31,11 +31,17 @@ struct AsyncPoolState;
 template <typename Response>
 class Receipt {
 public:
-    explicit constexpr Receipt(std::size_t index) noexcept : index_(index) {}
+    /// `batch` is the number of the batch it is of. 0: any, and it is not checked.
+    explicit constexpr Receipt(std::size_t index, std::uint64_t batch = 0) noexcept
+        : index_(index), batch_(batch) {}
     [[nodiscard]] constexpr std::size_t index() const noexcept { return index_; }
 
 private:
+    friend class Batch;
+    friend class BatchResults;
+
     std::size_t index_{0};
+    std::uint64_t batch_{0};
 };
 
 /// Materialized results of a sent `Batch` (pure C++ values, safe for both sync and async).
@@ -56,11 +62,15 @@ public:
         return {};
     }
 
-    /// Extracts the typed response for `receipt`, or rethrows the per-item `Error`.
+    /// Extracts the typed response for `receipt`, or rethrows the per-item `Error`. Throws
+    /// `InvalidArgumentError` for a receipt of another batch (from 1.4.0 on).
     template <typename Response>
     [[nodiscard]] Response get(Receipt<Response> receipt) const {
+        if (receipt.batch_ != 0 && receipt.batch_ != batch_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
         if (receipt.index() >= items_.size()) {
-            throw LibraryError(ErrorKind::InvalidArgument, "batch receipt index out of range");
+            throw InvalidArgumentError("batch receipt index out of range");
         }
         const auto& slot = items_[receipt.index()];
         if (const auto* ex = std::get_if<std::exception_ptr>(&slot)) {
@@ -70,8 +80,7 @@ public:
         try {
             return std::any_cast<Response>(val);
         } catch (const std::bad_any_cast&) {
-            throw LibraryError(
-                ErrorKind::InvalidArgument, "batch receipt type does not match operation");
+            throw InvalidArgumentError("batch receipt type does not match operation");
         }
     }
 
@@ -81,6 +90,7 @@ private:
 
     using Slot = std::variant<std::any, std::exception_ptr>;
 
+    std::uint64_t batch_{0};
     std::vector<Slot> items_{};
     Secret raw_ttlv_{};
     Secret raw_json_{};
@@ -104,8 +114,8 @@ public:
     /// Says whether the server may answer later.
     Batch& asynchronous(spec::AsynchronousIndicator indicator);
 
-    /// Sets per-batch call options (settings, timeout). A batch takes no
-    /// `extensions` and no `values_as_given`: it throws `InvalidArgumentError`.
+    /// Sets per-batch call options (settings, timeout). `extensions`, which are of one request
+    /// (`Batch::extensions`), and `values_as_given` throw `InvalidArgumentError`.
     Batch& call_options(const CallOptions& call);
 
     /// Sets server-compatibility settings on this batch.
@@ -122,6 +132,18 @@ public:
 
 #include "kmipkit/generated/batch_ops.inc"
 
+    /// Adds a request of an operation of a vendor, as `Client::send_operation` takes it. Its
+    /// result is the payload of the response, an `Item`. From 1.4.0 on.
+    [[nodiscard]] Receipt<Item> add_operation(
+        std::uint32_t operation, const std::vector<Item>& payload);
+
+    /// Lets the server perform the requests in any order, and not in the one they were added in
+    /// (the *Batch Order Option*, false): for requests that do not depend on one another. None of
+    /// them may name the object of another by `id_placeholder`. KMIP 2.0 and 2.1 only: in 3.0,
+    /// where the field does not exist, sending the batch is an `ErrorKind::InvalidRequest` and
+    /// nothing is sent. From 1.4.0 on.
+    Batch& any_order();
+
     /// Asks the server not to return the *Data* output of the request `receipt` was given for
     /// (*Ephemeral*): what it makes stays on the server, for a later request of the batch to name
     /// (`OperationData::output_of`). So a key can be changed under encrypted data without the
@@ -129,11 +151,26 @@ public:
     /// the new one of the output of that *Decrypt*. The response of that request then has no
     /// data.
     ///
-    /// Throws `InvalidArgumentError` if `receipt` is beyond the requests of this batch; a receipt
-    /// of another batch is not detected.
+    /// Throws `InvalidArgumentError` if `receipt` is not of a request of this batch.
     template <typename Response>
     Batch& ephemeral(Receipt<Response> receipt) {
+        if (receipt.batch_ != 0 && receipt.batch_ != number_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
         return set_ephemeral(receipt.index());
+    }
+
+    /// Adds fields of a vendor to the request `receipt` was given for, after the fields it has:
+    /// what `CallOptions::extensions` is for a request sent alone. No other request of the batch
+    /// has them. Called again for the same request, it adds after those of before. From 1.4.0 on.
+    ///
+    /// Throws `InvalidArgumentError` if `receipt` is not of a request of this batch.
+    template <typename Response>
+    Batch& extensions(Receipt<Response> receipt, const std::vector<Item>& fields) {
+        if (receipt.batch_ != 0 && receipt.batch_ != number_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
+        return set_extensions(receipt.index(), fields);
     }
 
     /// Sends the batch synchronously (for batches created from `Client::batch()`).
@@ -165,14 +202,19 @@ private:
         std::shared_ptr<detail::AsyncPoolState> pool) noexcept;
     void* require_handle() const;
     Batch& set_ephemeral(std::size_t receipt);
+    Batch& set_extensions(std::size_t receipt, const std::vector<Item>& fields);
     std::size_t add_c(std::uint32_t op, const void* c_request, Extractor extractor);
+    template <typename Add>
+    std::size_t add_with(Extractor extractor, Add add);
     static BatchResults materialize_c(
-        const void* c_results, const std::vector<Extractor>& extractors);
+        const void* c_results, const std::vector<Extractor>& extractors, std::uint64_t number);
 
     void* handle_{nullptr};
+    std::uint64_t number_{0}; // Which batch of the process it is, in its receipts and its results.
     std::shared_ptr<detail::ClientState> client_;
     std::shared_ptr<detail::AsyncPoolState> async_pool_;
     std::vector<Extractor> extractors_{};
+    std::shared_ptr<bool> gone_; // Set when this is destroyed, for a send that calls the program.
 };
 
 } // namespace kmipkit

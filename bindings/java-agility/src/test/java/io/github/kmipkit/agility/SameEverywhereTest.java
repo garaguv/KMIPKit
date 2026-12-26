@@ -1,0 +1,273 @@
+package io.github.kmipkit.agility;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.kmipkit.AsyncPool;
+import io.github.kmipkit.Client;
+import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.EventKind;
+import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.RequestHook;
+import io.github.kmipkit.Verdict;
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.Operation;
+import io.github.kmipkit.spec.Tag;
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.function.IntPredicate;
+import org.junit.jupiter.api.Test;
+
+/** What every language does the same: the same failures, and nothing lost. */
+class SameEverywhereTest {
+    private static Policy only(String recipe) {
+        return Policy.fromYaml(
+            "format: 1\nname: payments\nrecipes:\n  " + recipe + ":\n    object_type: Key Pair\n");
+    }
+
+    /**
+     * Each version of the policies has one of the two recipes, and none of
+     * them says to sign with both: a change between the two keys does not mix
+     * them.
+     */
+    @Test
+    void twoVersionsOfThePoliciesDoNotSignTogether() {
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
+            on.make("signing", "java-versions-one");
+            on.make("classic", "java-versions-two");
+            on.put(only("signing"));
+            on.before = message -> {
+                on.put(only("classic"));
+                return null;
+            };
+            AgilityException refused = assertThrows(AgilityException.class, () -> on.guard.signDual(on.client,
+                List.of(new SignWith("signing", "java-versions-one"), new SignWith("classic", "java-versions-two")),
+                new byte[] {1}));
+            assertEquals(AgilityException.REFUSED, refused.status(), refused.getMessage());
+            assertFalse(on.sent.contains(Operation.SIGN));
+        }
+    }
+
+    /** A server of KMIP 3.0 that names what it finds by reference wants it back so. */
+    @Test
+    void aReferenceStaysOne() throws Exception {
+        int port = TestServer.get().another("references");
+        try (Policy policy = Policy.fromYaml("""
+                format: 1
+                name: orders
+                recipes:
+                  dek:
+                    object_type: Symmetric Key
+                    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}
+                """);
+             Guard guard = Guard.of(policy, Mode.ENFORCE);
+             Client client = Client.connect(TestServer.get().options().port(port).versions(KmipVersion.V3_0))) {
+            String made = guard.createKey(client, "dek", "orders").uniqueIdentifier();
+            client.activate(made).send();
+            assertEquals(made, guard.key(client, "orders"));
+        }
+    }
+
+    /** Two recipes whose names C would cut into one. */
+    @Test
+    void aNameHasNoZeroCharacter() {
+        AgilityException refused = assertThrows(AgilityException.class,
+            () -> Policy.fromYaml("format: 1\nname: \"a\\0b\"\n"));
+        assertEquals(AgilityException.INVALID_POLICY, refused.status());
+        assertTrue(refused.getMessage().contains("zero character"), refused.getMessage());
+    }
+
+    /**
+     * Each listener asks for a change of the other's, while both run and other threads wait for each
+     * of them to end, to change it: none waits for the other.
+     */
+    @Test
+    void twoListenersDoNotWaitForEachOther() throws Exception {
+        CyclicBarrier both = new CyclicBarrier(2);
+        List<CompletableFuture<Integer>> said = List.of(new CompletableFuture<>(), new CompletableFuture<>());
+        try (Policy policy = Policy.fromYaml("""
+                format: 1
+                name: orders
+                rules:
+                  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}
+                """)) {
+            List<Guard> guards = List.of(Guard.of(policy, Mode.WARN), Guard.of(policy, Mode.WARN));
+            for (int index = 0; index < 2; index++) {
+                Guard own = guards.get(index);
+                Guard other = guards.get(1 - index);
+                CompletableFuture<Integer> answer = said.get(index);
+                own.onFinding(finding -> {
+                    try {
+                        Thread.ofPlatform().daemon().start(() -> own.onFinding(null));
+                        Thread.sleep(200);
+                        both.await(10, TimeUnit.SECONDS);
+                        other.onFinding(null);
+                        answer.complete(0);
+                    } catch (AgilityException refused) {
+                        answer.complete(refused.status());
+                    } catch (Exception failed) {
+                        answer.completeExceptionally(failed);
+                    }
+                });
+                Client client = Client.connect(
+                    TestServer.get().options().requestHook(own.hook()));
+                Thread.ofPlatform().daemon().start(() -> {
+                    try (client) {
+                        client.createSymmetricKey(CryptographicAlgorithm.AES, 128).send();
+                    }
+                });
+            }
+            for (CompletableFuture<Integer> answer : said) {
+                assertEquals(AgilityException.INVALID_ARGUMENT, answer.get(10, TimeUnit.SECONDS));
+            }
+            guards.forEach(Guard::close);
+        }
+    }
+
+    /** Cancels a rotation of {@code name} while the request that {@code at} chooses is on its way. */
+    private static CompletableFuture<Rotated> cancelled(RotationTest.Connected on, String name, IntPredicate at)
+            throws Exception {
+        return cancelled(TestServer.get().port, on.guard.hook(), at,
+            pool -> on.guard.rotateAsync(pool, "dek", name, null));
+    }
+
+    /** Cancels what {@code start} begins while the request that {@code at} chooses is on its way. */
+    private static <T> CompletableFuture<T> cancelled(
+            int port, RequestHook hook, IntPredicate at, Function<AsyncPool, CompletableFuture<T>> start)
+            throws Exception {
+        CountDownLatch reached = new CountDownLatch(1);
+        CountDownLatch go = new CountDownLatch(1);
+        AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).requestHook(message -> {
+            if (at.test(message.find(Tag.OPERATION).enumerationValue())) {
+                reached.countDown();
+                try {
+                    go.await(20, TimeUnit.SECONDS);
+                } catch (InterruptedException why) {
+                    throw new IllegalStateException(why);
+                }
+            }
+            return hook.check(message);
+        }), 1);
+        try (pool) {
+            CompletableFuture<T> task = start.apply(pool);
+            assertTrue(reached.await(20, TimeUnit.SECONDS));
+            assertFalse(task.cancel(true));
+            assertFalse(task.isDone());
+            go.countDown();
+            task.handle((given, why) -> null).get(30, TimeUnit.SECONDS);
+            return task;
+        }
+    }
+
+    /** The {@code number}th request of {@code operation}. */
+    private static IntPredicate nth(int number, int operation) {
+        AtomicInteger asked = new AtomicInteger();
+        return each -> each == operation && asked.incrementAndGet() == number;
+    }
+
+    /** Not as half an inventory, nor as a key that is not there. */
+    @Test
+    void aCancelledTaskEndsAsCancelled() throws Exception {
+        int port = TestServer.get().port;
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            on.make("dek", "java-cancelled-read");
+            RequestHook hook = on.guard.hook();
+            IntPredicate reading = asked -> asked == Operation.GET_ATTRIBUTES;
+            assertTrue(cancelled(port, hook, reading, pool -> on.guard.inventoryAsync(pool, 0)).isCancelled());
+            assertTrue(cancelled(port, hook, reading, pool -> Inventory.readAsync(pool, 0)).isCancelled());
+            assertTrue(cancelled(TestServer.get().certificates(), hook, reading,
+                pool -> Certificates.listAsync(pool, Duration.ZERO, 0)).isCancelled());
+            assertTrue(cancelled(port, hook, nth(1, Operation.LOCATE),
+                pool -> on.guard.keyAsync(pool, "java-nobody")).isCancelled());
+            // Whatever the request on its way fails with: here it is the second Locate, which only says more.
+            for (Function<AsyncPool, CompletableFuture<?>> task : List.<Function<AsyncPool, CompletableFuture<?>>>of(
+                    pool -> on.guard.keyAsync(pool, "java-nobody"),
+                    pool -> on.guard.rotateAsync(pool, "dek", "java-nobody", null))) {
+                AtomicInteger asked = new AtomicInteger();
+                CompletableFuture<?> ended = cancelled(port, message -> {
+                    if (asked.incrementAndGet() == 2) {
+                        throw new IllegalStateException("the hook failed");
+                    }
+                    return hook.check(message);
+                }, nth(2, Operation.LOCATE), task::apply);
+                assertTrue(ended.isCancelled());
+            }
+        }
+    }
+
+    /** A renewal that is cancelled asks for nothing more: it has one problem, and not one for each thing not read. */
+    @Test
+    void aCancelledRenewalDoesNotLoseTheNewCertificate() throws Exception {
+        int port = TestServer.get().certificates();
+        try (Client client = Client.connect(TestServer.get().options().port(port))) {
+            String old = Certificates.list(client, Duration.ZERO, 0).certificates().stream()
+                .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
+            AtomicBoolean made = new AtomicBoolean();
+            Renewed renewed = cancelled(port, message -> Verdict.send(), asked -> {
+                made.compareAndSet(false, asked == Operation.RE_CERTIFY);
+                return made.get() && asked == Operation.GET_ATTRIBUTES;
+            }, pool -> Certificates.renewAsync(pool, old, new RenewOptions())).join();
+            assertEquals(1, renewed.problems().size(), renewed.problems().toString());
+            assertEquals(renewed.created().uniqueIdentifier(),
+                Certificates.renew(client, old).created().uniqueIdentifier());
+        }
+    }
+
+    /** The Query names no key: it is cancelled too, and not only what waits for it. */
+    @Test
+    void aCancelledCheckIsAbandoned() throws Exception {
+        CountDownLatch reached = new CountDownLatch(1);
+        CountDownLatch go = new CountDownLatch(1);
+        CompletableFuture<ErrorKind> ended = new CompletableFuture<>();
+        AsyncPool pool = AsyncPool.open(TestServer.get().options().requestHook(message -> {
+            reached.countDown();
+            try {
+                go.await(20, TimeUnit.SECONDS);
+            } catch (InterruptedException why) {
+                throw new IllegalStateException(why);
+            }
+            return Verdict.send();
+        }).trace(event -> {
+            if (event.kind() == EventKind.CALL) {
+                ended.complete(event.errorKind());
+            }
+        }), 1);
+        try (pool) {
+            Policy policy = only("signing");
+            CompletableFuture<KmsReport> check = policy.checkAsync(pool);
+            assertTrue(reached.await(20, TimeUnit.SECONDS));
+            assertTrue(check.cancel(true));
+            assertTrue(check.isCancelled());
+            policy.close();
+            go.countDown();
+            assertEquals(ErrorKind.CANCELLED, ended.get(20, TimeUnit.SECONDS));
+        }
+    }
+
+    /** A rotation that is cancelled sends nothing more, and gives the new key if there is one. */
+    @Test
+    void aCancelledRotationDoesNotLoseTheNewKey() throws Exception {
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            String old = on.make("dek", "java-cancelled");
+            CompletableFuture<Rotated> early = cancelled(on, "java-cancelled", asked -> asked == Operation.LOCATE);
+            assertTrue(early.isCancelled());
+            assertThrows(CancellationException.class, early::join);
+            assertEquals(old, on.guard.key(on.client, "java-cancelled"));
+
+            Rotated rotated = cancelled(on, "java-cancelled", asked -> asked == Operation.RE_KEY).join();
+            assertEquals(old, rotated.replaced().uniqueIdentifier());
+            assertFalse(rotated.problems().isEmpty());
+            on.client.get(rotated.created().uniqueIdentifier()).send();
+        }
+    }
+}

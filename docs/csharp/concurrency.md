@@ -75,6 +75,7 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
   client is disposed back to the pool.
 - `pool.Size` is the maximum capacity; `pool.Idle` is the number of currently
   open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones.
+  On a closed pool the three throw `ObjectDisposedException`.
 - `pool.Dispose()` closes the clients it lent, waiting for a call one of them is
   making, then the pool. Using such a client afterwards throws
   `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that
@@ -135,7 +136,8 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   of a shortcut and of `Retire`, and `Batch.SendAsync(cancellationToken)` take
   one. When it is cancelled the task is cancelled at once, and the request is
   abandoned: one that was waiting for a connection is not sent; the connection
-  of one already sent is closed, and the next request opens another. **The server
+  of one already sent is closed, and the next request opens another. A
+  connection with nothing under way stays open. **The server
   may have done it all the same**: nothing is undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again

@@ -1,8 +1,10 @@
 #include "test_harness.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <optional>
 #include <thread>
+#include <utility>
 #include <vector>
 
 using namespace kmipkit;
@@ -34,12 +36,132 @@ private:
     std::shared_ptr<State> state_;
 };
 
+std::vector<std::uint8_t> rewritten(
+    std::span<const std::uint8_t> message, Encoding from, Encoding to) {
+    return Item::decode(from, message).encode(to);
+}
+
+/// What a transport in an encoding was given.
+struct Carriage {
+    Encoding encoding{Encoding::Ttlv};
+    std::vector<std::uint8_t> last{};
+    std::vector<std::chrono::milliseconds> limits{};
+    int to_come{0};
+    int replies{0};
+    bool broken{false};
+};
+
+const TlsDetails kOver{"TLSv1.3", std::nullopt, "X25519MLKEM768"};
+
+std::vector<std::uint8_t> answer_to(Carriage& carriage, std::span<const std::uint8_t> request) {
+    carriage.last.assign(request.begin(), request.end());
+    const auto response =
+        respond(Handler{}, rewritten(request, carriage.encoding, Encoding::Ttlv)).response;
+    return rewritten(response, Encoding::Ttlv, carriage.encoding);
+}
+
+/// Over a handler in memory, in an encoding.
+struct Written : CustomTransport {
+    explicit Written(std::shared_ptr<Carriage> of) : carriage(std::move(of)) {}
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        return answer_to(*carriage, request);
+    }
+    Encoding encoding() const override { return carriage->encoding; }
+    std::optional<TlsDetails> tls_details() const override { return kOver; }
+
+    std::shared_ptr<Carriage> carriage;
+};
+
+/// The same, which can do the rest too.
+struct Whole : Written, Responder {
+    using Written::Written;
+    bool limit_next_exchange(std::chrono::milliseconds timeout) override {
+        carriage->limits.push_back(timeout);
+        return true;
+    }
+    /// It is asked once, and so it says it once.
+    Responder* responder() override { return std::exchange(asked, true) ? nullptr : this; }
+    /// What the client sent last, as if the server sent it; then, the end.
+    std::optional<std::vector<std::uint8_t>> receive() override {
+        return carriage->to_come-- > 0 ? std::optional(carriage->last) : std::nullopt;
+    }
+    void reply(std::span<const std::uint8_t> response) override {
+        if (carriage->broken) {
+            throw std::runtime_error("the tunnel is down");
+        }
+        KMIP_CHECK(!rewritten(response, carriage->encoding, Encoding::Ttlv).empty());
+        ++carriage->replies;
+    }
+    bool asked = false;
+};
+
+struct WrittenAsync : AsyncTransport {
+    explicit WrittenAsync(std::shared_ptr<Carriage> of) : carriage(std::move(of)) {}
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        reply.set(answer_to(*carriage, request));
+    }
+    Encoding encoding() const override { return carriage->encoding; }
+    std::optional<TlsDetails> tls_details() const override { return kOver; }
+
+    std::shared_ptr<Carriage> carriage;
+};
+
+void a_transport_in(Encoding encoding, std::uint8_t first) {
+    const auto carriage = std::make_shared<Carriage>();
+    carriage->encoding = encoding;
+    const auto is_over_tls = [](const std::optional<TlsDetails>& tls) {
+        return tls && tls->version == kOver.version && !tls->cipher_suite && tls->group == kOver.group;
+    };
+    CallOptions limited{};
+    limited.exchange_timeout = std::chrono::milliseconds(1500);
+    {
+        auto client = Client::over(std::make_unique<Written>(carriage));
+        (void)client.query(query_operations());
+        KMIP_CHECK_EQ(static_cast<int>(carriage->last.at(0)), static_cast<int>(first));
+        KMIP_CHECK(is_over_tls(client.tls_details()));
+        // One that says no more can do neither.
+        (void)error_of<ConfigurationError>(
+            [&] { (void)client.send(query_operations(), limited); }, ErrorKind::Configuration);
+        (void)error_of<ConfigurationError>(
+            [&] { (void)client.serve(Handler{}); }, ErrorKind::Configuration);
+    }
+    {
+        auto client = Client::over(std::make_unique<Whole>(carriage));
+        (void)client.send(query_operations(), limited);
+        limited.exchange_timeout = std::chrono::milliseconds(-1);
+        (void)client.send(query_operations(), limited);
+        KMIP_CHECK(carriage->limits ==
+            (std::vector{std::chrono::milliseconds(1500), std::chrono::milliseconds(-1)}));
+        carriage->to_come = 2;
+        KMIP_CHECK(client.serve(Handler{}) == ServeEnd::Closed);
+        KMIP_CHECK_EQ(carriage->replies, 2);
+    }
+    {
+        carriage->broken = true;
+        carriage->to_come = 1;
+        auto client = Client::over(std::make_unique<Whole>(carriage));
+        const auto down = error_of<ConnectionError>(
+            [&] { (void)client.serve(Handler{}); }, ErrorKind::Connection);
+        KMIP_CHECK(std::string(down.what()).find("the tunnel is down") != std::string::npos);
+    }
+    carriage->last.clear();
+    auto pool = AsyncPool::over(std::make_unique<WrittenAsync>(carriage));
+    (void)pool.query(query_operations()).get();
+    KMIP_CHECK_EQ(static_cast<int>(carriage->last.at(0)), static_cast<int>(first));
+    KMIP_CHECK(is_over_tls(pool.tls_details()));
+}
+
 } // namespace
 
 int main() {
     auto server = TestServer::start();
 
     return run_suite("Client", {
+        {"a_transport_in_each_encoding", [] {
+            a_transport_in(Encoding::Ttlv, 0x42);
+            a_transport_in(Encoding::Json, '{');
+            a_transport_in(Encoding::Xml, '<');
+        }},
         {"tls_lifecycle_and_operations", [&] {
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(client.is_open());
@@ -177,7 +299,17 @@ int main() {
                            .send()
                            .data.value()
                            .constant_time_equals(secret));
-            (void)error_of([&] { batch.ephemeral(decrypted); }); // sent already
+            (void)error_of<ClosedError>([&] { batch.ephemeral(decrypted); }); // sent already
+            // The place of a request in one batch is not its place in another.
+            auto another = client.batch();
+            const auto first = another.add(client.decrypt(old, stored.span()).request());
+            (void)error_of<InvalidArgumentError>([&] { another.ephemeral(decrypted); });
+            const auto its = another.send();
+            (void)error_of<InvalidArgumentError>([&] { (void)its.get(decrypted); });
+            (void)error_of<InvalidArgumentError>([&] { (void)results.get(first); });
+            KMIP_CHECK(its.get(first).data.has_value());
+            // One made of an index alone is of any, as it was.
+            KMIP_CHECK(its.get(Receipt<DecryptResponse>(0)).data.has_value());
 
             // The same from a pool.
             auto pool = AsyncPool::open(server.tls_options(), 1);
@@ -493,8 +625,9 @@ int main() {
             }
             KMIP_CHECK_EQ(refused.load(), 3);
             KMIP_CHECK(!lent.is_open() && !pool.is_open());
-            (void)error_of([&] { (void)lent.version(); });
-            (void)error_of([&] { (void)pool.get(); });
+            (void)error_of<ClosedError>([&] { (void)lent.version(); });
+            (void)error_of<ClosedError>([&] { (void)pool.get(); });
+            (void)error_of<LibraryError>([&] { (void)pool.get(); }); // what it was before 1.4.0
             pool.close();
         }},
         {"a_trace_cannot_wait_for_a_connection_of_its_pool", [&] {
@@ -512,6 +645,19 @@ int main() {
             });
             (void)client.discover_versions(DiscoverVersionsRequest{});
             KMIP_CHECK(refused > 0);
+            // One that throws is said in the logs, and the call goes on.
+            std::vector<std::string> lines;
+            {
+                const ScopedLogger logger(LogLevel::Error, [&](const LogRecord& record) {
+                    lines.push_back(record.message);
+                });
+                client.set_trace([](const auto&) { throw std::runtime_error("the file is gone"); });
+                (void)client.discover_versions(DiscoverVersionsRequest{});
+            }
+            client.set_trace({});
+            KMIP_CHECK(!lines.empty());
+            KMIP_CHECK_EQ(
+                lines.front(), std::string("a trace failed; the call goes on: the file is gone"));
         }},
         {"a_logger_may_move_or_close_the_pool_of_its_line", [&] {
             std::optional<Pool> pool(Pool::open(server.tls_options(), 1));

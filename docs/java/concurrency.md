@@ -93,6 +93,7 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   [can be changed](#changing-the-asynchronous-pool).
 - `pool.size()` is the most connections it may have; `pool.idle()` how many
   are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent.
+  On a closed pool the three throw `IllegalStateException`.
 - Closing the pool closes the clients it lent first, waiting for a request
   one of them is making. Using one afterwards throws
   `IllegalStateException`, and so does a `pool.get()` that waits in another
@@ -228,7 +229,8 @@ static void createMany(ClientOptions options, CreateRequest request) {
   the common pool completes that future.
 - **Cancelling a future cancels its request.** After `future.cancel(true)`
   one that was waiting for a connection is not sent; the connection of one
-  already sent is closed, and the next request opens another. **The server may
+  already sent is closed, and the next request opens another. A connection
+  with nothing under way stays open. **The server may
   have done it all the same**: nothing is undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again

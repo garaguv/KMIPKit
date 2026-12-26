@@ -297,9 +297,10 @@ func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*km
 `kmipkit.NewRegisterRequest(object)` takes each and sets the `ObjectType`
 that goes with it (`ObjectTypePrivateKey`, `ObjectTypePublicKey`,
 `ObjectTypeSecretData`, `ObjectTypeCertificate`); in the request form,
-they are `RegisterRequest.Object` and `RegisterRequest.ObjectType`. An object of a structure these do not write (a
-wrapped key block, a split key) is built from items as any other structure
-([items](requests.md#items-any-structure-of-kmip)). The C copy of the
+they are `RegisterRequest.Object` and `RegisterRequest.ObjectType`. The other objects
+(`SplitKey`, `OpaqueObject`, `PGPKey`...) and a key block that is wrapped or
+transparent are written by their
+[`ToItem`](requests.md#every-structure-of-kmip-by-its-fields). The C copy of the
 material is erased when the call returns; the program's own copy is the
 program's to `Wipe`, and the item's (`Item.Wipe`) too.
 
@@ -324,33 +325,35 @@ A server gives a key in the clear only if it is *Extractable* and not
 with another key it holds first, and the key never leaves in the clear:
 
 ```go
-func keyWrapped(ctx context.Context, client *kmipkit.Client, id kmipkit.ID, wrappingKey string) ([]byte, error) {
-	// Inside an item, an identifier has the type the version gives it.
-	wrapper, err := kmipkit.UniqueIdentifierItem(kmipkit.TagUniqueIdentifier, wrappingKey, client.Version())
+func keyWrapped(ctx context.Context, client *kmipkit.Client, id, wrappingKey kmipkit.ID) (kmipkit.Secret, error) {
+	specification, err := kmipkit.KeyWrappingSpecification{
+		WrappingMethod: kmipkit.WrappingMethodEncrypt,
+		EncryptionKeyInformation: &kmipkit.KeyInformation{
+			UniqueIdentifier: wrappingKey,
+			CryptographicParameters: &kmipkit.CryptographicParameters{
+				BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
+				CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+			},
+		},
+		// The key bytes alone, not a TTLV structure around them: what any
+		// other implementation of RFC 3394 unwraps.
+		EncodingOption: kmipkit.EncodingOptionNoEncoding,
+	}.ToItem()
 	if err != nil {
 		return nil, err
 	}
-	got, err := client.Get(ctx, kmipkit.NewGetRequest(id, kmipkit.WithWrapping(
-		kmipkit.Structure(kmipkit.TagKeyWrappingSpecification,
-			kmipkit.Enumeration(kmipkit.TagWrappingMethod, kmipkit.WrappingMethodEncrypt),
-			kmipkit.Structure(kmipkit.TagEncryptionKeyInformation,
-				wrapper,
-				kmipkit.CryptographicParameters{
-					BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
-					CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-				}.Item()),
-			// The key bytes alone, not a TTLV structure around them: what any
-			// other implementation of RFC 3394 unwraps.
-			kmipkit.Enumeration(kmipkit.TagEncodingOption, kmipkit.EncodingOptionNoEncoding)))))
+	got, err := client.Get(ctx, kmipkit.NewGetRequest(id, kmipkit.WithWrapping(specification)))
 	if err != nil {
 		return nil, err
 	}
-	// The Key Value of a wrapped key is a Byte String.
-	wrapped, ok := got.Object.Child(kmipkit.TagKeyBlock).Child(kmipkit.TagKeyValue).AsBytes()
-	if !ok {
+	var key kmipkit.SymmetricKey
+	if err := key.FromItem(got.Object); err != nil {
+		return nil, err
+	}
+	if key.KeyBlock.WrappedKeyValue == nil {
 		return nil, errors.New("the server returned the key unwrapped")
 	}
-	return wrapped, nil
+	return key.KeyBlock.WrappedKeyValue, nil
 }
 ```
 

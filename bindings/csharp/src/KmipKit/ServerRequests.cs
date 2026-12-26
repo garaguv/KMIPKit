@@ -2,6 +2,7 @@
 
 using System;
 using System.Threading;
+using KmipKit.Types;
 
 namespace KmipKit;
 
@@ -25,6 +26,18 @@ public sealed class Handler
     /// <summary>Callback invoked when each server message arrives, before its items are dispatched.</summary>
     public Action<KmipVersion>? MessageHandler { get; set; }
 
+    /// <summary>
+    /// Callback invoked for each Message Extension, what a vendor adds to a request, before any request of the message
+    /// is performed. It is given the operation of the request (<see cref="Spec.Operation"/>), the extension
+    /// and the KMIP version of the message,
+    /// and returns the Message Extension to put in the response, or null. One it does not understand is a
+    /// <see cref="KmipRefusal"/> with <see cref="Spec.ResultReason.UnknownMessageExtension"/>: the extension is ignored, or
+    /// the whole message refused if it is critical, as KMIP asks. Any other refusal refuses the whole message, of which
+    /// nothing is performed. Null: none is understood. From 1.4.0 on: with an older kmipkit_c, serving is a
+    /// <see cref="NotSupportedException"/>.
+    /// </summary>
+    public Func<uint, MessageExtension, KmipVersion, MessageExtension?>? MessageExtensionHandler { get; set; }
+
     /// <summary>Fluent setter for <see cref="PutHandler"/>.</summary>
     public Handler OnPut(Action<PutRequest>? handler) { PutHandler = handler; return this; }
 
@@ -41,6 +54,13 @@ public sealed class Handler
     /// <summary>Fluent setter for <see cref="MessageHandler"/>.</summary>
     public Handler OnMessage(Action<KmipVersion>? handler) { MessageHandler = handler; return this; }
 
+    /// <summary>Fluent setter for <see cref="MessageExtensionHandler"/>.</summary>
+    public Handler OnMessageExtension(Func<uint, MessageExtension, KmipVersion, MessageExtension?>? handler)
+    {
+        MessageExtensionHandler = handler;
+        return this;
+    }
+
     internal unsafe ServeEnd Serve(Func<nint, nint, nint, uint> call)
     {
         return WithNative((arena, handlerPtr) =>
@@ -56,6 +76,10 @@ public sealed class Handler
     {
         // The functions it has now: one changed while it serves is not used.
         var set = (Handler)MemberwiseClone();
+        if (set.MessageExtensionHandler is not null)
+        {
+            Library.Needs140("not call OnMessageExtension");
+        }
         using var state = new HandlerState(set);
         nint user = Upcalls.Register(state);
         try
@@ -68,6 +92,7 @@ public sealed class Handler
             h->OnNotify = set.NotifyHandler is null ? 0 : Upcalls.OnNotifyPtr;
             h->OnQuery = set.QueryHandler is null ? 0 : Upcalls.OnQueryPtr;
             h->OnMessage = set.MessageHandler is null ? 0 : Upcalls.OnMessagePtr;
+            h->OnMessageExtension = set.MessageExtensionHandler is null ? 0 : Upcalls.OnMessageExtensionPtr;
             return action(arena, (nint)h);
         }
         finally
@@ -474,6 +499,9 @@ public sealed class Incoming : IDisposable
         KmipException.Check(Native.kmip_incoming_handshake(handle, outPtr, errPtr), errPtr);
         return new Connection(*(nint*)outPtr);
     }
+
+    /// <summary>Whether this is disposed: by <see cref="Dispose"/>, or by its handshake.</summary>
+    public bool IsClosed => Volatile.Read(ref _handle) == 0;
 
     /// <summary>Closes the connection if its handshake was not made; nothing otherwise.</summary>
     public void Dispose()

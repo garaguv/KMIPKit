@@ -25,7 +25,9 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes;
 use crate::codegen::Spec;
+use crate::ffi::{self as c_abi, Type};
 use crate::ident;
 use crate::python_c::{self, Declaration, Field, Structure};
 
@@ -211,6 +213,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "Whether a response must be about the object its request named.",
     ),
     (
+        "KMIP_TIME_STAMP_",
+        "TimeStamp",
+        "",
+        "Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on.",
+    ),
+    (
         "KMIP_CLOUD_",
         "Cloud",
         "",
@@ -367,6 +375,40 @@ pub(crate) struct Shortcut {
     /// The fields it does not take: their value is the expression `fills`
     /// gives.
     pub(crate) hidden: &'static [&'static str],
+}
+
+/// What a call may give in place of what a shortcut requires: a certificate
+/// request has the public key in it, a digest stands for the data, and a part
+/// of a longer operation may have none.
+const INSTEAD: &[(&str, &[&str])] = &[
+    ("unique_identifier", &["certificate_request_value"]),
+    (
+        "data",
+        &[
+            "digested_data",
+            "correlation_value",
+            "init_indicator",
+            "final_indicator",
+        ],
+    ),
+];
+
+/// The function of the shortcuts (`given`, `given_data`) that looks for a
+/// positional field left out, and the fields that may stand for it; `None`
+/// for a field that is not checked.
+pub(crate) fn refused_if_missing(
+    name: &str,
+    fields: &[PayloadField],
+) -> Option<(&'static str, Vec<&'static str>)> {
+    let function = match name {
+        "data" => "given_data",
+        name if name.ends_with("unique_identifier") => "given",
+        _ => return None,
+    };
+    let instead = INSTEAD.iter().filter(|(of, _)| *of == name);
+    let there = |other: &&&str| fields.iter().any(|field| field.name == **other);
+    let others = instead.flat_map(|(_, others)| others.iter()).filter(there);
+    Some((function, others.copied().collect()))
 }
 
 const ID: &[&str] = &["unique_identifier"];
@@ -651,7 +693,7 @@ pub(crate) struct PayloadField {
     pub(crate) crossing: String,
 }
 
-/// Generates the five files, or with `check` fails if any is out of date.
+/// Generates the six files, or with `check` fails if any is out of date.
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let spec = Spec::load(&root.join("spec"))?;
     let declarations = python_c::read(&root.join(HEADER))?;
@@ -665,6 +707,17 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         ),
         ("vendors.py", vendors(root, &spec)?),
         ("operations.py", operations_module(&operations)?),
+        (
+            "structures.py",
+            structures_module(&c_abi::load_types(root)?, &declarations)?,
+        ),
+        (
+            "_attributes.py",
+            format!(
+                "{NOTICE}\n\n{}",
+                attributes::python(&attributes::load(root)?, docstring)
+            ),
+        ),
         ("_names.py", names_text),
     ];
     let mut stale = Vec::new();
@@ -981,8 +1034,14 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_async_pool_copy_tls_detail"
+        "kmip_from_poll"
+        | "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"
+        | "kmip_async_send_operation"
+        | "kmip_batch_add_operation"
+        | "kmip_batch_get_payload"
+        | "kmip_batch_set_any_order"
+        | "kmip_batch_set_extensions"
         | "kmip_error_get_values"
         | "kmip_item_decode_with"
         | "kmip_item_describe_naming"
@@ -990,12 +1049,15 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_listener_incoming"
         | "kmip_listener_is_closed"
         | "kmip_listener_options_verifies_clients"
+        | "kmip_send_operation"
+        | "kmip_message_length"
         | "kmip_signing_key_decrypt"
         | "kmip_vendor_tag_count"
         | "kmip_vendor_tag_at"
         | "kmip_vendor_value_count"
         | "kmip_vendor_value_at" => Some("1.4.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
+        _ if name.starts_with("kmip_type_") => Some("1.4.0"),
         _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),
         _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
         _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
@@ -1039,6 +1101,10 @@ fn constants(spec: &Spec, declarations: &[Declaration]) -> Result<String, String
         // which `_library.py` compares with the library's, and
         // `_ffi.KMIP_UNREAD_ANSWER_MAX`, which is `UnreadAnswer.MAX`.
         if name == "KMIP_ABI_VERSION" || name == "KMIP_UNREAD_ANSWER_MAX" {
+            continue;
+        }
+        // The numbers of the structures, each in its class (`structures.py`).
+        if name.starts_with("KMIP_TYPE_") {
             continue;
         }
         let (prefix, ..) = LIBRARY_ENUMS
@@ -1832,12 +1898,18 @@ fn operation_method_code(
     let arguments: Vec<String> = fields
         .iter()
         .map(|field| {
-            let value = shortcut_or_none
-                .fills
-                .iter()
-                .find(|(name, _)| *name == field.name)
-                .map_or(field.name.as_str(), |(_, expression)| expression);
-            format!("{}={value}", field.name)
+            let name = field.name.as_str();
+            let filled = shortcut_or_none.fills.iter().find(|(of, _)| *of == name);
+            let checked = shortcut_or_none.positional.contains(&name);
+            let value = match (filled, refused_if_missing(name, fields)) {
+                (Some((_, expression)), _) => (*expression).to_string(),
+                (None, Some((function, instead))) if checked => {
+                    let given = [&[name], instead.as_slice()].concat().join(", ");
+                    format!("_shortcuts.{function}({given})")
+                }
+                _ => name.to_string(),
+            };
+            format!("{name}={value}")
         })
         .collect();
     let built = format!("{v}Request({})", arguments.join(", "));
@@ -1919,6 +1991,263 @@ fn payload_class(
     Ok(())
 }
 
+// ---------------------------------------------------------------------------
+// structures.py
+// ---------------------------------------------------------------------------
+
+/// Where the structures are that are not in `kmipkit` itself.
+const STRUCTURES: &str = "kmipkit.structures.";
+
+/// The fields the classes released before the others took by position, in
+/// order: those of every other class are given by name.
+const BY_POSITION: &[(&str, &[&str])] = &[
+    ("Name", &["value"]),
+    ("RevocationReason", &["code", "message"]),
+    (
+        "KeyBlock",
+        &[
+            "key_format_type",
+            "key_material",
+            "cryptographic_algorithm",
+            "cryptographic_length",
+        ],
+    ),
+    ("SymmetricKey", &["key_block"]),
+    ("PrivateKey", &["key_block"]),
+    ("PublicKey", &["key_block"]),
+    ("SecretData", &["secret_data_type", "key_block"]),
+    ("Certificate", &["certificate_type", "value"]),
+];
+
+/// The fields that those classes left out with 0, as an enumeration, and
+/// that read 0 if absent.
+const ZERO_IS_NONE: &[(&str, &str)] = &[
+    ("KeyBlock", "cryptographic_length"),
+    ("CryptographicDomainParameters", "qlength"),
+];
+
+/// The name of a field of a structure: that of C, but for the one released
+/// with another.
+fn structure_field<'a>(class: &str, name: &'a str) -> &'a str {
+    match (class, name) {
+        ("Certificate", "certificate_value") => "value",
+        _ => name,
+    }
+}
+
+/// The type of a field of a structure, and its default if it has one.
+fn structure_type(
+    class: &str,
+    field: &c_abi::Field,
+) -> Result<(String, Option<&'static str>), String> {
+    use c_abi::Kind;
+    let nested = c_abi::element(&field.rust_type);
+    let sequence = |of: &str| (format!("Sequence[{of}]"), Some("()"));
+    let base = match field.kind()? {
+        Kind::Ids => return Ok(sequence("str | Id")),
+        Kind::BytesList => return Ok(sequence("Bytes")),
+        Kind::Texts => return Ok(sequence("str")),
+        Kind::Items => return Ok(sequence("Item")),
+        Kind::NestedList => return Ok(sequence(nested)),
+        Kind::Enumerations => return Ok(sequence("int")),
+        // The one a name has almost always: `Name("backups")`.
+        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => {
+            return Ok(("int".into(), Some("0")));
+        }
+        Kind::Enumeration if class == "Name" => return Ok(("int".into(), Some("1"))),
+        Kind::Enumeration => {
+            return Ok(("int".into(), (!field.is_required()).then_some("0")));
+        }
+        Kind::Int
+        | Kind::Long
+        | Kind::Unsigned
+        | Kind::OptionalInt
+        | Kind::OptionalLong
+        | Kind::OptionalUnsigned => "int",
+        Kind::Bool | Kind::OptionalBool => "bool",
+        Kind::Id => "str | Id",
+        Kind::Bytes => "Bytes",
+        Kind::Text => "str",
+        Kind::Attributes => "Attributes",
+        Kind::Item => "Item",
+        Kind::Nested => nested,
+    };
+    Ok(if field.is_required() {
+        (base.to_string(), None)
+    } else {
+        (format!("{base} | None"), Some("None"))
+    })
+}
+
+/// How a field of a structure crosses, for `_convert.py`.
+fn structure_kind(class: &str, field: &c_abi::Field) -> String {
+    let crossing = c_abi::type_crossing(&field.rust_type);
+    match crossing.function {
+        "nested" | "optional_nested" | "nested_list" => {
+            format!("{}:{}", crossing.function, c_abi::element(&field.rust_type))
+        }
+        "attributes_if_any" => "optional_attributes".into(),
+        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => "positive:int32_t".into(),
+        function => field_kind(&PayloadField {
+            name: String::new(),
+            docs: Vec::new(),
+            c_type: crossing.c,
+            crossing: function.into(),
+        }),
+    }
+}
+
+fn structures_module(types: &[Type], declarations: &[Declaration]) -> Result<String, String> {
+    let mut out = format!(
+        "{NOTICE}\n\n\"\"\"{}\"\"\"\n\n\
+         # ruff: noqa\n\n\
+         from __future__ import annotations\n\n\
+         from collections.abc import Sequence\n\
+         from dataclasses import KW_ONLY, dataclass, field\n\
+         from typing import Any, ClassVar\n\n\
+         from . import _ffi\n\
+         from ._convert import Structure\n\
+         from ._core import Bytes, Id\n\
+         from .attributes import Attributes\n\
+         from .item import Item\n",
+        r#"The structures of KMIP, from named fields.
+
+Each class has the fields of one structure of the specification.
+`to_item()` gives the `Item` that a request, a list of attributes or
+another item takes, and `from_item(item)` reads the one of a response:
+
+    from kmipkit import CryptographicParameters, SymmetricKey
+    from kmipkit.constants import BlockCipherMode, WrappingMethod
+    from kmipkit.structures import KeyInformation, KeyWrappingSpecification
+
+    wrapping = KeyWrappingSpecification(
+        wrapping_method=WrappingMethod.ENCRYPT,
+        encryption_key_information=KeyInformation(
+            unique_identifier=wrapping_key,
+            cryptographic_parameters=CryptographicParameters(
+                block_cipher_mode=BlockCipherMode.NISTKEYWRAP
+            ),
+        ),
+    )
+    got = client.get(key, key_wrapping_specification=wrapping.to_item())
+    wrapped = SymmetricKey.from_item(got.object).key_block.wrapped_key_value
+
+The ones a program builds most are in `kmipkit` too (`Name`,
+`RevocationReason`, `CryptographicParameters`, `KeyBlock`, `SymmetricKey`...).
+`Structure` says what they all do. An enumeration takes any number, a
+vendor's too (`Cosmian.BlockCipherMode`): the library sends it as it is. A
+field of KMIP 3.0 makes a request of an older version fail when it is sent.
+"#
+    );
+    let mut names = vec!["Structure".to_string()];
+    for each in types {
+        let class = &each.payload.name;
+        // `Item.protocol_version` and `Version`, written by hand.
+        if class == "ProtocolVersion" {
+            continue;
+        }
+        names.push(class.clone());
+        structure_class(&mut out, each, declarations).map_err(|e| format!("{class}: {e}"))?;
+    }
+    names.sort();
+    out.push_str("\n\n__all__ = [\n");
+    for name in names {
+        let _ = writeln!(out, "    \"{name}\",");
+    }
+    out.push_str("]\n");
+    Ok(out)
+}
+
+fn structure_class(
+    out: &mut String,
+    each: &Type,
+    declarations: &[Declaration],
+) -> Result<(), String> {
+    let class = &each.payload.name;
+    let c_name = format!("kmip_{}", each.snake);
+    let declared = |d: &&Declaration| matches!(d, Declaration::Structure(s) if s.name == c_name);
+    let Some(Declaration::Structure(c)) = declarations.iter().find(declared) else {
+        return Err(format!("no `{c_name}` in the header"));
+    };
+    let by_position = BY_POSITION
+        .iter()
+        .find(|(name, _)| name == class)
+        .map_or(&[][..], |(_, fields)| *fields);
+    // Those given by position first, then those that must be given.
+    let mut fields: Vec<_> = each.payload.fields.iter().collect();
+    fields.sort_by_key(|field| {
+        let name = structure_field(class, &field.name);
+        let position = by_position.iter().position(|each| *each == name);
+        position.unwrap_or(by_position.len())
+    });
+
+    let mut docs = each.payload.docs.clone();
+    docs.extend([String::new(), "Attributes:".into()]);
+    let (mut kinds, mut renamed, mut lines) = (String::new(), String::new(), String::new());
+    if by_position.is_empty() {
+        lines.push_str("    _: KW_ONLY\n");
+    }
+    for (index, field) in fields.iter().enumerate() {
+        let name = structure_field(class, &field.name);
+        let c_name = field.c_name();
+        let found = c.fields.iter().find(|each| each.name == c_name);
+        let found = found.ok_or_else(|| format!("no `{c_name}` in the header"))?;
+        let described = field_docs(&found.docs);
+        for (index, line) in described.iter().enumerate() {
+            docs.push(if index == 0 {
+                format!("    {name}: {line}")
+            } else {
+                format!("        {line}")
+            });
+        }
+        let _ = writeln!(
+            kinds,
+            "        (\"{name}\", \"{}\"),",
+            structure_kind(class, field)
+        );
+        if name != c_name {
+            let _ = write!(renamed, "\"{name}\": \"{c_name}\"");
+        }
+        let (python, mut default) = structure_type(class, field)?;
+        // What follows one with a default, by position, has one too.
+        if class == "KeyBlock" && name == "key_material" {
+            default = Some("None");
+        }
+        // The bytes of a certificate are no secret, but 1.3.0 did not show them.
+        let hidden = field.is_secret() || class == "Certificate" && name == "value";
+        let value = match (default, hidden) {
+            (None, false) => String::new(),
+            (None, true) => " = field(repr=False)".into(),
+            (Some(default), false) => format!(" = {default}"),
+            (Some(default), true) => format!(" = field(default={default}, repr=False)"),
+        };
+        let _ = writeln!(lines, "    {name}: {python}{value}");
+        if index + 1 == by_position.len() && fields.len() > by_position.len() {
+            lines.push_str("    _: KW_ONLY\n");
+        }
+    }
+    let _ = writeln!(
+        out,
+        "\n\n@dataclass(frozen=True, repr=False)\nclass {class}(Structure):"
+    );
+    docstring(out, "    ", &docs);
+    let _ = writeln!(
+        out,
+        "\n    _TYPE: ClassVar[int] = {}\n    \
+         _C: ClassVar[Any] = _ffi.{c_name}\n    \
+         _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (\n{kinds}    )",
+        each.number
+    );
+    if !renamed.is_empty() {
+        let _ = writeln!(
+            out,
+            "    _C_NAMES: ClassVar[dict[str, str]] = {{{renamed}}}"
+        );
+    }
+    let _ = write!(out, "\n{lines}");
+    Ok(())
+}
+
 /// The method an operation is in Python: its snake name, with `_` after a
 /// keyword (`import_`).
 pub(crate) fn operation_method(snake: &str) -> String {
@@ -1939,6 +2268,7 @@ const GENERATED_MODULES: &[&str] = &[
     "constants.py",
     "vendors.py",
     "operations.py",
+    "structures.py",
     "_names.py",
 ];
 
@@ -2049,6 +2379,36 @@ pub(crate) fn names_module(
                 }
             }
             _ => {}
+        }
+    }
+
+    // Whatever reads a response calls it: it is the function of none.
+    names.remove("kmip_response_free");
+
+    // The structures of KMIP, whose module is generated: the class, its
+    // fields and the function that makes the item of each.
+    for each in c_abi::load_types(root)? {
+        let class = &each.payload.name;
+        if class == "ProtocolVersion" {
+            continue;
+        }
+        let python = if package.exported.contains(class) {
+            class.clone()
+        } else {
+            format!("{STRUCTURES}{class}")
+        };
+        let c = format!("kmip_{}", each.snake);
+        for field in &each.payload.fields {
+            names.insert(
+                format!("{c}.{}", field.c_name()),
+                format!("{python}.{}", structure_field(class, &field.name)),
+            );
+        }
+        names.insert(c, python.clone());
+        let maker = format!("kmip_item_{}", each.snake);
+        let made = |d: &Declaration| matches!(d, Declaration::Function(f) if f.name == maker);
+        if declarations.iter().any(made) {
+            names.insert(maker, python);
         }
     }
 

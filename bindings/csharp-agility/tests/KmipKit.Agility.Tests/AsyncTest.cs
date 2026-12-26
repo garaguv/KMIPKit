@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -54,6 +55,9 @@ public sealed class AsyncTest
 
             await Fails(AgilityStatus.NotFound, on.Guard.RotateAsync(pool, "dek", "csharp-async-nobody"));
             await Assert.ThrowsAsync<ArgumentNullException>(() => on.Guard.CreateKeyAsync(null!, "dek", "x"));
+            // A recipe the policies do not have fails the task: nothing is thrown before it is awaited.
+            Task<Created> unknown = on.Guard.CreateKeyAsync(pool, "no-such-recipe", "csharp-async-none");
+            await Assert.ThrowsAsync<AgilityException>(() => unknown);
         }
         await Assert.ThrowsAsync<ObjectDisposedException>(() => on.Guard.KeyAsync(pool, "csharp-async"));
     }
@@ -153,5 +157,75 @@ public sealed class AsyncTest
         at = Operation.GetAttributes;
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => on.Guard.InventoryAsync(pool, cancellationToken: cancelled.Token));
+    }
+
+    /// <summary>Not as a key that is not there: the second <i>Locate</i> only says more of it.</summary>
+    [Fact]
+    public async Task ACancelledRotationEndsAsCancelledWhateverItsRequestFailsWith()
+    {
+        using Connected on = RotationTest.On();
+        var cancelled = new CancellationTokenSource();
+        int asked = 0;
+        await using AsyncPool pool = await Pool(on, TestServer.Get().Port, _ =>
+        {
+            if (++asked == 2)
+            {
+                cancelled.Cancel();
+                throw new InvalidOperationException("the hook failed");
+            }
+        });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => on.Guard.RotateAsync(pool, "dek", "csharp-async-nobody", cancellationToken: cancelled.Token));
+        Assert.Equal(2, asked);
+    }
+
+    /// <summary>It asks for nothing more: it has one problem, and not one for each thing not read.</summary>
+    [Fact]
+    public async Task ACancelledRenewalDoesNotLoseTheNewCertificate()
+    {
+        ClientOptions options = TestServer.Get().Options(TestServer.Get().Certificates());
+        using Client client = Client.Connect(options);
+        string old = Certificates.List(client, Month).Certificates.Single(one => one.Names.Contains("web")).UniqueIdentifier;
+        var cancelled = new CancellationTokenSource();
+        bool made = false;
+        await using AsyncPool pool = await AsyncPool.OpenAsync(
+            options.WithRequestHook(message =>
+            {
+                uint operation = message.Find(Tag.Operation)!.EnumerationValue!.Value;
+                made |= operation == Operation.ReCertify;
+                if (made && operation == Operation.GetAttributes)
+                {
+                    cancelled.Cancel();
+                }
+                return Verdict.Send();
+            }),
+            1);
+        Renewed renewed = await Certificates.RenewAsync(pool, old, cancellationToken: cancelled.Token);
+        Assert.Single(renewed.Problems);
+        Assert.Equal(renewed.Created.UniqueIdentifier, Certificates.Renew(client, old).Created.UniqueIdentifier);
+    }
+
+    /// <summary>Every request of a task, those after the first too, is told as where the task was started.</summary>
+    [Fact]
+    public async Task EveryRequestOfATaskIsOfWhereItWasStarted()
+    {
+        using Connected on = RotationTest.On();
+        on.Make("dek", "csharp-async-traced");
+        await using AsyncPool pool = await Pool(on, TestServer.Get().Port);
+        var now = new AsyncLocal<string>();
+        var calls = new ConcurrentQueue<string?>();
+        pool.SetTrace(e =>
+        {
+            if (e.Kind == EventKind.Call)
+            {
+                calls.Enqueue(now.Value);
+            }
+        });
+        now.Value = "task";
+        Task<Rotated> rotation = on.Guard.RotateAsync(pool, "dek", "csharp-async-traced");
+        now.Value = "after";
+        Assert.Empty((await rotation).Problems);
+        Assert.True(calls.Count > 1);
+        Assert.All(calls, value => Assert.Equal("task", value));
     }
 }

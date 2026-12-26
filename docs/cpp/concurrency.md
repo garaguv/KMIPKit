@@ -30,7 +30,8 @@ Inspect capacity and idle connections with `pool.size()` and `pool.idle()`,
 how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is
 open with `pool.is_open()` (from 1.3.0 on),
 and close the pool early with `pool.close()`: it waits for the calls in
-progress, and closes the clients still borrowed. `pool_wait` is how long
+progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
+0 from then on. `pool_wait` is how long
 `get()` waits for a free connection; zero is one
 millisecond, and `try_get()` does not wait.
 
@@ -58,8 +59,8 @@ auto r2 = f2.get();
 `AsyncPool` also supports `send(req, call_opts, stop_token)`,
 `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`,
 `detect_profile(stop_token)`, and `retire(id, reason, state, stop_token)`.
-`send_raw_then(req, call_opts, stop_token, on_ok, on_err)` and
-`batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a
+`send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same
+arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a
 function instead, for a program that goes on when the answer comes and has no
 thread to wait for a future. One of the two is called, once, on the pool's
 thread, or before the call returns if nothing was sent; neither may throw.
@@ -100,7 +101,7 @@ void renew_ticket(
   it is with the old request hook: no request is sent unjudged because of the
   change.
 - `{}` takes the trace or the request hook away.
-- Once `close()` has begun, they throw `LibraryError`, as on a closed pool.
+- Once `close()` has begun, they throw `ClosedError`, as on a closed pool.
 
 ### The asynchronous pool over a transport of your own
 
@@ -166,7 +167,8 @@ stop.request_stop();
 
 - One that was waiting for a connection is not sent, and `nothing_was_sent()` of
   the error says so. The connection of one already sent is closed, and the next
-  request opens another. **The server may have done it all the same**: nothing is
+  request opens another. A connection with nothing under way stays open.
+  **The server may have done it all the same**: nothing is
   undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again

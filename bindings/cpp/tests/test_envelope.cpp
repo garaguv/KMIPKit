@@ -5,6 +5,7 @@
 #include <fstream>
 #include <functional>
 #include <future>
+#include <optional>
 #include <sstream>
 #include <thread>
 #include <vector>
@@ -146,6 +147,23 @@ int main() {
             std::ostringstream opened;
             envelope.open_stream(client, again, opened, kContext);
             KMIP_CHECK(opened.str() == std::string(data.begin(), data.end()));
+            // A file that is not there is not an empty document.
+            std::ifstream missing("no-such-file.pdf", std::ios::binary);
+            std::ostringstream nothing;
+            bool said = false;
+            try {
+                envelope.seal_stream(client, missing, nothing, kContext);
+            } catch (const std::ios_base::failure&) {
+                said = true;
+            }
+            KMIP_CHECK(said);
+            // And one that has nothing is.
+            std::istringstream empty;
+            envelope.seal_stream(client, empty, nothing, kContext);
+            (void)error_of<InvalidArgumentError>(
+                [&] { envelope.reuse_data_key(5, std::chrono::milliseconds(-1)); });
+            (void)error_of<InvalidArgumentError>(
+                [&] { envelope.cache_data_keys(5, std::chrono::milliseconds(-1)); });
             Broken broken;
             std::ostream nowhere(&broken);
             std::istringstream third(sealed.str());
@@ -216,6 +234,29 @@ int main() {
             // Once the call ends the settings change.
             envelope.segment_size(64);
             KMIP_CHECK_EQ(Envelope::info(envelope.seal(client, bytes(10), kContext)).segment_size, 64u);
+        }},
+        {"an_envelope_destroyed_by_a_function_of_its_call_lives_until_the_call_ends", [&] {
+            auto client = Client::connect(options);
+            const std::string other = kms_key(client);
+            std::optional<Envelope> envelope(std::in_place, kms_key(client));
+            Calls destroys;
+            destroys.function = [&] { envelope.reset(); };
+            std::istream gone(&destroys);
+            std::ostringstream out;
+            envelope->seal_stream(client, gone, out, kContext);
+            KMIP_CHECK(!envelope.has_value());
+            KMIP_CHECK(!out.str().empty());
+            // Or given another: what is sealed is of the one the call began with.
+            envelope.emplace(kms_key(client));
+            Calls replaces;
+            replaces.function = [&] { *envelope = Envelope(other); };
+            std::istream replaced(&replaces);
+            std::ostringstream first;
+            envelope->seal_stream(client, replaced, first, kContext);
+            const std::string text = first.str();
+            const std::vector<std::uint8_t> sealed(text.begin(), text.end());
+            KMIP_CHECK(Envelope::info(sealed).key != other);
+            KMIP_CHECK(Envelope::info(envelope->seal(client, bytes(10), kContext)).key == other);
         }},
         {"files_move_to_the_new_key_and_a_stopped_run_goes_on", [&] {
             auto client = Client::connect(options);

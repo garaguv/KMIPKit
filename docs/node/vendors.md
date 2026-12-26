@@ -48,7 +48,8 @@ console.log(vendorValue('Cosmian KMS', Tag.BLOCK_CIPHER_MODE, 'GCMSIV').toString
 - A vendor's value goes where the standard ones go. A vendor's tag makes an
   `Item`, and goes among attributes with `addItem`.
 - A field of the request with a vendor's tag goes in `call: { extensions:
-  [item] }`.
+  [item] }`, or, in a batch, to one request with
+  `batch.extensions(receipt, [item])`.
 - What a response has with a vendor's tag is in `response.extensions`, or
   among its attributes.
 
@@ -121,8 +122,29 @@ versions of the product that have it (`since`, `until`; `introduced`, whether
 it appeared in the first or that is only the oldest one checked) (from 1.4.0
 on).
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client.sendOperation` (or `AsyncPool.sendOperation`). What
+comes back is the *Response Payload* as the server sent it:
+
+```ts
+import { Item, Tag } from 'kmipkit';
+
+// 0x80000001 stands for the number the vendor documents.
+const answer = await client.sendOperation(0x80000001, [Item.text(Tag.COMMENT, 'hello')]);
+console.log(answer.child(Tag.COMMENT)?.value);
+```
+
+It is a call as any other: the version, the credentials and the header of
+the connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `InvalidRequest` and nothing is sent: an operation
+of KMIP has its own request. In a batch it is `Batch.addOperation`, whose answer
+`BatchResults.get` gives. From 1.4.0 on.
+
 ## Limits
 
 A vendor's field is kept in a payload and among attributes, not inside
-another structure of KMIP; a vendor's operations have no method
-([vendors.md](../vendors.md#limits)).
+another structure of KMIP ([vendors.md](../vendors.md#limits)).

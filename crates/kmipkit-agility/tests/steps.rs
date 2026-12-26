@@ -6,8 +6,9 @@ mod keys;
 
 use keys::{fake::Shared, turns};
 use kmipkit::client::CallOptions;
+use kmipkit::protocol::attributes::{Attribute, Link};
 use kmipkit::protocol::operations::{self, Payload};
-use kmipkit::spec::{Operation, State, Tag};
+use kmipkit::spec::{LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
@@ -128,6 +129,7 @@ fn payload(step: &Step, version: Version) -> Vec<Ttlv> {
     let id = |tag| {
         let id = step.unique_identifier.clone().unwrap();
         let value = match version {
+            Version::V3_0 if step.reference => Value::Reference(id),
             Version::V3_0 => Value::Identifier(id),
             _ => Value::TextString(id),
         };
@@ -220,20 +222,48 @@ fn run_steps(
             Ok(other) => panic!("{other:?}"),
             Err(error) => return (Err(error), sent),
         };
-        let answer = if sent.len() < fails {
-            send(client, &step).map_err(|error| error.to_string())
-        } else {
+        // What the server refuses is an answer: the connection is still there.
+        let dropped = sent.len() >= fails;
+        let answer = if dropped {
             Err("the connection dropped".to_string())
+        } else {
+            send(client, &step).map_err(|error| error.to_string())
         };
         sent.push(step.operation);
         next = steps.next(Some(match &answer {
             Ok(payload) => SendAnswer::Payload(payload),
             Err(message) => SendAnswer::Failed {
                 message,
-                connection_lost: true,
+                connection_lost: dropped,
             },
         }));
     }
+}
+
+/// A server of KMIP 3.0 may write the identifiers of a *Locate* as references:
+/// they go back as they came, as those of the client of Rust.
+#[test]
+fn a_reference_stays_one() {
+    let by_reference = |step: bool| {
+        let (mut client, shared, guard) = with_key("dek", Version::V3_0);
+        shared.0.lock().unwrap().refers = true;
+        if step {
+            let asked = Asked::Key { name: "k".into() };
+            run(&guard, &mut client, asked, usize::MAX).0.unwrap();
+        } else {
+            guard.key(&mut client, "k").unwrap();
+        }
+        let server = shared.0.lock().unwrap();
+        let asked = server.received.last().unwrap().batch_items[0].clone();
+        assert_eq!(asked.operation, Operation::GetAttributes);
+        asked.payload
+    };
+    let native = by_reference(false);
+    let reference = native
+        .iter()
+        .find(|field| field.tag == Tag::UniqueIdentifier);
+    assert!(matches!(reference.unwrap().value, Value::Reference(_)));
+    assert_eq!(by_reference(true), native);
 }
 
 fn received(shared: &Shared) -> Vec<Operation> {
@@ -347,6 +377,47 @@ fn an_error_of_the_procedure_is_its_own() {
 }
 
 /// The procedures of decision 0040, against the functions of the guard.
+/// What a procedure makes of a failure says what to do, and the failure the
+/// caller told does not: it is the error of the functions of the guard.
+#[test]
+fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
+    let version = Version::V2_1;
+    let shared = Shared::new(&[version]);
+    let mut server = shared.0.lock().unwrap();
+    server.issues = true;
+    server.stock_certificates(version);
+    drop(server);
+    let mut client = Client::over(shared.clone(), version);
+    let within = std::time::Duration::ZERO;
+    let found = certificates(&mut client, within, InventoryOptions::default()).unwrap();
+    let [web, gone] = [0, 1].map(|at| found.certificates[at].unique_identifier.clone());
+    // The new key has a certificate that was destroyed.
+    let pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::Ec, 256);
+    let public = pair.send().unwrap().public_key_unique_identifier;
+    let link = Attribute::Link(Link {
+        link_type: LinkType::CertificateLink.into(),
+        linked_object: gone.clone(),
+    });
+    client
+        .send(&operations::AddAttributeRequest {
+            unique_identifier: Some(public.clone()),
+            new_attribute: link,
+        })
+        .unwrap();
+    client.destroy(&gone).send().unwrap();
+
+    let options = RenewOptions::default().public_key(public);
+    let own = kmipkit_agility::renew_certificate(&mut client, &web, &options).unwrap_err();
+    let steps = Steps::renew_certificate(web, options, version);
+    let (done, _) = run_steps(steps, &mut client, usize::MAX);
+    let Err(StepsError::Key(why)) = done else {
+        panic!("{done:?}")
+    };
+    assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
+    assert!(why.to_string().contains("take that link away"), "{why}");
+    assert_eq!(why.to_string(), own.to_string());
+}
+
 #[test]
 fn a_migration_its_data_and_two_signatures_are_run_a_request_at_a_time() {
     let data = b"what is kept";

@@ -914,7 +914,7 @@ fn pack_cases(file: &str) -> Vec<Case> {
             signing(Refuses("say-the-modulus"), "RSA", ""),
             mac(Refuses("symmetric-112"), "80"),
             signing(Refuses("modulus-2048"), "RSA", "1024"),
-            signing(Refuses("modulus-2048"), "DSA", "1024"),
+            signing(Refuses("key-pair-algorithms"), "DSA", "3072"),
             signing(Refuses("ec-224"), "ECDSA", "192"),
             curve(Refuses("curves-224"), "P-192"),
             uses(Refuses("signature-hashes"), "Sign", HASH, "SHA-1"),

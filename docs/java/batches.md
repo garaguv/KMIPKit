@@ -90,7 +90,7 @@ where the server can.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if every
-  request in it only reads
+  request in it only reads, or is of an operation `Retry` names (`also`)
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
@@ -98,8 +98,11 @@ where the server can.
   alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)`
   gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the
   server may answer later, and the batch's own setters say how its message
-  is written ([below](#the-settings-of-a-batch)). A batch has no `extension` and
-  no `valuesAsGiven`: a request that needs one is sent alone.
+  is written ([below](#the-settings-of-a-batch)). A batch has
+  no `valuesAsGiven`: a request that needs it is sent alone.
+- **Vendor fields** are given to one request: `batch.extensions(receipt,
+  List.of(item))` sends them after the fields of that request, and of no
+  other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md#sending)).
 - **The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is
   the response message as it arrived, readable even when no request
   succeeded.
@@ -137,9 +140,12 @@ the connection's settings and its profile, for this batch only
 ```java
 static BatchResults createTwoWithNumbers(Client client, CreateRequest first, CreateRequest second) {
     try (Batch batch = client.batch().maskNames(MaskNames.NUMBER)) {
-        batch.add(first);
-        batch.add(second);
-        return batch.send();
+        Receipt<CreateResponse> one = batch.add(first);
+        Receipt<CreateResponse> two = batch.add(second);
+        BatchResults results = batch.send();
+        results.get(one);                        // throws if it was refused
+        results.get(two);
+        return results;
     }
 }
 ```
@@ -176,6 +182,7 @@ static EncryptResponse reencrypt(Client client, String oldKey, String newKey, En
             new EncryptRequest().uniqueIdentifier(newKey).data(OperationData.outputOf(Data.DECRYPT)));
         batch.ephemeral(decrypted);              // its output stays on the server
         BatchResults results = batch.send();
+        results.get(decrypted);                  // throws if it was refused
         return results.get(encrypted);           // results.get(decrypted).data() is null
     }
 }
@@ -203,6 +210,17 @@ without them neither opens.
   *Encapsulate*) cannot be read without it: `results.get`
   throws for them. Use it with those whose output another request takes.
 
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch.anyOrder`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with
+`IdentifierCheck.OFF` too: the order of the answers says nothing here.
+
 ## Asynchronous operations
 
 A server may take a request and perform it later. It does so only when the
@@ -211,12 +229,11 @@ or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a
 [shortcut](shortcuts.md#what-a-request-is-sent-with):
 
 ```java
-static List<Item> createLater(Client client, CreateRequest request) throws InterruptedException {
+static CreateResponse createLater(Client client, CreateRequest request) throws InterruptedException {
     Call call = new Call().asynchronous(AsynchronousIndicator.OPTIONAL);
     byte[] correlation;
     try {
-        CreateResponse now = client.send(request, call);     // the server answered at once
-        return List.of(Item.text(Tag.UNIQUE_IDENTIFIER, now.uniqueIdentifier().text()));
+        return client.send(request, call);                    // the server answered at once
     } catch (KmipException pending) {
         if (pending.kind() != ErrorKind.PENDING) {
             throw pending;
@@ -226,8 +243,9 @@ static List<Item> createLater(Client client, CreateRequest request) throws Inter
     while (true) {
         Thread.sleep(1000);
         try {
-            // The answer to Poll is that of the operation polled, as items.
-            return client.poll(new PollRequest().asynchronousCorrelationValue(correlation)).fields();
+            // The answer to Poll is that of the operation polled.
+            return CreateResponse.fromPoll(
+                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)));
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;
@@ -243,7 +261,8 @@ static List<Item> createLater(Client client, CreateRequest request) throws Inter
 | `OPTIONAL` | may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`. |
 | `MANDATORY` | must perform it asynchronously. |
 
-With the correlation value: `client.poll(...)` asks for the result,
+With the correlation value: `client.poll(...)` asks for the result, which
+`fromPoll` of the response of the operation reads (from 1.4.0 on),
 `client.cancel(...)` asks the server to stop, and, from KMIP 2.1,
 `client.process(...)` asks it to start without waiting and
 `client.queryAsynchronousRequests(...)` lists what is pending.

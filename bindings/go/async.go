@@ -41,6 +41,8 @@ import (
 type AsyncPool struct {
 	operations
 	self *AsyncPool
+	// ctx is that of the calls of a view (WithContext).
+	ctx context.Context
 	// mu guards held. Nothing is waited for with it: Close frees the pool
 	// outside it, so that a function it calls that uses the pool
 	// meanwhile fails instead of blocking what Close waits for.
@@ -99,6 +101,19 @@ func NewAsyncPool(options *Options, size int) (*AsyncPool, error) {
 	return newAsyncPool(pool, handles), nil
 }
 
+// WithContext is the pool for the calls that belong to ctx, as
+// Client.WithContext: a view of the same pool. A context given to a call wins
+// over ctx. Without one, a call that waits (Send, Create, Retire...) is abandoned when ctx
+// ends, as Send is; what is given with Go, GoRaw or GoBatch is refused if ctx has ended,
+// and goes on if it ends afterwards: Pending.Cancel abandons it. Closing it
+// closes the pool. From 1.4.0 on.
+func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
+	of := original(p.self, p)
+	view := &AsyncPool{self: of, ctx: ctx, version: of.version}
+	view.operations.send = view.SendWith
+	return view
+}
+
 // Close waits until every request given has been answered, or has failed,
 // and its Pending delivered (Options.Timeout bounds each read and write, not
 // that wait), closes the connections and stops the thread of the pool.
@@ -143,9 +158,9 @@ func (p *AsyncPool) Version() Version { return p.version }
 func (p *AsyncPool) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := p.with(func(pool *C.kmip_async_pool) error {
-		details = readTLSDetails(func(which C.uint32_t) *C.char {
-			return C.kmipkit_go_async_pool_copy_tls_detail(pool, which)
-		})
+		var version, suite, group *C.char
+		C.kmipkit_go_async_pool_copy_tls_details(pool, &version, &suite, &group)
+		details = takeTLSDetails(version, suite, group)
 		return nil
 	})
 	return details, err == nil && details.Version != ""
@@ -201,6 +216,10 @@ func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 // until then the request may call the functions the pool has now.
 func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
 	held := original(p.self, p).held
+	if pending.ctx == nil {
+		pending.ctx = p.ctx
+	}
+	pending.self = pending
 	pending.functions = held.functions
 	pending.pool = held.pool
 	pending.user = cgo.NewHandle(pending)
@@ -223,8 +242,12 @@ type Pending struct {
 	// Done receives the Pending when it is answered.
 	Done chan *Pending
 
+	// self is itself: a copy of the struct, which go vet reports, is of the same request.
+	self  *Pending
 	batch *sentBatch
 	raw   bool
+	// operation is that of GoOperation, which has no Request.
+	operation Operation
 	// into is the response the answer is written in, of the operation that
 	// was sent: not Response, which the program can change meanwhile. Nil if
 	// only the success matters.
@@ -240,6 +263,9 @@ type Pending struct {
 	// 0, and pool may be freed, once its completion is called.
 	pool *C.kmip_async_pool
 	user cgo.Handle
+	// ctx is the context the request was made with, for its events; nil if
+	// there is none, and once its completion is called.
+	ctx context.Context
 	// mu makes the answer and the abandonment of a Send whose context
 	// ended exclusive: an abandoned Pending's response is not written.
 	mu        sync.Mutex
@@ -255,10 +281,13 @@ func (p *Pending) String() string {
 	if p == nil {
 		return "<nil>"
 	}
+	p = original(p.self, p)
 	what := "batch"
 	switch {
 	case p.Request != nil:
 		what = describeOperation(p.Request)
+	case p.operation != 0:
+		what = p.operation.String()
 	case p.retire:
 		what = "Retire"
 	case p.detected != nil:
@@ -314,7 +343,12 @@ func (p *Pending) ended() {
 	p.user.Delete()
 	p.user = 0
 	p.functions = asyncFunctions{}
+	p.ctx = nil
 }
+
+// madeIn is the context of the request, for goTrace: on the thread of the
+// pool, before its completion is called there.
+func (p *Pending) madeIn() context.Context { return p.ctx }
 
 // Cancel abandons the request, and says whether it was still in flight. The
 // Pending is sent on Done all the same, soon after, with an Err of kind
@@ -323,6 +357,7 @@ func (p *Pending) ended() {
 // the server may have done it. From 1.4.0 on: with an older kmipkit_c it does
 // nothing and returns false.
 func (p *Pending) Cancel() bool {
+	p = original(p.self, p)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	// The completion waits for mu, and so the pool is not freed meanwhile.
@@ -357,7 +392,7 @@ func pendingChannel(done chan *Pending) chan *Pending {
 // a new channel of one. The error is that of a request the library cannot
 // read, for which nothing is sent and done receives nothing.
 func (p *AsyncPool) Go(request Request, response Response, options *CallOptions, done chan *Pending) (*Pending, error) {
-	if err := check(nil, request, response); err != nil {
+	if err := check(p.ctx, request, response); err != nil {
 		return nil, err
 	}
 	if response == nil {
@@ -422,10 +457,14 @@ func (p *AsyncPool) Send(ctx context.Context, request Request, response Response
 
 // SendWith is Send with what a request is sent with besides its fields.
 func (p *AsyncPool) SendWith(ctx context.Context, request Request, response Response, options *CallOptions) error {
-	if err := check(ctx, request, response); err != nil {
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
 		return err
 	}
-	pending, err := p.start(&Pending{Request: request, Done: pendingChannel(nil), into: response}, options)
+	if err := check(nil, request, response); err != nil {
+		return err
+	}
+	pending, err := p.start(&Pending{Request: request, Done: pendingChannel(nil), into: response, ctx: ctx}, options)
 	if err != nil {
 		return err
 	}
@@ -441,22 +480,33 @@ func (p *AsyncPool) SendWith(ctx context.Context, request Request, response Resp
 // say how the message is written and read. A refusal of the server is an
 // error as always. options may be nil.
 func (p *AsyncPool) GoRaw(request Request, options *CallOptions, done chan *Pending) (*Pending, error) {
-	if err := check(nil, request, nil); err != nil {
+	if err := check(p.ctx, request, nil); err != nil {
 		return nil, err
 	}
 	pending := &Pending{Request: request, Done: pendingChannel(done), raw: true}
+	return p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
+		r := request.toC(a)
+		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_send_raw(pool, C.uint32_t(request.requestOf()), r, call, handle, failure)
+		}
+	})
+}
+
+// rawSend starts a request answered with its payload.
+type rawSend func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status
+
+func (p *AsyncPool) startRaw(pending *Pending, options *CallOptions, write func(*C.kmip_async_pool, *arena) rawSend) (*Pending, error) {
 	err := p.with(func(pool *C.kmip_async_pool) error {
 		a := newArena()
 		defer a.free()
-		r := request.toC(a)
+		send := write(pool, a)
 		call := a.call(options)
 		if a.err != nil {
 			return a.err
 		}
 		handle := p.handle(pending)
 		var failure *C.kmip_error
-		status := C.kmipkit_go_async_send_raw(pool, C.uint32_t(request.requestOf()), r, call,
-			C.uintptr_t(handle), &failure)
+		status := send(call, C.uintptr_t(handle), &failure)
 		if status != C.KMIP_STATUS_OK {
 			// The completion function is never called then.
 			handle.Delete()
@@ -475,10 +525,49 @@ func (p *AsyncPool) GoRaw(request Request, options *CallOptions, done chan *Pend
 // or for the end of the context (then the request is abandoned: see
 // AsyncPool).
 func (p *AsyncPool) SendRaw(ctx context.Context, request Request, options *CallOptions) (*Item, error) {
-	if err := check(ctx, request, nil); err != nil {
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
 		return nil, err
 	}
-	pending, err := p.GoRaw(request, options, nil)
+	pending, err := p.WithContext(ctx).GoRaw(request, options, nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := wait(ctx, pending); err != nil {
+		return nil, err
+	}
+	return pending.Payload, nil
+}
+
+// GoOperation is Client.SendOperation without waiting, as GoRaw is SendRaw:
+// the Pending has no Request, and its Payload is that of the response. From
+// 1.4.0 on.
+func (p *AsyncPool) GoOperation(operation Operation, payload []*Item, options *CallOptions, done chan *Pending) (*Pending, error) {
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return nil, olderThan140("AsyncPool.GoOperation")
+	}
+	if _, err := contextOf(nil, p.ctx); err != nil {
+		return nil, err
+	}
+	pending := &Pending{Done: pendingChannel(done), raw: true, operation: operation}
+	return p.startRaw(pending, options, func(pool *C.kmip_async_pool, a *arena) rawSend {
+		request := a.vendorPayload(payload)
+		return func(call *C.kmip_call, handle C.uintptr_t, failure **C.kmip_error) C.kmip_status {
+			return C.kmipkit_go_async_send_operation(pool, C.uint32_t(operation), request, call, handle, failure)
+		}
+	})
+}
+
+// SendOperation is Client.SendOperation through the pool: it asks for an
+// operation of a vendor and waits for the payload of the response, or for
+// the end of the context (then the request is abandoned: see AsyncPool).
+// From 1.4.0 on.
+func (p *AsyncPool) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return nil, err
+	}
+	pending, err := p.WithContext(ctx).GoOperation(operation, payload, options, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -491,6 +580,9 @@ func (p *AsyncPool) SendRaw(ctx context.Context, request Request, options *CallO
 // GoBatch sends a batch without waiting; the Pending, with its Results, is
 // sent on done when the answer arrives, as for Go.
 func (p *AsyncPool) GoBatch(batch *Batch, done chan *Pending) (*Pending, error) {
+	if _, err := contextOf(nil, p.ctx); err != nil {
+		return nil, err
+	}
 	if batch == nil {
 		return nil, argumentError("no batch")
 	}
@@ -523,12 +615,11 @@ func (p *AsyncPool) GoBatch(batch *Batch, done chan *Pending) (*Pending, error) 
 // SendBatch sends a batch through the pool and waits for its results, or
 // for the end of the context.
 func (p *AsyncPool) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return nil, err
 	}
-	pending, err := p.GoBatch(batch, nil)
+	pending, err := p.WithContext(ctx).GoBatch(batch, nil)
 	if err != nil {
 		return nil, err
 	}

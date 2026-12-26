@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace KmipKit;
@@ -84,6 +85,15 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.TransportExchangePtr;
             cTransport->Close = Upcalls.TransportClosePtr;
+            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
+            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
+                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
+            cTransport->LimitNextExchange = Upcalls.TransportLimitPtr;
+            if (transport is IResponder)
+            {
+                cTransport->Receive = Upcalls.TransportReceivePtr;
+                cTransport->Reply = Upcalls.TransportReplyPtr;
+            }
 
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
@@ -117,11 +127,15 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     public KmipVersion Version => _lock.Use(h => KmipVersionExtensions.FromNumber(Native.kmip_client_version(h)));
 
     /// <summary>
-    /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened.
+    /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened;
+    /// with a connection for each request, that of the last one closed after its request.
     /// Null when no connection is open (after a failure, until the next request opens another) or the transport is not TLS.
     /// </summary>
     public TlsDetails? TlsDetails() =>
-        _lock.Use(h => KmipKit.TlsDetails.Read(which => Native.kmip_client_copy_tls_detail(h, which)));
+        _lock.Use(h => KmipKit.TlsDetails.Of(
+            Native.kmip_client_copy_tls_detail(h, Abi.TlsDetailVersion),
+            Native.kmip_client_copy_tls_detail(h, Abi.TlsDetailCipherSuite),
+            Native.kmip_client_copy_tls_detail(h, Abi.TlsDetailGroup)));
 
     /// <summary>Sends a request and waits for its response.</summary>
     public TResponse Send<TResponse>(Request<TResponse> request) where TResponse : Response =>
@@ -161,19 +175,51 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     public Item SendRaw(Request request, Call? call = null)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return Payload((h, arena, outPtr, errPtr) => Native.kmip_send_raw(
+            h,
+            request.Operation,
+            request.Write(arena),
+            arena.WriteCall(call),
+            outPtr,
+            errPtr));
+    }
+
+    /// <summary>
+    /// Asks for an operation of a vendor, one KMIP does not define, and returns the payload of the response as the
+    /// server sent it: a <em>Response Payload</em> item with its fields.
+    /// </summary>
+    /// <remarks>
+    /// It is a call as any other: the version, the credentials and the header of the connection, with what
+    /// <paramref name="call"/> says, its errors, its trace. The library cannot know what the operation does, so the
+    /// request is only sent again (<see cref="ClientOptions.Retry"/>) if nothing of it had been sent. An operation of
+    /// KMIP is not asked for here but with its own request or <see cref="SendRaw"/>: another number fails with
+    /// <see cref="ErrorKind.InvalidRequest"/>, and nothing is sent. From 1.4.0 on.
+    /// </remarks>
+    /// <param name="operation">Its number, 0x80000000 to 0x8FFFFFFF.</param>
+    /// <param name="payload">The fields of its <em>Request Payload</em>, in order.</param>
+    /// <param name="call">What it is sent with, or null.</param>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older.</exception>
+    public Item SendOperation(uint operation, IReadOnlyList<Item> payload, Call? call = null)
+    {
+        Library.Require("kmip_send_operation", "kmipkit_c 1.4.0");
+        return Payload((h, arena, outPtr, errPtr) => Native.kmip_send_operation(
+            h,
+            operation,
+            arena.WriteVendorPayload(payload),
+            arena.WriteCall(call),
+            outPtr,
+            errPtr));
+    }
+
+    /// <summary>What <paramref name="send"/> answers: a payload, as an item.</summary>
+    private Item Payload(Func<nint, MarshalArena, nint, nint, uint> send)
+    {
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_send_raw(
-                h,
-                request.Operation,
-                request.Write(arena),
-                arena.WriteCall(call),
-                outPtr,
-                errPtr);
-            KmipException.Check(status, errPtr);
+            KmipException.Check(send(h, arena, outPtr, errPtr), errPtr);
             unsafe
             {
                 nint itemPtr = *(nint*)outPtr;

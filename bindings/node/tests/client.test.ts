@@ -69,6 +69,17 @@ test('the life of a key', async () => {
   await assert.rejects(client.get(uniqueIdentifier), k.ServerError);
 });
 
+// The program was told by the exception, and the list stays as it was.
+test('a list can be used after an attribute was refused', async () => {
+  const attributes = new k.Attributes()
+    .addEnumeration(k.Tag.CRYPTOGRAPHIC_ALGORITHM, k.CryptographicAlgorithm.AES)
+    .addInteger(k.Tag.CRYPTOGRAPHIC_LENGTH, 256);
+  assert.throws(() => attributes.addText(0x12, 'a'), /0x000012 is not a tag/);
+  attributes.addName('refused');
+  const { uniqueIdentifier } = await client.create(k.ObjectType.SYMMETRIC_KEY, { attributes });
+  assert.equal(typeof uniqueIdentifier, 'string');
+});
+
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
     const other = await Client.connect(
@@ -238,6 +249,21 @@ test('what is wrong with a document, or with the profile asked for, as values', 
   assert.equal(wrong.ttlvValue, 3n);
   assert.equal(wrong.foundType, k.ItemType.INTEGER);
   assert.ok(wrong.ttlvOffset !== null);
+  // Whoever logs an error as JSON has it whole.
+  assert.throws(
+    () => Item.decode(ttlv),
+    (error) => {
+      const written = JSON.parse(JSON.stringify(error)) as { values: k.ErrorValues };
+      assert.deepEqual(written.values, { ...wrong, ttlvValue: '3' });
+      return true;
+    },
+  );
+  // A type of zero is none of KMIP, and is what was found.
+  const typeless = valuesOf(() => Item.decode(Buffer.from([0x42, 0, 0x0d, 0, 0, 0, 0, 0])));
+  assert.deepEqual(
+    [typeless.ttlvProblem, typeless.foundType],
+    [k.TtlvProblem.UNKNOWN_ITEM_TYPE, 0],
+  );
   const json =
     '{"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]}';
   const text = valuesOf(() => Item.decode(Buffer.from(json), Encoding.JSON));
@@ -516,6 +542,7 @@ test('a pool lends its clients', async () => {
   await assert.rejects(pool.get(), (error) => {
     assert.ok(error instanceof k.PoolTimeout);
     assert.match(error.hint!, /`(Options\.)?poolWaitMs`/);
+    assert.ok(error.values!.waitedMs! >= 40, `waited ${error.values!.waitedMs} ms`);
     return true;
   });
   await lent.setSettings({ maskNames: k.MaskNames.NUMBER });
@@ -581,6 +608,141 @@ test('requests of another version are refused before they are sent', async () =>
   await assert.rejects(client.sendRaw({} as never), TypeError);
   const raw = await client.sendRaw(new k.DiscoverVersionsRequest({}));
   assert.equal(raw.tag, Tag.RESPONSE_PAYLOAD);
+});
+
+test('an operation of a vendor, alone, in a batch and through a pool', async () => {
+  // The one the server of the tests has: it answers its payload.
+  const ECHO = 0x80000001;
+  const UNKNOWN = 0x80000002;
+  const hello = [Item.text(Tag.COMMENT, 'hello')];
+  const said = (answer: k.Item) => {
+    assert.equal(answer.tag, Tag.RESPONSE_PAYLOAD);
+    assert.equal(answer.child(Tag.COMMENT)!.value, 'hello');
+  };
+  const refused = (reason: k.ResultReason) => (error: unknown) =>
+    error instanceof k.ServerError && error.resultReason === reason;
+  const headerFields = { maximumResponseSize: 64 };
+  said(await client.sendOperation(ECHO, hello));
+  assert.equal((await client.sendOperation(ECHO)).length, 0);
+  await assert.rejects(client.sendOperation(k.Operation.GET), k.InvalidRequest);
+  await assert.rejects(client.sendOperation(ECHO, ['hello'] as never), TypeError);
+  await assert.rejects(client.sendOperation(ECHO, null as never), TypeError);
+  const unsupported = refused(k.ResultReason.OPERATION_NOT_SUPPORTED);
+  await assert.rejects(client.sendOperation(UNKNOWN), unsupported);
+  const tooLarge = refused(k.ResultReason.RESPONSE_TOO_LARGE);
+  await assert.rejects(client.sendOperation(ECHO, hello, { headerFields }), tooLarge);
+
+  const batch = new Batch({ errorContinuation: k.BatchErrorContinuationOption.CONTINUE });
+  const first = batch.addOperation(ECHO, hello);
+  const unknown = batch.addOperation(UNKNOWN);
+  const query = batch.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const results = await client.sendBatch(batch);
+  said(results.get(first));
+  assert.ok(unsupported(results.error(unknown)));
+  assert.ok(results.get(query).operations!.length > 0);
+
+  // What the connection says, a call says over it.
+  const careful = await Client.connect(server.options({ headerFields }));
+  await assert.rejects(careful.sendOperation(ECHO, hello), tooLarge);
+  const large = { headerFields: { maximumResponseSize: 100_000 } };
+  said(await careful.sendOperation(ECHO, hello, large));
+  await careful.close();
+
+  const pool = await AsyncPool.connect(server.options(), 2);
+  said(await pool.sendOperation(ECHO, hello));
+  await assert.rejects(pool.sendOperation(UNKNOWN), unsupported);
+  said((await pool.sendBatch(batch)).get(first));
+  await pool.close();
+});
+
+test('the fields of a vendor go in one request of a batch', async () => {
+  const sent: k.Item[] = [];
+  const field = (value: number) => Item.integer(0x54ffff, value);
+  const handler: k.Handler = {
+    onQuery: (_, _version, response) => {
+      // eslint-disable-next-line @typescript-eslint/no-misused-spread
+      return new k.QueryResponse({ ...response, extensions: [field(9)] });
+    },
+  };
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request));
+      return (await k.respond(handler, request)).response;
+    },
+  };
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const batch = new Batch();
+  const first = batch.add(query);
+  const second = batch.add(query);
+  const asked = batch.addOperation(0x80000001, [Item.text(Tag.COMMENT, 'hello')]);
+  batch.extensions(second, [field(1), field(2)]);
+  batch.extensions(second, [field(3)]); // Added after those of before.
+  batch.extensions(asked, [field(4)]);
+  batch.ephemeral(asked);
+  assert.throws(() => batch.extensions(new Batch().add(query), [field(5)]), RangeError);
+  assert.throws(() => batch.extensions(first, null as never), TypeError);
+  assert.throws(() => batch.extensions(first, [null] as never), TypeError);
+  const over = await Client.over(transport, Version.V2_1);
+  const results = await over.sendBatch(batch);
+  await over.close();
+  // Those of a response are read there too.
+  assert.deepEqual(
+    results.get(first).extensions.map((each) => each.value),
+    [9],
+  );
+  const items = sent[0]!.children(Tag.BATCH_ITEM);
+  const payloads = items.map((each) => each.child(Tag.REQUEST_PAYLOAD)!);
+  const fields = payloads.map((each) => each.children(0x54ffff).map((one) => one.value));
+  assert.deepEqual(fields, [[], [1, 2, 3], [4]]);
+  assert.deepEqual(
+    [...payloads[2]!].map((each) => each.tag),
+    [Tag.COMMENT, 0x54ffff],
+  );
+  assert.ok(items[2]!.child(Tag.EPHEMERAL));
+});
+
+test('the fields of the header a program says arrive', async () => {
+  const sent: k.Item[] = [];
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request).child(Tag.REQUEST_HEADER)!);
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const headerFields: k.HeaderFields = {
+    maximumResponseSize: 4096,
+    attestationCapable: false,
+    attestationTypes: [k.AttestationType.TPM_QUOTE],
+    serverCorrelationValue: 'answer-1',
+    timeStamp: k.TimeStamp.AT,
+    timeStampAt: 7,
+  };
+  const older = await Client.over(transport, Version.V2_1);
+  await older.send(query);
+  await older.send(query, { headerFields });
+  const batch = new Batch({ headerFields, anyOrder: true });
+  batch.add(query);
+  await older.sendBatch(batch);
+  await older.close();
+  assert.equal(sent[0]!.child(Tag.MAXIMUM_RESPONSE_SIZE), null);
+  assert.equal(sent[0]!.child(Tag.TIME_STAMP), null);
+  for (const header of sent.slice(1)) {
+    assert.equal(header.child(Tag.MAXIMUM_RESPONSE_SIZE)!.value, 4096);
+    assert.equal(header.child(Tag.ATTESTATION_CAPABLE_INDICATOR)!.value, false);
+    assert.equal(header.child(Tag.ATTESTATION_TYPE)!.value, k.AttestationType.TPM_QUOTE);
+    assert.equal(header.child(Tag.SERVER_CORRELATION_VALUE)!.value, 'answer-1');
+    assert.ok(header.child(Tag.TIME_STAMP));
+  }
+  assert.equal(sent[1]!.child(Tag.BATCH_ORDER_OPTION), null);
+  assert.equal(sent[2]!.child(Tag.BATCH_ORDER_OPTION)!.value, false);
+
+  // KMIP 3.0 has no Batch Order Option.
+  const newer = await Client.over(transport, Version.V3_0);
+  await assert.rejects(newer.sendBatch(batch), k.InvalidRequest);
+  await assert.rejects(newer.send(query, { headerFields: { nothing: 1 } as never }), TypeError);
+  assert.equal(sent.length, 3);
+  await newer.close();
 });
 
 test('the calls that wait for a client of a pool wait without a thread, in their order', async () => {
@@ -698,4 +860,72 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
     { encoding: 'utf8', timeout: 60_000 },
   );
   assert.equal(said, '3\n0\n');
+});
+
+test('an identifier or data left out is sent as before, and is deprecated', async (t) => {
+  const said: string[] = [];
+  t.mock.method(
+    process,
+    'emitWarning',
+    (what: string, { type, code }: { type: string; code: string }) => {
+      assert.equal(type, 'DeprecationWarning');
+      said.push(`${code} ${what}`);
+    },
+  );
+  const batch = new Batch();
+  const none = undefined as unknown as null;
+  const [text, bytes] = ['key', Buffer.from('data')];
+  for (const add of [
+    () => batch.activate(null),
+    () => batch.destroy(none),
+    () => batch.get(null),
+    () => batch.certify(null),
+    () => batch.encrypt(null, bytes),
+  ]) {
+    add();
+    assert.match(
+      said.splice(0).join('\n'),
+      /^KMIPKIT_DEP0001 null as the identifier.*Id\.placeholder\(\)$/,
+    );
+  }
+  for (const add of [
+    () => batch.encrypt(text, null),
+    () => batch.sign(text, none),
+    () => batch.signatureVerify(text, null, bytes),
+  ]) {
+    add();
+    assert.match(
+      said.splice(0).join('\n'),
+      /^KMIPKIT_DEP0002 null as the data.*an empty Uint8Array/,
+    );
+  }
+  assert.equal(batch.length, 8);
+  // It is left out of the message, as in 1.3.0; an empty text is sent as it is, and the server answers.
+  const told = closing(await Client.connect(echo()));
+  assert.doesNotMatch(await echoed(told.activate(null)), /UniqueIdentifier/);
+  assert.equal(said.splice(0).length, 1);
+  assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
+  // What the call says is another thing.
+  batch.activate(k.Id.placeholder());
+  batch.certify(null, { certificateRequestValue: bytes });
+  batch.encrypt(text, Buffer.alloc(0));
+  batch.encrypt(text, null, { correlationValue: bytes, finalIndicator: true });
+  batch.sign(text, null, { digestedData: bytes });
+  assert.deepEqual(said, []);
+});
+
+test('a trace that throws is told in the words of every language', async () => {
+  const warned = new Promise<Error>((resolve) => {
+    process.on('warning', function heard(warning) {
+      if (!warning.message.includes('trace')) return;
+      process.off('warning', heard);
+      resolve(warning);
+    });
+  });
+  const trace = () => {
+    throw new Error('the file is gone');
+  };
+  const one = closing(await Client.connect(server.options({ trace })));
+  await one.discoverVersions();
+  assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
 });

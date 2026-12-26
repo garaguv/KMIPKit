@@ -218,6 +218,19 @@ func TestSigningKeyDecrypts(t *testing.T) {
 			t.Errorf("%v: %v", hash, err)
 		}
 	}
+	// A key without an identifier decrypts nothing: the server would choose the key.
+	_, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
+	unnamed, err := kmipkit.ReadSigningKey(pool, "", public)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nameless, err := unnamed.Decrypter()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := nameless.Decrypt(nil, []byte("x"), &rsa.OAEPOptions{Hash: crypto.SHA256}); kindOf(err) != kmipkit.StatusConfiguration {
+		t.Errorf("an empty identifier: %v", err)
+	}
 }
 
 // signedBy is a certificate of key for localhost, that it signs itself.

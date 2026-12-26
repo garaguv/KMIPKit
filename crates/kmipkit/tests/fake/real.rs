@@ -137,15 +137,17 @@ pub fn sign(der: &[u8], request: &SignRequest, hashes_again: bool) -> Result<Vec
         if pss && named.is_some() {
             return Err(wrong("two signature schemes"));
         }
+        // The digest first: PSS without one starts from SHA-1, which a strict
+        // FIPS provider refuses.
+        context
+            .set_signature_md(openssl::md::Md::from_nid(digest.type_()).expect("a digest"))
+            .map_err(failed)?;
         context
             .set_rsa_padding(if pss {
                 Padding::PKCS1_PSS
             } else {
                 Padding::PKCS1
             })
-            .map_err(failed)?;
-        context
-            .set_signature_md(openssl::md::Md::from_nid(digest.type_()).expect("a digest"))
             .map_err(failed)?;
         if pss {
             let salt = parameters.salt_length.unwrap_or(20);

@@ -63,9 +63,32 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the whole
-message is refused with *Unknown Message Extension*, as KMIP asks, and nothing
-of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `on_message_extension` of the `Handler`. It
+is called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (a
+`types::MessageExtension`: *Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or
+`std::nullopt`. If not, it throws `Refusal` with
+`ResultReason::UnknownMessageExtension`: that extension is ignored, or the
+message refused if it is critical. Any other refusal refuses the whole
+message.
+
+```cpp
+handler.on_message_extension =
+    [&](kmipkit::spec::Operation, const kmipkit::types::MessageExtension& extension,
+        kmipkit::Version) -> std::optional<kmipkit::types::MessageExtension> {
+    if (extension.vendor_identification != "acme") {
+        throw kmipkit::Refusal(kmipkit::spec::ResultReason::UnknownMessageExtension);
+    }
+    std::cout << extension.vendor_extension.size() << " things from acme\n";
+    return std::nullopt; // no extension in the response
+};
+```
 
 A program that carries the messages on its own calls
 `kmipkit::respond(handler, request)`: it returns the `response` and the `role`
@@ -116,7 +139,8 @@ From 1.4.0 on `listener.incoming()` only waits for a server to connect, and
 gives an `Incoming`: its `peer()` is the address of the server, and its
 `handshake()`, in a thread of its own, gives the `Connection`, so that a slow
 server holds no other. It fails as `accept()` does, but for the handshake.
-Destroying an `Incoming` whose handshake was not made closes its connection:
+Destroying an `Incoming` whose handshake was not made closes its connection,
+and so does its `close()`; `is_open()` says whether the handshake can still be made:
 
 ```cpp
 std::thread serving([&, incoming = listener.incoming()]() mutable {
@@ -132,9 +156,10 @@ serving.join();
 ```
 
 `lopts.message_timeout` does the same for each whole message after it, received
-or sent: 120 seconds unless set. Past it `serve()` throws
-`kmipkit::TimeoutError` and the connection is closed. The wait for the next
-message is not in it: that is `lopts.timeout`.
+or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no
+limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the
+connection is closed. The wait for the next message is not in it: that is
+`lopts.timeout`.
 
 ## Answering on the client's connection
 
@@ -145,8 +170,8 @@ until the server returns the role or closes the connection.
 
 ## Stopping
 
-Call `listener.close()` from another thread to interrupt a blocked `accept()`
-(which throws `kmipkit::ListenerClosedError`) and release the listening socket;
+Call `listener.close()` from another thread to interrupt a blocked `accept()` or
+`incoming()` (which throws `kmipkit::ListenerClosedError`) and release the listening socket;
 `listener.is_open()` is false from then on.
 The connections already accepted go on. `connection.close()`, from another
 thread, ends a `serve()` in progress: it throws `kmipkit::ConnectionError` at

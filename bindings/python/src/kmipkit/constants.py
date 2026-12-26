@@ -107,6 +107,7 @@ __all__ = [
     "TagNames",
     "TextReading",
     "TicketType",
+    "TimeStamp",
     "TlsDetail",
     "TlsVersion",
     "TransferMaterial",
@@ -182,7 +183,7 @@ class Status(IntEnum):
     #: credentials), or something that is not HTTP.
     HTTP = 0xc
     #: The listener was closed (`Listener.close`) before or while
-    #: `kmip_listener_accept` waited for a server: not a failure, the end of accepting.
+    #: `Listener.accept` waited for a server: not a failure, the end of accepting.
     #: Nothing was sent.
     LISTENER_CLOSED = 0xd
     #: The request hook the program gave the client
@@ -326,7 +327,7 @@ class TlsDetail(IntEnum):
     what `Client.tls_details` and `AsyncPool.tls_details` read."""
 
     #: The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-    #: for `Client.tls_details` and `AsyncPool.tls_details`.
+    #: for `Client.tls_details`.
     VERSION = 0x1
     #: The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
     CIPHER_SUITE = 0x2
@@ -470,6 +471,16 @@ class IdentifierCheck(IntEnum):
     #: The identifier of a response is not compared, for a server known to
     #: write identifiers in a form of its own.
     OFF = 0x2
+
+class TimeStamp(IntEnum):
+    """Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on."""
+
+    #: The header has no *Time Stamp*.
+    OMITTED = 0x1
+    #: The *Time Stamp* is the time of this machine when the message is made.
+    NOW = 0x2
+    #: The *Time Stamp* is `time_stamp_at`.
+    AT = 0x3
 
 class Cloud(IntEnum):
     """The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on."""

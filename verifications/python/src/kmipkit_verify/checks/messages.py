@@ -14,7 +14,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from kmipkit import Attributes, Batch, BatchResults, Call, Id, Item, KmipError, Receipt
+from kmipkit import (
+    Attributes,
+    Batch,
+    BatchResults,
+    Call,
+    HeaderFields,
+    Id,
+    Item,
+    KmipError,
+    Receipt,
+)
 from kmipkit.constants import (
     AsynchronousIndicator,
     BatchErrorContinuationOption,
@@ -22,6 +32,7 @@ from kmipkit.constants import (
     Encoding,
     ObjectType,
     QueryFunction,
+    ResultReason,
     ResultStatus,
     State,
     Status,
@@ -429,6 +440,27 @@ def batches(s: Session) -> None:
     )
 
 
+# ---- The size of the answer ------------------------------------------------------
+
+
+def maximum_response_size(s: Session, argument: object) -> bool:
+    client = s.client()
+    if client is None:
+        return False
+    request = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    try:
+        client.send(request, call=Call(header_fields=HeaderFields(maximum_response_size=64)))
+    except KmipError as error:
+        if error.result_reason == ResultReason.RESPONSE_TOO_LARGE:
+            return True
+        if error.is_connection_failure:
+            s.reconnect()
+        return fail_answer(s, "Query", error)
+    return s.fail_wrong(
+        "the server answered with more bytes than the Maximum Response Size of the request"
+    )
+
+
 # ---- The Asynchronous Indicator --------------------------------------------------
 
 
@@ -499,3 +531,11 @@ def asynchronous(s: Session) -> None:
 def run(s: Session) -> None:
     batches(s)
     asynchronous(s)
+    s.check(
+        AREA,
+        "Maximum Response Size",
+        "on a Query",
+        "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
+        "it must be refused with Response Too Large",
+        maximum_response_size,
+    )

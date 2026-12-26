@@ -7,6 +7,7 @@ include(CMakePackageConfigHelpers)
 option(KMIPKIT_CPP_BUILD_TESTS "Build KMIPKit C++ tests" ${PROJECT_IS_TOP_LEVEL})
 option(KMIPKIT_CPP_BUILD_EXAMPLES "Build KMIPKit C++ examples" ${PROJECT_IS_TOP_LEVEL})
 option(KMIPKIT_CPP_BORINGSSL "Build the TLS example, with the BoringSSL that CMAKE_PREFIX_PATH finds" OFF)
+option(KMIPKIT_CPP_OPENTELEMETRY "Build the example and the test of kmipkit/telemetry.hpp; needs opentelemetry-cpp" OFF)
 option(KMIPKIT_CPP_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 
 set(KMIPKIT_C_INCLUDE_DIR "" CACHE PATH "Path to kmipkit.h (crates/kmipkit-ffi/include)")
@@ -98,8 +99,10 @@ add_library(kmipkit_cpp STATIC
     src/jws.cpp
     src/byok.cpp
     src/kmip_key.cpp
+    src/generated/attributes.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
+    src/generated/types.cpp
     src/generated/c_names.cpp
 )
 add_library(kmipkit::cpp ALIAS kmipkit_cpp)
@@ -138,7 +141,8 @@ if(UNIX)
 endif()
 
 if(MSVC)
-    target_compile_options(kmipkit_cpp PRIVATE /W4 /utf-8)
+    # operations.cpp has more sections than an object file takes without it.
+    target_compile_options(kmipkit_cpp PRIVATE /W4 /utf-8 /bigobj)
     if(KMIPKIT_CPP_WARNINGS_AS_ERRORS)
         target_compile_options(kmipkit_cpp PRIVATE /WX)
     endif()

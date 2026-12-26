@@ -127,7 +127,23 @@ internal static unsafe class Upcalls
                 ErrorKind = e.ErrorKind == 0 ? null : ErrorKindExtensions.FromStatus(e.ErrorKind),
                 ResultReason = NativeRead.Text(e.ResultReason),
             };
-            callback(ev);
+            try
+            {
+                // The request it is of, which a library older than 1.4.0 does not say: its trace runs as where it was made.
+                if (Get(e.CallUser) is Pending { MadeIn: { } made })
+                {
+                    ExecutionContext.Run(made, _ => callback(ev), null);
+                }
+                else
+                {
+                    callback(ev);
+                }
+            }
+            catch (Exception failure)
+            {
+                System.Diagnostics.Trace.WriteLine(
+                    $"[Error] KmipKit: a trace failed; the call goes on: {failure}");
+            }
         }, pool);
     }
 
@@ -270,6 +286,69 @@ internal static unsafe class Upcalls
             using var arena = new MarshalArena();
             var raw = arena.WriteBytes(answer);
             Native.kmip_reply_set(reply, raw.Data, raw.Len);
+        });
+    }
+
+    internal static nint TransportLimitPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, long, byte>)&OnTransportLimit;
+
+    internal static nint TransportReceivePtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnTransportReceive;
+
+    internal static nint TransportReplyPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, nuint, nint, void>)&OnTransportReply;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte OnTransportLimit(nint user, long milliseconds)
+    {
+        bool can = false;
+        Guarded(() => can = Get(user) is ITransport transport
+            && transport.LimitNextExchange(TimeSpan.FromMilliseconds(milliseconds)));
+        return can ? (byte)1 : (byte)0;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnTransportReceive(nint user, nint reply)
+    {
+        Guarded(() =>
+        {
+            byte[]? request;
+            try
+            {
+                request = ((IResponder)Get(user)!).Receive();
+            }
+            catch (Exception ex)
+            {
+                FailReply(reply, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+                return;
+            }
+            if (request is not null)
+            {
+                using var arena = new MarshalArena();
+                var raw = arena.WriteBytes(request);
+                Native.kmip_reply_set(reply, raw.Data, raw.Len);
+            }
+        });
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnTransportReply(nint user, nint responsePtr, nuint len, nint failure)
+    {
+        Guarded(() =>
+        {
+            byte[] response = new ReadOnlySpan<byte>((void*)responsePtr, checked((int)len)).ToArray();
+            try
+            {
+                ((IResponder)Get(user)!).Reply(response);
+            }
+            catch (Exception ex)
+            {
+                FailReply(failure, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(response);
+            }
         });
     }
 
@@ -459,6 +538,12 @@ internal static unsafe class Upcalls
     /// <summary>What ends a request, or a batch: the answer is a response, a payload, the results...</summary>
     internal delegate void CompletionHandler(uint status, nint response, nint error);
 
+    /// <summary>
+    /// A request of an asynchronous pool, until it is answered; <paramref name="MadeIn"/> is what was current where it
+    /// was made (the activity), or null if the pool has no trace.
+    /// </summary>
+    internal sealed record Pending(CompletionHandler Answered, ExecutionContext? MadeIn);
+
     internal static nint CompletionPtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, nint, void>)&OnCompletion;
 
@@ -467,9 +552,9 @@ internal static unsafe class Upcalls
     {
         Guarded(() =>
         {
-            if (Take(user) is CompletionHandler handler)
+            if (Take(user) is Pending request)
             {
-                handler(status, response, error);
+                request.Answered(status, response, error);
             }
         }, pool: true);
     }
@@ -489,6 +574,9 @@ internal static unsafe class Upcalls
 
     internal static nint OnMessagePtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, void>)&OnMessage;
+
+    internal static nint OnMessageExtensionPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, uint, nint, nint, uint>)&OnMessageExtension;
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static uint OnPut(nint user, nint requestPtr, nint refusal)
@@ -569,6 +657,41 @@ internal static unsafe class Upcalls
                     // Memory owned by state.QueryArena lives until the next callback or serve() ends.
                     state.ResetQueryArena();
                     updated.Write(state.QueryArena, responsePtr);
+                }
+                result = 0;
+            }
+            catch (KmipRefusal r)
+            {
+                SetRefusal(refusal, r.Message);
+                result = r.Reason;
+            }
+            catch (Exception failure)
+            {
+                result = Unexpected(refusal, failure);
+            }
+        });
+        return result;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static uint OnMessageExtension(
+        nint user, uint operation, nint extension, uint version, nint answerPtr, nint refusal)
+    {
+        uint result = ResultReason.GeneralFailure;
+        Guarded(() =>
+        {
+            if (Get(user) is not HandlerState state || state.Handler.MessageExtensionHandler is null)
+            {
+                result = ResultReason.UnknownMessageExtension;
+                return;
+            }
+            try
+            {
+                var answer = state.Handler.MessageExtensionHandler(
+                    operation, Types.MessageExtension.Of(Item.FromNative(extension)), KmipVersionExtensions.FromNumber(version));
+                if (answer is not null)
+                {
+                    *(nint*)answerPtr = answer.ToItem().ToNative();
                 }
                 result = 0;
             }

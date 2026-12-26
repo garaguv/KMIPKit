@@ -19,6 +19,8 @@ namespace kmipkit {
 template <typename Request>
 struct OperationTraits;
 
+struct PollResponse;
+
 // ---- Activate ----
 
 /// The request payload of *Activate*.
@@ -40,6 +42,10 @@ struct ActivateResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ActivateResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Activate;
 
@@ -77,6 +83,10 @@ struct AddAttributeResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static AddAttributeResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::AddAttribute;
 
@@ -120,6 +130,10 @@ struct AdjustAttributeResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static AdjustAttributeResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::AdjustAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -154,6 +168,10 @@ struct ArchiveResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ArchiveResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Archive;
 
     /// Overwrites secret fields in place with zeros.
@@ -187,6 +205,10 @@ struct CancelResponse {
     spec::CancellationResult cancellation_result{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CancelResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Cancel;
 
@@ -235,6 +257,10 @@ struct CertifyResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CertifyResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Certify;
 
@@ -292,6 +318,10 @@ struct CheckResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CheckResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Check;
 
     /// Overwrites secret fields in place with zeros.
@@ -332,6 +362,10 @@ struct CreateResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CreateResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Create;
 
     /// Overwrites secret fields in place with zeros.
@@ -370,6 +404,10 @@ struct CreateCredentialResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CreateCredentialResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::CreateCredential;
 
     /// Overwrites secret fields in place with zeros.
@@ -401,6 +439,10 @@ struct CreateGroupResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CreateGroupResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::CreateGroup;
 
@@ -457,6 +499,10 @@ struct CreateKeyPairResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CreateKeyPairResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::CreateKeyPair;
 
     /// Overwrites secret fields in place with zeros.
@@ -508,6 +554,10 @@ struct CreateSplitKeyResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CreateSplitKeyResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::CreateSplitKey;
 
     /// Overwrites secret fields in place with zeros.
@@ -539,6 +589,10 @@ struct CreateUserResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static CreateUserResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::CreateUser;
 
@@ -578,6 +632,10 @@ struct DeactivateResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DeactivateResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Deactivate;
 
@@ -619,6 +677,10 @@ struct DecapsulateResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DecapsulateResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Decapsulate;
 
@@ -693,6 +755,10 @@ struct DecryptResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DecryptResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Decrypt;
 
     /// Overwrites secret fields in place with zeros.
@@ -736,6 +802,10 @@ struct DelegatedLoginResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DelegatedLoginResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::DelegatedLogin;
 
     /// Overwrites secret fields in place with zeros.
@@ -776,6 +846,10 @@ struct DeleteAttributeResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DeleteAttributeResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::DeleteAttribute;
 
@@ -818,6 +892,10 @@ struct DeriveKeyResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DeriveKeyResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::DeriveKey;
 
     /// Overwrites secret fields in place with zeros.
@@ -851,6 +929,10 @@ struct DestroyResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DestroyResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Destroy;
 
@@ -888,6 +970,10 @@ struct DiscoverVersionsResponse {
     std::vector<Item> protocol_versions{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static DiscoverVersionsResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::DiscoverVersions;
 
@@ -929,6 +1015,10 @@ struct EncapsulateResponse {
     Secret data{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static EncapsulateResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Encapsulate;
 
@@ -1006,6 +1096,10 @@ struct EncryptResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static EncryptResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Encrypt;
 
     /// Overwrites secret fields in place with zeros.
@@ -1060,6 +1154,10 @@ struct ExportResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ExportResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Export;
 
     /// Overwrites secret fields in place with zeros.
@@ -1112,6 +1210,10 @@ struct GetResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static GetResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Get;
 
     /// Overwrites secret fields in place with zeros.
@@ -1148,6 +1250,10 @@ struct GetAttributeListResponse {
     std::vector<Item> attribute_references{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static GetAttributeListResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::GetAttributeList;
 
@@ -1190,6 +1296,10 @@ struct GetAttributesResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static GetAttributesResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::GetAttributes;
 
     /// Overwrites secret fields in place with zeros.
@@ -1220,6 +1330,10 @@ struct GetConstraintsResponse {
     std::optional<Item> constraints{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static GetConstraintsResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::GetConstraints;
 
@@ -1257,6 +1371,10 @@ struct GetUsageAllocationResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static GetUsageAllocationResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::GetUsageAllocation;
 
@@ -1311,6 +1429,10 @@ struct HashResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static HashResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Hash;
 
     /// Overwrites secret fields in place with zeros.
@@ -1358,6 +1480,10 @@ struct ImportResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ImportResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Import;
 
     /// Overwrites secret fields in place with zeros.
@@ -1389,6 +1515,10 @@ struct InteropRequest {
 struct InteropResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static InteropResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Interop;
 
@@ -1433,6 +1563,10 @@ struct JoinSplitKeyResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static JoinSplitKeyResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::JoinSplitKey;
 
@@ -1489,6 +1623,10 @@ struct LocateResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static LocateResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Locate;
 
     /// Overwrites secret fields in place with zeros.
@@ -1518,6 +1656,10 @@ struct LogRequest {
 struct LogResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static LogResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Log;
 
@@ -1559,6 +1701,10 @@ struct LoginResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static LoginResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Login;
 
     /// Overwrites secret fields in place with zeros.
@@ -1589,6 +1735,10 @@ struct LogoutRequest {
 struct LogoutResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static LogoutResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Logout;
 
@@ -1651,6 +1801,10 @@ struct MACResponse {
     std::optional<std::vector<std::uint8_t>> correlation_value{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static MACResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::MAC;
 
@@ -1717,6 +1871,10 @@ struct MACVerifyResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static MACVerifyResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::MACVerify;
 
     /// Overwrites secret fields in place with zeros.
@@ -1758,6 +1916,10 @@ struct ModifyAttributeResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ModifyAttributeResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::ModifyAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -1795,6 +1957,10 @@ struct NotifyResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static NotifyResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Notify;
 
     /// Overwrites secret fields in place with zeros.
@@ -1824,6 +1990,10 @@ struct ObliterateRequest {
 struct ObliterateResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ObliterateResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Obliterate;
 
@@ -1865,6 +2035,10 @@ struct ObtainLeaseResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ObtainLeaseResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::ObtainLease;
 
     /// Overwrites secret fields in place with zeros.
@@ -1892,6 +2066,10 @@ struct PingRequest {
 struct PingResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static PingResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Ping;
 
@@ -1950,6 +2128,10 @@ struct PKCS11Response {
     std::uint32_t return_code{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static PKCS11Response from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::PKCS11;
 
@@ -2017,6 +2199,10 @@ struct ProcessResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ProcessResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Process;
 
     /// Overwrites secret fields in place with zeros.
@@ -2058,6 +2244,10 @@ struct PutRequest {
 struct PutResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static PutResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Put;
 
@@ -2134,6 +2324,10 @@ struct QueryResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static QueryResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Query;
 
     /// Overwrites secret fields in place with zeros.
@@ -2170,6 +2364,10 @@ struct QueryAsynchronousRequestsResponse {
     std::vector<Item> asynchronous_requests{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static QueryAsynchronousRequestsResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::QueryAsynchronousRequests;
 
@@ -2227,6 +2425,10 @@ struct ReCertifyResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ReCertifyResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::ReCertify;
 
     /// Overwrites secret fields in place with zeros.
@@ -2271,6 +2473,10 @@ struct ReKeyResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ReKeyResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::ReKey;
 
@@ -2331,6 +2537,10 @@ struct ReKeyKeyPairResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ReKeyKeyPairResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::ReKeyKeyPair;
 
     /// Overwrites secret fields in place with zeros.
@@ -2368,6 +2578,10 @@ struct ReProvisionResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ReProvisionResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::ReProvision;
 
     /// Overwrites secret fields in place with zeros.
@@ -2401,6 +2615,10 @@ struct RecoverResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static RecoverResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Recover;
 
@@ -2442,6 +2660,10 @@ struct RegisterResponse {
     Id unique_identifier{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static RegisterResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Register;
 
@@ -2485,6 +2707,10 @@ struct RevokeResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static RevokeResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::Revoke;
 
     /// Overwrites secret fields in place with zeros.
@@ -2517,6 +2743,10 @@ struct RNGRetrieveResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static RNGRetrieveResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::RNGRetrieve;
 
     /// Overwrites secret fields in place with zeros.
@@ -2548,6 +2778,10 @@ struct RNGSeedResponse {
     std::int32_t data_length{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static RNGSeedResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::RNGSeed;
 
@@ -2586,6 +2820,10 @@ struct SetAttributeResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static SetAttributeResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::SetAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -2616,6 +2854,10 @@ struct SetConstraintsRequest {
 struct SetConstraintsResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static SetConstraintsResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::SetConstraints;
 
@@ -2649,6 +2891,10 @@ struct SetDefaultsResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static SetDefaultsResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::SetDefaults;
 
     /// Overwrites secret fields in place with zeros.
@@ -2680,6 +2926,10 @@ struct SetEndpointRoleResponse {
     spec::EndpointRole endpoint_role{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static SetEndpointRoleResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::SetEndpointRole;
 
@@ -2745,6 +2995,10 @@ struct SignResponse {
     std::optional<std::vector<std::uint8_t>> correlation_value{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static SignResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Sign;
 
@@ -2818,6 +3072,10 @@ struct SignatureVerifyResponse {
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
 
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static SignatureVerifyResponse from_poll(const PollResponse& polled);
+
     static constexpr spec::Operation operation = spec::Operation::SignatureVerify;
 
     /// Overwrites secret fields in place with zeros.
@@ -2856,6 +3114,10 @@ struct ValidateResponse {
     spec::ValidityIndicator validity_indicator{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The answer of a *Poll*, read as this response: that of the operation polled.
+    /// Throws `InvalidArgumentError` if it is of another operation.
+    [[nodiscard]] static ValidateResponse from_poll(const PollResponse& polled);
 
     static constexpr spec::Operation operation = spec::Operation::Validate;
 

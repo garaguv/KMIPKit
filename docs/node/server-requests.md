@@ -11,9 +11,30 @@ a `Listener` of the program, or over the client's own connection after the
 two exchange roles.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `onMessageExtension` of the handler. It is
+called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (a
+`MessageExtension`: *Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or nothing.
+If not, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
+that extension is ignored, or the message refused if it is critical. Any other
+refusal refuses the whole message.
+
+```js
+const handler = {
+  onMessageExtension(operation, extension, version) {
+    if (extension.vendorIdentification !== 'acme') {
+      throw new Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+    }
+    console.log(extension.vendorExtension);
+  },
+};
+```
 
 | To | Read |
 |---|---|
@@ -76,7 +97,8 @@ for (;;) {
   `Incoming`: its `peer` is the address of the server, and its
   `handshake()` gives the `AcceptedConnection`. A loop that does not wait for
   `handshake()` accepts the next server meanwhile, so that a slow one holds no
-  other. `close()` of one whose handshake was not made closes its connection.
+  other. `close()` of one whose handshake was not made closes its connection,
+  and `closed` says whether the handshake can no longer be made.
 - `serve(handler)` gives a `ServeEnd`: the server closed the connection
   (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
 - `listener.close()` ends the `accept` that waits, and releases the port. The
@@ -94,6 +116,7 @@ operation to answer:
 | `onNotify(request)` | a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes` | return | the same |
 | `onQuery(request, version, response)` | a `QueryRequest`, the KMIP version, and the library's answer | return nothing, or another `QueryResponse` | the same |
 | `onMessage(version)` | the KMIP version of each message, before the others | | nothing waits for it |
+| `onMessageExtension(operation, extension, version)` | each *Message Extension*, before the requests of the message | nothing, or the one to answer with | `throw new Refusal(reason, message)` |
 
 - They may be asynchronous: the answer to the server waits for the promise.
 - A function that is not there is refused as not supported (*Put*, *Notify*)
@@ -126,7 +149,7 @@ to continue; one that asks to undo is refused whole.
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
 | `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again |
 | `handshakeTimeoutMs` | `timeoutMs` | The longest a whole TLS handshake may take |
-| `messageTimeoutMs` | 120 seconds | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
+| `messageTimeoutMs` | 120 seconds, or `timeoutMs` if that is longer; none if that is off | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list | The TLS 1.2 and TLS 1.3 suites accepted |
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
@@ -140,8 +163,9 @@ A server may ask a client for the roles to be exchanged (*Set Endpoint
 Role*), and then send its requests over the same connection.
 `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a
 connection straight over TLS that stays open: over HTTPS, with
-`Connection.PER_REQUEST` or over a transport of the program, it is a
-`ConfigurationError` before anything is sent.
+`Connection.PER_REQUEST` or over a
+[transport of the program](connecting.md#custom-transports) without `receive`
+and `reply`, it is a `ConfigurationError` before anything is sent.
 
 ## Customising the Query answer
 

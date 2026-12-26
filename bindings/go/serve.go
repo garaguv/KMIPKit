@@ -36,6 +36,16 @@ type Handler struct {
 	// they receive is written in that version. A panic in it is logged and
 	// does not stop the serving.
 	OnMessage func(version Version)
+	// OnMessageExtension is given each Message Extension, what a vendor adds
+	// to a request, before any request of the message is performed: the
+	// operation of the request and the extension. It returns the Message Extension to put in the response, or nil. For one it does
+	// not understand it returns a Refusal with
+	// ResultReasonUnknownMessageExtension: the extension is ignored, or the
+	// whole message refused if it is critical, as KMIP asks. Any other
+	// Refusal refuses the whole message, of which nothing is performed. Nil:
+	// none is understood. It needs kmipkit_c 1.4.0 or later: with an older
+	// one, serving fails.
+	OnMessageExtension func(operation Operation, extension *MessageExtension, version Version) (*MessageExtension, *Refusal)
 }
 
 // Refusal is how a handler refuses a request.
@@ -113,6 +123,9 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 	// The functions it has now: one changed while it serves is for the next time.
 	set := *h
 	h = &set
+	if h.OnMessageExtension != nil && C.kmipkit_go_since_1_4() == 0 {
+		return argumentError("OnMessageExtension needs kmipkit_c 1.4.0 or later")
+	}
 	state := &handlerState{handler: h}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
@@ -127,7 +140,7 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 		}
 		return 0
 	}
-	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil))
+	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtension != nil))
 	return f(c)
 }
 
@@ -169,6 +182,30 @@ func Respond(h *Handler, request []byte) (reply []byte, role EndpointRole, err e
 		return nil
 	})
 	return reply, role, err
+}
+
+// MessageLength is the size in bytes, header included, of the TTLV message
+// that starts with header, its first 8 bytes or more: for a Transport that
+// reads its messages from a stream. It fails if they do not start a KMIP
+// message, or if it is larger than maxMessageSize (0: 16 MiB). It needs
+// kmipkit_c 1.4.0 or later.
+func MessageLength(header []byte, maxMessageSize int) (int, error) {
+	if C.kmipkit_go_since_1_4() == 0 {
+		return 0, argumentError("MessageLength needs kmipkit_c 1.4.0 or later")
+	}
+	a := newArena()
+	defer a.free()
+	start := a.bytes(nonNil(header))
+	limit := a.count("maxMessageSize", maxMessageSize)
+	if a.err != nil {
+		return 0, a.err
+	}
+	var length C.size_t
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_message_length(start.data, start.len, limit, &length, &failure); status != C.KMIP_STATUS_OK {
+		return 0, newError(status, failure)
+	}
+	return int(length), nil
 }
 
 // ListenerOptions says where servers connect to.
@@ -453,6 +490,15 @@ func (i *Incoming) Close() error {
 		C.kmipkit_go_incoming_free(incoming)
 	}
 	return nil
+}
+
+// Closed is whether its handshake can no longer be made: it was made, or the
+// Incoming was closed.
+func (i *Incoming) Closed() bool {
+	i = original(i.self, i)
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return i.incoming == nil
 }
 
 // take is the pointer, of whoever takes it from now on; nil if it was taken.

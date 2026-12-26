@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using KmipKit.Spec;
 
 namespace KmipKit;
 
@@ -58,6 +60,7 @@ public sealed class Id : IEquatable<Id>
     }
 
     /// <summary>Implicit conversion from a string identifier to <see cref="Id"/>.</summary>
+    [return: NotNullIfNotNull(nameof(text))]
     public static implicit operator Id?(string? text) => text is null ? null : Of(text);
 
     internal static string RequireServerText(Id? id, string method)
@@ -162,6 +165,12 @@ public readonly record struct ProtocolVersion(int Major, int Minor)
 {
     /// <inheritdoc />
     public override string ToString() => $"{Major}.{Minor}";
+
+    /// <summary>The item a request takes, such as <c>ProtocolVersions</c> of Discover Versions.</summary>
+    public Item ToItem() => Item.Structure(
+        Tag.ProtocolVersion,
+        Item.Integer(Tag.ProtocolVersionMajor, Major),
+        Item.Integer(Tag.ProtocolVersionMinor, Minor));
 }
 
 /// <summary>Identifies a server product and optional version for vendor extensions.</summary>
@@ -266,12 +275,12 @@ public sealed class Retry
     /// <summary>Retry up to <paramref name="attempts"/> times starting with <paramref name="delay"/>.</summary>
     public static Retry Of(uint attempts, TimeSpan delay) => new Retry(attempts).Delay(delay);
 
-    /// <summary>Sets the initial wait before the first retry.</summary>
+    /// <summary>Sets the initial wait before the first retry. Less than a millisecond is one.</summary>
     /// <exception cref="ArgumentOutOfRangeException">It is negative.</exception>
     public Retry Delay(TimeSpan delay)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
-        DelayMs = (ulong)delay.TotalMilliseconds;
+        DelayMs = delay == TimeSpan.Zero ? 0 : Math.Max(1, (ulong)delay.TotalMilliseconds);
         return this;
     }
 
@@ -297,6 +306,42 @@ public sealed class Retry
         _also.AddRange(operations);
         return this;
     }
+}
+
+/// <summary>
+/// Fields of the <em>Request Header</em> that only the program can say, for every request of a connection
+/// (<see cref="ClientOptions.HeaderFields"/>), for a call (<see cref="Call.HeaderFields"/>) or for a batch
+/// (<see cref="Batch.WithHeaderFields"/>). The nearest that says a field is heard, field by field. The library writes
+/// none by itself, but the <em>Time Stamp</em> of a <em>Put</em> or a <em>Notify</em>. The rest of the header is not
+/// the program's: the version, the credentials and the number of requests are the library's to write. From 1.4.0 on;
+/// an older kmipkit_c refuses the call.
+/// </summary>
+public sealed class HeaderFields
+{
+    /// <summary>
+    /// <em>Maximum Response Size</em>: the most bytes of TTLV the program is able to receive in the response. A server
+    /// that would answer with more refuses instead, with <em>Response Too Large</em>. It is never said from
+    /// <see cref="ClientOptions.MaxMessageSize"/>, which is what the library reads and not what the server writes.
+    /// </summary>
+    public int? MaximumResponseSize { get; set; }
+
+    /// <summary><em>Attestation Capable Indicator</em>: whether the client is able to produce an attestation, should the server ask for one.</summary>
+    public bool? AttestationCapable { get; set; }
+
+    /// <summary><em>Attestation Type</em> (<see cref="Spec.AttestationType"/>): the kinds of attestation the client supports.</summary>
+    public IReadOnlyList<uint>? AttestationTypes { get; set; }
+
+    /// <summary><em>Server Correlation Value</em>: the text a server gave for its logs, in a request that goes with an earlier answer of it.</summary>
+    public string? ServerCorrelationValue { get; set; }
+
+    /// <summary>
+    /// Whether the header has a <em>Time Stamp</em>. Null, the default: none but in a <em>Put</em> or a <em>Notify</em>,
+    /// where KMIP requires it.
+    /// </summary>
+    public TimeStamp? TimeStamp { get; set; }
+
+    /// <summary>The time of <see cref="KmipKit.TimeStamp.At"/>, to the second.</summary>
+    public DateTimeOffset TimeStampAt { get; set; } = DateTimeOffset.UnixEpoch;
 }
 
 /// <summary>Wire compatibility and decoding settings for a connection or profile.</summary>
@@ -482,6 +527,12 @@ public sealed class Call
     /// </summary>
     public string? ClientCorrelationValue { get; set; }
 
+    /// <summary>
+    /// Other fields of the request header, before those of <see cref="ClientOptions.HeaderFields"/>, field by field.
+    /// Null, the default: those of the connection. From 1.4.0 on; an older kmipkit_c refuses them.
+    /// </summary>
+    public HeaderFields? HeaderFields { get; set; }
+
     internal long KeepUnreadAnswerValue =>
         _keepUnreadAnswerDisabled ? -1 : (_keepUnreadAnswer ?? 0);
 
@@ -502,6 +553,7 @@ public sealed class Call
     public Call WithUnreadableAttributes(UnreadableAttributes v) { UnreadableAttributes = v; return this; }
     public Call WithIdentifierCheck(IdentifierCheck v) { IdentifierCheck = v; return this; }
     public Call WithClientCorrelationValue(string? v) { ClientCorrelationValue = v; return this; }
+    public Call WithHeaderFields(HeaderFields? v) { HeaderFields = v; return this; }
 
     public Call WithKeepUnreadAnswer(int? bytes)
     {
@@ -580,6 +632,36 @@ public abstract class Response
     private protected readonly byte[]? _rawJson;
     private protected readonly byte[]? _rawXml;
 
+    /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>.</summary>
+    private protected static unsafe T FromPoll<T>(PollResponse polled, uint operation, nuint size, Func<nint, T> read)
+        where T : Response
+    {
+        ArgumentNullException.ThrowIfNull(polled);
+        Library.Require("kmip_from_poll", "kmipkit_c 1.4.0");
+        using var arena = new MarshalArena();
+        nuint given = (nuint)sizeof(PollResponse.NativeStruct);
+        var c = (PollResponse.NativeStruct*)arena.Alloc(given);
+        c->Size = given;
+        polled.Write(arena, (nint)c);
+        c->UnreadAttributes = arena.WriteItems(polled.UnreadAttributes);
+        c->RawTtlv = arena.WriteBytes(polled._rawTtlv);
+        c->RawJson = arena.WriteBytes(polled._rawJson);
+        c->RawXml = arena.WriteBytes(polled._rawXml);
+        nint response = arena.Alloc(size);
+        *(nuint*)response = size;
+        nint error = arena.AllocPointer();
+        uint status = Native.kmip_from_poll((nint)c, operation, response, error);
+        try
+        {
+            KmipException.Check(status, error);
+            return read(response);
+        }
+        finally
+        {
+            Native.kmip_response_free(response);
+        }
+    }
+
     protected Response(
         byte[]? rawTtlv,
         byte[]? rawJson,
@@ -620,15 +702,62 @@ public abstract class Response
 
 /// <summary>
 /// Custom transport for <see cref="Client.Over(ITransport, KmipVersion?)"/>:
-/// carries TTLV request messages and returns TTLV response messages.
+/// carries request messages and returns response messages, in TTLV or in its <see cref="Encoding"/>. One that is also
+/// an <see cref="IResponder"/> carries the requests of the server too, for <see cref="Client.Serve"/>.
 /// </summary>
 public interface ITransport : IDisposable
 {
-    /// <summary>Sends one TTLV request message and returns the complete TTLV response message.</summary>
+    /// <summary>
+    /// Sends one request message, in TTLV or in <see cref="Encoding"/>, and returns the complete response message, in
+    /// the same.
+    /// </summary>
     byte[] Exchange(byte[] request);
+
+    /// <summary>
+    /// What the messages are written in: TTLV by default. With JSON or XML, the bytes given to this transport are
+    /// that text, and what it returns is read as it: the library translates. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. From
+    /// 1.4.0 on: with an older kmipkit_c another than TTLV is a <see cref="NotSupportedException"/>.
+    /// </summary>
+    Encoding Encoding => Encoding.Ttlv;
+
+    /// <summary>
+    /// What TLS agreed on for the connection the messages travel on, for <see cref="Client.TlsDetails"/>, if this
+    /// transport opened one. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. Null by default: not TLS, or not said. From
+    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// </summary>
+    TlsDetails? TlsDetails => null;
+
+    /// <summary>
+    /// Called before <see cref="Exchange"/> for a call with a time limit of its own
+    /// (<see cref="Call.WithExchangeTimeout"/>): what the next exchange, and only that one, may take; negative is no
+    /// limit. The transport keeps it: the library cannot interrupt <see cref="Exchange"/>. Returns whether it can.
+    /// False, the default: the call fails with <see cref="ErrorKind.Configuration"/> and nothing is sent. From 1.4.0
+    /// on.
+    /// </summary>
+    bool LimitNextExchange(TimeSpan timeout) => false;
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
+}
+
+/// <summary>
+/// An <see cref="ITransport"/> on which the server can send requests, once the two ends have exchanged roles: what
+/// <see cref="Client.Serve"/> asks of the transport of the program. The messages are in the transport's
+/// <see cref="ITransport.Encoding"/>.
+/// </summary>
+/// <remarks>
+/// What either method throws ends <see cref="Client.Serve"/> with <see cref="ErrorKind.Connection"/> and its message.
+/// From 1.4.0 on; with an older kmipkit_c <see cref="Client.Serve"/> fails as over a transport that is none.
+/// </remarks>
+public interface IResponder
+{
+    /// <summary>Waits for the next request message of the server; null if it closed the connection.</summary>
+    byte[]? Receive();
+
+    /// <summary>
+    /// Sends the response to the request just received. The array is filled with zeros as soon as this returns.
+    /// </summary>
+    void Reply(byte[] response);
 }
 
 /// <summary>
@@ -644,8 +773,9 @@ public interface ITransport : IDisposable
 public interface IAsyncTransport : IDisposable
 {
     /// <summary>
-    /// Starts sending one TTLV request message, and returns at once with the task of the complete TTLV response
-    /// message. It must not block: every answer of the pool waits for the thread it runs on.
+    /// Starts sending one request message, in TTLV or in <see cref="Encoding"/>, and returns at once with the task of
+    /// the complete response message, in the same. It must not block: every answer of the pool waits for the thread it
+    /// runs on.
     /// </summary>
     /// <remarks>
     /// An exception, a task that fails or is cancelled, or a null fails the request with
@@ -659,12 +789,26 @@ public interface IAsyncTransport : IDisposable
     /// </param>
     Task<byte[]> ExchangeAsync(byte[] request);
 
+    /// <summary>
+    /// What the messages are written in: TTLV by default. With JSON or XML, the bytes given to this transport are
+    /// that text, and what it returns is read as it: the library translates. Asked once, by <see cref="AsyncPool.Over"/>. From
+    /// 1.4.0 on: with an older kmipkit_c another than TTLV is a <see cref="NotSupportedException"/>.
+    /// </summary>
+    Encoding Encoding => Encoding.Ttlv;
+
+    /// <summary>
+    /// What TLS agreed on for the connection the messages travel on, for <see cref="AsyncPool.TlsDetails"/>, if this
+    /// transport opened one. Asked once, by <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. From
+    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// </summary>
+    TlsDetails? TlsDetails => null;
+
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
 }
 
-/// <summary>Builder for a KMIP Cryptographic Parameters structure.</summary>
-public sealed class CryptographicParameters
+/// <summary>Cryptographic Parameters: how a key is used. Every property is optional.</summary>
+public sealed class CryptographicParameters : KmipStructure
 {
     public uint BlockCipherMode { get; set; }
     public uint PaddingMethod { get; set; }
@@ -718,12 +862,18 @@ public sealed class CryptographicParameters
     public CryptographicParameters WithExternalMu(bool v) { ExternalMu = v; return this; }
     public CryptographicParameters WithRandom(byte[] v) { Random = (byte[])v.Clone(); return this; }
 
-    /// <summary>Builds the corresponding KMIP <see cref="Item"/>.</summary>
-    public unsafe Item ToItem()
+    /// <summary>What an item says: a field of a response, or an attribute.</summary>
+    /// <exception cref="KmipException">The item is another structure, or has a field this class has no
+    /// place for: the message names it.</exception>
+    public static CryptographicParameters Of(Item item) => Read(new CryptographicParameters(), item);
+
+    private protected override uint StructureType => 7; // KMIP_TYPE_CRYPTOGRAPHIC_PARAMETERS
+
+    private protected override unsafe nuint NativeSize => (nuint)sizeof(KmipCryptographicParameters);
+
+    private protected override unsafe void WriteFields(MarshalArena arena, nint pointer)
     {
-        using var arena = new MarshalArena();
-        var c = (KmipCryptographicParameters*)arena.Alloc((nuint)sizeof(KmipCryptographicParameters));
-        c->Size = (nuint)sizeof(KmipCryptographicParameters);
+        var c = (KmipCryptographicParameters*)pointer;
         c->BlockCipherMode = BlockCipherMode;
         c->PaddingMethod = PaddingMethod;
         c->HashingAlgorithm = HashingAlgorithm;
@@ -749,20 +899,66 @@ public sealed class CryptographicParameters
         c->Internal = arena.WriteOptionalBool(Internal);
         c->ExternalMu = arena.WriteOptionalBool(ExternalMu);
         c->Random = arena.WriteBytes(Random);
-        nint ptr = Native.kmip_item_cryptographic_parameters((nint)c);
-        if (ptr == 0)
-        {
-            throw KmipException.OfBinding(ErrorKind.InvalidArgument, "invalid CryptographicParameters");
-        }
-        try
-        {
-            return Item.FromNative(ptr);
-        }
-        finally
-        {
-            Native.kmip_item_free(ptr);
-        }
     }
+
+    private protected override unsafe void ReadFields(nint pointer)
+    {
+        var c = (KmipCryptographicParameters*)pointer;
+        BlockCipherMode = c->BlockCipherMode;
+        PaddingMethod = c->PaddingMethod;
+        HashingAlgorithm = c->HashingAlgorithm;
+        KeyRoleType = c->KeyRoleType;
+        DigitalSignatureAlgorithm = c->DigitalSignatureAlgorithm;
+        CryptographicAlgorithm = c->CryptographicAlgorithm;
+        RandomIv = NativeRead.OptionalBool(c->RandomIv);
+        IvLength = NativeRead.OptionalInt(c->IvLength);
+        TagLength = NativeRead.OptionalInt(c->TagLength);
+        FixedFieldLength = NativeRead.OptionalInt(c->FixedFieldLength);
+        InvocationFieldLength = NativeRead.OptionalInt(c->InvocationFieldLength);
+        CounterLength = NativeRead.OptionalInt(c->CounterLength);
+        InitialCounterValue = NativeRead.OptionalInt(c->InitialCounterValue);
+        SaltLength = NativeRead.OptionalInt(c->SaltLength);
+        MaskGenerator = c->MaskGenerator;
+        MaskGeneratorHashingAlgorithm = c->MaskGeneratorHashingAlgorithm;
+        PSource = NativeRead.Bytes(c->PSource);
+        TrailerField = NativeRead.OptionalInt(c->TrailerField);
+        KemAlgorithm = c->KemAlgorithm;
+        Deterministic = NativeRead.OptionalBool(c->Deterministic);
+        ContextString = NativeRead.Bytes(c->ContextString);
+        InputKeyMaterial = NativeRead.Bytes(c->InputKeyMaterial);
+        Internal = NativeRead.OptionalBool(c->Internal);
+        ExternalMu = NativeRead.OptionalBool(c->ExternalMu);
+        Random = NativeRead.Bytes(c->Random);
+    }
+
+    private protected override (string Name, object? Value, object? Shown)[] Fields =>
+    [
+        (nameof(BlockCipherMode), BlockCipherMode, Number(BlockCipherMode)),
+        (nameof(PaddingMethod), PaddingMethod, Number(PaddingMethod)),
+        (nameof(HashingAlgorithm), HashingAlgorithm, Number(HashingAlgorithm)),
+        (nameof(KeyRoleType), KeyRoleType, Number(KeyRoleType)),
+        (nameof(DigitalSignatureAlgorithm), DigitalSignatureAlgorithm, Number(DigitalSignatureAlgorithm)),
+        (nameof(CryptographicAlgorithm), CryptographicAlgorithm, Number(CryptographicAlgorithm)),
+        (nameof(RandomIv), RandomIv, RandomIv),
+        (nameof(IvLength), IvLength, IvLength),
+        (nameof(TagLength), TagLength, TagLength),
+        (nameof(FixedFieldLength), FixedFieldLength, FixedFieldLength),
+        (nameof(InvocationFieldLength), InvocationFieldLength, InvocationFieldLength),
+        (nameof(CounterLength), CounterLength, CounterLength),
+        (nameof(InitialCounterValue), InitialCounterValue, InitialCounterValue),
+        (nameof(SaltLength), SaltLength, SaltLength),
+        (nameof(MaskGenerator), MaskGenerator, Number(MaskGenerator)),
+        (nameof(MaskGeneratorHashingAlgorithm), MaskGeneratorHashingAlgorithm, Number(MaskGeneratorHashingAlgorithm)),
+        (nameof(PSource), PSource, PSource),
+        (nameof(TrailerField), TrailerField, TrailerField),
+        (nameof(KemAlgorithm), KemAlgorithm, Number(KemAlgorithm)),
+        (nameof(Deterministic), Deterministic, Deterministic),
+        (nameof(ContextString), ContextString, ContextString),
+        (nameof(InputKeyMaterial), InputKeyMaterial, InputKeyMaterial),
+        (nameof(Internal), Internal, Internal),
+        (nameof(ExternalMu), ExternalMu, ExternalMu),
+        (nameof(Random), Random, Random),
+    ];
 }
 
 /// <summary>
@@ -779,12 +975,18 @@ public sealed class CryptographicParameters
 /// </param>
 public sealed record TlsDetails(string Version, string? CipherSuite, string? Group)
 {
-    /// <summary>What a function of the library says of each detail; null without a version.</summary>
-    internal static TlsDetails? Read(Func<uint, nint> copy)
+    /// <summary>The details the library gave as texts, which are freed; null without a version.</summary>
+    internal static TlsDetails? Of(nint version, nint cipherSuite, nint group)
     {
-        string? Detail(uint which) => NativeRead.OwnedText(copy(which));
-        return Detail(Abi.TlsDetailVersion) is string version
-            ? new TlsDetails(version, Detail(Abi.TlsDetailCipherSuite), Detail(Abi.TlsDetailGroup))
-            : null;
+        string? agreed = NativeRead.OwnedText(version);
+        string? suite = NativeRead.OwnedText(cipherSuite);
+        string? name = NativeRead.OwnedText(group);
+        return agreed is null ? null : new TlsDetails(agreed, suite, name);
     }
+
+    /// <summary>The texts of what a transport of the program says; null pointers without <paramref name="details"/>.</summary>
+    internal static (nint Version, nint CipherSuite, nint Group) Write(TlsDetails? details, MarshalArena arena) => (
+        arena.WriteText(details?.Version, "TlsDetails.Version"),
+        arena.WriteText(details?.CipherSuite, "TlsDetails.CipherSuite"),
+        arena.WriteText(details?.Group, "TlsDetails.Group"));
 }

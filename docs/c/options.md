@@ -101,7 +101,7 @@ can have a limit of its own: `exchange_timeout_ms` of its `kmip_call`
 | Field | Default | In [configuration.md](../configuration.md#retries) |
 |---|---|---|
 | `retry` of `kmip_options` | Null: once, for the operations that only read | `.retry`. A pointer to a `kmip_retry`, read during the call. |
-| `attempts` | 0: never | `Retry::times` |
+| `attempts` | 0: never. The other fields then do nothing, and the [log](diagnostics.md) warns if one is given (from 1.4.0 on) | `Retry::times` |
 | `delay_ms` | 0: no wait | `Retry::delay` |
 | `backoff` | 0: the default, 2 | `Retry::backoff` |
 | `max_delay_ms` | 0: the default, 30 seconds | `Retry::max_delay` |
@@ -222,7 +222,8 @@ with `KMIP_STATUS_INVALID_RESPONSE` if one that is not a failure does not.
 
 `KMIP_IDENTIFIER_CHECK_OFF` stops the comparison, for a server known to
 write identifiers in a form of its own, and takes the answers of a batch in
-the order of the requests: in `kmip_options` for the
+the order of the requests, unless the batch let the server choose it
+([batches](batches.md#requests-that-do-not-depend-on-one-another)): in `kmip_options` for the
 connection, in `kmip_call` or a batch's call for one request or batch, or
 later with `kmip_settings`. The call comes first.
 [Decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)
@@ -390,8 +391,9 @@ Given to `kmip_send_with` and the functions like it; null is the same as
 | `extensions` | None | Fields of a vendor after those of the request ([vendors](vendors.md#sending)). |
 | `values_as_given` | `false` | Enumeration values sent as given, unchecked ([vendors](vendors.md#what-a-server-accepts-and-kmip-does-not-say)). |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | 0: what the connection says | The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's. |
-| `exchange_timeout_ms` | 0: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) cannot limit one exchange: the call fails before anything is sent. |
+| `exchange_timeout_ms` | 0: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) limits it only with `limit_next_exchange`: without it the call fails before anything is sent. |
 | `client_correlation_value` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older library ignores it. |
+| `header_fields` | null: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 ```c
 kmip_call numbers = KMIP_CALL_INIT;
@@ -404,8 +406,33 @@ A batch has its settings as functions:
 `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a
 `kmip_call` (and its `exchange_timeout_ms` and
 `client_correlation_value`) for the message of the batch (its `extensions` and
-`values_as_given` must be empty: they belong to each request)
+`values_as_given` must be empty: they belong to each request, and
+`kmip_batch_set_extensions` gives the first to one)
 ([batches](batches.md)).
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`header_fields` of `kmip_options`), for a call (`header_fields` of `kmip_call`)
+or for a batch (the `kmip_call` of `kmip_batch_set_call`); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximum_response_size` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never taken from `max_message_size`, which is what the library reads. |
+| `attestation_capable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestation_types` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `server_correlation_value` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `time_stamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, or `KMIP_TIME_STAMP_AT` with `time_stamp_at`. |
+
+```c
+/* A server that would answer with more than 64 KiB refuses instead. */
+kmip_header_fields fields = KMIP_HEADER_FIELDS_INIT;
+fields.maximum_response_size = 65536;
+kmip_call call = KMIP_CALL_INIT;
+call.header_fields = &fields;
+```
 
 ## Names in JSON and XML: `kmip_naming`
 

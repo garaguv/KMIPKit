@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace KmipKit.Agility;
@@ -159,6 +160,11 @@ public sealed unsafe class CentralServer : NativeObject
         {
             AgilityNative.RequireCentralSettings();
         }
+        if (options.CertificatePem is not null || options.KeyPem is not null || options.Pkcs12 is not null
+            || options.Pkcs12Password is not null || options.KeyPassphrase is not null || options.CaPem is not null)
+        {
+            AgilityNative.RequireCentralInMemory();
+        }
         using var arena = new MarshalArena();
         using var holds = new Holds();
         KmipAgilityCentralOptions made = default;
@@ -209,6 +215,19 @@ public sealed unsafe class CentralServer : NativeObject
     }
 
     /// <summary>
+    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public IReadOnlyList<PublishedPolicy> Policies()
+    {
+        AgilityNative.RequireFrom130("kmip_agility_central_policies");
+        AgilityException.Check(
+            AgilityNative.kmip_agility_central_policies(Handle, out nint names, out nint identifiers, out nint error), error);
+        IReadOnlyList<string> named = AgilityNative.Strings(names);
+        IReadOnlyList<string> versions = AgilityNative.Strings(identifiers);
+        return named.Select((name, index) => new PublishedPolicy(name, versions[index])).ToList();
+    }
+
+    /// <summary>
     /// What it knows now, in the JSON of its <c>status.json</c>: the policies and their state, each program and the state
     /// of each of its policies there.
     /// </summary>
@@ -225,6 +244,7 @@ public sealed unsafe class CentralServer : NativeObject
     /// </summary>
     public IReadOnlyList<ClientReport> Clients()
     {
+        AgilityNative.RequireFrom130("kmip_agility_central_clients");
         AgilityException.Check(AgilityNative.kmip_agility_central_clients(Handle, out nint json, out nint error), error);
         return Json.Read(AgilityNative.Owned(json), ClientReport.All);
     }

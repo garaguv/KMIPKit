@@ -17,7 +17,7 @@ use std::sync::Mutex;
 
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicDomainParameters, CryptographicParameters, Link, Name, RevocationReason,
+    Attribute, CryptographicDomainParameters, Link, Name, RevocationReason,
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::protocol::operations::{AttributeReference, ProtocolVersion};
@@ -26,8 +26,10 @@ use kmipkit::spec::{Enumeration, LinkType, Tag};
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::vendors::cosmian;
 
+use crate::convert::Context;
 use crate::item::kmip_item;
-use crate::memory::{self, kmip_bytes};
+use crate::memory::{self, kmip_bytes, kmip_owner};
+use crate::operations::Structure;
 use crate::status::{guard_pointer, guard_value};
 
 fn give(item: Ttlv) -> *mut kmip_item {
@@ -38,13 +40,6 @@ fn give(item: Ttlv) -> *mut kmip_item {
 /// none.
 fn optional<T: kmipkit::spec::Enumeration>(value: u32) -> Option<Enumerated<T>> {
     (value != 0).then(|| Enumerated::from_value(value))
-}
-
-/// # Safety
-/// `value` is null or points to a value of the caller.
-unsafe fn given<T: Copy>(value: *const T) -> Option<T> {
-    // SAFETY: the caller's promise.
-    unsafe { value.as_ref() }.copied()
 }
 
 /// # Safety
@@ -164,7 +159,8 @@ pub unsafe extern "C" fn kmip_item_link(
 }
 
 /// The link an attribute says, whichever version it came in.
-fn link_of(item: &Ttlv) -> Option<Link> {
+fn link_of(item: *const kmip_item) -> Option<Link> {
+    let item = crate::item::given(item).ok()??;
     Version::ALL
         .into_iter()
         .rev()
@@ -179,11 +175,7 @@ fn link_of(item: &Ttlv) -> Option<Link> {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_link_type(attribute: *const kmip_item) -> u32 {
     guard_value(0, || {
-        // SAFETY: null or an item of the caller (kmipkit.h).
-        let Some(item) = (unsafe { attribute.as_ref() }) else {
-            return 0;
-        };
-        link_of(item).map_or(0, |link| link.link_type.value())
+        link_of(attribute).map_or(0, |link| link.link_type.value())
     })
 }
 
@@ -194,11 +186,7 @@ pub unsafe extern "C" fn kmip_item_link_type(attribute: *const kmip_item) -> u32
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_copy_linked_object(attribute: *const kmip_item) -> *mut c_char {
     guard_value(ptr::null_mut(), || {
-        // SAFETY: null or an item of the caller (kmipkit.h).
-        let Some(item) = (unsafe { attribute.as_ref() }) else {
-            return ptr::null_mut();
-        };
-        match link_of(item).map(|link| link.linked_object) {
+        match link_of(attribute).map(|link| link.linked_object) {
             Some(Identifier::Id(id) | Identifier::Reference(id) | Identifier::Name(id))
                 if !id.contains('\0') =>
             {
@@ -306,6 +294,10 @@ pub struct kmip_cryptographic_parameters {
     pub external_mu: *const bool,
     /// *Random*. KMIP 3.0.
     pub random: kmip_bytes,
+    /// What the fields point into when the library filled the structure
+    /// (`kmip_cryptographic_parameters_from_item`), which
+    /// `kmip_cryptographic_parameters_free` frees. Null in one of the caller.
+    pub owner: *mut kmip_owner,
 }
 
 /// The *Cryptographic Parameters* `parameters` says, as an item: for the
@@ -324,38 +316,10 @@ pub unsafe extern "C" fn kmip_item_cryptographic_parameters(
     guard_pointer(|| {
         // SAFETY: the caller's promise; the structure starts with its size.
         let c: kmip_cryptographic_parameters = unsafe { memory::sized(parameters) }.ok()?;
-        // SAFETY: the caller's promise: each pointer is null or valid.
-        let typed = unsafe {
-            CryptographicParameters {
-                block_cipher_mode: optional(c.block_cipher_mode),
-                padding_method: optional(c.padding_method),
-                hashing_algorithm: optional(c.hashing_algorithm),
-                key_role_type: optional(c.key_role_type),
-                digital_signature_algorithm: optional(c.digital_signature_algorithm),
-                cryptographic_algorithm: optional(c.cryptographic_algorithm),
-                random_iv: given(c.random_iv),
-                iv_length: given(c.iv_length),
-                tag_length: given(c.tag_length),
-                fixed_field_length: given(c.fixed_field_length),
-                invocation_field_length: given(c.invocation_field_length),
-                counter_length: given(c.counter_length),
-                initial_counter_value: given(c.initial_counter_value),
-                salt_length: given(c.salt_length),
-                mask_generator: optional(c.mask_generator),
-                mask_generator_hashing_algorithm: optional(c.mask_generator_hashing_algorithm),
-                p_source: read(c.p_source),
-                trailer_field: given(c.trailer_field),
-                kem_algorithm: optional(c.kem_algorithm),
-                deterministic: given(c.deterministic),
-                context_string: read(c.context_string),
-                input_key_material: read(c.input_key_material).map(Into::into),
-                internal: given(c.internal),
-                external_mu: given(c.external_mu),
-                random: read(c.random).map(Into::into),
-            }
-        };
-        typed
-            .encode(Tag::CryptographicParameters, Version::LATEST)
+        let version = Version::LATEST;
+        c.read(Context { version })
+            .ok()?
+            .encode(Tag::CryptographicParameters, version)
             .ok()
             .map(give)
     })
@@ -417,7 +381,7 @@ unsafe fn holding(object: Tag, key_block: *mut kmip_item, before: Vec<Ttlv>) -> 
     // SAFETY: the caller owns the item and gives it.
     let key_block = unsafe { Box::from_raw(key_block) };
     guard_pointer(|| {
-        if key_block.tag != Tag::KeyBlock {
+        if key_block.tag != Tag::KeyBlock || crate::item::unfit(&key_block).is_some() {
             return None;
         }
         let mut fields = before;
@@ -691,6 +655,8 @@ pub unsafe extern "C" fn kmip_item_cosmian_certificate_attributes(
 
 #[cfg(test)]
 mod tests {
+    use kmipkit::protocol::attributes::CryptographicParameters;
+
     use super::*;
     use kmipkit::protocol::objects::SecretData;
     use kmipkit::spec::{

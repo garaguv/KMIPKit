@@ -276,8 +276,9 @@ pub struct kmip_agility_central_options {
     /// `cipher_suites` and `minimum_tls_version`, and says nothing.
     pub message_timeout_ms: u64,
     /// The certificate (and its chain), PEM in memory, with `key_pem`: in
-    /// place of `certificate_file` and `key_file`. A library older than
-    /// 1.3.0 does not know this field nor those after it, and refuses them.
+    /// place of `certificate_file` and `key_file`. A library from 1.1.0 to
+    /// 1.2.x does not know this field nor those after it, and refuses them;
+    /// 1.0.x ignores them, and says nothing.
     pub certificate_pem: kmip_bytes,
     /// Its key, PEM in memory.
     pub key_pem: kmip_bytes,
@@ -494,6 +495,27 @@ pub unsafe extern "C" fn kmip_agility_central_refresh(
         // SAFETY: the header's contract for `central`.
         let refreshed = unsafe { central_at(central) }?.server.refresh();
         give_strings(refreshed, names);
+        Ok(())
+    })
+}
+
+/// The policies it gives: `names`, in order, and in `identifiers` the
+/// *Unique Identifier* of the version of each.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_central_policies(
+    central: *const kmip_agility_central,
+    names: *mut *mut kmip_agility_strings,
+    identifiers: *mut *mut kmip_agility_strings,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(names, "names")?;
+        required(identifiers, "identifiers")?;
+        // SAFETY: the header's contract for `central`.
+        let policies = unsafe { central_at(central) }?.server.policies();
+        let (named, versions) = policies.into_iter().unzip();
+        give_strings(named, names);
+        give_strings(versions, identifiers);
         Ok(())
     })
 }

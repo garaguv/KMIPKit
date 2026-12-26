@@ -3,6 +3,9 @@ package io.github.kmipkit;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.StructLayout;
+import java.util.Objects;
+import java.util.function.Function;
 
 /** What sending a request is, for a client, a pool and a batch alike. */
 final class Sending {
@@ -31,6 +34,30 @@ final class Sending {
                 return request.read(response);
             } finally {
                 // Accepts a structure the call did not fill.
+                Native.kmip_response_free(response);
+            }
+        }
+    }
+
+    /** Reads the answer of a <em>Poll</em> as the response of {@code operation}. */
+    static <R extends Response> R fromPoll(
+            PollResponse polled, int operation, StructLayout layout, Function<MemorySegment, R> read) {
+        Objects.requireNonNull(polled, "polled");
+        try (Marshal marshal = new Marshal()) {
+            StructLayout poll = PollResponse.LAYOUT;
+            MemorySegment given = marshal.sized(poll);
+            polled.write(marshal, given);
+            marshal.items(given, Layouts.offset(poll, "unread_attributes"), polled.unreadAttributes());
+            marshal.bytes(given, Layouts.offset(poll, "raw_ttlv"), polled.rawTtlv());
+            marshal.bytes(given, Layouts.offset(poll, "raw_json"), polled.rawJson());
+            marshal.bytes(given, Layouts.offset(poll, "raw_xml"), polled.rawXml());
+            MemorySegment response = marshal.sized(layout);
+            MemorySegment error = marshal.pointer();
+            int status = Native.kmip_from_poll(given, operation, response, error);
+            try {
+                KmipException.check(status, error);
+                return read.apply(response);
+            } finally {
                 Native.kmip_response_free(response);
             }
         }

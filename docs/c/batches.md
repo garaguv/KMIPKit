@@ -71,7 +71,9 @@ kmip_attributes_free(attributes);
   the batch is left empty.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
-  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
+  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure. A
+  receipt is only the place of the request in its batch: one of another batch
+  is not detected, and gives the answer of the request in the same place.
 - **`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is
   the *ID Placeholder*: the object of the last request of the batch that
   had one ([identifiers](messages.md#identifiers-kmip_id)). The server
@@ -122,18 +124,22 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if
-  every request in it only reads
+  every request in it only reads, or is of an operation in the `also` of the
+  `kmip_retry`
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
 - **Vendor fields.** A `kmip_call` belongs to one call of
-  `kmip_send_with`: a request added to a batch has no `extensions`.
+  `kmip_send_with`. In a batch, `kmip_batch_set_extensions(batch, receipt,
+  items, count, &error)` gives them to one request, after its own fields, and
+  to no other. The items are copied. Called again, it adds. From 1.4.0 on
+  ([vendors](vendors.md#sending)).
 - **Settings.** A batch is one message, written and read in one form.
   `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a
   `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its
   `asynchronous`, before those of the connection and its profile; the
   call's `extensions` and `values_as_given` must be empty: send a request
-  that needs them on its own, with `kmip_send_with`
+  that needs `values_as_given` on its own, with `kmip_send_with`
   ([options](options.md#one-request-kmip_call)).
 - **How many.** `kmip_batch_results_count` says how many requests the
   batch had.
@@ -241,9 +247,13 @@ static void on_batch(void *user, kmip_status status, const kmip_batch_results *r
     }
     /* The results live only during this call; a response read from them is ours. */
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    if (kmip_batch_get_create(results, *receipt, &created, NULL) == KMIP_STATUS_OK) {
+    kmip_error *refused = NULL; /* the error of this request, not of the message */
+    if (kmip_batch_get_create(results, *receipt, &created, &refused) == KMIP_STATUS_OK) {
         printf("created %s\n", created.unique_identifier.text);
+    } else {
+        fprintf(stderr, "%s\n", kmip_error_message(refused));
     }
+    kmip_error_free(refused);
     kmip_response_free(&created);
 }
 
@@ -261,6 +271,17 @@ static kmip_status send_batch(const kmip_async_pool *async_pool,
     return status;
 }
 ```
+
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `kmip_batch_set_any_order`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is a `KMIP_STATUS_INVALID_REQUEST`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is a `KMIP_STATUS_INVALID_RESPONSE`, with
+`KMIP_IDENTIFIER_CHECK_OFF` too: the order of the answers says nothing here.
 
 ## Asynchronous operations
 
@@ -299,14 +320,11 @@ if (status == KMIP_STATUS_PENDING) {
         error = NULL;
     }
     if (status == KMIP_STATUS_OK) {
-        /* The answer to Poll is the payload of the operation polled, as items. */
-        for (size_t i = 0; i < polled.fields.count; i++) {
-            if (kmip_item_tag(polled.fields.items[i]) == KMIP_TAG_UNIQUE_IDENTIFIER) {
-                char *made = kmip_item_copy_text(polled.fields.items[i]);
-                printf("created %s\n", made);
-                kmip_string_free(made);
-            }
-        }
+        /* The answer to Poll is that of the operation polled. */
+        status = kmip_create_from_poll(&polled, &created, &error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        printf("created %s\n", created.unique_identifier.text);
     }
     kmip_response_free(&polled);
     kmip_error_free(pending);
@@ -333,9 +351,11 @@ asks the server to stop and, from KMIP 2.1, `kmip_process` asks it to
 start without waiting and `kmip_query_asynchronous_requests` lists what is
 pending.
 
-`kmip_poll_response` has the fields of the answer as items
-(`fields`), not as the response structure of the operation polled: the
-header has no function that turns one into the other.
+`kmip_poll_response` has the fields of the answer as items (`fields`).
+`kmip_<operation>_from_poll` (from 1.4.0 on) reads them as the response
+structure of the operation polled, which is freed as always, with
+`kmip_response_free`. For an operation known only when the program runs,
+`kmip_from_poll` takes its number.
 
 For a whole batch the indicator is said on the batch, with
 `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL,

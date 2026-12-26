@@ -14,23 +14,43 @@ same time. `aio.AsyncPool` sends without blocking, with `asyncio`.
 
 from __future__ import annotations
 
+import contextvars
 import dataclasses
+import logging
 import os
 import threading
 import weakref
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from ctypes import byref, c_bool, c_size_t, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library
-from ._core import CALL_SETTINGS, SETTING_TYPES, Call, Request, Response, Settings, read_settings
+from ._core import (
+    CALL_SETTINGS,
+    SETTING_TYPES,
+    Call,
+    HeaderFields,
+    Request,
+    Response,
+    Settings,
+    read_settings,
+)
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, received, taken
 from ._values import buffer, number, set_field, wipe
 from ._values import text as c_text
-from .constants import EventKind, Negotiation, ServeEnd, Status, TlsDetail, Version, VersionFrom
-from .errors import check, in_python, stopped
+from .constants import (
+    Encoding,
+    EventKind,
+    Negotiation,
+    ServeEnd,
+    Status,
+    TlsDetail,
+    Version,
+    VersionFrom,
+)
+from .errors import ClosedError, check, in_python, stopped
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
@@ -39,6 +59,7 @@ if TYPE_CHECKING:
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
+_log = logging.getLogger("kmipkit")
 
 
 def _lib() -> Any:
@@ -55,7 +76,8 @@ class Retry:
     """When to send a request again after the connection failed.
 
     Attributes:
-        attempts: How many times more, at most. 0: never.
+        attempts: How many times more, at most. 0: never, whatever the other
+            fields say: if one is given, the logs warn of it.
         delay_ms: How long to wait before the first, in milliseconds.
         backoff: By how much the wait is multiplied each time. 0: the default, 2.
         max_delay_ms: The longest wait, in milliseconds. 0: the default, 30 s.
@@ -152,15 +174,11 @@ class TlsDetails:
     group: str | None
 
 
-def _tls_details(copy: Callable[[int], Any]) -> TlsDetails | None:
-    """What a function of the library says of each detail; None without a version."""
-    version, suite, group = (
-        _take_string(copy(detail))
-        for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
-    )
-    if version is None:
-        return None
-    return TlsDetails(version=version, cipher_suite=suite, group=group)
+def _tls_details(texts: Iterable[Any]) -> TlsDetails | None:
+    """The version, cipher suite and group the library gave as texts, which
+    are freed; None without a version."""
+    version, suite, group = [_take_string(text) for text in texts]
+    return None if version is None else TlsDetails(version, suite, group)
 
 
 @dataclass(frozen=True)
@@ -754,6 +772,10 @@ class Options:
             fields added. None, the default: nothing is asked. It is called
             by the thread that uses the client, by every client of a pool,
             or by the pool's thread, and must be quick.
+        header_fields: Fields of the header of every request
+            (`HeaderFields`), but those that agree on the version; a call or
+            a batch may say others. None, the default: none. From 1.4.0 on;
+            an older kmipkit_c refuses them.
     """
 
     host: str
@@ -807,6 +829,7 @@ class Options:
     connection: int = 0
     trace: Trace | None = None
     request_hook: RequestHook | None = None
+    header_fields: HeaderFields | None = None
 
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
@@ -866,9 +889,12 @@ def _event_text(text: str) -> str:
     )
 
 
-def _trace_function(trace: Trace | None) -> Any:
+def _trace_function(
+    trace: Trace | None, made_in: Callable[[int], contextvars.Context | None] | None = None
+) -> Any:
     """The C function of a trace, or a null one; to keep alive as long as
-    the client it is given to."""
+    the client it is given to. `made_in` gives the context to run it in for the
+    request of an asynchronous pool with the number it is given."""
     if trace is None:
         return _ffi.kmip_trace_function()
 
@@ -893,28 +919,38 @@ def _trace_function(trace: Trace | None) -> Any:
             failed = Status(error_kind) if error_kind else None
         except ValueError:  # a kind of a newer library
             failed = Status.INTERNAL
-        # An exception is reported by ctypes (sys.unraisablehook) and goes
-        # no further: the client carries on.
-        trace(
-            Event(
-                kind=kind,  # type: ignore[arg-type]
-                text=_event_text(text(e.text) or ""),
-                message=text(e.message),
-                elapsed_us=e.elapsed_us,
-                host=text(e.host),
-                port=e.port,
-                attempt=e.attempt,
-                attempts=e.attempts,
-                error=text(e.error),
-                # The hint is the library's own words, written for C: with
-                # the Python names.
-                hint=None if hint is None else in_python(hint),
-                operation=text(e.operation) if call else None,
-                duration_us=e.duration_us if call else 0,
-                error_kind=failed,
-                result_reason=text(e.result_reason) if call else None,
-            )
+        # A library older than 1.4.0 does not say which request it is of.
+        last = _ffi.kmip_event.call_user
+        request = e.call_user if e.size >= last.offset + last.size else None
+        context = made_in(request) if made_in and request else None
+        told = Event(
+            kind=kind,  # type: ignore[arg-type]
+            text=_event_text(text(e.text) or ""),
+            message=text(e.message),
+            elapsed_us=e.elapsed_us,
+            host=text(e.host),
+            port=e.port,
+            attempt=e.attempt,
+            attempts=e.attempts,
+            error=text(e.error),
+            # The hint is the library's own words, written for C: with
+            # the Python names.
+            hint=None if hint is None else in_python(hint),
+            operation=text(e.operation) if call else None,
+            duration_us=e.duration_us if call else 0,
+            error_kind=failed,
+            result_reason=text(e.result_reason) if call else None,
         )
+        try:
+            if context is None:
+                trace(told)
+            else:
+                context.run(trace, told)
+        except BaseException as error:
+            # It goes no further: the client carries on. ctypes reports it too
+            # (sys.unraisablehook).
+            _log.error("a trace failed; the call goes on", exc_info=error)
+            raise
 
     return _ffi.kmip_trace_function(called)
 
@@ -1045,6 +1081,12 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         if value is not None:
             setattr(c, name, keep.text(value, f"Options.{name}"))
     if options.credentials:
+        if not _library.has_release("1.2.0"):
+            # It passes over what it does not know, and says nothing.
+            raise NotImplementedError(
+                "the kmipkit_c library is older than Options.credentials, and would send "
+                "every request without them: use kmipkit_c 1.4.0 or later"
+            )
         _convert.to_c_field(
             c, "credentials", "items", options.credentials, keep, what="Options.credentials"
         )
@@ -1056,6 +1098,10 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         c.retry = _retry(options.retry, "retry", keep)
     if options.connect_retry is not None:
         c.connect_retry = _retry(options.connect_retry, "connect_retry", keep)
+    if options.header_fields is not None:
+        c.header_fields = _convert.header_fields_to_c(
+            options.header_fields, keep, "Options.header_fields"
+        )
     trace = _trace_function(options.trace)
     c.trace = trace
     hook = _request_hook_function(options.request_hook)
@@ -1076,10 +1122,33 @@ class Transport(Protocol):
     closed, or as soon as an exchange fails (`exchange` raised, or what it
     returned is not bytes), since a late answer must not be read as the
     answer to the next request. Bytes that come back keep the transport,
-    even bytes that cannot be read as a response."""
+    even bytes that cannot be read as a response.
+
+    It may also have these, from 1.4.0 on:
+
+    - `encoding`, an `Encoding`: what the messages are written in, TTLV
+      without it. With JSON or XML, `exchange` is given that text, and what
+      it returns is read as it: the library translates. With an older
+      kmipkit_c, another than TTLV is a `NotImplementedError`.
+    - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
+      the messages travel on, for `Client.tls_details`.
+    - `limit_next_exchange(timeout_ms) -> bool`: called before `exchange`
+      for a call with an `exchange_timeout_ms` of its own, with what the
+      next exchange, and only that one, may take (negative: no limit). The
+      transport keeps it: the library cannot interrupt `exchange`. False, or
+      no such method: the call raises `ConfigurationError` and nothing is
+      sent.
+    - `receive() -> bytes | None` and `reply(response: bytes) -> None`, for
+      `Client.serve`: the next request message of the server (None: it
+      closed the connection), and the response to it. An exception ends
+      `serve` with a `ConnectionFailure` that says its text. Without both,
+      `serve` raises `ConfigurationError`.
+
+    The first two are read once, by `Client.over`."""
 
     def exchange(self, request: bytes) -> bytes:
-        """Sends one request message (TTLV) and returns the response message.
+        """Sends one request message (TTLV, or `encoding`) and returns the
+        response message, in the same.
         An exception says there is none; its text is the reason.
 
         `request` is an immutable `bytes` with the whole message, key
@@ -1098,16 +1167,37 @@ def reason_of(error: BaseException) -> bytes:
     return message.replace("\0", " ").encode("utf-8", "replace")
 
 
+def say_carried(c: Any, transport: object) -> None:
+    """What a transport says of itself, in its C structure."""
+    encoding = getattr(transport, "encoding", Encoding.TTLV)
+    if encoding != Encoding.TTLV:
+        # An older one would give it TTLV without a word.
+        if not _library.has_release("1.4.0"):
+            raise NotImplementedError(
+                "the kmipkit_c library is older than the encoding of a transport: "
+                "it needs 1.4.0 or later"
+            )
+        c.encoding = number(encoding, c_uint32, "encoding")
+    details: TlsDetails | None = getattr(transport, "tls_details", None)
+    if details is not None:
+        c.tls_version = c_text(details.version, "TlsDetails.version")
+        if details.cipher_suite is not None:
+            c.tls_cipher_suite = c_text(details.cipher_suite, "TlsDetails.cipher_suite")
+        if details.group is not None:
+            c.tls_group = c_text(details.group, "TlsDetails.group")
+
+
 def _transport_functions(transport: Transport) -> Any:
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_transport._fields_}
 
-    def exchange(user: int | None, data: Any, length: int, reply: int) -> None:
-        del user
+    def give(reply: int, message: Callable[[], bytes | None], what: str) -> None:
         # Nothing may cross back into C, and the reply is always answered.
         try:
             try:
-                response = transport.exchange(string_at(data, length))
-                array, size = buffer(response, "what Transport.exchange returns")
+                response = message()
+                if response is None and what == "receive":
+                    return
+                array, size = buffer(response, f"what Transport.{what} returns")
             except BaseException as error:  # noqa: BLE001
                 _lib().kmip_reply_fail(reply, reason_of(error))
                 return
@@ -1117,6 +1207,28 @@ def _transport_functions(transport: Transport) -> Any:
                 wipe(array)
         except BaseException:  # noqa: BLE001
             _lib().kmip_reply_fail(reply, b"the transport failed")
+
+    def exchange(user: int | None, data: Any, length: int, reply: int) -> None:
+        del user
+        give(reply, lambda: transport.exchange(string_at(data, length)), "exchange")
+
+    def limit(user: int | None, timeout_ms: int) -> bool:
+        del user
+        try:
+            return bool(limiter(timeout_ms))
+        except BaseException:  # noqa: BLE001
+            return False
+
+    def receive(user: int | None, reply: int) -> None:
+        del user
+        give(reply, receiver, "receive")
+
+    def respond(user: int | None, data: Any, length: int, failure: int) -> None:
+        del user
+        try:
+            replier(string_at(data, length))
+        except BaseException as error:  # noqa: BLE001
+            _lib().kmip_reply_fail(failure, reason_of(error))
 
     def close(user: int | None) -> None:
         del user
@@ -1128,6 +1240,15 @@ def _transport_functions(transport: Transport) -> Any:
     c.size = sizeof(_ffi.kmip_transport)
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
+    say_carried(c, transport)
+    limiter: Any = getattr(transport, "limit_next_exchange", None)
+    if callable(limiter):
+        c.limit_next_exchange = fields["limit_next_exchange"](limit)
+    receiver: Any = getattr(transport, "receive", None)
+    replier: Any = getattr(transport, "reply", None)
+    if callable(receiver) and callable(replier):
+        c.receive = fields["receive"](receive)
+        c.reply = fields["reply"](respond)
     return c
 
 
@@ -1342,10 +1463,15 @@ class Client(_Changeable, Operations):
     def tls_details(self) -> TlsDetails | None:
         """What TLS agreed on for the connection this client has open: the
         version, the cipher suite and the key exchange group. Over HTTPS,
-        those of the last connection opened. None when no connection is open
+        those of the last connection opened; with a connection for each
+        request, those of the last one closed after its request. None when
+        no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
-            return _tls_details(lambda detail: _lib().kmip_client_copy_tls_detail(handle, detail))
+            return _tls_details(
+                _lib().kmip_client_copy_tls_detail(handle, detail)
+                for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
+            )
 
     # ---- Sending ---------------------------------------------------------
 
@@ -1410,6 +1536,40 @@ class Client(_Changeable, Operations):
                 keep.wipe()
             check(status, error)
             return Item._own(taken(payload))
+
+    def send_operation(
+        self, operation: int, payload: Sequence[Item] = (), call: Call | None = None
+    ) -> Item:
+        """Asks for an operation of a vendor, one KMIP does not define:
+        `operation` is its number, 0x80000000 to 0x8FFFFFFF, and `payload` the
+        fields of its *Request Payload*, in order. Returns the payload of the
+        response as the server wrote it, a *Response Payload* item.
+
+        It is a call as any other: the version, the credentials and the
+        header of the connection, with what `call` says, its errors, its
+        trace. The library cannot know what the operation does, so the
+        request is only sent again (`Options.retry`) if nothing of it had
+        been sent. An operation of KMIP is not asked for here but with its own
+        method or `send_raw`: another number is an `InvalidRequest`, and
+        nothing is sent. From 1.4.0 on; an older kmipkit_c raises
+        `NotImplementedError`."""
+        given = _convert.vendor_payload(payload)
+        library = _library.lib_since("1.4.0")
+        code = number(operation, c_uint32, "operation")
+        keep = _convert.Keep()
+        error = c_void_p()
+        with received(_lib().kmip_item_free) as answer:
+            try:
+                c_payload = _convert.vendor_payload_to_c(given, keep)
+                c_call = _convert.call_to_c(call, keep)
+                with self._life.call() as handle:
+                    status = library.kmip_send_operation(
+                        handle, code, c_payload, c_call, byref(answer), byref(error)
+                    )
+            finally:
+                keep.wipe()
+            check(status, error)
+            return Item._own(taken(answer))
 
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
         """Checks, without sending anything, everything about a request that
@@ -1574,6 +1734,12 @@ class Client(_Changeable, Operations):
             )
 
 
+def _expect_client(client: object) -> None:
+    """Refuses what is not a `Client`: C would read its handle as that of one."""
+    if not isinstance(client, Client):
+        raise TypeError(f"expected a Client, not {type(client).__name__}")
+
+
 def _retire_arguments(unique_identifier: object, reason: object, state: int | None) -> int:
     """Checks the arguments of `retire` (`Client.retire`, `AsyncPool.retire`)
     and gives the state as C takes it: 0 to read it from the server."""
@@ -1642,7 +1808,7 @@ class Pool(Uncopied):
             # Closed while this call waited. Looked at once `close` can see the
             # client: it would wait for ever for one it did not.
             client.close()
-            raise ValueError("the pool was closed")
+            raise ClosedError("the pool was closed")
         return client
 
     def get(self) -> Client:
@@ -1695,7 +1861,7 @@ class Pool(Uncopied):
         return self._life.closed
 
     def close(self) -> None:
-        """Closes the pool. Calls that start from now on raise `ValueError`;
+        """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
         a `get` in progress is waited for, and what it gets is given back.
         Closing again does nothing. Not from a function that one of its

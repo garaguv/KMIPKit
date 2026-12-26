@@ -23,7 +23,7 @@
 //! ```
 
 use std::sync::{Arc, Mutex, MutexGuard, Once, PoisonError};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use opentelemetry::global::{self, BoxedTracer, ObjectSafeTracerProvider};
 use opentelemetry::metrics::{Histogram, Meter, MeterProvider};
@@ -117,7 +117,8 @@ impl Telemetry {
     }
 
     /// Records one event: a call is a measure of `rpc.client.call.duration`
-    /// and a span; a wait for a pool, a measure of
+    /// and a span, one whose future was dropped too (`error.type`
+    /// `CANCELLED`); a wait for a pool, a measure of
     /// `kmip.client.connection.wait_time`. Other events are not used.
     pub fn record(&self, event: &Event) {
         match event {
@@ -126,34 +127,46 @@ impl Telemetry {
                 duration,
                 error,
                 reason,
-            } => {
-                let mut attributes = vec![
-                    KeyValue::new("rpc.system.name", "kmip"),
-                    KeyValue::new("rpc.method", operation.clone()),
-                ];
-                if let Some(error) = error {
-                    attributes.push(KeyValue::new("error.type", error.name()));
-                }
-                if let Some(reason) = reason {
-                    attributes.push(KeyValue::new("kmip.result_reason", reason.clone()));
-                }
-                self.calls.record(duration.as_secs_f64(), &attributes);
-                let end = SystemTime::now();
-                let mut span = self
-                    .tracer
-                    .span_builder(format!("KMIP {operation}"))
-                    .with_kind(SpanKind::Client)
-                    .with_start_time(end.checked_sub(*duration).unwrap_or(end))
-                    .with_attributes(attributes)
-                    .start(&self.tracer);
-                if let Some(error) = error {
-                    span.set_status(Status::error(error.name()));
-                }
-                span.end_with_timestamp(end);
-            }
+            } => self.call(
+                operation,
+                *duration,
+                error.map(crate::ErrorKind::name),
+                reason.as_deref(),
+            ),
+            Event::Cancelled {
+                operation,
+                duration,
+            } => self.call(operation, *duration, Some("CANCELLED"), None),
             Event::PoolWaited { waited } => self.waits.record(waited.as_secs_f64(), &[]),
             _ => {}
         }
+    }
+
+    /// The measure and the span of a call that ended now.
+    fn call(&self, operation: &str, duration: Duration, error: Option<&str>, reason: Option<&str>) {
+        let mut attributes = vec![
+            KeyValue::new("rpc.system.name", "kmip"),
+            KeyValue::new("rpc.method", operation.to_owned()),
+        ];
+        if let Some(error) = error {
+            attributes.push(KeyValue::new("error.type", error.to_owned()));
+        }
+        if let Some(reason) = reason {
+            attributes.push(KeyValue::new("kmip.result_reason", reason.to_owned()));
+        }
+        self.calls.record(duration.as_secs_f64(), &attributes);
+        let end = SystemTime::now();
+        let mut span = self
+            .tracer
+            .span_builder(format!("KMIP {operation}"))
+            .with_kind(SpanKind::Client)
+            .with_start_time(end.checked_sub(duration).unwrap_or(end))
+            .with_attributes(attributes)
+            .start(&self.tracer);
+        if let Some(error) = error {
+            span.set_status(Status::error(error.to_owned()));
+        }
+        span.end_with_timestamp(end);
     }
 
     /// Reports the connections of `pool` while it lives, as

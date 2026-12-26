@@ -149,6 +149,7 @@ internal unsafe struct KmipCryptographicParameters
     public nint Internal;
     public nint ExternalMu;
     public KmipBytes Random;
+    public nint Owner;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -193,6 +194,18 @@ internal unsafe struct KmipRetry
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipHeaderFields
+{
+    public nuint Size;
+    public int MaximumResponseSize;
+    public nint AttestationCapable;
+    public KmipU32List AttestationTypes;
+    public nint ServerCorrelationValue;
+    public uint TimeStamp;
+    public long TimeStampAt;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipVendor
 {
     public nuint Size;
@@ -228,6 +241,7 @@ internal unsafe struct KmipEvent
     public ulong DurationUs;
     public uint ErrorKind;
     public nint ResultReason;
+    public nint CallUser;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -288,6 +302,7 @@ internal unsafe struct KmipOptions
     public nint RequestHookUser;
     public nint Groups;
     public KmipItemList Credentials;
+    public nint HeaderFields;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -341,6 +356,13 @@ internal unsafe struct KmipTransport
     public nint User;
     public nint Exchange;
     public nint Close;
+    public uint Encoding;
+    public nint TlsVersion;
+    public nint TlsCipherSuite;
+    public nint TlsGroup;
+    public nint LimitNextExchange;
+    public nint Receive;
+    public nint Reply;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -379,6 +401,7 @@ internal unsafe struct KmipCall
     public uint IdentifierCheck;
     public long ExchangeTimeoutMs;
     public nint ClientCorrelationValue;
+    public nint HeaderFields;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -388,6 +411,10 @@ internal unsafe struct KmipAsyncTransport
     public nint User;
     public nint Exchange;
     public nint Close;
+    public uint Encoding;
+    public nint TlsVersion;
+    public nint TlsCipherSuite;
+    public nint TlsGroup;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -399,6 +426,7 @@ internal unsafe struct KmipHandler
     public nint OnNotify;
     public nint OnQuery;
     public nint OnMessage;
+    public nint OnMessageExtension;
 }
 
 [StructLayout(LayoutKind.Sequential)]

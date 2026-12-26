@@ -115,7 +115,7 @@ nothing was sent: false
 | `nothingWasSent` | Whether it is certain that the server received nothing |
 | `isConnectionFailure` | Whether the connection is what failed |
 | `isNotInVersion` | Whether the request uses what the KMIP version of the connection does not have |
-| `values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `"1.4"`), `waitedMs` (for a pool whose connections were all in use), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them, or if the library is older than 1.4.0. |
+| `values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `"1.4"`), `waitedMs` (for a pool whose connections were all in use), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them, or if the library is older than 1.4.0. |
 | `unreadAnswer` | [Below](#an-answer-that-cannot-be-read); or `null` |
 
 The texts are for people and change between versions: decide by the class,
@@ -186,9 +186,12 @@ give the rest. How to use it: [diagnostics](diagnostics.md#an-answer-that-cannot
 | `LibraryError`, `code` `'ERR_KMIP_LIBRARY'` | The native library cannot be loaded, or has another ABI ([troubleshooting](troubleshooting.md#the-library-is-not-found)) |
 | `LibraryError`, `code` `'ERR_KMIP_LIBRARY_TOO_OLD'` | The library loaded is older than what was asked of it |
 
+These are not a `KmipError` and have no `nothingWasSent`: nothing was sent.
+
 What a trace, a log function or a handler throws has nobody waiting for it:
 it is a warning of the process (`process.on('warning')`), named
-`KmipkitWarning`, and the call goes on.
+`KmipkitWarning`, and the call goes on. That of a trace says `a trace failed;
+the call goes on`, with what it threw.
 
 ## What is not an error
 

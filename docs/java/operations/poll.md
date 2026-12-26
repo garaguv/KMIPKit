@@ -41,13 +41,8 @@ static String createLater(Client client) throws InterruptedException {
         Thread.sleep(1000);
         try {
             PollResponse done = client.poll(new PollRequest().asynchronousCorrelationValue(correlation));
-            // The fields are those of the answer to Create.
-            for (Item field : done.fields()) {
-                if (field.tag() == Tag.UNIQUE_IDENTIFIER) {
-                    return field.textValue();
-                }
-            }
-            throw new IllegalStateException("the answer has no identifier");
+            // The answer is that of Create.
+            return CreateResponse.fromPoll(done).uniqueIdentifier().text();
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;                      // the server could not do it
@@ -56,6 +51,9 @@ static String createLater(Client client) throws InterruptedException {
     }
 }
 ```
+
+`fromPoll`, which every response has (from 1.4.0 on), reads the answer as
+that of the operation polled. `done.fields()` has the same, as items.
 
 ## Advanced example
 

@@ -1,0 +1,170 @@
+# FIPS 140 and KMIPKit
+
+What to do when a program has to use cryptography validated under FIPS 140,
+and what of KMIPKit fits in that and what does not.
+
+> **KMIPKit has no FIPS 140 certificate, and this page does not say that a
+> program with it complies.** FIPS 140 certifies a cryptographic *module*, in
+> one version and on the platforms it was tested on. KMIPKit has no
+> cryptography of its own: OpenSSL does it, and the module that can be
+> validated is OpenSSL's *FIPS provider*. Whether a system complies is for its
+> auditor to say.
+
+## Which OpenSSL is validated
+
+| Version of the FIPS provider | NIST's page of its certificate | Standard | Ends |
+|---|---|---|---|
+| 3.5.9, with ML-KEM and ML-DSA | [5586](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586) | FIPS 140-3, level 1 | 12 November 2031 |
+| 3.1.2 | [4985](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4985) | FIPS 140-3, level 1 | 10 March 2030 |
+
+Seen on 26 December 2026; NIST's pages are what counts. The version of each is
+what [OpenSSL](https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html)
+[says](https://openssl-library.org/news/fips-cve/index.html): NIST's page of 5586 does not write it.
+Certificates of FIPS 140-2 went to NIST's
+[historical list](https://csrc.nist.gov/projects/fips-140-3-transition-effort) in September 2026. Some Linux
+distributions have certificates for their own OpenSSL: ask yours.
+
+A provider compiled from the same source, by you or by this project's
+continuous integration, **is not a validated module**. The certificate's security policy
+says how it has to be built, installed and run.
+
+## Running a program with it
+
+1. Install the validated provider as its security policy says, and configure
+   OpenSSL to use it and no other:
+
+   ```ini
+   # openssl.cnf
+   config_diagnostics = 1
+   openssl_conf = openssl_init
+   .include /usr/local/ssl/fipsmodule.cnf
+
+   [openssl_init]
+   providers = provider_sect
+   alg_section = algorithm_sect
+
+   [provider_sect]
+   fips = fips_sect
+   base = base_sect
+
+   [base_sect]
+   activate = 1
+
+   [algorithm_sect]
+   default_properties = fips=yes
+   ```
+
+   `fipsmodule.cnf` is the file `openssl fipsinstall` writes. If the file is
+   not the system's own, `OPENSSL_CONF` names it, and `OPENSSL_MODULES` the
+   folder of `fips.so`.
+2. Check that it is on: `openssl list -providers` names `fips` and `base`
+   only, and `openssl md5 /dev/null` fails.
+3. In Java, C# and Node.js on Linux, set `KMIPKIT_OPENSSL=system`: the
+   package's library that links the system's OpenSSL, and an error if there is
+   none, not the other one in silence
+   ([configuration](configuration.md#the-library-inside-the-packages)).
+4. Give the client's identity in PEM, or in a PKCS#12 archive
+   [with PBMAC1](#keys-and-archives-that-cannot-be-read).
+5. Leave the TLS suites and groups as they are, or name approved ones. With
+   the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid
+   group `X25519MLKEM768` stays.
+
+KMIPKit does not say whether the provider is on: `openssl_version()` gives the
+version of OpenSSL only.
+
+## What each package can use
+
+"Tried" is what was run for this page, on 26 December 2026, with the provider
+of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a
+validated module.
+
+| Package | On Linux | On macOS and Windows |
+|---|---|---|
+| The Rust crate; C and C++ from source | The system's OpenSSL and its provider. Tried: the tests of the crates, with OpenSSL 3.5.5 | The OpenSSL it is built with. Not tried |
+| Archives of the C libraries, the command line, the probe | The system's | OpenSSL inside. Not tried |
+| Java, C#, Node.js | The system's, with `KMIPKIT_OPENSSL=system`. The one with OpenSSL inside also took the provider that `OPENSSL_CONF` and `OPENSSL_MODULES` name. Tried: both, in npm 1.3.0 only | OpenSSL inside. Not tried |
+| Python wheel | OpenSSL inside. Not tried. Or `KMIPKIT_LIBRARY`, with a library that links the system's | OpenSSL inside. Not tried |
+| Go | What the C library it is given uses | The same |
+| PKCS#11 module of a release | **No.** It has OpenSSL inside and reads no configuration of OpenSSL, on purpose ([decision 0055](decisions/0055-pkcs11-module.md)). Tried | **No**, for the same reason |
+| PKCS#11 module built without `vendored-openssl` | The system's. Tried, as a PKCS#11 module; [as a provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl), not tried | Not tried |
+| Terraform provider, image for Kubernetes | No: on Linux they are static programs, which load no provider. Not tried | OpenSSL inside. Not tried |
+
+An OpenSSL of one version with the provider of another is something OpenSSL
+allows and the auditor has to accept.
+
+## What is not an approved service
+
+With the provider on, everything KMIPKit asks of OpenSSL goes through it. That
+an algorithm works there does not make each use of it *approved*.
+
+- **Sealing an [envelope](envelope.md).** It works, and it is not an approved
+  service. The data is encrypted with AES-256-GCM, and
+  [NIST SP 800-38D](https://doi.org/10.6028/NIST.SP.800-38D) (section 8.2) has the module itself make the
+  nonce; the envelope makes it outside, from the data key and the number of
+  the segment. It never repeats
+  ([the arithmetic](decisions/0054-limits-of-a-reused-data-key.md)): what is missing
+  is the approval, not the safety. OpenSSL
+  [counts it as not approved](https://docs.openssl.org/3.5/man7/EVP_CIPHER-AES/). Opening one is a decryption,
+  which that rule does not reach. The [encrypted columns](field-encryption.md) and the
+  files of the [command line](cli.md) use the envelope too.
+
+  **Instead**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module
+  makes the nonce. The data travels to the server, and the KMS has to have the
+  certificate.
+- **Checking an ECDSA signature, in 1.3.0 and before.** It used a function of
+  OpenSSL that computes outside the provider. From 1.4.0 on it does not.
+- **A policy signed with SM2 or SM3** ([crypto-agility](agility.md)): the
+  provider does not have them, and the policy is refused.
+- **A long message signed through Java or .NET** ([platform
+  keys](platform-keys.md)): over 1 MiB, the hash is made by Java or .NET, which
+  need a module of their own.
+
+What the KMS does with its keys is the module of the KMS, and its certificate.
+
+## Keys and archives that cannot be read
+
+| The client's identity | With the FIPS provider |
+|---|---|
+| A PEM key without encryption, or `BEGIN ENCRYPTED PRIVATE KEY` | Works |
+| A PEM key with `Proc-Type: 4,ENCRYPTED` | Refused: it needs MD5 |
+| A PKCS#12 archive as most programs write it | Refused: its integrity check uses a key derivation the provider does not have |
+| A PKCS#12 archive with PBMAC1 ([RFC 9579](https://www.rfc-editor.org/rfc/rfc9579)) | Works |
+
+All tried, with the versions above. The error is `the PKCS#12 archive is
+protected with an algorithm that the OpenSSL in use does not have` (or `the
+encrypted private key`), and its detail names the algorithm. Up to 1.3.0 it
+said that the password could be wrong. To write them again, on a machine
+without the FIPS provider:
+
+```console
+$ openssl pkcs8 -topk8 -v2 aes-256-cbc -in old.key -out client.key
+$ openssl pkcs12 -export -pbmac1_pbkdf2 -in client.pem -inkey client.key -out client.p12
+```
+
+`-pbmac1_pbkdf2` needs OpenSSL 3.4 or later. The same error comes without the
+FIPS provider for an archive of an old program, protected with RC2: the
+default provider does not have it either. Export it again.
+
+## Two clauses that cannot both be met
+
+The profiles of KMIP 2.1 (section 3.1.2) make two suites of TLS 1.2 mandatory:
+`AES256-SHA256` and `AES128-SHA256`, in OpenSSL's names. In both the client
+sends the secret encrypted with RSA and PKCS #1 v1.5, which
+[NIST SP 800-131A](https://doi.org/10.6028/NIST.SP.800-131Ar2) disallows after 2023.
+
+Tried with OpenSSL: they work with the provider as `openssl fipsinstall`
+configures it, and **fail** with `openssl fipsinstall -pedantic`, which refuses
+what is not approved. A program cannot follow that clause and be strict
+with FIPS. TLS 1.3, or `ECDHE` with `AES-GCM` in TLS 1.2, works in both.
+
+## How it is tested
+
+The job `fips` of [`ci.yml`](../.github/workflows/ci.yml) compiles OpenSSL 3.5.9
+with its FIPS provider, turns it on, and runs with it the tests of the Rust
+crates, of the C libraries and of the PKCS#11 module. It fails if the provider
+is not really on. The tests that need a refused algorithm say that they were
+not tried: among them the stores of policies and the central server from C, whose
+test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are
+tried). It proves that the library works with that code; the provider compiled
+there is not a validated module. The bindings of the other languages are not
+tested with it.

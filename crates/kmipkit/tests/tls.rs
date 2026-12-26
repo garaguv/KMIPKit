@@ -8,6 +8,7 @@
 
 mod certificates;
 mod fake;
+mod fips;
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -92,10 +93,12 @@ fn create_get_destroy_over_tls() {
 fn the_client_says_which_group_tls_agreed_on() {
     let certificates = Certificates::new();
     let mut cases = vec![
-        (SslVersion::TLS1_3, "TLSv1.3", "x25519", "x25519"),
         (SslVersion::TLS1_3, "TLSv1.3", "secp384r1", "secp384r1"),
         (SslVersion::TLS1_2, "TLSv1.2", "P-256", "secp256r1"),
     ];
+    if !fips::refuses("the group x25519") {
+        cases.push((SslVersion::TLS1_3, "TLSv1.3", "x25519", "x25519"));
+    }
     if openssl::version::number() >= 0x3050_0000 {
         cases.push((
             SslVersion::TLS1_3,
@@ -136,19 +139,23 @@ fn the_client_identity_can_be_a_pkcs12_archive_or_files() {
             .and_then(|mut client| client.discover_versions().send())
     };
 
-    let archive = Pkcs12::builder()
-        .name("client")
-        .pkey(&certificates.client.key)
-        .cert(&certificates.client.certificate)
-        .build2("password")
-        .unwrap()
-        .to_der()
-        .unwrap();
-    connect(trust().identity_pkcs12(archive.clone(), "password")).unwrap();
-    assert!(matches!(
-        connect(trust().identity_pkcs12(archive, "wrong")),
-        Err(Error::Transport(transport::Error::Configuration(_)))
-    ));
+    if !fips::refuses("a PKCS#12 archive without PBMAC1") {
+        let archive = Pkcs12::builder()
+            .name("client")
+            .pkey(&certificates.client.key)
+            .cert(&certificates.client.certificate)
+            .build2("password")
+            .unwrap()
+            .to_der()
+            .unwrap();
+        connect(trust().identity_pkcs12(archive.clone(), "password")).unwrap();
+        let wrong = connect(trust().identity_pkcs12(archive, "wrong")).unwrap_err();
+        assert!(
+            matches!(&wrong, Error::Transport(transport::Error::Configuration(reason))
+                if reason.contains("its password is not the right one")),
+            "{wrong:?}"
+        );
+    }
 
     let directory = std::env::temp_dir().join(format!("kmipkit-tls-test-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
@@ -332,6 +339,43 @@ fn the_server_can_require_a_client_certificate() {
     }
 }
 
+/// What protects these two is in no provider that is on: neither in the FIPS
+/// one nor in the default one, which leaves RC2 and DES to the legacy one.
+#[test]
+fn an_algorithm_that_openssl_does_not_have_is_said() {
+    let certificates = Certificates::new();
+    let port = serve(&certificates, SslVersion::TLS1_3);
+    let trust = || TlsConfig::new().ca_pem(certificates.authority.certificate_pem());
+    // `openssl pkcs12 -export -legacy`, with the password `password`.
+    let archive = include_bytes!("data/old-rc2.p12").to_vec();
+    let key = "-----BEGIN EC PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\n\
+               DEK-Info: DES-CBC,134416DFB43250A7\n\nAAECAwQFBgcICQoLDA0ODw==\n\
+               -----END EC PRIVATE KEY-----\n";
+    let certificate = certificates.client.certificate_pem();
+    let key = trust()
+        .identity_pem(certificate, key)
+        .key_passphrase("password");
+    for (config, what) in [
+        (
+            trust().identity_pkcs12(archive, "password"),
+            "the PKCS#12 archive",
+        ),
+        (key, "the encrypted private key"),
+    ] {
+        let error = Error::from(TlsTransport::connect("localhost", port, &config).unwrap_err());
+        let expected =
+            format!("{what} is protected with an algorithm that the OpenSSL in use does not have");
+        assert!(error.to_string().contains(&expected), "{error}");
+        // Which one, in OpenSSL's words.
+        assert!(error.detail().unwrap().contains("Algorithm ("), "{error:?}");
+        let hint = error.hint().unwrap();
+        assert!(
+            hint.contains("PBMAC1") && hint.contains("docs/fips.md"),
+            "{hint}"
+        );
+    }
+}
+
 #[test]
 fn an_encrypted_private_key_needs_its_passphrase() {
     let certificates = Certificates::new();
@@ -346,10 +390,11 @@ fn an_encrypted_private_key_needs_its_passphrase() {
             .and_then(|mut client| client.discover_versions().send())
     };
     let certificate = certificates.client.certificate_pem();
-    for key in [
-        certificates.client.encrypted_key_pem(),
-        certificates.client.encrypted_key_pem_traditional(),
-    ] {
+    let mut keys = vec![certificates.client.encrypted_key_pem()];
+    if !fips::refuses("a PEM key encrypted in the older form") {
+        keys.push(certificates.client.encrypted_key_pem_traditional());
+    }
+    for key in keys {
         let encrypted = trust().identity_pem(certificate.clone(), key);
         connect(
             encrypted
@@ -403,6 +448,9 @@ fn an_encrypted_private_key_needs_its_passphrase() {
 
 #[test]
 fn tls_older_than_1_2_is_refused() {
+    if fips::refuses("a server of TLS 1.1") {
+        return;
+    }
     let certificates = Certificates::new();
     let mut acceptor = SslAcceptor::mozilla_intermediate_v5(SslMethod::tls_server()).unwrap();
     // OpenSSL only allows TLS 1.1 at security level 0.

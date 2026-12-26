@@ -1,7 +1,9 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -261,22 +263,19 @@ inline std::string take_text(char* text) {
     return get_text(text);
 }
 
-/// What a function of the library says of each detail of TLS; nothing without a version.
-template <typename Copy>
-std::optional<TlsDetails> tls_details(const Copy& copy) {
-    const auto text_of = [&copy](std::uint32_t which) -> std::optional<std::string> {
-        const std::unique_ptr<char, decltype(&kmip_string_free)> text(
-            copy(which), &kmip_string_free);
-        return text ? std::optional<std::string>(text.get()) : std::nullopt;
+/// The version, cipher suite and group the library gave as texts, which are freed; nothing
+/// without a version.
+inline std::optional<TlsDetails> tls_details(const std::array<char*, 3>& texts) {
+    const Owned<char, kmip_string_free> version(texts[0]);
+    const Owned<char, kmip_string_free> suite(texts[1]);
+    const Owned<char, kmip_string_free> group(texts[2]);
+    const auto text_of = [](const char* text) {
+        return text != nullptr ? std::optional<std::string>(text) : std::nullopt;
     };
-    auto version = text_of(KMIP_TLS_DETAIL_VERSION);
-    if (!version) {
+    if (texts[0] == nullptr) {
         return std::nullopt;
     }
-    return TlsDetails{
-        std::move(*version),
-        text_of(KMIP_TLS_DETAIL_CIPHER_SUITE),
-        text_of(KMIP_TLS_DETAIL_GROUP)};
+    return TlsDetails{texts[0], text_of(texts[1]), text_of(texts[2])};
 }
 
 /// `item` for the library, never null. Throws `InvalidArgumentError` if it, or one inside it,
@@ -289,5 +288,34 @@ Settings get_settings(const kmip_settings& c);
 TraceEvent event_from_c(const kmip_event& ev);
 Profile profile_from_c(const kmip_profile* p);
 DetectedProfile detected_from_c(const kmip_detected* d);
+
+/// Fails if one of the two functions of `what` is empty: the answer would have nowhere to go.
+inline void require_both(
+    const char* what,
+    const std::function<void(std::exception_ptr)>& on_err,
+    bool has_on_ok) {
+    if (!has_on_ok || !on_err) {
+        throw InvalidArgumentError(std::string(what) + " needs on_ok and on_err");
+    }
+}
+
+/// What gives `on_ok` what `parse` makes of a response, or `on_err` why it cannot be read.
+template <typename Response, typename Parse>
+std::function<void(const void*)> parsed(
+    Parse parse,
+    std::function<void(Response)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    return [parse = std::move(parse), on_ok = std::move(on_ok), on_err = std::move(on_err)](
+               const void* raw) {
+        std::optional<Response> response;
+        try {
+            response.emplace(parse(raw));
+        } catch (...) {
+            on_err(std::current_exception());
+            return;
+        }
+        on_ok(std::move(*response));
+    };
+}
 
 } // namespace kmipkit::detail

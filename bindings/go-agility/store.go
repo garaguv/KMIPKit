@@ -141,7 +141,7 @@ func newSource(pointer *C.kmip_agility_source) *Source {
 func SourceFolder(path string) (*Source, error) {
 	var texts cstrings
 	defer texts.free()
-	c := texts.of(path)
+	c := texts.text(path)
 	if texts.err != nil {
 		return nil, texts.err
 	}
@@ -160,7 +160,7 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 	defer texts.free()
 	list := make([]*C.char, len(names))
 	for index, name := range names {
-		list[index] = texts.of(name)
+		list[index] = texts.text(name)
 	}
 	if texts.err != nil {
 		return nil, texts.err
@@ -407,7 +407,7 @@ func (s *Store) Refresh() ([]Change, error) {
 // OnChange calls listener with every change from now on, on the goroutine
 // that read the policy (the store's, the one that calls Refresh or the
 // first Guard, or the connection to a central server); nil stops it, and
-// once that returns it is called no more. A panic of it is ignored. It may
+// once that returns it is called no more. A panic of it is logged. It may
 // use its store (a refresh tells its changes on the same goroutine), but
 // not change any listener, its own or another's, nor close the store: that is an *Error of
 // StatusInvalidArgument.

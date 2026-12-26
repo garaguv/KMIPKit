@@ -291,6 +291,22 @@ final class Library {
     }
 
     /**
+     * Fails if the library is from before 1.2.0, which passes over what it does
+     * not know: every request would leave without the credentials, and no
+     * word of it. A later one that does not know them refuses them itself.
+     */
+    static void requireCredentials() {
+        requireCredentials(LOOKUP);
+    }
+
+    static void requireCredentials(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_client_set_request_hook").isEmpty()) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than the option "
+                + "credential, and would send every request without it: use kmipkit_c 1.4.0 or later");
+        }
+    }
+
+    /**
      * Fails if the library is from before 1.2.0: a listener would accept the
      * TLS its options forbid, without a word.
      */
@@ -304,6 +320,27 @@ final class Library {
             throw new UnsupportedOperationException("the KMIPKit library is older than 1.2.0 and would "
                 + "ignore the listener options messageTimeout, minimumTlsVersion, cipherList and "
                 + "cipherSuites: use kmipkit_c 1.2.0 or later");
+        }
+    }
+
+    /**
+     * The number of the encoding of a transport of the program. Fails if the
+     * library is from before 1.4.0 and it is not TTLV: it would give the
+     * transport TTLV, without a word.
+     */
+    static int encodingOfTransport(Encoding encoding) {
+        if (encoding != Encoding.TTLV) {
+            needs140("give the transport TTLV, not its encoding()");
+        }
+        return encoding.number();
+    }
+
+    /** Fails if the library is from before 1.4.0, which {@code would} do something else without a word. */
+    static void needs140(String would) {
+        // It came with that release.
+        if (!has("kmip_error_get_values")) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than 1.4.0 and would " + would
+                + ": use kmipkit_c 1.4.0 or later");
         }
     }
 

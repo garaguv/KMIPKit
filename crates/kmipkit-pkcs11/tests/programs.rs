@@ -88,10 +88,13 @@ fn with_certificate(name: &str, key: PKey<Private>) -> Kms {
 }
 
 /// A program that runs until the test ends.
-struct Running(Child);
+struct Running(Child, PathBuf);
 
 impl Drop for Running {
     fn drop(&mut self) {
+        if std::thread::panicking() {
+            eprintln!("{}", fs::read_to_string(&self.1).unwrap_or_default());
+        }
         // Asked to end, so that one with workers ends them too.
         // SAFETY: a signal to a child that nobody has waited for.
         unsafe { libc::kill(self.0.id() as libc::pid_t, libc::SIGTERM) };
@@ -110,7 +113,7 @@ fn start(kms: &Kms, command: &mut Command, port: u16) -> Running {
         .stderr(output)
         .spawn()
         .unwrap();
-    let mut running = Running(child);
+    let mut running = Running(child, log.clone());
     let started = Instant::now();
     while TcpStream::connect(("127.0.0.1", port)).is_err() {
         let ended = running.0.try_wait().unwrap();
@@ -533,7 +536,7 @@ fn agent_with_keys(kms: &Kms, agent: &Path, add: &Path, pin: &str) -> (Running, 
         .stdout(Stdio::null())
         .spawn()
         .unwrap();
-    let running = Running(child);
+    let running = Running(child, kms.directory.join("server.log"));
     let started = Instant::now();
     while !socket.exists() {
         assert!(started.elapsed() < Duration::from_secs(10), "no agent");
@@ -668,7 +671,12 @@ StrictModes no
         fs::write(&config, text).unwrap();
         let _server = start(
             &kms,
-            Command::new(&sshd).args(["-D", "-e", "-f"]).arg(&config),
+            // Not what is tried: without the FIPS provider, if it is on.
+            Command::new(&sshd)
+                .env_remove("OPENSSL_CONF")
+                .env_remove("LD_LIBRARY_PATH")
+                .args(["-D", "-e", "-f"])
+                .arg(&config),
             port,
         );
         let answer = run(
@@ -680,6 +688,8 @@ StrictModes no
                 .args(["-o", "IdentityAgent=none", "-o", "BatchMode=yes"])
                 .args(["-o", "StrictHostKeyChecking=no"])
                 .args(["-o", "UserKnownHostsFile=/dev/null"])
+                // The one it prefers, ChaCha20, is not in the FIPS provider.
+                .args(["-o", "Ciphers=aes256-gcm@openssh.com"])
                 .arg(format!("{}@127.0.0.1", user.trim()))
                 .arg("echo inside"),
         );

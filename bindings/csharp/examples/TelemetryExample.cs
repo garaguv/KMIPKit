@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using KmipKit;
 
@@ -36,6 +37,16 @@ internal static class TelemetryExample
         listener.SetMeasurementEventCallback<int>((instrument, value, tags, _) =>
             Console.WriteLine($"{instrument.Name} {value} {string.Join(" ", tags.ToArray())}"));
         listener.Start();
+        using var activities = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == Telemetry.Name,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+            ActivityStopped = activity => Console.WriteLine($"{activity.DisplayName}, under {activity.ParentId ?? "nothing"}"),
+        };
+        ActivitySource.AddActivityListener(activities);
+        // The activity of the program: that of each call is under it, also in an AsyncPool, which tells its calls in a
+        // thread of its own.
+        using var task = new Activity("task").Start();
         try
         {
             // Every client of the pool gives its events to Telemetry.Record.

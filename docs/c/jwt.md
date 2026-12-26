@@ -68,7 +68,7 @@ static char *published(const kmip_jws_key *current, const kmip_jws_key *previous
 | Status | What happened |
 |---|---|
 | `KMIP_STATUS_INVALID_ARGUMENT` | An argument is missing, or one of the keys of the set is null. Nothing was sent |
-| `KMIP_STATUS_CONFIGURATION` | `kmip_jws_key_read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `KMIP_STATUS_CONFIGURATION` | `kmip_jws_key_read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. `kmip_jws_key_sign`: OpenSSL could not check the signature here, and it is not given |
 | `KMIP_STATUS_INVALID_RESPONSE` | `kmip_jws_key_sign`: the signature is not right for this public key. The private key is of another pair, or the server signs in another way. It is not given |
 | Another | The *Get* or the *Sign* failed ([errors](errors.md#every-status)) |
 

@@ -23,6 +23,10 @@ public static class Messages
     {
         Batches(s);
         Asynchronous(s);
+        s.Check(TableArea, "Maximum Response Size", "on a Query",
+            "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
+                + "it must be refused with Response Too Large",
+            MaximumResponseSize);
     }
 
     // ---- The answer to one request of a batch
@@ -408,6 +412,30 @@ public static class Messages
             "One message (Undo) with Create and Get of an object that does not exist; then Locate "
                 + "(the Name of the key)",
             Undo);
+    }
+
+    // ---- The size of the answer
+
+    private static void MaximumResponseSize(Session s)
+    {
+        QueryRequest request = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        try
+        {
+            s.Client().Send(request, new Call().WithHeaderFields(new HeaderFields { MaximumResponseSize = 64 }));
+        }
+        catch (KmipServerException e) when (e.ResultReason == ResultReason.ResponseTooLarge)
+        {
+            return;
+        }
+        catch (KmipException e)
+        {
+            if (e.IsConnectionFailure)
+            {
+                s.Reconnect();
+            }
+            throw FailAnswer("Query", new Answer(null, e));
+        }
+        throw Fail.Wrong("the server answered with more bytes than the Maximum Response Size of the request");
     }
 
     // ---- The Asynchronous Indicator

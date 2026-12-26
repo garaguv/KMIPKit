@@ -248,11 +248,29 @@ final class Marshal implements AutoCloseable {
             return;
         }
         int count = list.size();
+        list(structure, offset, items(list, count), count);
+    }
+
+    /** The first {@code count} items, as an array of their pointers. */
+    MemorySegment items(List<Item> list, int count) {
         MemorySegment array = arena.allocate(ADDRESS, Math.max(count, 1));
         for (int index = 0; index < count; index++) {
             array.setAtIndex(ADDRESS, index, cItem(list.get(index)));
         }
-        list(structure, offset, array, count);
+        return array;
+    }
+
+    /** Several structures, each by its address. */
+    void structures(MemorySegment structure, long offset, List<KmipStructure> list) {
+        if (list == null) {
+            list(structure, offset, MemorySegment.NULL, 0);
+            return;
+        }
+        MemorySegment array = arena.allocate(ADDRESS, Math.max(list.size(), 1));
+        for (int index = 0; index < list.size(); index++) {
+            array.setAtIndex(ADDRESS, index, list.get(index).write(this));
+        }
+        list(structure, offset, array, list.size());
     }
 
     void data(MemorySegment structure, long offset, OperationData data) {

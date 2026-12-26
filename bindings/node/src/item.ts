@@ -67,6 +67,8 @@ export interface DecodeLimits {
   maxDepth?: number | undefined;
 }
 
+const DECODE_LIMITS: ReadonlySet<string> = new Set(['maxMessageSize', 'maxDepth']);
+
 /** How names are written and read in JSON and XML, besides those of the specification. */
 export interface Naming {
   /** The products (`vendorProduct`) whose names are understood when reading. */
@@ -350,14 +352,15 @@ export class Item {
   ): Item {
     const given = bytes(data, 'the data');
     const as = number(encoding, 'uint32_t', 'the encoding');
-    const size = number(limits?.maxMessageSize ?? 0, 'size_t', 'maxMessageSize');
-    const depth = number(limits?.maxDepth ?? 0, 'size_t', 'maxDepth');
+    const within = fields(limits, DECODE_LIMITS, 'DecodeLimits');
+    const size = number(within.maxMessageSize ?? 0, 'size_t', 'maxMessageSize');
+    const depth = number(within.maxDepth ?? 0, 'size_t', 'maxDepth');
     return withArena((arena) => {
       const out = arena.cell('p');
       const at = arena.bytes(given);
       const names = naming === undefined ? null : namingToC(naming, arena);
       attempt(arena, (error) => {
-        if (size !== 0 || depth !== 0) {
+        if (limits) {
           return lib().kmip_item_decode_with(
             as,
             at,
@@ -385,7 +388,8 @@ export class Item {
         throw new TypeError(`a structure holds items, not ${kindOf(child)}`);
       }
       if (!lib().kmip_item_add(this.handle, child.copied())) {
-        throw new RangeError(`cannot add to ${inspect(this)}: it is not a structure`);
+        const why = 'it is not a structure, or the item is nested too deep';
+        throw new RangeError(`cannot add to ${inspect(this)}: ${why}`);
       }
     }
     return this;
@@ -634,7 +638,7 @@ export function shown(item: Item): string {
   const said = value === '(hidden)' ? null : item.getText();
   if (said !== null) return `${head}=${inspect(said)}`;
   const bits = item.getInteger();
-  const mask = bits === null || bits < 0 ? null : maskDescribe(item.tag, bits);
+  const mask = bits === null ? null : maskDescribe(item.tag, bits >>> 0);
   return `${head}=${mask ? mask.replaceAll(' | ', '|') : value}`;
 }
 

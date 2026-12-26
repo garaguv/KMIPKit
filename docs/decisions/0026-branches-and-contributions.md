@@ -3,7 +3,8 @@
 **Status:** Accepted · 2026-12-09; amended the same day by
 [0027](0027-branch-names-and-merges.md) (the names of branches and where
 each may be merged: `fix/` is free, `release/<name>` may release several
-packages, and a pull request comes only from seven prefixes). Supersedes
+packages, and a pull request comes only from seven prefixes), and on
+2026-12-26 (`main` is protected). Supersedes
 [0009](0009-commit-directly-to-master.md). Amends
 [0021](0021-versions-and-releases.md) (releases are made from `main` and
 from `release/` and `hotfix/` branches, not from `master` alone) and
@@ -75,11 +76,13 @@ prepares a release prepares the release of one of them.
   ([releases](../releases.md#what-is-supported)), so this should be rare.
   If a line ever needs fixes often, a long-lived `release/<package>-X.Y`
   branch is the next step, by a record that supersedes this point.
-- **`main` is not protected for now.** The maintainer still commits to it
-  directly. When that ends, `main` gets a ruleset: changes by pull request
-  with one approval and the code owners' review, the required checks of
-  the workflows a release waits for, no force push, no deletion. The
-  ruleset is written and ready (outside the repository), not applied.
+- **`main` is protected since 2026-12-26**, by a ruleset that nobody goes
+  around, the maintainer neither: changes by pull request, with the
+  required checks of the workflows a release waits for, no force push, no
+  deletion. Until then the maintainer committed to it directly. It asks
+  for no approval while there is one maintainer, because GitHub lets
+  nobody approve their own pull request; with a second one it will ask for
+  one approval and the code owners' review.
 - **`release/` and `hotfix/` branches are protected now**, by rulesets:
   never force-pushed or deleted, by anyone; changed by pull request, with
   one approval, the code owners' review and the required checks. The

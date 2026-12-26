@@ -54,7 +54,7 @@ start-up check or a log line.
 | `*Client` | a connection | Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead. |
 | `*Pool` | connections, opened as needed | Closes the pool. Clients it lent keep working; the connections go when the last of them is given back. |
 | `*AsyncPool` | connections and a thread | Waits for every request in flight to be answered, then closes the connections and stops the thread. |
-| `*Listener` | a listening socket | Interrupts an `Accept` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |
+| `*Listener` | a listening socket | Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |
 | `*Incoming` | a connection a server opened, before its TLS handshake | Closes the connection, if its handshake was not made. |
 | `*Connection` | a connection a server opened | Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](server-requests.md#stopping)). |
 | `*Envelope` | the settings, and the data keys it reuses or caches | Waits for the calls running, erases those keys and frees the envelope. |
@@ -69,8 +69,9 @@ of kind `StatusInvalidArgument`, and nothing is closed. Closing twice does
 nothing, and `Closed()`, from 1.3.0 on, says whether it is closed (a
 `BlindIndex` has no such method); using an object after `Close` fails with `StatusInvalidArgument`
 (`the client is closed`, `the pool is closed`, `the asynchronous pool is
-closed`...), except `Accept` on a closed listener, which fails with
-`StatusListenerClosed`, the end of accepting.
+closed`...), except `Accept` or `Incoming` on a closed listener, which fails
+with `StatusListenerClosed`, the end of accepting. The `Closed()` of an
+`Incoming`, from 1.4.0 on, is true also once its handshake was made.
 
 **A value that is never closed** is closed when the garbage collector
 finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the
@@ -99,8 +100,8 @@ The library calls these functions of the program, on the goroutine (or, for an
 
 | Function | A panic in it | It must not |
 |---|---|---|
-| `Options.Trace`, `client.SetTrace` | is recovered and dropped: the request goes on. | use the client it is the trace of: each of its methods, `Close` too, is an error of kind `StatusInvalidArgument` there (in another goroutine that the trace waits for, it would wait for ever). Nor wait in `Acquire` for a connection of the pool of its client: it may be the one in use. |
-| The trace of an `AsyncPool` | is recovered and dropped: the request goes on. | wait for a request of the pool, whose answer needs its thread, or close the pool (`Close` returns an error). It may [change the pool](concurrency.md#changing-the-asynchronous-pool). |
+| `Options.Trace`, `client.SetTrace` | is recovered and logged (`a trace failed; the call goes on`): the request goes on. | use the client it is the trace of: each of its methods, `Close` too, is an error of kind `StatusInvalidArgument` there (in another goroutine that the trace waits for, it would wait for ever). Nor wait in `Acquire` for a connection of the pool of its client: it may be the one in use. |
+| The trace of an `AsyncPool` | is recovered and logged (`a trace failed; the call goes on`): the request goes on. | wait for a request of the pool, whose answer needs its thread, or close the pool (`Close` returns an error). It may [change the pool](concurrency.md#changing-the-asynchronous-pool). |
 | `Options.RequestHook`, `client.SetRequestHook` | refuses the request, with `the request hook panicked: ` and the value ([checking requests](request-hook.md)). | use the client or pool it is the hook of, in the same way. |
 | The request hook of an `AsyncPool` | refuses the request, in the same way. | use the pool: `ValidateRequest` and `PreviewRequest` ask the hook too, and a change of the pool from there would wait for itself. `Close` returns an error. |
 | `Transport.Exchange` | fails the request, with `the transport panicked: ` and the value. | use the client it is the transport of (an error, as in a trace), or wait for a request of the `AsyncPool` it is the transport of, or close that pool (`Close` returns an error). |
@@ -174,7 +175,7 @@ at all.
 | The library's own memory | Erased (overwritten with zeros) when freed, as [secrets.md](../secrets.md#what-is-erased-and-when) lists. |
 | C memory the binding uses to pass a request or read a response | Lives for one call. Every byte of it is overwritten with zeros when the call ends, then freed. |
 | A `[]byte` the program gave (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`) | The program's: the binding copies it into C and keeps nothing. |
-| A response nobody asked for (`Send` with a nil response, `Batch.Add` with one) | Not copied into Go; of a batch, `results.Raw` still has the message. |
+| A response nobody asked for (`Send` with a nil response, `Batch.Add` with one) | Not copied into Go; of a batch, `results.Raw` still has the message, and `results.Payload` what an operation of a vendor gave: `results.Wipe` erases both. |
 | A `Secret` in a response (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...) | A fresh slice on the Go heap. `Wipe` on the response erases every secret it holds, its raw message included; `Wipe` on the slice erases that one. |
 | An `*Item` (the object of a *Get*, a credential built by hand) | Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside. |
 | A `string` (`SecretText`, a password in an item, an identifier) | Cannot be erased in Go. |

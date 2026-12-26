@@ -264,20 +264,24 @@ jobs:
             fi
             # Crypto-agility comes after the package of the core it runs on,
             # and asks for the version of it at this commit (`release
-            # versions` checks it): released already, or in this run. So does
-            # the probe, with the crate, and the command line, with the crate
-            # of crypto-agility (which comes after the crate).
-            core="${package%-agility}"
-            if [ "$package" = probe ]; then
-              core=rust
-            elif [ "$package" = cli ]; then
-              core=rust-agility
-            fi
-            if [ "$core" != "$package" ] && [ -z "$order" ] \
-              && ! git rev-parse -q --verify "refs/tags/${tags[$core]:-}" > /dev/null \
-              && ! printf '%s\n' "${release[@]}" | grep -qx "$core"; then
-              order="it needs ${tags[$core]:-$core}, which is not released"
-            fi
+            # versions` checks it): released already, or in this run. So do
+            # the probe, the command line and the packages of Spring Boot and
+            # ASP.NET Core, with what each depends on.
+            case "$package" in
+              probe) needs=(rust) ;;
+              cli) needs=(rust rust-agility) ;;
+              java-spring-boot) needs=(java java-agility) ;;
+              csharp-aspnetcore) needs=(csharp) ;;
+              *-agility) needs=("${package%-agility}") ;;
+              *) needs=() ;;
+            esac
+            for need in "${needs[@]}"; do
+              if [ -z "$order" ] \
+                && ! git rev-parse -q --verify "refs/tags/${tags[$need]:-}" > /dev/null \
+                && ! printf '%s\n' "${release[@]}" | grep -qx "$need"; then
+                order="it needs ${tags[$need]:-$need}, which is not released"
+              fi
+            done
             what=""
             if [ -n "$only" ] && [ "$package" != "$only" ]; then
               what="not the package of $branch"
@@ -689,7 +693,8 @@ jobs:
             echo "Source: https://github.com/$GITHUB_REPOSITORY, tag c-v$VERSION."
             echo "TLS: $openssl."
             echo
-            echo "include/  kmipkit.h (include this), kmipkit_operations.h, kmipkit_constants.h"
+            echo "include/  kmipkit.h (include this), kmipkit_operations.h, kmipkit_constants.h;"
+            echo "          kmipkit_otel.h is the adapter for OpenTelemetry, with its source"
             case "$PLATFORM" in
               windows-*)
                 echo "bin/      kmipkit_c.dll"
@@ -1761,7 +1766,7 @@ jobs:
     name: try the packages / ${{ matrix.platform }}
     needs: [plan, java, csharp, node]
     if: >-
-      !cancelled() && !contains(needs.*.result, 'failure') &&
+      !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') &&
       (needs.java.result == 'success' || needs.csharp.result == 'success' || needs.node.result == 'success')
     strategy:
       fail-fast: false
@@ -1936,7 +1941,7 @@ jobs:
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
       needs.plan.outputs.build != '[]' &&
-      !contains(needs.*.result, 'failure')
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -1998,7 +2003,7 @@ jobs:
     needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11, files]
     if: >-
       !cancelled() && needs.plan.outputs.publish == 'true' &&
-      !contains(needs.*.result, 'failure')
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
     outputs:
       # The packages that have their GitHub release now (made by this run,
@@ -2438,7 +2443,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: maven-central
-      url: https://central.sonatype.com/artifact/io.github.kmipkit/${{ contains(fromJSON(needs.publish.outputs.released || '[]'), 'java') && 'kmipkit' || 'kmipkit-agility' }}
+      url: https://central.sonatype.com/artifact/io.github.kmipkit/${{ contains(fromJSON(needs.publish.outputs.released || '[]'), 'java') && 'kmipkit' || contains(fromJSON(needs.publish.outputs.released || '[]'), 'java-agility') && 'kmipkit-agility' || 'kmipkit-spring-boot-starter' }}
     permissions:
       contents: read
     env:
@@ -2598,7 +2603,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: nuget
-      url: https://www.nuget.org/packages/${{ contains(fromJSON(needs.publish.outputs.released || '[]'), 'csharp') && 'KmipKit' || 'KmipKit.Agility' }}
+      url: https://www.nuget.org/packages/${{ contains(fromJSON(needs.publish.outputs.released || '[]'), 'csharp') && 'KmipKit' || contains(fromJSON(needs.publish.outputs.released || '[]'), 'csharp-agility') && 'KmipKit.Agility' || 'KmipKit.AspNetCore' }}
     permissions:
       # Trusted publishing.
       id-token: write

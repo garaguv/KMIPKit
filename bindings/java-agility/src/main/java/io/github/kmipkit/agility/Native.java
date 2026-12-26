@@ -172,6 +172,23 @@ final class Native {
         }
     }
 
+    /**
+     * Fails if the library is from before 1.1.0, which passes over what it does
+     * not know: a central server would start without the authorities, or the
+     * passphrase, it was given. A later one refuses them itself.
+     */
+    static void requireCentralInMemory() {
+        requireCentralInMemory(LOOKUP);
+    }
+
+    static void requireCentralInMemory(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
+            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
+                + "would ignore certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem of a "
+                + "central server: use kmipkit_agility_c 1.3.0 or later");
+        }
+    }
+
     /** Fails if the library is from before 1.2.0: it has no certificates. */
     static void requireCertificates() {
         requireCertificates(LOOKUP);
@@ -181,6 +198,31 @@ final class Native {
         if (lookup != null && lookup.find("kmip_agility_certificates_start").isEmpty()) {
             throw new UnsupportedOperationException("the certificates need kmipkit_agility_c 1.2.0 or later, and the "
                 + "library loaded is older");
+        }
+    }
+
+    /** Whether the identifier of {@code step} is a reference; no with a library from before 1.3.0, which does not say it. */
+    static boolean isReference(MemorySegment step) {
+        if (LOOKUP == null || LOOKUP.find("kmip_agility_step_identifier_kind").isEmpty()) {
+            return false;
+        }
+        try {
+            // KMIP_ID_REFERENCE
+            return (int) STEP_IDENTIFIER_KIND.invokeExact(step) == 1;
+        } catch (Throwable failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
+    /** Fails if the library is from before 1.3.0: it does not say what a recipe says. */
+    static void requireRecipe() {
+        requireRecipe(LOOKUP);
+    }
+
+    static void requireRecipe(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_policy_recipe").isEmpty()) {
+            throw new UnsupportedOperationException(
+                "what a recipe says needs kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
         }
     }
 
@@ -200,19 +242,26 @@ final class Native {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);
         }
+        // A library that is there and older: no error of the JVM, as in kmipkit.
         return LOOKUP.find(name)
             .map(address -> LINKER.downcallHandle(address, descriptor))
-            .orElseGet(() -> failing(descriptor, "the kmipkit-agility library has no function " + name));
+            .orElseGet(() -> failing(descriptor, UnsupportedOperationException.class,
+                "the kmipkit-agility library has no function " + name + ": it is older than this function"));
     }
 
     static MethodHandle failing(FunctionDescriptor descriptor, String why) {
+        return failing(descriptor, UnsatisfiedLinkError.class, why);
+    }
+
+    /** A function that throws a new {@code kind} that says {@code why}, whatever it is called with. */
+    static MethodHandle failing(FunctionDescriptor descriptor, Class<? extends Throwable> kind, String why) {
         MethodType type = descriptor.toMethodType();
         MethodHandle thrower;
         try {
             // A new one for each call, with the caller's stack trace.
             thrower = MethodHandles.collectArguments(
-                MethodHandles.throwException(type.returnType(), UnsatisfiedLinkError.class), 0,
-                MethodHandles.lookup().findConstructor(UnsatisfiedLinkError.class,
+                MethodHandles.throwException(type.returnType(), kind), 0,
+                MethodHandles.lookup().findConstructor(kind,
                     MethodType.methodType(void.class, String.class)));
         } catch (ReflectiveOperationException impossible) {
             throw new AssertionError(impossible);
@@ -581,6 +630,8 @@ final class Native {
         "kmip_agility_policy_recipe", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle POLICY_UNDER =
         function("kmip_agility_policy_under", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle STEP_IDENTIFIER_KIND =
+        function("kmip_agility_step_identifier_kind", of(JAVA_INT, ADDRESS));
     static final MethodHandle POLICY_FREE = function("kmip_agility_policy_free", ofVoid(ADDRESS));
 
     static final MethodHandle SIGNING_KEY_FROM_PEM =
@@ -705,6 +756,8 @@ final class Native {
         function("kmip_agility_central_status", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_CLIENTS =
         function("kmip_agility_central_clients", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CENTRAL_POLICIES =
+        function("kmip_agility_central_policies", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_CHECK = function(
         "kmip_agility_central_check", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle CHECK_WITH_SERVER = function(

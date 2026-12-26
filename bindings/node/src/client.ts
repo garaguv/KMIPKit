@@ -1,7 +1,7 @@
 // Connections to a server: `Client`.
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
-import { TlsDetail, Version } from './constants.ts';
+import { Encoding, TlsDetail, Version } from './constants.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { Batch, BatchResults } from './batch.ts';
@@ -11,10 +11,13 @@ import {
   callToC,
   keeping,
   loose,
+  needs,
   requestToC,
   settingsToC,
   specificationOf,
   takeResponse,
+  vendorPayload,
+  vendorPayloadToC,
 } from './convert.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
@@ -45,13 +48,10 @@ export interface TlsDetails {
   readonly group: string | null;
 }
 
-/** What a function of the library says of each detail; null without a version. */
-export function tlsDetailsOf(copy: (detail: number) => Pointer | null): TlsDetails | null {
-  const [version, cipherSuite, group] = [
-    TlsDetail.VERSION,
-    TlsDetail.CIPHER_SUITE,
-    TlsDetail.GROUP,
-  ].map((detail) => takeText(copy(detail)));
+/** The version, cipher suite and group the library gave as texts, which are freed; null without a
+ * version. */
+export function tlsDetailsOf(texts: (Pointer | null)[]): TlsDetails | null {
+  const [version, cipherSuite, group] = texts.map(takeText);
   return version == null
     ? null
     : { version, cipherSuite: cipherSuite ?? null, group: group ?? null };
@@ -62,8 +62,9 @@ export function tlsDetailsOf(copy: (detail: number) => Pointer | null): TlsDetai
  * `AsyncPool.over`.
  */
 export interface Transport {
-  /** Sends one request message (TTLV) and returns the response message, or a promise of it. What it
-   * throws says there is none; its text is the reason. One runs at a time.
+  /** Sends one request message (TTLV, or `encoding`) and returns the response message, in the same,
+   * or a promise of it. What it throws says there is none; its text is the reason. One runs at a
+   * time.
    *
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
@@ -75,6 +76,26 @@ export interface Transport {
    * request. Bytes that come back keep the transport, even bytes that cannot be read as a
    * response. */
   close?(): unknown;
+  /** What the messages are written in: `Encoding.TTLV` if it is not said. With JSON or XML, `exchange`
+   * is given that text, and what it returns is read as it: the library translates. Read once, by
+   * `over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`. */
+  readonly encoding?: Encoding;
+  /** What TLS agreed on for the connection the messages travel on, for the `tlsDetails` of the client
+   * or the pool. Read once, by `over`. From 1.4.0 on; an older kmipkit_c does not keep it. */
+  readonly tlsDetails?: TlsDetails | null;
+  /** Called before `exchange` for a call of a `Client` with an `exchangeTimeoutMs` of its own, with
+   * what the next exchange, and only that one, may take, in milliseconds; negative is no limit. The
+   * transport keeps it: the library cannot interrupt `exchange`. False, or no such method: the call
+   * is a `ConfigurationError` and nothing is sent. An `AsyncPool` keeps the time itself and does not
+   * call it. From 1.4.0 on. */
+  limitNextExchange?(timeoutMs: number): boolean | Promise<boolean>;
+  /** Waits for the next request message of the server, for `Client.serve`; null if it closed the
+   * connection. `serve` needs this and `reply`, and is a `ConfigurationError` without them; what
+   * either throws ends it with a `ConnectionFailure` that says its text. From 1.4.0 on. */
+  receive?(): Uint8Array | null | Promise<Uint8Array | null>;
+  /** Sends the response to the request just received. `response` is the transport's, as the `request`
+   * of `exchange`. From 1.4.0 on. */
+  reply?(response: Buffer): void | Promise<void>;
 }
 
 const SETTING_FIELDS: ReadonlySet<string> = new Set(SETTINGS);
@@ -130,6 +151,21 @@ export async function exchangeWith(
     give.set(keep.bytes(answer), answer.length);
   } catch (error) {
     give.fail(keep.text(reasonOf(error)));
+  }
+}
+
+/** What a transport says of itself, in its C structure. */
+export function sayCarried(transport: Transport, keep: Keep, c: ReturnType<typeof loose>): void {
+  const { encoding = Encoding.TTLV, tlsDetails } = transport;
+  if (encoding !== Encoding.TTLV) {
+    needs('1.4.0', 'the encoding of a transport');
+    c.set('encoding', number(encoding, 'uint32_t', 'Transport.encoding'));
+  }
+  if (tlsDetails === undefined || tlsDetails === null) return;
+  const { version, cipherSuite, group } = tlsDetails;
+  const said = { tls_version: version, tls_cipher_suite: cipherSuite, tls_group: group };
+  for (const [name, value] of Object.entries(said)) {
+    if (value !== null) c.set(name, keep.text(text(value, 'a text of TlsDetails')));
   }
 }
 
@@ -240,12 +276,48 @@ export class Client extends Operations<'client'> {
           closed.abort();
           closeTransport(transport);
         },
+        'kmip_transport.limit_next_exchange': async (timeoutMs: bigint) => {
+          try {
+            return (await transport.limitNextExchange?.(Number(timeoutMs))) === true ? 1 : 0;
+          } catch {
+            return 0;
+          }
+        },
+        'kmip_transport.receive': (reply: Pointer) =>
+          keeping(async (asked) => {
+            try {
+              const request = await transport.receive?.();
+              if (request === null || request === undefined) return;
+              const message = bytes(request, 'what Transport.receive returns');
+              lib().kmip_reply_set(reply, asked.bytes(message), message.length);
+            } catch (error) {
+              lib().kmip_reply_fail(reply, asked.text(reasonOf(error)));
+            }
+          }),
+        'kmip_transport.reply': (data: Pointer, length: number, failure: Pointer) =>
+          keeping(async (answered) => {
+            try {
+              await transport.reply?.(readBytes(data, length) ?? Buffer.alloc(0));
+            } catch (error) {
+              lib().kmip_reply_fail(failure, answered.text(reasonOf(error)));
+            }
+          }),
       });
       c.set('user', called.user)
         .set('exchange', called.function('kmip_transport.exchange'))
         .set('close', called.function('kmip_transport.close'));
+      if (transport.limitNextExchange !== undefined) {
+        c.set('limit_next_exchange', called.function('kmip_transport.limit_next_exchange'));
+      }
+      if (transport.receive !== undefined && transport.reply !== undefined) {
+        c.set('receive', called.function('kmip_transport.receive')).set(
+          'reply',
+          called.function('kmip_transport.reply'),
+        );
+      }
       const out = keep.cell('p');
       try {
+        sayCarried(transport, keep, loose(c));
         await attemptOff(keep, (error) =>
           off().kmip_client_over(c.address, of, out.address, error),
         );
@@ -301,11 +373,16 @@ export class Client extends Operations<'client'> {
   }
 
   /** What TLS agreed on for the connection this client has open: the version, the cipher suite and
-   * the key exchange group. Over HTTPS, those of the last connection opened. Null when no connection
-   * is open (after a failure, until the next request opens another). */
+   * the key exchange group. Over HTTPS, those of the last connection opened; with a connection for
+   * each request, those of the last one closed after its request. Null when no connection is open
+   * (after a failure, until the next request opens another). */
   tlsDetails(): Promise<TlsDetails | null> {
     return this.#call((handle) =>
-      tlsDetailsOf((detail) => lib().kmip_client_copy_tls_detail(handle, detail)),
+      tlsDetailsOf(
+        [TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP].map((detail) =>
+          lib().kmip_client_copy_tls_detail(handle, detail),
+        ),
+      ),
     );
   }
 
@@ -474,6 +551,36 @@ export class Client extends Operations<'client'> {
         off().kmip_send_raw(handle, operation, c, given, payload.address, error),
       );
       return Item.own(payload.get('value'));
+    });
+  }
+
+  /** Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
+   * 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order. Gives the
+   * payload of the response as the server wrote it, a *Response Payload* item.
+   *
+   * It is a call as any other: the version, the credentials and the header of the connection, with
+   * what `call` says, its errors, its trace. The library cannot know what the operation does, so the
+   * request is only sent again (`Options.retry`) if nothing of it had been sent. An operation of KMIP
+   * is not asked for here but with its own method or `sendRaw`: another number is an
+   * `InvalidRequest`, and nothing is sent. It needs kmipkit_c 1.4.0. */
+  async sendOperation(
+    operation: number,
+    payload: readonly Item[] = [],
+    call?: Call | null,
+  ): Promise<Item> {
+    needs('1.4.0', 'Client.sendOperation');
+    const code = number(operation, 'uint32_t', 'operation');
+    const given = vendorPayload(payload);
+    return await keeping(async (keep) => {
+      const c = vendorPayloadToC(given, keep);
+      const of = callToC(call, keep);
+      return await this.#call(async (handle) => {
+        const answer = keep.cell('p');
+        await attemptOff(keep, (error) =>
+          off().kmip_send_operation(handle, code, c, of, answer.address, error),
+        );
+        return Item.own(answer.get('value'));
+      });
     });
   }
 

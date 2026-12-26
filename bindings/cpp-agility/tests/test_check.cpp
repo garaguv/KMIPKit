@@ -2,7 +2,9 @@
 // folder.
 
 #include <chrono>
+#include <future>
 #include <optional>
+#include <stop_token>
 #include <thread>
 #include <tuple>
 
@@ -132,6 +134,7 @@ void an_answer_the_program_has() {
     const KmsReport report = policy.check_answer(answer, pool.version());
     check(report);
     KMIP_CHECK(report == policy.check(client));
+    KMIP_CHECK(report == policy.check_async(pool).get());
     // The version is that of the call.
     KMIP_CHECK(policy.check_answer(answer, Version::V3_0).version == Version::V3_0);
     bool refused = false;
@@ -141,6 +144,72 @@ void an_answer_the_program_has() {
         refused = true;
     }
     KMIP_CHECK(refused);
+}
+
+/// The Query names no key: it is not waited for.
+void a_stopped_check_is_abandoned() {
+    std::promise<void> asked;
+    std::promise<void> release;
+    auto pool = AsyncPool::open(
+        options(server().port, [&, held = release.get_future().share()](const Item&) {
+            asked.set_value();
+            held.wait_for(std::chrono::seconds(20));
+            return Verdict::send();
+        }), 1);
+    std::stop_source stop;
+    auto report = Policy::from_yaml(kAsked).check_async(pool, stop.get_token());
+    asked.get_future().wait();
+    stop.request_stop();
+    release.set_value();
+    bool cancelled = false;
+    try {
+        (void)report.get();
+    } catch (const CancelledError&) {
+        cancelled = true;
+    }
+    KMIP_CHECK(cancelled);
+}
+
+/// Nothing is sent for a policy that was moved from.
+void a_moved_policy_asks_nothing() {
+    int sent = 0;
+    const RequestHook counts = [&](const Item&) {
+        ++sent;
+        return Verdict::send();
+    };
+    auto client = Client::connect(options(server().port, counts));
+    auto pool = AsyncPool::open(options(server().port, counts), 1);
+    sent = 0;
+    auto policy = Policy::from_yaml(kAsked);
+    const Policy taken = std::move(policy);
+    fails(Status::InvalidArgument, [&] { (void)policy.check(client); });
+    fails(Status::InvalidArgument, [&] { (void)policy.check_async(pool).get(); });
+    KMIP_CHECK_EQ(sent, 0);
+    (void)taken.check(client);
+    KMIP_CHECK_EQ(sent, 1);
+}
+
+/// Two recipes whose names C would cut into one.
+void a_name_has_no_zero_character() {
+    const auto refused = fails(Status::InvalidPolicy, [] {
+        (void)Policy::from_yaml("format: 1\nname: \"a\\0b\"\n");
+    });
+    KMIP_CHECK(contains(refused.what(), "zero character"));
+}
+
+/// A server of KMIP 3.0 that names what it finds by reference wants it back so.
+void a_reference_stays_one() {
+    ClientOptions references = options(another_port("references"), {});
+    references.versions = {Version::V3_0};
+    auto client = Client::connect(references);
+    const Guard guard(
+        Policy::from_yaml(
+            "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
+            "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"),
+        Mode::Enforce);
+    const std::string made = guard.create_key(client, "dek", "orders").unique_identifier;
+    client.activate(made).send();
+    KMIP_CHECK_EQ(guard.key(client, "orders"), made);
 }
 
 void what_a_newer_library_answers_is_not_lost() {
@@ -213,6 +282,10 @@ int main() {
         "check",
         {{"whether_a_kms_can_make_the_keys", whether_a_kms_can_make_the_keys},
          {"an_answer_the_program_has", an_answer_the_program_has},
+         {"a_stopped_check_is_abandoned", a_stopped_check_is_abandoned},
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
-         {"every_word_of_the_library_is_known", every_word_of_the_library_is_known}});
+         {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
+         {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},
+         {"a_name_has_no_zero_character", a_name_has_no_zero_character},
+         {"a_reference_stays_one", a_reference_stays_one}});
 }

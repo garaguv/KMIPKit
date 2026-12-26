@@ -63,8 +63,9 @@ func classify(err error) string {
 
 The limit covers sending the request and reading the answer. Opening a lost
 connection again has the limits of the connection (`ConnectTimeout`). A
-client over a transport of the program's own (`ClientOver`) cannot limit one
-exchange: the call fails before anything is sent.
+client over a transport of the program's own (`ClientOver`) limits one
+exchange only if it has `LimitNextExchange`: without it the call fails before
+anything is sent.
 
 <!-- generated: reference -->
 

@@ -39,6 +39,23 @@ type SigningKey struct {
 	privateKey string
 	public     crypto.PublicKey
 	handle     *C.kmip_signing_key
+	// self is what ReadSigningKey made, which frees handle: a copy, and a view
+	// (WithContext), keep it.
+	self *SigningKey
+}
+
+// WithContext is the key for the calls that belong to ctx, as
+// Client.WithContext: crypto.Signer and crypto.Decrypter take no context. Only
+// the reading of the key belongs to the context of the pool it was read with.
+// From 1.4.0 on.
+func (k *SigningKey) WithContext(ctx context.Context) *SigningKey {
+	if k == nil || k.pool == nil {
+		return k
+	}
+	view := *k
+	view.self = original(k.self, k)
+	view.pool = k.pool.WithContext(ctx)
+	return &view
 }
 
 // ReadSigningKey is the pair of privateKey and publicKey (their Unique
@@ -59,7 +76,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 	if pool == nil {
 		return nil, argumentError("no pool")
 	}
-	client, err := pool.Acquire(context.Background())
+	client, err := pool.Acquire(nil)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +98,8 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 	if err != nil {
 		return nil, err
 	}
-	k := &SigningKey{pool: pool, privateKey: privateKey, handle: read}
+	k := &SigningKey{pool: original(pool.self, pool), privateKey: privateKey, handle: read}
+	k.self = k
 	runtime.AddCleanup(k, func(handle *C.kmip_signing_key) { C.kmipkit_go_signing_key_free(handle) }, read)
 	var length C.size_t
 	der := C.kmipkit_go_signing_key_public_key(read, &length)
@@ -214,6 +232,10 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	if !known || !knownMask {
 		return nil, signingRefused("RSA-OAEP with another hash than SHA-1, SHA-256, SHA-384 and SHA-512")
 	}
+	if d.key.privateKey == "" {
+		// TextID("") is no identifier, and a server would take the last one of the connection.
+		return nil, signingRefused("the private key has an empty identifier")
+	}
 	parameters := &CryptographicParameters{
 		PaddingMethod:                 PaddingMethodOAEP,
 		HashingAlgorithm:              hash,
@@ -223,10 +245,10 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	}
 	var plain []byte
 	err := d.key.with(func(client *Client) error {
-		answer, err := client.Decrypt(context.Background(), &DecryptRequest{
+		answer, err := client.Decrypt(nil, &DecryptRequest{
 			UniqueIdentifier:        TextID(d.key.privateKey),
 			CryptographicParameters: parameters.Item(),
-			Data:                    DataBytes(ciphertext),
+			Data:                    DataBytes(nonNil(ciphertext)), // nil would send no Data.
 		})
 		if err != nil {
 			return err
@@ -249,7 +271,7 @@ func plaintextOf(answer *DecryptResponse) ([]byte, error) {
 
 // with lends call a client of the pool.
 func (k *SigningKey) with(call func(*Client) error) error {
-	client, err := k.pool.Acquire(context.Background())
+	client, err := k.pool.Acquire(nil)
 	if err != nil {
 		return err
 	}

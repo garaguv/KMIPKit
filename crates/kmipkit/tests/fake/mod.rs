@@ -5,7 +5,10 @@
 //! Delete Attribute, Re-key, Re-key Key Pair, Encrypt, Decrypt, Discover
 //! Versions and Query. Any other operation is refused with *Operation Not
 //! Supported*, and so are Create Key Pair and Certify unless it is told to
-//! answer them ([`FakeServer::certifies`]).
+//! answer them ([`FakeServer::certifies`]). One operation is of a vendor
+//! ([`VENDOR_OPERATION`]): it is answered with the fields it was sent. A
+//! response larger than the *Maximum Response Size* of its request is a
+//! failure, *Response Too Large*.
 //!
 //! Its Re-key is KMIP's: the new key has the attributes of the old one, its
 //! names moved to it, and the links both ways; the dates are copied, or
@@ -117,6 +120,9 @@ use kmipkit::spec::{
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, TagId, Ttlv, Value};
+
+/// The operation of a vendor it answers, with the fields it was sent.
+pub const VENDOR_OPERATION: u32 = 0x8000_0001;
 
 /// The time stamp of every response: 2001-01-01T00:00:00Z.
 pub const NOW: i64 = 978_307_200;
@@ -252,6 +258,12 @@ pub struct FakeServer {
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
     pub garbles: Vec<Tag>,
+    /// Whether *Locate* writes its identifiers as references, as KMIP 3.0
+    /// lets it, and *Get Attributes* wants them back so. False by default.
+    pub refers: bool,
+    /// Whether Get Attributes sends the *Name* when it is not asked for, as a
+    /// server that does not look at what is asked. False by default.
+    pub sends_names: bool,
     /// The most identifiers *Locate* answers with, whatever it is asked.
     pub longest_page: usize,
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
@@ -466,6 +478,8 @@ impl FakeServer {
             keeps_names: false,
             hides: Vec::new(),
             garbles: Vec::new(),
+            refers: false,
+            sends_names: false,
             longest_page: usize::MAX,
             ignores_offset_items: false,
             says_located_items: true,
@@ -586,10 +600,15 @@ impl FakeServer {
                         break;
                     }
                 }
+                let longest = request.header.maximum_response_size;
                 self.received.push(request);
-                ResponseMessage {
+                let response = ResponseMessage {
                     header: ResponseHeader::new(version, NOW),
                     batch_items: results,
+                };
+                match longest {
+                    Some(longest) => within(response, longest),
+                    None => response,
                 }
             }
             // A version this server does not speak, or not a valid message:
@@ -675,7 +694,15 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
+            Some(Operation::GetAttributes) if self.refers => {
+                let asked = fields.iter().cloned().map(dereferred).collect();
+                let asked: Result<Vec<_>, _> = asked;
+                asked.and_then(|fields| self.get_attributes(&fields, version))
+            }
             Some(Operation::GetAttributes) => self.get_attributes(fields, version),
+            Some(Operation::Locate) if self.refers => self
+                .locate(fields, version)
+                .map(|found| found.into_iter().map(referred).collect()),
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -691,6 +718,7 @@ impl FakeServer {
             Some(Operation::Decrypt) => self.decrypt(fields, version),
             Some(Operation::DiscoverVersions) => self.discover_versions(fields, version),
             Some(Operation::Query) => self.query(fields, version),
+            None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
                 format!("{} is not supported", item.operation),
@@ -1108,6 +1136,9 @@ impl FakeServer {
                 .iter()
                 .filter(|attribute| refers_to(reference, attribute));
             attributes.extend(asked.cloned());
+        }
+        if self.sends_names && !request.attribute_references.contains(&name) {
+            attributes.extend(all.iter().filter(|one| has_name(one)).cloned());
         }
         attributes.retain(|attribute| !self.hides.iter().any(|tag| attribute.tag() == *tag));
         for attribute in &mut attributes {
@@ -1797,6 +1828,26 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
     certificate.build().to_der().unwrap()
 }
 
+/// `field` with its identifier as a reference, and the other way round, which
+/// refuses what is not one: what [`FakeServer::refers`] says.
+fn referred(field: Ttlv) -> Ttlv {
+    match &field.value {
+        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
+        _ => field,
+    }
+}
+
+fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
+    match &field.value {
+        Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),
+        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => Err((
+            ResultReason::ItemNotFound,
+            "it was given as a reference".into(),
+        )),
+        _ => Ok(field),
+    }
+}
+
 /// Whether `reference` names `attribute`: a standard reference (or one with
 /// a vendor's tag) by the attribute's tag, a vendor's reference a *Vendor
 /// Attribute* of the same vendor and name.
@@ -1859,6 +1910,27 @@ fn no_instance(id: &str) -> Failure {
         ResultReason::AttributeInstanceNotFound,
         format!("{id} has no such attribute"),
     )
+}
+
+/// `response`, or a failure (*Response Too Large*) in place of each of its
+/// results if it has more bytes than the *Maximum Response Size* asked for.
+fn within(mut response: ResponseMessage, longest: i32) -> ResponseMessage {
+    let tree = response.encode().expect("valid response");
+    let bytes = ttlv::encode(&tree).expect("encodable response").len();
+    if bytes as i64 > longest.into() {
+        for item in &mut response.batch_items {
+            let id = item.unique_batch_item_id.take();
+            *item = failure(
+                item.operation.and_then(|operation| operation.known()),
+                (
+                    ResultReason::ResponseTooLarge,
+                    format!("the response has {bytes} bytes"),
+                ),
+            );
+            item.unique_batch_item_id = id;
+        }
+    }
+    response
 }
 
 fn invalid(error: Error) -> Failure {

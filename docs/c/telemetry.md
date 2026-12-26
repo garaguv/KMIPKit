@@ -3,9 +3,10 @@
 What is measured, and the names a metrics backend should use, are on the
 [page for every language](../telemetry.md). From 1.2.0 on.
 
-C has no OpenTelemetry adapter: the library gives the events, and the
-program hands them to the metrics library it uses (the OpenTelemetry C++
-SDK, Prometheus' client, its own counters).
+The library gives the events of the trace. From 1.4.0 on, an optional
+[adapter](#opentelemetry) turns them into OpenTelemetry metrics and spans. A
+program that uses another metrics library (Prometheus' client, its own
+counters) hands them to it.
 
 ## The events
 
@@ -32,9 +33,84 @@ not had back, `kmip_pool_idle(pool)` how many are open and unused, and
 `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an
 asynchronous pool. A program reads them when its metrics are collected.
 
+## OpenTelemetry
+
+OpenTelemetry has no library for C, so the adapter uses the one for C++,
+[opentelemetry-cpp](https://github.com/open-telemetry/opentelemetry-cpp), 1.12
+or later. It is a header that has its own source, `kmipkit_otel.h`, beside
+`kmipkit.h`. The library does not depend on it: a program that does not include
+it needs nothing.
+
+A program in C includes the header as any other, and has one file of C++
+(C++17 or later) that compiles the source and is linked with opentelemetry-cpp:
+
+```cpp
+#define KMIPKIT_OTEL_IMPLEMENTATION
+#include <kmipkit_otel.h>
+```
+
+Then, in C:
+
+<!-- c-example: crates/kmipkit-ffi/examples/otel/otel.c#trace -->
+```c
+kmip_otel *telemetry = kmip_otel_new(); /* after the SDK is installed */
+if (telemetry == NULL) {
+    return EXIT_FAILURE;
+}
+kmip_options options = common_options();
+options.trace = kmip_otel_trace;
+options.trace_user = telemetry;
+```
+
+- `kmip_otel_new` uses the global meter and tracer providers. Free what it
+  returns with `kmip_otel_free`, after the clients and pools that have it.
+- To log the trace as well, call `kmip_otel_trace(telemetry, event)` from a
+  trace function of your own.
+- `kmip_otel_observe_pool` and `kmip_otel_observe_async_pool` report the
+  connections of a pool until what they return is freed with
+  `kmip_otel_observation_free`. Free it before the pool. The SDK of
+  opentelemetry-cpp goes on exporting the last numbers of a pool that is not
+  observed any more.
+- opentelemetry-cpp has no way for a library to ask for the buckets of a
+  histogram, and its own are for milliseconds. Give the two histograms buckets
+  in seconds with a view, as [`sdk.cpp`](../../crates/kmipkit-ffi/examples/otel/sdk.cpp)
+  does.
+
+### The parent of a span
+
+The span of a call has as its parent the span that is active where the call is
+made. A call of a client, also one of a pool, has it with nothing more to do.
+
+A request of an asynchronous pool is told in the thread of the pool. For its
+span to have a parent, send it with `kmip_otel_call`, which takes the active
+context along (needs `kmipkit_c` 1.4.0 or later):
+
+<!-- c-example: crates/kmipkit-ffi/examples/otel/otel.c#async -->
+```c
+/* A request of an asynchronous pool: kmip_otel_call takes the active span along. */
+void *call = kmip_otel_call(on_answer, work->answer);
+work->status = kmip_async_query(work->pool, &query, kmip_otel_completion, call, &work->error);
+if (work->status != KMIP_STATUS_OK) {
+    kmip_otel_call_drop(call); /* on_answer is not called */
+}
+```
+
+`on_answer` is called with `work->answer` as the library would call it, with that
+context active, so a request made there has the same parent. For a batch, use
+`kmip_otel_batch_call` and `kmip_otel_batch_completion`. What `kmip_otel_call`
+returns is also the `user` for `kmip_async_pool_cancel`. A request cancelled
+under way is measured too, with `error.type` `CANCELLED`.
+
+A program with a tracing library of its own does the same with `call_user`, the
+last field of `kmip_event`: it is the `user` given with the completion function
+of the request the event is of.
+
+[`examples/otel`](../../crates/kmipkit-ffi/examples/otel/otel.c) has it all, with
+exporters that print.
+
 ## Example
 
-[`telemetry.c`](../../crates/kmipkit-ffi/examples/telemetry.c) counts the
+Without OpenTelemetry, [`telemetry.c`](../../crates/kmipkit-ffi/examples/telemetry.c) counts the
 calls, the failures and the time from the events of a pool, and prints the
 connections in use:
 

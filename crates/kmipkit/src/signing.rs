@@ -135,7 +135,8 @@ impl SigningKey {
     ///
     /// The signature is checked here with the public key before it is given.
     /// One that is not right fails with [`Error::UnexpectedResponse`]: the
-    /// private key is of another pair, or the server signs in another way.
+    /// private key is of another pair, or the server signs in another way. One
+    /// that OpenSSL cannot check fails with [`Error::Key`].
     pub fn sign(
         &self,
         client: &mut Client,
@@ -554,6 +555,18 @@ impl PublicKey {
         let signature = answer.signature_data.ok_or_else(|| {
             Error::UnexpectedResponse("the KMS's Sign has no Signature Data".into())
         })?;
+        self.checked(signature, private_key, scheme, input, algorithm)
+    }
+
+    /// The signature the server gave, if it is one of `input` and this key.
+    fn checked(
+        &self,
+        signature: Vec<u8>,
+        private_key: &str,
+        scheme: Scheme,
+        input: Input<'_>,
+        algorithm: &str,
+    ) -> Result<Vec<u8>, Error> {
         let read = match scheme {
             // DER, which most servers answer with, or R and S as JWS has them.
             Scheme::Ecdsa(_, size) => [fixed(&signature, size), Some(signature)],
@@ -565,20 +578,29 @@ impl PublicKey {
             }
             _ => [Some(signature), None],
         };
-        read.into_iter()
-            .flatten()
-            .find(|signature| self.is_valid(scheme, input, signature).unwrap_or(false))
-            .ok_or_else(|| {
-                Error::UnexpectedResponse(format!(
-                    "the signature the KMS made with the key `{private_key}` is not one of \
-                     {algorithm} of the public key: either they are not of the same pair, or the \
-                     server signs in another way{}",
-                    match input {
-                        Input::Message(_) => "",
-                        Input::Digest(_) => " (some hash the Digested Data again)",
-                    }
-                ))
-            })
+        let mut unchecked = None;
+        for signature in read.into_iter().flatten() {
+            match self.is_valid(scheme, input, &signature) {
+                Ok(true) => return Ok(signature),
+                Ok(false) => {}
+                Err(why) => unchecked = Some(why),
+            }
+        }
+        Err(match unchecked {
+            Some(why) => Error::Key(format!(
+                "the signature the KMS made with the key `{private_key}` could not be checked \
+                 here, and is not given: OpenSSL failed: {why}"
+            )),
+            None => Error::UnexpectedResponse(format!(
+                "the signature the KMS made with the key `{private_key}` is not one of \
+                 {algorithm} of the public key: either they are not of the same pair, or the \
+                 server signs in another way{}",
+                match input {
+                    Input::Message(_) => "",
+                    Input::Digest(_) => " (some hash the Digested Data again)",
+                }
+            )),
+        })
     }
 
     /// Whether `signature`, of ECDSA as R and S, is of `input` and this key.
@@ -603,15 +625,18 @@ impl PublicKey {
                 context.set_rsa_mgf1_md(hash.md())?;
                 context.set_rsa_pss_saltlen(RsaPssSaltlen::DIGEST_LENGTH)?;
             }
-            // What is not of RSA is an error of OpenSSL's, not a `false`.
-            Ok(context.verify(&digest, signature).unwrap_or(false))
+            context.verify(&digest, signature).or_else(not_one)
         };
         match scheme {
             Scheme::Ecdsa(_, size) => {
                 if signature.len() != 2 * size as usize {
                     return Ok(false);
                 }
-                numbers(signature, size)?.verify(&digest, &*self.key.ec_key()?)
+                let mut context = PkeyCtx::new(&self.key)?;
+                context.verify_init()?;
+                context
+                    .verify(&digest, &der(signature, size)?)
+                    .or_else(not_one)
             }
             Scheme::Pkcs1(hash) => rsa(hash, Padding::PKCS1),
             Scheme::Pss(hash) => rsa(hash, Padding::PKCS1_PSS),
@@ -622,18 +647,37 @@ impl PublicKey {
     }
 }
 
+/// What a check of a signature that ended in an error of OpenSSL's says:
+/// `false`, that it is not a signature of the key, or the error, that it could
+/// not be checked. For the PKCS#11 module too.
+///
+/// OpenSSL says that a signature is not one (another padding, a number over the
+/// order) with an error of the code that read it, and since 3.5 with one of its
+/// own for every signature that is wrong.
+#[doc(hidden)]
+pub fn not_one(why: ErrorStack) -> Result<bool, ErrorStack> {
+    // `ERR_LIB_*` of openssl/err.h: BN, RSA, ASN1, EC and ECDSA; and EVP, with
+    // `EVP_R_PROVIDER_SIGNATURE_FAILURE`.
+    const OF_THE_SIGNATURE: [i32; 5] = [3, 4, 13, 16, 42];
+    const WRONG: (i32, i32) = (6, 234);
+    let all = why.errors();
+    let of_it = |error: &openssl::error::Error| OF_THE_SIGNATURE.contains(&error.library_code());
+    let wrong =
+        |error: &openssl::error::Error| (error.library_code(), error.reason_code()) == WRONG;
+    match all.iter().any(of_it) || (!all.is_empty() && all.iter().all(wrong)) {
+        true => Ok(false),
+        false => Err(why),
+    }
+}
+
 pub(crate) fn crypto(error: &ErrorStack) -> Error {
     Error::Key(format!("OpenSSL failed: {error}"))
 }
 
-/// R and S, each of `size` bytes.
-fn numbers(both: &[u8], size: i32) -> Result<EcdsaSig, ErrorStack> {
-    let (r, s) = both.split_at(size as usize);
-    EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)
-}
-
+/// R and S, each of `size` bytes, in DER.
 fn der(both: &[u8], size: i32) -> Result<Vec<u8>, ErrorStack> {
-    numbers(both, size)?.to_der()
+    let (r, s) = both.split_at(size as usize);
+    EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)?.to_der()
 }
 
 /// A key whose public half is a string of bytes, which JOSE writes as it is.
@@ -735,5 +779,118 @@ mod tests {
         let der = [&[0x30, 0x27, 2, 0x22, 1, 0][..], &high, &[2, 1, 5]].concat();
         assert_eq!(fixed(&der, 32), None);
         assert_eq!(fixed(&[7; 64], 32), None);
+    }
+
+    /// What OpenSSL cannot check is not said to be the fault of the server.
+    #[test]
+    fn a_signature_that_cannot_be_checked_is_not_a_wrong_one() {
+        // A provider that failed and did not say why.
+        assert!(not_one(ErrorStack::get()).is_err());
+        let checked = |public: &[u8], scheme, size| {
+            let key = PublicKey::of_info(public).unwrap();
+            let why = key.checked(
+                vec![1; size],
+                "key-1",
+                scheme,
+                Input::Digest(&[7; 32]),
+                "any",
+            );
+            why.unwrap_err()
+        };
+        // The FIPS provider has no X25519.
+        if let Ok(other) = PKey::generate_x25519() {
+            let why = checked(
+                &other.public_key_to_der().unwrap(),
+                Scheme::Ecdsa(Hash::Sha256, 32),
+                64,
+            );
+            assert!(matches!(&why, Error::Key(text) if text.contains("could not be checked here")));
+        }
+
+        let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+        let ec = openssl::ec::EcKey::generate(&group).unwrap();
+        let rsa = openssl::rsa::Rsa::generate(2048).unwrap();
+        for (public, scheme, size) in [
+            (
+                ec.public_key_to_der().unwrap(),
+                Scheme::Ecdsa(Hash::Sha256, 32),
+                64,
+            ),
+            (
+                rsa.public_key_to_der().unwrap(),
+                Scheme::Pkcs1(Hash::Sha256),
+                256,
+            ),
+            (
+                rsa.public_key_to_der().unwrap(),
+                Scheme::Pss(Hash::Sha256),
+                256,
+            ),
+            // As no RSA key signs.
+            (
+                rsa.public_key_to_der().unwrap(),
+                Scheme::Pss(Hash::Sha256),
+                300,
+            ),
+        ] {
+            let why = checked(&public, scheme, size);
+            assert!(matches!(why, Error::UnexpectedResponse(_)), "{why}");
+        }
+    }
+
+    /// ECDSA is checked by the provider of OpenSSL in use, and answers what
+    /// the function before it, which goes round the providers, does: `false`,
+    /// and no error, for numbers that no signature has.
+    #[test]
+    #[expect(clippy::disallowed_methods, reason = "the function to compare with")]
+    fn a_signature_of_a_curve_that_is_not_one_is_false() {
+        for (curve, size) in [
+            (Nid::X9_62_PRIME256V1, 32),
+            (Nid::SECP384R1, 48),
+            (Nid::SECP521R1, 66),
+        ] {
+            let group = EcGroup::from_curve_name(curve).unwrap();
+            let private = PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap();
+            let key = PublicKey::of_info(&private.public_key_to_der().unwrap()).unwrap();
+            let mut context = BigNumContext::new().unwrap();
+            let mut order = BigNum::new().unwrap();
+            group.order(&mut order, &mut context).unwrap();
+            let order = order.to_vec_padded(size).unwrap();
+            let zero = vec![0; order.len()];
+            let most = vec![0xff; order.len()];
+            // Empty, shorter than the curve, and longer: that one is cut.
+            for length in [0, 1, 20, 32, 48, 64, 100] {
+                let digest = vec![0xa5; length];
+                let mut signing = PkeyCtx::new(&private).unwrap();
+                signing.sign_init().unwrap();
+                let mut signature = Vec::new();
+                signing.sign_to_vec(&digest, &mut signature).unwrap();
+                let signature = fixed(&signature, size).unwrap();
+                let (r, s) = signature.split_at(order.len());
+                for (r, s, expected) in [
+                    (r, s, true),
+                    (s, r, false),
+                    (&zero[..], s, false),
+                    (r, &zero[..], false),
+                    (&zero[..], &zero[..], false),
+                    (&order[..], s, false),
+                    (r, &order[..], false),
+                    (&most[..], s, false),
+                    (r, &most[..], false),
+                ] {
+                    let both = [r, s].concat();
+                    let answer = key.is_valid(
+                        Scheme::Ecdsa(Hash::Sha256, size),
+                        Input::Digest(&digest),
+                        &both,
+                    );
+                    assert_eq!(answer.unwrap(), expected, "{curve:?} {length} {both:x?}");
+                    let before = EcdsaSig::from_der(&der(&both, size).unwrap())
+                        .unwrap()
+                        .verify(&digest, &key.key.ec_key().unwrap());
+                    assert_eq!(before.unwrap(), expected, "{curve:?} {length} {both:x?}");
+                }
+            }
+        }
     }
 }

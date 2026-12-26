@@ -100,6 +100,14 @@ public sealed unsafe class JwsKey
         }
     }
 
+    /// <inheritdoc cref="Sign(Client, string, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="signingInput"/> is null: what is missing is not empty.</exception>
+    public byte[] Sign(Client client, string privateKey, byte[] signingInput)
+    {
+        ArgumentNullException.ThrowIfNull(signingInput);
+        return Sign(client, privateKey, signingInput.AsSpan());
+    }
+
     /// <summary>
     /// The JWK Set (RFC 7517), <c>{"keys":[...]}</c>, a program answers with at the address its verifiers read: the key
     /// that signs, the one that will and those whose tokens have not expired. The same one twice is there once. It has

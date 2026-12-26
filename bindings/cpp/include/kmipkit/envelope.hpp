@@ -78,8 +78,8 @@ public:
     Envelope& segment_size(std::uint32_t bytes);
     /// Seals up to `messages` messages with one data key, within `time` and up to the bytes of
     /// `reuse_data_key_bytes`. Off by default; zero for either turns it off, and more than 2^32
-    /// messages count as 2^32. A KMS key revoked still seals until the time passes, or
-    /// `clear_data_keys`.
+    /// messages count as 2^32; a negative time is an `InvalidArgumentError` (from 1.4.0 on). A
+    /// KMS key revoked still seals until the time passes, or `clear_data_keys`.
     Envelope& reuse_data_key(std::uint64_t messages, std::chrono::milliseconds time);
     /// How many bytes of data a data key reused by `reuse_data_key` seals: 1 GiB by default, and
     /// more than 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the
@@ -87,9 +87,9 @@ public:
     /// or later.
     Envelope& reuse_data_key_bytes(std::uint64_t bytes);
     /// Keeps up to `entries` data keys the KMS opened, each for at most `time`. Off by default;
-    /// zero for either turns it off. A KMS key revoked, or a permission withdrawn, still opens
-    /// until the time passes, or `clear_data_keys`; and the keys kept open for every client the
-    /// envelope is used with.
+    /// zero for either turns it off, and a negative time is an `InvalidArgumentError` (from 1.4.0
+    /// on). A KMS key revoked, or a permission withdrawn, still opens until the time passes, or
+    /// `clear_data_keys`; and the keys kept open for every client the envelope is used with.
     Envelope& cache_data_keys(std::size_t entries, std::chrono::milliseconds time);
     /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
     /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
@@ -109,7 +109,7 @@ public:
         Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const;
 
     /// Seals what `in` gives until its end to `out`, a segment at a time. What a stream
-    /// throws, or a stream that fails, makes this throw.
+    /// throws, or a stream that fails (a file that did not open), makes this throw.
     void seal_stream(Client& client, std::istream& in, std::ostream& out,
         std::string_view context) const;
     /// Opens what `in` gives to `out`, a segment at a time. **Bytes are written to `out`
@@ -145,7 +145,8 @@ public:
 
 private:
     friend class BlindIndex;
-    std::unique_ptr<detail::EnvelopeState> state_;
+    /// Shared with the calls running: one of their functions may destroy the envelope.
+    std::shared_ptr<detail::EnvelopeState> state_;
 };
 
 /// Finds a row by the exact value of an encrypted column (`kmip_blind_index` in C): a second

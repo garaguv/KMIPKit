@@ -8,7 +8,7 @@ mod certificates;
 mod fake;
 mod servers;
 
-use std::net::TcpListener;
+use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -19,6 +19,7 @@ use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::transport::Encoding;
+use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, ErrorKind, Version};
 use servers::{Reply, Server, serve, serve_https, serve_talkative, serve_text};
 
@@ -29,10 +30,12 @@ fn builder(certificates: &Certificates, server: &Server) -> ClientBuilder {
         .version(Version::V2_1)
 }
 
-/// A port nothing listens on.
-fn free_port() -> u16 {
+/// A port nothing listens on, and what holds it, so that the server of
+/// another test does not get it: it is that of the other end of a connection.
+fn closed_port() -> (u16, (TcpListener, TcpStream)) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    listener.local_addr().unwrap().port()
+    let other = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    (other.local_addr().unwrap().port(), (listener, other))
 }
 
 /// Creates, fetches and destroys a key.
@@ -151,6 +154,29 @@ async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     let opened = client.decrypt(key.clone(), again).send().await.unwrap();
     assert_eq!(opened.data.unwrap().to_vec(), b"secret");
     client.destroy(key).send().await.unwrap();
+}
+
+#[tokio::test]
+async fn a_field_of_a_vendor_goes_in_one_request_of_a_batch() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server)
+        .connect_async()
+        .await
+        .unwrap();
+    let create = client.create_aes_key(256).into_request();
+    let field = Ttlv::new(TagId::new(0x54_FFFF).unwrap(), Value::Integer(7));
+    let mut batch = client.batch();
+    let first = batch.add(&create).unwrap();
+    let second = batch.add(&create).unwrap();
+    batch.extensions(&second, vec![field.clone()]).unwrap();
+    let results = batch.send().await.unwrap();
+    results.get(&first).unwrap();
+    // The server of the tests has no such field.
+    assert!(matches!(results.get(&second), Err(Error::Server { .. })));
+    let state = server.state.lock().unwrap();
+    let sent = &state.received.last().unwrap().batch_items;
+    assert_eq!(sent[1].payload, [&sent[0].payload[..], &[field]].concat());
 }
 
 #[tokio::test]
@@ -347,9 +373,10 @@ async fn retrying_waits_without_blocking() {
 
 #[tokio::test]
 async fn nothing_is_repeated_when_the_server_is_gone() {
+    let (port, _held) = closed_port();
     let certificates = Certificates::new();
     let error = Client::builder("localhost")
-        .port(free_port())
+        .port(port)
         .tls(certificates.config())
         .connect_async()
         .await
@@ -420,6 +447,20 @@ async fn no_server_listens_on_port_0() {
 }
 
 #[tokio::test]
+async fn a_timeout_of_zero_is_refused_when_connecting() {
+    let certificates = Certificates::new();
+    let error = Client::builder("localhost")
+        .port(1)
+        .tls(certificates.config())
+        .timeout(Some(Duration::ZERO))
+        .connect_async()
+        .await
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");
+    assert!(error.to_string().contains("timeout is zero"), "{error}");
+}
+
+#[tokio::test]
 async fn a_connection_can_be_opened_and_closed_for_each_request() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
@@ -431,6 +472,8 @@ async fn a_connection_can_be_opened_and_closed_for_each_request() {
         .connect_async()
         .await
         .unwrap();
+    // No connection is open: what TLS agreed on is that of the one closed.
+    assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
 
     let created = client.create_aes_key(256).send().await.unwrap();
     client.get(&created.unique_identifier).send().await.unwrap();
@@ -492,9 +535,10 @@ async fn a_pool_shares_its_connections_between_tasks() {
 
 #[tokio::test]
 async fn a_pool_that_cannot_connect_says_so_and_recovers() {
+    let (port, _held) = closed_port();
     let certificates = Certificates::new();
     let pool = Client::builder("localhost")
-        .port(free_port())
+        .port(port)
         .tls(certificates.config())
         .version(Version::V2_1)
         .pool_async(1);
@@ -870,6 +914,89 @@ async fn a_cancelled_call_does_not_give_its_answer_to_the_next_one() {
     let lost = client.get(&b).send().await.unwrap_err();
     assert!(lost.nothing_was_sent(), "{lost:?}");
     assert!(lost.to_string().contains("cannot open another"), "{lost}");
+}
+
+#[tokio::test]
+async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
+    let certificates = Certificates::new();
+    let slow = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let port = serve_slow(&certificates, Arc::clone(&slow));
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&events);
+    let pool = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .trace(move |event| {
+            if matches!(event, Event::Call { .. } | Event::Cancelled { .. }) {
+                log.lock().unwrap().push(event.clone());
+            }
+        })
+        .pool_async(1);
+
+    let mut client = pool.get().await.unwrap();
+    let id = client.create_aes_key(256).send().await.unwrap();
+    let id = id.unique_identifier;
+    slow.store(true, Ordering::SeqCst);
+    let call = client.get(&id).send();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), call)
+            .await
+            .is_err()
+    );
+    let request = client.get(&id).into_request();
+    let mut batch = client.batch();
+    batch.add(&request).unwrap();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), batch.send())
+            .await
+            .is_err()
+    );
+    slow.store(false, Ordering::SeqCst);
+    drop(client);
+    // A future dropped while it waits for a connection made no call.
+    let held = pool.get().await.unwrap();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), pool.get())
+            .await
+            .is_err()
+    );
+    drop(held);
+    pool.get().await.unwrap().get(&id).send().await.unwrap();
+
+    let events = events.lock().unwrap();
+    let told: Vec<String> = events
+        .iter()
+        .map(|event| match event {
+            Event::Call {
+                operation, error, ..
+            } => format!("call {operation} {error:?}"),
+            Event::Cancelled {
+                operation,
+                duration,
+            } => {
+                assert!(*duration >= Duration::from_millis(50), "{duration:?}");
+                assert!(*duration < Duration::from_secs(5), "{duration:?}");
+                format!("cancelled {operation}")
+            }
+            other => format!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        told,
+        [
+            "call Create None",
+            "cancelled Get",
+            "cancelled Batch",
+            "call Get None"
+        ]
+    );
+    assert!(
+        events[1].to_string().starts_with("kmip: call Get took ")
+            && events[1].to_string().ends_with(": CANCELLED"),
+        "{}",
+        events[1]
+    );
 }
 
 /// What `an_exchange_timeout_bounds_a_server_that_trickles` checks of the

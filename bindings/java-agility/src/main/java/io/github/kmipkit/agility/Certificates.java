@@ -78,7 +78,7 @@ public final class Certificates {
         return Steps.start(sender, false, (arena, out) ->
             Native.check(arena, error -> (int) Native.CERTIFICATES_START.invokeExact(
                 within.toSeconds(), size, sender.version(), out, error)))
-            .thenApply(done -> CertificateInventory.of(done.jsonText()));
+            .then(done -> CertificateInventory.of(done.jsonText()));
     }
 
     /**
@@ -119,8 +119,8 @@ public final class Certificates {
 
     /**
      * {@link #renew(Client, String, RenewOptions)} over the connections of
-     * {@code pool}: no thread waits. Cancelling what it returns does not stop
-     * the renewal, which goes on to its end.
+     * {@code pool}: no thread waits. To cancel what it returns stops the
+     * renewal as in {@link Guard#rotateAsync}.
      *
      * @param pool the asynchronous pool
      * @param certificate the identifier of the certificate
@@ -150,6 +150,6 @@ public final class Certificates {
             }
             Native.check(arena, error -> (int) Native.RENEWAL_START.invokeExact(
                 renewal, sender.version(), out, error));
-        }).thenApply(done -> Renewed.of(done.json()));
+        }).then(done -> Renewed.of(done.json()));
     }
 }

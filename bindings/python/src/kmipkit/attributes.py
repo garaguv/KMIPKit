@@ -29,6 +29,7 @@ from ctypes import c_int32, c_int64, c_uint32
 from typing import Any, NoReturn
 
 from . import _library
+from ._attributes import StandardAttributes
 from ._values import flag, number
 from .constants import Tag
 from .item import Item, _call_with_bytes, _shown, _tag, _take_string, _text
@@ -38,7 +39,7 @@ def _lib() -> Any:
     return _library.lib()
 
 
-class Attributes:
+class Attributes(StandardAttributes):
     """A list of attributes; each method that adds one returns the list."""
 
     __slots__ = ("__weakref__", "_as_they_are", "_finalizer", "_handle", "_lock")
@@ -59,6 +60,9 @@ class Attributes:
         for item in items:
             self.add_item(item)
 
+    def _list(self) -> Attributes:
+        return self
+
     def __reduce__(self) -> NoReturn:
         """Refuses: a pickled list would be the address of this one's
         native object, which means nothing once this one is gone or in
@@ -78,12 +82,12 @@ class Attributes:
                 raise ValueError("an attribute of the response could not be copied")
         return attributes
 
-    def _add(self, tag: int, add: Callable[[int], bool]) -> Attributes:
+    def _add(self, tag: int, add: Callable[[int], bool], why: str = "is not a tag") -> Attributes:
         """Calls `add`, a function of the library, with the handle."""
         with self._lock:
             added = add(self._handle)
         if not added:
-            raise ValueError(f"{tag:#08x} is not a tag")
+            raise ValueError(f"{tag:#08x} {why}")
         return self
 
     def add_integer(self, tag: int, value: int) -> Attributes:
@@ -195,7 +199,9 @@ class Attributes:
         if not isinstance(item, Item):
             raise TypeError(f"an attribute is an Item, not {type(item).__name__}")
         return self._add(
-            item.tag, lambda attributes: _lib().kmip_attributes_add_item(attributes, item._copied())
+            item.tag,
+            lambda attributes: _lib().kmip_attributes_add_item(attributes, item._copied()),
+            "is nested too deep",
         )
 
     def add_raw(self, item: Item) -> Attributes:
@@ -208,6 +214,7 @@ class Attributes:
             self._add(
                 item.tag,
                 lambda attributes: _lib().kmip_attributes_add_raw(attributes, item._copied()),
+                "is nested too deep",
             )
             self._as_they_are.append(len(self) - 1)
         return self

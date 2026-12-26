@@ -119,8 +119,10 @@ pub unsafe extern "C" fn kmip_profile_identify(
         // that reads it is taken.
         let mut information = None;
         let mut failure = None;
+        let item = item::given(answer.server_information)
+            .map_err(|failure| failure.at("server_information"))?;
         for version in Version::ALL.into_iter().rev() {
-            let Some(item) = item::borrowed(answer.server_information) else {
+            let Some(item) = item else {
                 break;
             };
             match ServerInformation::decode(item, Tag::ServerInformation, version) {
@@ -133,7 +135,7 @@ pub unsafe extern "C" fn kmip_profile_identify(
             }
         }
         if let Some(failure) = failure {
-            return Err(Failure::argument(format!("server_information: {failure}")));
+            return Err(Failure::detailed(&failure).at("server_information"));
         }
         let rust = QueryResponse {
             vendor_identification,

@@ -42,7 +42,7 @@ it:
 | **A server that is hostile, compromised or just wrong**, sending anything at all | Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](stack.md)), an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](#how-it-is-fuzzed) looks for the exceptions. | It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say "destroyed" and keep it. Trust in the server is the premise of KMIP. |
 | **Someone who gets the process's memory later**: a core dump, swap, a bug elsewhere that reads freed memory | Keys, passwords, plaintext and whole messages are overwritten with zeros when dropped ([secrets.md](../secrets.md)). | It does not protect a running process from someone who can read its memory. OpenSSL's buffers, the JSON and XML parsers' copies and the copies the application makes are outside its control; [secrets.md](../secrets.md#what-is-not-erased) lists them. |
 | **Secrets leaking through logs and error messages** | The library writes to no log, file or standard stream unless it is told to: its logs are off by default, turned on by the program or by `KMIPKIT_LOG`, and leave out every secret (a test in each language runs a key's whole life at `trace` and looks for each secret as text, hexadecimal and base64); `KMIPKIT_LOG_FILE` is created readable by its owner only. The `Debug` output of keys and credentials shows `<redacted>`. Traces and previews hide every byte string and big integer, and passwords ([diagnostics.md](../diagnostics.md#what-a-trace-never-shows)). | Names and identifiers of objects, and host names, do appear in traces and logs. A response's raw message (`raw_ttlv`...) is the message, key included: it is erased when dropped, and it is the program's to keep out of logs. |
-| **A request performed twice** because a connection dropped | A request is sent again only if it only reads, or if the connection failed while opening, when nothing had been sent ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)). | |
+| **A request performed twice** because a connection dropped | A request is sent again only if it only reads, if the program named its operation in `Retry` (`also`), or if the connection failed while opening, when nothing had been sent ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)). | |
 | **An incoming connection from anyone**, when the program listens for server-to-client requests | The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`. | |
 
 Outside what the library defends: the security of the KMIP server; a
@@ -157,8 +157,8 @@ risk, with the figures of the first:
 
 - It adds no behaviour. Each of its functions converts what C gives into
   the Rust types, calls the library and converts the answer back
-  ([decision 0019](../decisions/0019-the-c-abi.md)). About 16,600 lines
-  of code, blank lines, comments and tests left out; 6,600 of them, in
+  ([decision 0019](../decisions/0019-the-c-abi.md)). About 24,000 lines
+  of code, blank lines, comments and tests left out; 9,800 of them, in
   `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`.
 - The contract is short and stated once, at the top of the header: who
   owns what and for how long ([c-abi.md](../c-abi.md)).
@@ -329,10 +329,11 @@ request into `main` must pass the check of the branch model
   Registry is not made yet
   ([the key](../releases.md#a-signature-from-maven-central),
   [supply chain](supply-chain.md#known-gaps)).
-- FIPS validation. Built from source, the library uses whatever OpenSSL
-  the system has; with OpenSSL's FIPS provider it has not been tested. The
+- FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that
+  can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on
+  Linux; sealing an envelope is not an approved service ([FIPS 140](../fips.md)). The
   OpenSSL [built into files of a
-  release](../releases.md#openssl-in-the-prebuilt-libraries) has no FIPS
+  release](../releases.md#openssl-in-the-prebuilt-libraries) brings no FIPS
   provider.
 - Memory protection beyond erasing: no `mlock`, no guard pages.
 - Envelope encryption has not been reviewed by anyone outside the project,

@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <exception>
 #include <memory>
-#include <type_traits>
 #include <utility>
 
 #include "detail/access.hpp"
@@ -29,7 +28,8 @@ namespace detail {
 namespace {
 
 extern "C" void kmipkit_agility_cpp_finding(void* user, const kmip_agility_finding* found) {
-    Slot<Finding>::tell(user, [&] { return finding_of(*found); });
+    Slot<Finding>::tell(
+        user, [&] { return finding_of(*found); }, "a listener of findings failed; the request goes on");
 }
 
 Verdict decide(const GuardState& state, const Item& message) {
@@ -348,21 +348,6 @@ Created created(const CreateKeyPairResponse& response) {
         made(response.private_key_unique_identifier), made(response.public_key_unique_identifier)};
 }
 
-/// The same from the payload of the answer to a `Request`.
-template <typename Request>
-Created created_of(const Item& payload) {
-    const auto id = [&](Tag tag) {
-        const Item* field = payload.child(tag);
-        const auto identifier = field != nullptr ? field->as_text() : std::nullopt;
-        return made(Id::of(std::string(identifier.value_or(""))));
-    };
-    if constexpr (std::is_same_v<Request, CreateRequest>) {
-        return Created{id(Tag::UniqueIdentifier), std::nullopt};
-    } else {
-        return Created{id(Tag::PrivateKeyUniqueIdentifier), id(Tag::PublicKeyUniqueIdentifier)};
-    }
-}
-
 } // namespace
 
 Created Guard::create_key(
@@ -377,25 +362,25 @@ Created Guard::create_key(
 
 std::future<Created> Guard::create_key_async(
     AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
-    auto promise = std::make_shared<std::promise<Created>>();
-    auto future = promise->get_future();
-    std::visit(
-        [&]<typename Request>(const Request& request) {
-            // The typed answer is read from the payload: no other call of the pool gives it to a
-            // function.
-            pool.send_raw_then(
-                request, {}, detail::before(stop),
-                [promise](Item payload) {
-                    try {
-                        promise->set_value(created_of<Request>(payload));
-                    } catch (...) {
-                        promise->set_exception(std::current_exception());
-                    }
-                },
-                [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
-        },
-        key_request(recipe, name, pool.version()));
-    return future;
+    return detail::later([&] {
+        auto promise = std::make_shared<std::promise<Created>>();
+        auto future = promise->get_future();
+        std::visit(
+            [&](const auto& request) {
+                pool.send_then(
+                    request, {}, detail::before(stop),
+                    [promise](const auto& response) {
+                        try {
+                            promise->set_value(created(response));
+                        } catch (...) {
+                            promise->set_exception(std::current_exception());
+                        }
+                    },
+                    [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
+            },
+            key_request(recipe, name, pool.version()));
+        return future;
+    });
 }
 
 namespace {
@@ -503,7 +488,9 @@ std::string Guard::key(Client& client, std::string_view name) const {
 
 std::future<std::string> Guard::key_async(
     AsyncPool& pool, std::string_view name, std::stop_token stop) const {
-    return key_by(state_, detail::Later{pool, std::move(stop)}, name);
+    return detail::later([&] {
+        return key_by(state_, detail::Later{pool, std::move(stop)}, name);
+    });
 }
 
 Rotated Guard::rotate(
@@ -515,7 +502,9 @@ Rotated Guard::rotate(
 std::future<Rotated> Guard::rotate_async(
     AsyncPool& pool, std::string_view recipe, std::string_view name,
     std::optional<std::chrono::seconds> offset, std::stop_token stop) const {
-    return rotate_by(state_, detail::Later{pool, std::move(stop)}, recipe, name, offset);
+    return detail::later([&] {
+        return rotate_by(state_, detail::Later{pool, std::move(stop)}, recipe, name, offset);
+    });
 }
 
 std::optional<Rotated> Guard::rotate_if_due(
@@ -529,9 +518,11 @@ std::optional<Rotated> Guard::rotate_if_due(
 std::future<std::optional<Rotated>> Guard::rotate_if_due_async(
     AsyncPool& pool, std::string_view recipe, std::string_view name,
     std::optional<std::chrono::seconds> offset, std::stop_token stop) const {
-    return detail::replace(
-        state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_ROTATE_IF_DUE, recipe,
-        name, offset, detail::replaced);
+    return detail::later([&] {
+        return detail::replace(
+            state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_ROTATE_IF_DUE, recipe,
+            name, offset, detail::replaced);
+    });
 }
 
 Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
@@ -540,7 +531,9 @@ Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
 
 std::future<Inventory> Guard::inventory_async(
     AsyncPool& pool, std::uint32_t page_size, std::stop_token stop) const {
-    return inventory_by(state_, detail::Later{pool, std::move(stop)}, page_size);
+    return detail::later([&] {
+        return inventory_by(state_, detail::Later{pool, std::move(stop)}, page_size);
+    });
 }
 
 namespace {
@@ -577,9 +570,11 @@ std::optional<Rotated> Guard::migrate(
 
 std::future<std::optional<Rotated>> Guard::migrate_async(
     AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
-    return detail::replace(
-        state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_MIGRATE, recipe, name,
-        std::nullopt, detail::replaced);
+    return detail::later([&] {
+        return detail::replace(
+            state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_MIGRATE, recipe, name,
+            std::nullopt, detail::replaced);
+    });
 }
 
 std::optional<Encrypted> Guard::reencrypt(
@@ -591,8 +586,10 @@ std::optional<Encrypted> Guard::reencrypt(
 std::future<std::optional<Encrypted>> Guard::reencrypt_async(
     AsyncPool& pool, std::string_view recipe, std::string_view name, const Encrypted& data,
     const ReencryptOptions& options, std::stop_token stop) const {
-    return reencrypt_by(
-        state_, detail::Later{pool, std::move(stop)}, recipe, name, data, options);
+    return detail::later([&] {
+        return reencrypt_by(
+            state_, detail::Later{pool, std::move(stop)}, recipe, name, data, options);
+    });
 }
 
 std::array<KeySignature, 2> Guard::sign_dual(
@@ -604,7 +601,9 @@ std::array<KeySignature, 2> Guard::sign_dual(
 std::future<std::array<KeySignature, 2>> Guard::sign_dual_async(
     AsyncPool& pool, const std::array<SignWith, 2>& keys, std::span<const std::uint8_t> data,
     std::stop_token stop) const {
-    return sign_dual_by(state_, detail::Later{pool, std::move(stop)}, keys, data);
+    return detail::later([&] {
+        return sign_dual_by(state_, detail::Later{pool, std::move(stop)}, keys, data);
+    });
 }
 
 std::array<SignatureCheck, 2> Guard::verify_dual(
@@ -617,8 +616,10 @@ std::future<std::array<SignatureCheck, 2>> Guard::verify_dual_async(
     AsyncPool& pool, std::span<const std::uint8_t> data,
     const std::array<KeySignature, 2>& signatures, const VerifyOptions& options,
     std::stop_token stop) const {
-    return verify_dual_by(
-        state_, detail::Later{pool, std::move(stop)}, data, signatures, options);
+    return detail::later([&] {
+        return verify_dual_by(
+            state_, detail::Later{pool, std::move(stop)}, data, signatures, options);
+    });
 }
 
 } // namespace kmipkit::agility

@@ -93,6 +93,8 @@ type CentralOptions struct {
 // until Close.
 type CentralServer struct {
 	owned[*C.kmip_agility_central]
+	address string
+	port    uint16
 }
 
 // StartCentral starts a central server. It fails if the folder or its
@@ -106,6 +108,13 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		return nil, &Error{Kind: StatusConfiguration,
 			Message: "the kmipkit_agility_c library is older than MinimumTLSVersion, CipherList, " +
 				"CipherSuites and MessageTimeout of a central server, and would ignore them: use 1.1.0 or later"}
+	}
+	// It would start without the authorities, or the passphrase, it was given.
+	if (len(options.CertificatePEM) != 0 || len(options.KeyPEM) != 0 || len(options.PKCS12) != 0 ||
+		options.PKCS12Password != "" || options.KeyPassphrase != "" || len(options.CAPEM) != 0) && !from110() {
+		return nil, &Error{Kind: StatusConfiguration,
+			Message: "the kmipkit_agility_c library is older than CertificatePEM, KeyPEM, PKCS12, PKCS12Password, " +
+				"KeyPassphrase and CAPEM of a central server, and would ignore them: use 1.3.0 or later"}
 	}
 	handshakes, err := count("Handshakes", options.Handshakes)
 	if err != nil {
@@ -165,30 +174,19 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	}); err != nil {
 		return nil, err
 	}
-	s := &CentralServer{}
+	s := &CentralServer{
+		address: C.GoString(C.kmip_agility_central_address(out)),
+		port:    uint16(C.kmip_agility_central_port(out)),
+	}
 	own(s, &s.owned, out, func(q *C.kmip_agility_central) { C.kmip_agility_central_free(q) })
 	return s, nil
 }
 
-// Address is where it listens, as host:port.
-func (s *CentralServer) Address() string {
-	pointer, err := s.get()
-	if err != nil {
-		return ""
-	}
-	defer s.done()
-	return C.GoString(C.kmip_agility_central_address(pointer))
-}
+// Address is where it listens, as host:port; once closed, where it did.
+func (s *CentralServer) Address() string { return s.address }
 
-// Port is the port it listens on.
-func (s *CentralServer) Port() uint16 {
-	pointer, err := s.get()
-	if err != nil {
-		return 0
-	}
-	defer s.done()
-	return uint16(C.kmip_agility_central_port(pointer))
-}
+// Port is the port it listens on; once closed, the one it had.
+func (s *CentralServer) Port() uint16 { return s.port }
 
 // Refresh reads the folder now, as it does every Every, and pushes what
 // changed: the names of the policies it pushed.
@@ -205,6 +203,40 @@ func (s *CentralServer) Refresh() ([]string, error) {
 		return nil, err
 	}
 	return listOf(out), nil
+}
+
+// PublishedPolicy is a policy a central server gives (CentralServer.Policies).
+type PublishedPolicy struct {
+	// Name is the name of the policy.
+	Name string
+	// UniqueIdentifier is that of the version it gives: the Object of a
+	// Delivery.
+	UniqueIdentifier string
+}
+
+// Policies are those it gives, by name, the deprecated ones too. From 1.3.0
+// on, with kmipkit_agility_c 1.3.0 or later.
+func (s *CentralServer) Policies() ([]PublishedPolicy, error) {
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return nil, before130()
+	}
+	pointer, err := s.get()
+	if err != nil {
+		return nil, err
+	}
+	defer s.done()
+	var named, versions *C.kmip_agility_strings
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_central_policies(pointer, &named, &versions, e)
+	}); err != nil {
+		return nil, err
+	}
+	names, identifiers := listOf(named), listOf(versions)
+	policies := make([]PublishedPolicy, len(names))
+	for index, name := range names {
+		policies[index] = PublishedPolicy{name, identifiers[index]}
+	}
+	return policies, nil
 }
 
 // Status is what it publishes and who is connected, in JSON, as its
@@ -318,7 +350,7 @@ func Validate(folder, clients string, keys []*TrustedKey, state string) ([]strin
 	defer free()
 	var texts cstrings
 	defer texts.free()
-	cFolder, cClients, cState := texts.of(folder), texts.of(clients), texts.of(state)
+	cFolder, cClients, cState := texts.text(folder), texts.of(clients), texts.of(state)
 	if texts.err != nil {
 		return nil, texts.err
 	}
@@ -355,7 +387,7 @@ func mark(folder, name string, signing *SigningKey, restore bool) (string, error
 	}
 	var texts cstrings
 	defer texts.free()
-	cFolder, cName := texts.of(folder), texts.of(name)
+	cFolder, cName := texts.text(folder), texts.text(name)
 	if texts.err != nil {
 		return "", texts.err
 	}

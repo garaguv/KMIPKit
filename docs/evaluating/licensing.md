@@ -171,8 +171,8 @@ The facts, checked in the code:
 
 - **KMIPKit implements no cryptographic algorithm.** There is no cipher,
   hash, signature, key derivation or random number generator written in its
-  source: each is OpenSSL's. `grep -rn "openssl::" crates/kmipkit/src`
-  lists every use of cryptographic code.
+  source: each is OpenSSL's. `grep -rn "openssl::" crates/*/src`
+  lists every use of cryptographic code of the crates.
 - **What the library calls OpenSSL for**, on the program's own machine:
   - TLS 1.2 and 1.3 connections (as a client, and as a server only in the
     optional listener), and reading X.509 certificates, private keys and
@@ -199,7 +199,9 @@ The facts, checked in the code:
 - **Other packages compute too**, with OpenSSL as well:
   [crypto-agility](../agility.md) signs and verifies policies and hashes
   them; the [PKCS#11 module](../pkcs11.md) hashes and verifies signatures;
-  the [command line](../cli.md) seals and opens files with the envelope.
+  the [command line](../cli.md) seals and opens files with the envelope. The
+  Java and C# packages hash with Java and .NET a message of more than 1 MiB that
+  they [sign with a key of the KMS](../platform-keys.md).
 - **Key material passes through it.** A program can ask the server for a
   key (*Get*, *Export*) or send it one (*Register*, *Import*). The library
   then holds that key in memory for as long as the program keeps it

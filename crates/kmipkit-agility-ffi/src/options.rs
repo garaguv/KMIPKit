@@ -10,10 +10,11 @@ use std::ffi::{c_char, c_void};
 use std::time::Duration;
 
 use kmipkit::client::{
-    ClientBuilder, Connection, EnumerationNames, ExtensionNames, IdentifierCheck, JsonDateTimes,
-    JsonNumbers, MaskNames, Negotiation, Retry, Settings, StructureTypes, TagNames, TextReading,
-    UnreadableAttributes, XmlNamespace,
+    ClientBuilder, Connection, EnumerationNames, ExtensionNames, HeaderFields, IdentifierCheck,
+    JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Retry, Settings, StructureTypes, TagNames,
+    TextReading, TimeStamp, UnreadableAttributes, XmlNamespace,
 };
+use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::{Enumeration, Operation, Tag};
 use kmipkit::transport::Encoding;
@@ -66,6 +67,19 @@ pub struct kmip_vendor {
     pub major: u16,
     pub minor: u16,
     pub patch: u16,
+}
+
+/// The core's `kmip_header_fields`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct kmip_header_fields {
+    pub size: usize,
+    pub maximum_response_size: i32,
+    pub attestation_capable: *const bool,
+    pub attestation_types: kmip_list<u32>,
+    pub server_correlation_value: *const c_char,
+    pub time_stamp: u32,
+    pub time_stamp_at: i64,
 }
 
 /// The core's `kmip_options`.
@@ -127,6 +141,7 @@ pub struct kmip_options {
     pub request_hook_user: *mut c_void,
     pub groups: *const c_char,
     pub credentials: kmip_list<*const kmip_item>,
+    pub header_fields: *const kmip_header_fields,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -561,12 +576,50 @@ pub(crate) unsafe fn builder(
     )? {
         builder = builder.connection(connection);
     }
-    Ok((builder, tls))
+    // SAFETY: the same.
+    let fields = unsafe { header_fields_of(options.header_fields) }?;
+    Ok((builder.header_fields(fields), tls))
+}
+
+/// The fields of the header of every request; none if null.
+///
+/// # Safety
+/// `given` is null or keeps the rules of `kmipkit.h`.
+unsafe fn header_fields_of(given: *const kmip_header_fields) -> Result<HeaderFields, Failure> {
+    let mut fields = HeaderFields::new();
+    // SAFETY: the caller's promise.
+    let Some(given) = (unsafe { sized(given, "options.header_fields") })? else {
+        return Ok(fields);
+    };
+    if given.maximum_response_size != 0 {
+        fields = fields.maximum_response_size(given.maximum_response_size);
+    }
+    // SAFETY: null or a value of the caller.
+    fields.attestation_capable = unsafe { given.attestation_capable.as_ref() }.copied();
+    // SAFETY: a list of the caller.
+    for number in unsafe { values(&given.attestation_types) } {
+        fields = fields.attestation_type(Enumerated::from_value(*number));
+    }
+    // SAFETY: null or a C text of the caller.
+    fields.server_correlation_value = unsafe {
+        text(
+            given.server_correlation_value,
+            "header_fields.server_correlation_value",
+        )
+    }?;
+    fields.time_stamp = match given.time_stamp {
+        0 => None,
+        1 => Some(TimeStamp::Omitted),
+        2 => Some(TimeStamp::Now),
+        3 => Some(TimeStamp::At(given.time_stamp_at)),
+        _ => return Err(not_one_of("header_fields.time_stamp", "KMIP_TIME_STAMP")),
+    };
+    Ok(fields)
 }
 
 #[cfg(test)]
 mod tests {
-    use kmipkit::spec::CredentialType;
+    use kmipkit::spec::{AttestationType, CredentialType};
     use kmipkit::ttlv::{self, Ttlv, Value};
 
     use super::*;
@@ -588,10 +641,47 @@ mod tests {
     fn the_options_are_those_of_the_core() {
         let core = include_str!("../../kmipkit-ffi/src/client.rs");
         let ours = include_str!("options.rs");
-        for name in ["kmip_options", "kmip_retry", "kmip_vendor"] {
+        for name in [
+            "kmip_options",
+            "kmip_retry",
+            "kmip_vendor",
+            "kmip_header_fields",
+        ] {
             assert_eq!(fields(ours, name), fields(core, name), "{name}");
             assert!(!fields(ours, name).is_empty());
         }
+    }
+
+    /// The fields of the header are read, whole, and an unknown time is said.
+    #[test]
+    fn the_fields_of_the_header_are_read() {
+        let (capable, types) = (false, [AttestationType::TpmQuote.value()]);
+        let mut given = kmip_header_fields {
+            size: size_of::<kmip_header_fields>(),
+            maximum_response_size: 4096,
+            attestation_capable: &capable,
+            attestation_types: kmip_list {
+                items: types.as_ptr(),
+                count: types.len(),
+            },
+            server_correlation_value: c"answer-1".as_ptr(),
+            time_stamp: 3,
+            time_stamp_at: 7,
+        };
+        // SAFETY: what they point to lives until the end of the test.
+        let read = |given: &kmip_header_fields| unsafe { header_fields_of(given) };
+        let wanted = HeaderFields::new()
+            .maximum_response_size(4096)
+            .attestation_capable(false)
+            .attestation_type(AttestationType::TpmQuote)
+            .server_correlation_value("answer-1")
+            .time_stamp(TimeStamp::At(7));
+        assert_eq!(read(&given).ok(), Some(wanted));
+        given.time_stamp = 4;
+        assert!(read(&given).is_err());
+        // SAFETY: null is none.
+        let none = unsafe { header_fields_of(std::ptr::null()) };
+        assert_eq!(none.ok(), Some(HeaderFields::new()));
     }
 
     /// The credentials given apart are the builder's, after the user name.

@@ -45,6 +45,8 @@ interface Addon {
   start(index: number, address: Pointer, given: readonly unknown[], call: number): Promise<unknown>;
   hold(): void;
   drop(): void;
+  slot(free: Pointer): Pointer;
+  unslot(slot: Pointer): void;
   callbacks(): [string, Pointer][];
   callback(id: number, refuse: Pointer | null): Pointer;
   release(user: Pointer): void;
@@ -244,10 +246,30 @@ export function openLibrary<F>(
   );
 }
 
+/** What runs a function in the context (`AsyncLocalStorage`) there was when it was made. */
+export type Context = ReturnType<typeof AsyncLocalStorage.snapshot>;
+
 /** The context (`AsyncLocalStorage`) each call in progress was made in: what the library calls back
  * during it runs in it too. */
-const contexts = new Map<number, ReturnType<typeof AsyncLocalStorage.snapshot>>();
+const contexts = new Map<number, Context>();
 let lastCall = 0;
+
+/** The context each request of an asynchronous pool with a trace was made in, by the `user` of its
+ * completion, until it is answered: its events come from the thread of the pool, with that `user`. */
+const requestContexts = new Map<Pointer, Context>();
+
+/** Keeps `context` for the request given to C with `user`, until what this returns is called. */
+export function madeIn(user: Pointer, context: Context): () => void {
+  requestContexts.set(user, context);
+  return () => requestContexts.delete(user);
+}
+
+/** Runs `body` in the context the request of `user` was made in, if it is kept. */
+export function asWhereMade(user: Pointer | null, body: () => void): void {
+  const context = user === null ? undefined : requestContexts.get(user);
+  if (context === undefined) body();
+  else context(body);
+}
 
 async function start(index: number, address: Pointer, given: unknown[]): Promise<unknown> {
   lastCall += 1;
@@ -712,6 +734,12 @@ export interface Callbacks {
   readonly handlers: Handlers;
 }
 
+/** What says to the library, by the callback, that the program has no answer for it. */
+const REFUSE: Readonly<Record<string, string>> = {
+  kmip_request_hook: 'kmip_verdict_refuse',
+  'kmip_async_transport.exchange': 'kmip_async_reply_fail',
+};
+
 /** Apart, so that it refers to nothing else. */
 function releaser(id: number, user: Pointer): () => void {
   let released = false;
@@ -733,7 +761,9 @@ export function callbacks(given: Handlers, weak = false): Callbacks {
   if (functions.length === 0) functions = addon().callbacks();
   lastId += 1;
   const id = lastId;
-  const refuse = 'kmip_request_hook' in given ? library().address('kmip_verdict_refuse') : null;
+  // What the addon calls when this thread has ended.
+  const without = Object.keys(REFUSE).find((kind) => kind in given);
+  const refuse = without === undefined ? null : library().address(REFUSE[without]!);
   const user = addon().callback(id, refuse);
   handlers.set(id, weak ? new WeakRef(given) : given);
   return {

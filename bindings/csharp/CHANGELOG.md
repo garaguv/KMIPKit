@@ -17,6 +17,34 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- A null inside a list of texts or of bytes is a `KmipException` of kind
+  `InvalidArgument`. It was sent as an empty value.
+- A null `byte[]` given to `Envelope.Seal`, `Open`, `Rewrap` and `Info`, `JwsKey.Sign`
+  or a `BlindIndex` is an `ArgumentNullException`. It was taken for an empty one.
+- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
+- What a trace throws is written to `System.Diagnostics.Trace` as `a trace failed; the
+  call goes on`. It was dropped.
+- A function that a call of an `Envelope` calls (a stream it reads or writes, the
+  trace of the client) can use that envelope, and changing its settings from there
+  fails with `InvalidOperationException`, as the documentation says. Both failed
+  with `LockRecursionException`.
+- `KmipRsa.TryDecrypt` erases the copy of the plaintext it makes. It was the one of
+  `RSA`, which leaves that copy in memory.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `SetTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.TlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `null`, because no connection is open
+  between requests.
 - `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
   `NotSupportedException`, which says the release that has them, as everything else that
   came later: it was `EntryPointNotFoundException`.
@@ -26,9 +54,49 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ### Added
 
+- `CreateResponse.FromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/csharp/operations/poll.md](../../docs/csharp/operations/poll.md#basic-example)).
+- `Client.SendOperation`, `AsyncPool.SendOperationAsync` and
+  `Batch.AddOperation`: an operation of a vendor (`0x80000000` to `0x8FFFFFFF`)
+  by its number and the fields of its payload
+  ([vendors](../../docs/csharp/vendors.md#operations-of-a-vendor)).
+- `HeaderFields`, in `ClientOptions`, `Call` and `Batch`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/csharp/settings.md#the-fields-of-the-request-header)).
+- `Batch.WithAnyOrder`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
+- `Batch.Extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `Call.WithExtension` gives them to one sent alone.
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
+  no tag
+  ([docs/csharp/requests.md](../../docs/csharp/requests.md#every-attribute-by-its-name)).
+- The namespace `KmipKit.Types`: a class for each structure of KMIP (`UsageLimits`,
+  `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
+  every credential...), with a property for each field. `ToItem()` makes the item a request
+  takes and `Of(Item)` reads the one of a response. `CryptographicParameters` is one of them
+  now: it is read from an item too, `Equals` and `GetHashCode` compare its fields, where they
+  compared the object, and `ToString` says what they are.
+- `ProtocolVersion.ToItem()`: the item that *Discover Versions* takes.
+- `KmipEd25519`: an Ed25519 private key that stays in the KMS. .NET has no class for one,
+  so it is a type of KMIPKit: it signs data and, with its `X509SignatureGenerator`,
+  certificates and revocation lists, and from .NET 10 on the requests and certificates
+  of its own key
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md#ed25519)).
 - `ClientOptions.Credentials` and `WithCredential(Item)`: credentials of any type (device,
   attestation, one-time password, ticket...) sent by every connection made with the options,
   those of a `Pool` or an `AsyncPool` included.
@@ -51,6 +119,18 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Listener.Incoming()`, which gives an `Incoming` before the TLS handshake, and its `Handshake()`: a slow
   server holds no other; and `Listener.Address`, the whole address a listener is at
   ([docs/csharp/server-requests.md](../../docs/csharp/server-requests.md)).
+- An `ITransport` may carry JSON or XML (`Encoding`), say its TLS details
+  (`TlsDetails`) and limit one exchange (`LimitNextExchange`), and one that is also an `IResponder`
+  carries the requests of the server for `Client.Serve`. `IAsyncTransport` has the first two.
+  They need kmipkit_c 1.4.0.
+- `Kmip.MessageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
+- The trace of an `AsyncPool` runs in the `ExecutionContext` of the code that made the
+  request, so the activity of the call is under that of the program, and every `AsyncLocal`
+  is there. It had no parent. With `kmipkit_c` 1.4.0
+  ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
 
 ### Changed
 

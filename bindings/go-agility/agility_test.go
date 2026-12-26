@@ -4,6 +4,7 @@ package agility_test
 // kmipkit-agility-ffi and the Java and Python ones do.
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -15,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"os"
 	"path/filepath"
@@ -165,6 +167,11 @@ recipes:
 	}
 	if none := must(policy.Recipe("other")); none != nil {
 		t.Fatalf("a recipe it does not have: %+v", none)
+	}
+	// Closed, it does not say it has none.
+	policy.Close()
+	if _, err := policy.Recipe("other"); !errors.Is(err, agility.ErrClosed) {
+		t.Fatalf("a closed policy: %v", err)
 	}
 }
 
@@ -408,6 +415,12 @@ func serial(t *testing.T, guard *agility.Guard) uint64 {
 	return policies[0].Serial()
 }
 
+// copied is a copy of a struct: what go vet reports of one with a lock.
+func copied[T any](value *T) *T {
+	other := *value
+	return &other
+}
+
 func TestTheStore(t *testing.T) {
 	s := needServer(t)
 	folder := t.TempDir()
@@ -464,6 +477,12 @@ func TestTheStore(t *testing.T) {
 	must(agility.NewStore(source, nil)).Close()
 	if _, err := agility.NewStore(source, nil); !errors.Is(err, agility.ErrClosed) {
 		t.Fatalf("a source used twice: %v", err)
+	}
+	// Nor a copy of it: the store took both.
+	source = must(agility.SourceFolder(folder))
+	must(agility.NewStore(copied(source), nil)).Close()
+	if _, err := agility.NewStore(source, nil); !errors.Is(err, agility.ErrClosed) {
+		t.Fatalf("a source whose copy was used: %v", err)
 	}
 
 	// A profile that does not exist.
@@ -563,6 +582,9 @@ func TestTheCentralServer(t *testing.T) {
 	}).Deliveries[0]
 	if sent.Policy != "payments" || sent.Answer != agility.DeliveryApplied || sent.Why != "" {
 		t.Fatalf("delivery %+v", sent)
+	}
+	if given := must(central.Policies()); !reflect.DeepEqual(given, []agility.PublishedPolicy{{Name: "payments", UniqueIdentifier: sent.Object}}) {
+		t.Fatalf("policies %+v, sent %+v", given, sent)
 	}
 
 	if _, err := agility.Deprecate(folder, "nothing", nil); kindOf(err) != agility.StatusFailed {
@@ -1351,5 +1373,28 @@ func TestSignedPoliciesOfACentralServer(t *testing.T) {
 	write(t, folder, must(signing.Sign(version(1, "DES"))))
 	if mistakes := must(agility.Validate(folder, clients, trusted, state)); len(mistakes) != 1 || !strings.Contains(mistakes[0], "serial 1 is not above 3") {
 		t.Fatalf("mistakes %q", mistakes)
+	}
+}
+
+// What a listener panics with is logged, and the request goes on.
+func TestAListenerThatPanicsIsLogged(t *testing.T) {
+	s := needServer(t)
+	policy := must(agility.PolicyFromYAML(policyText))
+	defer policy.Close()
+	guard := must(agility.NewGuard(policy, agility.ModeWarn))
+	defer guard.Close()
+	client := must(kmipkit.Connect(s.options(guard.Hook())))
+	defer client.Close()
+
+	var lines bytes.Buffer
+	before := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&lines, nil)))
+	defer slog.SetDefault(before)
+	check(t, guard.OnFinding(func(agility.Finding) { panic("of the listener") }))
+	check(t, client.Send(context.Background(), aes(128), &kmipkit.CreateResponse{}))
+	for _, text := range []string{"a listener of findings failed; the request goes on", "of the listener", "kmipkit-agility"} {
+		if !strings.Contains(lines.String(), text) {
+			t.Fatalf("no %q in: %s", text, lines.String())
+		}
 	}
 }

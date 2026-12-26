@@ -76,7 +76,7 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 
 | Class | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.FromYaml(text)`, `FromFile(path)`, `FromSignedYaml(text, keys)`; its `Name`, `Version`, `Serial`, `Deprecated` and `Recipes`. `Recipe(name)` is what a recipe says: `Makes`, the request that makes the key (a `KeyRequest`), and `RotateEvery`. `Under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `Policy` | A policy, read and checked: `Policy.FromYaml(text)`, `FromFile(path)`, `FromSignedYaml(text, keys)`; its `Name`, `Version`, `Serial`, `Deprecated` and `Recipes`. `Recipe(name)` is what a recipe says: `Makes`, the request that makes the key (a `KeyRequest`), and `RotateEvery` (one that does not fit in a `TimeSpan` is an `InvalidPolicy`). `Under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`; `SignWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or null for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `FromPem`, of any algorithm. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `store.Guard(mode)`; `Hook` for a `Client`, a `Pool` or an `AsyncPool` (`Decide(message)` is what it answers for one request message, a `Verdict`), `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](#keys-by-name-rotation-and-the-inventory), `OnFinding`, `SetPolicy`, `Mode`, `Tag`, `Policies()`. Disposed, it refuses every request. A guard of a store keeps the store alive. |
 | `Mode` | `Off`, `Warn` (only report), `Enforce`; `Other`, one of a later library this package does not know (a guard refuses it). |
@@ -308,12 +308,14 @@ throws, the same. The hook of the pool sees each request.
 | `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualAsync`, `guard.VerifyDualAsync` |
 | `guard.Inventory`, [`Inventory.Read`](#what-is-in-the-kms-without-policies) | `guard.InventoryAsync`, `Inventory.ReadAsync` |
 | [`Certificates.List`, `Certificates.Renew`](#certificates-that-expire-and-their-renewal) | `Certificates.ListAsync`, `Certificates.RenewAsync` |
+| [`policy.Check`](#whether-a-kms-can-make-the-keys) | `policy.CheckAsync` |
 
 A cancelled one sends nothing more and throws `OperationCanceledException`.
 Those that make a key or a certificate wait first for the request under way,
 within the [timeouts](settings.md#timeouts) of the pool: if the server had
 already made it they do not throw, and give it, with what was left to do in
-its `Problems`.
+its `Problems`. If it is that request that fails, they throw its error: the
+server may have made it.
 
 ```csharp
 Rotated rotated = await guard.RotateAsync(pool, "orders-dek", "orders", cancellationToken: cancelled);
@@ -649,7 +651,8 @@ guard.Mode = Mode.Warn;
 
 It is called on the thread that sends the request, maybe several at once:
 it must be quick, must not block, and must be safe to call from several
-threads. What it throws is ignored. `OnFinding(null)` stops it: once that
+threads. What it throws is traced (`System.Diagnostics.Trace`), and the request
+goes on. `OnFinding(null)` stops it: once that
 returns, or once the guard is freed, it is called no more. It may use its
 guard (a request of its own is decided, and its findings told, on the same
 thread), but not change any listener (`AgilityException` of status
@@ -1053,7 +1056,8 @@ key and the authority of the clients' certificates, and may set `Address`,
 `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`,
 `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server
 has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new
-version) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
+version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the
+`UniqueIdentifier` of its version; from 1.4.0 on) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
 `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server:
 `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake
 of the folder, none if it can be published (all but the folder may be left
@@ -1261,7 +1265,8 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.Check(client)` | Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own exception; if its answer cannot be read, `AgilityException`. |
-| `policy.CheckAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CheckAsks` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `SendRawAsync` gives it, and `version` the version of KMIP it was asked over. An `AgilityException` if it cannot be read. From 1.3.0 on. |
+| `policy.CheckAsync(pool, cancellation)` | The same over an `AsyncPool`, as a `Task`. From 1.4.0 on. |
+| `policy.CheckAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CheckAsks` that the program sent itself: nothing is sent. `answer` is its payload, as `SendRawAsync` gives it, and `version` the version of KMIP it was asked over. An `AgilityException` if it cannot be read. From 1.3.0 on. |
 | `store.CheckWith(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The same name again replaces it. The store connects for each check. A program that registers none answers that it has none. |
 | `central.Check(policy, cn, wait)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `InvalidPolicy` if the text `policy` is not valid. |
 | `Admin.CheckWithServer(state, policy, cn, wait)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do) does. `Failed`, and why, if the policy is not valid or no server answers. |

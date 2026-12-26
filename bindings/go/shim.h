@@ -42,13 +42,24 @@ void kmipkit_go_options_request_hook(kmip_options *options, uintptr_t handle);
 /* kmip_client_set_request_hook with the hook of handle; 0: no hook. */
 kmip_status kmipkit_go_set_request_hook(kmip_client *client, uintptr_t handle, kmip_error **error);
 
+/* What the transport of a handle says of itself: the fields of kmip_transport
+ * and kmip_async_transport, and whether it has the methods of the others. */
+typedef struct kmipkit_go_carried {
+    uint32_t encoding;
+    int limits;
+    int responds;
+    const char *tls_version;
+    const char *tls_cipher_suite;
+    const char *tls_group;
+} kmipkit_go_carried;
+
 /* kmip_client_over with the transport of handle. */
-kmip_status kmipkit_go_client_over(uintptr_t handle, uint32_t version, kmip_client **client,
-                                   kmip_error **error);
+kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *carried,
+                                   uint32_t version, kmip_client **client, kmip_error **error);
 
 /* Fills handler with the handler of handle, with the functions asked for. */
 void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int on_notify,
-                        int on_query, int on_message);
+                        int on_query, int on_message, int on_message_extension);
 
 /* kmip_log_set with the function that gives each line to Go's goLog; with
  * KMIP_LOG_OFF, no function. */
@@ -67,6 +78,9 @@ void kmipkit_go_trace(void *user, const kmip_event *event);
 void kmipkit_go_request_hook(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict);
 
 void kmipkit_go_exchange(void *user, const uint8_t *request, size_t len, kmip_reply *reply);
+bool kmipkit_go_limit_next_exchange(void *user, int64_t timeout_ms);
+void kmipkit_go_receive(void *user, kmip_reply *reply);
+void kmipkit_go_reply(void *user, const uint8_t *response, size_t len, kmip_reply *failure);
 void kmipkit_go_close(void *user);
 
 uint32_t kmipkit_go_on_put(void *user, const kmip_put_request *request, kmip_refusal *refusal);
@@ -75,6 +89,8 @@ uint32_t kmipkit_go_on_notify(void *user, const kmip_notify_request *request,
 uint32_t kmipkit_go_on_query(void *user, const kmip_query_request *request, uint32_t version,
                              kmip_query_response *response, kmip_refusal *refusal);
 void kmipkit_go_on_message(void *user, uint32_t version);
+uint32_t kmipkit_go_on_message_extension(void *user, uint32_t operation, const kmip_item *extension,
+                                         uint32_t version, kmip_item **answer, kmip_refusal *refusal);
 
 #ifndef KMIP_NO_ASYNC
 /* The same as the functions without async_, for an asynchronous pool: while
@@ -86,8 +102,9 @@ kmip_status kmipkit_go_async_set_trace(const kmip_async_pool *pool, uintptr_t ha
                                        kmip_error **error);
 kmip_status kmipkit_go_async_set_request_hook(const kmip_async_pool *pool, uintptr_t handle,
                                               kmip_error **error);
-kmip_status kmipkit_go_async_pool_over(uintptr_t handle, uint32_t version,
-                                       kmip_async_pool **pool, kmip_error **error);
+kmip_status kmipkit_go_async_pool_over(uintptr_t handle, const kmipkit_go_carried *carried,
+                                       uint32_t version, kmip_async_pool **pool,
+                                       kmip_error **error);
 int kmipkit_go_on_a_pool_thread(void);
 
 void kmipkit_go_async_trace(void *user, const kmip_event *event);
@@ -237,6 +254,8 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
 int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
 /* 0 or NULL, if the library is older than 1.4.0. */
 const kmip_error_values *kmipkit_go_error_get_values(const kmip_error *error);
+/* Whether the library is 1.4.0 or newer. */
+int kmipkit_go_since_1_4(void);
 size_t kmipkit_go_vendor_tag_count(const char *product);
 const kmip_vendor_entry *kmipkit_go_vendor_tag_at(const char *product, size_t index);
 size_t kmipkit_go_vendor_value_count(const char *product);
@@ -251,6 +270,8 @@ kmip_status kmipkit_go_item_decode_with(uint32_t encoding, const uint8_t *data, 
 int kmipkit_go_item_describe_naming_present(void);
 char *kmipkit_go_item_describe_naming(const kmip_item *item, const kmip_naming *names);
 /* Whether the library has it, and so those that follow. */
+kmip_status kmipkit_go_message_length(const uint8_t *header, size_t len, size_t max_message_size,
+                                      size_t *out, kmip_error **error);
 int kmipkit_go_listener_incoming_present(void);
 kmip_status kmipkit_go_listener_incoming(const kmip_listener *listener, kmip_incoming **incoming,
                                          kmip_error **error);
@@ -265,9 +286,29 @@ int kmipkit_go_connection_close_present(void);
 #ifndef KMIP_NO_ASYNC
 int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
 /* NULL, if the library is older than 1.4.0. */
-char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_t detail);
+void kmipkit_go_async_pool_copy_tls_details(const kmip_async_pool *pool, char **version, char **cipher_suite,
+                                            char **group);
 /* 0, if the library is older than 1.4.0. */
 size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
+#endif
+/* Whether the library has it, and so those that follow (1.4.0). */
+int kmipkit_go_send_operation_present(void);
+kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
+                                      const kmip_item *payload, const kmip_call *call,
+                                      kmip_item **response_payload, kmip_error **error);
+kmip_status kmipkit_go_batch_add_operation(kmip_batch *batch, uint32_t operation,
+                                           const kmip_item *payload, size_t *receipt,
+                                           kmip_error **error);
+kmip_status kmipkit_go_batch_get_payload(const kmip_batch_results *results, size_t receipt,
+                                         kmip_item **payload, kmip_error **error);
+kmip_status kmipkit_go_batch_set_any_order(kmip_batch *batch, bool any_order, kmip_error **error);
+kmip_status kmipkit_go_batch_set_extensions(kmip_batch *batch, size_t receipt,
+                                            const kmip_item *const *extensions, size_t count,
+                                            kmip_error **error);
+#ifndef KMIP_NO_ASYNC
+kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_t operation,
+                                            const kmip_item *payload, const kmip_call *call,
+                                            uintptr_t handle, kmip_error **error);
 #endif
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
@@ -280,5 +321,16 @@ const char *kmipkit_go_rewrap_report_failed_path(const kmip_rewrap_report *repor
 const kmip_error *kmipkit_go_rewrap_report_failed_error(const kmip_rewrap_report *report,
                                                          size_t index);
 void kmipkit_go_rewrap_report_free(kmip_rewrap_report *report);
+
+/* The structures of KMIP (types.go), of 1.4.0. */
+int kmipkit_go_from_poll_present(void);
+kmip_status kmipkit_go_from_poll(const void *polled, uint32_t operation, void *response,
+                                 kmip_error **error);
+int kmipkit_go_types_present(void);
+kmip_status kmipkit_go_type_to_item(uint32_t type, const void *value, kmip_item **item,
+                                    kmip_error **error);
+kmip_status kmipkit_go_type_from_item(uint32_t type, const kmip_item *item, void *value,
+                                      kmip_error **error);
+void kmipkit_go_type_free(uint32_t type, void *value);
 
 #endif /* KMIPKIT_GO_SHIM_H */

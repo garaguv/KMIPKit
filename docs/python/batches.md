@@ -126,12 +126,30 @@ fake-31 fake-31
 2 results; 264 bytes of TTLV
 ```
 
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And a request object is read when the batch
+is sent, not when it is added, so each `add` needs one of its own:
+
+<!-- python-example: bindings/python/tests/guide.py#batch-loop -->
+```python
+batch = Batch()
+# Wrong: one object, added three times. key-3 is destroyed three times, the others never.
+#
+#   request = DestroyRequest()
+#   for key in ["key-1", "key-2", "key-3"]:
+#       request.unique_identifier = key
+#       batch.add(request)
+for key in ["key-1", "key-2", "key-3"]:
+    batch.add(DestroyRequest(unique_identifier=key))  # or batch.destroy(key)
+```
+
 | | |
 |---|---|
 | `Batch(error_continuation=0, asynchronous=0)` | What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it. |
-| `Batch(mask_names=MaskNames.NUMBER, ...)` | The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](settings.md#call) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](../profiles.md)). A batch has no `extensions` and no `values_as_given`, and neither has a request in it: they are of a `Call`, for a request sent alone. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](settings.md#batch)). |
+| `Batch(mask_names=MaskNames.NUMBER, ...)` | The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](settings.md#call) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](../profiles.md)). A batch has no `values_as_given`, and neither has a request in it: it is of a `Call`, for a request sent alone. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](settings.md#batch)). |
 | `batch.add(request)` and the methods of the operations | Add one request; give its `Receipt`, which knows its index and its type. |
 | `batch.ephemeral(receipt)` | Ask the server to keep the *Data* output of that request instead of returning it ([below](#keeping-an-output-on-the-server-ephemeral)). |
+| `batch.extensions(receipt, [item])` | Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md)). |
 | `len(batch)` | How many requests it has. |
 | `client.send_batch(batch)`, `await async_pool.send_batch(batch)` | Send it; a request the library cannot write is an error of `send_batch`, before anything is sent. The batch can be sent again. |
 | `results.get(receipt)` | That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had. |
@@ -175,15 +193,19 @@ from kmipkit.constants import Data
 def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
     # Encrypt with one key, then encrypt the output with a key made in the same message.
     batch = Batch()
-    batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
-    batch.create_aes_key(256, name="second")
-    batch.activate(Id.placeholder())
+    inner = batch.encrypt(first_key, b"secret", cryptographic_parameters=parameters)
+    created = batch.create_aes_key(256, name="second")
+    activated = batch.activate(Id.placeholder())
     outer = batch.encrypt(
         Id.placeholder(),
         DataSource.output_of(Data.ENCRYPT),
         cryptographic_parameters=parameters,
     )
-    return client.send_batch(batch).get(outer).data
+    results = client.send_batch(batch)
+    results.get(inner)  # raises if it was refused
+    results.get(created)
+    results.get(activated)
+    return results.get(outer).data
 ```
 
 A `DataSource` is not bytes: outside a batch it is refused before it is
@@ -246,6 +268,17 @@ kept with its own: without them neither opens.
   *Encapsulate*) cannot be read without it: their result is
   an error. Use it with those whose output another request takes.
 
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch(any_order=True)`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `InvalidResponse`, with
+`IdentifierCheck.OFF` too: the order of the answers says nothing here.
+
 ## Asynchronous operations
 
 A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or
@@ -256,17 +289,20 @@ and *Cancel* take.
 ```python
 from kmipkit import Call, Pending
 from kmipkit.constants import AsynchronousIndicator
+from kmipkit.operations import ReKeyResponse
 
 try:
     # Rust: client.re_key(&key).asynchronous(AsynchronousIndicator::Optional)
     response = client.re_key(key, call=Call(asynchronous=AsynchronousIndicator.OPTIONAL))
 except Pending as pending:
     polled = client.poll(asynchronous_correlation_value=pending.correlation_value)
-    # polled.fields: the payload of the answer, as items, once the server has it.
+    # Pending again until the server has it; then, the answer of Re-key:
+    response = ReKeyResponse.from_poll(polled)
     # client.cancel(asynchronous_correlation_value=...) gives up on it.
 ```
 
 A batch says the same with `Batch(asynchronous=...)`.
 `client.query_asynchronous_requests()` (KMIP 2.1 and later) lists what is pending.
-*Poll* returns the payload as items, not read, because the library does not
-know which operation it was: read them with [`Item`](requests.md#items).
+*Poll* returns the payload as items (`polled.fields`), because the library does
+not know which operation it was: `from_poll`, of the response of that operation,
+reads them (from 1.4.0 on).

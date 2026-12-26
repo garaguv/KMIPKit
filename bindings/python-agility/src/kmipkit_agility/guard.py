@@ -61,12 +61,12 @@ from .rotation import (
     Now,
     Rotated,
     Sender,
+    answered,
     inventory_of,
     now,
     rotated_of,
     run,
     stopping,
-    until_answered,
 )
 
 #: The namespace of the mark in an *Application Specific Information*.
@@ -162,7 +162,11 @@ def _finding(finding: Any) -> Finding:
 
 
 def _found(number: int | None, pointer: Any) -> None:
-    tell(number, lambda: _finding(pointer.contents))
+    tell(
+        number,
+        lambda: _finding(pointer.contents),
+        "a listener of findings failed; the request goes on",
+    )
 
 
 #: The function every guard gives the library, alive as long as the module.
@@ -248,7 +252,7 @@ class Guard(Owned):
         """Calls `listener(finding)` with every finding from now on, on the
         thread that sends the request, before it is sent; None stops it, and
         once that returns it is called no more. It must be quick and must not
-        block; what it raises is ignored. It may use its guard (a request of
+        block; what it raises is logged. It may use its guard (a request of
         its own is decided, and its findings told, on the same thread), but
         not change any listener, its own or another's, nor close it
         (`AgilityError` with `INVALID_ARGUMENT`)."""
@@ -314,7 +318,12 @@ class Guard(Owned):
         `name` (a pair: the private key `name`, the public key `name` +
         `PUBLIC_SUFFIX`), with `client`, whose hook this guard should be.
         `AgilityError` with `INTERNAL` if the server answered without the text
-        of an identifier: it may have made the key."""
+        of an identifier: it may have made the key.
+
+        What a signal raises (`KeyboardInterrupt`, with Ctrl+C) is raised once
+        the request is answered, and has the key in its attribute `created`
+        if the server made it; so has the `asyncio.CancelledError` of
+        `create_key_async`."""
         return now(self._create_key(Now(client), recipe, name))
 
     async def create_key_async(self, pool: AsyncPool, recipe: str, name: str) -> Created:
@@ -326,15 +335,17 @@ class Guard(Owned):
     async def _create_key(self, client: Sender, recipe: str, name: str) -> Created:
         return await stopping(
             client,
-            lambda stops: until_answered(client, self._made(client, recipe, name), stops),
+            lambda stops: self._made(client, recipe, name, stops),
             lambda created: ("created", created),
         )
 
-    async def _made(self, client: Sender, recipe: str, name: str) -> Created:
+    async def _made(
+        self, client: Sender, recipe: str, name: str, stops: list[BaseException]
+    ) -> Created:
         request = self.key_request(recipe, name, client.version)
+        response = await answered(client, "", request, stops)
         if isinstance(request, CreateRequest):
-            return Created(_id_text((await client.send(request)).unique_identifier))
-        response = await client.send(request)
+            return Created(_id_text(response.unique_identifier))
         return Created(
             _id_text(response.private_key_unique_identifier),
             _id_text(response.public_key_unique_identifier),

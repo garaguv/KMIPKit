@@ -1,9 +1,11 @@
 package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
@@ -123,6 +125,17 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "exchange"),
                 Upcalls.Transports.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "close"), Upcalls.Transports.CLOSE);
+            structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_TRANSPORT, "encoding"),
+                Library.encodingOfTransport(transport.encoding()));
+            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_TRANSPORT);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "limit_next_exchange"),
+                Upcalls.Transports.LIMIT);
+            if (transport instanceof Responder) {
+                structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "receive"),
+                    Upcalls.Transports.RECEIVE);
+                structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "reply"),
+                    Upcalls.Transports.REPLY);
+            }
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_client_over(structure, version == null ? 0 : version.number(), out, error);
@@ -239,6 +252,51 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
+     * {@link #sendOperation(int, List, Call)} without a call.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @return the payload
+     * @throws KmipException if it could not be sent, or the server refused it
+     */
+    public Item sendOperation(int operation, List<Item> payload) {
+        return sendOperation(operation, payload, null);
+    }
+
+    /**
+     * Asks for an operation of a vendor, one KMIP does not define, and gives
+     * the payload of the response as the server sent it: a <em>Response
+     * Payload</em> item with its fields.
+     *
+     * <p>It is a call as any other: the version, the credentials and the
+     * header of the connection, with what {@code call} says, its errors, its
+     * trace. The library cannot know what the operation does, so the request
+     * is only sent again ({@link ClientOptions#retry}) if nothing of it had
+     * been sent. An operation of KMIP is not asked for here but with its own
+     * request or {@link #sendRaw}: another number fails with
+     * {@link ErrorKind#INVALID_REQUEST}, and nothing is sent. From 1.4.0 on.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @param call what it is sent with, or null
+     * @return the payload
+     * @throws KmipException if it could not be sent, or the server refused it
+     * @throws UnsupportedOperationException if the native library is older
+     */
+    public Item sendOperation(int operation, List<Item> payload, Call call) {
+        return with(() -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment out = marshal.pointer();
+                MemorySegment error = marshal.pointer();
+                int status = Native.kmip_send_operation(pointer(), operation,
+                    VendorRequest.payload(marshal, payload), Call.write(marshal, call), out, error);
+                KmipException.check(status, error);
+                return Item.owned(out.get(ADDRESS, 0), "the payload");
+            }
+        });
+    }
+
+    /**
      * {@link #validateRequest(Request, Call)} without a call.
      *
      * @param request the request
@@ -305,13 +363,17 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     /**
      * What TLS agreed on for the connection this client has open: the
      * version, the cipher suite and the key exchange group. Over HTTPS,
-     * those of the last connection opened.
+     * those of the last connection opened; with a connection for each
+     * request, those of the last one closed after its request.
      *
      * @return the details; empty when no connection is open (after a
      *     failure, until the next request opens another)
      */
     public java.util.Optional<TlsDetails> tlsDetails() {
-        return with(() -> TlsDetails.read(which -> Native.kmip_client_copy_tls_detail(pointer(), which)));
+        return with(() -> TlsDetails.of(
+            Native.kmip_client_copy_tls_detail(pointer(), Abi.TLS_DETAIL_VERSION),
+            Native.kmip_client_copy_tls_detail(pointer(), Abi.TLS_DETAIL_CIPHER_SUITE),
+            Native.kmip_client_copy_tls_detail(pointer(), Abi.TLS_DETAIL_GROUP)));
     }
 
     /**

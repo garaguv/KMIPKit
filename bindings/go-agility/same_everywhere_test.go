@@ -1,0 +1,159 @@
+package agility_test
+
+// What an empty text, a closed object and a number out of the range of Go
+// give: the same as in the other languages, and never something else in
+// silence.
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
+)
+
+// An ID of Go cannot carry an empty text: the request went without its object,
+// and the server took the one of the ID Placeholder.
+func TestAnEmptyIdentifierIsNotSentAsNone(t *testing.T) {
+	sent := 0
+	client := authority(t, func(*kmipkit.Item) kmipkit.Verdict {
+		sent++
+		return kmipkit.Send()
+	})
+	sent = 0
+	if _, err := agility.RenewCertificate(t.Context(), client, "", nil); kindOf(err) != agility.StatusInvalidArgument || sent != 0 {
+		t.Fatalf("%v, sent %d", err, sent)
+	}
+
+	on := connect(t, needServer(t).pairs)
+	on.make("signing", "go-empty-id")
+	signed := func(key string, signature byte) agility.KeySignature {
+		return agility.KeySignature{PublicKey: key, Signature: []byte{signature}}
+	}
+	_, err := on.guard.VerifyDual(on.ctx, on.client, []byte("contract"), [2]agility.KeySignature{signed("", 1), signed("nobody", 2)}, nil)
+	if kindOf(err) != agility.StatusNotVerified || on.times(kmipkit.OperationGetAttributes) != 1 || !strings.Contains(err.Error(), "is empty") {
+		t.Fatalf("%v, sent %v", err, on.sent)
+	}
+}
+
+// An empty text is a value, as in the other languages, and not one missing.
+func TestAnEmptyTextIsNotAMissingOne(t *testing.T) {
+	on := connect(t, needServer(t).port)
+	if _, err := on.guard.KeyRequest("", "orders", kmipkit.Version21); kindOf(err) != agility.StatusRefused {
+		t.Errorf("no such recipe: %v", err)
+	}
+	made := must(on.guard.CreateKey(on.ctx, on.client, "dek", ""))
+	if key := one(t, must(on.guard.Inventory(on.ctx, on.client, nil)), made.UniqueIdentifier); len(key.Names) != 1 || key.Names[0] != "" {
+		t.Errorf("its names are %q", key.Names)
+	}
+	if _, err := on.guard.Rotate(on.ctx, on.client, "", "orders", nil); kindOf(err) != agility.StatusRefused {
+		t.Errorf("a rotation: %v", err)
+	}
+	if _, err := on.guard.Key(on.ctx, on.client, ""); kindOf(err) != agility.StatusNotFound {
+		t.Errorf("a key: %v", err)
+	}
+	source, err := agility.SourceKMIP(needServer(t).connection(1), []string{""})
+	if err != nil {
+		t.Fatalf("a policy with an empty name: %v", err)
+	}
+	source.Close()
+}
+
+// Each version of the policies has one of the two recipes, and none of them says
+// to sign with both: a refresh between the two keys does not mix them.
+func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
+	on := connect(t, needServer(t).pairs)
+	on.now()
+	on.make("signing", "go-versions-one")
+	on.make("classic", "go-versions-two")
+	only := func(recipe string) string {
+		return "format: 1\nname: payments\nrecipes:\n  " + recipe + ":\n    object_type: Key Pair\n"
+	}
+	on.policy(only("signing"))
+	on.sent, on.during = nil, func(kmipkit.Operation) { on.policy(only("classic")) }
+	keys := [2]agility.SignWith{{Recipe: "signing", Name: "go-versions-one"}, {Recipe: "classic", Name: "go-versions-two"}}
+	_, err := on.guard.SignDual(on.ctx, on.client, keys, []byte("contract"))
+	if kindOf(err) != agility.StatusRefused || len(on.sent) == 0 || on.times(kmipkit.OperationSign) != 0 {
+		t.Fatalf("%v, sent %v", err, on.sent)
+	}
+}
+
+// A server of KMIP 3.0 that names what it finds by reference wants it back so.
+func TestAReferenceStaysOne(t *testing.T) {
+	s := needServer(t)
+	options := s.options(nil)
+	options.Port, options.Versions = s.another(t, "references"), []kmipkit.Version{kmipkit.Version30}
+	client := must(kmipkit.Connect(options))
+	defer client.Close()
+	guard := must(agility.NewGuard(must(agility.PolicyFromYAML(asked)), agility.ModeEnforce))
+	defer guard.Close()
+	made := must(guard.CreateKey(t.Context(), client, "dek", "orders"))
+	check(t, client.Send(t.Context(), &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}, &kmipkit.ActivateResponse{}))
+	if key := must(guard.Key(t.Context(), client, "orders")); key != made.UniqueIdentifier {
+		t.Fatalf("%s is not %s", key, made.UniqueIdentifier)
+	}
+}
+
+// Two recipes whose names C would cut into one.
+func TestANameHasNoZeroCharacter(t *testing.T) {
+	_, err := agility.PolicyFromYAML("format: 1\nname: \"a\\0b\"\n")
+	if kindOf(err) != agility.StatusInvalidPolicy || !strings.Contains(err.Error(), "zero character") {
+		t.Fatal(err)
+	}
+}
+
+func TestAClosedObjectSaysWhatItWas(t *testing.T) {
+	policy := must(agility.PolicyFromYAML(recipes))
+	defer policy.Close()
+	guard := must(agility.NewGuard(policy, agility.ModeWarn))
+	check(t, guard.SetTag(agility.TagDescription))
+	check(t, guard.Close())
+	check(t, guard.Close())
+	if guard.Mode() != agility.ModeWarn || guard.Tag() != agility.TagDescription {
+		t.Errorf("mode %v, tag %v", guard.Mode(), guard.Tag())
+	}
+	if none := (&agility.Guard{}); none.Mode() != agility.ModeOff || none.Tag() != agility.TagOff {
+		t.Errorf("one of nobody: mode %v, tag %v", none.Mode(), none.Tag())
+	}
+
+	folder := t.TempDir()
+	write(t, folder, version(1, "3DES"))
+	central, store := centralAndStore(t, folder)
+	store.Close()
+	address, port := central.Address(), central.Port()
+	check(t, central.Close())
+	if port == 0 || central.Port() != port || address == "" || central.Address() != address {
+		t.Errorf("it was at %s and %d, and is at %s and %d", address, port, central.Address(), central.Port())
+	}
+}
+
+func TestAnIntervalThatDoesNotFitIsAnError(t *testing.T) {
+	const longest = 106751 // days, of a time.Duration
+	for days, fits := range map[int64]bool{longest: true, longest + 1: false} {
+		policy := must(agility.PolicyFromYAML(strings.Replace(recipes, "90 days", fmt.Sprintf("%d days", days), 1)))
+		defer policy.Close()
+		recipe, err := policy.Recipe("dek")
+		if fits && (err != nil || recipe.RotateEvery.Hours() != float64(days*24)) {
+			t.Errorf("%d days: %+v %v", days, recipe, err)
+		}
+		if !fits && (recipe != nil || kindOf(err) != agility.StatusInvalidPolicy) {
+			t.Errorf("%d days: %+v %v", days, recipe, err)
+		}
+	}
+}
+
+// Rust asks for what KMIP can carry when it is more.
+func TestThePageSizeOfAnInventoryIsThatOfC(t *testing.T) {
+	on := connect(t, needServer(t).port)
+	for wanted, fits := range map[int64]bool{1<<31 - 1: true, 1 << 31: true, 1<<32 - 1: true, 1 << 32: false, -1: false} {
+		size := int(wanted)
+		if int64(size) != wanted {
+			continue // on 32 bits
+		}
+		_, err := on.guard.Inventory(on.ctx, on.client, &agility.InventoryOptions{PageSize: size})
+		if fits != (err == nil) || (!fits && kindOf(err) != agility.StatusInvalidArgument) {
+			t.Errorf("%d: %v", size, err)
+		}
+	}
+}

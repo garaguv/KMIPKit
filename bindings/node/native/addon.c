@@ -160,7 +160,8 @@ struct callback {
     struct environment *owner;
     uint32_t id;
     /* For a request hook: kmip_verdict_refuse, called when JavaScript is
-     * gone, so that no request leaves without having been judged. */
+     * gone, so that no request leaves without having been judged. For the
+     * transport of a pool: kmip_async_reply_fail, for the answers it owes. */
     void *refuse;
 };
 
@@ -177,6 +178,7 @@ static void notice(struct callback *callback, int kind, const char *types, int c
                    const value *arguments, const struct flat *flat);
 static int64_t ask(struct callback *callback, int kind, const char *types, int count,
                    const value *arguments, int64_t failure);
+static bool owe(struct callback *callback, void *reply);
 
 #include "calls.h"
 
@@ -195,6 +197,14 @@ struct block {
     _Alignas(16) unsigned char bytes[];
 };
 
+/* An answer that JavaScript was asked for without a thread that waits: if it
+ * ends without having given it, the library is told that there is none. */
+struct owed {
+    void *reply;
+    void *fail;
+    struct owed *next;
+};
+
 struct environment {
     mutex lock;
     /* Every answer to a thread that waits, and the end. */
@@ -206,11 +216,41 @@ struct environment {
      * gone, left them: the last one that ends frees it. */
     int running;
     struct block *left;
+    /* What the library runs for it, to be freed after those calls. */
+    struct slot *slots;
+    struct owed *owed;
     napi_threadsafe_function queue;
     napi_ref dispatcher;
     /* What keeps the event loop alive. Only the thread of JavaScript. */
     uint32_t held;
 };
+
+/* A handle of what goes on by itself, as a server, and what ends it: the
+ * library puts the handle here, and it is ended with the JavaScript that has
+ * it, which may end (a worker, at any moment) without having closed it. */
+struct slot {
+    void *handle;
+    void (*free)(void *);
+    struct slot *next;
+};
+
+/* Those to free now, with the lock: none until JavaScript has gone and no call
+ * uses them. */
+static struct slot *orphans(struct environment *owner) {
+    if (!owner->closed || owner->running > 0) return NULL;
+    struct slot *first = owner->slots;
+    owner->slots = NULL;
+    return first;
+}
+
+static void free_slots(struct slot *slot) {
+    while (slot != NULL) {
+        struct slot *next = slot->next;
+        if (slot->handle != NULL) slot->free(slot->handle);
+        free(slot);
+        slot = next;
+    }
+}
 
 static void release_environment(struct environment *environment) {
     lock(&environment->lock);
@@ -313,6 +353,7 @@ static void run_job(struct job *job) {
         left = owner->left;
         owner->left = NULL;
     }
+    struct slot *slots = orphans(owner);
     /* Without memory for the message the promise never settles: there is
      * nothing left to say it with. */
     if (message != NULL && !owner->closed) {
@@ -326,6 +367,7 @@ static void run_job(struct job *job) {
     unlock(&owner->lock);
     free(message);
     free(job);
+    free_slots(slots);
     while (left != NULL) {
         struct block *next = left->next;
         free_block(left);
@@ -593,6 +635,48 @@ static void notice(struct callback *callback, int kind, const char *types, int c
     if (message != NULL) free_message(message);
 }
 
+/* Fails the answers of `owed`, which it frees. */
+static void fail_owed(struct owed *owed) {
+    while (owed != NULL) {
+        struct owed *next = owed->next;
+        ((void (*)(kmip_async_reply *, const char *))owed->fail)(
+            owed->reply, "the program that carries the messages has ended");
+        free(owed);
+        owed = next;
+    }
+}
+
+/* Whether JavaScript, which is about to be told of `reply`, will answer it or
+ * have it failed when it ends. If not, it has failed already. */
+static bool owe(struct callback *callback, void *reply) {
+    struct environment *owner = callback->owner;
+    struct owed *owed = calloc(1, sizeof *owed);
+    /* Told all the same: it fails when its time passes, as without this. */
+    if (owed == NULL) return true;
+    owed->reply = reply;
+    owed->fail = callback->refuse;
+    lock(&owner->lock);
+    bool closed = owner->closed;
+    if (!closed) {
+        owed->next = owner->owed;
+        owner->owed = owed;
+    }
+    unlock(&owner->lock);
+    if (closed) fail_owed(owed);
+    return !closed;
+}
+
+/* JavaScript answers `reply`. */
+static void settle(struct environment *owner, const void *reply) {
+    lock(&owner->lock);
+    struct owed **at = &owner->owed;
+    while (*at != NULL && (*at)->reply != reply) at = &(*at)->next;
+    struct owed *found = *at;
+    if (found != NULL) *at = found->next;
+    unlock(&owner->lock);
+    free(found);
+}
+
 /* Asks JavaScript and waits for its answer, during which the arguments are
  * lent. `failure` if JavaScript ended, or if this is its own thread, which
  * would wait for itself: whatever may call back is called on another. */
@@ -740,6 +824,10 @@ static napi_value js_call(napi_env env, napi_callback_info info) {
     memset(&result, 0, sizeof result);
     const struct function *function = read_call(env, given, &address, arguments);
     if (function == NULL) return NULL;
+    /* In the same call: a worker may be terminated between two. */
+    if (function->call == call_kmip_async_reply_set ||
+        function->call == call_kmip_async_reply_fail)
+        settle(owner, arguments[0].p);
     on_javascript = true;
     function->call(address, arguments, &result);
     on_javascript = false;
@@ -791,6 +879,38 @@ static napi_value js_hold(napi_env env, napi_callback_info info) {
 static napi_value js_drop(napi_env env, napi_callback_info info) {
     ARGUMENTS(0);
     if (owner->held > 0 && --owner->held == 0) napi_unref_threadsafe_function(env, owner->queue);
+    return NULL;
+}
+
+/* slot(free): where the library puts a handle that `free` ends, which this
+ * does if JavaScript ends before unslot(slot). */
+static napi_value js_slot(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    void *ends = NULL;
+    if (!pointer_from_js(env, given[0], &ends) || ends == NULL)
+        return fail(env, "not a function");
+    struct slot *slot = calloc(1, sizeof *slot);
+    if (slot == NULL) return fail(env, "out of memory");
+    memcpy(&slot->free, &ends, sizeof ends);
+    lock(&owner->lock);
+    slot->next = owner->slots;
+    owner->slots = slot;
+    unlock(&owner->lock);
+    return pointer_to_js(env, &slot->handle);
+}
+
+/* unslot(slot): JavaScript ends what it has, or there is nothing in it. */
+static napi_value js_unslot(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    void *pointer = NULL;
+    if (!pointer_from_js(env, given[0], &pointer)) return fail(env, "not a slot");
+    lock(&owner->lock);
+    struct slot **at = &owner->slots;
+    while (*at != NULL && (void *)&(*at)->handle != pointer) at = &(*at)->next;
+    struct slot *found = *at;
+    if (found != NULL) *at = found->next;
+    unlock(&owner->lock);
+    free(found);
     return NULL;
 }
 
@@ -1012,8 +1132,13 @@ static void close_environment(void *data) {
     struct environment *owner = data;
     lock(&owner->lock);
     owner->closed = true;
+    struct owed *owed = owner->owed;
+    owner->owed = NULL;
+    struct slot *slots = orphans(owner);
     wake_all(&owner->answered);
     unlock(&owner->lock);
+    fail_owed(owed);
+    free_slots(slots);
     release_environment(owner);
 }
 
@@ -1068,7 +1193,7 @@ NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
         {"functions", js_functions}, {"listen", js_listen},     {"open", js_open},
         {"symbol", js_symbol},       {"call", js_call},         {"start", js_start},
         {"hold", js_hold},           {"drop", js_drop},         {"callback", js_callback},
-        {"callbacks", js_callbacks},
+        {"callbacks", js_callbacks}, {"slot", js_slot},         {"unslot", js_unslot},
         {"release", js_release},     {"answer", js_answer},     {"address", js_address},
         {"memory", js_memory},       {"done", js_done},         {"read", js_read},           {"write", js_write},       {"text", js_text},
     };

@@ -110,6 +110,10 @@ type CallOptions struct {
 	// an asynchronous operation. "": none is sent. From 1.2.0 on; an older
 	// kmipkit_c ignores it.
 	ClientCorrelationValue string
+	// HeaderFields are other fields of the request header, before those of
+	// Options.HeaderFields, field by field. Nil: those of the connection.
+	// From 1.4.0 on; an older kmipkit_c refuses them.
+	HeaderFields *HeaderFields
 }
 
 // callSettings are the settings a call and a batch share, as the fields of
@@ -129,13 +133,14 @@ type callSettings struct {
 	identifierCheck      IdentifierCheck
 	exchangeTimeout      time.Duration
 	clientCorrelation    string
+	headerFields         *HeaderFields
 }
 
 func (o *CallOptions) settings() callSettings {
 	return callSettings{o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames,
 		o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace, o.TextReading,
 		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck, o.ExchangeTimeout,
-		o.ClientCorrelationValue}
+		o.ClientCorrelationValue, o.HeaderFields}
 }
 
 // write puts the settings in c.
@@ -154,6 +159,7 @@ func (s callSettings) write(a *arena, c *C.kmip_call) {
 	c.identifier_check = C.uint32_t(s.identifierCheck)
 	c.exchange_timeout_ms = milliseconds(s.exchangeTimeout)
 	c.client_correlation_value = a.cTextOrNil(s.clientCorrelation)
+	c.header_fields = a.headerFields(s.headerFields)
 }
 
 func (a *arena) call(options *CallOptions) *C.kmip_call {
@@ -186,7 +192,9 @@ type operations struct {
 // losing the connection); Options.Timeout bounds how long it waits.
 type Client struct {
 	operations
-	self     *Client
+	self *Client
+	// ctx is that of the calls of a view (WithContext).
+	ctx      context.Context
 	turn     turn
 	held     *clientHeld
 	cleanup  runtime.Cleanup
@@ -284,14 +292,77 @@ func Connect(options *Options) (*Client, error) {
 
 // Transport is a way of the caller's own to carry messages: a tunnel, a test
 // double, for ClientOver and AsyncPoolOver. Exchange is given one request
-// message in TTLV, erased when it returns, and returns the
-// whole response message in TTLV. If the value is also an io.Closer, Close
+// message, erased when it returns, and returns the whole response message,
+// both in TTLV or in the Encoding of the transport. If the value is also an io.Closer, Close
 // is called once, and may use the client: when an exchange fails (Exchange returns an error or
 // panics), since a late answer must not be read as the answer to the next
 // request, or else when the client or the pool is closed. A response that comes back
 // keeps the transport, even one that cannot be read.
+//
+// The value may have these methods too, from 1.4.0 on:
+//
+//   - Encoding() Encoding: what the messages are written in, asked once, by
+//     ClientOver or AsyncPoolOver. TTLV without it. With JSON or XML the
+//     library translates. With a kmipkit_c older than 1.4.0 another than
+//     TTLV is an error.
+//   - TLSDetails() (TLSDetails, bool): what TLS agreed on for the connection
+//     the messages travel on, asked once too, for the TLSDetails of the
+//     client or the pool.
+//   - LimitNextExchange(timeout time.Duration) bool: called before Exchange
+//     for a call of a Client with an ExchangeTimeout of its own, with what
+//     the next exchange, and only that one, may take (negative: no limit).
+//     The transport keeps it: the library cannot interrupt Exchange. If it
+//     returns false, or is not there, the call fails with an error of kind
+//     StatusConfiguration and nothing is sent. A pool keeps the time itself
+//     and does not call it.
+//   - Those of a Responder, for Client.Serve.
 type Transport interface {
 	Exchange(request []byte) ([]byte, error)
+}
+
+// Responder is a Transport on which the server can send requests, once the
+// two ends have exchanged roles: what Client.Serve asks of a transport of the
+// caller. The messages are in the Encoding of the transport. An error or a
+// panic ends Serve with an error of kind StatusConnection that says it. From
+// 1.4.0 on.
+type Responder interface {
+	// Receive waits for the next request message of the server; nil if it
+	// closed the connection.
+	Receive() ([]byte, error)
+	// Reply sends the response to the request just received, erased when it
+	// returns.
+	Reply(response []byte) error
+}
+
+// carried is what a transport says of itself, for the library. The one of
+// an asynchronous pool has the first four fields alone.
+func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
+	c := (*C.kmipkit_go_carried)(a.alloc(C.sizeof_kmipkit_go_carried))
+	if in, ok := transport.(interface{ Encoding() Encoding }); ok {
+		c.encoding = C.uint32_t(in.Encoding())
+	}
+	if c.encoding != C.KMIP_ENCODING_TTLV && C.kmipkit_go_since_1_4() == 0 {
+		// It would give the transport TTLV, without a word.
+		a.fail(argumentError("the encoding of a transport needs kmipkit_c 1.4.0 or later"))
+	}
+	if over, ok := transport.(interface{ TLSDetails() (TLSDetails, bool) }); ok {
+		if details, known := over.TLSDetails(); known {
+			c.tls_version = a.cText(details.Version)
+			c.tls_cipher_suite = a.cTextOrNil(details.CipherSuite)
+			c.tls_group = a.cTextOrNil(details.Group)
+		}
+	}
+	if _, ok := transport.(limiter); ok {
+		c.limits = 1
+	}
+	if _, ok := transport.(Responder); ok {
+		c.responds = 1
+	}
+	return c
+}
+
+type limiter interface {
+	LimitNextExchange(timeout time.Duration) bool
 }
 
 // ClientOver is a client whose messages go through a transport of the
@@ -306,11 +377,17 @@ func ClientOver(transport Transport, version Version) (*Client, error) {
 	if transport == nil {
 		return nil, argumentError("no transport")
 	}
+	a := newArena()
+	defer a.free()
+	carried := a.carried(transport)
+	if a.err != nil {
+		return nil, a.err
+	}
 	held := &clientHeld{transport: &callerTransport{Transport: transport}}
 	handle := cgo.NewHandle(held.transport)
 	var client *C.kmip_client
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_client_over(C.uintptr_t(handle), C.uint32_t(version), &client, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmipkit_go_client_over(C.uintptr_t(handle), carried, C.uint32_t(version), &client, &failure); status != C.KMIP_STATUS_OK {
 		// The library has called close, which deleted the handle: it does so
 		// as soon as it has read the transport, whether the client is made
 		// or not.
@@ -367,27 +444,26 @@ type TLSDetails struct {
 }
 
 // TLSDetails is what TLS agreed on for the connection the client has open.
-// Over HTTPS, that of the last connection opened. false when no connection
+// Over HTTPS, that of the last connection opened; with a connection for each
+// request, that of the last one closed after its request. false when no connection
 // is open (after a failure, until the next request opens another) or the
 // client is closed.
 func (c *Client) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := c.with(func(client *C.kmip_client) error {
-		details = readTLSDetails(func(which C.uint32_t) *C.char {
-			return C.kmip_client_copy_tls_detail(client, which)
-		})
+		details = takeTLSDetails(
+			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_VERSION),
+			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_CIPHER_SUITE),
+			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_GROUP),
+		)
 		return nil
 	})
 	return details, err == nil && details.Version != ""
 }
 
-// readTLSDetails is what a function of the library says of each detail.
-func readTLSDetails(copied func(which C.uint32_t) *C.char) TLSDetails {
-	return TLSDetails{
-		Version:     takeText(copied(C.KMIP_TLS_DETAIL_VERSION)),
-		CipherSuite: takeText(copied(C.KMIP_TLS_DETAIL_CIPHER_SUITE)),
-		Group:       takeText(copied(C.KMIP_TLS_DETAIL_GROUP)),
-	}
+// takeTLSDetails is the details the library gave as texts, which are freed.
+func takeTLSDetails(version, suite, group *C.char) TLSDetails {
+	return TLSDetails{Version: takeText(version), CipherSuite: takeText(suite), Group: takeText(group)}
 }
 
 // original is what a copy of the struct at value was made of, self; the
@@ -430,7 +506,12 @@ func errInCall(what string) error {
 
 // here is whether this goroutine has the turn: it is then in a function
 // that its call calls.
-func (t *turn) here() bool { return t.thread.Load() == uintptr(C.kmipkit_go_thread()) }
+func (t *turn) here() bool {
+	// Or the goroutine could move between the two, to the thread a call just left.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	return t.thread.Load() == uintptr(C.kmipkit_go_thread())
+}
 
 func (t *turn) leave() {
 	t.thread.Store(0)
@@ -439,12 +520,21 @@ func (t *turn) leave() {
 }
 
 // with runs f with the C client, one goroutine at a time.
-func (c *Client) with(f func(client *C.kmip_client) error) error {
+func (c *Client) with(f func(client *C.kmip_client) error) error { return c.run(nil, f) }
+
+// run is with for a call given ctx, or nil.
+func (c *Client) run(ctx context.Context, f func(client *C.kmip_client) error) error {
+	ctx, err := contextOf(ctx, c.ctx)
+	if err != nil {
+		return err
+	}
 	c = original(c.self, c)
 	if err := c.turn.take("client"); err != nil {
 		return err
 	}
+	leave := enter(ctx)
 	defer func() {
+		leave()
 		// An exchange that failed closes the transport.
 		failed := c.held.letGo()
 		c.turn.leave()
@@ -476,7 +566,7 @@ func (c *Client) SendWith(ctx context.Context, request Request, response Respons
 		// write, and nothing of it, a key perhaps, is copied into Go.
 		into = NewResponse(request.requestOf())
 	}
-	return c.with(func(client *C.kmip_client) error {
+	return c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
 		r := request.toC(a)
@@ -542,7 +632,7 @@ func (c *Client) SendRaw(ctx context.Context, request Request, options *CallOpti
 		return nil, err
 	}
 	var payload *Item
-	err := c.with(func(client *C.kmip_client) error {
+	err := c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
 		r := request.toC(a)
@@ -561,6 +651,49 @@ func (c *Client) SendRaw(ctx context.Context, request Request, options *CallOpti
 		return nil
 	})
 	return payload, err
+}
+
+// SendOperation asks for an operation of a vendor, one KMIP does not
+// define: operation is its number, 0x80000000 to 0x8FFFFFFF, and payload the
+// fields of its Request Payload, in order. It gives the payload of the
+// response as the server sent it: a Response Payload item with its fields.
+//
+// It is a call as any other: the version, the credentials and the header of
+// the connection, with what options says (it may be nil), its errors, its
+// trace. The library cannot know what the operation does, so the request is
+// only sent again (Options.Retry) if nothing of it had been sent. An
+// operation of KMIP is not asked for here but with its own method or
+// SendRaw: another number is an error of kind StatusInvalidRequest, and
+// nothing is sent. From 1.4.0 on.
+func (c *Client) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return nil, olderThan140("Client.SendOperation")
+	}
+	var answer *Item
+	err := c.run(ctx, func(client *C.kmip_client) error {
+		a := newArena()
+		defer a.free()
+		request := a.vendorPayload(payload)
+		call := a.call(options)
+		if a.err != nil {
+			return a.err
+		}
+		var out *C.kmip_item
+		var failure *C.kmip_error
+		status := C.kmipkit_go_send_operation(client, C.uint32_t(operation), request, call, &out, &failure)
+		if status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		defer C.kmip_item_free(out)
+		answer = getItem(out)
+		return nil
+	})
+	return answer, err
+}
+
+// vendorPayload is the Request Payload of an operation of a vendor.
+func (a *arena) vendorPayload(payload []*Item) *C.kmip_item {
+	return a.item(Structure(TagRequestPayload, payload...))
 }
 
 // ValidateRequest checks, without sending anything, everything about a request

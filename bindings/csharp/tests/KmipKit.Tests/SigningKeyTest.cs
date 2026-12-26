@@ -10,11 +10,14 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 using KmipKit.Spec;
+using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Crypto.Signers;
 using Xunit;
 
 namespace KmipKit.Tests;
 
-/// <summary>The keys of the KMS as .NET wants one (docs/csharp/platform-keys.md), verified by .NET itself.</summary>
+/// <summary>The keys of the KMS as .NET wants one (docs/csharp/platform-keys.md), verified by .NET itself; those of
+/// Ed25519, which it does not have, by BouncyCastle.</summary>
 [Collection("signing server")] // ExamplesTest says why
 public sealed class SigningKeyTest : IDisposable
 {
@@ -55,6 +58,21 @@ public sealed class SigningKeyTest : IDisposable
         var pair = Pair(CryptographicAlgorithm.Ec, size);
         KmipECDsa key = KmipECDsa.Read(_pool, pair.Private, pair.Public);
         Assert.Equal(pair.Private, key.PrivateKeyId);
+        return key;
+    }
+
+    private KmipEd25519 Ed25519(out string publicKey)
+    {
+        using Client client = _pool.Get();
+        CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
+            .WithCommonAttributes(new Attributes()
+                .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Ed25519))
+            .WithPrivateKeyAttributes(new Attributes().AddUsage(CryptographicUsageMask.Sign))
+            .WithPublicKeyAttributes(new Attributes().AddUsage(CryptographicUsageMask.Verify)));
+        client.Activate(pair.PrivateKeyUniqueIdentifier!).Send();
+        publicKey = pair.PublicKeyUniqueIdentifier!.Text!;
+        KmipEd25519 key = KmipEd25519.Read(_pool, pair.PrivateKeyUniqueIdentifier!.Text!, publicKey);
+        Assert.Equal(pair.PrivateKeyUniqueIdentifier!.Text!, key.PrivateKeyId);
         return key;
     }
 
@@ -214,6 +232,12 @@ public sealed class SigningKeyTest : IDisposable
         foreach (RSAEncryptionPadding padding in new[] { RSAEncryptionPadding.OaepSHA1, RSAEncryptionPadding.OaepSHA256 })
         {
             Assert.Equal(secret, key.Decrypt(key.Encrypt(secret, padding), padding));
+            // Into what the caller gives, if it fits.
+            byte[] sealedSecret = key.Encrypt(secret, padding), into = new byte[secret.Length];
+            Assert.True(key.TryDecrypt(sealedSecret, into, padding, out int written));
+            Assert.Equal(secret, into[..written]);
+            Assert.False(key.TryDecrypt(sealedSecret, new byte[secret.Length - 1], padding, out written));
+            Assert.Equal(0, written);
         }
         // The message the plaintext came in is not left behind.
         using (Client client = _pool.Get())
@@ -309,6 +333,80 @@ public sealed class SigningKeyTest : IDisposable
             Assert.True(ec.VerifyData(signed, outer.ReadBitString(out _), HashAlgorithmName.SHA256,
                 DSASignatureFormat.Rfc3279DerSequence));
         }
+    }
+
+    [Fact]
+    public void Ed25519SignsMessages()
+    {
+        KmipEd25519 key = Ed25519(out _);
+        foreach (byte[] message in new[] { [], "a message"u8.ToArray(), new byte[(1 << 20) + 1] })
+        {
+            byte[] signature = key.SignData(message);
+            Assert.Equal(64, signature.Length);
+            var other = new Ed25519Signer();
+            other.Init(false, new Ed25519PublicKeyParameters(key.ExportPublicKey()));
+            other.BlockUpdate(message, 0, message.Length);
+            Assert.True(other.VerifySignature(signature));
+        }
+        Assert.Throws<ArgumentNullException>(() => key.SignData(null!));
+    }
+
+    /// <summary>Those of its own key, from .NET 10 on: CI runs these tests with it too.</summary>
+    [Fact]
+    public void Ed25519SignsRequestsCertificatesAndRevocationLists()
+    {
+        KmipEd25519 key = Ed25519(out _);
+        var expected = new Ed25519PublicKeyParameters(key.ExportPublicKey());
+        Assert.Equal(expected,
+            Org.BouncyCastle.Security.PublicKeyFactory.CreateKey(key.ExportSubjectPublicKeyInfo()));
+        X509SignatureGenerator generator = key.CreateSignatureGenerator();
+        var name = new X500DistinguishedName("CN=Example CA");
+        HashAlgorithmName hash = HashAlgorithmName.SHA512;
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        Org.BouncyCastle.X509.X509Certificate Issue(CertificateRequest request)
+        {
+            using X509Certificate2 certificate = request.Create(name, generator, now, now.AddDays(1), [1]);
+            var read = new Org.BouncyCastle.X509.X509Certificate(certificate.RawData);
+            read.Verify(expected); // It throws if the signature is not right.
+            return read;
+        }
+        using KmipECDsa web = EC(256);
+        Issue(new CertificateRequest("CN=web.example.com", web, hash));
+
+        if (Environment.Version.Major < 10)
+        {
+            Assert.Throws<NotSupportedException>(() => generator.PublicKey);
+        }
+        else
+        {
+            var own = new CertificateRequest(name, generator.PublicKey, hash);
+            var pkcs10 = new Org.BouncyCastle.Pkcs.Pkcs10CertificationRequest(own.CreateSigningRequest(generator));
+            Assert.True(pkcs10.Verify());
+            Assert.Equal(expected, pkcs10.GetPublicKey());
+            Assert.Equal(expected, Issue(own).GetPublicKey());
+        }
+
+        var revoked = new CertificateRevocationListBuilder();
+        revoked.AddEntry([2]);
+        byte[] list = revoked.Build(name, generator, 1, now.AddDays(1), hash,
+            X509AuthorityKeyIdentifierExtension.CreateFromIssuerNameAndSerialNumber(name, [1]));
+        new Org.BouncyCastle.X509.X509Crl(list).Verify(expected);
+    }
+
+    /// <summary>And nothing is sent to sign, but for a key of another pair.</summary>
+    [Fact]
+    public void WhatIsNotOfEd25519IsRefused()
+    {
+        KmipEd25519 key = Ed25519(out string publicKey);
+        var other = Pair(CryptographicAlgorithm.Ec, 256);
+        Assert.Equal(ErrorKind.Configuration, Kind(() => KmipEd25519.Read(_pool, other.Private, other.Public)));
+        Assert.Equal(ErrorKind.Configuration, Kind(() => KmipECDsa.Read(_pool, key.PrivateKeyId, publicKey)));
+        KmipEd25519 wrong = KmipEd25519.Read(_pool, Ed25519(out _).PrivateKeyId, publicKey);
+        Assert.Equal(ErrorKind.InvalidResponse, Kind(() => wrong.SignData([1])));
+        X509SignatureGenerator generator = key.CreateSignatureGenerator();
+        Assert.Throws<ArgumentException>(() => generator.SignData([1], HashAlgorithmName.SHA256));
+        Assert.Throws<ArgumentException>(() => generator.GetSignatureAlgorithmIdentifier(HashAlgorithmName.SHA384));
+        Assert.Equal(64, generator.SignData([1], default).Length);
     }
 
     /// <summary>What docs/csharp/platform-keys.md says that does not work: if .NET changes it, this fails.</summary>

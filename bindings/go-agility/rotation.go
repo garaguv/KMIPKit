@@ -163,7 +163,7 @@ const (
 // UnmarshalText reads what the library says.
 func (m *MadeUnder) UnmarshalText(text []byte) error {
 	switch read := MadeUnder(text); read {
-	case MadeUnderInForce, MadeUnderOther, MadeUnderUnmarked:
+	case MadeUnderInForce, MadeUnderOther, MadeUnderUnmarked, MadeUnderNotAsked:
 		*m = read
 	default:
 		*m = MadeUnderUnknown
@@ -190,7 +190,7 @@ const (
 // UnmarshalText reads what the library says.
 func (r *Rules) UnmarshalText(text []byte) error {
 	switch read := Rules(text); read {
-	case RulesAllowed, RulesRefused:
+	case RulesAllowed, RulesRefused, RulesNotAsked:
 		*r = read
 	default:
 		*r = RulesUnknown
@@ -331,7 +331,7 @@ func (o *InventoryOptions) size() (C.uint32_t, error) {
 	if o == nil {
 		return 0, nil
 	}
-	if o.PageSize < 0 || int64(o.PageSize) > math.MaxInt32 {
+	if o.PageSize < 0 || uint64(o.PageSize) > math.MaxUint32 {
 		return 0, argument("the page size is negative or too large (%d)", o.PageSize)
 	}
 	return C.uint32_t(o.PageSize), nil
@@ -345,12 +345,6 @@ func (o *InventoryOptions) size() (C.uint32_t, error) {
 // StatusNotKnown if the server did not look at the name.
 func (g *Guard) Key(ctx context.Context, client *kmipkit.Client, name string) (string, error) {
 	return g.keyWith(ctx, byClient(client), name)
-}
-
-// KeyAsync is Key over the connections of pool: the goroutine waits, and no
-// thread does. ctx may be nil.
-func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name string) (string, error) {
-	return g.keyWith(ctx, byPool(pool), name)
 }
 
 func (g *Guard) keyWith(ctx context.Context, client sender, name string) (string, error) {
@@ -373,12 +367,6 @@ func (g *Guard) Rotate(ctx context.Context, client *kmipkit.Client, recipe, name
 	return g.rotateWith(ctx, byClient(client), recipe, name, options)
 }
 
-// RotateAsync is Rotate over the connections of pool: the goroutine waits,
-// and no thread does. ctx may be nil.
-func (g *Guard) RotateAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, options *RotateOptions) (*Rotated, error) {
-	return g.rotateWith(ctx, byPool(pool), recipe, name, options)
-}
-
 func (g *Guard) rotateWith(ctx context.Context, client sender, recipe, name string, options *RotateOptions) (*Rotated, error) {
 	return g.rotate(ctx, client, C.KMIP_AGILITY_TASK_ROTATE, recipe, name, options)
 }
@@ -389,12 +377,6 @@ func (g *Guard) rotateWith(ctx context.Context, client sender, recipe, name stri
 // one scheduled task.
 func (g *Guard) RotateIfDue(ctx context.Context, client *kmipkit.Client, recipe, name string, options *RotateOptions) (*Rotated, error) {
 	return g.rotateIfDueWith(ctx, byClient(client), recipe, name, options)
-}
-
-// RotateIfDueAsync is RotateIfDue over the connections of pool: the
-// goroutine waits, and no thread does. ctx may be nil.
-func (g *Guard) RotateIfDueAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, options *RotateOptions) (*Rotated, error) {
-	return g.rotateIfDueWith(ctx, byPool(pool), recipe, name, options)
 }
 
 func (g *Guard) rotateIfDueWith(ctx context.Context, client sender, recipe, name string, options *RotateOptions) (*Rotated, error) {
@@ -428,12 +410,6 @@ func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *
 	return g.inventoryWith(ctx, byClient(client), options)
 }
 
-// InventoryAsync is Inventory over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) InventoryAsync(ctx context.Context, pool *kmipkit.AsyncPool, options *InventoryOptions) (*Inventory, error) {
-	return g.inventoryWith(ctx, byPool(pool), options)
-}
-
 func (g *Guard) inventoryWith(ctx context.Context, client sender, options *InventoryOptions) (*Inventory, error) {
 	size, err := options.size()
 	if err != nil {
@@ -455,12 +431,6 @@ func (g *Guard) inventoryWith(ctx context.Context, client sender, options *Inven
 // options may be nil. From 1.3.0 on, with kmipkit_agility_c 1.3.0.
 func ReadInventory(ctx context.Context, client *kmipkit.Client, options *InventoryOptions) (*Inventory, error) {
 	return readInventoryWith(ctx, byClient(client), options)
-}
-
-// ReadInventoryAsync is ReadInventory over the connections of pool: the
-// goroutine waits, and no thread does. ctx may be nil.
-func ReadInventoryAsync(ctx context.Context, pool *kmipkit.AsyncPool, options *InventoryOptions) (*Inventory, error) {
-	return readInventoryWith(ctx, byPool(pool), options)
 }
 
 func readInventoryWith(ctx context.Context, client sender, options *InventoryOptions) (*Inventory, error) {
@@ -507,50 +477,6 @@ func byClient(client *kmipkit.Client) sender {
 	return client
 }
 
-// byPool is the same for a pool.
-func byPool(pool *kmipkit.AsyncPool) sender {
-	if pool == nil {
-		return nil
-	}
-	return onPool{pool}
-}
-
-// onPool is a pool that, as a Client, looks at ctx before a request and not
-// while it waits for the answer: it may name a new key, and the pool drops
-// the answer of a request whose ctx ends.
-type onPool struct{ *kmipkit.AsyncPool }
-
-func (p onPool) Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return err
-	}
-	return p.AsyncPool.Send(ctx, request, response)
-}
-
-func (p onPool) SendRaw(ctx context.Context, request kmipkit.Request, options *kmipkit.CallOptions) (*kmipkit.Item, error) {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return p.AsyncPool.SendRaw(ctx, request, options)
-}
-
-func (p onPool) SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error) {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return p.AsyncPool.SendBatch(ctx, batch)
-}
-
-func untilAnswered(ctx context.Context) (context.Context, error) {
-	if ctx == nil {
-		return context.Background(), nil
-	}
-	return context.WithoutCancel(ctx), ctx.Err()
-}
-
 // steps does a task of kind, whose other fields fill writes if there are.
 func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recipe, name string, fill func(*C.kmip_agility_task, *cstrings)) (result, error) {
 	if client == nil {
@@ -560,7 +486,7 @@ func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recip
 	defer texts.free()
 	task := lent[C.kmip_agility_task](&texts, C.sizeof_kmip_agility_task)
 	task.size, task.kind = C.sizeof_kmip_agility_task, kind
-	task.recipe, task.name = texts.of(recipe), texts.of(name)
+	task.recipe, task.name = texts.text(recipe), texts.text(name)
 	if fill != nil {
 		fill(task, &texts)
 	}
@@ -604,12 +530,12 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 			return C.kmip_agility_steps_next(steps, &step, e)
 		})
 		if err != nil {
-			if stopped != nil {
-				return result{}, stopped
-			}
 			var ended *Error
 			if failure != nil && errors.As(err, &ended) && ended.Kind == statusSending {
 				return result{}, failure
+			}
+			if stopped != nil {
+				return result{}, stopped
 			}
 			return result{}, err
 		}
@@ -618,15 +544,30 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 			return resultOf(&step)
 		}
 		failure = exchange(ctx, client, steps, &step)
-		if failure != nil && ctx != nil && ctx.Err() != nil && errors.Is(failure, ctx.Err()) {
+		// ctx may be nil, and the one that ended that of the client or the pool.
+		// shortcut: that one is seen only by the next request, so a last one that
+		// failed otherwise hides it; look at it here if a view ever tells its context.
+		ended := failure
+		if failure != nil && !ofContext(failure) {
+			ended = nil
+			if ctx != nil && ctx.Err() != nil {
+				ended = errors.Join(ctx.Err(), failure)
+			}
+		}
+		if ended != nil {
 			// What makes a key goes on to its end, which knows whether there
 			// is one to tell; the library may take the failure for less.
-			stopped = failure
+			stopped = ended
 			if !makes {
 				return result{}, stopped
 			}
 		}
 	}
+}
+
+// ofContext reports whether failure is that of a context that ended.
+func ofContext(failure error) bool {
+	return errors.Is(failure, context.Canceled) || errors.Is(failure, context.DeadlineExceeded)
 }
 
 // exchange sends the request of step, which it frees, or all in one message
@@ -718,7 +659,8 @@ func tell(steps *C.kmip_agility_steps, payload []byte, failure error) {
 	if failure != nil {
 		why = texts.text(strings.ReplaceAll(failure.Error(), "\x00", ""))
 		var core *kmipkit.Error
-		lost = errors.As(failure, &core) && core.ConnectionFailure
+		// Nor is anything else asked once the context ended.
+		lost = ofContext(failure) || errors.As(failure, &core) && core.ConnectionFailure
 	}
 	C.kmip_agility_steps_answer(steps, (*C.uint8_t)(unsafe.SliceData(payload)), C.size_t(len(payload)), why, C.bool(lost))
 }
@@ -759,8 +701,17 @@ func requestOf(step *C.kmip_agility_step) (kmipkit.Request, func(), error) {
 	if err = errors.Join(err, wrong); err != nil {
 		return nil, wipe, err
 	}
+	// An ID cannot carry it: the request would name no object, and the server
+	// would take the one of the ID Placeholder.
+	if step.unique_identifier != nil && *step.unique_identifier == 0 {
+		return nil, wipe, argument("the unique identifier of an object is empty")
+	}
+	id := kmipkit.TextID(C.GoString(step.unique_identifier))
+	if C.kmipkit_agility_go_step_identifier_kind(step) == C.KMIP_ID_REFERENCE {
+		id = kmipkit.ReferenceID(id.Text)
+	}
 	asked := asked{
-		operation: kmipkit.Operation(step.operation), id: kmipkit.TextID(C.GoString(step.unique_identifier)),
+		operation: kmipkit.Operation(step.operation), id: id,
 		most: int32(step.maximum_items), past: int32(step.offset_items), items: listed.Items,
 	}
 	if step.has_offset {

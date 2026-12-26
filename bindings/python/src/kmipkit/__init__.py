@@ -75,7 +75,7 @@ from . import byok as byok  # isort: skip
 
 # And `kmipkit.transfer`: `kmipkit.transfer.run`.
 from . import transfer as transfer  # isort: skip
-from ._core import Call, DataSource, Id, Receipt, Request, Response, Settings
+from ._core import Call, DataSource, HeaderFields, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level
 from .aio import AsyncPool, AsyncTransport
@@ -106,6 +106,7 @@ from .client import (
 from .constants import Origin
 from .envelope import Envelope, RewrapReport, SealedInfo
 from .errors import (
+    ClosedError,
     ConfigurationError,
     ConnectionFailure,
     ErrorValues,
@@ -160,7 +161,16 @@ from .probe import (
     ProbeResult,
     ProbeStop,
 )
-from .serve import Connection, Handler, Incoming, Listener, ListenerOptions, Refusal, respond
+from .serve import (
+    Connection,
+    Handler,
+    Incoming,
+    Listener,
+    ListenerOptions,
+    Refusal,
+    message_length,
+    respond,
+)
 from .structures import (
     Certificate,
     CryptographicDomainParameters,
@@ -190,6 +200,7 @@ __all__ = [
     "Call",
     "Certificate",
     "Client",
+    "ClosedError",
     "ConfigurationError",
     "Connection",
     "ConnectionFailure",
@@ -202,6 +213,7 @@ __all__ = [
     "Event",
     "Fill",
     "Handler",
+    "HeaderFields",
     "HttpError",
     "Id",
     "Incoming",
@@ -276,6 +288,7 @@ __all__ = [
     "load_library",
     "logging_level",
     "mask_describe",
+    "message_length",
     "openssl_version",
     "respond",
     "status_name",

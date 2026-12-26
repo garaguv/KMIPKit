@@ -1,3 +1,5 @@
+//go:build !kmipkit_no_async
+
 package agility_test
 
 // The same tasks over an asynchronous pool: what they give, and that a
@@ -7,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"sync"
 	"testing"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -133,6 +136,14 @@ func TestAContextThatEndsOverAPoolDoesNotLoseTheNewKey(t *testing.T) {
 	port := needServer(t).port
 	on := connect(t, port)
 	on.make("dek", "go-async-ctx")
+	t.Run("given", func(t *testing.T) { keepsTheNewKey(t, on, port, "go-async-ctx", false) })
+	on.make("dek", "go-async-view")
+	t.Run("of the pool", func(t *testing.T) { keepsTheNewKey(t, on, port, "go-async-view", true) })
+}
+
+// keepsTheNewKey ends the context of a task while the new key is made: the one
+// given, or that of the pool.
+func keepsTheNewKey(t *testing.T, on *connected, port uint16, name string, view bool) {
 	ctx, cancel := context.WithCancel(on.ctx)
 	defer cancel()
 	during := kmipkit.OperationReKey
@@ -142,19 +153,76 @@ func TestAContextThatEndsOverAPoolDoesNotLoseTheNewKey(t *testing.T) {
 			cancel()
 		}
 	})
-	rotated := must(on.guard.RotateAsync(ctx, pool, "dek", "go-async-ctx", nil))
-	if last != kmipkit.OperationReKey || len(rotated.Problems) == 0 || rotated.Created.UniqueIdentifier != on.key("go-async-ctx") {
+	with := func(ctx context.Context) (context.Context, *kmipkit.AsyncPool) {
+		if view {
+			return nil, pool.WithContext(ctx)
+		}
+		return ctx, pool
+	}
+	given, over := with(ctx)
+	rotated := must(on.guard.RotateAsync(given, over, "dek", name, nil))
+	if last != kmipkit.OperationReKey || len(rotated.Problems) == 0 || rotated.Created.UniqueIdentifier != on.key(name) {
 		t.Fatalf("after %v, rotated %+v", last, rotated)
 	}
 
 	ctx, cancel = context.WithCancel(on.ctx)
 	defer cancel()
 	during = kmipkit.OperationCreate
-	if made := must(on.guard.CreateKeyAsync(ctx, pool, "dek", "go-async-ctx-made")); made.UniqueIdentifier == "" {
+	given, over = with(ctx)
+	if made := must(on.guard.CreateKeyAsync(given, over, "dek", name+"-made")); made.UniqueIdentifier == "" {
 		t.Fatal("a key without an identifier")
 	}
 	// Before the Re-key the error is that of the context.
-	if _, err := on.guard.RotateAsync(ctx, pool, "dek", "go-async-ctx", nil); !errors.Is(err, context.Canceled) {
+	if _, err := on.guard.RotateAsync(given, over, "dek", name, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("with ctx done: %v", err)
 	}
+}
+
+// Every request of a task, those after the first too, is told with the context
+// of the task, or that of the pool or the client it is given (WithContext): the
+// span of each is under the span of the program.
+func TestTheRequestsOfATaskHaveItsContext(t *testing.T) {
+	port := needServer(t).port
+	on := connect(t, port)
+	pool := on.pool(port, nil)
+	type taskKey struct{}
+	var mu sync.Mutex
+	told := map[any]int{}
+	trace := func(event kmipkit.Event) {
+		if event.Kind != kmipkit.EventCall {
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		if event.Context == nil {
+			told["none"]++
+		} else {
+			told[event.Context.Value(taskKey{})]++
+		}
+	}
+	if err := errors.Join(pool.SetTrace(trace), on.client.SetTrace(trace)); err != nil {
+		t.Fatal(err)
+	}
+	named := func(name string) context.Context { return context.WithValue(on.ctx, taskKey{}, name) }
+	of := func(what string, name any) {
+		t.Helper()
+		mu.Lock()
+		defer mu.Unlock()
+		if told[name] < 2 || len(told) != 1 {
+			t.Errorf("%s: %v, and not several requests, all of %v", what, told, name)
+		}
+		told = map[any]int{}
+	}
+	// It is Active, for the rotation to have all its steps.
+	made := must(on.guard.CreateKey(on.ctx, on.client, "dek", "go-traced"))
+	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}))
+	told = map[any]int{}
+	must(on.guard.RotateAsync(named("asynchronous"), pool, "dek", "go-traced", nil))
+	of("a pool", "asynchronous")
+	must(on.guard.Rotate(named("synchronous"), on.client, "dek", "go-traced", nil))
+	of("a client", "synchronous")
+	must(on.guard.RotateAsync(nil, pool.WithContext(named("of the pool")), "dek", "go-traced", nil)) //nolint:staticcheck // It is allowed.
+	of("a view of a pool", "of the pool")
+	must(on.guard.Rotate(nil, on.client.WithContext(named("of the client")), "dek", "go-traced", nil)) //nolint:staticcheck // It is allowed.
+	of("a view of a client", "of the client")
 }

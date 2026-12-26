@@ -10,7 +10,7 @@ KMIP is there, and **each signature is one *Sign***.
 | [Rust](rust/platform-keys.md) | `SigningKey`, and an example with the traits of rustls to copy | Yes: rustls |
 | [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](#openssl-and-what-uses-it) |
 | [Java](java/platform-keys.md) | A `PrivateKey`, a JCA provider and a `KeyManager` | Yes: `SSLContext` |
-| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa` | Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](#openssl-and-what-uses-it) |
+| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key | Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](#openssl-and-what-uses-it) |
 | [C++](cpp/platform-keys.md) | `KmipKey`, as in C | As in C |
 | [Python](python/platform-keys.md) | The private keys of `cryptography`, with `kmipkit[cryptography]` | On Linux, with [PKCS#11](#openssl-and-what-uses-it): `ssl` does not take these objects |
 | [Go](go/platform-keys.md) | A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter` | Yes: `crypto/tls` |
@@ -37,7 +37,7 @@ The same in every language:
 | RSA, 2048 bits or more, PKCS#1 v1.5 | SHA-256, SHA-384, SHA-512 | As RFC 8017 says |
 | RSA, 2048 bits or more, PSS | The same, also for the mask (MGF1), and the salt as long as the hash | As RFC 8017 says |
 | EC P-256, P-384, P-521 | SHA-256, SHA-384, SHA-512 | DER; in C#, R and S, which is what `ECDsa` has; in Java, either |
-| Ed25519 (not in C#, which has no class for it) | None | 64 bytes |
+| Ed25519 (in C#, from 1.4.0 on) | None | 64 bytes |
 
 That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is
 refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For those, use
@@ -116,7 +116,7 @@ needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs on
 | Node.js | [`KmipKey.decrypt`](node/platform-keys.md#decrypting), from 1.4.0 on |
 
 The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be
-another. Both sides have to say the same: what was encrypted with other hashes is an error of the KMS.
+another, except in C#, where .NET has one hash for both. Both sides have to say the same: what was encrypted with other hashes is an error of the KMS.
 
 PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what
 others encrypted, one question at a time, and a KMS says whether it failed. TLS
@@ -161,6 +161,7 @@ takes the key by PKCS#11, such as nginx.
 |---|---|
 | Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key | `Configuration`: nothing was sent |
 | The signature is not of the public key: the private key is of another pair, or the server signs in another way | `InvalidResponse` |
+| The signature could not be checked here, because OpenSSL failed: it says nothing of the server, and the signature is not given | `Configuration` |
 | The KMS refused (the key is not *Active*, or may not sign), or cannot be reached | Its own, as for [any call](diagnostics.md#error-kinds) |
 
 Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is

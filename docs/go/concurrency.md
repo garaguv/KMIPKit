@@ -54,7 +54,7 @@ it is honoured as far as the library can be stopped:
 | `Client`: every operation, `Send`, `SendBatch`, `SendRaw` | returns `ctx.Err()`; nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
 | `Pool`: every operation, `Send` | returns `ctx.Err()`; nothing sent | **not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: `ctx.Err()`, and nothing sent. **Not noticed** while the request is out |
 | `Pool.Acquire` | returns `ctx.Err()` | **not noticed** while waiting: `Options.PoolWait` |
-| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed |
+| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open |
 | `Connect`, `NewPool`, `NewAsyncPool`, `Listen` | take no context | `Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails |
 
 The error returned for a context is the context's own (`context.Canceled`,
@@ -87,7 +87,9 @@ nothing is undone on the server: **a *Create* that was abandoned may have
 created the key**, or be creating it. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)). What `Go`, `GoRaw` and `GoBatch` gave,
+([was anything sent](errors.md#was-anything-sent)). **`AsyncPool.Retire`** is up to
+three requests: those not sent yet are not sent, and the object may be left revoked (or
+deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave,
 which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
 still sent on `Done`, with an `Err` of kind `StatusCancelled`. With a kmipkit_c older
 than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
@@ -215,8 +217,8 @@ takes the requests the others build, as a `Client` does.
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
   many are open and free, and **`InUse`** (from 1.2.0 on; -1 with an older
-  `kmipkit_c`) how many are lent. **`Closed`** (from 1.3.0 on) is whether
-  the pool is closed.
+  `kmipkit_c`) how many are lent. All three are 0 once the pool is closed.
+  **`Closed`** (from 1.3.0 on) is whether it is.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
   on a connection of the pool: each takes one, waiting as `Acquire` does,

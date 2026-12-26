@@ -54,8 +54,9 @@ client; it is freed once, when nobody uses it.
 
 Besides the errors of any call, there are [two](../platform-keys.md#errors):
 `KMIP_STATUS_CONFIGURATION` for a key, a hash or a padding that cannot be used
-(nothing was sent), and `KMIP_STATUS_INVALID_RESPONSE` for a signature that is
-not of the public key (it is not given).
+(nothing was sent) or a signature that OpenSSL could not check here, and
+`KMIP_STATUS_INVALID_RESPONSE` for one that is not of the public key. Neither
+signature is given.
 
 ## Decrypting
 

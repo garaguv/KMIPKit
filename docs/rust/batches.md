@@ -77,13 +77,15 @@ where the server can.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if every
-  request in it only reads
+  request in it only reads, or is of an operation `Retry` names (`also`)
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
 - **Vendor fields.** A field added to a call with `extension_field` belongs
-  to the call: `into_request()` does not carry it into a batch
-  ([vendors](vendors.md#sending)).
+  to the call: `into_request()` does not carry it into a batch. Give it to
+  the request in the batch: `batch.extensions(&receipt, vec![item])` sends it
+  after the fields of that request, and of no other. Called again, it adds.
+  From 1.4.0 on ([vendors](vendors.md#sending)).
 - **The raw message.** `results.raw_ttlv()` (or `raw_json`, `raw_xml`) is
   the response message as it arrived, readable even when no request
   succeeded.
@@ -168,6 +170,17 @@ kept with its own: without them neither opens.
 
 With the asynchronous client a batch is the same, with `.await` after
 `send()`.
+
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch::any_order`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with
+`IdentifierCheck::Off` too: the order of the answers says nothing here.
 
 ## Asynchronous operations
 

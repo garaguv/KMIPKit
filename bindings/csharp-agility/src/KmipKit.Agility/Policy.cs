@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 
 namespace KmipKit.Agility;
@@ -115,6 +117,10 @@ public sealed class Policy : NativeObject
     /// </summary>
     public unsafe Recipe? Recipe(string name)
     {
+        ArgumentNullException.ThrowIfNull(name);
+        // Before the answer that needs neither: a disposed policy and an older library say so for every name.
+        SafeHandle policy = Handle;
+        AgilityNative.RequireFrom130("kmip_agility_policy_recipe");
         if (!Recipes.Contains(name))
         {
             return null;
@@ -126,9 +132,16 @@ public sealed class Policy : NativeObject
         {
             AgilityException.Check(
                 AgilityNative.kmip_agility_policy_recipe(
-                    Handle, arena.Required(name), (nint)(&made), out ulong seconds, out nint error),
+                    policy, arena.Required(name), (nint)(&made), out ulong seconds, out nint error),
                 error);
-            return new Recipe(name, Guard.Read(made), seconds == 0 ? null : TimeSpan.FromSeconds(seconds));
+            // Of some 29 000 years: not said as a shorter one.
+            if (seconds > (ulong)(TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond))
+            {
+                throw new AgilityException(AgilityStatus.InvalidPolicy,
+                    $"kmipkit-agility: the rotate_every of the recipe {name} ({seconds} seconds) does not fit in a TimeSpan");
+            }
+            TimeSpan? every = seconds == 0 ? null : TimeSpan.FromTicks((long)seconds * TimeSpan.TicksPerSecond);
+            return new Recipe(name, Guard.Read(made), every);
         }
         finally
         {
@@ -147,6 +160,7 @@ public sealed class Policy : NativeObject
     public Policy Under(Policy floor)
     {
         ArgumentNullException.ThrowIfNull(floor);
+        AgilityNative.RequireFrom130("kmip_agility_policy_under");
         AgilityException.Check(
             AgilityNative.kmip_agility_policy_under(Handle, floor.Handle, out nint made, out nint error), error);
         return new Policy(made);
@@ -170,8 +184,27 @@ public sealed class Policy : NativeObject
     }
 
     /// <summary>
+    /// <see cref="Check"/> over the connections of <paramref name="pool"/>, without blocking a thread. From 1.4.0 on.
+    /// </summary>
+    public Task<KmsReport> CheckAsync(AsyncPool pool, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pool);
+        return Checked(Handle, pool, cancellationToken);
+    }
+
+    private async Task<KmsReport> Checked(SafeHandle policy, AsyncPool pool, CancellationToken cancellationToken)
+    {
+        // As in Check, until the answer is read.
+        using var holds = new Holds();
+        holds.Pointer(this);
+        Item answer = await pool.SendRawAsync(
+            new QueryRequest { QueryFunctions = CheckAsks }, cancellationToken: cancellationToken).ConfigureAwait(false);
+        return Report(policy, answer, pool.Version);
+    }
+
+    /// <summary>
     /// The report of <see cref="Check"/> from the answer of a server to a <i>Query</i> of <see cref="CheckAsks"/> that the
-    /// program sent itself, with an asynchronous pool for example: nothing is sent. From 1.3.0 on.
+    /// program sent itself: nothing is sent. From 1.3.0 on.
     /// </summary>
     /// <param name="answer">
     /// The payload of the answer, as <see cref="Client.SendRaw"/> or <see cref="AsyncPool.SendRawAsync"/> gives it.
@@ -242,6 +275,7 @@ public sealed class SigningKey : NativeObject
     /// </exception>
     public string SignWith(string text, string? digest)
     {
+        AgilityNative.RequireFrom130("kmip_agility_signing_key_sign_with");
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_signing_key_sign_with(

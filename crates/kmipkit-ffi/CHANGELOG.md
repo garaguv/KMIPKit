@@ -21,20 +21,77 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- An item nested deeper than 128 levels, the most an item is read with, is refused when
+  it is added (`kmip_item_add` and `kmip_attributes_add_*` give `false`) and by every
+  function that reads, copies, searches or describes one, and any item is freed: enough
+  levels used up the stack, and the program ended. A request with an item that takes it
+  over 64 levels fails before it is sent, as before.
+- What `kmip_attributes_add_*` and `kmip_item_add` do not add (a text that is not UTF-8,
+  a tag that is not one, a null item) is said in the logs, as a warning, with why. They
+  give `false`, as before, and the request goes without it
+  ([docs/c/messages.md](../../docs/c/messages.md#attributes)).
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- The answer that a transport of the program gives with `kmip_reply_set` or
+  `kmip_async_reply_set` is refused by its size (over 16 MiB) before it is copied, not
+  after; and `kmip_async_reply_set` copies nothing for a call that is over.
+- `kmip_listener_accept` does not fail with `KMIP_STATUS_CONNECTION` when the system
+  refuses to set the timeouts of a connection whose other end is already gone (macOS
+  does): the handshake of that connection fails, `KMIP_STATUS_TLS`, as on the other
+  systems.
+- `kmip_client_set_trace` and `kmip_async_pool_set_trace` with no function remove the
+  trace: they left an empty one, for which the text of every exchange was still made.
+- `kmip_client_copy_tls_detail`, with `KMIP_CONNECTION_PER_REQUEST`, gives what TLS
+  agreed on for the last connection, closed after its request: it gave null, because no
+  connection is open between requests.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
 - Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`KMIP_STATUS_CONFIGURATION`), and not that the server's signature is wrong. The signature is not
+  given, as before.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ### Added
 
+- `kmip_create_from_poll` and its like for each operation: the answer of *Poll*,
+  read as the response structure of the operation polled. They call
+  `kmip_from_poll`, by number
+  ([docs/c/operations/poll.md](../../docs/c/operations/poll.md#basic-example)).
+- `kmip_send_operation`, `kmip_async_send_operation` and
+  `kmip_batch_add_operation`: an operation of a vendor (`0x80000000` to
+  `0x8FFFFFFF`) by its number and the fields of its payload
+  ([vendors](../../docs/c/vendors.md#operations-of-a-vendor)).
+  `kmip_batch_get_payload` gives the payload of any request of a batch as the
+  server sent it.
+- `kmip_header_fields`, in `kmip_options` and in `kmip_call`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/c/options.md#the-fields-of-the-request-header)).
+- `kmip_batch_set_any_order`: lets the server perform the requests of a batch
+  in any order (KMIP 2.0 and 2.1).
+- `kmip_batch_set_extensions`: fields of a vendor for one request of a batch, as
+  `kmip_call.extensions` gives them to one sent alone.
+- A `kmip_retry` whose `attempts` is 0, and which gives another field, writes a
+  warning in the logs: the other fields do nothing.
+- A function for each of the 122 attributes of KMIP, to add it to a list
+  (`kmip_attributes_add_activation_date`...) and to read it
+  (`kmip_attributes_get_activation_date`, `kmip_attributes_copy_comment`...), over those
+  that take a tag. They are in the headers alone
+  ([docs/c/messages.md](../../docs/c/messages.md#every-attribute-by-its-name)).
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type
   ([docs/c/connecting.md](../../docs/c/connecting.md#user-names-passwords-and-other-credentials)).
-- `kmip_async_pool_copy_tls_detail`: what TLS agreed on (version, cipher suite, key
+- `kmip_async_pool_copy_tls_details`: what TLS agreed on (version, cipher suite, key
   exchange group) for the connections of an asynchronous pool.
 - `kmip_vendor_tag_count`, `kmip_vendor_tag_at`, `kmip_vendor_value_count` and
   `kmip_vendor_value_at`: every tag and enumeration value that a vendor's
@@ -46,6 +103,15 @@ says so, and the heading of the release gives the new number.
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- A structure of C for every structure of KMIP the Rust library has as a type
+  (`kmip_usage_limits`, `kmip_key_wrapping_specification`, `kmip_split_key`,
+  `kmip_key_block` with a wrapped or a transparent key, the credentials...), each with
+  `_to_item`, `_from_item` and `_free`
+  ([docs/c/messages.md](../../docs/c/messages.md#every-structure-as-a-structure-of-c));
+  `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`, by number.
+  `kmip_cryptographic_parameters` has an `owner` at its end.
+- A request accepts an item in the form an earlier version of KMIP writes, and
+  sends it in the form of its connection's version.
 - `kmip_listener_incoming`, `kmip_incoming_peer`, `kmip_incoming_handshake` and
   `kmip_incoming_free`: accepting a connection apart from its TLS handshake, so that a slow
   server holds no other; and `kmip_listener_address`, the whole address a listener is at
@@ -62,6 +128,43 @@ says so, and the heading of the release gives the new number.
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+- A transport of the program (`kmip_transport`) may carry JSON or XML (`encoding`),
+  say its TLS details (`tls_version`, `tls_cipher_suite`, `tls_group`), limit one exchange
+  (`limit_next_exchange`) and receive the requests of the server for `kmip_client_serve`
+  (`receive`, `reply`). `kmip_async_transport` has the encoding and the TLS details too.
+- `kmip_message_length`: the size of the TTLV message that starts with a header, for a
+  transport of the program that reads from a stream.
+- `on_message_extension` of `kmip_handler`: the program reads the *Message Extensions* a server
+  puts in its requests, and may answer them.
+- `call_user`, a new last field of `kmip_event`: the `user` given with the completion
+  function of the request of an asynchronous pool the event is of; null in the events of a
+  client. With it a trace function knows which request each event belongs to, and so
+  where the request was made ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+- `kmipkit_otel.h`, beside `kmipkit.h`: an optional adapter that makes metrics and spans of
+  every call through opentelemetry-cpp, for a program in C. The library does not depend on it
+  ([docs/c/telemetry.md](../../docs/c/telemetry.md#opentelemetry)).
+
+### Changed
+
+- A request of an asynchronous pool that is cancelled while it is under way
+  (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
+  `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
+  still waited for a connection had made no call, and tells none.
+
+### Changed
+
+A program that gave a wrong list sees this:
+
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A list of the caller that counts items and has a null `items` is refused with
+  `KMIP_STATUS_INVALID_ARGUMENT`: `versions`, `vendors` and `credentials` of
+  `kmip_options`, `also` of a `kmip_retry`, `extensions` of a `kmip_call`, `vendors` of a
+  `kmip_naming`, `transports` of the probe and the lists of a request. It was read as
+  an empty list, so what the program meant to give was left out without a word: a
+  connection pinned to no version, a request without its credentials. A null `items`
+  with a count of 0 is still an empty list.
 
 ## [1.3.0] - 2026-12-24
 

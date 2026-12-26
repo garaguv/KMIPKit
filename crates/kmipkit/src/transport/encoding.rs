@@ -55,7 +55,8 @@ impl Encoding {
     ///
     /// `names` says how the items of vendors are written in JSON and XML.
     /// The limits of the connection are about what is received, not this.
-    pub(super) fn write(self, message: &[u8], names: &Naming) -> Result<Zeroizing<Vec<u8>>, Error> {
+    #[doc(hidden)]
+    pub fn write(self, message: &[u8], names: &Naming) -> Result<Zeroizing<Vec<u8>>, Error> {
         let name = self.name();
         let text = |encode: fn(&ttlv::Ttlv, &Naming) -> Result<String, codec::Error>| {
             let unwritable = |error: &dyn std::fmt::Display| {
@@ -88,7 +89,8 @@ impl Encoding {
     /// Reads a message in this encoding and returns it in TTLV.
     /// The text of a JSON or XML message is erased here; the TTLV returned
     /// is the caller's to erase.
-    pub(super) fn read(
+    #[doc(hidden)]
+    pub fn read(
         self,
         message: Zeroizing<Vec<u8>>,
         limits: &Limits,
@@ -116,7 +118,8 @@ impl Encoding {
     /// message. It is erased here only if it cannot be read; then its start,
     /// up to [`UnreadAnswer::MAX`](super::UnreadAnswer::MAX) bytes, is in
     /// the error, for the client to keep or erase as its setting says.
-    pub(super) fn read_keeping_text(
+    #[doc(hidden)]
+    pub fn read_keeping_text(
         self,
         mut message: Zeroizing<Vec<u8>>,
         limits: &Limits,
@@ -161,6 +164,39 @@ impl Encoding {
         Ok(Received {
             ttlv,
             text: Some((self, std::mem::take(&mut *message))),
+        })
+    }
+
+    /// The error of a message of `len` bytes that was not even read, for
+    /// `limits` allow fewer.
+    #[doc(hidden)]
+    pub fn over_limit(self, len: usize, limits: &Limits) -> Error {
+        Error::DecodeText {
+            encoding: self,
+            error: codec::Error {
+                path: String::new(),
+                message: format!(
+                    "a message of {len} bytes is larger than {} bytes",
+                    limits.max_message_size
+                ),
+            },
+            answer: None,
+        }
+    }
+
+    /// The error of a request of the server that is over `limits`: that of
+    /// one that comes over TLS. The one of an answer is
+    /// [`over_limit`](Encoding::over_limit), after which the connection goes
+    /// on.
+    #[doc(hidden)]
+    pub fn request_over_limit(self, limits: &Limits) -> Error {
+        Error::Framing(ttlv::DecodeError {
+            offset: match self {
+                // Where its header says the length.
+                Encoding::Ttlv => 4,
+                _ => limits.max_message_size,
+            },
+            kind: ttlv::DecodeErrorKind::TooLarge,
         })
     }
 

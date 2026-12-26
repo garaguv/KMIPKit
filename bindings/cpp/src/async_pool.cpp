@@ -6,7 +6,9 @@
 #include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
+#include <array>
 #include <atomic>
+#include <cstddef>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -104,6 +106,19 @@ void AsyncPool::send_raw_then_c(
     std::function<void(std::exception_ptr)>) const {
     throw_no_async();
 }
+std::future<Item> AsyncPool::send_operation(
+    std::uint32_t, const std::vector<Item>&, const CallOptions&, std::stop_token) const {
+    throw_no_async();
+}
+void AsyncPool::send_operation_then(
+    std::uint32_t,
+    const std::vector<Item>&,
+    const CallOptions&,
+    std::stop_token,
+    std::function<void(Item)>,
+    std::function<void(std::exception_ptr)>) const {
+    throw_no_async();
+}
 void AsyncPool::validate_request_c(std::uint32_t, const void*, const CallOptions&) const {
     throw_no_async();
 }
@@ -181,8 +196,20 @@ extern "C" void async_exchange_trampoline(
     }
 }
 
+/// What the request given with `user` took where it was made (`Completion`, below).
+detail::Captured captured_of(const void* user);
+
 extern "C" void async_trace_trampoline(void* user, const kmip_event* event) {
+    // `enter`, and what it returns, may destroy this pool.
+    const detail::Inside inside(&detail::kCallback);
     const detail::Inside pool(&detail::kPoolCallback);
+    // The request the event is of, which a library older than 1.4.0 does not say: its trace runs
+    // as where it was made. Every request of this pool was given with a `Completion`.
+    std::shared_ptr<void> as_made;
+    if (event->size >= offsetof(kmip_event, call_user) + sizeof(event->call_user) &&
+        event->call_user != nullptr) {
+        as_made = captured_of(event->call_user).enter();
+    }
     detail::kmipkit_cpp_trace(user, event);
 }
 
@@ -260,7 +287,14 @@ struct Completion {
     detail::PoolFunctions functions;
     std::shared_ptr<InFlight> flight;
     std::optional<std::stop_callback<std::function<void()>>> on_stop;
+    /// What was current where the request was made, if the pool has a trace and the program a
+    /// `TraceContext`: written before the library has the request, and only read after.
+    detail::Captured made_in;
 };
+
+detail::Captured captured_of(const void* user) {
+    return static_cast<const Completion*>(user)->made_in;
+}
 
 extern "C" void completion_trampoline(
     void* user, kmip_status status, const void* response, const kmip_error* err) {
@@ -270,10 +304,20 @@ extern "C" void completion_trampoline(
     const std::unique_ptr<Completion> completion(static_cast<Completion*>(user));
     completion->functions = {};
     completion->flight->answered();
-    if (status == KMIP_STATUS_OK) {
-        completion->on_ok(response);
-    } else {
-        completion->on_err(detail::make_error_ptr(status, err));
+    // What a function of the program throws does not go on into C.
+    try {
+        // What the program does with the answer, the next request of a chain included, is as
+        // where this one was made.
+        const auto as_made = completion->made_in.enter();
+        if (status == KMIP_STATUS_OK) {
+            completion->on_ok(response);
+        } else {
+            completion->on_err(detail::make_error_ptr(status, err));
+        }
+    } catch (const std::exception& failure) {
+        detail::log_failure("a function given for an answer failed", failure.what());
+    } catch (...) {
+        detail::log_failure("a function given for an answer failed", "not a std::exception");
     }
 }
 
@@ -305,6 +349,18 @@ void launch(
             detail::throw_closed("AsyncPool");
         }
         completion->functions = state->functions_now();
+        if (completion->functions.trace && completion->functions.trace->function) {
+            // `capture` runs with the pool shared: closing it there would wait for itself.
+            const detail::Inside inside(&detail::kCallback);
+            const detail::Inside in_pool(&detail::kPoolCallback);
+            if (auto how = detail::trace_context_now()) {
+                try {
+                    completion->made_in = {how, how->capture()};
+                } catch (...) {
+                    // The program's: the request goes on, and its trace runs with nothing current.
+                }
+            }
+        }
         completion->on_stop.emplace(stop, [flight] { flight->stop(); });
         kmip_error* err = nullptr;
         const kmip_status st = start(pool.handle(), completion.get(), &err);
@@ -340,25 +396,6 @@ std::future<Response> launch_future(
         [promise](std::exception_ptr ex) { promise->set_exception(std::move(ex)); },
         start);
     return future;
-}
-
-/// What gives `on_ok` what `parse` makes of a response, or `on_err` why it cannot be read.
-template <typename Response, typename Parse>
-std::function<void(const void*)> parsed(
-    Parse parse,
-    std::function<void(Response)> on_ok,
-    std::function<void(std::exception_ptr)> on_err) {
-    return [parse = std::move(parse), on_ok = std::move(on_ok), on_err = std::move(on_err)](
-               const void* raw) {
-        std::optional<Response> response;
-        try {
-            response.emplace(parse(raw));
-        } catch (...) {
-            on_err(std::current_exception());
-            return;
-        }
-        on_ok(std::move(*response));
-    };
 }
 
 /// A future of what `send(on_ok, on_err)` gives one of them.
@@ -478,7 +515,7 @@ AsyncPool AsyncPool::over(
     std::unique_ptr<AsyncTransport> transport, std::optional<Version> version) {
     check_abi();
     if (!transport) {
-        throw LibraryError(ErrorKind::InvalidArgument, "AsyncTransport must not be null");
+        throw InvalidArgumentError("AsyncTransport must not be null");
     }
     auto state = new_state({}, {});
     state->transport = std::move(transport);
@@ -488,6 +525,8 @@ AsyncPool AsyncPool::over(
     c_transport.user = state->transport.get();
     c_transport.exchange = &async_exchange_trampoline;
     c_transport.close = &async_close_trampoline;
+    detail::Arena arena;
+    detail::say_carried(c_transport, *state->transport, arena);
 
     kmip_error* err = nullptr;
     const kmip_status st = kmip_async_pool_over(
@@ -577,9 +616,10 @@ std::optional<TlsDetails> AsyncPool::tls_details() const {
     if (pool.handle() == nullptr) {
         detail::throw_closed("AsyncPool");
     }
-    return detail::tls_details([&pool](std::uint32_t which) {
-        return KMIPKIT_C(kmip_async_pool_copy_tls_detail)(pool.handle(), which);
-    });
+    std::array<char*, 3> texts{};
+    (void)KMIPKIT_C(kmip_async_pool_copy_tls_details)(
+        pool.handle(), &texts[0], &texts[1], &texts[2]);
+    return detail::tls_details(texts);
 }
 
 std::size_t AsyncPool::size() const noexcept {
@@ -644,11 +684,12 @@ void AsyncPool::send_raw_then_c(
     std::stop_token stop,
     std::function<void(Item)> on_ok,
     std::function<void(std::exception_ptr)> on_err) const {
+    detail::require_both("send_raw_then", on_err, static_cast<bool>(on_ok));
     detail::Arena arena;
     launch(
         state_,
         stop,
-        parsed<Item>(
+        detail::parsed<Item>(
             [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
             std::move(on_ok),
             on_err),
@@ -658,6 +699,46 @@ void AsyncPool::send_raw_then_c(
                 pool,
                 op,
                 request(arena),
+                arena.call_options(call),
+                &completion_trampoline,
+                user,
+                err);
+        });
+}
+
+std::future<Item> AsyncPool::send_operation(
+    std::uint32_t operation,
+    const std::vector<Item>& payload,
+    const CallOptions& call,
+    std::stop_token stop) const {
+    return future_of<Item>([&](auto on_ok, auto on_err) {
+        send_operation_then(operation, payload, call, stop, std::move(on_ok), std::move(on_err));
+    });
+}
+
+void AsyncPool::send_operation_then(
+    std::uint32_t operation,
+    const std::vector<Item>& payload,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(Item)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) const {
+    detail::require_both("send_operation_then", on_err, static_cast<bool>(on_ok));
+    auto function = KMIPKIT_C(kmip_async_send_operation);
+    detail::Arena arena;
+    launch(
+        state_,
+        stop,
+        detail::parsed<Item>(
+            [](const void* raw) { return detail::get_item(static_cast<const kmip_item*>(raw)); },
+            std::move(on_ok),
+            on_err),
+        on_err,
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return function(
+                pool,
+                operation,
+                arena.vendor_payload(payload),
                 arena.call_options(call),
                 &completion_trampoline,
                 user,
@@ -765,26 +846,45 @@ void Batch::send_async_then(
     std::stop_token stop,
     std::function<void(BatchResults)> on_ok,
     std::function<void(std::exception_ptr)> on_err) {
-    auto* batch = static_cast<kmip_batch*>(require_handle());
+    (void)require_handle();
     if (async_pool_ == nullptr) {
-        throw LibraryError(
-            ErrorKind::InvalidArgument,
-            "this Batch belongs to a synchronous Client; call send() instead");
+        throw InvalidArgumentError("this Batch belongs to a synchronous Client; call send() instead");
     }
+    detail::require_both("send_async_then", on_err, static_cast<bool>(on_ok));
     const auto state = async_pool_;
+    const auto number = number_;
+    const auto count = extractors_.size();
+    if (gone_ == nullptr) {
+        gone_ = std::make_shared<bool>(false);
+    }
+    const auto gone = gone_;
     launch(
         state,
         stop,
-        parsed<BatchResults>(
-            [extractors = extractors_](const void* raw) { return materialize_c(raw, extractors); },
+        detail::parsed<BatchResults>(
+            [extractors = extractors_, number = number_](const void* raw) {
+                return materialize_c(raw, extractors, number);
+            },
             std::move(on_ok),
             on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            // The capture of the program (TraceContext) ran after the batch was read: what it did
+            // to it, such as putting another in its place, must not be sent as that one.
+            if (*gone) {
+                throw ClosedError("the Batch was destroyed by a function called to send it");
+            }
+            auto* batch = static_cast<kmip_batch*>(require_handle());
+            if (number_ != number || extractors_.size() != count) {
+                throw InvalidArgumentError("the batch was changed by a function called to send it");
+            }
+            // Taken before it is sent: a function may run, and destroy this batch or put another
+            // in it, before the call returns. Once sent, C left it empty, and it is freed here.
+            Batch sent(std::move(*this));
             const kmip_status st =
                 kmip_async_batch_send(pool, batch, &batch_completion_trampoline, user, err);
-            if (st == KMIP_STATUS_OK) {
-                const Batch sent(std::move(*this)); // frees it: C left it empty
+            if (st != KMIP_STATUS_OK) {
+                *this = std::move(sent); // nothing began, and no function runs
             }
             return st;
         });

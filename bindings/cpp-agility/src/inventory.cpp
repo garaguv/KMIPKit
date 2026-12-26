@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -37,7 +38,9 @@ Inventory inventory(Client& client, std::uint32_t page_size) {
 
 std::future<Inventory> inventory_async(
     AsyncPool& pool, std::uint32_t page_size, std::stop_token stop) {
-    return inventory_by(detail::Later{pool, std::move(stop)}, page_size);
+    return detail::later([&] {
+        return inventory_by(detail::Later{pool, std::move(stop)}, page_size);
+    });
 }
 
 std::string Inventory::cbom(const CertificateInventory& certificates) const {
@@ -64,6 +67,10 @@ std::string SigningKey::sign_with(
 }
 
 std::optional<Recipe> Policy::recipe(std::string_view name) const {
+    // Before the answer that needs no policy: a moved one has no recipes.
+    if (policy_ == nullptr) {
+        detail::fail(Status::InvalidArgument, "the policy was moved from");
+    }
     if (std::find(recipes_.begin(), recipes_.end(), name) == recipes_.end()) {
         return std::nullopt;
     }
@@ -81,6 +88,26 @@ std::optional<Recipe> Policy::recipe(std::string_view name) const {
         recipe.rotate_every = std::chrono::seconds(seconds);
     }
     return recipe;
+}
+
+std::vector<PublishedPolicy> CentralServer::policies() const {
+    const auto central = detail::central_pointer(state_);
+    kmip_agility_strings* named = nullptr;
+    kmip_agility_strings* versions = nullptr;
+    detail::call_c([&](auto error) {
+        return kmip_agility_central_policies(central.get(), &named, &versions, error);
+    });
+    // Both taken before either can throw.
+    const std::unique_ptr<kmip_agility_strings, decltype(&kmip_agility_strings_free)> kept(
+        versions, &kmip_agility_strings_free);
+    std::vector<std::string> names = detail::owned_texts(named);
+    std::vector<PublishedPolicy> policies;
+    policies.reserve(names.size());
+    for (std::size_t index = 0; index < names.size(); ++index) {
+        policies.push_back(PublishedPolicy{
+            std::move(names[index]), detail::text(kmip_agility_strings_at(kept.get(), index))});
+    }
+    return policies;
 }
 
 std::vector<ClientReport> CentralServer::clients() const {

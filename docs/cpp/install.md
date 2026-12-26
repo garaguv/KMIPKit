@@ -40,7 +40,8 @@ used instead. On Linux the archive's library uses the system's OpenSSL 3
 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in
 `PATH` when the program runs. `cmake --install` does not install the C
 library: for an installed binding, install the C library too (below).
-`kmipkit::openssl_version()` says which OpenSSL the program runs with.
+`kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS
+140](../fips.md) says how to run it with a FIPS provider.
 `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for
 [crypto-agility](agility.md), and for the core's library.
 
@@ -87,6 +88,7 @@ cmake --install bindings/cpp/build --prefix /usr/local
 | `KMIPKIT_CPP_FETCH_C` | `OFF` | From 1.1.0 on: download the release archive of `kmipkit_c` when it is not found ([above](#fetching-the-c-library-with-cmake)). |
 | `KMIPKIT_CPP_BUILD_TESTS` | `ON` when top-level | Build CTest integration suites under `tests/`. |
 | `KMIPKIT_CPP_BUILD_EXAMPLES` | `ON` when top-level | Build the examples under `examples/`. |
+| `KMIPKIT_CPP_OPENTELEMETRY` | `OFF` | From 1.4.0 on: build the example and the test of the [adapter for OpenTelemetry](telemetry.md#opentelemetry), which need opentelemetry-cpp. |
 | `KMIPKIT_CPP_WARNINGS_AS_ERRORS` | `ON` | Compile with `-Werror` / `/WX`. |
 
 ## Using `kmipkit::cpp` in your project

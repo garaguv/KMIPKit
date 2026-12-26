@@ -184,13 +184,28 @@ void log_failure(const char* message, const char* what) noexcept {
     }
 }
 
+namespace {
+std::mutex trace_context_mutex;
+std::shared_ptr<const TraceContext> trace_context;
+} // namespace
+
+#ifndef KMIP_NO_ASYNC
+std::shared_ptr<const TraceContext> trace_context_now() {
+    const std::lock_guard<std::mutex> lock(trace_context_mutex);
+    return trace_context;
+}
+#endif
+
 extern "C" void kmipkit_cpp_trace(void* user, const kmip_event* ev) {
     const auto& callback = *static_cast<const TraceCallback*>(user);
     const Inside inside(&kCallback);
     try {
         callback(event_from_c(*ev));
-    } catch (...) {
+    } catch (const std::exception& failure) {
         // Never allow C++ exceptions to unwind across C callbacks.
+        log_failure("a trace failed; the call goes on", failure.what());
+    } catch (...) {
+        log_failure("a trace failed; the call goes on", "not a std::exception");
     }
 }
 
@@ -221,5 +236,15 @@ TraceEvent event_from_c(const kmip_event& ev) {
 }
 
 } // namespace detail
+
+void set_trace_context(TraceContext context) {
+    std::shared_ptr<const TraceContext> given;
+    if (context.capture && context.enter) {
+        given = std::make_shared<const TraceContext>(std::move(context));
+    }
+    // Let go of after the lock: the old one is the program's, and may destroy anything.
+    const std::lock_guard<std::mutex> lock(detail::trace_context_mutex);
+    detail::trace_context.swap(given);
+}
 
 } // namespace kmipkit

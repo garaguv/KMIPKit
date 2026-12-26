@@ -48,12 +48,14 @@ for an encoding it did not arrive in.
 batch ([identifiers](requests.md#identifiers-id)).
 
 `batch.settings(...)`, `batch.call_options(...)` and `batch.asynchronous(...)`
-add up: each keeps what the others said. A batch takes no `extensions` nor
-`values_as_given`: `call_options` throws `InvalidArgumentError` if either is set.
-Send a request that needs them on its own.
+add up: each keeps what the others said. `call_options` throws
+`InvalidArgumentError` if `extensions` or `values_as_given` is set. Fields of a
+vendor are of one request: `batch.extensions(receipt, {item})` sends them after
+the fields of that request, and of no other, and adds when it is called again
+(from 1.4.0 on). Send a request that needs `values_as_given` on its own.
 
 A batch is sent once, also if the sending fails: using it again throws
-`LibraryError`. Ask the client or the pool for another. If the client is closed,
+`ClosedError`. Ask the client or the pool for another. If the client is closed,
 `send()` throws `LibraryError`; if the pool is, the future of `send_async()`
 does. The batch then keeps its requests.
 
@@ -99,6 +101,7 @@ kmipkit::EncryptResponse reencrypt(
     });
     batch.ephemeral(decrypted); // its output stays on the server
     auto results = batch.send();
+    (void)results.get(decrypted); // throws if it was refused
     return results.get(encrypted); // results.get(decrypted).data is empty
 }
 ```
@@ -107,9 +110,9 @@ The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens.
 
-- **`batch.ephemeral(receipt)`** marks a request already added. A receipt beyond
-  the requests of the batch throws `InvalidArgumentError`; one of another batch
-  is not detected. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as
+- **`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not
+  of this batch throws `InvalidArgumentError`, and so does `results.get`
+  (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as
   the *Ephemeral* enumeration *Data*; both mean "the Data output of the
   operation is not returned". The response of that request has no `data`.
 - **Whether a server does it** is its own matter: one that ignores *Ephemeral*
@@ -122,6 +125,17 @@ own: without them neither opens.
 - **Operations whose answer must have *Data*** (*RNG Retrieve*,
   *Encapsulate*) cannot be read without it: `results.get` throws for them. Use
   it with those whose output another request takes.
+
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch::any_order`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `ErrorKind::InvalidResponse`, with
+`IdentifierCheck::Off` too: the order of the answers says nothing here.
 
 ## Asynchronous operations
 
@@ -139,9 +153,12 @@ try {
 } catch (const kmipkit::PendingError& pending) {
     kmipkit::PollRequest poll_req{};
     poll_req.asynchronous_correlation_value = pending.correlation_value();
-    auto polled = client.poll(poll_req);
+    // PendingError again until the server has it; then, the answer of the operation polled:
+    auto res = kmipkit::CreateResponse::from_poll(client.poll(poll_req));
 }
 ```
+
+Every response has `from_poll` (from 1.4.0 on).
 
 Use `client.cancel(CancelRequest)` to abort a pending server-side operation,
 `client.process(ProcessRequest)` to trigger immediate execution, or

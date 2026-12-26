@@ -50,7 +50,8 @@ is in the `repr` of the response.
 
 What a request holds is read when it is sent: the same request can be
 changed and sent again. What a response holds was copied into Python when
-it arrived, so it stays valid after the client is closed.
+it arrived, so it stays valid after the client is closed. A zero byte in a
+text of the server is U+FFFD there; an `Item` has the text whole.
 
 ## Identifiers
 
@@ -64,6 +65,21 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch. |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
+
+`None` as the identifier of a [shortcut](shortcuts.md) (`client.destroy(None)`,
+`batch.get(None)`) leaves it out, and in a batch the server then uses the
+placeholder: the object of the request before is destroyed. It is a
+`DeprecationWarning`, and the next MAJOR version refuses it: look at an
+identifier that may be `None` before giving it, and write `Id.placeholder()`
+when it is what you mean. An empty text is sent as
+it is, and the server says that there is no such object. `certify` takes `None`
+with a `certificate_request_value`, which has the key in it. A request object
+is sent as written, and so is an operation whose fields are all optional
+(`client.archive()`): without an identifier, the server uses the placeholder.
+`None` as the data is a `DeprecationWarning` too, and `b""` is no data. It is
+right where the call gives a digest (`digested_data`) or says that it is a part
+of a longer operation (`correlation_value`, `init_indicator`,
+`final_indicator`).
 
 An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`,
 `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`),
@@ -133,6 +149,32 @@ returns (`client.get_attributes(...).attributes`) reads the same way:
 first with that tag, or `None`), `get_all(tag)` and `name` (the text of the
 first *Name*). What is read is a copy: changing it does not change the list.
 
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
+value, and a property that reads it, so that no tag is needed:
+
+```python
+from kmipkit import Attributes
+from kmipkit.constants import UsageLimitsUnit
+from kmipkit.structures import UsageLimits
+
+limited = (
+    Attributes()
+    .add_comment("rotated each quarter")
+    .add_activation_date(1767225600)
+    .add_usage_limits(UsageLimits(total=1000, unit=UsageLimitsUnit.OBJECT))
+)
+limits = limited.usage_limits
+print(limited.comment, limited.activation_date, limits.total if limits else None)
+```
+
+The first attribute of that name is read, and `None` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure raises what `from_item` does ([below](#structures-from-named-fields)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items
 
 An `Item` is a tag, a type and a value, or a structure of items: anything
@@ -181,7 +223,7 @@ Encrypt | Decrypt
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.name_reference` |
 | An object's identifier, typed as a version writes it | `Item.unique_identifier(tag, text, version)` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding, naming=None)` |
-| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. Unset, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
+| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
@@ -291,6 +333,97 @@ the wrong type is a `TypeError` naming the field
 (`CryptographicParameters.tag_length`), and a structure the library cannot
 make from the fields given (a `KeyBlock` with no format) a `ValueError`.
 The `repr` of a `KeyBlock` leaves the key material out.
+
+### Every structure as a class
+
+From 1.4.0 on, `kmipkit.structures` has a class for each structure of KMIP the Rust API has
+as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`,
+`Digest`, `SplitKey`, `OpaqueObject`... and those of the table above, which
+are in `kmipkit` too. `to_item()` gives the item and `from_item(item)` reads
+one. One inside another is given as it is, with no item in between:
+
+<!-- python-example: bindings/python/tests/guide.py#types -->
+```python
+from kmipkit.constants import WrappingMethod
+from kmipkit.structures import KeyInformation, KeyWrappingSpecification
+
+# What `key_wrapping_specification` of a Get takes: the key wrapped with
+# AES Key Wrap by another key of the server.
+wrapping = KeyWrappingSpecification(
+    wrapping_method=WrappingMethod.ENCRYPT,
+    encryption_key_information=KeyInformation(
+        unique_identifier="kek-1",
+        cryptographic_parameters=CryptographicParameters(
+            block_cipher_mode=BlockCipherMode.NISTKEYWRAP
+        ),
+    ),
+)
+item = wrapping.to_item()
+print(item.describe())
+read = KeyWrappingSpecification.from_item(item)
+assert read == wrapping and read.encryption_key_information is not None
+print(read.encryption_key_information.unique_identifier)
+```
+
+<!-- python-output: guide#types -->
+```text
+KeyWrappingSpecification
+  WrappingMethod: Encrypt
+  EncryptionKeyInformation
+    UniqueIdentifier: kek-1
+    CryptographicParameters
+      BlockCipherMode: NISTKeyWrap
+
+kek-1
+```
+
+The rest, by where they go (*Protocol Version* is a `Version`, above):
+
+| Where | Classes |
+|---|---|
+| Attributes | `Name`, `RotateName`, `AlternativeName`, `ApplicationSpecificInformation`, `CryptographicDomainParameters`, `CryptographicParameters`, `DeactivationReason`, `Digest`, `KeyValueLocation`, `Link`, `RevocationReason`, `RngParameters`, `UsageLimits`, `VendorAttribute`, `X509CertificateIdentifier`, `X509CertificateIssuer`, `X509CertificateSubject` |
+| Objects | `Certificate`, `CertificateRequest`, `OpaqueObject`, `PgpKey`, `PrivateKey`, `PublicKey`, `SecretData`, `SplitKey`, `SymmetricKey`, `PasswordCredential`, `DeviceCredential`, `OtpCredential`, `HashedPasswordCredential` |
+| In a key | `KeyBlock`, `KeyInformation`, `KeyWrappingData`, `KeyWrappingSpecification`, `SeedPrivateKey`, `TransparentSymmetricKey`, `TransparentRsaPrivateKey`, `TransparentRsaPublicKey`, `TransparentDsaPrivateKey`, `TransparentDsaPublicKey`, `TransparentDhPrivateKey`, `TransparentDhPublicKey`, `TransparentEcPrivateKey`, `TransparentEcPublicKey` |
+| Credentials of a request | `CredentialUsernameAndPassword`, `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialPassword`, `CredentialCertificate`, `Nonce`, `Ticket` |
+| Fields of a request or a response | `AsynchronousCorrelationValues`, `AsynchronousRequest`, `CapabilityInformation`, `Constraint`, `Constraints`, `CredentialInformation`, `DefaultsInformation`, `DerivationParameters`, `ExtensionInformation`, `MessageExtension`, `ObjectDefaults`, `ObjectGroups`, `ObjectTypes`, `Objects`, `Operations`, `ProfileInformation`, `ProfileVersion`, `Right`, `Rights`, `ServerInformation`, `ValidationInformation` |
+
+`Structure` is the base of them all.
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the class has no place for, a required
+  one that is absent or one repeated where it cannot be is an
+  `InvalidArgument` of `from_item` that names it, and the item can still be
+  read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
+- **What is absent** is `None`, 0 for an enumeration and an empty tuple for
+  several values; an absent `cryptographic_length` or `qlength` is 0 too.
+- **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
+  most formats; `key_material_structure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*;
+  `RngParameters` is *RNG Parameters* or, with
+  `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the
+  first. Reading an item fills it, so what is read is written with the same
+  tag; inside another structure the field decides it.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket`,
+  `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword`
+  and `CredentialCertificate`: its item goes in `Options.credentials` or
+  `client.add_credential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
+  `HashedPasswordCredential`.
+- **Secrets are not shown**: the `repr` leaves out the material of a key and
+  the passwords ([secrets](safety.md#secrets)).
 
 A `Version` is what `client.version` gives, and what a *Protocol Version*
 reads as: `str()` writes it as people do, and a version the library does
@@ -474,6 +607,7 @@ def destroy_later(vendor_field: Item) -> None:
 | `tag_names` ... `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: the connection's | How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](settings.md#call)): `Call(mask_names=MaskNames.NUMBER)`. |
 | `exchange_timeout_ms` | `0`: the connection's | The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](settings.md#call)). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](settings.md#call)). |
+| `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)). |
 
 ## Without a server
 

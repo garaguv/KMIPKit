@@ -16,6 +16,7 @@ product, Cosmian KMS. This page is how Java spells it.
 | `Attributes.addItem(item)` | A vendor's attribute, sent among the others. |
 | `getAttributes(id).attribute(reference)`, `deleteAttribute(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.extension(item)` | A vendor's field of a request, sent after the request's own. |
+| `Batch.extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.extensions()` | The vendor's fields of a response, as items. |
 | `Kmip.vendorTag`, `Kmip.vendorValue`, `Kmip.vendorProducts()` | The same numbers found by name, at run time. |
 | `Kmip.vendorTags(product)`, `Kmip.vendorValues(product)` | Everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on). |
@@ -166,6 +167,28 @@ Naming cosmian = new Naming().vendor(Cosmian.PRODUCT).vendorNames(true);
 byte[] json = item.encode(Encoding.JSON, cosmian);
 Item back = Item.decode(Encoding.JSON, json, cosmian);
 ```
+
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client.sendOperation` (or `AsyncPool.sendOperation`). What
+comes back is the *Response Payload* as the server sent it:
+
+```java
+static Item ask(Client client) {
+    // 0x80000001 stands for the number the vendor documents.
+    Item answer = client.sendOperation(0x80000001, List.of(Item.text(Tag.COMMENT, "hello")));
+    return answer.child(Tag.COMMENT);
+}
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `ErrorKind.INVALID_REQUEST` and nothing is sent:
+an operation of KMIP has its own request. In a batch it is
+`Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on.
 
 ## Limits
 

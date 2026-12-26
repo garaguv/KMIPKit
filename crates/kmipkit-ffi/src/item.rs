@@ -4,12 +4,14 @@
 //! does not spell out as a C type is given and received as an item.
 
 use std::ffi::c_char;
+use std::fmt::Display;
 use std::ptr;
 
 use kmipkit::codec::{self, Naming, json, xml};
+use kmipkit::logging;
 use kmipkit::spec::{Enumeration, Tag};
 use kmipkit::transport::Encoding;
-use kmipkit::ttlv::{self, TagId, Ttlv, Value};
+use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list};
 use crate::status::{
@@ -36,9 +38,47 @@ pub(crate) fn borrowed<'a>(item: *const kmip_item) -> Option<&'a kmip_item> {
     unsafe { item.as_ref() }
 }
 
-/// The item behind a pointer that must not be null.
+/// The item behind a pointer of the caller to do something with all of it.
+/// Fails if it is nested deeper than anything this library reads or writes
+/// (`kmip_item_add` in an item inside another cannot see how deep that one
+/// is): what goes through an item recurses once per level.
+pub(crate) fn given<'a>(item: *const kmip_item) -> Result<Option<&'a kmip_item>, Failure> {
+    let item = borrowed(item);
+    if item.is_some_and(|item| !within(item, Limits::DEEPEST)) {
+        return Err(codec_failure(ttlv::EncodeError::TooDeep {
+            max_depth: Limits::DEEPEST,
+        }));
+    }
+    Ok(item)
+}
+
+/// `given`, for a pointer that must not be null.
 pub(crate) fn required<'a>(item: *const kmip_item) -> Result<&'a kmip_item, Failure> {
-    borrowed(item).ok_or_else(|| Failure::argument("the item is required"))
+    given(item)?.ok_or_else(|| Failure::argument("the item is required"))
+}
+
+/// Whether `item` is nested in `levels` at most, itself one of them.
+fn within(item: &Ttlv, levels: usize) -> bool {
+    levels > 0 && (item.children().iter()).all(|child| within(child, levels - 1))
+}
+
+/// Why `child` cannot be put in a structure: `None` if it can. The limit is
+/// the one of what is read, for an item that was read to be made again: what
+/// is sent is refused by the encoder, over the 64 levels of a message.
+pub(crate) fn unfit(child: &Ttlv) -> Option<&'static str> {
+    (!within(child, Limits::DEEPEST - 1)).then_some("it would be nested deeper than 128 levels")
+}
+
+/// Why an item could not be added, when it was null.
+pub(crate) const NULL: &str = "it is null, as when it could not be made: a text that is not \
+                               UTF-8, a tag that is not one, a field that is missing";
+
+/// Says in the logs what was not added, and why: a program that does not
+/// look at the answer sends the request without it. False, for the function
+/// to return.
+pub(crate) fn not_added(what: impl Display, to: impl Display, why: &str) -> bool {
+    log::warn!(target: logging::FFI, "conn=- call=- {what} was not added to {to}: {why}");
+    false
 }
 
 /// An empty structure. Null if `tag` is not a tag.
@@ -225,9 +265,15 @@ pub unsafe extern "C" fn kmip_item_name_reference(tag: u32, text: *const c_char)
 
 /// Adds `child` at the end of the structure `parent`, which becomes its
 /// owner: `child` is not to be used or freed afterwards, whatever the
-/// result. Returns whether it was added (it is not if either is null or
-/// `parent` is not a structure), so that calls can be nested and checked
-/// once: `ok &= kmip_item_add(p, kmip_item_integer(...))`.
+/// result. Returns whether it was added, so that calls can be nested and
+/// checked once: `ok &= kmip_item_add(p, kmip_item_integer(...))`. It is not
+/// if either is null (`kmip_item_text` returns null for a text that is not
+/// UTF-8, for example), if `parent` is not a structure, or, from 1.4.0 on, if
+/// `child` would then be nested deeper than 128 levels, the most an item is
+/// read with. (A message is sent with 64 at most: a request with more fails
+/// before anything is sent.)
+/// `parent` stays as it was, and is sent without `child`: look at the answer.
+/// The logs say, as a warning, what was not added and why.
 ///
 /// # Safety
 /// `parent` is null or an item the caller owns; `child` is null or an item
@@ -235,29 +281,35 @@ pub unsafe extern "C" fn kmip_item_name_reference(tag: u32, text: *const c_char)
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_add(parent: *mut kmip_item, child: *mut kmip_item) -> bool {
     guard_value(false, || {
-        if child.is_null() {
-            return false;
-        }
         // SAFETY: the caller owns `child` and gives it.
-        let child = unsafe { Box::from_raw(child) };
+        let child = (!child.is_null()).then(|| unsafe { Box::from_raw(child) });
+        let what = child.as_ref().map(|child| child.tag);
+        let what = what.map_or_else(|| "an item".to_string(), |tag| tag.to_string());
         // SAFETY: null or an item the caller owns.
-        match unsafe { parent.as_mut() } {
-            Some(Ttlv {
-                value: Value::Structure(children),
-                ..
-            }) => {
-                children.push(*child);
-                true
-            }
-            _ => false,
+        let Some(parent) = (unsafe { parent.as_mut() }) else {
+            return not_added(what, "a structure", "the structure is null");
+        };
+        let tag = parent.tag;
+        let (Value::Structure(children), Some(child)) = (&mut parent.value, child) else {
+            let why = match parent.value {
+                Value::Structure(_) => NULL,
+                _ => "that is not a structure",
+            };
+            return not_added(what, tag, why);
+        };
+        if let Some(why) = unfit(&child) {
+            return not_added(what, tag, why);
         }
+        children.push(*child);
+        true
     })
 }
 
-/// A copy of an item, for the caller to free. Null if `item` is null.
+/// A copy of an item, for the caller to free. Null if `item` is null, or
+/// nested deeper than 128 levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_clone(item: *const kmip_item) -> *mut kmip_item {
-    guard_pointer(|| Some(Box::into_raw(Box::new(borrowed(item)?.clone()))))
+    guard_pointer(|| Some(Box::into_raw(Box::new(given(item).ok()??.clone()))))
 }
 
 /// Frees an item the caller owns, with everything in it. Null is accepted.
@@ -327,11 +379,12 @@ fn find(item: &kmip_item, tag: u32) -> Option<&kmip_item> {
 }
 
 /// The first item with tag `tag` anywhere inside `item` (or `item`
-/// itself), looking in depth and in order; null if there is none.
+/// itself), looking in depth and in order; null if there is none, or if
+/// `item` is nested deeper than 128 levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_find(item: *const kmip_item, tag: u32) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(borrowed(item).and_then(|item| find(item, tag)))
+        or_null(given(item).ok().flatten().and_then(|item| find(item, tag)))
     })
 }
 
@@ -369,9 +422,10 @@ pub unsafe extern "C" fn kmip_item_at_mut(item: *mut kmip_item, index: usize) ->
 }
 
 /// What `kmip_item_find` finds, in an item the caller owns, to change it
-/// (`kmip_item_add`); null if there is none. It belongs to `item` and is
-/// not freed. It lasts until a structure that holds it is next changed:
-/// adding to one may move its items, so find it again after that.
+/// (`kmip_item_add`); null if there is none, or if `item` is nested deeper
+/// than 128 levels. It belongs to `item` and is not freed. It lasts until a
+/// structure that holds it is next changed: adding to one may move its items,
+/// so find it again after that.
 ///
 /// # Safety
 /// `item` is null or an item the caller owns.
@@ -380,6 +434,7 @@ pub unsafe extern "C" fn kmip_item_find_mut(item: *mut kmip_item, tag: u32) -> *
     guard_value(ptr::null_mut(), || {
         // SAFETY: null or an item the caller owns.
         unsafe { item.as_mut() }
+            .filter(|item| within(item, Limits::DEEPEST))
             .and_then(|item| find_mut(item, tag))
             .map_or(ptr::null_mut(), |found| found)
     })
@@ -531,10 +586,11 @@ pub unsafe extern "C" fn kmip_item_get_bytes(item: *const kmip_item) -> kmip_byt
 /// line (a line break in a text is written `\n`, a backslash `\\`), the
 /// bytes of a Byte String or a Big Integer hidden, and so is a password or
 /// what else a credential holds. For the caller to free with
-/// `kmip_string_free`.
+/// `kmip_string_free`. Null if `item` is null, or nested deeper than 128
+/// levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_describe(item: *const kmip_item) -> *mut c_char {
-    guard_pointer(|| Some(memory::owned_text(&codec::describe(borrowed(item)?))))
+    guard_pointer(|| Some(memory::owned_text(&codec::describe(given(item).ok()??))))
 }
 
 /// TTLV, the binary encoding of the specification.
@@ -600,7 +656,7 @@ pub unsafe extern "C" fn kmip_item_encode(
 /// size was limited where they came from (a connection: `max_message_size`).
 /// The depth keeps its limit, which protects the stack.
 pub(crate) fn decode_whole(bytes: &[u8]) -> Result<Ttlv, ttlv::DecodeError> {
-    let mut limits = ttlv::Limits::default();
+    let mut limits = Limits::default();
     limits.max_message_size = limits.max_message_size.max(bytes.len());
     ttlv::decode_with(bytes, &limits)
 }
@@ -688,7 +744,7 @@ pub(crate) unsafe fn naming(naming: *const kmip_naming) -> Result<Naming, Failur
     let naming: kmip_naming = unsafe { memory::sized(naming) }?;
     let mut vendors = Vec::new();
     // SAFETY: a list of C text of the caller (kmipkit.h).
-    for product in unsafe { naming.vendors.values() } {
+    for product in unsafe { naming.vendors.values() }.map_err(|failure| failure.at("vendors"))? {
         vendors.push(
             crate::client::vendor(*product).ok_or_else(|| {
                 Failure::argument("vendors: the library knows no product called so")
@@ -745,6 +801,43 @@ pub unsafe extern "C" fn kmip_item_encode_naming(
     })
 }
 
+/// The size in bytes, header included, of the TTLV message that starts with
+/// the `len` bytes of `header`, 8 or more: for a transport of the program
+/// that reads its messages from a stream. It fails if they are not the
+/// start of a KMIP message, or if the message is larger than
+/// `max_message_size` (0: 16 MiB, as a connection of the library). Since
+/// 1.4.0.
+///
+/// # Safety
+/// `header` points to `len` bytes; `out` to a `size_t`; `error` is null or a
+/// place for a pointer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_message_length(
+    header: *const u8,
+    len: usize,
+    max_message_size: usize,
+    out: *mut usize,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: the caller's promise.
+        let header = unsafe { (kmip_bytes { data: header, len }).lent() }
+            .and_then(<[u8]>::first_chunk)
+            .ok_or_else(|| Failure::argument("the header of a message has 8 bytes"))?;
+        let mut limits = Limits::default();
+        if max_message_size != 0 {
+            limits.max_message_size = max_message_size;
+        }
+        let length = ttlv::message_length(header, &limits).map_err(codec_failure)?;
+        if out.is_null() {
+            return Err(Failure::argument("out is required"));
+        }
+        // SAFETY: the caller gave a place for a number.
+        unsafe { out.write(length) };
+        Ok(())
+    })
+}
+
 /// `kmip_item_decode` with the names said by `names` (null: those of the
 /// specification only), which TTLV does not use.
 ///
@@ -764,7 +857,7 @@ pub unsafe extern "C" fn kmip_item_decode_naming(
         let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
         let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
-        let limits = ttlv::Limits::default();
+        let limits = Limits::default();
         let item = match encoding(encoding_number)? {
             Encoding::Ttlv => decode_whole(bytes).map_err(codec_failure)?,
             Encoding::Json => {
@@ -808,7 +901,7 @@ pub unsafe extern "C" fn kmip_item_decode_with(
         let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
         let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
-        let mut limits = ttlv::Limits::default();
+        let mut limits = Limits::default();
         if max_message_size != 0 {
             limits.max_message_size = max_message_size;
         }
@@ -834,7 +927,7 @@ pub unsafe extern "C" fn kmip_item_decode_with(
 
 /// `kmip_item_describe` with the items and values of the products in
 /// `names` (its `vendors`) by their names instead of their numbers. Null `names` is `kmip_item_describe`. For the
-/// caller to free with `kmip_string_free`. Null if `names` has a product
+/// caller to free with `kmip_string_free`. Null also if `names` has a product
 /// the library does not know.
 ///
 /// # Safety
@@ -848,7 +941,7 @@ pub unsafe extern "C" fn kmip_item_describe_naming(
         // SAFETY: the caller's promise.
         let names = unsafe { naming(names) }.ok()?;
         Some(memory::owned_text(&codec::describe_naming(
-            borrowed(item)?,
+            given(item).ok()??,
             &names,
         )))
     })

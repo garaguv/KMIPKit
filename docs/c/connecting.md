@@ -127,8 +127,8 @@ which one was agreed on, is a setting:
 | Field or function | Default | Meaning |
 |---|---|---|
 | `groups` | OpenSSL's | The groups to offer, in OpenSSL's syntax. |
-| `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. |
-| `kmip_async_pool_copy_tls_detail(pool, detail)` | | The same of an asynchronous pool, for the connection used last. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on. |
+| `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. With `KMIP_CONNECTION_PER_REQUEST`, that of the last connection closed after its request. |
+| `kmip_async_pool_copy_tls_details(pool, &version, &cipher_suite, &group)` | | The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on. |
 
 ```c
 options.groups = "X25519MLKEM768:x25519";  /* hybrid first, x25519 if not */
@@ -155,6 +155,8 @@ if (group != NULL) {                       /* "X25519MLKEM768" */
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 ## HTTPS, JSON and XML
 
@@ -384,7 +386,8 @@ sends a KMIP *Credential* of type *Username and Password* with every
 request, besides or instead of the client certificate. `password` needs
 `username`.
 
-Any other credential (device, attestation, one-time password, ticket) is a
+Any other credential (device, attestation, one-time password, hashed
+password, ticket and, in KMIP 3.0, password and certificate) is a
 *Credential* structure built as an item
 ([items](messages.md#items-any-structure-of-kmip)) and given in
 `credentials`, as many as needed (from 1.4.0 on). Every connection made with the options
@@ -406,7 +409,8 @@ options.credentials.items = credentials;
 options.credentials.count = 1;
 if (built) {
     kmip_status status = kmip_connect(&options, &client, &error);
-    /* Sent with every request, that of the version included. */
+    /* Sent with every request. The question about the versions while
+     * connecting (Discover Versions) carries no credentials. */
 }
 kmip_item_free(credential); /* the client has its own copy */
 ```
@@ -602,8 +606,8 @@ and the others, which any thread may call
 
 `kmip_client_over` makes a client that carries its messages through a
 function of yours instead of a TLS connection: a tunnel, a device, a test
-double. The function receives one request message in TTLV and leaves the
-response message, also in TTLV.
+double. The function receives one request message and leaves the response
+message, both in TTLV unless `encoding` says otherwise.
 
 ```c
 struct tunnel {
@@ -655,7 +659,11 @@ another number), never be cut.
 |---|---|
 | `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set` or `kmip_reply_fail` before returning. |
 | `close` | Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null. |
-| `user` | Given to both. It must stay valid until `close` has been called. |
+| `user` | Given to all of them. It must stay valid until `close` has been called. |
+| `encoding` | `KMIP_ENCODING_JSON` or `KMIP_ENCODING_XML`: `exchange` is given that text, and the reply is read as it. The library translates, with the names and settings of the client. 0: TTLV. |
+| `tls_version`, `tls_cipher_suite`, `tls_group` | What TLS agreed on for the connection the program opened, for `kmip_client_copy_tls_detail`. Copied by `kmip_client_over`. May be null. |
+| `limit_next_exchange` | Called before `exchange` for a call with `kmip_call.exchange_timeout_ms`, with the milliseconds that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. False, or null: such a call fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
+| `receive`, `reply` | For [`kmip_client_serve`](server-requests.md): `receive` waits for the next request of the server and gives it with `kmip_reply_set`, or nothing if the server closed the connection; `reply` sends the response to it. Either says that it failed with `kmip_reply_fail`. Null: `kmip_client_serve` fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
 | The `kmip_transport` structure | Started from `KMIP_TRANSPORT_INIT`, which sets its `size`. Read during `kmip_client_over`; it can be a local variable. |
 
 Such a client is not a TLS connection, so the settings of `kmip_options`
@@ -666,6 +674,14 @@ and `close` has been called, every later call fails with
 client over a new transport. A reply given with `kmip_reply_set` keeps the
 transport even when it cannot be read: the call fails with
 `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport.
+
+From `encoding` on, the fields are of 1.4.0: an older library does not look at
+them, gives `exchange` TTLV and refuses a limit and `kmip_client_serve`.
+
+A transport over a stream reads the first 8 bytes of the answer, asks `kmip_message_length`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
 
 A transport that does not block a thread while it waits, for an
 asynchronous pool, is a `kmip_async_transport`

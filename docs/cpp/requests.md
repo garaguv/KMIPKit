@@ -42,6 +42,10 @@ auto placeholder = kmipkit::Id::placeholder(); // or another spec::UniqueIdentif
 auto by_index = kmipkit::Id::at_index(0);
 ```
 
+An identifier that is missing cannot be written in a shortcut, and is never
+taken for the placeholder, which is said with `Id::placeholder()`; an empty text
+is sent as it is, and the server says that there is no such object.
+
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
 object that has that *Name*, and a reference.
 
@@ -89,6 +93,31 @@ Inspect attributes returned by *Get Attributes* via `attrs.items()`,
 `attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()` and
 `attrs.unique_identifier()`, each empty if the list does not have it.
 `attrs.is_raw(index)` says whether one was added with `add_raw`.
+
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name, without arguments, that reads it, so that no
+tag is needed:
+
+```cpp
+kmipkit::types::UsageLimits usage_limits;
+usage_limits.total = 1000;
+usage_limits.unit = kmipkit::spec::UsageLimitsUnit::Object;
+auto limited = kmipkit::Attributes{}
+    .comment("rotated each quarter")
+    .compromise_date(1767225600)
+    .usage_limits(usage_limits);
+if (const auto limits = limited.usage_limits()) {
+    std::cout << limited.comment().value_or("") << " " << limits->total << "\n";
+}
+```
+
+The first attribute of that name is read, and `std::nullopt` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what its `from_item` does ([below](#every-structure-of-kmip-by-its-fields)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
 
 ## Items: any structure of KMIP
 
@@ -164,7 +193,76 @@ in `naming.vendors` by its name instead of its number. Both from 1.4.0 on.
 
 An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is
-not UTF-8 or has a NUL character.
+not UTF-8 or has a NUL character. A NUL in a text of a response is given as
+U+FFFD; an `Item` has the text whole.
+
+### Every structure of KMIP by its fields
+
+`kmipkit::types` has a structure for each one of KMIP the Rust API has as a
+type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`,
+`Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest.
+`to_item()` makes the item that a request, a list of attributes or another
+item takes, and `from_item(item)` reads the one of a response. One inside
+another is given as it is, with no item in between:
+
+```cpp
+// Ask for a key wrapped with AES Key Wrap by the key `wrapping_key`.
+kmipkit::types::KeyInformation with;
+with.unique_identifier = kmipkit::Id::of(wrapping_key);
+with.cryptographic_parameters = kmipkit::CryptographicParameters{
+    .block_cipher_mode = kmipkit::spec::BlockCipherMode::NISTKeyWrap};
+kmipkit::types::KeyWrappingSpecification how;
+how.wrapping_method = kmipkit::spec::WrappingMethod::Encrypt;
+how.encryption_key_information = with;
+
+kmipkit::GetRequest wrapped_request{};
+wrapped_request.unique_identifier = kmipkit::Id::of(key);
+wrapped_request.key_wrapping_specification = how.to_item();
+const auto got = client.get(wrapped_request);
+const auto wrapped = kmipkit::types::SymmetricKey::from_item(got.object);
+if (wrapped.key_block.wrapped_key_value) {
+    std::cout << wrapped.key_block.wrapped_key_value->size() << " bytes of wrapped key\n";
+}
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the structure has no place for, a
+  required one that is absent or one repeated where it cannot be is an
+  `InvalidArgumentError` that names it, and the item can still be read by tag.
+  One exception: an empty byte string of a `CryptographicParameters` (`p_source`,
+  `context_string`, `input_key_material`, `random`) is one that is absent, read
+  and written. The item has it.
+- **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
+  most formats; `key_material_structure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `Tag::MACSignatureKeyInformation`, a *MAC/Signature Key Information*;
+  `RngParameters` is *RNG Parameters* or, with `Tag::RandomNumberGenerator`,
+  a *Random Number Generator*. Absent is the first. Reading an item fills
+  it, so what is read is written with the same tag; inside another structure
+  the field decides it.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket`,
+  `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword`
+  and `CredentialCertificate`: its item goes in
+  `ClientOptions::credentials` or `client.add_credential`. The credentials
+  KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`,
+  `OtpCredential` and `HashedPasswordCredential`.
+- **Keys and passwords are a `Secret`**, erased when it is destroyed;
+  `wipe()` erases those of a structure before
+  ([secrets](safety.md#secrets)).
+- They need `kmipkit_c` 1.4.0 or later: with an older one, `to_item` and
+  `from_item` throw `LibraryError`.
 
 ### The key inside an object
 

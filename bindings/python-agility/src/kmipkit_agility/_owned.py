@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib
+import logging
 import os
 import threading
 import weakref
@@ -18,6 +18,9 @@ from kmipkit import Id, Item
 from ._ffi import lib
 from .errors import INVALID_ARGUMENT, AgilityError
 
+#: Whether this thread is in a listener, of whatever guard or store: `depth`.
+_in_any = threading.local()
+
 
 class Listening:
     """The listener of a guard or a store. The library has only a number, which
@@ -27,9 +30,7 @@ class Listening:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        # Whether this thread is in the listener. The library refuses one that
-        # changes itself, but a thread that waits in the library for it to end
-        # may have the lock the change needs.
+        # Whether this thread is in the listener.
         self._inside = threading.local()
         # The last is the one in use; before it, one the library may still have
         # because an exception came while it was replaced.
@@ -39,13 +40,18 @@ class Listening:
         if getattr(self._inside, "depth", 0):
             raise AgilityError(
                 INVALID_ARGUMENT,
-                "kmipkit-agility: a listener cannot change itself, nor close what holds it",
+                "kmipkit-agility: a listener cannot close what holds it",
             )
 
     def set(self, listener: Callable[[Any], object] | None, give: Callable[[int], None]) -> None:
         """Puts `listener` in place of the one there is: `give` gives its number
         to the library, and returns once the old one is called no more."""
-        self.refuse_inside()
+        # The library refuses it too, but the lock may be of a thread that waits
+        # there for this listener to end, or for one that waits for this thread's.
+        if getattr(_in_any, "depth", 0):
+            raise AgilityError(
+                INVALID_ARGUMENT, "kmipkit-agility: a listener cannot change a listener"
+            )
         with self._lock:
             given = _Listener(listener, self._inside)
             self._kept.append(given)
@@ -69,20 +75,28 @@ _numbers = count(1)
 _listeners: weakref.WeakValueDictionary[int, _Listener] = weakref.WeakValueDictionary()
 
 
-def tell(number: int | None, read: Callable[[], object]) -> None:
+_log = logging.getLogger("kmipkit_agility")
+
+
+def tell(number: int | None, read: Callable[[], object], failed: str) -> None:
     """Calls the listener of `number`, if it is still there, with what `read`
-    gives; what it raises is ignored: nothing may cross into the library."""
+    gives; what it raises is logged as `failed`, and does not cross into the
+    library."""
     listener = _listeners.get(number or 0)
     if listener is None or listener.call is None:
         return
     inside = listener.inside
-    with contextlib.suppress(Exception):
+    try:
         told = read()
-        inside.depth = getattr(inside, "depth", 0) + 1
+        for level in (inside, _in_any):
+            level.depth = getattr(level, "depth", 0) + 1
         try:
             listener.call(told)
         finally:
-            inside.depth -= 1
+            for level in (inside, _in_any):
+                level.depth -= 1
+    except Exception as error:  # noqa: BLE001 - it is told in the logs
+        _log.error(failed, exc_info=error)
 
 
 class _Held:

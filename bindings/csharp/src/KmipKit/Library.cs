@@ -114,6 +114,21 @@ internal static class Library
     }
 
     /// <summary>
+    /// Fails if the library is from before 1.2.0, which passes over what it does not know: every request would
+    /// leave without the credentials, and no word of it. A later one that does not know them refuses them itself.
+    /// </summary>
+    internal static void RequireCredentials()
+    {
+        EnsureLoaded();
+        if (!NativeLibrary.TryGetExport(_handle, "kmip_client_set_request_hook", out _))
+        {
+            throw new NotSupportedException(
+                "the KMIPKit library is older than the credentials of ClientOptions, and would send every request "
+                + "without them: use kmipkit_c 1.4.0 or later");
+        }
+    }
+
+    /// <summary>
     /// Fails if the library is from before the request hook and the groups of TLS: it would pass over those
     /// options without a word, and a request the program forbids would be sent.
     /// </summary>
@@ -140,6 +155,32 @@ internal static class Library
             throw new NotSupportedException(
                 "the KMIPKit library is older than the options MessageTimeout, MinimumTlsVersion, CipherList and "
                 + "CipherSuites of a listener, and would ignore them: use kmipkit_c 1.2.0 or later");
+        }
+    }
+
+    /// <summary>
+    /// The number of the encoding of a transport of the program. Fails if the library is from before 1.4.0 and it is
+    /// not TTLV: it would give the transport TTLV, without a word.
+    /// </summary>
+    internal static uint EncodingOfTransport(Encoding encoding)
+    {
+        if (encoding != Encoding.Ttlv)
+        {
+            Needs140("give the transport TTLV, not its Encoding");
+        }
+        return (uint)encoding;
+    }
+
+    /// <summary>
+    /// Fails if the library is from before 1.4.0, which <paramref name="would"/> do something else without a word.
+    /// </summary>
+    internal static void Needs140(string would)
+    {
+        // It came with that release.
+        if (!Has("kmip_error_get_values"))
+        {
+            throw new NotSupportedException(
+                $"the KMIPKit library is older than 1.4.0 and would {would}: use kmipkit_c 1.4.0 or later");
         }
     }
 

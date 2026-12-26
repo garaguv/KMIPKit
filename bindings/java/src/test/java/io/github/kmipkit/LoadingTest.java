@@ -126,6 +126,14 @@ class LoadingTest {
     }
 
     @Test
+    void aLibraryOlderThanTheCredentialsIsRefused() {
+        Library.requireCredentials();
+        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
+            () -> Library.requireCredentials(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("credential"), refused.getMessage());
+    }
+
+    @Test
     void aFunctionTheLibraryLacksThrowsANewExceptionEachCall() {
         MethodHandle handle = Library.missing("kmip_nothing", FunctionDescriptor.ofVoid());
         UnsupportedOperationException first =

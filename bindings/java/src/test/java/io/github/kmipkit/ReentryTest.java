@@ -197,14 +197,19 @@ class ReentryTest {
             Incoming first = listener.incoming();
             assertEquals("127.0.0.1:" + silent.getLocalPort(), first.peer());
             Incoming second = listener.incoming();
+            assertFalse(second.isClosed());
             try (Connection connection = second.handshake();
                     Client server = connecting.get(30, TimeUnit.SECONDS)) {
                 assertEquals(second.peer(), connection.peer());
                 assertEquals(KmipVersion.V2_1, server.version());
             }
+            // Its handshake closed it.
+            assertTrue(second.isClosed());
             second.close();
             assertThrows(IllegalStateException.class, second::handshake);
+            assertFalse(first.isClosed());
             first.close();
+            assertTrue(first.isClosed());
             assertThrows(IllegalStateException.class, first::handshake);
         }
     }

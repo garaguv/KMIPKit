@@ -82,15 +82,16 @@ How `TimeSpan?` values are interpreted:
 |---|---|---|
 | `Retry` / `WithRetry(Retry?)` | once, immediately, read-only operations | Retry policy when a connected client loses its connection. |
 | `ConnectRetry` / `WithConnectRetry(Retry?)` | `null` (single attempt) | Retry policy while establishing the initial connection ([connections.md](../connections.md#connecting-to-a-server-that-is-not-ready)). `Also` is ignored here. |
+| `HeaderFields` / `WithHeaderFields(HeaderFields?)` | `null`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 `Retry` builders and methods:
 
 | Member | Default | Meaning |
 |---|---|---|
-| `Retry.Never()` | `0` attempts | Disable retries. |
+| `Retry.Never()` | `0` attempts | Disable retries, whatever the other settings say: the [log](diagnostics.md) warns if one is given. |
 | `Retry.Times(uint attempts)` | `0` ms delay | Retry up to `attempts` times immediately. |
 | `Retry.Of(uint attempts, TimeSpan delay)` | | Retry up to `attempts` times starting with `delay`. |
-| `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry, in whole milliseconds: less than one is none. A negative one throws `ArgumentOutOfRangeException`. |
+| `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry, in whole milliseconds: less than one, but not zero, is one. A negative one throws `ArgumentOutOfRangeException`. |
 | `.WithBackoff(uint multiplier)` | `0` (meaning `2`) | Exponential backoff factor (`1` = fixed delay). |
 | `.MaxDelay(TimeSpan)` | 30 s | Cap on backoff delay. Zero is 1 ms; a negative one throws `ArgumentOutOfRangeException`. |
 | `.WithAlso(params uint[] operations)` | none | Additional `KmipKit.Spec.Operation` codes allowed to be retried beyond read-only operations. |
@@ -247,8 +248,9 @@ methods:
 | `Extensions` / `WithExtension(Item)` | none | Appends a vendor extension field to the request payload. |
 | `ValuesAsGiven` / `WithValuesAsGiven(bool)` | `false` | Sends enumeration values without version-table validation. |
 | `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithIdentifierCheck`, `WithKeepUnreadAnswer` | `null` (inherit) | Same meaning as on `ClientOptions`, scoped to this call. |
-| `WithExchangeTimeout(TimeSpan?)` | `null` (inherit) | Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, because such a transport cannot limit one exchange; `AsyncPool.Over` applies it. |
+| `WithExchangeTimeout(TimeSpan?)` | `null` (inherit) | Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, unless the transport has `LimitNextExchange`; `AsyncPool.Over` applies it. |
 | `ClientCorrelationValue` / `WithClientCorrelationValue(string?)` | `null`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
+| `HeaderFields` / `WithHeaderFields(HeaderFields?)` | `null`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 | `WithSettings(Settings)` | | Applies all non-null fields from `Settings`. |
 
 ## A batch
@@ -258,11 +260,34 @@ methods:
 `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`,
 `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`,
 `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`,
-`WithClientCorrelationValue`, `WithSettings`), applied to the entire batch message and preserved if the batch
+`WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), applied to the entire batch message and preserved if the batch
 is reused ([batches](batches.md#the-settings-of-a-batch)). Here
 `WithKeepUnreadAnswer` takes an `int`, not null, and
 `WithClientCorrelationValue(null)` throws `ArgumentNullException`. It has no
-`WithExtension` and no `WithValuesAsGiven`: send a request that needs one alone.
+`WithValuesAsGiven`: send a request that needs it alone. `Extensions(receipt, items)`
+gives fields of a vendor to one of its requests.
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`)
+or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `MaximumResponseSize` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. |
+| `AttestationCapable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `AttestationTypes` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `ServerCorrelationValue` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `TimeStamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`. |
+
+```csharp
+// A server that would answer with more than 64 KiB refuses instead.
+var small = new Call().WithHeaderFields(new HeaderFields { MaximumResponseSize = 65_536 });
+var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
+```
 
 ## A listener
 

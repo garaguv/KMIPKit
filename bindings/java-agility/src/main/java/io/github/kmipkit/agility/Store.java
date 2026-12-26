@@ -316,7 +316,7 @@ public final class Store extends Owned {
      * is freed, the old listener is called no more. It may use its store
      * (a refresh tells its changes on the same thread), but not change any
      * listener, its own or another's ({@link AgilityException#INVALID_ARGUMENT}) nor close
-     * the store; what it throws is ignored.
+     * the store; what it throws is logged, and the store goes on.
      *
      * @param listener the listener, or null
      */
@@ -330,8 +330,8 @@ public final class Store extends Owned {
             if (listener != null) {
                 listener.accept(change(pointer));
             }
-        } catch (Throwable ignored) {
-            // An exception must not cross into the library.
+        } catch (Throwable failure) {
+            Listening.failed("a listener of changes failed; the store goes on", failure);
         }
     }
 

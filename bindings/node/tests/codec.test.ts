@@ -68,12 +68,25 @@ test('items are built and read, and a child is a copy', () => {
     '<Item CryptographicParameters={BlockCipherMode=GCM, TagLength=16}>',
   );
   assert.equal(inspect(parameters), String(parameters));
+  // The highest bit makes the Integer negative.
+  const mask = Item.mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, 0x80000001);
+  assert.equal(String(mask), '<Item CryptographicUsageMask=Sign|0x80000000>');
+  const negative = Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, -1);
+  assert.equal(String(negative), '<Item CryptographicLength=-1>');
   const outer = Item.structure(Tag.KEY_WRAPPING_SPECIFICATION, parameters);
   const inner = outer.at(0)!;
   inner.add(Item.integer(Tag.IV_LENGTH, 96));
   assert.deepEqual([inner.length, outer.at(0)!.length], [3, 2]);
   const length = Item.integer(Tag.TAG_LENGTH, 12);
   assert.equal(Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS, length, length).length, 2);
+  // What is nested deeper than what is read is not added; a message has less.
+  let deepest = Item.structure(Tag.ATTRIBUTE_VALUE);
+  for (let level = 1; level < 128; level += 1) {
+    if (level === 64) assert.ok(Item.decode(deepest.encode()).equals(deepest));
+    deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest);
+  }
+  assert.throws(() => deepest.encode(), /deeper than 64 levels/);
+  assert.throws(() => Item.structure(Tag.ATTRIBUTE_VALUE, deepest), /nested too deep/);
   assert.equal(length.value, 12);
   assert.throws(() => length.add(Item.integer(Tag.TAG_LENGTH, 1)));
   assert.deepEqual(
@@ -153,6 +166,15 @@ for (const [name, encoding] of Object.entries(Encoding)) {
       k.InvalidArgument,
     );
     assert.throws(() => Item.decode(whole, encoding, undefined, { maxDepth: -1 }), RangeError);
+    for (const wrong of [{ maxSize: 1024 }, 1024, [1024]]) {
+      assert.throws(() => Item.decode(whole, encoding, undefined, wrong as never), TypeError);
+    }
+    // Limits of 0 are the default ones, and no limits, none for TTLV.
+    const large = Item.bytes(Tag.DATA, Buffer.alloc(2 ** 24)).encode(encoding);
+    for (const zero of [{}, { maxMessageSize: 0, maxDepth: 0 }]) {
+      assert.throws(() => Item.decode(large, encoding, undefined, zero), k.InvalidArgument);
+    }
+    if (encoding === Encoding.TTLV) assert.equal(Item.decode(large).getBytes()?.length, 2 ** 24);
   });
 }
 

@@ -152,6 +152,10 @@ class AgilityTest {
                 made.publicKeyAttributes().first(Tag.CRYPTOGRAPHIC_USAGE_MASK).integerValue());
             assertNull(policy.recipe("other"));
         }
+        // Closed, it does not say it has none.
+        Policy closed = Policy.fromYaml(text);
+        closed.close();
+        assertThrows(IllegalStateException.class, () -> closed.recipe("other"));
     }
 
     /** A policy under another: its rules are applied to what is sent. */
@@ -522,12 +526,38 @@ class AgilityTest {
                 .anyMatch(sent -> central.status().contains(sent.object()))).deliveries().get(0);
             assertEquals("payments", delivery.policy());
             assertEquals(Delivery.Answer.APPLIED, delivery.answer(), delivery.why());
+            assertEquals(List.of(new PublishedPolicy("payments", delivery.object())), central.policies());
 
             assertEquals(AgilityException.FAILED, assertThrows(AgilityException.class,
                 () -> Admin.deprecate(folder, "nothing", null)).status());
             String status = central.status();
             assertTrue(status.contains("\"payments\"") && status.contains("client"), status);
         }
+    }
+
+    /** What a listener throws is logged, and the request goes on. */
+    @Test
+    void whatAListenerThrowsIsLogged() throws Exception {
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger("io.github.kmipkit.agility");
+        List<java.util.logging.LogRecord> records = Collections.synchronizedList(new ArrayList<>());
+        java.util.logging.Filter before = log.getFilter();
+        log.setFilter(record -> {
+            records.add(record);
+            throw new IllegalStateException("of the logger, which would end the JVM");
+        });
+        try (Policy policy = Policy.fromYaml(POLICY);
+            Guard guard = Guard.of(policy, Mode.WARN);
+            Client client = Client.connect(TestServer.get().options().requestHook(guard.hook()))) {
+            guard.onFinding(finding -> {
+                throw new IllegalStateException("of the listener");
+            });
+            client.send(aes(128));
+        } finally {
+            log.setFilter(before);
+        }
+        assertEquals(1, records.size());
+        assertEquals("a listener of findings failed; the request goes on", records.get(0).getMessage());
+        assertEquals("of the listener", records.get(0).getThrown().getMessage());
     }
 
     @Test
@@ -1000,6 +1030,12 @@ class AgilityTest {
             () -> Native.get(missing, MemorySegment.NULL));
         assertEquals("it is not there", first.getMessage());
         assertFalse(first == second);
+        // An older library that is there is no error of the JVM.
+        java.lang.invoke.MethodHandle older = Native.failing(
+            java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS),
+            UnsupportedOperationException.class, "it is older");
+        assertEquals("it is older", assertThrows(UnsupportedOperationException.class,
+            () -> Native.get(older, MemorySegment.NULL)).getMessage());
     }
 
     @Test
@@ -1273,6 +1309,10 @@ class AgilityTest {
         UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
             () -> Native.requireCentralSettings(name -> Optional.empty()));
         assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
+        Native.requireCentralInMemory();
+        refused = assertThrows(UnsupportedOperationException.class,
+            () -> Native.requireCentralInMemory(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("caPem"), refused.getMessage());
     }
 
     @Test

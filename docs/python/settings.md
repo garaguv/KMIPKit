@@ -74,6 +74,7 @@ How to use them: [connecting](connecting.md).
 | `pool_wait_ms` | `0`: forever | How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. |
 | `retry` | `None`: once more, at once, the operations that only read | When to send again after the connection failed ([`Retry`](#retry)). |
 | `connect_retry` | `None`: one attempt | How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](#retry); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
+| `header_fields` | `None`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 Which wins: opening the connection waits `connect_timeout_ms` if it is set
 and `timeout_ms` if not; everything after it (the handshake, and every
@@ -241,14 +242,14 @@ print(settings)
 
 <!-- python-output: guide#repr -->
 ```text
-Options(host='kms.example.com', port=0, ca_file=None, ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=0, connect_timeout_ms=0, exchange_timeout_ms=0, max_message_size=0, max_depth=0, pool_wait_ms=0, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=0, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None)
+Options(host='kms.example.com', port=0, ca_file=None, ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=0, connect_timeout_ms=0, exchange_timeout_ms=0, max_message_size=0, max_depth=0, pool_wait_ms=0, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=0, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None)
 ```
 
 ## Retry
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | `0`: never | How many times more, at most. |
+| `attempts` | `0`: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given. |
 | `delay_ms` | `0`: at once | How long to wait before the first, in milliseconds. |
 | `backoff` | `0`: 2 | By how much the wait is multiplied each time. |
 | `max_delay_ms` | `0`: 30 seconds | The longest wait. |
@@ -329,8 +330,9 @@ profile sets `keep_unread_answer` or `identifier_check`, so
 | `extensions` | empty | Items with a vendor's tag, sent after the request's fields. |
 | `values_as_given` | `False` | Send enumeration values as given, without checking that the version has them. |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: what the connection says | This request's own settings, before those of `Options` and its profile: the [fields of `Options`](#server-compatibility) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection. |
-| `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent: such a transport cannot limit one exchange. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
+| `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
+| `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 <!-- python-example: bindings/python/tests/guide.py#call-settings -->
 ```python
@@ -346,8 +348,9 @@ A call that keeps it while the connection does not, and what it prints:
 
 ## Batch
 
-It has the fields of a `Call` but `extensions` and `values_as_given`: a request
-that needs one of them is sent alone.
+It has the fields of a `Call` but `values_as_given` (a request that needs it is
+sent alone) and `extensions`, which the method `batch.extensions(receipt,
+items)` gives to one request.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -356,6 +359,32 @@ that needs one of them is sent alone.
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: what the connection says | The settings of the message of the batch, as those of a [`Call`](#call); keyword arguments of `Batch(...)`, and attributes. |
 | `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of the batch may take, as that of a [`Call`](#call). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the header of the batch, as that of a [`Call`](#call). |
+| `header_fields` | `None`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
+| `any_order` | `False` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`)
+or for a batch (`Batch(header_fields=...)`); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximum_response_size` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. |
+| `attestation_capable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestation_types` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `server_correlation_value` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `time_stamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`. |
+
+```python
+from kmipkit import Call, HeaderFields
+
+# A server that would answer with more than 64 KiB refuses instead.
+small = Call(header_fields=HeaderFields(maximum_response_size=65_536))
+got = client.get("payroll", call=small)
+```
 
 ## Naming
 

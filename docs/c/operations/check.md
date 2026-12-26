@@ -90,8 +90,12 @@ static kmip_status get_if_it_encrypts(kmip_client *client, const char *name, kmi
         status = kmip_batch_send(batch, &results, error);
     }
 
+    kmip_locate_response one = KMIP_LOCATE_RESPONSE_INIT;
     kmip_check_response answer = KMIP_CHECK_RESPONSE_INIT;
     kmip_get_response got = KMIP_GET_RESPONSE_INIT;
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_batch_get_locate(results, located, &one, error);
+    }
     if (status == KMIP_STATUS_OK) {
         status = kmip_batch_get_check(results, checked, &answer, error); /* refused: here */
     }
@@ -106,6 +110,7 @@ static kmip_status get_if_it_encrypts(kmip_client *client, const char *name, kmi
     if (status == KMIP_STATUS_OK) {
         status = kmip_object_key_bytes(got.object, kmip_client_version(client), bytes, error);
     }
+    kmip_response_free(&one);
     kmip_response_free(&answer);
     kmip_response_free(&got);
     kmip_batch_results_free(results);

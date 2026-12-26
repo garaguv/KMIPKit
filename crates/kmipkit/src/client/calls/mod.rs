@@ -51,7 +51,7 @@ pub use retire::Retire;
 
 use std::time::Duration;
 
-use super::CallOptions;
+use super::{CallOptions, HeaderFields};
 use super::{Client, Error};
 #[cfg(doc)]
 use crate::protocol::attributes::WithAttributes;
@@ -194,7 +194,9 @@ impl<O: Operation, C> Call<'_, O, C> {
     /// too.
     ///
     /// The field belongs to this call: [`request`](Call::request) and
-    /// [`into_request`](Call::into_request) do not have it.
+    /// [`into_request`](Call::into_request) do not have it. In a batch,
+    /// [`Batch::extensions`](super::Batch::extensions) gives it to one
+    /// request.
     pub fn extension_field(mut self, item: Ttlv) -> Self {
         self.options.extensions.push(item);
         self
@@ -243,6 +245,24 @@ impl<O: Operation, C> Call<'_, O, C> {
     /// ```
     pub fn client_correlation_value(mut self, value: impl Into<String>) -> Self {
         self.options.client_correlation_value = Some(value.into());
+        self
+    }
+
+    /// Fields of the *Request Header* for this call, such as the *Maximum
+    /// Response Size*: see [`HeaderFields`]. A field these do not say is the
+    /// connection's ([`ClientBuilder::header_fields`](crate::client::ClientBuilder::header_fields)).
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::client::HeaderFields;
+    ///
+    /// let small = HeaderFields::new().maximum_response_size(4096);
+    /// client.get_attributes("1").header_fields(small).send()?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn header_fields(mut self, fields: HeaderFields) -> Self {
+        self.options.header_fields = fields;
         self
     }
 

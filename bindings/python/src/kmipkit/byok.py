@@ -12,7 +12,7 @@ from ctypes import byref, c_uint32, c_void_p
 
 from . import _library
 from ._values import buffer, number, text
-from .client import Client
+from .client import Client, _expect_client
 from .constants import Cloud
 from .errors import check
 from .item import _received_buffer, _take_buffer
@@ -51,6 +51,7 @@ def wrap(
             "it needs kmipkit_c 1.3.0 or later"
         )
     lib = _library.lib()
+    _expect_client(client)
     named = text(key, "key")
     which = number(cloud, c_uint32, "cloud")
     kek = None if kek_id is None else text(kek_id, "kek_id")

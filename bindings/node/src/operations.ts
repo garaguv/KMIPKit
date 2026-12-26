@@ -31,6 +31,7 @@ import {
   ValidityIndicator,
 } from './constants.ts';
 import type { Answer, Call, DataSource, Identifier, Sent } from './core.ts';
+import { responseFromPoll } from './convert.ts';
 import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
 import type { Item } from './item.ts';
@@ -69,6 +70,11 @@ export class ActivateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ActivateResponse {
+    return responseFromPoll(ActivateResponse, Operation.ACTIVATE, polled);
+  }
 }
 export interface ActivateResponse {
   /** *Unique Identifier* of the object. */
@@ -114,6 +120,11 @@ export class AddAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): AddAttributeResponse {
+    return responseFromPoll(AddAttributeResponse, Operation.ADD_ATTRIBUTE, polled);
+  }
 }
 export interface AddAttributeResponse {
   /** *Unique Identifier* of the object. */
@@ -171,6 +182,11 @@ export class AdjustAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): AdjustAttributeResponse {
+    return responseFromPoll(AdjustAttributeResponse, Operation.ADJUST_ATTRIBUTE, polled);
+  }
 }
 export interface AdjustAttributeResponse {
   /** *Unique Identifier* of the object. */
@@ -210,6 +226,11 @@ export class ArchiveResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ArchiveResponse {
+    return responseFromPoll(ArchiveResponse, Operation.ARCHIVE, polled);
+  }
 }
 export interface ArchiveResponse {
   /** *Unique Identifier* of the object. */
@@ -247,6 +268,11 @@ export class CancelResponse extends Response {
       ['cancellationResult', 'cancellation_result', 'enumeration'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CancelResponse {
+    return responseFromPoll(CancelResponse, Operation.CANCEL, polled);
+  }
 }
 export interface CancelResponse {
   /** *Asynchronous Correlation Value* of the request. */
@@ -310,6 +336,11 @@ export class CertifyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CertifyResponse {
+    return responseFromPoll(CertifyResponse, Operation.CERTIFY, polled);
+  }
 }
 export interface CertifyResponse {
   /** *Unique Identifier* of the new certificate. */
@@ -361,6 +392,11 @@ export class CheckResponse extends Response {
       ['leaseTime', 'lease_time', 'optional:uint32_t'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CheckResponse {
+    return responseFromPoll(CheckResponse, Operation.CHECK, polled);
+  }
 }
 export interface CheckResponse {
   /**
@@ -425,6 +461,11 @@ export class CreateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CreateResponse {
+    return responseFromPoll(CreateResponse, Operation.CREATE, polled);
+  }
 }
 export interface CreateResponse {
   /**
@@ -479,6 +520,11 @@ export class CreateCredentialResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CreateCredentialResponse {
+    return responseFromPoll(CreateCredentialResponse, Operation.CREATE_CREDENTIAL, polled);
+  }
 }
 export interface CreateCredentialResponse {
   /** *Unique Identifier* of the new object. */
@@ -515,6 +561,11 @@ export class CreateGroupResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CreateGroupResponse {
+    return responseFromPoll(CreateGroupResponse, Operation.CREATE_GROUP, polled);
+  }
 }
 export interface CreateGroupResponse {
   /** *Unique Identifier* of the new object. */
@@ -576,6 +627,11 @@ export class CreateKeyPairResponse extends Response {
       ['publicKeyUniqueIdentifier', 'public_key_unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CreateKeyPairResponse {
+    return responseFromPoll(CreateKeyPairResponse, Operation.CREATE_KEY_PAIR, polled);
+  }
 }
 export interface CreateKeyPairResponse {
   /** *Private Key Unique Identifier* of the new private key. */
@@ -647,6 +703,11 @@ export class CreateSplitKeyResponse extends Response {
       ['uniqueIdentifiers', 'unique_identifiers', 'ids'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CreateSplitKeyResponse {
+    return responseFromPoll(CreateSplitKeyResponse, Operation.CREATE_SPLIT_KEY, polled);
+  }
 }
 export interface CreateSplitKeyResponse {
   /** *Unique Identifier* of each part created. */
@@ -683,6 +744,11 @@ export class CreateUserResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): CreateUserResponse {
+    return responseFromPoll(CreateUserResponse, Operation.CREATE_USER, polled);
+  }
 }
 export interface CreateUserResponse {
   /** *Unique Identifier* of the new object. */
@@ -731,6 +797,11 @@ export class DeactivateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DeactivateResponse {
+    return responseFromPoll(DeactivateResponse, Operation.DEACTIVATE, polled);
+  }
 }
 export interface DeactivateResponse {
   /** *Unique Identifier* of the object. */
@@ -780,6 +851,11 @@ export class DecapsulateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DecapsulateResponse {
+    return responseFromPoll(DecapsulateResponse, Operation.DECAPSULATE, polled);
+  }
 }
 export interface DecapsulateResponse {
   /** *Unique Identifier* of the new secret data. */
@@ -864,6 +940,11 @@ export class DecryptResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DecryptResponse {
+    return responseFromPoll(DecryptResponse, Operation.DECRYPT, polled);
+  }
 }
 export interface DecryptResponse {
   /**
@@ -928,6 +1009,11 @@ export class DelegatedLoginResponse extends Response {
       ['ticket', 'ticket', 'structure'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DelegatedLoginResponse {
+    return responseFromPoll(DelegatedLoginResponse, Operation.DELEGATED_LOGIN, polled);
+  }
 }
 export interface DelegatedLoginResponse {
   /**
@@ -983,6 +1069,11 @@ export class DeleteAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DeleteAttributeResponse {
+    return responseFromPoll(DeleteAttributeResponse, Operation.DELETE_ATTRIBUTE, polled);
+  }
 }
 export interface DeleteAttributeResponse {
   /** *Unique Identifier* of the object. */
@@ -1040,6 +1131,11 @@ export class DeriveKeyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DeriveKeyResponse {
+    return responseFromPoll(DeriveKeyResponse, Operation.DERIVE_KEY, polled);
+  }
 }
 export interface DeriveKeyResponse {
   /** *Unique Identifier* of the new object. */
@@ -1079,6 +1175,11 @@ export class DestroyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DestroyResponse {
+    return responseFromPoll(DestroyResponse, Operation.DESTROY, polled);
+  }
 }
 export interface DestroyResponse {
   /** *Unique Identifier* of the object. */
@@ -1120,6 +1221,11 @@ export class DiscoverVersionsResponse extends Response {
       ['protocolVersions', 'protocol_versions', 'structures'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): DiscoverVersionsResponse {
+    return responseFromPoll(DiscoverVersionsResponse, Operation.DISCOVER_VERSIONS, polled);
+  }
 }
 export interface DiscoverVersionsResponse {
   /**
@@ -1171,6 +1277,11 @@ export class EncapsulateResponse extends Response {
       ['data', 'data', 'secret'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): EncapsulateResponse {
+    return responseFromPoll(EncapsulateResponse, Operation.ENCAPSULATE, polled);
+  }
 }
 export interface EncapsulateResponse {
   /** *Unique Identifier* of the new secret data. */
@@ -1256,6 +1367,11 @@ export class EncryptResponse extends Response {
       ['authenticatedEncryptionTag', 'authenticated_encryption_tag', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): EncryptResponse {
+    return responseFromPoll(EncryptResponse, Operation.ENCRYPT, polled);
+  }
 }
 export interface EncryptResponse {
   /**
@@ -1337,6 +1453,11 @@ export class ExportResponse extends Response {
       ['object', 'object', 'object'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ExportResponse {
+    return responseFromPoll(ExportResponse, Operation.EXPORT, polled);
+  }
 }
 export interface ExportResponse {
   /**
@@ -1415,6 +1536,11 @@ export class GetResponse extends Response {
       ['object', 'object', 'object'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): GetResponse {
+    return responseFromPoll(GetResponse, Operation.GET, polled);
+  }
 }
 export interface GetResponse {
   /**
@@ -1465,6 +1591,11 @@ export class GetAttributeListResponse extends Response {
       ['attributeReferences', 'attribute_references', 'structures'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): GetAttributeListResponse {
+    return responseFromPoll(GetAttributeListResponse, Operation.GET_ATTRIBUTE_LIST, polled);
+  }
 }
 export interface GetAttributeListResponse {
   /** *Unique Identifier* of the object. */
@@ -1517,6 +1648,11 @@ export class GetAttributesResponse extends Response {
       ['attributes', 'attributes', 'attributes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): GetAttributesResponse {
+    return responseFromPoll(GetAttributesResponse, Operation.GET_ATTRIBUTES, polled);
+  }
 }
 export interface GetAttributesResponse {
   /** *Unique Identifier* of the object. */
@@ -1555,6 +1691,11 @@ export class GetConstraintsResponse extends Response {
       ['constraints', 'constraints', 'optional_structure'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): GetConstraintsResponse {
+    return responseFromPoll(GetConstraintsResponse, Operation.GET_CONSTRAINTS, polled);
+  }
 }
 export interface GetConstraintsResponse {
   /**
@@ -1603,6 +1744,11 @@ export class GetUsageAllocationResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): GetUsageAllocationResponse {
+    return responseFromPoll(GetUsageAllocationResponse, Operation.GET_USAGE_ALLOCATION, polled);
+  }
 }
 export interface GetUsageAllocationResponse {
   /** *Unique Identifier* of the object. */
@@ -1664,6 +1810,11 @@ export class HashResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): HashResponse {
+    return responseFromPoll(HashResponse, Operation.HASH, polled);
+  }
 }
 export interface HashResponse {
   /** *Data*: the digest. */
@@ -1733,6 +1884,11 @@ export class ImportResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ImportResponse {
+    return responseFromPoll(ImportResponse, Operation.IMPORT, polled);
+  }
 }
 export interface ImportResponse {
   /** *Unique Identifier* of the object imported. */
@@ -1774,6 +1930,11 @@ export class InteropResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): InteropResponse {
+    return responseFromPoll(InteropResponse, Operation.INTEROP, polled);
+  }
 }
 export interface InteropResponse {
 }
@@ -1829,6 +1990,11 @@ export class JoinSplitKeyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): JoinSplitKeyResponse {
+    return responseFromPoll(JoinSplitKeyResponse, Operation.JOIN_SPLIT_KEY, polled);
+  }
 }
 export interface JoinSplitKeyResponse {
   /** *Unique Identifier* of the new object. */
@@ -1894,6 +2060,11 @@ export class LocateResponse extends Response {
       ['uniqueIdentifiers', 'unique_identifiers', 'ids'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): LocateResponse {
+    return responseFromPoll(LocateResponse, Operation.LOCATE, polled);
+  }
 }
 export interface LocateResponse {
   /**
@@ -1934,6 +2105,11 @@ export class LogResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): LogResponse {
+    return responseFromPoll(LogResponse, Operation.LOG, polled);
+  }
 }
 export interface LogResponse {
 }
@@ -1980,6 +2156,11 @@ export class LoginResponse extends Response {
       ['ticket', 'ticket', 'structure'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): LoginResponse {
+    return responseFromPoll(LoginResponse, Operation.LOGIN, polled);
+  }
 }
 export interface LoginResponse {
   /**
@@ -2021,6 +2202,11 @@ export class LogoutResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): LogoutResponse {
+    return responseFromPoll(LogoutResponse, Operation.LOGOUT, polled);
+  }
 }
 export interface LogoutResponse {
 }
@@ -2088,6 +2274,11 @@ export class MacResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): MacResponse {
+    return responseFromPoll(MacResponse, Operation.MAC, polled);
+  }
 }
 export interface MacResponse {
   /**
@@ -2170,6 +2361,11 @@ export class MacVerifyResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): MacVerifyResponse {
+    return responseFromPoll(MacVerifyResponse, Operation.MAC_VERIFY, polled);
+  }
 }
 export interface MacVerifyResponse {
   /**
@@ -2235,6 +2431,11 @@ export class ModifyAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ModifyAttributeResponse {
+    return responseFromPoll(ModifyAttributeResponse, Operation.MODIFY_ATTRIBUTE, polled);
+  }
 }
 export interface ModifyAttributeResponse {
   /** *Unique Identifier* of the object. */
@@ -2282,6 +2483,11 @@ export class NotifyResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): NotifyResponse {
+    return responseFromPoll(NotifyResponse, Operation.NOTIFY, polled);
+  }
 }
 export interface NotifyResponse {
 }
@@ -2315,6 +2521,11 @@ export class ObliterateResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ObliterateResponse {
+    return responseFromPoll(ObliterateResponse, Operation.OBLITERATE, polled);
+  }
 }
 export interface ObliterateResponse {
 }
@@ -2354,6 +2565,11 @@ export class ObtainLeaseResponse extends Response {
       ['lastChangeDate', 'last_change_date', 'value:int64_t'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ObtainLeaseResponse {
+    return responseFromPoll(ObtainLeaseResponse, Operation.OBTAIN_LEASE, polled);
+  }
 }
 export interface ObtainLeaseResponse {
   /** *Unique Identifier* of the object. */
@@ -2396,6 +2612,11 @@ export class PingResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): PingResponse {
+    return responseFromPoll(PingResponse, Operation.PING, polled);
+  }
 }
 export interface PingResponse {
 }
@@ -2452,6 +2673,11 @@ export class Pkcs11Response extends Response {
       ['returnCode', 'return_code', 'value:uint32_t'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): Pkcs11Response {
+    return responseFromPoll(Pkcs11Response, Operation.PKCS_11, polled);
+  }
 }
 export interface Pkcs11Response {
   /**
@@ -2544,6 +2770,11 @@ export class ProcessResponse extends Response {
       ['asynchronousCorrelationValue', 'asynchronous_correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ProcessResponse {
+    return responseFromPoll(ProcessResponse, Operation.PROCESS, polled);
+  }
 }
 export interface ProcessResponse {
   /** *Asynchronous Correlation Value* of the request. */
@@ -2600,6 +2831,11 @@ export class PutResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): PutResponse {
+    return responseFromPoll(PutResponse, Operation.PUT, polled);
+  }
 }
 export interface PutResponse {
 }
@@ -2660,6 +2896,11 @@ export class QueryResponse extends Response {
       ['credentialInformation', 'credential_information', 'optional_structure'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): QueryResponse {
+    return responseFromPoll(QueryResponse, Operation.QUERY, polled);
+  }
 }
 export interface QueryResponse {
   /**
@@ -2770,6 +3011,11 @@ export class QueryAsynchronousRequestsResponse extends Response {
       ['asynchronousRequests', 'asynchronous_requests', 'structures'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): QueryAsynchronousRequestsResponse {
+    return responseFromPoll(QueryAsynchronousRequestsResponse, Operation.QUERY_ASYNCHRONOUS_REQUESTS, polled);
+  }
 }
 export interface QueryAsynchronousRequestsResponse {
   /**
@@ -2843,6 +3089,11 @@ export class ReCertifyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ReCertifyResponse {
+    return responseFromPoll(ReCertifyResponse, Operation.RE_CERTIFY, polled);
+  }
 }
 export interface ReCertifyResponse {
   /** *Unique Identifier* of the new certificate. */
@@ -2897,6 +3148,11 @@ export class ReKeyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ReKeyResponse {
+    return responseFromPoll(ReKeyResponse, Operation.RE_KEY, polled);
+  }
 }
 export interface ReKeyResponse {
   /** *Unique Identifier* of the new key. */
@@ -2964,6 +3220,11 @@ export class ReKeyKeyPairResponse extends Response {
       ['publicKeyUniqueIdentifier', 'public_key_unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ReKeyKeyPairResponse {
+    return responseFromPoll(ReKeyKeyPairResponse, Operation.RE_KEY_KEY_PAIR, polled);
+  }
 }
 export interface ReKeyKeyPairResponse {
   /** *Private Key Unique Identifier* of the new private key. */
@@ -3011,6 +3272,11 @@ export class ReProvisionResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'optional_id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ReProvisionResponse {
+    return responseFromPoll(ReProvisionResponse, Operation.RE_PROVISION, polled);
+  }
 }
 export interface ReProvisionResponse {
   /** *Unique Identifier* of the certificate or private key. */
@@ -3050,6 +3316,11 @@ export class RecoverResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): RecoverResponse {
+    return responseFromPoll(RecoverResponse, Operation.RECOVER, polled);
+  }
 }
 export interface RecoverResponse {
   /** *Unique Identifier* of the object. */
@@ -3104,6 +3375,11 @@ export class RegisterResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): RegisterResponse {
+    return responseFromPoll(RegisterResponse, Operation.REGISTER, polled);
+  }
 }
 export interface RegisterResponse {
   /** *Unique Identifier* of the object registered. */
@@ -3156,6 +3432,11 @@ export class RevokeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): RevokeResponse {
+    return responseFromPoll(RevokeResponse, Operation.REVOKE, polled);
+  }
 }
 export interface RevokeResponse {
   /** *Unique Identifier* of the object. */
@@ -3192,6 +3473,11 @@ export class RngRetrieveResponse extends Response {
       ['data', 'data', 'secret'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): RngRetrieveResponse {
+    return responseFromPoll(RngRetrieveResponse, Operation.RNG_RETRIEVE, polled);
+  }
 }
 export interface RngRetrieveResponse {
   /** *Data*: the random bytes. */
@@ -3228,6 +3514,11 @@ export class RngSeedResponse extends Response {
       ['dataLength', 'data_length', 'value:int32_t'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): RngSeedResponse {
+    return responseFromPoll(RngSeedResponse, Operation.RNG_SEED, polled);
+  }
 }
 export interface RngSeedResponse {
   /** *Data Length*: how many bytes of it the server used. */
@@ -3273,6 +3564,11 @@ export class SetAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): SetAttributeResponse {
+    return responseFromPoll(SetAttributeResponse, Operation.SET_ATTRIBUTE, polled);
+  }
 }
 export interface SetAttributeResponse {
   /** *Unique Identifier* of the object. */
@@ -3311,6 +3607,11 @@ export class SetConstraintsResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): SetConstraintsResponse {
+    return responseFromPoll(SetConstraintsResponse, Operation.SET_CONSTRAINTS, polled);
+  }
 }
 export interface SetConstraintsResponse {
 }
@@ -3348,6 +3649,11 @@ export class SetDefaultsResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): SetDefaultsResponse {
+    return responseFromPoll(SetDefaultsResponse, Operation.SET_DEFAULTS, polled);
+  }
 }
 export interface SetDefaultsResponse {
 }
@@ -3385,6 +3691,11 @@ export class SetEndpointRoleResponse extends Response {
       ['endpointRole', 'endpoint_role', 'enumeration'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): SetEndpointRoleResponse {
+    return responseFromPoll(SetEndpointRoleResponse, Operation.SET_ENDPOINT_ROLE, polled);
+  }
 }
 export interface SetEndpointRoleResponse {
   /**
@@ -3460,6 +3771,11 @@ export class SignResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): SignResponse {
+    return responseFromPoll(SignResponse, Operation.SIGN, polled);
+  }
 }
 export interface SignResponse {
   /**
@@ -3546,6 +3862,11 @@ export class SignatureVerifyResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): SignatureVerifyResponse {
+    return responseFromPoll(SignatureVerifyResponse, Operation.SIGNATURE_VERIFY, polled);
+  }
 }
 export interface SignatureVerifyResponse {
   /**
@@ -3612,6 +3933,11 @@ export class ValidateResponse extends Response {
       ['validityIndicator', 'validity_indicator', 'enumeration'],
     ],
   } as const;
+
+  /** The answer of a *Poll*, read as this response: that of the operation polled. */
+  static fromPoll(polled: PollResponse): ValidateResponse {
+    return responseFromPoll(ValidateResponse, Operation.VALIDATE, polled);
+  }
 }
 export interface ValidateResponse {
   /**
@@ -3707,7 +4033,7 @@ export function activateRequest(
 ): ActivateRequest {
   return new ActivateRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -3724,7 +4050,7 @@ export function addAttributeRequest(
 ): AddAttributeRequest {
   return new AddAttributeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     newAttribute,
   });
 }
@@ -3745,7 +4071,7 @@ export function certifyRequest(
   return new CertifyRequest({
     ...fields,
     attributes: shortcuts.attributes(attributes, { name }),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier, options.certificateRequestValue),
   });
 }
 
@@ -3861,8 +4187,8 @@ export function decryptRequest(
 ): DecryptRequest {
   return new DecryptRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -3882,7 +4208,7 @@ export function deleteAttributeRequest(
   return new DeleteAttributeRequest({
     ...options,
     attributeReference: shortcuts.reference(attributeReference),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -3899,7 +4225,7 @@ export function destroyRequest(
 ): DestroyRequest {
   return new DestroyRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -3916,8 +4242,8 @@ export function encryptRequest(
 ): EncryptRequest {
   return new EncryptRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -3934,7 +4260,7 @@ export function getRequest(
 ): GetRequest {
   return new GetRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -3955,7 +4281,7 @@ export function getAttributesRequest(
   return new GetAttributesRequest({
     ...fields,
     attributeReferences: shortcuts.references(attributeReferences),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -3991,8 +4317,8 @@ export function macRequest(
 ): MacRequest {
   return new MacRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -4009,8 +4335,8 @@ export function macVerifyRequest(
 ): MacVerifyRequest {
   return new MacVerifyRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
     macData,
   });
 }
@@ -4028,7 +4354,7 @@ export function modifyAttributeRequest(
 ): ModifyAttributeRequest {
   return new ModifyAttributeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     newAttribute,
   });
 }
@@ -4049,7 +4375,7 @@ export function reKeyRequest(
   return new ReKeyRequest({
     ...fields,
     attributes: shortcuts.attributes(attributes, { name }),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4066,7 +4392,7 @@ export function reKeyKeyPairRequest(
 ): ReKeyKeyPairRequest {
   return new ReKeyKeyPairRequest({
     ...options,
-    privateKeyUniqueIdentifier,
+    privateKeyUniqueIdentifier: shortcuts.given(privateKeyUniqueIdentifier),
   });
 }
 
@@ -4107,7 +4433,7 @@ export function revokeRequest(
 ): RevokeRequest {
   return new RevokeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     revocationReason,
   });
 }
@@ -4125,7 +4451,7 @@ export function setAttributeRequest(
 ): SetAttributeRequest {
   return new SetAttributeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     newAttribute,
   });
 }
@@ -4143,8 +4469,8 @@ export function signRequest(
 ): SignRequest {
   return new SignRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.digestedData, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -4161,8 +4487,8 @@ export function signatureVerifyRequest(
 ): SignatureVerifyRequest {
   return new SignatureVerifyRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.digestedData, options.correlationValue, options.initIndicator, options.finalIndicator),
     signatureData,
   });
 }

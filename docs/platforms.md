@@ -67,15 +67,15 @@ Why:
 
 - **Linux: the system's.** Every distribution has OpenSSL 3 and keeps it
   up to date: a fix of a vulnerability reaches every program at once,
-  without a new release of KMIPKit, and a system's FIPS provider and
-  configuration are used. A library with its own OpenSSL would lose both.
+  without a new release of KMIPKit, and the system's configuration of OpenSSL
+  is used, its FIPS provider among it ([what that covers](fips.md)). A library with its own OpenSSL would lose both.
 - **macOS and Windows: inside.** Neither system has an OpenSSL a library
   can link to (each has TLS of its own), and a library that needed one
   installed by hand would not load on a machine without it. The cost: a
   fix of OpenSSL needs a new release of everything that carries it (the C
   library, the Python and npm packages, from 1.1.0 on the jars and the NuGet
   packages, the programs, the Terraform provider and the PKCS#11 module), and
-  there is no FIPS provider.
+  no FIPS provider comes inside ([which can load one](fips.md#what-each-package-can-use)).
 - **Java and C#, from 1.1.0 on, and Node.js: both on Linux.** The package carries the
   library linked to the system's OpenSSL, tried first, and one with OpenSSL
   inside, for a system without OpenSSL 3 (a minimal container image).
@@ -168,9 +168,15 @@ Listed here so that nobody has to find out the hard way:
   another. The addon of Node.js does not compile for one: it checks the sizes
   of a 64-bit system. The C# and C++ bindings are for 64-bit systems only too, and do not
   check it. Rust, C and Python have no such check either, and none of
-  these has been built or run on a 32-bit system.
+  these has been built or run on a 32-bit system. On one, build the program
+  against the header of the same release as the `kmipkit_c` it runs with,
+  and update both together: where `int64_t` is aligned to 8 bytes (ARM,
+  Windows), `kmip_options` grew inside the padding at its end in 1.4.0, so
+  a program and a library of different releases do not agree on it.
 - **Other TLS libraries.** LibreSSL, BoringSSL and AWS-LC are not tested.
-  Neither is OpenSSL 1.1.1 or older, nor OpenSSL's FIPS provider.
+  Neither is OpenSSL 1.1.1 or older.
+- **OpenSSL's FIPS provider** is tested on Linux only, with the Rust, C and PKCS#11
+  crates ([how](fips.md#how-it-is-tested)).
 - **OpenSSL built into the library.** The tests of the library and of the
   bindings link the system's OpenSSL. With the feature `vendored-openssl`,
   the PKCS#11 module, the Terraform provider and the image for Kubernetes are

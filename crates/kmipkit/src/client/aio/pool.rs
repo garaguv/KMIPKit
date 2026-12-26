@@ -144,7 +144,7 @@ impl Pool {
     ///
     /// The pool cannot open the transport again: after a failure that
     /// leaves the connection in an unknown state, or a call whose future was
-    /// dropped before it ended, every later call fails, as with
+    /// dropped during its exchange, every later call fails, as with
     /// [`aio::Client::over`](Client::over).
     pub fn over(transport: impl AsyncTransport + 'static, version: Version) -> Pool {
         Pool::of(Client::over(transport, version))
@@ -307,16 +307,27 @@ impl Pool {
     /// What TLS agreed on for the pool's connection used last, of those
     /// nobody is using now: what
     /// [`aio::Client::tls_details`](Client::tls_details) says of the one a
-    /// client has. `None` when all are in use, none is open, or it is not
-    /// TLS.
+    /// client has. `None` when all are in use, when that one has no
+    /// connection open (none was opened yet, or it failed and no request
+    /// has opened another), or when it is not TLS.
+    ///
+    /// The connection is taken for the moment this lasts: a
+    /// [`get`](Pool::get) at the same time may wait for it, and
+    /// [`in_use`](Pool::in_use) counts it.
     pub fn tls_details(&self) -> Option<crate::transport::tls::TlsDetails> {
         // Taken out and put back: a transport of the program may answer this,
         // and none of its functions runs with the state locked.
-        let _permit = self.shared.permits.try_acquire().ok()?;
+        let permit = Arc::clone(&self.shared.permits).try_acquire_owned().ok()?;
         let client = self.shared.state().idle.pop()?;
-        let details = client.tls_details();
-        self.shared.state().idle.push(client);
-        details
+        // Lent: if that function panics, dropping it gives the connection
+        // back.
+        let lent = PooledClient {
+            conn: client.core.calls.conn(),
+            client: Some(client),
+            shared: Arc::clone(&self.shared),
+            _permit: permit,
+        };
+        lent.tls_details()
     }
 
     /// Where the pool is: what tells it from any other alive.

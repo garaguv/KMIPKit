@@ -9,6 +9,28 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/node/operations/poll.md](../../docs/node/operations/poll.md#basic-example)).
+- `Client.sendOperation`, `AsyncPool.sendOperation` and `Batch.addOperation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
+  ([vendors](../../docs/node/vendors.md#operations-of-a-vendor)).
+- `headerFields`, in `Options`, `Call` and `BatchOptions`: the fields of the
+  request header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/node/settings.md#the-fields-of-the-request-header)).
+- `BatchOptions.anyOrder`: lets the server perform the requests of a batch in
+  any order (KMIP 2.0 and 2.1).
+- `Batch.extensions(receipt, fields)`: fields of a vendor for one request of a
+  batch, as `Call.extensions` gives them to one sent alone.
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`addActivationDate`, `addUsageLimits`...), and what reads it (the properties `activationDate`, `usageLimits`...), with
+  no tag
+  ([docs/node/requests.md](../../docs/node/requests.md#every-attribute-by-its-name)).
+- `types` (and `kmipkit/types`): each structure of KMIP by its fields, as a plain object
+  (`usageLimits`, `keyWrappingSpecification`, `splitKey`, `opaqueObject`, `digest`, the
+  transparent keys, every credential...). `types.usageLimits.toItem({ ... })` makes the item a
+  request takes and `types.usageLimits.fromItem(item)` reads the one of a response.
 - The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
   calls: the inventory without policies, the CBOM with certificates, what a recipe says, a
   policy under another and another digest to sign one with.
@@ -17,6 +39,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
   central server.
 - The addon has the options of a connection of `kmipkit_agility_c` 1.3.0.
+- The addon has the functions of `kmipkit_agility_c` 1.3.0 that say the policies of a central
+  server and the kind of the identifier of a step, and ends the central server of a worker
+  (`node:worker_threads`) that ended.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
@@ -42,9 +67,51 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
   `detectProfile` take one too.
+- A `Transport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tlsDetails`), limit one exchange (`limitNextExchange`) and carry the requests of the server for
+  `Client.serve` (`receive`, `reply`). They need kmipkit_c 1.4.0.
+- `messageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.onMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
+- The trace of an `AsyncPool` runs in the asynchronous context (`AsyncLocalStorage`) of the
+  code that made the request, so the span of the call is under that of the program. It had no
+  parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
+
+### Deprecated
+
+- `null` or `undefined` as the identifier of a shortcut, and as its data unless the
+  call gives a digest or says that it is a part. It is sent as before, with a
+  `DeprecationWarning` (`KMIPKIT_DEP0001`, `KMIPKIT_DEP0002`): in a batch the server
+  takes the object of the request before. The next MAJOR refuses it. Write
+  `Id.placeholder()`, and an empty `Uint8Array` for no data.
 
 ### Fixed
 
+- A mask with its highest bit is written with `|` between its names, as every other mask
+  (`<Item CryptographicUsageMask=Sign|0x80000000>`): it had spaces.
+- An item nested deeper than 128 levels, the most an item is read with, is refused when it is
+  added, with a `RangeError`: enough levels ended the program. A request of more than 64 levels
+  fails when it is written, before it is sent, as before.
+- The `signal` of a run of the probe stops it although another listener of the signal
+  calls `stopImmediatePropagation`.
+- A `Worker` that ends while a connection it serves answers a *Query*
+  (`Handler.onQuery`) no longer frees the answer the library is reading.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `setTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `null`, because no connection is open
+  between requests.
 - The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is
   exported.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
@@ -53,6 +120,24 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
+  request fails at once. It waited for its time limit, 120 seconds by default, or for ever
+  without one, with its threads and its memory.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
+
+### Changed
+
+- The warning of a trace that throws says `a trace failed; the call goes on`, as in
+  every language.
 
 ## [1.3.0] - 2026-12-24
 

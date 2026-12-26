@@ -201,13 +201,15 @@ pub struct kmip_agility_step {
     pub owner: *mut kmip_agility_owner,
 }
 
-/// What a step of the end points to (`kmip_agility_owner`).
+/// What a step points to (`kmip_agility_owner`).
 #[derive(Default)]
 pub struct kmip_agility_owner {
     encrypted: Option<kmip_agility_encrypted>,
     signatures: Vec<kmip_agility_signature>,
     texts: Vec<CString>,
     bytes: Vec<Vec<u8>>,
+    /// Of a request: whether its identifier is a *Reference* of KMIP 3.0.
+    reference: bool,
 }
 
 impl kmip_agility_owner {
@@ -288,6 +290,13 @@ impl kmip_agility_step {
         self.has_offset = request.offset.is_some();
         self.offset = request.offset.unwrap_or(0);
         self.unique_identifier = owned(request.unique_identifier);
+        if request.reference {
+            let owner = kmip_agility_owner {
+                reference: true,
+                ..Default::default()
+            };
+            self.owner = Box::into_raw(Box::new(owner));
+        }
         self.ephemeral = request.ephemeral;
         Ok(())
     }
@@ -724,6 +733,10 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
 }
 
 /// `steps` for the caller, to free with `kmip_agility_steps_free`.
+// shortcut: `version` is the connection's and every answer is read in it
+// (`read`, in steps.rs of kmipkit-agility); the version of an answer needs
+// a field in `kmip_agility_steps_answer`, if a real server answers in
+// another.
 fn started(steps: Steps, version: Version) -> *mut kmip_agility_steps {
     Box::into_raw(Box::new(kmip_agility_steps {
         steps,
@@ -1011,6 +1024,18 @@ pub unsafe extern "C" fn kmip_agility_step_free(step: *mut kmip_agility_step) {
         };
         // SAFETY: what `kmip_agility_steps_next` gave.
         unsafe { step.release() };
+    })
+}
+
+/// What the `unique_identifier` of a request is: `KMIP_ID_REFERENCE` or
+/// `KMIP_ID_TEXT`. A function and not a field: the structure of a program that
+/// was built before would have no room for it.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_step_identifier_kind(step: *const kmip_agility_step) -> u32 {
+    guard_value(0, || {
+        // SAFETY: null or a step of this library, whose owner is null or its.
+        let owner = unsafe { step.as_ref().and_then(|step| step.owner.as_ref()) };
+        owner.map_or(0, |owner| u32::from(owner.reference))
     })
 }
 

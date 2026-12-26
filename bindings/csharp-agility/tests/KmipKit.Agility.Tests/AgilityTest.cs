@@ -136,6 +136,24 @@ public sealed class AgilityTest
             (int)CryptographicUsageMask.Verify,
             made.PublicKeyAttributes!.First(Tag.CryptographicUsageMask)!.IntegerValue);
         Assert.Null(policy.Recipe("other"));
+        Assert.Throws<ArgumentNullException>(() => policy.Recipe(null!));
+
+        // More time than a TimeSpan holds is not said as another.
+        using Policy slow = Policy.FromYaml("""
+            format: 1
+            name: slow
+            recipes:
+              dek:
+                object_type: Symmetric Key
+                attributes:
+                  Cryptographic Algorithm: AES
+                  Cryptographic Length: 256
+                rotate_every: 4000000000 days
+
+            """);
+        Connected.Fails(AgilityStatus.InvalidPolicy, () => slow.Recipe("dek"));
+        slow.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => slow.Recipe("other"));
     }
 
     /// <summary>A policy under another: its rules are applied to what is sent.</summary>
@@ -375,6 +393,7 @@ public sealed class AgilityTest
             central,
             client => client.Deliveries.Count > 0 && central.Status().Contains(client.Deliveries[0].Object)).Deliveries[0];
         Assert.Equal(("payments", DeliveryAnswer.Applied, null), (delivery.Policy, delivery.Answer, delivery.Why));
+        Assert.Equal([new PublishedPolicy("payments", delivery.Object)], central.Policies());
 
         Fails(AgilityStatus.Failed, () => Admin.Deprecate(folder.Path, "nothing"));
         string status = central.Status();
@@ -793,11 +812,23 @@ public sealed class AgilityTest
                 said.Enqueue(guard.Policies().Count);
                 said.Enqueue(Assert.Throws<AgilityException>(() => guard.OnFinding(null)).Status);
                 said.Enqueue(Assert.Throws<InvalidOperationException>(guard.Dispose).Message);
-                // What it throws is ignored.
                 throw new InvalidOperationException("of the listener");
             });
-            client.Send(Aes(128));
-            client.Send(Aes(128));
+            // What it throws is traced, and the request goes on.
+            using var traced = new StringWriter();
+            using var listener = new System.Diagnostics.TextWriterTraceListener(TextWriter.Synchronized(traced));
+            System.Diagnostics.Trace.Listeners.Add(listener);
+            try
+            {
+                client.Send(Aes(128));
+                client.Send(Aes(128));
+            }
+            finally
+            {
+                System.Diagnostics.Trace.Listeners.Remove(listener);
+            }
+            Assert.Contains("a listener of findings failed; the request goes on: "
+                + "System.InvalidOperationException: of the listener", traced.ToString());
         }
         object[] once = [1, AgilityStatus.InvalidArgument, "the guard cannot be closed by its own listener"];
         Assert.Equal([.. once, .. once], said);

@@ -196,7 +196,7 @@ jobs:
       # does not ask for `tokio` builds it. Not `vendored-openssl`: this
       # workflow tests against the OpenSSL of each system.
       - name: Test
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
       - name: Test the library without the asynchronous client
         run: |
           cargo test -p kmipkit --locked
@@ -273,6 +273,110 @@ jobs:
               crates/kmipkit-ffi/examples/connect.c -o "$RUNNER_TEMP/connect-without" \
               -Ltarget/debug -lkmipkit_c
 
+  # The tests with OpenSSL's FIPS provider on, as a program that has to use
+  # it would be run (docs/fips.md). The version is the one of certificate
+  # 5586 of NIST, but a provider compiled here IS NOT A VALIDATED MODULE:
+  # what this proves is that the library works with its code.
+  fips:
+    name: OpenSSL's FIPS provider
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      OPENSSL_VERSION: 3.5.9
+      # Of the archive of its release: github.com/openssl/openssl/releases.
+      OPENSSL_SHA256: 603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
+      # Where openssl-sys looks for it.
+      OPENSSL_DIR: /home/runner/openssl-fips
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Restore OpenSSL
+        id: openssl
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.OPENSSL_DIR }}
+          key: openssl-fips-${{ runner.os }}-${{ runner.arch }}-${{ env.OPENSSL_SHA256 }}
+      - name: Compile OpenSSL and its FIPS provider
+        if: steps.openssl.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive="openssl-$OPENSSL_VERSION.tar.gz"
+          curl -fsSL --proto '=https' --retry 3 -o "$archive" \
+              "https://github.com/openssl/openssl/releases/download/openssl-$OPENSSL_VERSION/$archive"
+          echo "$OPENSSL_SHA256  $archive" | sha256sum --check --strict
+          tar -xzf "$archive"
+          cd "openssl-$OPENSSL_VERSION"
+          ./Configure enable-fips no-docs --prefix="$OPENSSL_DIR" \
+              --openssldir="$OPENSSL_DIR/ssl" --libdir=lib
+          make -j"$(nproc)"
+          make install_sw install_ssldirs install_fips
+      - name: Save OpenSSL
+        if: steps.openssl.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.OPENSSL_DIR }}
+          key: openssl-fips-${{ runner.os }}-${{ runner.arch }}-${{ env.OPENSSL_SHA256 }}
+      # Before the provider is on: cargo has an OpenSSL of its own, which
+      # would read the same configuration when it downloads the crates.
+      - name: Build the tests
+        run: >
+          cargo test --locked --no-run -p kmipkit -p kmipkit-agility
+          -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-pkcs11
+      # The configuration of docs/fips.md, for every step from here on.
+      - name: Turn the FIPS provider on, and only it
+        run: |
+          cat > "$RUNNER_TEMP/fips.cnf" <<EOF
+          config_diagnostics = 1
+          openssl_conf = openssl_init
+          .include $OPENSSL_DIR/ssl/fipsmodule.cnf
+          [openssl_init]
+          providers = provider_sect
+          alg_section = algorithm_sect
+          [provider_sect]
+          fips = fips_sect
+          base = base_sect
+          [base_sect]
+          activate = 1
+          [algorithm_sect]
+          default_properties = fips=yes
+          EOF
+          {
+            echo "OPENSSL_CONF=$RUNNER_TEMP/fips.cnf"
+            echo "OPENSSL_MODULES=$OPENSSL_DIR/lib/ossl-modules"
+            echo "LD_LIBRARY_PATH=$OPENSSL_DIR/lib"
+            # For the C tests, which link with the static libraries.
+            echo "LIBRARY_PATH=$OPENSSL_DIR/lib"
+            # The tests fail if they find that it is not on.
+            echo "KMIPKIT_TESTS_FIPS=1"
+          } >> "$GITHUB_ENV"
+      - name: The provider is really on
+        run: |
+          providers="$("$OPENSSL_DIR/bin/openssl" list -providers)"
+          echo "$providers"
+          grep -q 'name: OpenSSL FIPS Provider' <<< "$providers"
+          grep -q "version: $OPENSSL_VERSION" <<< "$providers"
+          if grep -q 'OpenSSL Default Provider' <<< "$providers"; then
+            echo "::error::the default provider is on too"
+            exit 1
+          fi
+          if "$OPENSSL_DIR/bin/openssl" md5 /dev/null; then
+            echo "::error::MD5 works: the FIPS provider is not the one in use"
+            exit 1
+          fi
+      # A test that needs a refused algorithm says "not tried with the FIPS
+      # provider" and which.
+      - name: Test
+        run: >
+          cargo test --locked --offline --no-fail-fast -p kmipkit
+          -p kmipkit-agility -p kmipkit-ffi -p kmipkit-agility-ffi
+          -p kmipkit-pkcs11
+
   msrv:
     name: minimum supported Rust version
     runs-on: ubuntu-latest
@@ -293,7 +397,7 @@ jobs:
   # outside a pull request) counts as passed.
   passed:
     name: CI passed
-    needs: [checks, sign-off, test, c, msrv]
+    needs: [checks, sign-off, test, c, fips, msrv]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}

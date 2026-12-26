@@ -45,6 +45,24 @@ public sealed class EnvelopeTest
         Assert.True(envelope.IsClosed);
     }
 
+    /// <summary>A read that failed is not an empty document.</summary>
+    [Fact]
+    public void ANullArrayIsNotEmptyData()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client));
+        byte[] none = null!;
+        Assert.Throws<ArgumentNullException>("data", () => envelope.Seal(client, none, Context));
+        Assert.Throws<ArgumentNullException>("sealedData", () => envelope.Open(client, none, Context));
+        Assert.Throws<ArgumentNullException>("sealedData", () => envelope.Rewrap(client, none, "another"));
+        Assert.Throws<ArgumentNullException>("sealedData", () => Envelope.Info(none));
+        Assert.Throws<ArgumentNullException>("sealedKey", () => new BlindIndex(envelope, client, none, Context));
+        // An empty one is, and no context is one too, however it is written.
+        byte[] empty = envelope.Seal(client, Array.Empty<byte>(), default);
+        Assert.Empty(envelope.Open(client, empty, null));
+        Assert.Empty(envelope.Open(client, empty.AsSpan(), ReadOnlySpan<byte>.Empty));
+    }
+
     /// <summary>As soon as it is being closed, and it is not closed by what it waits for.</summary>
     [Fact]
     public async Task ItSaysThatItIsBeingClosed()
@@ -130,6 +148,34 @@ public sealed class EnvelopeTest
             InTime = Cleared.Wait(TimeSpan.FromSeconds(10));
             return 0;
         }
+    }
+
+    /// <summary>Data whose reading uses the envelope it is sealed with.</summary>
+    private sealed class Inside(Envelope envelope) : MemoryStream
+    {
+        internal Exception? Setting;
+        internal bool Cleared;
+
+        public override int Read(Span<byte> buffer)
+        {
+            Setting ??= Record.Exception(() => envelope.Accept("another-key"));
+            envelope.ClearDataKeys();
+            Cleared = true;
+            return 0;
+        }
+    }
+
+    [Fact]
+    public void ACallbackUsesTheEnvelopeItIsInAndCannotChangeIt()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client));
+        using var inside = new Inside(envelope);
+        envelope.SealStream(client, inside, System.IO.Stream.Null, Context);
+        Assert.True(inside.Cleared);
+        Assert.IsType<InvalidOperationException>(inside.Setting);
+        // And it is as it was.
+        envelope.WithSegmentSize(64);
     }
 
     [Fact]

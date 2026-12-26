@@ -25,20 +25,6 @@ namespace detail {
 struct ClientState;
 } // namespace detail
 
-/// What TLS agreed on for a connection (`Client::tls_details`, `AsyncPool::tls_details`): a program checks with it that a
-/// server accepted what was asked of it, such as a post-quantum group (`ClientOptions::groups`).
-struct TlsDetails {
-    /// The version, as OpenSSL names it: `"TLSv1.3"`, `"TLSv1.2"`.
-    std::string version{};
-    /// The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
-    std::optional<std::string> cipher_suite{};
-    /// The key exchange group, by its name in the IANA registry of TLS Supported Groups
-    /// (`"X25519MLKEM768"`, `"x25519"`, `"secp256r1"`), the name `ClientOptions::groups` takes;
-    /// a group without a name there is its number (`"0x11ee"`). None when the key exchange used
-    /// no group (TLS 1.2 with RSA key transport or finite-field Diffie-Hellman).
-    std::optional<std::string> group{};
-};
-
 /// Synchronous KMIP client connected to a KMIP 2.0, 2.1, or 3.0 server.
 ///
 /// Move-only RAII wrapper around `kmip_client`. Calls on a single `Client` are
@@ -100,7 +86,8 @@ public:
     void set_request_hook(RequestHook hook);
 
     /// What TLS agreed on for the connection this client has open; over HTTPS, for the last one
-    /// opened. None when no connection is open (after a failure, until the next request opens
+    /// opened; with a connection for each request, for the last one closed after its request.
+    /// None when no connection is open (after a failure, until the next request opens
     /// another) or its transport is not TLS.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
 
@@ -125,7 +112,8 @@ public:
     /// server's requests on this connection.
     ServeEnd serve(const Handler& handler);
 
-    /// Retires an object (revokes if active, then destroys) in one helper call.
+    /// Retires an object (revokes if active, then destroys) in one helper call. Without a
+    /// `revocation_reason` it says *Cessation of Operation*: a key that was exposed needs its own.
     DestroyResponse retire(
         std::string_view unique_identifier,
         std::optional<Item> revocation_reason = std::nullopt,
@@ -139,6 +127,18 @@ public:
 
     template <typename Request>
     [[nodiscard]] Item send_raw(const Request& request, const CallOptions& call = {});
+
+    /// Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
+    /// 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order.
+    /// Returns the payload of the response as the server sent it, a *Response Payload* item.
+    ///
+    /// It is a call as any other: the version, the credentials and the header of the connection,
+    /// with what `call` says, its errors, its trace. The library cannot know what the operation
+    /// does, so the request is only sent again (`ClientOptions::retry`) if nothing of it had been
+    /// sent. An operation of KMIP is not asked for here but with its own request or `send_raw`:
+    /// another number is an `ErrorKind::InvalidRequest`, and nothing is sent. From 1.4.0 on.
+    [[nodiscard]] Item send_operation(
+        std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call = {});
 
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {});

@@ -13,6 +13,7 @@ import (
 	"io"
 	"net"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"runtime"
 	"strings"
@@ -207,6 +208,16 @@ func TestItems(t *testing.T) {
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "negative "+encoding.String())
 	}
 
+	// As deep as what is read is made again for C; more is refused.
+	deepest := kmipkit.Structure(kmipkit.TagAttributeValue)
+	for range 127 {
+		deepest = kmipkit.Structure(kmipkit.TagAttributeValue, deepest)
+	}
+	_, err = deepest.DescribeNaming(&kmipkit.Naming{})
+	expect(t, err == nil, "128 levels are described")
+	_, err = kmipkit.Structure(kmipkit.TagAttributeValue, deepest).DescribeNaming(&kmipkit.Naming{})
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "129 levels are refused")
+
 	// Whether the options of a listener ask who connects for a certificate.
 	expect(t, (&kmipkit.ListenerOptions{}).VerifiesClients(), "verifies by default")
 	expect(t, !(&kmipkit.ListenerOptions{InsecureAcceptAnyone: true}).VerifiesClients(), "accepts anyone")
@@ -393,9 +404,9 @@ func TestKeyLifecycle(t *testing.T) {
 
 	// An attribute of a later version is refused, unless it is raw.
 	later := &kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
-		Attributes: kmipkit.NewAttributes().Add(kmipkit.Text(kmipkit.TagRotateName, "next"))}
+		Attributes: kmipkit.NewAttributes().Add(kmipkit.Text(kmipkit.TagCertificateSubjectDN, "x"))}
 	expect(t, errors.Is(client.ValidateRequest(later, nil), kmipkit.StatusInvalidRequest), "checked attribute")
-	later.Attributes = kmipkit.NewAttributes().AddRaw(kmipkit.Text(kmipkit.TagRotateName, "next"))
+	later.Attributes = kmipkit.NewAttributes().AddRaw(kmipkit.Text(kmipkit.TagCertificateSubjectDN, "x"))
 	expect(t, client.ValidateRequest(later, nil) == nil, "raw attribute")
 
 	// A value of a later version, unless the values are sent as given.
@@ -1019,10 +1030,12 @@ func TestIncoming(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the second: %v", err)
 	}
+	expect(t, !second.Closed(), "before its handshake")
 	connection, err := second.Handshake()
 	if err != nil {
 		t.Fatalf("handshake: %v", err)
 	}
+	expect(t, second.Closed() && !first.Closed(), "after its handshake")
 	defer connection.Close()
 	expect(t, connection.Peer() == second.Peer(), "peer: "+connection.Peer())
 	client := <-connected
@@ -1031,6 +1044,7 @@ func TestIncoming(t *testing.T) {
 	}
 	defer client.server.Close()
 	expect(t, first.Close() == nil && second.Close() == nil, "close")
+	expect(t, first.Closed(), "closed")
 	for _, used := range []*kmipkit.Incoming{first, second} {
 		_, err = used.Handshake()
 		expect(t, err != nil, "a handshake after closing")
@@ -1438,6 +1452,252 @@ func TestTheClientCorrelationValueArrives(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect(t, strings.Contains(string(transport.last), "order-5678"), "of a batch")
+}
+
+// The fields of the header a program says, for a call and for a batch, are
+// in what is sent.
+func TestTheFieldsOfTheHeaderArrive(t *testing.T) {
+	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatalf("client over: %v", err)
+	}
+	defer client.Close()
+	header := func() *kmipkit.Item {
+		t.Helper()
+		message, err := kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return message.Child(kmipkit.TagRequestHeader)
+	}
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	if err := client.Send(ctx, query, nil); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, header().Child(kmipkit.TagMaximumResponseSize) == nil && header().Child(kmipkit.TagTimeStamp) == nil, "none by itself")
+	fields := &kmipkit.HeaderFields{
+		MaximumResponseSize:    4096,
+		AttestationCapable:     ptr(false),
+		AttestationTypes:       []kmipkit.AttestationType{kmipkit.AttestationTypeTPMQuote},
+		ServerCorrelationValue: "answer-1",
+		TimeStamp:              kmipkit.TimeStampAt,
+		TimeStampAt:            time.Unix(7, 0),
+	}
+	says := func(what string) {
+		t.Helper()
+		size, _ := header().Child(kmipkit.TagMaximumResponseSize).AsInteger()
+		capable, said := header().Child(kmipkit.TagAttestationCapableIndicator).AsBoolean()
+		attestation, _ := header().Child(kmipkit.TagAttestationType).AsEnumeration()
+		value, _ := header().Child(kmipkit.TagServerCorrelationValue).AsText()
+		at, _ := header().Child(kmipkit.TagTimeStamp).AsDateTime()
+		expect(t, size == 4096 && said && !capable && value == "answer-1" && at.Unix() == 7 &&
+			attestation == uint32(kmipkit.AttestationTypeTPMQuote), what)
+	}
+	if err := client.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: fields}); err != nil {
+		t.Fatal(err)
+	}
+	says("of a call")
+	expect(t, header().Child(kmipkit.TagBatchOrderOption) == nil, "no order by itself")
+	batch := &kmipkit.Batch{HeaderFields: fields, AnyOrder: true}
+	batch.Add(query, nil)
+	if _, err := client.SendBatch(ctx, batch); err != nil {
+		t.Fatal(err)
+	}
+	says("of a batch")
+	ordered, said := header().Child(kmipkit.TagBatchOrderOption).AsBoolean()
+	expect(t, said && !ordered, "any order")
+
+	// KMIP 3.0 has no Batch Order Option.
+	newer, err := kmipkit.ClientOver(transport, kmipkit.Version30)
+	if err != nil {
+		t.Fatalf("client over: %v", err)
+	}
+	defer newer.Close()
+	sent := transport.exchanges
+	_, err = newer.SendBatch(ctx, batch)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "any order in 3.0")
+	err = newer.SendWith(ctx, query, nil, &kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: -1}})
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest && transport.exchanges == sent, "a negative size")
+}
+
+// The fields of a vendor go in the request of a batch they were given to,
+// and in no other; those of a response are read there too.
+func TestTheFieldsOfAVendorGoInOneRequestOfABatch(t *testing.T) {
+	const tag = kmipkit.Tag(0x54FFFF)
+	field := func(value int32) *kmipkit.Item { return kmipkit.Integer(tag, value) }
+	handler := &kmipkit.Handler{
+		OnQuery: func(_ *kmipkit.QueryRequest, _ kmipkit.Version, response *kmipkit.QueryResponse) *kmipkit.Refusal {
+			response.Extensions = []*kmipkit.Item{field(9)}
+			return nil
+		},
+	}
+	transport := &slowTransport{loopBack: loopBack{handler: handler}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	batch := kmipkit.NewBatch()
+	answer := &kmipkit.QueryResponse{}
+	first := batch.Add(query, answer)
+	second := batch.Add(query, nil)
+	asked := batch.AddOperation(0x80000001, []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")})
+	for _, err := range []error{
+		batch.Extensions(second, []*kmipkit.Item{field(1), field(2)}),
+		batch.Extensions(second, []*kmipkit.Item{field(3)}), // Added after those of before.
+		batch.Extensions(asked, []*kmipkit.Item{field(4)}),
+		batch.Ephemeral(asked),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	expect(t, kindOf(batch.Extensions(3, nil)) == kmipkit.StatusInvalidArgument, "a receipt of no request")
+	expect(t, kindOf(batch.Extensions(-1, nil)) == kmipkit.StatusInvalidArgument, "a negative receipt")
+	results, err := client.SendBatch(ctx, batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, results.Err(first) == nil && len(answer.Extensions) == 1 && answer.Extensions[0].Number == 9, "of the response")
+
+	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent [][]int64
+	var last *kmipkit.Item
+	for _, item := range message.Items {
+		if item.Tag != kmipkit.TagBatchItem {
+			continue
+		}
+		last = item
+		values := []int64{}
+		for _, each := range item.Child(kmipkit.TagRequestPayload).Items {
+			if each.Tag == tag {
+				values = append(values, each.Number)
+			}
+		}
+		sent = append(sent, values)
+	}
+	expect(t, reflect.DeepEqual(sent, [][]int64{{}, {1, 2, 3}, {4}}), fmt.Sprint(sent))
+	payload := last.Child(kmipkit.TagRequestPayload).Items
+	expect(t, len(payload) == 2 && payload[1].Tag == tag, "after the fields of the operation")
+	expect(t, last.Child(kmipkit.TagEphemeral) != nil, "an operation of a vendor can be ephemeral")
+
+	// A nil field is refused, and nothing is sent.
+	exchanges := transport.exchanges
+	if err := batch.Extensions(first, []*kmipkit.Item{nil}); err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.SendBatch(ctx, batch)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && transport.exchanges == exchanges, "a nil field")
+}
+
+// An operation of a vendor, alone, in a batch and through a pool: the
+// server of the tests answers the payload of one.
+func TestAnOperationOfAVendor(t *testing.T) {
+	const echo, unknown = kmipkit.Operation(0x80000001), kmipkit.Operation(0x80000002)
+	s := needServer(t)
+	client := s.connect(t, s.options())
+	hello := []*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")}
+	reason := func(err error) kmipkit.ResultReason {
+		var failure *kmipkit.Error
+		errors.As(err, &failure)
+		if failure == nil {
+			return 0
+		}
+		return failure.ResultReason
+	}
+	says := func(answer *kmipkit.Item, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		said, _ := answer.Child(kmipkit.TagComment).AsText()
+		expect(t, answer.Tag == kmipkit.TagResponsePayload && said == "hello", "the answer")
+	}
+	says(client.SendOperation(ctx, echo, hello, nil))
+	_, err := client.SendOperation(ctx, kmipkit.OperationGet, nil, nil)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidRequest, "an operation of KMIP")
+	_, err = client.SendOperation(ctx, unknown, nil, nil)
+	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one")
+	small := &kmipkit.HeaderFields{MaximumResponseSize: 64}
+	_, err = client.SendOperation(ctx, echo, hello, &kmipkit.CallOptions{HeaderFields: small})
+	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large")
+
+	batch := &kmipkit.Batch{ErrorContinuation: kmipkit.BatchErrorContinuationOptionContinue}
+	first := batch.AddOperation(echo, hello)
+	refused := batch.AddOperation(unknown, nil)
+	found := &kmipkit.QueryResponse{}
+	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, found)
+	expect(t, strings.Contains(batch.String(), "80000001"), batch.String())
+	results, err := client.SendBatch(ctx, batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	says(results.Payload(first))
+	answered, _ := results.Payload(first)
+	kept := append(answered.Items, &kmipkit.Item{Bytes: []byte("secret")})
+	answered.Items = kept
+	results.Wipe()
+	expect(t, kept[0].Text == "" && bytes.Equal(kept[1].Bytes, make([]byte, 6)), "the payload is erased with the results")
+	_, err = results.Payload(refused)
+	expect(t, reason(err) == kmipkit.ResultReasonOperationNotSupported, "an unknown one of a batch")
+	_, err = results.Payload(query)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && results.Err(query) == nil && len(found.Operations) > 0, "one of KMIP")
+
+	// What the connection says, a call says over it.
+	options := s.options()
+	options.HeaderFields = small
+	careful := s.connect(t, options)
+	_, err = careful.SendOperation(ctx, echo, hello, nil)
+	expect(t, reason(err) == kmipkit.ResultReasonResponseTooLarge, "too large for the connection")
+	says(careful.SendOperation(ctx, echo, hello,
+		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 100_000}}))
+}
+
+// vendorEphemeral is a batch of one ephemeral operation of a vendor.
+func vendorEphemeral(t *testing.T) *kmipkit.Batch {
+	t.Helper()
+	batch := kmipkit.NewBatch()
+	expect(t, batch.Ephemeral(batch.AddOperation(0x80000001, nil)) == nil, "ephemeral")
+	return batch
+}
+
+// expectEphemeral looks at what the batch item of a request says of its output.
+func expectEphemeral(t *testing.T, version kmipkit.Version, request []byte) {
+	t.Helper()
+	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	said := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagEphemeral)
+	if said == nil {
+		t.Fatalf("%v: no Ephemeral in\n%v", version, message)
+	}
+	if version == kmipkit.Version30 {
+		value, ok := said.AsEnumeration()
+		expect(t, ok && value == uint32(kmipkit.EphemeralData), "the enumeration of 3.0")
+	} else {
+		value, ok := said.AsBoolean()
+		expect(t, ok && value, "the Boolean of 2.x")
+	}
+}
+
+// The output of an operation of a vendor stays on the server too.
+func TestAnEphemeralOperationOfAVendor(t *testing.T) {
+	for _, version := range []kmipkit.Version{kmipkit.Version20, kmipkit.Version21, kmipkit.Version30} {
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client, err := kmipkit.ClientOver(transport, version)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		_, _ = client.SendBatch(ctx, vendorEphemeral(t))
+		expectEphemeral(t, version, transport.last)
+	}
 }
 
 // A loop that serves goes on after accept timeouts and ends when the

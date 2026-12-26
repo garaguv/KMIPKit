@@ -73,7 +73,7 @@ func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...Ret
 		return nil, err
 	}
 	response := &DestroyResponse{}
-	err = c.with(func(client *C.kmip_client) error {
+	err = c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
 		text := a.cText(id.Text)

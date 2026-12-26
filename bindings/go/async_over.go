@@ -36,11 +36,17 @@ func AsyncPoolOver(transport Transport, version Version) (*AsyncPool, error) {
 	if transport == nil {
 		return nil, argumentError("no transport")
 	}
+	a := newArena()
+	defer a.free()
+	carried := a.carried(transport)
+	if a.err != nil {
+		return nil, a.err
+	}
 	marked := &asyncTransport{Transport: transport}
 	handle := cgo.NewHandle(marked)
 	var pool *C.kmip_async_pool
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_async_pool_over(C.uintptr_t(handle), C.uint32_t(version), &pool, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmipkit_go_async_pool_over(C.uintptr_t(handle), carried, C.uint32_t(version), &pool, &failure); status != C.KMIP_STATUS_OK {
 		// The library has called close, which deleted the handle, as for
 		// ClientOver.
 		return nil, newError(status, failure)
@@ -73,6 +79,9 @@ func (t *asyncTransport) Close() error {
 
 // exchangesHere is whether the caller is in the exchange of the transport.
 func (t *asyncTransport) exchangesHere() bool {
+	// As in turn.here.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	return t != nil && t.thread.Load() == uintptr(C.kmipkit_go_thread())
 }
 

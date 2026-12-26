@@ -39,6 +39,7 @@ from kmipkit import (
     Batch,
     Call,
     Client,
+    ClosedError,
     CryptographicParameters,
     Event,
     Fill,
@@ -84,7 +85,7 @@ from kmipkit.constants import (
     Tag,
     Version,
 )
-from kmipkit.operations import PutRequest
+from kmipkit.operations import DestroyRequest, PutRequest
 
 PARTS: list[tuple[str, Callable[[], None]]] = []
 
@@ -218,6 +219,31 @@ def _structures() -> None:
     print(block)  # the key material is left out
     print(SymmetricKey(block).to_item().describe())  # and a Byte String shows its size
     # [/structures]
+
+
+@part
+def _types() -> None:
+    # [types]
+    from kmipkit.constants import WrappingMethod
+    from kmipkit.structures import KeyInformation, KeyWrappingSpecification
+
+    # What `key_wrapping_specification` of a Get takes: the key wrapped with
+    # AES Key Wrap by another key of the server.
+    wrapping = KeyWrappingSpecification(
+        wrapping_method=WrappingMethod.ENCRYPT,
+        encryption_key_information=KeyInformation(
+            unique_identifier="kek-1",
+            cryptographic_parameters=CryptographicParameters(
+                block_cipher_mode=BlockCipherMode.NISTKEYWRAP
+            ),
+        ),
+    )
+    item = wrapping.to_item()
+    print(item.describe())
+    read = KeyWrappingSpecification.from_item(item)
+    assert read == wrapping and read.encryption_key_information is not None
+    print(read.encryption_key_information.unique_identifier)
+    # [/types]
 
 
 @part
@@ -560,8 +586,8 @@ def _closed() -> None:
     client.close()  # closing again does nothing
     try:
         client.discover_versions()
-    except ValueError as closed:
-        print(f"ValueError: {closed}")
+    except ClosedError as closed:
+        print(f"ClosedError: {closed}")
     # [/closed]
 
 
@@ -1052,6 +1078,26 @@ def _batch_placeholder() -> None:
         print(results.get(created).unique_identifier, results.get(destroyed).unique_identifier)
         print(len(results), "results;", len(results.raw_ttlv or b""), "bytes of TTLV")
         # [/batch]
+
+
+@part
+def _batch_loop() -> None:
+    # [batch-loop]
+    batch = Batch()
+    # Wrong: one object, added three times. key-3 is destroyed three times, the others never.
+    #
+    #   request = DestroyRequest()
+    #   for key in ["key-1", "key-2", "key-3"]:
+    #       request.unique_identifier = key
+    #       batch.add(request)
+    for key in ["key-1", "key-2", "key-3"]:
+        batch.add(DestroyRequest(unique_identifier=key))  # or batch.destroy(key)
+    # [/batch-loop]
+    assert [getattr(each, "unique_identifier", None) for each in batch.requests] == [
+        "key-1",
+        "key-2",
+        "key-3",
+    ]
 
 
 def main() -> None:

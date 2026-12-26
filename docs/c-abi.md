@@ -432,7 +432,7 @@ of it is needed to start.
 | Change the key under encrypted data without the plaintext reaching the program | [Keeping an output on the server](c/batches.md#keeping-an-output-on-the-server-ephemeral) | [`reencrypt.c`](../crates/kmipkit-ffi/examples/reencrypt.c) |
 | Encrypt data, fields of a database or files here, with a key of their own that a KMS key protects; rotate the KMS key without encrypting the data again | [Envelope encryption](c/envelope.md) | [`envelope.c`](../crates/kmipkit-ffi/examples/envelope.c) |
 | Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on | [Key exchange groups](c/connecting.md#key-exchange-groups-and-post-quantum-tls) | [`connect.c`](../crates/kmipkit-ffi/examples/connect.c) |
-| See calls, latency, failures and the pool's connections in a metrics backend | [Metrics and traces](c/telemetry.md) | [`telemetry.c`](../crates/kmipkit-ffi/examples/telemetry.c) |
+| See calls, latency, failures and the pool's connections in Prometheus, Grafana or any OpenTelemetry backend | [Metrics and traces](c/telemetry.md) | [`otel.c`](../crates/kmipkit-ffi/examples/otel/otel.c), [`telemetry.c`](../crates/kmipkit-ffi/examples/telemetry.c) |
 | Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](c/post-quantum.md) | [`post_quantum.c`](../crates/kmipkit-ffi/examples/post_quantum.c) |
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](c/jwt.md) | [`jwt.c`](../crates/kmipkit-ffi/examples/jwt.c) |
 | Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](c/platform-keys.md) | [`signing_key.c`](../crates/kmipkit-ffi/examples/signing_key.c), [`tls_key.c`](../crates/kmipkit-ffi/examples/tls_key.c) |
@@ -488,6 +488,8 @@ into the types of the Rust library, calls it and converts the answer back
 | `src/operations.rs`, `src/batch.rs`, `src/aio.rs` | Sending: alone, in a batch, without waiting. |
 | `src/client.rs`, `src/serve.rs` | Connections, pools, a transport of the caller; listeners and handlers. |
 | `src/shortcuts.rs`, `src/structures.rs` | The shortcuts that fill more than their arguments; the structures from named fields. |
+| `src/types.rs`, `src/mirror.rs` | `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`; the Rust types whose shape C does not have (a key block, a credential), as structures that have it. |
+| `src/samples.rs`, `tests/types.txt` | A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with. |
 | `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
 | `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
 | `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |
@@ -504,6 +506,10 @@ into the types of the Rust library, calls it and converts the answer back
 - the structures of the operations, from the declarations of the payloads
   in `crates/kmipkit/src/protocol/operations` (name, type and documentation
   of each field);
+- those of KMIP itself (`kmip_usage_limits`), from the Rust types that `TYPES`
+  in `crates/xtask/src/ffi.rs` lists
+  ([decision 0065](decisions/0065-a-type-for-every-structure.md)). The
+  generators of the bindings take them from there too;
 - `kmipkit.h`, from the `extern "C"` functions, `repr(C)` structures and
   `KMIP_*` constants of the crate, with their documentation comments;
 - `kmipkit_constants.h`, from the tables of `spec/` and `vendors/`

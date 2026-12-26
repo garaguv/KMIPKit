@@ -161,6 +161,8 @@ registry of TLS Supported Groups; a group without a name is its number
 OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL
 3.5 or later, on both sides. Over HTTPS, the details are those of the last
 connection opened.
+With a connection for each request, they are those of the last one
+closed after its request.
 
 An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
@@ -481,6 +483,20 @@ await overTunnel.close();
 - `exchange` cannot use the client that called it: a `StateError`.
 - `request` is the whole message, key material included: the transport owns
   it, and can erase it.
+
+A transport may have more than `exchange` and `close`. From 1.4.0 on.
+
+| Member | What it says | Without it |
+|---|---|---|
+| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `LibraryError`. | TTLV |
+| `tlsDetails` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read once, by `over`. | Null |
+| `limitNextExchange(timeoutMs)` | Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself. | Such a call is a `ConfigurationError`, nothing sent |
+| `receive()` and `reply(response)` | The next request of the server (null: it closed the connection) and the response to it, or promises of them, for [`client.serve`](server-requests.md). | `serve` is a `ConfigurationError`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
 
 `AsyncPool.over(transport, version)` is the same for a pool, whose requests
 then go one after the other.

@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 use zeroize::Zeroizing;
 
+use super::header::HeaderFields;
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{
@@ -19,6 +20,7 @@ use super::{
 use crate::codec;
 use crate::logging::{self, Calls, Ids, Scope, log_line_of, log_message_of};
 use crate::profiles::Profile;
+use crate::protocol::Enumerated;
 use crate::protocol::credential::Credential;
 use crate::protocol::message::{
     RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseMessage,
@@ -27,11 +29,46 @@ use crate::protocol::operations::{
     DiscoverVersionsRequest, DiscoverVersionsResponse, Operation, ProtocolVersion, Raw, RawMessages,
 };
 use crate::s2c;
-use crate::spec::Tag;
+use crate::spec::{self, Tag};
 use crate::transport::{self, Encoding, Received, UnreadAnswer};
 use crate::ttlv::{self, Limits, Ttlv};
 use crate::vendors::Product;
 use crate::{Secret, Version};
+
+/// An asynchronous call under way. Dropped before it [`ended`](Begun::ended),
+/// its future was dropped, and the trace is told [`Event::Cancelled`].
+#[cfg(feature = "tokio")]
+pub(crate) struct Begun {
+    started: Instant,
+    /// Who to tell, and of which operation: nothing without a trace.
+    trace: Option<(Tracer, String)>,
+}
+
+#[cfg(feature = "tokio")]
+impl Begun {
+    /// The call returned: when it started, for [`Core::traced`].
+    pub(crate) fn ended(mut self) -> Instant {
+        self.trace = None;
+        self.started
+    }
+}
+
+#[cfg(feature = "tokio")]
+impl Drop for Begun {
+    fn drop(&mut self) {
+        let Some((tracer, operation)) = self.trace.take() else {
+            return;
+        };
+        // Not while a panic unwinds: a trace that panicked again would end
+        // the process, and the panic says more than the event.
+        if !std::thread::panicking() {
+            tracer.emit(&Event::Cancelled {
+                operation,
+                duration: self.started.elapsed(),
+            });
+        }
+    }
+}
 
 /// The part of a client that does not depend on how messages travel.
 pub(crate) struct Core {
@@ -45,6 +82,8 @@ pub(crate) struct Core {
     pub(crate) products: Vec<Product>,
     /// The settings of the connection: the builder's, then its profile's.
     pub(crate) settings: Settings,
+    /// What the header of every request says, but what a call says itself.
+    pub(crate) header_fields: HeaderFields,
     /// Whether how JSON and XML are written was changed after the
     /// transport was made (`set_settings`, `add_vendor`): every exchange then tells the
     /// transport, which otherwise writes as it was told when it was made.
@@ -83,6 +122,7 @@ impl Core {
             credentials: Vec::new(),
             products: Vec::new(),
             settings: Settings::new(),
+            header_fields: HeaderFields::new(),
             text_changed: false,
             limits: Limits::default(),
             encoding: None,
@@ -107,6 +147,7 @@ impl Core {
         self.credentials = std::mem::take(&mut builder.credentials);
         self.products = builder.all_products();
         self.settings = builder.connection_settings();
+        self.header_fields = builder.header_fields.clone();
         self.text_changed = false;
         self.retry = builder.retry.clone();
         self.limits = builder.tls_settings().response_limits();
@@ -179,6 +220,20 @@ impl Core {
         result
     }
 
+    /// A call that begins now and may never end: an asynchronous one, whose
+    /// future the program may drop. [`Begun::ended`] before
+    /// [`traced`](Core::traced).
+    #[cfg(feature = "tokio")]
+    pub(crate) fn begun(&self, operation: &dyn std::fmt::Display) -> Begun {
+        Begun {
+            started: Instant::now(),
+            trace: self
+                .tracer
+                .clone()
+                .map(|tracer| (tracer, operation.to_string())),
+        }
+    }
+
     /// The ids of the call in progress, for the logs, and the scope in which
     /// the layers under the client log with them.
     pub(crate) fn scope(&self) -> (Ids, Scope) {
@@ -200,26 +255,55 @@ impl Core {
         }
     }
 
-    /// The message that asks for one request, with the client's
-    /// credentials if `authenticated` and what `options` add.
+    /// The message that asks for one request, with what `options` add and,
+    /// if `authenticated`, the client's credentials and header fields.
     pub(crate) fn message<O: Operation>(
         &self,
         request: &O,
         authenticated: bool,
         options: &CallOptions,
     ) -> Result<RequestMessage, Error> {
-        let mut fields = request
+        let fields = request
             .encode(self.version)
             .map_err(Error::InvalidRequest)?;
+        self.message_of(O::OPERATION.into(), fields, authenticated, options)
+    }
+
+    /// What [`Core::message`] makes, of an operation and the fields of its
+    /// payload.
+    pub(crate) fn message_of(
+        &self,
+        operation: Enumerated<spec::Operation>,
+        mut fields: Vec<Ttlv>,
+        authenticated: bool,
+        options: &CallOptions,
+    ) -> Result<RequestMessage, Error> {
         fields.extend_from_slice(&options.extensions);
-        let item = RequestBatchItem::new(O::OPERATION, fields);
+        let item = RequestBatchItem::new(operation, fields);
         let mut message = RequestMessage::new(self.version, vec![item]);
-        if authenticated {
-            message.header.credentials = self.credentials.clone();
-        }
         message.header.asynchronous_indicator = options.asynchronous.map(Into::into);
         message.header.client_correlation_value = options.client_correlation_value.clone();
+        if authenticated {
+            self.write_header(&mut message, &options.header_fields)?;
+        }
         Ok(message)
+    }
+
+    /// Writes in the header of `message` the credentials of the client and
+    /// the fields a program says: `own`, those of the call or the batch,
+    /// before the connection's.
+    pub(crate) fn write_header(
+        &self,
+        message: &mut RequestMessage,
+        own: &HeaderFields,
+    ) -> Result<(), Error> {
+        message.header.credentials = self.credentials.clone();
+        let of_a_server = message.batch_items.iter().any(|item| {
+            item.operation == spec::Operation::Put || item.operation == spec::Operation::Notify
+        });
+        own.clone()
+            .or(&self.header_fields)
+            .write(&mut message.header, of_a_server)
     }
 
     /// A message as the tree that would be sent, after every check that
@@ -251,6 +335,17 @@ impl Core {
         }
     }
 
+    /// Asks the request hook, if there is one, about a message to send. What
+    /// it adds is added to `message`: the answer is about the request that
+    /// was sent.
+    pub(crate) fn ask_hook(&self, message: &mut RequestMessage) -> Result<(), Error> {
+        let (_ids, _scope) = self.scope();
+        if let std::borrow::Cow::Owned(filled) = self.hooked(message)? {
+            *message = filled;
+        }
+        Ok(())
+    }
+
     /// What `Call::preview` and `Call::validate` do: the message of one
     /// request, checked and encoded, without sending it.
     pub(crate) fn prepared<O: Operation>(
@@ -270,14 +365,9 @@ impl Core {
     /// to the trace. With [`Core::incoming`], the one place where messages
     /// are encoded and decoded.
     ///
-    /// What the request hook adds is added to `message`: the answer is
-    /// about the request that was sent.
-    pub(crate) fn outgoing(&self, message: &mut RequestMessage) -> Result<Outgoing, Error> {
+    /// The request hook is asked before ([`Core::ask_hook`]).
+    pub(crate) fn outgoing(&self, message: &RequestMessage) -> Result<Outgoing, Error> {
         let (ids, _scope) = self.scope();
-        if let std::borrow::Cow::Owned(filled) = self.hooked(message)? {
-            *message = filled;
-        }
-        let message = &*message;
         let tree = self.checked(message)?;
         let bytes = Zeroizing::new(ttlv::encode(&tree)?);
         log_line_of!(
@@ -423,25 +513,27 @@ impl Core {
     ) -> Result<O::Response, Error> {
         let _scope = self.scope().1;
         let item = only_item(response)?;
-        self.about_its_object::<O>(request, item, settings)?;
+        self.about_its_object(request, item, settings)?;
         result::<O>(
             item,
             response.header.version,
             raw,
             self.unreadable(settings),
         )
-        .map_err(|error| self.refused::<O>(error, item, settings))
+        .map_err(|error| self.refused(error, item, O::OPERATION.into(), settings))
     }
 
     /// A refusal of the server with how the request was written and its
-    /// operation, which the message of the error names.
-    fn refused<O: Operation>(
+    /// operation, which the message of the error names: the one the answer
+    /// says, or `asked`.
+    fn refused(
         &self,
         error: Error,
         item: &ResponseBatchItem,
+        asked: Enumerated<spec::Operation>,
         settings: &Settings,
     ) -> Error {
-        let operation = item.operation.unwrap_or(O::OPERATION.into());
+        let operation = item.operation.unwrap_or(asked);
         error.sent_as(
             self.sent(settings)
                 .map(|sent| sent.with_operation(operation)),
@@ -450,25 +542,26 @@ impl Core {
 
     /// The payload of the answer to the one request of `request`, as the
     /// server sent it: no setting takes anything out of it or rewrites it
-    /// (`Client::send_raw`).
-    pub(crate) fn payload<O: Operation>(
+    /// (`Client::send_raw`, `Client::send_operation`).
+    pub(crate) fn payload(
         &self,
         request: &RequestMessage,
         response: &ResponseMessage,
         settings: &Settings,
     ) -> Result<Ttlv, Error> {
         let item = only_item(response)?;
-        self.about_its_object::<O>(request, item, settings)?;
-        let fields =
-            super::payload::<O>(item).map_err(|error| self.refused::<O>(error, item, settings))?;
-        Ok(Ttlv::structure(Tag::ResponsePayload, fields.to_vec()))
+        self.about_its_object(request, item, settings)?;
+        let asked = request.batch_items[0].operation;
+        super::payload(item, asked)
+            .map_err(|error| self.refused(error, item, asked, settings))
+            .map(as_structure)
     }
 
     /// Checks that a successful answer to the one request of `request` is
     /// about the object it named, unless `settings` say not to. A request
     /// alone that names its object by the *ID Placeholder* has nothing to
     /// compare with.
-    fn about_its_object<O: Operation>(
+    fn about_its_object(
         &self,
         request: &RequestMessage,
         item: &ResponseBatchItem,
@@ -477,8 +570,10 @@ impl Core {
         if self.identifier_check(settings) == IdentifierCheck::Off {
             return Ok(());
         }
-        let (Some(asked), Ok(fields)) = (request.batch_items.first(), super::payload::<O>(item))
-        else {
+        let Some(asked) = request.batch_items.first() else {
+            return Ok(());
+        };
+        let Ok(fields) = super::payload(item, asked.operation) else {
             return Ok(());
         };
         let named = identifiers::named(asked.operation.known(), &asked.payload);
@@ -526,6 +621,25 @@ impl Core {
         self.products.push(product);
         self.text_changed = true;
     }
+}
+
+/// The fields of a response's payload as the structure they came in.
+pub(crate) fn as_structure(fields: &[Ttlv]) -> Ttlv {
+    Ttlv::structure(Tag::ResponsePayload, fields.to_vec())
+}
+
+/// The operation of a vendor with this number, if it is one: "Extensions
+/// 8XXXXXXX" in the *Operation* enumeration of every version of KMIP.
+pub fn vendor_operation(number: u32) -> Result<Enumerated<spec::Operation>, Error> {
+    if number >> 28 != 0x8 {
+        return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
+            tag: Tag::Operation.into(),
+            reason: format!(
+                "{number:#010X} is not an operation of a vendor, which are 0x80000000 to 0x8FFFFFFF"
+            ),
+        }));
+    }
+    Ok(Enumerated::Unknown(number))
 }
 
 /// Logs the error a call returns: at `error`, but a request the server
@@ -760,6 +874,41 @@ pub(crate) fn agreed(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A second panic while the first unwinds would end the process, and
+    /// this test with it.
+    #[cfg(feature = "tokio")]
+    #[test]
+    fn a_call_dropped_by_a_panic_does_not_call_the_trace() {
+        let told = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count = std::sync::Arc::clone(&told);
+        let begun = move || Begun {
+            started: Instant::now(),
+            trace: Some((
+                Tracer::new({
+                    let count = std::sync::Arc::clone(&count);
+                    move |_| {
+                        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                        panic!("a trace that panics");
+                    }
+                }),
+                "Get".into(),
+            )),
+        };
+        let unwinding = begun();
+        let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _dropped_while_it_unwinds = unwinding;
+            panic!("the call panics");
+        }));
+        assert!(panicked.is_err());
+        assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 0);
+        // Dropped by the program, the trace is told, once; ended, it is not.
+        let dropped = begun();
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(dropped))).is_err());
+        assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);
+        begun().ended();
+        assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
 
     #[test]
     fn what_a_failure_says_of_the_connection_and_the_request() {

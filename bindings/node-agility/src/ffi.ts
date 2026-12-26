@@ -284,6 +284,7 @@ export interface Functions {
   kmip_agility_policy_recipe(policy: Memory, recipe: Memory, out: Memory, rotateEvery: Memory, error: Memory): number;
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
+  kmip_agility_step_identifier_kind(step: Memory): number;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
@@ -324,6 +325,7 @@ export interface Functions {
   kmip_agility_central_address(central: Memory): Pointer | null;
   kmip_agility_central_port(central: Memory): number;
   kmip_agility_central_refresh(central: Memory, names: Memory, error: Memory): number;
+  kmip_agility_central_policies(central: Memory, names: Memory, identifiers: Memory, error: Memory): number;
   kmip_agility_central_status(central: Memory, json: Memory, error: Memory): number;
   kmip_agility_central_clients(central: Memory, json: Memory, error: Memory): number;
   kmip_agility_central_check(central: Memory, policy: Memory, cn: Memory, waitMs: bigint, json: Memory, error: Memory): number;
@@ -337,11 +339,13 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_agility_policy_under: '1.3.0',
   kmip_agility_signing_key_sign_with: '1.3.0',
   kmip_agility_policy_recipe: '1.3.0',
+  kmip_agility_step_identifier_kind: '1.3.0',
   kmip_agility_inventory_start: '1.3.0',
   kmip_agility_certificates_start: '1.2.0',
   kmip_agility_renewal_start: '1.2.0',
   kmip_agility_inventory_export: '1.1.0',
   kmip_agility_inventory_cbom: '1.3.0',
+  kmip_agility_central_policies: '1.3.0',
   kmip_agility_central_clients: '1.3.0',
 };
 

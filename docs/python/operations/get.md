@@ -43,33 +43,29 @@ Wrap. The key never crosses the network in the clear, and whoever has the
 wrapping key can open it. A *Sensitive* key is given only like this.
 
 ```python
-from kmipkit import CryptographicParameters, Item
+from kmipkit import CryptographicParameters, SymmetricKey
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
     EncodingOption,
-    Tag,
     WrappingMethod,
 )
+from kmipkit.structures import KeyInformation, KeyWrappingSpecification
 
-specification = Item.structure(
-    Tag.KEY_WRAPPING_SPECIFICATION,
-    Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-    Item.structure(
-        Tag.ENCRYPTION_KEY_INFORMATION,
-        Item.unique_identifier(Tag.UNIQUE_IDENTIFIER, wrapping_key, client.version),
-        CryptographicParameters(
+specification = KeyWrappingSpecification(
+    wrapping_method=WrappingMethod.ENCRYPT,
+    encryption_key_information=KeyInformation(
+        unique_identifier=wrapping_key,
+        cryptographic_parameters=CryptographicParameters(
             block_cipher_mode=BlockCipherMode.NISTKEYWRAP,
             cryptographic_algorithm=CryptographicAlgorithm.AES,
-        ).to_item(),
+        ),
     ),
-    Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
+    encoding_option=EncodingOption.NO_ENCODING,
 )
-got = client.get(key, key_wrapping_specification=specification)
+got = client.get(key, key_wrapping_specification=specification.to_item())
 
-# The Key Value of a wrapped key is bytes, not a structure.
-value = got.object.find(Tag.KEY_VALUE)
-wrapped = value.get_bytes() if value is not None else None
+wrapped = SymmetricKey.from_item(got.object).key_block.wrapped_key_value
 if wrapped is None:
     raise ValueError("the server did not wrap the key")
 print(len(wrapped), "bytes")  # 40 for a key of 256 bits: RFC 3394 adds 8

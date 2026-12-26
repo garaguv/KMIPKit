@@ -40,7 +40,7 @@ public final class Batch implements AutoCloseable {
     /** The asynchronous pool it was made for, or null. */
     private final AsyncPool pool;
     private final List<Receipt<?>> waiting = new ArrayList<>();
-    /** The thread sending it, while {@link #send()} runs; else null. */
+    /** The thread sending it, while {@link #send()} or {@link #sendAsync()} runs; else null. */
     private Thread sender;
 
     Batch(MemorySegment pointer, Client client, AsyncPool pool) {
@@ -278,6 +278,35 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Other fields of the header of the batch ({@link Call#headerFields}).
+     *
+     * @param fields the fields
+     * @return this batch
+     */
+    public synchronized Batch headerFields(HeaderFields fields) {
+        return with(new Call().headerFields(Objects.requireNonNull(fields, "fields")));
+    }
+
+    /**
+     * Lets the server perform the requests in any order, and not in the one
+     * they were added in (the <em>Batch Order Option</em>, false): for
+     * requests that do not depend on one another. None of them may name the
+     * object of another by an ID placeholder. KMIP 2.0 and 2.1 only: in 3.0,
+     * where the field does not exist, sending the batch fails with
+     * {@link ErrorKind#INVALID_REQUEST} and nothing is sent. From 1.4.0 on.
+     *
+     * @return this batch
+     */
+    public synchronized Batch anyOrder() {
+        refuseReentry();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_set_any_order(pointer(), true, error), error);
+        }
+        return this;
+    }
+
+    /**
      * Sets what {@code settings} says for the message of the batch, over what
      * was set before; what it does not say stays as it was
      * ({@link Call#settings}).
@@ -313,6 +342,29 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Adds a request of an operation of a vendor, as
+     * {@link Client#sendOperation(int, List, Call)} takes it. Its answer is
+     * read with {@link BatchResults#payload}. From 1.4.0 on.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @return what to ask its answer with
+     */
+    public synchronized Receipt<?> addOperation(int operation, List<Item> payload) {
+        refuseReentry();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment receipt = marshal.allocate(JAVA_LONG);
+            MemorySegment error = marshal.pointer();
+            MemorySegment written = VendorRequest.payload(marshal, payload);
+            KmipException.check(
+                Native.kmip_batch_add_operation(pointer(), operation, written, receipt, error), error);
+            Receipt<?> added = new Receipt<>(this, receipt.get(JAVA_LONG, 0), new VendorRequest(operation));
+            waiting.add(added);
+            return added;
+        }
+    }
+
+    /**
      * Asks the server not to return the <i>Data</i> output of the request
      * {@code receipt} was given for (<i>Ephemeral</i>): what it makes stays on
      * the server, for a later request of the batch to name
@@ -332,15 +384,45 @@ public final class Batch implements AutoCloseable {
      */
     public synchronized Batch ephemeral(Receipt<?> receipt) {
         refuseReentry();
-        if (receipt.batch() != this || !waiting.contains(receipt)) {
-            throw new IllegalArgumentException("the receipt is not of a request of this batch");
-        }
+        requireWaiting(receipt);
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
             KmipException.check(
                 Native.kmip_batch_set_ephemeral(pointer(), receipt.number(), error), error);
         }
         return this;
+    }
+
+    /**
+     * Adds fields of a vendor to the request {@code receipt} was given for,
+     * after the fields it has: what {@link Call#extension(Item)} is for a
+     * request sent alone. No other request of the batch has them. Called
+     * again for the same request, it adds after those of before. From 1.4.0 on.
+     *
+     * @param receipt what {@link #add(Request)} or
+     *     {@link #addOperation(int, List)} gave for that request
+     * @param fields the fields; they are copied
+     * @return this batch
+     * @throws IllegalArgumentException if the receipt is not of a request
+     *     waiting in this batch
+     */
+    public synchronized Batch extensions(Receipt<?> receipt, List<Item> fields) {
+        refuseReentry();
+        // Before the receipt: a list of the program's, read here, could send the batch.
+        List<Item> given = List.copyOf(fields);
+        requireWaiting(receipt);
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_set_extensions(pointer(), receipt.number(),
+                marshal.items(given, given.size()), given.size(), error), error);
+        }
+        return this;
+    }
+
+    private void requireWaiting(Receipt<?> receipt) {
+        if (receipt.batch() != this || !waiting.contains(receipt)) {
+            throw new IllegalArgumentException("the receipt is not of a request of this batch");
+        }
     }
 
     /**
@@ -392,9 +474,16 @@ public final class Batch implements AutoCloseable {
             throw new IllegalStateException("a batch of a client is sent with send");
         }
         List<Receipt<?>> sent = new ArrayList<>(waiting);
-        // Emptied when the library empties its batch: not when the pool is
-        // closed and the requests stay in the batch.
-        return pool.sendBatch(pointer(), sent, waiting::clear);
+        // The pool asks the trace of the program what is current
+        // (TraceContext), and that must not free what is being sent.
+        sender = Thread.currentThread();
+        try {
+            // Emptied when the library empties its batch: not when the pool is
+            // closed and the requests stay in the batch.
+            return pool.sendBatch(pointer(), sent, waiting::clear);
+        } finally {
+            sender = null;
+        }
     }
 
     /**

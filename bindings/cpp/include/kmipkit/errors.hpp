@@ -286,20 +286,32 @@ public:
     using Error::Error;
 };
 
-class InvalidArgumentError : public Error {
+/// An error of the binding itself: a `kmipkit_c` it cannot load or match, or a function that one does
+/// not have.
+class LibraryError : public Error {
 public:
-    using Error::Error;
+    explicit LibraryError(Fields fields) : Error(std::move(fields)) {}
+    LibraryError(ErrorKind kind, const std::string& message, std::string hint = {});
+};
+
+/// A mistake of the program: a value that cannot be, or a handle misused. Nothing was sent. It is a
+/// `LibraryError` from 1.4.0 on: catch this one first.
+class InvalidArgumentError : public LibraryError {
+public:
+    explicit InvalidArgumentError(Fields fields) : LibraryError(std::move(fields)) {}
+    explicit InvalidArgumentError(const std::string& message)
+        : LibraryError(ErrorKind::InvalidArgument, message) {}
+};
+
+/// An object used after its `close()`, or a `Batch` after it was sent. From 1.4.0 on.
+class ClosedError : public InvalidArgumentError {
+public:
+    using InvalidArgumentError::InvalidArgumentError;
 };
 
 class InternalError : public Error {
 public:
     using Error::Error;
-};
-
-/// Thrown when the C++ binding itself cannot load or match `kmipkit_c` or a handle is misused.
-class LibraryError : public Error {
-public:
-    LibraryError(ErrorKind kind, const std::string& message, std::string hint = {});
 };
 
 } // namespace kmipkit

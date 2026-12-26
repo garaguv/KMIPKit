@@ -71,7 +71,8 @@ print(hex(vendor_value("Cosmian KMS", Tag.BLOCK_CIPHER_MODE, "GCMSIV")))
   them. A vendor's tag makes an `Item` like any other, and goes in an
   `Attributes` list with `add_item`.
 - A field of the request payload with a vendor's tag goes in
-  `Call(extensions=[...])` ([requests](requests.md#more-than-the-fields-call)).
+  `Call(extensions=[...])` ([requests](requests.md#more-than-the-fields-call)),
+  or, in a batch, to one request with `batch.extensions(receipt, [...])`.
 - What a response has with a vendor's tag is kept, as items: the fields of
   its payload in `response.extensions`, the attributes in its `Attributes`
   like any other. Read them with `child`, `find` and the getters of
@@ -196,11 +197,34 @@ that hold it), and the versions of the product that have it (`since`, `until`;
 `introduced`, whether it appeared in the first or that is only the oldest one
 checked) (from 1.4.0 on).
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What
+comes back is the *Response Payload* as the server sent it:
+
+```python
+from kmipkit import Item
+from kmipkit.constants import Tag
+
+# 0x80000001 stands for the number the vendor documents.
+answer = client.send_operation(0x80000001, [Item.text(Tag.COMMENT, "hello")])
+for field in answer:
+    print(hex(field.tag), field.value)
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `InvalidRequest` and nothing is sent: an operation
+of KMIP has its own request. In a batch it is `Batch.add_operation`, whose
+answer `BatchResults.get` gives. From 1.4.0 on.
+
 ## Limits
 
 These are the library's, the same in every language
 ([vendors.md](../vendors.md#limits)): a vendor's field is kept in a response
 payload and among attributes, not inside another structure of KMIP; a
 request the server sends to the client ([answering the server](server-requests.md))
-does not keep a vendor's fields; a vendor's operations have no method and
-no request class.
+does not keep a vendor's fields.

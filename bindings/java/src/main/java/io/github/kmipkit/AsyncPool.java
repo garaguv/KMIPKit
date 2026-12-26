@@ -2,12 +2,14 @@ package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
@@ -94,7 +96,6 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * request that could call it, and no list of them grows.
      */
     private static final class Registered {
-        @SuppressWarnings("unused")
         private final Upcalls.Given function;
         private final MemorySegment user;
         private final Cleaner.Cleanable registration;
@@ -124,6 +125,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         /** Null before the library is given the request and once it answers: until then its pool lives. */
         private MemorySegment pool;
         private MemorySegment user;
+        /** What was current where the request was made: it ends with that current too, and then lets it go. */
+        private Upcalls.Made made = Upcalls.Made.NOTHING;
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
             this.pool = pool;
@@ -132,13 +135,14 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
 
         @Override
         public boolean cancel(boolean mayInterruptIfRunning) {
-            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            // The library first: what is chained to this future runs in
+            // super.cancel, and may wait for the request (closing the pool).
             synchronized (this) {
-                if (cancelled && pool != null && Library.has("kmip_async_pool_cancel")) {
+                if (!isDone() && pool != null && Library.has("kmip_async_pool_cancel")) {
                     Native.kmip_async_pool_cancel(pool, user);
                 }
             }
-            return cancelled;
+            return super.cancel(mayInterruptIfRunning);
         }
     }
 
@@ -146,7 +150,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     private MemorySegment pending(InFlight<?> future, Upcalls.Completion completion) {
         Registered trace = functions.trace;
         Registered hook = functions.hook;
-        return Upcalls.register((Upcalls.Completion) (status, response, error) -> {
+        future.made = Upcalls.Made.now(trace.function.function());
+        return Upcalls.register(new Upcalls.Pending(future.made, (status, response, error) -> {
             future.given(null, null);
             try {
                 completion.complete(status, response, error);
@@ -154,7 +159,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
                 Reference.reachabilityFence(trace);
                 Reference.reachabilityFence(hook);
             }
-        });
+        }));
     }
 
     /**
@@ -247,6 +252,9 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "exchange"),
                 Upcalls.Carrier.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
+            structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
+                Library.encodingOfTransport(transport.encoding()));
+            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_ASYNC_TRANSPORT);
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);
@@ -280,14 +288,19 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * common pool: what is chained to it may wait for this thread. Here only
      * if that fails too, for a future always ends.
      */
-    private <T> void deliver(CompletableFuture<T> future, T value, Throwable failure) {
-        Runnable complete = () -> {
-            if (failure != null) {
+    private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
+        Upcalls.Made made = future.made;
+        future.made = Upcalls.Made.NOTHING;
+        Runnable complete = () -> made.run(() -> {
+            if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
+                // The library may say it before cancel ends the future.
+                future.completeExceptionally(new CancellationException());
+            } else if (failure != null) {
                 future.completeExceptionally(failure);
             } else {
                 future.complete(value);
             }
-        };
+        });
         for (Executor each : List.of(executor, ForkJoinPool.commonPool(), (Executor) Runnable::run)) {
             try {
                 each.execute(complete);
@@ -366,6 +379,47 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     refused it
      */
     public CompletableFuture<Item> sendRaw(Request<?> request, Call call) {
+        return payload((pool, marshal, user, error) ->
+            Native.kmip_async_send_raw(pool, request.operation(), request.write(marshal),
+                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /**
+     * {@link #sendOperation(int, List, Call)} without a call.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @return the payload, when it arrives
+     */
+    public CompletableFuture<Item> sendOperation(int operation, List<Item> payload) {
+        return sendOperation(operation, payload, null);
+    }
+
+    /**
+     * {@link Client#sendOperation(int, List, Call)} without waiting: asks for
+     * an operation of a vendor and gives the payload of the response as the
+     * server sent it. From 1.4.0 on.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @param call what it is sent with, or null
+     * @return the payload, when it arrives; a future that failed with a
+     *     {@link KmipException} if the request could not be sent or the server
+     *     refused it
+     */
+    public CompletableFuture<Item> sendOperation(int operation, List<Item> payload, Call call) {
+        return payload((pool, marshal, user, error) ->
+            Native.kmip_async_send_operation(pool, operation, VendorRequest.payload(marshal, payload),
+                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+    }
+
+    /** Starts a request whose answer is its payload, as an item. */
+    @FunctionalInterface
+    private interface AskingPayload {
+        int start(MemorySegment pool, Marshal marshal, MemorySegment user, MemorySegment error);
+    }
+
+    private CompletableFuture<Item> payload(AskingPayload asking) {
         InFlight<Item> future = new InFlight<>();
         MemorySegment user = pending(future, (status, payload, error) -> {
             // The payload lives only during this call: read now, deliver later.
@@ -382,9 +436,7 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             }
             deliver(future, value, failure);
         });
-        start(future, user, (pool, marshal, error) ->
-            Native.kmip_async_send_raw(pool, request.operation(), request.write(marshal),
-                Call.write(marshal, call), Upcalls.Completions.FUNCTION, user, error));
+        start(future, user, (pool, marshal, error) -> asking.start(pool, marshal, user, error));
         return future;
     }
 
@@ -595,6 +647,9 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
                 return call.call(pool, marshal, error);
             });
         } catch (Throwable failure) {
+            // The library never had it: nothing to cancel, and nothing to tell with its context.
+            future.given(null, null);
+            future.made = Upcalls.Made.NOTHING;
             Upcalls.unregister(user);
             if (failure instanceof Error serious) {
                 throw serious;
@@ -706,6 +761,10 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * not close the pool. The requests sent before may still call the old
      * function until they are answered; then it is let go.
      *
+     * <p>Nothing of the program is current on that thread. A function that
+     * needs what was current where the request was made, as that of
+     * OpenTelemetry does, implements {@link TraceContext} too.
+     *
      * @param trace the function, or null for none
      */
     public void setTrace(Consumer<Event> trace) {
@@ -791,7 +850,15 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * @return the details; empty when the transport is not TLS
      */
     public java.util.Optional<TlsDetails> tlsDetails() {
-        return shared(pool -> TlsDetails.read(which -> Native.kmip_async_pool_copy_tls_detail(pool, which)));
+        return shared(pool -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment version = marshal.pointer();
+                MemorySegment suite = marshal.pointer();
+                MemorySegment group = marshal.pointer();
+                Native.kmip_async_pool_copy_tls_details(pool, version, suite, group);
+                return TlsDetails.of(version.get(ADDRESS, 0), suite.get(ADDRESS, 0), group.get(ADDRESS, 0));
+            }
+        });
     }
 
     /**

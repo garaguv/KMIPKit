@@ -15,6 +15,7 @@ use kmipkit::ttlv::Ttlv;
 
 use crate::item::kmip_item;
 use crate::memory::{kmip_bytes, kmip_list, kmip_owner};
+use crate::operations::Structure;
 use crate::status::Failure;
 
 /// What a conversion needs to know of where it happens.
@@ -74,6 +75,38 @@ pub const KMIP_DATA_OUTPUT_OF: u32 = 1;
 /// The nth data of the batch: `number`.
 pub const KMIP_DATA_INDEX: u32 = 2;
 
+type Tried<T> = Result<T, kmipkit::protocol::Error>;
+
+/// Reads something of the caller as `version` writes it, or as an earlier
+/// one does: an item is built before it is known which connection it is for
+/// (`kmip_type_to_item` writes the form of KMIP 2.x if it can), and KMIP 3.0
+/// writes a *Unique Identifier* or a *Rotate Name* in another. What is read
+/// is then sent as `version` writes it. The error is the one of `version`.
+pub(crate) fn or_earlier<T>(version: Version, read: impl Fn(Version) -> Tried<T>) -> Tried<T> {
+    let earlier = Version::ALL.into_iter().rev().filter(|v| *v < version);
+    read(version).or_else(|why| earlier.map(read).find_map(Result::ok).ok_or(why))
+}
+
+/// Does `each` in the first version that can: 2.1, 2.0 or 3.0. If none can,
+/// the error is the first that says more than that the version has no such
+/// field.
+pub(crate) fn in_any_version<T>(each: impl Fn(Version) -> Tried<T>) -> Tried<T> {
+    use kmipkit::protocol::Error::NotInVersion;
+    let mut why = None;
+    for version in [Version::V2_1, Version::V2_0, Version::V3_0] {
+        match each(version) {
+            Ok(done) => return Ok(done),
+            Err(error) => {
+                let says_more = !matches!(error, NotInVersion { .. });
+                if matches!(why, None | Some(NotInVersion { .. })) && (why.is_none() || says_more) {
+                    why = Some(error);
+                }
+            }
+        }
+    }
+    Err(why.expect("there is a version"))
+}
+
 fn missing() -> Failure {
     Failure::argument("is required")
 }
@@ -126,7 +159,7 @@ pub(crate) mod get {
 
     pub(crate) fn ids(c: &kmip_list<kmip_id>, context: Context) -> Get<Vec<Identifier>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let ids = unsafe { c.values() }.iter();
+        let ids = unsafe { c.values() }?.iter();
         ids.map(|c| id(c, context)).collect()
     }
 
@@ -150,22 +183,18 @@ pub(crate) mod get {
         bytes(c, context).map(Secret::new)
     }
 
-    // No payload has a list of byte strings today; the generator knows
-    // what to call the day one does.
-    #[allow(dead_code)]
     pub(crate) fn bytes_list(c: &kmip_list<kmip_bytes>, context: Context) -> Get<Vec<Vec<u8>>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| bytes(c, context)).collect()
     }
 
-    #[allow(dead_code)]
     pub(crate) fn secrets(
         c: &kmip_list<kmip_bytes>,
         context: Context,
     ) -> Get<Vec<Secret<Vec<u8>>>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| secret(c, context)).collect()
     }
 
@@ -180,7 +209,7 @@ pub(crate) mod get {
 
     pub(crate) fn texts(c: &kmip_list<*const c_char>, context: Context) -> Get<Vec<String>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| text(c, context)).collect()
     }
 
@@ -201,7 +230,7 @@ pub(crate) mod get {
         _: Context,
     ) -> Get<Vec<Enumerated<T>>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         Ok(all.map(|c| Enumerated::from_value(*c)).collect())
     }
 
@@ -215,7 +244,7 @@ pub(crate) mod get {
             return Ok(None);
         }
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         Ok(Some(all.map(|bits| T::from_bits(*bits)).collect()))
     }
 
@@ -234,16 +263,18 @@ pub(crate) mod get {
         Ok(optional_attributes(c, context)?.unwrap_or_default())
     }
 
+    pub(crate) use attributes as attributes_if_any;
+
     pub(crate) fn optional_attribute(
         c: &*const kmip_item,
         context: Context,
     ) -> Get<Option<Attribute>> {
-        // A Name is read in the form it was written in, and sent in the
-        // connection's (`kmip_item_name` writes the form of KMIP 2.x).
-        match item::borrowed(*c) {
-            Some(item) => Ok(Some(Attribute::decode(
-                item,
+        // An attribute is read in the form it was written in, and sent in
+        // the connection's (`kmip_item_name` writes the form of KMIP 2.x).
+        match item::given(*c)? {
+            Some(item) => Ok(Some(or_earlier(
                 crate::attributes::written_in(item, context.version),
+                |version| Attribute::decode(item, version),
             )?)),
             None => Ok(None),
         }
@@ -254,8 +285,10 @@ pub(crate) mod get {
     }
 
     pub(crate) fn object(c: &*const kmip_item, context: Context) -> Get<ManagedObject> {
-        let item = item::borrowed(*c).ok_or_else(missing)?;
-        Ok(ManagedObject::decode(item, context.version)?)
+        let item = item::given(*c)?.ok_or_else(missing)?;
+        Ok(or_earlier(context.version, |version| {
+            ManagedObject::decode(item, version)
+        })?)
     }
 
     pub(crate) fn optional_data(c: &kmip_data, _: Context) -> Get<Option<Data>> {
@@ -274,7 +307,7 @@ pub(crate) mod get {
 
     pub(crate) fn items(c: &kmip_list<*const kmip_item>, _: Context) -> Get<Vec<Ttlv>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| item::required(*c).cloned()).collect()
     }
 
@@ -283,8 +316,10 @@ pub(crate) mod get {
         tag: Tag,
         context: Context,
     ) -> Get<Option<T>> {
-        match item::borrowed(*c) {
-            Some(item) => Ok(Some(T::decode(item, tag, context.version)?)),
+        match item::given(*c)? {
+            Some(item) => Ok(Some(or_earlier(context.version, |version| {
+                T::decode(item, tag, version)
+            })?)),
             None => Ok(None),
         }
     }
@@ -299,8 +334,58 @@ pub(crate) mod get {
         context: Context,
     ) -> Get<Vec<T>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| structure(c, tag, context)).collect()
+    }
+
+    pub(crate) fn optional_secret_text(
+        c: &*const c_char,
+        context: Context,
+    ) -> Get<Option<Secret<String>>> {
+        Ok(optional_text(c, context)?.map(Secret::new))
+    }
+
+    pub(crate) fn secret_text(c: &*const c_char, context: Context) -> Get<Secret<String>> {
+        text(c, context).map(Secret::new)
+    }
+
+    pub(crate) fn optional_item(c: &*const kmip_item, _: Context) -> Get<Option<Ttlv>> {
+        Ok(item::given(*c)?.cloned())
+    }
+
+    /// A structure inside another, given as its own C structure.
+    pub(crate) fn optional_nested<S: Structure, T>(c: &*const S, context: Context) -> Get<Option<T>>
+    where
+        S::Rust: TryInto<T>,
+        Failure: From<<S::Rust as TryInto<T>>::Error>,
+    {
+        if c.is_null() {
+            return Ok(None);
+        }
+        // SAFETY: a structure of the caller that starts with its size.
+        let structure = unsafe { memory::sized(*c) }?;
+        Ok(Some(structure.read(context)?.try_into()?))
+    }
+
+    pub(crate) fn nested<S: Structure, T>(c: &*const S, context: Context) -> Get<T>
+    where
+        S::Rust: TryInto<T>,
+        Failure: From<<S::Rust as TryInto<T>>::Error>,
+    {
+        optional_nested(c, context)?.ok_or_else(missing)
+    }
+
+    pub(crate) fn nested_list<S: Structure, T>(
+        c: &kmip_list<*const S>,
+        context: Context,
+    ) -> Get<Vec<T>>
+    where
+        S::Rust: TryInto<T>,
+        Failure: From<<S::Rust as TryInto<T>>::Error>,
+    {
+        // SAFETY: a list of the caller (kmipkit.h).
+        let all = unsafe { c.values() }?.iter();
+        all.map(|c| nested(c, context)).collect()
     }
 }
 
@@ -337,11 +422,12 @@ pub(crate) mod put {
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
     use kmipkit::protocol::operations::{Data, Raw};
-    use kmipkit::spec::{Enumeration, Mask};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::{Enumeration, Mask, Tag};
+    use kmipkit::ttlv::{TagId, Ttlv};
 
     use super::*;
     use crate::attributes::kmip_attributes;
+    use crate::types::Typed;
 
     type Put<T> = Result<T, Failure>;
     type Owner<'a> = &'a mut kmip_owner;
@@ -463,9 +549,6 @@ pub(crate) mod put {
             .map_or(kmip_bytes::NONE, |rust| owner.bytes(rust)))
     }
 
-    // No payload has a list of byte strings today; the generator knows
-    // what to call the day one does.
-    #[allow(dead_code)]
     pub(crate) fn bytes_list(
         rust: &[Vec<u8>],
         owner: Owner<'_>,
@@ -475,7 +558,6 @@ pub(crate) mod put {
         Ok(owner.list(all))
     }
 
-    #[allow(dead_code)]
     pub(crate) fn secrets(
         rust: &[Secret<Vec<u8>>],
         owner: Owner<'_>,
@@ -555,6 +637,19 @@ pub(crate) mod put {
         context: Context,
     ) -> Put<*const kmip_attributes> {
         Ok(owner.keep(kmip_attributes::of(rust, context.version)?))
+    }
+
+    /// Null rather than an empty list: what a structure with none is built
+    /// with.
+    pub(crate) fn attributes_if_any(
+        rust: &[Attribute],
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const kmip_attributes> {
+        if rust.is_empty() {
+            return Ok(ptr::null());
+        }
+        attributes(rust, owner, context)
     }
 
     pub(crate) fn optional_attributes(
@@ -665,6 +760,135 @@ pub(crate) mod put {
         let mut all = Vec::with_capacity(rust.len());
         for rust in rust {
             all.push(structure(rust, tag, owner, context)?);
+        }
+        Ok(owner.list(all))
+    }
+
+    /// Text of a structure read on its own (`types.rs`), which must be the
+    /// text the item has: C text cannot hold a zero byte, and what cannot be
+    /// given whole is refused. The item still has it.
+    pub(crate) fn whole_text(rust: &str, owner: Owner<'_>, _: Context) -> Put<*const c_char> {
+        if rust.contains('\0') {
+            return Err(Failure::argument(
+                "a text of the item has a zero byte, which C text cannot hold: read it with \
+                 kmip_item_get_text",
+            ));
+        }
+        Ok(owner.text(rust))
+    }
+
+    pub(crate) fn optional_whole_text(
+        rust: &Option<String>,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const c_char> {
+        rust.as_ref()
+            .map_or(Ok(ptr::null()), |rust| whole_text(rust, owner, context))
+    }
+
+    pub(crate) fn whole_texts(
+        rust: &[String],
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<kmip_list<*const c_char>> {
+        let mut all = Vec::with_capacity(rust.len());
+        for rust in rust {
+            all.push(whole_text(rust, owner, context)?);
+        }
+        Ok(owner.list(all))
+    }
+
+    pub(crate) fn secret_text(
+        rust: &Secret<String>,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const c_char> {
+        whole_text(rust, owner, context)
+    }
+
+    pub(crate) fn optional_secret_text(
+        rust: &Option<Secret<String>>,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const c_char> {
+        rust.as_ref()
+            .map_or(Ok(ptr::null()), |rust| whole_text(rust, owner, context))
+    }
+
+    pub(crate) fn optional_item(
+        rust: &Option<Ttlv>,
+        owner: Owner<'_>,
+        _: Context,
+    ) -> Put<*const kmip_item> {
+        Ok(rust
+            .as_ref()
+            .map_or(ptr::null(), |rust| owner.keep(rust.clone())))
+    }
+
+    /// A structure inside another, given as its own C structure.
+    pub(crate) fn nested<S: Structure, T>(
+        rust: &T,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const S>
+    where
+        T: Clone + TryInto<S::Rust>,
+        Failure: From<<T as TryInto<S::Rust>>::Error>,
+    {
+        let mut structure = S::empty();
+        structure.write(&rust.clone().try_into()?, owner, context)?;
+        Ok(owner.keep(structure))
+    }
+
+    pub(crate) fn optional_nested<S: Structure, T>(
+        rust: &Option<T>,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const S>
+    where
+        T: Clone + TryInto<S::Rust>,
+        Failure: From<<T as TryInto<S::Rust>>::Error>,
+    {
+        match rust {
+            Some(rust) => nested(rust, owner, context),
+            None => Ok(ptr::null()),
+        }
+    }
+
+    /// One whose item may have more than one tag, and here has not the first.
+    pub(crate) fn optional_nested_as<S: Typed, T>(
+        rust: &Option<T>,
+        tag: Tag,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const S>
+    where
+        T: Clone + TryInto<S::Rust>,
+        Failure: From<<T as TryInto<S::Rust>>::Error>,
+    {
+        let Some(rust) = rust else {
+            return Ok(ptr::null());
+        };
+        let mut structure = S::empty();
+        structure.write(&rust.clone().try_into()?, owner, context)?;
+        if let Some(place) = structure.tag() {
+            *place = TagId::from(tag).raw();
+        }
+        Ok(owner.keep(structure))
+    }
+
+    pub(crate) fn nested_list<S: Structure, T>(
+        rust: &[T],
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<kmip_list<*const S>>
+    where
+        T: Clone + TryInto<S::Rust>,
+        Failure: From<<T as TryInto<S::Rust>>::Error>,
+    {
+        let mut all = Vec::with_capacity(rust.len());
+        for rust in rust {
+            all.push(nested(rust, owner, context)?);
         }
         Ok(owner.list(all))
     }

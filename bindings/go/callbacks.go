@@ -12,21 +12,38 @@ package kmipkit
 import "C"
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log/slog"
 	"runtime/cgo"
 	"runtime/debug"
+	"time"
 	"unsafe"
 )
 
 //export goTrace
-func goTrace(user C.uintptr_t, event *C.kmip_event) {
-	defer func() { _ = recover() }()
+func goTrace(user C.uintptr_t, event *C.kmip_event, request C.uintptr_t) {
+	defer func() {
+		if failure := recover(); failure != nil {
+			// A logger that panics does not cross into the library either.
+			defer func() { _ = recover() }()
+			slog.Error("a trace failed; the call goes on",
+				"package", "kmipkit", "panic", failure, "stack", string(debug.Stack()))
+		}
+	}()
 	trace, ok := cgo.Handle(user).Value().(func(Event))
-	if ok && trace != nil {
-		trace(getEvent(event))
+	if !ok || trace == nil {
+		return
 	}
+	e := getEvent(event)
+	if request != 0 {
+		// A Pending, which a build without the asynchronous pool does not have.
+		e.Context = cgo.Handle(request).Value().(interface{ madeIn() context.Context }).madeIn()
+	} else {
+		e.Context = contextHere()
+	}
+	trace(e)
 }
 
 //export goRequestHook
@@ -106,6 +123,50 @@ func goExchange(user C.uintptr_t, request *C.uint8_t, length C.size_t, reply *C.
 	}
 	bytes := a.bytes(nonNil(response))
 	C.kmip_reply_set(reply, bytes.data, bytes.len)
+}
+
+//export goLimitNextExchange
+func goLimitNextExchange(user C.uintptr_t, milliseconds C.int64_t) (can C.int) {
+	defer func() { _ = recover() }()
+	limited := cgo.Handle(user).Value().(*callerTransport).Transport.(limiter)
+	if limited.LimitNextExchange(time.Duration(milliseconds) * time.Millisecond) {
+		can = 1
+	}
+	return can
+}
+
+//export goReceive
+func goReceive(user C.uintptr_t, reply *C.kmip_reply) {
+	a := newArena()
+	defer a.free()
+	defer func() {
+		if failure := recover(); failure != nil {
+			C.kmip_reply_fail(reply, a.cMessage(fmt.Sprint("the transport panicked: ", failure)))
+		}
+	}()
+	request, err := cgo.Handle(user).Value().(*callerTransport).Transport.(Responder).Receive()
+	if err != nil {
+		C.kmip_reply_fail(reply, a.cMessage(err.Error()))
+	} else if request != nil {
+		bytes := a.bytes(request)
+		C.kmip_reply_set(reply, bytes.data, bytes.len)
+	}
+}
+
+//export goReply
+func goReply(user C.uintptr_t, response *C.uint8_t, length C.size_t, reply *C.kmip_reply) {
+	a := newArena()
+	defer a.free()
+	defer func() {
+		if failure := recover(); failure != nil {
+			C.kmip_reply_fail(reply, a.cMessage(fmt.Sprint("the transport panicked: ", failure)))
+		}
+	}()
+	message := goBytes(unsafe.Pointer(response), length)
+	defer clear(message)
+	if err := cgo.Handle(user).Value().(*callerTransport).Transport.(Responder).Reply(message); err != nil {
+		C.kmip_reply_fail(reply, a.cMessage(err.Error()))
+	}
 }
 
 //export goClose
@@ -190,6 +251,41 @@ func goOnNotify(user C.uintptr_t, request *C.kmip_notify_request, refusal *C.kmi
 	notify := new(NotifyRequest)
 	notify.fromC(unsafe.Pointer(request))
 	return refuse(refusal, state, state.handler.OnNotify(notify))
+}
+
+//export goOnMessageExtension
+func goOnMessageExtension(user C.uintptr_t, operation C.uint32_t, extension *C.kmip_item, version C.uint32_t,
+	answer **C.kmip_item, refusal *C.kmip_refusal) (reason C.uint32_t) {
+	state := cgo.Handle(user).Value().(*handlerState)
+	state.begin()
+	defer recovered(refusal, state, &reason)
+	var given *MessageExtension
+	r := &Refusal{Reason: ResultReasonGeneralFailure}
+	read := new(MessageExtension)
+	if err := read.FromItem(getItem(extension)); err != nil {
+		r.Message = "the Message Extension cannot be read: " + unprefixed(err)
+	} else {
+		given, r = state.handler.OnMessageExtension(Operation(operation), read, Version(version))
+	}
+	if r == nil && given != nil {
+		a := state.keep()
+		var c *C.kmip_item
+		item, err := given.ToItem()
+		if err == nil {
+			c = a.ownedItem(item)
+			err = a.err
+		}
+		if err != nil {
+			C.kmip_item_free(c)
+			r = &Refusal{
+				Reason:  ResultReasonGeneralFailure,
+				Message: "the answer of OnMessageExtension cannot be written: " + unprefixed(err),
+			}
+		} else {
+			*answer = c
+		}
+	}
+	return refuse(refusal, state, r)
 }
 
 //export goOnMessage

@@ -19,6 +19,7 @@
 //! and, when none of them says anything, the standard. The whole list, with
 //! the server that needs each and why, is in `docs/profiles.md`.
 
+use crate::client::HeaderFields;
 use crate::codec::Naming;
 use crate::spec::AsynchronousIndicator;
 use crate::ttlv::Ttlv;
@@ -213,7 +214,8 @@ pub enum IdentifierCheck {
     /// The identifier of the response is not compared, for a server known
     /// to answer in a form of its own (another spelling of the same
     /// identifier, a name instead of it). Answers without a *Unique Batch
-    /// Item ID* are taken in the order of the requests.
+    /// Item ID* are taken in the order of the requests, except in a batch
+    /// that let the server choose it ([`Batch::any_order`](super::Batch::any_order)).
     Off,
 }
 
@@ -586,6 +588,9 @@ pub struct CallOptions {
     /// The *Client Correlation Value* of the request's header
     /// ([`Call::client_correlation_value`](super::Call::client_correlation_value)).
     pub client_correlation_value: Option<String>,
+    /// Fields of the request's header, before those of the connection
+    /// ([`Call::header_fields`](super::Call::header_fields)).
+    pub header_fields: HeaderFields,
 }
 
 impl CallOptions {
@@ -615,6 +620,12 @@ impl CallOptions {
     /// Sets [`client_correlation_value`](CallOptions::client_correlation_value).
     pub fn client_correlation_value(mut self, value: impl Into<String>) -> CallOptions {
         self.client_correlation_value = Some(value.into());
+        self
+    }
+
+    /// Sets [`header_fields`](CallOptions::header_fields).
+    pub fn header_fields(mut self, fields: HeaderFields) -> CallOptions {
+        self.header_fields = fields;
         self
     }
 }

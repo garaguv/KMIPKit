@@ -23,10 +23,14 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes;
 use crate::codegen::Spec;
 use crate::ident;
 use crate::python::{self, Operation, Payload, PayloadField, Shortcut};
 use crate::python_c::{self, Declaration, Structure};
+
+#[path = "node_types.rs"]
+mod types;
 
 const OUT_DIR: &str = "bindings/node";
 const AGILITY_DIR: &str = "bindings/node-agility";
@@ -46,6 +50,9 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_completion", "0"),
     ("kmip_batch_completion", "0"),
     ("kmip_transport.exchange", "0"),
+    ("kmip_transport.limit_next_exchange", "0"),
+    ("kmip_transport.receive", "0"),
+    ("kmip_transport.reply", "0"),
     ("kmip_handler.on_put", "KMIP_RESULT_REASON_GENERAL_FAILURE"),
     (
         "kmip_handler.on_notify",
@@ -53,6 +60,10 @@ const ASKED: &[(&str, &str)] = &[
     ),
     (
         "kmip_handler.on_query",
+        "KMIP_RESULT_REASON_GENERAL_FAILURE",
+    ),
+    (
+        "kmip_handler.on_message_extension",
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     ("kmip_read_function", "1"),
@@ -81,6 +92,17 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (source("vendors.ts"), vendors(root, &spec)?),
         (source("names.ts"), names_module(&spec, &names)?),
         (source("operations.ts"), operations_module(&operations)?),
+        (
+            source("types.ts"),
+            types::module(&crate::ffi::load_types(root)?)?,
+        ),
+        (
+            source("standard_attributes.ts"),
+            format!(
+                "// {NOTICE}\n\n{}",
+                attributes::node(&attributes::load(root)?, comment)
+            ),
+        ),
         (
             format!("{AGILITY_DIR}/src/ffi.ts"),
             ffi(&types, &agility, true)?,
@@ -168,6 +190,10 @@ struct Layout {
     size: usize,
     align: usize,
     fields: Vec<(String, usize, Form)>,
+    /// Where its texts are: the pointers to `char`. Another pointer is an
+    /// address of the program's (`kmip_event.call_user`), and points to
+    /// nothing that can be copied.
+    texts: Vec<usize>,
 }
 
 struct Types {
@@ -240,6 +266,7 @@ impl Types {
             size: 0,
             align: 1,
             fields: Vec::new(),
+            texts: Vec::new(),
         };
         for field in &structure.fields {
             let form = match field.function {
@@ -268,7 +295,16 @@ impl Types {
                 }
                 None => (vec![field.name.clone()], 1),
             };
+            let text = field.function.is_none()
+                && field
+                    .c_type
+                    .trim_start_matches("const ")
+                    .starts_with("char")
+                && field.c_type.contains('*');
             for (index, name) in names.into_iter().enumerate() {
+                if text {
+                    layout.texts.push(offset + index * size);
+                }
                 layout
                     .fields
                     .push((name, offset + index * size, form.clone()));
@@ -456,16 +492,14 @@ fn callback(
                 letter = 'd';
             } else if let Some(layout) = types.layouts.get(pointed) {
                 letter = 'f';
-                let mut texts = Vec::new();
-                for (field, offset, form) in &layout.fields {
-                    match form {
-                        Form::Letter('p') => texts.push(offset.to_string()),
-                        Form::Letter(_) => {}
-                        Form::Structure(_) => {
-                            return Err(format!("{name}: {pointed}.{field} is not copied"));
-                        }
-                    }
+                if let Some((field, ..)) = layout
+                    .fields
+                    .iter()
+                    .find(|(_, _, form)| matches!(form, Form::Structure(_)))
+                {
+                    return Err(format!("{name}: {pointed}.{field} is not copied"));
                 }
+                let mut texts: Vec<String> = layout.texts.iter().map(usize::to_string).collect();
                 texts.push("0".into());
                 flat = Some((pointed.to_string(), texts.join(", ")));
             } else if c_type.starts_with("const ") {
@@ -506,6 +540,9 @@ fn callback(
                 }
                 None => "NULL",
             };
+            if name == "kmip_async_transport.exchange" {
+                out.push_str("    if (!owe(user, a2)) return;\n");
+            }
             let _ = writeln!(
                 out,
                 "    notice(user, {kind}, \"{letters}\", {count}, {arguments}, {flat});"
@@ -627,11 +664,13 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                             Some("1.2.0")
                         }
                         "kmip_agility_central_clients"
+                        | "kmip_agility_central_policies"
                         | "kmip_agility_inventory_cbom"
                         | "kmip_agility_inventory_start"
                         | "kmip_agility_policy_recipe"
                         | "kmip_agility_policy_under"
-                        | "kmip_agility_signing_key_sign_with" => Some("1.3.0"),
+                        | "kmip_agility_signing_key_sign_with"
+                        | "kmip_agility_step_identifier_kind" => Some("1.3.0"),
                         _ => None,
                     }
                 } else {
@@ -687,6 +726,8 @@ const BUILT: &[&str] = &[
 fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
+        // `fromPoll` is of each response, which have no class in common here.
+        .filter(|(c, _)| *c != "kmip_from_poll")
         .map(|(c, python)| (c.clone(), node_name(c, python)))
         // Which Python has in asyncio, not in the package.
         .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])
@@ -720,6 +761,13 @@ fn node_name(c: &str, python: &str) -> String {
         .strip_prefix("kmipkit.vendors.")
         .or_else(|| python.strip_prefix("kmipkit."))
         .unwrap_or(python);
+    // A structure of KMIP: the pair of functions, or a field of its interface.
+    if let Some(structure) = python.strip_prefix("structures.") {
+        return match structure.split_once('.') {
+            Some((class, field)) => format!("types.{class}.{}", camel(field.trim_end_matches('_'))),
+            None => format!("types.{}", first_lower(structure)),
+        };
+    }
     let (class, member) = match python.split_once('.') {
         Some((class, member)) => (class, Some(member.trim_end_matches('_'))),
         None => (python, None),
@@ -1147,7 +1195,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
             tables.extend(enumeration_of(field).map(String::from));
         }
         request_class(&mut body, operation)?;
-        response_class(&mut body, variant, &operation.snake, &operation.response)?;
+        response_class(&mut body, operation)?;
         let _ = writeln!(
             requests,
             "  [Operation.{}, {variant}Request],",
@@ -1190,6 +1238,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
         out,
         "}} from './constants.ts';\n\
          import type {{ Answer, Call, DataSource, Identifier, Sent }} from './core.ts';\n\
+         import {{ responseFromPoll }} from './convert.ts';\n\
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type {{ Item }} from './item.ts';\n\
@@ -1269,7 +1318,8 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     Ok(())
 }
 
-fn response_class(out: &mut String, v: &str, snake: &str, payload: &Payload) -> Result<(), String> {
+fn response_class(out: &mut String, operation: &Operation) -> Result<(), String> {
+    let (v, snake, payload) = (&operation.variant, &operation.snake, &operation.response);
     comment(out, "", &payload.docs);
     let _ = writeln!(
         out,
@@ -1277,7 +1327,17 @@ fn response_class(out: &mut String, v: &str, snake: &str, payload: &Payload) -> 
          static override readonly SPECIFICATION = {{"
     );
     specification(out, snake, "response", payload);
-    let _ = writeln!(out, "  }} as const;\n}}\nexport interface {v}Response {{");
+    out.push_str("  } as const;\n");
+    if snake != "poll" {
+        let _ = writeln!(
+            out,
+            "\n  /** The answer of a *Poll*, read as this response: that of the operation polled. */\n  \
+             static fromPoll(polled: PollResponse): {v}Response {{\n    \
+             return responseFromPoll({v}Response, Operation.{}, polled);\n  }}",
+            operation.member
+        );
+    }
+    let _ = writeln!(out, "}}\nexport interface {v}Response {{");
     members(out, payload, true)?;
     out.push_str("}\n\n");
     Ok(())
@@ -1390,7 +1450,17 @@ fn shortcut_code(
     );
     let filled = |name: &str| shortcut.fills.iter().any(|(fill, _)| *fill == name);
     for name in shortcut.positional.iter().filter(|name| !filled(name)) {
-        let _ = writeln!(fills, "    {},", camel(name));
+        let _ = match python::refused_if_missing(name, fields) {
+            None => writeln!(fills, "    {},", camel(name)),
+            Some((function, instead)) => {
+                let mut given = camel(name);
+                for other in instead {
+                    let _ = write!(given, ", options.{}", camel(other));
+                }
+                let (name, function) = (camel(name), camel(function));
+                writeln!(fills, "    {name}: shortcuts.{function}({given}),")
+            }
+        };
     }
     let parameters: Vec<String> = given
         .iter()

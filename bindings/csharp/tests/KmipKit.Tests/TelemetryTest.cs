@@ -1,10 +1,13 @@
 #nullable enable
 
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace KmipKit.Tests;
@@ -12,6 +15,8 @@ namespace KmipKit.Tests;
 /// <summary>The events of a call and <see cref="Telemetry"/> (docs/telemetry.md).</summary>
 public sealed class TelemetryTest
 {
+    static TelemetryTest() => TestServer.EnsureLibraryLoaded();
+
     [Fact]
     public void EveryCallIsAnEventAMeasureAndAnActivity()
     {
@@ -95,5 +100,117 @@ public sealed class TelemetryTest
         Assert.Null(events[0].ErrorKind);
         Assert.Equal(ErrorKind.Server, events[1].ErrorKind);
         Assert.NotNull(events[1].ResultReason);
+    }
+
+    /// <summary>The activities of the library made meanwhile, each with that it is under.</summary>
+    private sealed class Listened : IDisposable
+    {
+        private readonly ConcurrentQueue<Activity> _made = new();
+        private readonly ActivityListener _listener;
+
+        internal Listened()
+        {
+            _listener = new ActivityListener
+            {
+                ShouldListenTo = source => source.Name == Telemetry.Name,
+                Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+                ActivityStopped = _made.Enqueue,
+            };
+            ActivitySource.AddActivityListener(_listener);
+        }
+
+        /// <summary>Those under <paramref name="parent"/>, in order.</summary>
+        internal IEnumerable<string> Under(Activity parent) => _made
+            .Where(one => one.ParentSpanId == parent.SpanId && one.TraceId == parent.TraceId)
+            .Select(one => $"{one.DisplayName} {one.GetTagItem("error.type")}".TrimEnd()).Order();
+
+        internal int Count => _made.Count;
+
+        public void Dispose() => _listener.Dispose();
+    }
+
+    private static readonly QueryRequest Query = new();
+
+    [Fact]
+    public void TheActivityOfACallOfAClientIsUnderThatOfTheProgram()
+    {
+        using var listened = new Listened();
+        using var client = Client.Connect(EnvelopeTest.Options().WithTrace(Telemetry.Record));
+        using var envelope = new Envelope(EnvelopeTest.KmsKey(client));
+        using var task = new Activity("task").Start();
+        client.Query(Query);
+        using var batch = client.Batch();
+        batch.Add(Query);
+        batch.Send();
+        envelope.Seal(client, [1], []);
+        Assert.Equal(["KMIP Batch", "KMIP Encrypt", "KMIP Query"], listened.Under(task));
+    }
+
+    [Fact]
+    public async Task TheActivityOfARequestOfAnAsyncPoolIsUnderWhereItWasMade()
+    {
+        using var listened = new Listened();
+        await using var pool = AsyncPool.Open(TestServer.Get().Options().WithTrace(Telemetry.Record), 2);
+
+        async Task<Activity> Work(string name)
+        {
+            using var task = new Activity(name).Start();
+            using var batch = pool.Batch();
+            batch.Add(Query);
+            // In flight at once, those of the other task too.
+            await Task.WhenAll(pool.QueryAsync(Query), pool.SendRawAsync(Query), batch.SendAsync());
+            await pool.QueryAsync(Query);
+            Assert.Same(task, Activity.Current);
+            return task;
+        }
+
+        Activity[] tasks = await Task.WhenAll(Work("first"), Work("second"));
+        foreach (Activity task in tasks)
+        {
+            Assert.Equal(["KMIP Batch", "KMIP Query", "KMIP Query", "KMIP Query"], listened.Under(task));
+        }
+        Assert.Equal(8, listened.Count);
+    }
+
+    /// <summary>Answers nothing.</summary>
+    private sealed class Silent : IAsyncTransport
+    {
+        internal SemaphoreSlim Asked { get; } = new(0);
+
+        public Task<byte[]> ExchangeAsync(byte[] request)
+        {
+            Asked.Release();
+            return new TaskCompletionSource<byte[]>().Task;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    [Fact]
+    public async Task ACancelledRequestIsAnActivityWithItsError()
+    {
+        using var listened = new Listened();
+        var transport = new Silent();
+        await using var pool = AsyncPool.Over(transport, KmipVersion.V2_1);
+        // What is current is kept only for a trace.
+        var flows = new AsyncLocal<string> { Value = "here" };
+        var seen = new ConcurrentQueue<string?>();
+        pool.SetTrace(e =>
+        {
+            seen.Enqueue(flows.Value);
+            Telemetry.Record(e);
+        });
+        using var stop = new CancellationTokenSource();
+        using var task = new Activity("task").Start();
+        Task sent = pool.QueryAsync(Query, stop.Token);
+        Assert.True(await transport.Asked.WaitAsync(TimeSpan.FromSeconds(30)));
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sent);
+        // Every request has ended, and so has told its end.
+        await pool.DisposeAsync();
+        Assert.Equal(["KMIP Query CANCELLED"], listened.Under(task));
+        Assert.All(seen, value => Assert.Equal("here", value));
     }
 }

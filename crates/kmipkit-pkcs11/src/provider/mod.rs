@@ -565,7 +565,8 @@ unsafe fn hand<'a>(
     unsafe { callback(params.as_ptr(), argument) }
 }
 
-/// Reads a text or a number of a list that OpenSSL gives, and passes the rest.
+/// Reads the values of a list that OpenSSL gives: a text, a number with its
+/// sign, or the name alone of one of another type, which `set` may refuse.
 ///
 /// # Safety
 ///
@@ -579,11 +580,9 @@ unsafe fn settings(
         while !params.is_null() && !(*params).key.is_null() {
             let param = &*params;
             params = params.add(1);
-            if param.data.is_null() {
-                continue;
-            }
             let name = CStr::from_ptr(param.key).to_string_lossy();
             let taken = match (param.kind, param.size) {
+                _ if param.data.is_null() => set(&name, Setting::Other),
                 (INTEGER, 4) => set(
                     &name,
                     Setting::Number(param.data.cast::<i32>().read_unaligned().into()),
@@ -595,9 +594,12 @@ unsafe fn settings(
                 (TEXT, size) => {
                     let bytes = std::slice::from_raw_parts(param.data.cast::<u8>(), size);
                     let text = bytes.split(|byte| *byte == 0).next().unwrap_or_default();
-                    std::str::from_utf8(text).is_ok_and(|text| set(&name, Setting::Text(text)))
+                    set(
+                        &name,
+                        std::str::from_utf8(text).map_or(Setting::Other, Setting::Text),
+                    )
                 }
-                _ => true,
+                _ => set(&name, Setting::Other),
             };
             if !taken {
                 return false;
@@ -1023,6 +1025,30 @@ unsafe extern "C" fn decoder_decode<const RSA: bool>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A setting in a type it is not read in is refused, not passed over: the
+    /// signature would be made with another salt than was asked.
+    #[test]
+    fn a_setting_of_another_type_is_refused() {
+        let taken = |name, kind, number: &mut u32| {
+            let given = Param {
+                data: ptr::from_mut(number).cast(),
+                size: size_of::<u32>(),
+                ..known(name, kind)
+            };
+            let mut signing = Signing::default();
+            // SAFETY: a list that ends, with a value of the size it says.
+            unsafe {
+                settings([given, LAST].as_ptr(), |name, value| {
+                    signing.set(name, value)
+                })
+            }
+        };
+        assert!(taken(c"saltlen", INTEGER, &mut 32));
+        assert!(!taken(c"saltlen", NATURAL, &mut 20));
+        assert!(!taken(c"digest", BYTES, &mut 0));
+        assert!(taken(c"any", NATURAL, &mut 1));
+    }
 
     /// OpenSSL reads the name of a curve up to its end, whatever the size says.
     #[test]

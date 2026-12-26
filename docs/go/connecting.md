@@ -230,6 +230,8 @@ func postQuantum(client *kmipkit.Client) (*kmipkit.Options, string) {
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
@@ -685,7 +687,7 @@ func withPassword(password string) *kmipkit.Options {
 ```
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
-password, ticket) are built as the *Credential* structure they are, and given
+password, ticket and, in KMIP 3.0, password and certificate) are built as the *Credential* structure they are, and given
 in `Credentials` (from 1.4.0 on):
 
 ```go
@@ -781,7 +783,7 @@ whose `ResultReason` is `ResultReasonOperationNotSupported`.
 A client waits 30 seconds for each read and write unless told otherwise
 (`Timeout`, `ConnectTimeout`; `ExchangeTimeout` bounds a whole exchange),
 opens its connection again when it is lost,
-and sends again only the requests that only read. The rules are in
+and by default sends again only the requests that only read. The rules are in
 [connections.md](../connections.md); the fields in
 [settings](settings.md#timeouts-and-retries).
 
@@ -866,5 +868,20 @@ closed. It may use the client, which no longer has the transport.
 `Exchange` runs on the goroutine that called the client, inside the call:
 [what such a function may do](safety.md#functions-the-library-calls).
 
-The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`:
+A transport may have more methods. From 1.4.0 on.
+
+| Method | What it says | Without it |
+|---|---|---|
+| `Encoding() Encoding` | `EncodingJSON` or `EncodingXML`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c `ClientOver` fails. | TTLV |
+| `TLSDetails() (TLSDetails, bool)` | What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked once, by `ClientOver`. | None |
+| `LimitNextExchange(timeout time.Duration) bool` | Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `StatusConfiguration`, nothing sent |
+| `Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder` | The next request of the server (nil: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md). | `Serve` fails with `StatusConfiguration`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
+
+The same `Transport` serves an `AsyncPool`, which keeps the time of each call
+itself, with `kmipkit.AsyncPoolOver`:
 [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

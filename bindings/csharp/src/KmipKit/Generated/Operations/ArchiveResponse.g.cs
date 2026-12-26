@@ -46,6 +46,15 @@ public sealed class ArchiveResponse : Response, IEquatable<ArchiveResponse>
         UniqueIdentifier = uniqueIdentifier;
     }
 
+    /// <summary>
+    /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+    /// </summary>
+    /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <returns>The response the server would have given at once.</returns>
+    /// <exception cref="KmipException">It is the answer of another operation.</exception>
+    public static unsafe ArchiveResponse FromPoll(PollResponse polled) =>
+        FromPoll(polled, Spec.Operation.Archive, (nuint)sizeof(NativeStruct), Read);
+
     internal static unsafe ArchiveResponse Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

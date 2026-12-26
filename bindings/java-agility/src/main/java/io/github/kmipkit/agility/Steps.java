@@ -24,6 +24,7 @@ import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.GetRequest;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.LocateRequest;
@@ -48,6 +49,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
@@ -109,16 +111,72 @@ final class Steps {
         }
     }
 
+    /**
+     * What a task over a pool gives. To cancel it asks the task to stop, and
+     * does not end it by itself: a request on its way is waited for, since its
+     * answer may name a new key, and no other is sent. It then fails with a
+     * {@link CancellationException}, unless there is something to give.
+     */
+    static final class Stoppable<T> extends CompletableFuture<T> {
+        private final Runnable stop;
+
+        Stoppable(Runnable stop) {
+            this.stop = stop;
+        }
+
+        /** The one request {@code sent}, which cannot be taken back. */
+        static <T> Stoppable<T> sent(CompletableFuture<T> sent) {
+            return sent(sent, () -> { });
+        }
+
+        /** The one request {@code sent}, which {@code stop} ends. */
+        static <T> Stoppable<T> sent(CompletableFuture<T> sent, Runnable stop) {
+            Stoppable<T> given = new Stoppable<>(stop);
+            sent.whenComplete((value, why) -> given.end(value, why, same -> same));
+            return given;
+        }
+
+        @Override
+        public boolean cancel(boolean mayInterruptIfRunning) {
+            stop.run();
+            return isCancelled();
+        }
+
+        /** What {@code read} makes of what this gives; to cancel it stops the same task. */
+        <U> Stoppable<U> then(Function<T, U> read) {
+            Stoppable<U> given = new Stoppable<>(stop);
+            whenComplete((value, why) -> given.end(value, why, read));
+            return given;
+        }
+
+        private <V> void end(V value, Throwable why, Function<V, T> read) {
+            if (why != null) {
+                completeExceptionally(cause(why));
+                return;
+            }
+            try {
+                complete(read.apply(value));
+            } catch (Throwable failure) {
+                completeExceptionally(failure);
+            }
+        }
+    }
+
     /** What {@code task}, whose sender answers at once, gives, or throws. */
     static <T> T now(CompletableFuture<T> task) {
         try {
             return task.join();
         } catch (CompletionException why) {
-            if (cause(why) instanceof Error serious) {
-                throw serious;
-            }
-            throw (RuntimeException) cause(why);
+            throw thrown(cause(why));
         }
+    }
+
+    /** {@code why}, to throw it as it is; an {@code Error} is thrown here. */
+    private static RuntimeException thrown(Throwable why) {
+        if (why instanceof Error serious) {
+            throw serious;
+        }
+        return (RuntimeException) why;
     }
 
     private static Throwable cause(Throwable why) {
@@ -137,7 +195,7 @@ final class Steps {
      * new key was made: only then does it not end the task, and otherwise the
      * task fails with it as it is.
      */
-    static CompletableFuture<Done> start(Guard guard, Sender sender, int kind, String recipe, String name,
+    static Stoppable<Done> start(Guard guard, Sender sender, int kind, String recipe, String name,
             BiConsumer<Arena, MemorySegment> fill) {
         boolean makes = kind == ROTATE || kind == ROTATE_IF_DUE || kind == MIGRATE;
         // Until the end, for its listener to be told every finding.
@@ -160,12 +218,12 @@ final class Steps {
      * The task {@code start} begins, which needs no guard; {@code makes} says
      * whether it makes an object that must not be lost.
      */
-    static CompletableFuture<Done> start(Sender sender, boolean makes, BiConsumer<Arena, MemorySegment> start) {
+    static Stoppable<Done> start(Sender sender, boolean makes, BiConsumer<Arena, MemorySegment> start) {
         return start(sender, makes, () -> { }, start);
     }
 
     /** The same; {@code last} runs when it ends, or if it does not begin. */
-    private static CompletableFuture<Done> start(Sender sender, boolean makes, Runnable last,
+    private static Stoppable<Done> start(Sender sender, boolean makes, Runnable last,
             BiConsumer<Arena, MemorySegment> start) {
         MemorySegment steps;
         // What is signed and the parameters may be secret.
@@ -175,7 +233,7 @@ final class Steps {
             steps = out.get(ADDRESS, 0);
         } catch (AgilityException refused) {
             last.run();
-            return CompletableFuture.failedFuture(refused);
+            return Stoppable.sent(CompletableFuture.failedFuture(refused));
         } catch (RuntimeException | Error why) {
             last.run();
             throw why;
@@ -190,13 +248,18 @@ final class Steps {
 
     /** A task in progress: one request after the other, on the thread that has the answer of the last. */
     private static final class Task {
-        final CompletableFuture<Done> ended = new CompletableFuture<>();
+        final Stoppable<Done> ended = new Stoppable<>(() -> this.cancelled = true);
         private final MemorySegment steps;
         private final Sender sender;
         private final boolean makes;
         private final Runnable last;
         private Throwable failure;
-        private Error stopped;
+        /** What it ends with if the library takes the failure for less than it is. */
+        private Throwable stopped;
+        /** Set by {@code end}: the steps are freed, and nothing more is asked of them. */
+        private volatile boolean over;
+        /** Set by whoever cancels {@code ended}: looked at before each request. */
+        private volatile boolean cancelled;
 
         Task(MemorySegment steps, Sender sender, boolean makes, Runnable last) {
             this.steps = steps;
@@ -217,17 +280,17 @@ final class Steps {
                                 end(done(step), null);
                                 return;
                             }
-                            told = answers(step, sender).thenAccept(this::tell);
+                            told = (cancelled ? stopped() : answers(step, sender)).thenAccept(this::tell);
                         } finally {
                             Native.run(Native.STEP_FREE, step);
                         }
                     }
                     if (!told.isDone()) {
                         told.whenComplete((nothing, why) -> {
-                            if (why == null) {
-                                go();
-                            } else {
+                            if (why != null) {
                                 end(null, cause(why));
+                            } else if (!over) {
+                                go();
                             }
                         });
                         return;
@@ -239,13 +302,33 @@ final class Steps {
             }
         }
 
+        /** Instead of the answers of a request that is not sent. */
+        private static CompletableFuture<List<Answer>> stopped() {
+            return CompletableFuture.completedFuture(
+                List.of(new Answer(null, new CancellationException("the task was cancelled"))));
+        }
+
+        /**
+         * Once, however many times it is reached: the steps are freed once and the guard given back
+         * once. Whoever waits is told also if that throws (the JVM out of memory).
+         */
         private void end(Done done, Throwable why) {
-            Native.run(Native.STEPS_FREE, steps);
-            last.run();
-            if (why == null) {
-                ended.complete(done);
-            } else {
-                ended.completeExceptionally(why);
+            if (over) {
+                return;
+            }
+            over = true;
+            try {
+                try {
+                    Native.run(Native.STEPS_FREE, steps);
+                } finally {
+                    last.run();
+                }
+            } finally {
+                if (why == null) {
+                    ended.complete(done);
+                } else {
+                    ended.completeExceptionally(why);
+                }
             }
         }
 
@@ -256,33 +339,35 @@ final class Steps {
             try {
                 Native.check(arena, error -> (int) Native.STEPS_NEXT.invokeExact(steps, step, error));
             } catch (AgilityException ended) {
-                // The library may take the failure for less than it is.
-                if (stopped != null) {
-                    throw stopped;
-                }
-                if (ended.status() == AgilityException.SENDING) {
-                    if (failure instanceof Error serious) {
-                        throw serious;
-                    }
-                    throw (RuntimeException) failure;
-                }
-                throw ended;
+                Throwable why = ended.status() == AgilityException.SENDING ? failure : stopped;
+                throw why != null ? thrown(why) : ended;
             }
             return step;
         }
 
         /** Tells the library the answers of a step, or what was thrown instead. */
         private void tell(List<Answer> answers) {
+            // Ended while the answer was on its way: the steps are freed.
+            if (over) {
+                return;
+            }
             failure = null;
             for (Answer answer : answers) {
                 Steps.tell(steps, answer.payload(), answer.failure());
                 failure = failure == null ? answer.failure() : failure;
             }
-            if (failure instanceof Error error) {
+            Throwable serious = null;
+            if (failure instanceof Error || failure instanceof CancellationException) {
+                serious = failure;
+            } else if (failure != null && cancelled) {
+                // Whatever else its last request failed with.
+                serious = new CancellationException("the task was cancelled").initCause(failure);
+            }
+            if (serious != null) {
                 if (!makes) {
-                    throw error;
+                    throw thrown(serious);
                 }
-                stopped = error;
+                stopped = serious;
             }
         }
     }
@@ -391,7 +476,9 @@ final class Steps {
             told = Native.c(arena, new String(
                 why.replace("\0", "").getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8));
         }
-        boolean lost = failure instanceof KmipException kmip && kmip.isConnectionFailure();
+        // Nor is anything else asked once it is cancelled.
+        boolean lost = failure instanceof CancellationException
+            || failure instanceof KmipException kmip && kmip.isConnectionFailure();
         try {
             Native.run(Native.STEPS_ANSWER, steps, answer, answer.byteSize(), told, lost);
         } finally {
@@ -551,7 +638,8 @@ final class Steps {
      */
     static Request<?> request(MemorySegment step) {
         int operation = step.get(JAVA_INT, Native.offset(Native.STEP, "operation"));
-        String key = text(step, "unique_identifier");
+        String named = text(step, "unique_identifier");
+        Id key = named == null ? null : Native.isReference(step) ? Id.reference(named) : Id.of(named);
         Integer offset = step.get(JAVA_BOOLEAN, Native.offset(Native.STEP, "has_offset"))
             ? step.get(JAVA_INT, Native.offset(Native.STEP, "offset")) : null;
         List<Item> items = items(step, "items");

@@ -42,6 +42,8 @@ public final class JwsKey {
         this.algorithm = Read.cText(Native.kmip_jws_key_algorithm(key));
         this.kid = Read.cText(Native.kmip_jws_key_kid(key));
         this.jwk = Read.cText(Native.kmip_jws_key_jwk(key));
+        // The cleaner must not free it while it is read here.
+        Reference.reachabilityFence(this);
     }
 
     /**

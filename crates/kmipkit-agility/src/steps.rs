@@ -100,6 +100,10 @@ pub struct Step {
     /// *Locate*, a *Create*, a *Create Key Pair* and a *Certify* of a
     /// certificate request.
     pub unique_identifier: Option<String>,
+    /// Whether `unique_identifier` is a *Reference* of KMIP 3.0
+    /// ([`Identifier::Reference`]), as the server wrote it, and not an
+    /// *Identifier*.
+    pub reference: bool,
     /// *Offset*, of a *Re-key* or a *Re-certify*.
     pub offset: Option<u32>,
     /// *Maximum Items*, of a *Locate*.
@@ -130,6 +134,7 @@ impl fmt::Debug for Step {
         f.debug_struct("Step")
             .field("operation", &self.operation)
             .field("unique_identifier", &self.unique_identifier)
+            .field("reference", &self.reference)
             .field("items", &self.items)
             .field("fields", &fields)
             .field("ephemeral", &self.ephemeral)
@@ -143,6 +148,7 @@ impl Step {
         let mut step = Step {
             operation,
             unique_identifier: None,
+            reference: false,
             offset: None,
             maximum_items: None,
             offset_items: None,
@@ -166,7 +172,10 @@ impl Step {
                     Some(Tag::UniqueIdentifier | Tag::PrivateKeyUniqueIdentifier),
                     Value::TextString(id) | Value::Identifier(id) | Value::Reference(id),
                     // A zero byte would be lost in C, and name another object.
-                ) if !id.contains('\0') => step.unique_identifier = Some(id.clone()),
+                ) if !id.contains('\0') => {
+                    step.unique_identifier = Some(id.clone());
+                    step.reference = matches!(field.value, Value::Reference(_));
+                }
                 (Some(Tag::UniqueIdentifier | Tag::PrivateKeyUniqueIdentifier), _) => {
                     return Err(Error::UnexpectedResponse(
                         "the identifier it gave of an object is not a text that can be sent"
@@ -382,6 +391,10 @@ fn read<O: Operation>(
     version: Version,
 ) -> Result<O::Response, Failed> {
     let mut fields = answer.unwrap_or(Err(Error::NotPerformed.into()))?;
+    // shortcut: an answer is read in the version of the request, which is
+    // what KMIP asks of a server, and not in the one its header says (the
+    // clients do that); carry that version here if a real server answers in
+    // another.
     let unread = Attribute::take_unreadable(&mut fields, version);
     let mut response = O::Response::decode(&fields, version).map_err(Error::InvalidResponse)?;
     response.set_unread_attributes(unread);
@@ -497,11 +510,16 @@ impl Steps {
         if let Some(why) = misused {
             return Err(StepsError::Misused(why));
         }
-        let failed = |answer: &SendAnswer<'_>| matches!(answer, SendAnswer::Failed { .. });
-        let told = match &answer {
-            Some(SendAnswer::Together(all)) => all.iter().any(failed),
-            Some(answer) => failed(answer),
-            None => false,
+        // What the caller says failed: the procedure may end with it as it
+        // came, or with what it makes of it, which the caller does not know.
+        let failed = |answer: &SendAnswer<'_>| match answer {
+            SendAnswer::Failed { message, .. } => Some(message.to_string()),
+            _ => None,
+        };
+        let told: Vec<String> = match &answer {
+            Some(SendAnswer::Together(all)) => all.iter().filter_map(failed).collect(),
+            Some(answer) => failed(answer).into_iter().collect(),
+            None => Vec::new(),
         };
         self.mail.open().answer = answer.map(|answer| match answer {
             SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
@@ -525,7 +543,9 @@ impl Steps {
                 result
                     .map(|done| Next::Done(Box::new(done)))
                     .map_err(|error| match error {
-                        KeyError::Client(_) if told => StepsError::Sending,
+                        KeyError::Client(Error::Refused(message)) if told.contains(&message) => {
+                            StepsError::Sending
+                        }
                         error => StepsError::Key(error),
                     })
             }

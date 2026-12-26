@@ -63,7 +63,7 @@ Every builder also takes what is said for one call: `.call(CallOptions)`,
 `.settings(Settings)`, one method for each setting (`.mask_names(...)`,
 `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`,
 `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)` and
-`.client_correlation_value(...)`.
+`.client_correlation_value(...)`, `.header_fields(...)`.
 
 Each builder has methods for the fields of its own request:
 
@@ -107,4 +107,5 @@ client.retire(
 
 `retire` takes the identifier as a text only, not as an `Id`: of a response, pass
 `created.unique_identifier.text`. If `reason` is omitted (`std::nullopt`), `retire` defaults to
-`RevocationReasonCode::CessationOfOperation`.
+`RevocationReasonCode::CessationOfOperation`: a key that was exposed needs its own
+(`KeyCompromise`), or nobody will know.

@@ -182,6 +182,8 @@ if let Some(details) = client.tls_details() {               // None: no connecti
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 ## HTTPS, JSON and XML
 
@@ -405,7 +407,9 @@ let mut client = Client::builder("kms.example.com")
 ```
 
 `Credential` has the other kinds KMIP defines: device, attestation, one-time
-password, hashed password and ticket. A ticket comes from the server
+password, hashed password and ticket; and the two of KMIP 3.0 that it names
+without saying their fields, password and certificate, which have those of the
+*Password Credential* and *Certificate* objects. A ticket comes from the server
 (`client.login().send()?.ticket`) and is added to a client that is already
 connected with `client.add_credential(Credential::Ticket(ticket))`.
 `client.remove_credential(&credential)` stops sending it, for example after
@@ -453,8 +457,8 @@ says so (*Operation Not Supported*).
 
 A client waits 30 seconds for each read and write unless told otherwise
 (`.timeout(..)`, `.connect_timeout(..)`, `.exchange_timeout(..)`), opens
-its connection again when it is lost, and sends again only the requests
-that only read. The rules are in [connections.md](../connections.md); the
+its connection again when it is lost, and by default sends again only the
+requests that only read. The rules are in [connections.md](../connections.md); the
 settings in [settings](settings.md) and, with when to change each, in
 [configuration.md](../configuration.md).
 
@@ -519,9 +523,10 @@ use kmipkit::spec::Operation;
 let retry = Retry::times(3).also([Operation::Encrypt, Operation::Decrypt]);
 ```
 
-A request that changes something is not sent again. When its answer was
-lost, the program finds out whether it was done; a key given a name, for
-example, is found by that name:
+Naming an operation accepts that the server may perform it twice.
+Without that, a request that changes something is not sent again. When
+its answer was lost, the program finds out whether it was done; a key
+given a name, for example, is found by that name:
 
 ```rust
 match client.create_aes_key(256).name("backups").send() {
@@ -575,7 +580,13 @@ it. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to
 
 A transport may also say which encoding its messages travel in
 (`Transport::encoding`; the library's own say it, and so does the C
-transport of `kmip_client_over`, which carries TTLV). The client then knows
+transport of `kmip_client_over`). The client then knows
 how a refused request was written, and the
 [hint](errors.md#hints) of a refusal fits it; one that does not say gets a
-hint that covers every encoding.
+hint that covers every encoding. What TLS agreed on (`Transport::tls_details`)
+is a `TlsDetails::new(version)`, with its other two fields set after.
+
+A transport over a stream reads the first 8 bytes of the answer, asks
+`kmipkit::ttlv::message_length` how long the whole message is, and reads the
+rest. It fails if what arrived is not the start of a KMIP message, or if the
+message is larger than its `Limits` (16 MiB by default).

@@ -7,9 +7,11 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use kmipkit::Version;
+use kmipkit::protocol::message::MessageExtension;
 use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
+use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, End, Handler, Refusal};
-use kmipkit::spec::{Enumeration, ResultReason};
+use kmipkit::spec::{Enumeration, Operation, ResultReason, Tag};
 use kmipkit::transport::listener::{Closer, Connection, Incoming, Listener, ListenerConfig};
 use kmipkit::transport::tls::TlsVersion;
 use kmipkit::ttlv::Limits;
@@ -19,7 +21,7 @@ use crate::convert::Context;
 use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
 use crate::generated::query::{kmip_query_request, kmip_query_response};
-use crate::item::{self, kmip_naming};
+use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_owner};
 use crate::operations::Structure;
 use crate::status::{
@@ -87,6 +89,29 @@ pub struct kmip_handler {
     /// requests: what they receive is written in that version. Null: not
     /// told.
     pub on_message: Option<unsafe extern "C" fn(*mut c_void, u32)>,
+    /// A *Message Extension*, what a vendor adds to a request: called for
+    /// each one, before any request of the message is performed. It is
+    /// given the operation of the request (`KMIP_OPERATION_*`), the
+    /// extension (the item of a `kmip_message_extension`, which
+    /// `kmip_message_extension_from_item` reads) and the version of KMIP of the
+    /// message. It returns 0 if it understood it, and may leave in the item
+    /// pointer, null when it is called, the *Message Extension* to put in
+    /// the response: the library frees it. It returns
+    /// `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it does not
+    /// understand it, which ignores it, or refuses the whole message if it
+    /// is critical, as KMIP asks. Any other reason refuses the whole
+    /// message: nothing of it is performed. Null: none is understood. Since
+    /// 1.4.0: an older library does not call it.
+    pub on_message_extension: Option<
+        unsafe extern "C" fn(
+            *mut c_void,
+            u32,
+            *const kmip_item,
+            u32,
+            *mut *mut kmip_item,
+            *mut kmip_refusal,
+        ) -> u32,
+    >,
 }
 
 struct Foreign {
@@ -176,6 +201,56 @@ impl Handler for Foreign {
         };
         refused(reason, refusal)?;
         response.read(self.context()).map_err(unwritable)
+    }
+
+    fn on_message_extensions(
+        &mut self,
+        operation: Enumerated<Operation>,
+        extensions: &[MessageExtension],
+        version: Version,
+    ) -> Result<Vec<MessageExtension>, Refusal> {
+        let Some(function) = self.handler.on_message_extension else {
+            return s2c::default_message_extensions(extensions);
+        };
+        let unwritable =
+            |error: protocol::Error| Refusal::new(ResultReason::GeneralFailure, error.to_string());
+        let mut answers = Vec::new();
+        for extension in extensions {
+            let item = extension
+                .encode(Tag::MessageExtension, version)
+                .map_err(unwritable)?;
+            let mut answer = std::ptr::null_mut();
+            let mut refusal = kmip_refusal::default();
+            // SAFETY: the function the caller gave, with the user it gave.
+            let reason = unsafe {
+                function(
+                    self.handler.user,
+                    operation.value(),
+                    &item,
+                    client::version_number(version),
+                    &mut answer,
+                    &mut refusal,
+                )
+            };
+            // SAFETY: null, or an item of the caller, which gives it.
+            let answer = (!answer.is_null()).then(|| unsafe { Box::from_raw(answer) });
+            if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none()
+            {
+                s2c::default_message_extensions(std::slice::from_ref(extension))?;
+            } else if reason != ResultReason::UnknownMessageExtension.value()
+                || extension.criticality_indicator
+            {
+                refused(reason, refusal)?;
+                if let Some(answer) = answer {
+                    let answer = item::required(&*answer).map_err(self::unwritable)?;
+                    answers.push(
+                        MessageExtension::decode(answer, Tag::MessageExtension, version)
+                            .map_err(unwritable)?,
+                    );
+                }
+            }
+        }
+        Ok(answers)
     }
 
     /// What the functions receive is written in the version of the message.
@@ -954,6 +1029,7 @@ mod tests {
                 on_notify: None,
                 on_query: None,
                 on_message: None,
+                on_message_extension: None,
             },
             version: Version::V2_1,
         };
@@ -987,6 +1063,59 @@ mod tests {
         );
         assert_eq!(reason(false), None);
         assert_eq!(puts, 1, "only the one that is not critical");
+    }
+
+    /// The answer of the program is any item, also one deeper than the stack.
+    unsafe extern "C" fn bottomless(
+        _: *mut c_void,
+        _: u32,
+        _: *const kmip_item,
+        _: u32,
+        answer: *mut *mut kmip_item,
+        _: *mut kmip_refusal,
+    ) -> u32 {
+        let new = |tag: Tag| unsafe { item::kmip_item_structure(tag.value()) };
+        // SAFETY: items of this function, given once, and the place given.
+        unsafe {
+            let extension = new(Tag::MessageExtension);
+            let vendor = item::kmip_item_text(Tag::VendorIdentification.value(), c"a".as_ptr());
+            assert!(item::kmip_item_add(extension, vendor));
+            let critical = item::kmip_item_boolean(Tag::CriticalityIndicator.value(), false);
+            assert!(item::kmip_item_add(extension, critical));
+            assert!(item::kmip_item_add(extension, new(Tag::VendorExtension)));
+            let mut inside = item::kmip_item_at_mut(extension, 2);
+            for _ in 0..50_000 {
+                assert!(item::kmip_item_add(inside, new(Tag::VendorExtension)));
+                inside = item::kmip_item_at_mut(inside, 0);
+            }
+            answer.write(extension);
+        }
+        0
+    }
+
+    #[test]
+    fn an_extension_nested_without_limit_is_a_failure() {
+        let mut foreign = Foreign {
+            handler: kmip_handler {
+                size: size_of::<kmip_handler>(),
+                user: std::ptr::null_mut(),
+                on_put: None,
+                on_notify: None,
+                on_query: None,
+                on_message: None,
+                on_message_extension: Some(bottomless),
+            },
+            version: Version::V2_1,
+        };
+        let asked = MessageExtension {
+            vendor_identification: "a".into(),
+            criticality_indicator: false,
+            vendor_extension: Vec::new(),
+        };
+        let refusal = foreign
+            .on_message_extensions(Operation::Put.into(), &[asked], Version::V2_1)
+            .unwrap_err();
+        assert_eq!(refusal.reason, ResultReason::GeneralFailure);
     }
 
     /// No certificate to give (here, no connection either): a buffer too

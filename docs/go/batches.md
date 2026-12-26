@@ -125,7 +125,9 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   goroutine at a time.
 - **`batch.Add(request, response)`** adds a request with the response it is
   to fill (`nil` when only success matters, as for the *Destroy* above), and
-  returns a `Receipt`. The request is one a [shortcut](shortcuts.md)
+  returns a `Receipt`, the place of the request in this batch: with the results
+  of another one it gives those of the request in the same place, and that is
+  not detected. The request is one a [shortcut](shortcuts.md)
   builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
   `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations
@@ -144,6 +146,27 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
 - **`client.SendBatch(ctx, batch)`** sends it and waits, as any request.
   A request the connection's KMIP version does not have is refused before
   anything is sent: `SendBatch` returns the error.
+
+### A batch sent again, a request used again
+
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And since a request is read when the batch is
+sent, not when it is added, each `Add` needs a request of its own:
+
+```go
+func threeKeys(batch *kmipkit.Batch) {
+	// Wrong: one request, added three times. The three keys get the three names.
+	//
+	//	request := kmipkit.NewAESKeyRequest(256)
+	//	for _, name := range []string{"a", "b", "c"} {
+	//		request.Attributes.AddName(name)
+	//		batch.Add(request, nil)
+	//	}
+	for _, name := range []string{"a", "b", "c"} {
+		batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName(name)), nil)
+	}
+}
+```
 
 ### Each request has its own outcome
 
@@ -169,7 +192,7 @@ server to undo those already performed, where it can.
 ### Caveats
 
 - **Retries.** After a lost connection a batch is sent again only if every
-  request in it only reads
+  request in it only reads, or is of an operation `Retry` names (`Also`)
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** of the client are sent with the batch as with any
   request.
@@ -180,8 +203,12 @@ server to undo those already performed, where it can.
   [`CallOptions`](settings.md#a-batch) how the message is written and its
   response read, before what the connection and its profile say. A batch
   that says nothing is written as the connection says (an example
-  [below](#a-batchs-own-settings)). It has no `Extensions` and no
-  `ValuesAsGiven`: a request that needs one is sent alone.
+  [below](#a-batchs-own-settings)). It has no `ValuesAsGiven`: a request
+  that needs it is sent alone.
+- **Vendor fields** are given to one request:
+  `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the
+  fields of that request, and of no other. Called again, it adds. From 1.4.0
+  on ([vendors](vendors.md#sending)).
 - **Each response names its object.** A response to a request on one
   object must name the object the request named, and one to a request by
   the ID placeholder an object an earlier request of the batch was
@@ -255,7 +282,7 @@ func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey k
 	if err != nil {
 		return nil, err
 	}
-	if err := results.Err(encrypt); err != nil {
+	if err := errors.Join(results.Err(decrypt), results.Err(encrypt)); err != nil {
 		return nil, err
 	}
 	return &encrypted, nil // decrypted.Data is nil
@@ -285,6 +312,17 @@ kept with its own: without them neither opens.
   is an error for them. Use it with those whose output another request
   takes.
 
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch.AnyOrder`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with
+`IdentifierCheckOff` too: the order of the answers says nothing here.
+
 ## Asynchronous operations
 
 A server may take a request and perform it later. It does so only when the
@@ -293,14 +331,14 @@ request lets it, with [`CallOptions`](requests.md#more-than-the-fields-calloptio
 `kmipkit.NewAESKeyRequest(256)`):
 
 ```go
-func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) ([]*kmipkit.Item, error) {
+func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) (*kmipkit.CreateResponse, error) {
 	var created kmipkit.CreateResponse
 	err := client.SendWith(ctx, request, &created,
 		&kmipkit.CallOptions{Asynchronous: kmipkit.AsynchronousIndicatorOptional})
 	var pending *kmipkit.Error
 	switch {
 	case err == nil: // the server answered at once
-		return []*kmipkit.Item{kmipkit.Text(kmipkit.TagUniqueIdentifier, created.UniqueIdentifier.Text)}, nil
+		return &created, nil
 	case !errors.As(err, &pending) || pending.Kind != kmipkit.StatusPending:
 		return nil, err
 	}
@@ -310,11 +348,11 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 			return nil, ctx.Err()
 		case <-time.After(time.Second):
 		}
-		// The answer to Poll is that of the operation polled, as items.
+		// The answer to Poll is that of the operation polled.
 		polled, err := client.Poll(ctx, &kmipkit.PollRequest{
 			AsynchronousCorrelationValue: pending.CorrelationValue})
 		if err == nil {
-			return polled.Fields, nil
+			return &created, polled.Into(&created)
 		}
 		if !errors.Is(err, kmipkit.StatusPending) {
 			return nil, err
@@ -329,7 +367,8 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 | `AsynchronousIndicatorOptional` | may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`. |
 | `AsynchronousIndicatorMandatory` | must perform it asynchronously. |
 
-With the correlation value: `client.Poll` asks for the result,
+With the correlation value: `client.Poll` asks for the result, which
+`PollResponse.Into` reads as the response of the operation (from 1.4.0 on),
 `client.Cancel` asks the server to stop, and, from KMIP 2.1,
 `client.Process` asks it to start without waiting and
 `client.QueryAsynchronousRequests` lists what is pending.

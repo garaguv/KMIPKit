@@ -2,6 +2,7 @@ package kmipkit
 
 /*
 #include "kmipkit.h"
+#include "shim.h"
 */
 import "C"
 
@@ -73,17 +74,35 @@ type Batch struct {
 	// ClientCorrelationValue is the Client Correlation Value of the header
 	// of the batch: that of CallOptions.
 	ClientCorrelationValue string
+	// HeaderFields are other fields of the header of the batch: those of
+	// CallOptions. From 1.4.0 on.
+	HeaderFields *HeaderFields
+	// AnyOrder lets the server perform the requests in any order, and not in
+	// the one they were added in (the Batch Order Option, false): for
+	// requests that do not depend on one another. None of them may name the
+	// object of another by an ID placeholder. KMIP 2.0 and 2.1 only: in 3.0,
+	// where the field does not exist, sending the batch is an error of kind
+	// StatusInvalidRequest and nothing is sent. From 1.4.0 on.
+	AnyOrder bool
 
 	entries []batchEntry
 }
 
 type batchEntry struct {
-	request   Request
-	response  Response
-	ephemeral bool
+	request    Request
+	response   Response
+	ephemeral  bool
+	extensions []*Item
+	// vendor says it is of an operation of a vendor (AddOperation), which
+	// has no request but these.
+	vendor    bool
+	operation Operation
+	payload   []*Item
 }
 
-// Receipt is what a request added to a batch is asked for with.
+// Receipt is what a request added to a batch is asked for with. It is the place
+// of the request in its batch: with the results of another batch, it gives those
+// of the request in the same place there, and that is not detected.
 type Receipt int
 
 // NewBatch is an empty batch.
@@ -94,6 +113,14 @@ func NewBatch() *Batch { return &Batch{} }
 // same operation.
 func (b *Batch) Add(request Request, response Response) Receipt {
 	b.entries = append(b.entries, batchEntry{request: request, response: response})
+	return Receipt(len(b.entries) - 1)
+}
+
+// AddOperation adds a request of an operation of a vendor, as
+// Client.SendOperation takes it. The payload of its response is
+// BatchResults.Payload. From 1.4.0 on.
+func (b *Batch) AddOperation(operation Operation, payload []*Item) Receipt {
+	b.entries = append(b.entries, batchEntry{vendor: true, operation: operation, payload: payload})
 	return Receipt(len(b.entries) - 1)
 }
 
@@ -116,6 +143,21 @@ func (b *Batch) Ephemeral(receipt Receipt) error {
 	return nil
 }
 
+// Extensions adds fields of a vendor to the request receipt was given for,
+// after the fields it has: what CallOptions.Extensions is for a request sent
+// alone. No other request of the batch has them. Called again for the same
+// request, it adds after those of before. It fails if receipt is beyond the
+// requests of this batch; a receipt of another batch is not detected. From
+// 1.4.0 on.
+func (b *Batch) Extensions(receipt Receipt, fields []*Item) error {
+	if receipt < 0 || int(receipt) >= len(b.entries) {
+		return argumentError("the receipt is not of a request of this batch")
+	}
+	entry := &b.entries[receipt]
+	entry.extensions = append(entry.extensions, fields...)
+	return nil
+}
+
 // Len is how many requests the batch has.
 func (b *Batch) Len() int { return len(b.entries) }
 
@@ -126,6 +168,10 @@ func (b *Batch) Len() int { return len(b.entries) }
 func (b Batch) String() string {
 	operations := make([]string, len(b.entries))
 	for n, entry := range b.entries {
+		if entry.vendor {
+			operations[n] = entry.operation.String()
+			continue
+		}
 		operations[n] = describeOperation(entry.request)
 	}
 	return fmt.Sprintf("Batch%v", operations)
@@ -148,8 +194,9 @@ func describeOperation(request Request) string {
 // BatchResults are the results of a batch that was sent: the responses
 // given to Add are filled, and Err says how each request went.
 type BatchResults struct {
-	errs []error
-	raw  map[Encoding]Secret
+	errs     []error
+	payloads []*Item
+	raw      map[Encoding]Secret
 }
 
 // String says how many requests the batch had and how many failed; the
@@ -187,15 +234,32 @@ func (r *BatchResults) Err(receipt Receipt) error {
 	return r.errs[receipt]
 }
 
+// Payload is the payload of the response to an operation of a vendor
+// (Batch.AddOperation), as the server sent it: a Response Payload item with
+// its fields. It is the error of Err if that request failed; for a request
+// of KMIP it is an error of kind StatusInvalidArgument: its response was
+// filled.
+func (r *BatchResults) Payload(receipt Receipt) (*Item, error) {
+	if err := r.Err(receipt); err != nil {
+		return nil, err
+	}
+	if r.payloads[receipt] == nil {
+		return nil, argumentError("receipt %d is not of an operation of a vendor", int(receipt))
+	}
+	return r.payloads[receipt], nil
+}
+
 // Raw is the whole response message as it arrived in the encoding; nil if
 // it did not arrive in that one.
 func (r *BatchResults) Raw(encoding Encoding) Secret { return r.raw[encoding] }
 
-// Wipe overwrites the messages with zeros.
+// Wipe overwrites with zeros the messages and what Payload gives, also what it
+// gave before. The responses given to Batch.Add have their own.
 func (r *BatchResults) Wipe() {
 	for _, raw := range r.raw {
 		raw.Wipe()
 	}
+	wipeItems(r.payloads)
 }
 
 // sentBatch is a batch as it was when it was sent, with the receipts the
@@ -203,6 +267,31 @@ func (r *BatchResults) Wipe() {
 type sentBatch struct {
 	entries  []batchEntry
 	receipts []C.size_t
+}
+
+// mark says of a request just added to a C batch what it was told besides:
+// ephemeral, and the fields of a vendor.
+func (e *batchEntry) mark(a *arena, batch *C.kmip_batch, receipt C.size_t) error {
+	var failure *C.kmip_error
+	if e.ephemeral {
+		if status := C.kmip_batch_set_ephemeral(batch, receipt, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+	}
+	if len(e.extensions) == 0 {
+		return nil
+	}
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return olderThan140("Batch.Extensions")
+	}
+	list := a.items(e.extensions)
+	if a.err != nil {
+		return a.err
+	}
+	if status := C.kmipkit_go_batch_set_extensions(batch, receipt, list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
 }
 
 // fill adds the requests of the batch to a C batch.
@@ -221,10 +310,18 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 			return nil, newError(status, failure)
 		}
 	}
+	if b.AnyOrder {
+		if C.kmipkit_go_send_operation_present() == 0 {
+			return nil, olderThan140("Batch.AnyOrder")
+		}
+		if status := C.kmipkit_go_batch_set_any_order(batch, true, &failure); status != C.KMIP_STATUS_OK {
+			return nil, newError(status, failure)
+		}
+	}
 	settings := callSettings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,
 		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck, b.ExchangeTimeout,
-		b.ClientCorrelationValue}
+		b.ClientCorrelationValue, b.HeaderFields}
 	if settings != (callSettings{}) {
 		call := (*C.kmip_call)(a.alloc(C.sizeof_kmip_call))
 		call.size = C.sizeof_kmip_call
@@ -238,21 +335,32 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 	}
 	sent := &sentBatch{entries: append([]batchEntry{}, b.entries...)}
 	for n, entry := range sent.entries {
-		if err := check(nil, entry.request, entry.response); err != nil {
-			return nil, argumentError("request %d of the batch: %s", n, unprefixed(err))
-		}
-		request := entry.request.toC(a)
-		if a.err != nil {
-			return nil, a.err
-		}
 		var receipt C.size_t
-		if status := C.kmip_batch_add(batch, C.uint32_t(entry.request.requestOf()), request, &receipt, &failure); status != C.KMIP_STATUS_OK {
-			return nil, newError(status, failure)
-		}
-		if entry.ephemeral {
-			if status := C.kmip_batch_set_ephemeral(batch, receipt, &failure); status != C.KMIP_STATUS_OK {
+		if entry.vendor {
+			if C.kmipkit_go_send_operation_present() == 0 {
+				return nil, olderThan140("Batch.AddOperation")
+			}
+			payload := a.vendorPayload(entry.payload)
+			if a.err != nil {
+				return nil, a.err
+			}
+			if status := C.kmipkit_go_batch_add_operation(batch, C.uint32_t(entry.operation), payload, &receipt, &failure); status != C.KMIP_STATUS_OK {
 				return nil, newError(status, failure)
 			}
+		} else {
+			if err := check(nil, entry.request, entry.response); err != nil {
+				return nil, argumentError("request %d of the batch: %s", n, unprefixed(err))
+			}
+			request := entry.request.toC(a)
+			if a.err != nil {
+				return nil, a.err
+			}
+			if status := C.kmip_batch_add(batch, C.uint32_t(entry.request.requestOf()), request, &receipt, &failure); status != C.KMIP_STATUS_OK {
+				return nil, newError(status, failure)
+			}
+		}
+		if err := entry.mark(a, batch, receipt); err != nil {
+			return nil, err
 		}
 		sent.receipts = append(sent.receipts, receipt)
 	}
@@ -262,10 +370,22 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 // read fills the responses from the results of the library, which it does
 // not free.
 func (s *sentBatch) read(results *C.kmip_batch_results) *BatchResults {
-	out := &BatchResults{errs: make([]error, len(s.entries)), raw: map[Encoding]Secret{}}
+	out := &BatchResults{errs: make([]error, len(s.entries)), payloads: make([]*Item, len(s.entries)),
+		raw: map[Encoding]Secret{}}
 	a := newArena()
 	defer a.free()
 	for n, entry := range s.entries {
+		if entry.vendor {
+			var payload *C.kmip_item
+			var failure *C.kmip_error
+			if status := C.kmipkit_go_batch_get_payload(results, s.receipts[n], &payload, &failure); status != C.KMIP_STATUS_OK {
+				out.errs[n] = newError(status, failure)
+				continue
+			}
+			out.payloads[n] = getItem(payload)
+			C.kmip_item_free(payload)
+			continue
+		}
 		operation := entry.request.requestOf()
 		into := entry.response
 		if into == nil {
@@ -304,7 +424,7 @@ func (c *Client) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, er
 		return nil, argumentError("no batch")
 	}
 	var results *BatchResults
-	err := c.with(func(client *C.kmip_client) error {
+	err := c.run(ctx, func(client *C.kmip_client) error {
 		cBatch := C.kmip_batch_new(client)
 		defer C.kmip_batch_free(cBatch)
 		a := newArena()

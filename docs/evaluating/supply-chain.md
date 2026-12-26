@@ -505,6 +505,32 @@ What you can check on that tree:
 To review or mirror the dependencies offline, `cargo vendor --locked`
 copies the source of every crate of `Cargo.lock` into `vendor/`.
 
+## SLSA
+
+[SLSA](https://slsa.dev/spec/v1.2/build-track-basics) grades how a file can be traced to what
+built it. By this project's own reading of version 1.2, which nobody else has checked, **the
+files of its GitHub releases reach Build L2**:
+
+| Build L2 asks | Here |
+|---|---|
+| The build runs on a hosted platform | GitHub's runners, by [`release.yml`](../../.github/workflows/release.yml); nothing is built by hand |
+| The platform makes the provenance and signs it | `actions/attest-build-provenance`, for each file of a release and for the image for Kubernetes |
+| Whoever receives the file can check it | `gh attestation verify` ([how](../releases.md#checking-a-download)) |
+
+GitHub [says the same](https://docs.github.com/en/actions/concepts/security/artifact-attestations) of its attestations:
+Build L2, and L3 when the build is in a reusable workflow of its own, which it is not here.
+
+What that leaves out:
+
+- **npm.** `kmipkit` and `kmipkit-agility` 1.3.0 were
+  [published by hand](../releases.md#the-first-release-of-the-nodejs-packages), so npm shows no provenance for them. The `.tgz` is the
+  file of the GitHub release, whose attestation says how it was built: download it from there, or
+  check the one npm gives with `gh attestation verify`.
+- **The Go module**, which is source that Go takes from the tag: there is no file to attest.
+- **OpenSSF's Scorecard** looks for signature files next to those of the release and does not see
+  GitHub's attestations. Putting the attestation's own file in each release is the next step; it is not
+  done, because it can only be tried by publishing.
+
 ## Known gaps
 
 - **A long release history.** Every release so far is of December 2026. The
@@ -512,8 +538,8 @@ copies the source of every crate of `Cargo.lock` into `vendor/`.
   attaches to every release `SHA256SUMS`, a CycloneDX SBOM (to those of
   the two editor plugins, after 1.2.0) and a build
   provenance attestation of each file, signed by GitHub
-  (`gh attestation verify` checks it); there is no SLSA level claimed and
-  no third party that rebuilds the files.
+  (`gh attestation verify` checks it; [which SLSA level](#slsa) that is). No third
+  party rebuilds the files.
 - **Signatures of our own, except for Maven Central.** The provenance
   attestations are GitHub's. The only key of the project is the GPG
   release key ([`docs/release-signing-key.asc`](../release-signing-key.asc)),

@@ -154,7 +154,7 @@ export interface ErrorValues {
   /** What is wrong with the TTLV (`TtlvProblem`); null for any other failure. */
   ttlvProblem: number | null;
   /** The number `ttlvProblem` is about: the length, the boolean, or the levels a message to send
-   * can have. 0 for the others. */
+   * can have. 0 for the others. `JSON.stringify` writes it as a text. */
   ttlvValue: bigint;
   /** The byte of the message where the TTLV is wrong, from 0. Null for any other failure. */
   ttlvOffset: number | null;
@@ -519,6 +519,44 @@ export function errorFrom(status: number, handle: Pointer | null, cause?: unknow
   }
 }
 
+/** `values`, which `JSON.stringify` can write: it has no BigInt. */
+function writable(values: ErrorValues): ErrorValues {
+  return Object.defineProperty(values, 'toJSON', {
+    value: () => ({ ...values, ttlvValue: String(values.ttlvValue) }),
+  });
+}
+
+/** The values of a wait for a connection that the pool gave up, as the library gives them. */
+export function waitedValues(waitedMs: number): ErrorValues {
+  return writable({
+    requestedIdentifier: null,
+    answeredIdentifier: null,
+    unreadableAttributes: [],
+    serverVersions: [],
+    waitedMs,
+    itemName: null,
+    kmipVersion: null,
+    product: null,
+    productVersion: null,
+    productVersions: [],
+    tag: null,
+    parentTag: null,
+    expectedTag: null,
+    expectedType: null,
+    foundType: null,
+    ttlvProblem: null,
+    ttlvValue: 0n,
+    ttlvOffset: null,
+    itemPath: null,
+    problem: null,
+    step: null,
+    profileFile: null,
+    profileLine: 0,
+    profileColumn: 0,
+    profileKey: null,
+  });
+}
+
 /** A copy of what the error knows as values; null with a library older than the function: an error is
  * made with any. */
 function readValues(handle: Pointer): ErrorValues | null {
@@ -527,7 +565,11 @@ function readValues(handle: Pointer): ErrorValues | null {
   const c = readSized(ffi.kmip_error_values, at);
   const waited = Number(c.get('waited_ms'));
   const offset = Number(c.get('ttlv_offset'));
-  return {
+  const problem: number = c.get('ttlv_problem');
+  // Zero is a value when it is what is wrong, and no value otherwise.
+  const said = (value: number, wrong: number): number | null =>
+    value !== 0 || problem === wrong ? value : null;
+  return writable({
     requestedIdentifier: readText(c.get('requested_identifier')),
     answeredIdentifier: readText(c.get('answered_identifier')),
     unreadableAttributes: readNumbers(c.get('unreadable_attributes')),
@@ -538,12 +580,12 @@ function readValues(handle: Pointer): ErrorValues | null {
     product: readText(c.get('product')),
     productVersion: readText(c.get('product_version')),
     productVersions: readTexts(c.get('product_versions')),
-    tag: c.get('tag') || null,
+    tag: said(c.get('tag'), constants.TtlvProblem.INVALID_TAG),
     parentTag: c.get('parent_tag') || null,
     expectedTag: c.get('expected_tag') || null,
     expectedType: c.get('expected_type') || null,
-    foundType: c.get('found_type') || null,
-    ttlvProblem: c.get('ttlv_problem') || null,
+    foundType: said(c.get('found_type'), constants.TtlvProblem.UNKNOWN_ITEM_TYPE),
+    ttlvProblem: problem || null,
     ttlvValue: c.get('ttlv_value'),
     ttlvOffset: offset < 0 ? null : offset,
     itemPath: readText(c.get('item_path')),
@@ -553,7 +595,7 @@ function readValues(handle: Pointer): ErrorValues | null {
     profileLine: c.get('profile_line'),
     profileColumn: c.get('profile_column'),
     profileKey: readText(c.get('profile_key')),
-  };
+  });
 }
 
 function readError(status: number, handle: Pointer | null, cause: unknown): KmipError {

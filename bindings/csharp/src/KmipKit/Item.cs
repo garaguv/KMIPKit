@@ -309,7 +309,7 @@ public sealed class Item : IEquatable<Item>
     /// Decodes an item from TTLV, JSON, or XML: TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels.
     /// </summary>
     public static Item Decode(Encoding encoding, byte[] bytes, Naming? naming = null) =>
-        Decode(encoding, bytes, naming, 0, 0);
+        Decode(encoding, bytes, naming, null);
 
     /// <summary>
     /// Decodes an item within limits, for bytes the program does not trust: <paramref name="maxMessageSize"/> is the
@@ -317,21 +317,24 @@ public sealed class Item : IEquatable<Item>
     /// the default of each, 16 MiB and 64 levels. What is beyond a limit is <see cref="ErrorKind.InvalidArgument"/>, as
     /// anything else that cannot be read. From 1.4.0 on.
     /// </summary>
-    public static unsafe Item Decode(Encoding encoding, byte[] bytes, Naming? naming, nuint maxMessageSize, nuint maxDepth)
+    public static Item Decode(Encoding encoding, byte[] bytes, Naming? naming, nuint maxMessageSize, nuint maxDepth)
+    {
+        Library.Require("kmip_item_decode_with", "kmipkit_c 1.4.0");
+        return Decode(encoding, bytes, naming, (maxMessageSize, maxDepth));
+    }
+
+    /// <summary>Without <paramref name="limits"/>, TTLV of any size.</summary>
+    private static unsafe Item Decode(
+        Encoding encoding, byte[] bytes, Naming? naming, (nuint MaxMessageSize, nuint MaxDepth)? limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        bool limited = maxMessageSize != 0 || maxDepth != 0;
-        if (limited)
-        {
-            Library.Require("kmip_item_decode_with", "kmipkit_c 1.4.0");
-        }
         using var arena = new MarshalArena();
         var raw = arena.WriteBytes(bytes);
         nint outSlot = arena.AllocPointer();
         nint err = arena.AllocPointer();
         nint names = arena.WriteNaming(naming);
-        uint status = limited
-            ? Native.kmip_item_decode_with((uint)encoding, raw.Data, raw.Len, names, maxMessageSize, maxDepth, outSlot, err)
+        uint status = limits is var (size, depth)
+            ? Native.kmip_item_decode_with((uint)encoding, raw.Data, raw.Len, names, size, depth, outSlot, err)
             : Native.kmip_item_decode_naming((uint)encoding, raw.Data, raw.Len, names, outSlot, err);
         KmipException.Check(status, err);
         nint ptr = *(nint*)outSlot;
@@ -398,7 +401,7 @@ public sealed class Item : IEquatable<Item>
                     // kmip_item_add takes the child whatever it returns: freeing it here would free it twice.
                     if (!Native.kmip_item_add(ptr, childPtr))
                     {
-                        throw KmipException.OfBinding(ErrorKind.Internal, "failed to add child to structure");
+                        throw KmipException.OfBinding(ErrorKind.InvalidArgument, "failed to add child to structure");
                     }
                 }
             }

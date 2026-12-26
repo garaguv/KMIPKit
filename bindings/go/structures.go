@@ -6,12 +6,15 @@ package kmipkit
 // and the objects Register takes (Symmetric Key, Private Key, Public Key,
 // Secret Data, Certificate, each with its Key Block). The library writes
 // them (kmip_item_name and the other functions of the C ABI), as the Rust
-// API does: the fields are those of the specification, in its order.
+// API does. The rest of the structures of KMIP are in types_gen.go, which
+// also reads these from an item.
 
 /*
 #include "kmipkit.h"
 */
 import "C"
+
+import "unsafe"
 
 // Name is a Name of type Uninterpreted Text String: the attribute that Add
 // Attribute and Modify Attribute take (AddAttributeRequest.NewAttribute)
@@ -155,35 +158,56 @@ func (p CryptographicParameters) Item() *Item {
 	return ownedByC(C.kmip_item_cryptographic_parameters(c))
 }
 
-// KeyBlock is a Key Block in the clear, not wrapped: the key material in a
-// format, with its algorithm and its length. It is what SymmetricKey,
-// PrivateKey, PublicKey and SecretData hold.
+// KeyBlock is a Key Block: the key material in a format, with its algorithm
+// and its length. It is what SymmetricKey, PrivateKey, PublicKey and
+// SecretData hold. The key is one of three: KeyMaterial, the bytes of most
+// formats; KeyMaterialStructure, for the transparent ones; or
+// WrappedKeyValue, with the KeyWrappingData that says how it was wrapped.
 type KeyBlock struct {
 	// KeyFormatType is the format of KeyMaterial: KeyFormatTypeRaw for a
 	// symmetric key, KeyFormatTypePKCS8 for a private key,
 	// KeyFormatTypeX509 for a public key, KeyFormatTypeOpaque for secret
 	// data... Required.
 	KeyFormatType KeyFormatType
-	// KeyMaterial is the key, in that format. Required.
+	// KeyMaterial is the key, in that format.
 	KeyMaterial Secret
 	// CryptographicAlgorithm is left out if 0.
 	CryptographicAlgorithm CryptographicAlgorithm
 	// CryptographicLength is the length of the key in bits; left out if 0.
 	CryptographicLength int32
+	// KeyCompressionType is left out if 0.
+	KeyCompressionType KeyCompressionType
+	// KeyMaterialStructure is the key of a transparent format: the item of a
+	// TransparentRSAPrivateKey, a TransparentSymmetricKey or another, or of
+	// a SeedPrivateKey.
+	KeyMaterialStructure *Item
+	// Attributes travel with a key in the clear; usually none.
+	Attributes *Attributes
+	// WrappedKeyValue is the Key Value, wrapped.
+	WrappedKeyValue Secret
+	// KeyWrappingData says how the key is wrapped: with WrappedKeyValue.
+	KeyWrappingData *KeyWrappingData
 }
 
-// Item is the Key Block; nil if KeyFormatType is 0 or KeyMaterial is nil.
+// Item is the Key Block; nil if it cannot be written, as without a
+// KeyFormatType or a key. ToItem says why, and writes one without a key.
 func (b KeyBlock) Item() *Item {
 	return ownedByC(b.cItem())
 }
 
 // cItem is the Key Block in C memory, for the caller to free or give away.
 func (b KeyBlock) cItem() *C.kmip_item {
-	if b.KeyMaterial == nil {
-		return nil
-	}
 	a := newArena()
 	defer a.free()
+	if b.KeyMaterial == nil && b.KeyMaterialStructure == nil && b.WrappedKeyValue == nil {
+		return nil
+	}
+	if b.KeyMaterial == nil || b.KeyCompressionType != 0 || b.KeyMaterialStructure != nil ||
+		b.Attributes != nil || b.WrappedKeyValue != nil || b.KeyWrappingData != nil {
+		item, _ := typeToC(a, C.KMIP_TYPE_KEY_BLOCK, unsafe.Pointer(b.toC(a)))
+		return item
+	}
+	// A library older than 1.4.0 has this one.
 	material := a.bytes(b.KeyMaterial)
 	return C.kmip_item_key_block(C.uint32_t(b.KeyFormatType), material.data, material.len,
 		C.uint32_t(b.CryptographicAlgorithm), C.int32_t(b.CryptographicLength))

@@ -104,7 +104,8 @@ is in [interop.md](interop.md#standard-first-flexible-on-request).
 ## What KMIP is not
 
 - **Not a cryptographic library.** KMIP asks a server to encrypt or sign;
-  the mathematics happens there. A KMIP client contains no cipher.
+  the mathematics happens there. KMIP asks for no
+  cipher in the client, beyond its TLS.
 - **Not PKCS#11.** PKCS#11 is a programming interface to a token attached
   to the machine; KMIP is a network protocol to a server. An HSM may offer
   both.

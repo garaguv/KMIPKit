@@ -20,6 +20,7 @@ import textwrap
 import threading
 import time
 import weakref
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -1581,6 +1582,34 @@ def test_an_interrupted_submission_keeps_its_functions(
 # ---------------------------------------------------------------------------
 
 
+def test_what_is_not_a_client_is_refused(servers: Servers, tmp_path: Path) -> None:
+    """C would read the handle of another object as that of a client."""
+
+    class Mine(Client):
+        pass
+
+    given = options(servers)
+    with Client(given) as client, Mine(given) as mine, Pool(given, 1) as pool:
+        key = object.__new__(JwsKey)
+        journal = tmp_path / "journal"
+        for other in (pool, Item.integer(Tag.STATE, 1), None):
+            uses: tuple[Callable[[Any], object], ...] = (
+                lambda it: JwsKey(it, "id"),
+                lambda it: key.sign(it, "id", b"a.b"),
+                lambda it: byok.wrap(it, "id", Cloud.AWS, b"pem"),
+                lambda it: transfer.run(it, client, "old", journal),
+                lambda it: transfer.run(client, it, "old", journal),
+            )
+            for use in uses:
+                with pytest.raises(TypeError, match=r"expected a Client, not (Pool|Item|NoneType)"):
+                    use(other)
+            with pytest.raises(TypeError, match="expected a JwsKey"):
+                kmipkit.jwk_set([other])  # type: ignore[list-item]
+        # A class of the program made from it is a client.
+        with pytest.raises(kmipkit.KmipError):
+            JwsKey(mine, "no such key")
+
+
 def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
     request = operations.DiscoverVersionsRequest()
     one, other = Batch(), Batch()
@@ -1593,6 +1622,12 @@ def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
         for wrong in (results.get, results.error, one.ephemeral):
             with pytest.raises(ValueError, match="not of a request of this batch"):
                 wrong(theirs)
+            with pytest.raises(TypeError, match="expected a Receipt, not Batch"):
+                wrong(one)  # type: ignore[arg-type]
+        late = one.add(request)
+        for of in (results.get, results.error):
+            with pytest.raises(ValueError, match="after it was sent"):
+                of(late)
         # A setting that is not one is refused also when it is empty.
         one.exchange_timeout_ms = ""  # type: ignore[assignment]
         with pytest.raises((TypeError, ValueError)):

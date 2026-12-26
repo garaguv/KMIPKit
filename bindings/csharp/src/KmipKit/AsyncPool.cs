@@ -143,6 +143,9 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.AsyncTransportExchangePtr;
             cTransport->Close = Upcalls.AsyncTransportClosePtr;
+            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
+            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
+                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(
@@ -168,10 +171,15 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// opened. Null when the transport is not TLS. From 1.4.0 on.
     /// </summary>
     /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
-    public TlsDetails? TlsDetails()
+    public unsafe TlsDetails? TlsDetails()
     {
-        Library.Require("kmip_async_pool_copy_tls_detail", "kmipkit_c 1.4.0");
-        return _lock.Use(h => KmipKit.TlsDetails.Read(which => Native.kmip_async_pool_copy_tls_detail(h, which)));
+        Library.Require("kmip_async_pool_copy_tls_details", "kmipkit_c 1.4.0");
+        return _lock.Use(h =>
+        {
+            nint version = 0, suite = 0, group = 0;
+            Native.kmip_async_pool_copy_tls_details(h, (nint)(&version), (nint)(&suite), (nint)(&group));
+            return KmipKit.TlsDetails.Of(version, suite, group);
+        });
     }
 
     /// <summary>Maximum number of concurrent connections.</summary>
@@ -248,7 +256,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             trace.Release();
             hook.Release();
         }
-        nint user = Upcalls.Register((Upcalls.CompletionHandler)((status, answerPtr, errorPtr) =>
+        nint user = Upcalls.Register(new Upcalls.Pending((status, answerPtr, errorPtr) =>
         {
             lock (answering)
             {
@@ -273,7 +281,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             {
                 LetGo();
             }
-        }));
+        }, trace.User == 0 ? null : ExecutionContext.Capture()));
 
         try
         {
@@ -324,6 +332,27 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             h,
             request.Operation,
             request.Write(arena),
+            arena.WriteCall(call),
+            Upcalls.CompletionPtr,
+            user,
+            errPtr), cancellationToken);
+    }
+
+    /// <summary>
+    /// <see cref="Client.SendOperation"/> without waiting: asks for an operation of a vendor, 0x80000000 to 0x8FFFFFFF,
+    /// and gives the payload of the response as the server sent it. From 1.4.0 on.
+    /// </summary>
+    public Task<Item> SendOperationAsync(
+        uint operation,
+        IReadOnlyList<Item> payload,
+        Call? call = null,
+        CancellationToken cancellationToken = default)
+    {
+        Library.Require("kmip_async_send_operation", "kmipkit_c 1.4.0");
+        return Start(Item.FromNative, (h, arena, user, errPtr) => Native.kmip_async_send_operation(
+            h,
+            operation,
+            arena.WriteVendorPayload(payload),
             arena.WriteCall(call),
             Upcalls.CompletionPtr,
             user,
@@ -441,7 +470,9 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// <summary>
     /// Sets the function told what the requests do from now on; null for none. It runs on the library's thread, which
     /// every answer needs: it must not block, and must not close the pool. The requests sent before may still call the
-    /// old function until they are answered; then it is let go.
+    /// old function until they are answered; then it is let go. From 1.4.0 on it runs in the
+    /// <see cref="ExecutionContext"/> of the code that made the request: its <c>Activity.Current</c> and its
+    /// <see cref="AsyncLocal{T}"/> values are those of there. It needs a kmipkit_c 1.4.0.
     /// </summary>
     public void SetTrace(Action<Event>? trace) => Replace(
         trace,

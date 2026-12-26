@@ -25,9 +25,13 @@ Poll for the completion of an asynchronous request using its correlation value:
 ```cpp
 kmipkit::PollRequest req{};
 req.asynchronous_correlation_value = correlation_value;
-auto res = client.poll(req);
-std::cout << "Returned " << res.fields.size() << " payload field(s)\n";
+// The answer is that of the operation polled, a Create here.
+auto created = kmipkit::CreateResponse::from_poll(client.poll(req));
+std::cout << "Created " << created.unique_identifier.text << '\n';
 ```
+
+`from_poll`, which every response has (from 1.4.0 on), reads the answer as
+that of the operation polled. `fields` of the `PollResponse` has the same, as items.
 
 ## Advanced example
 

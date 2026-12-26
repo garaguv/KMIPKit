@@ -74,7 +74,7 @@ In `KmipKit.Verify/`:
 | `Local.cs`, `Ec.cs`, `Der.cs` | Cryptography on this side | `local.rs` |
 | `Report.cs` | The report | `report.rs` |
 | `Checks/Operations.cs` | One check or more for every operation | `checks/operations.rs` |
-| `Checks/Messages.cs` | Batches and the Asynchronous Indicator | `checks/messages.rs` |
+| `Checks/Messages.cs` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks/messages.rs` |
 | `Checks/Connection.cs` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks/connection.rs` |
 | `Checks/Objects.cs` | Object types, key formats, transparent keys | `checks/objects.rs` |
 | `Checks/Algorithms.cs` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks/algorithms.rs` |

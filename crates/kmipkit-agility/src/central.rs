@@ -74,7 +74,8 @@ pub const DEFAULT_HANDSHAKES: usize = 64;
 
 /// How many of those may come from one address, unless told otherwise
 /// ([`CentralBuilder::handshakes_per_address`]): one machine cannot take
-/// them all.
+/// them all. Of IPv6, one address is its network of 64 bits, since a machine
+/// may use any address of its own.
 pub const DEFAULT_HANDSHAKES_PER_ADDRESS: usize = 8;
 
 /// How long a TLS handshake may take, all told, unless told otherwise
@@ -252,6 +253,15 @@ struct Entry {
     listened: bool,
     /// When it connected, or, once it ended, when it ended.
     since: i64,
+}
+
+/// What the handshakes of a machine are counted by: its IPv4 address, or its
+/// network of 64 bits of IPv6, where it may have any address it wants.
+fn counted_by(address: SocketAddr) -> IpAddr {
+    match address.ip().to_canonical() {
+        IpAddr::V6(ip) => IpAddr::V6((ip.to_bits() >> 64 << 64).into()),
+        ip => ip,
+    }
 }
 
 /// The TLS handshakes under way: in all, and from each address.
@@ -856,7 +866,8 @@ impl CentralBuilder {
     }
 
     /// How often the folder is read ([`DEFAULT_EVERY`] by default; at
-    /// least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL)).
+    /// least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL), which is what
+    /// zero is: not the default, as in the C library).
     pub fn every(mut self, interval: Duration) -> CentralBuilder {
         self.every = interval.max(crate::SHORTEST_INTERVAL);
         self
@@ -866,7 +877,8 @@ impl CentralBuilder {
     /// there (*Query*), when nothing else was sent to it ([`DEFAULT_PING`]
     /// by default). Keep it well under the time the stores' clients wait
     /// for a request (their timeout, 30 seconds by default): a store that
-    /// hears nothing for longer opens its connection again.
+    /// hears nothing for longer opens its connection again. Zero is
+    /// [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL), and not the default.
     pub fn ping_every(mut self, interval: Duration) -> CentralBuilder {
         self.ping = interval.max(crate::SHORTEST_INTERVAL);
         self
@@ -904,7 +916,8 @@ impl CentralBuilder {
     }
 
     /// How many TLS handshakes are made at once ([`DEFAULT_HANDSHAKES`] by
-    /// default, at least 1), each on a thread of its own, for at most the
+    /// default, at least 1: zero is that, and not the default), each on a
+    /// thread of its own, for at most the
     /// [`handshake_timeout`](CentralBuilder::handshake_timeout). A
     /// connection past it is closed at once.
     pub fn handshakes(mut self, handshakes: usize) -> CentralBuilder {
@@ -913,7 +926,8 @@ impl CentralBuilder {
     }
 
     /// How many of those may come from one address
-    /// ([`DEFAULT_HANDSHAKES_PER_ADDRESS`] by default, at least 1).
+    /// ([`DEFAULT_HANDSHAKES_PER_ADDRESS`] by default, at least 1: zero is
+    /// that, and not the default).
     pub fn handshakes_per_address(mut self, handshakes: usize) -> CentralBuilder {
         self.handshakes_per_address = handshakes.max(1);
         self
@@ -928,7 +942,8 @@ impl CentralBuilder {
     }
 
     /// How many connections are kept open at once
-    /// ([`DEFAULT_MAX_CONNECTIONS`] by default, at least 1): past it, new
+    /// ([`DEFAULT_MAX_CONNECTIONS`] by default, at least 1: zero is that, and
+    /// not the default): past it, new
     /// ones wait to be accepted until one ends. Each program that listens
     /// keeps two open; the system's limit of open files must allow them
     /// (`ulimit -n` on Linux and macOS).
@@ -1314,7 +1329,7 @@ impl State {
     fn start_handshake(&self, address: Option<SocketAddr>) -> bool {
         let (all, per_address) = self.handshakes;
         let mut handshaking = lock(&self.handshaking);
-        let from = address.map(|address| address.ip());
+        let from = address.map(counted_by);
         let here = from.map_or(0, |ip| {
             handshaking.by_address.get(&ip).copied().unwrap_or(0)
         });
@@ -1331,7 +1346,7 @@ impl State {
     fn end_handshake(&self, address: Option<SocketAddr>) {
         let mut handshaking = lock(&self.handshaking);
         handshaking.all = handshaking.all.saturating_sub(1);
-        if let Some(ip) = address.map(|address| address.ip())
+        if let Some(ip) = address.map(counted_by)
             && let Some(count) = handshaking.by_address.get_mut(&ip)
         {
             *count -= 1;
@@ -2474,6 +2489,18 @@ mod tests {
     use super::*;
 
     /// Every binding reads this text: its names and its words are the format.
+    #[test]
+    fn a_machine_is_counted_once_whatever_address_it_uses() {
+        let by = |address: &str| counted_by(address.parse().unwrap());
+        assert_eq!(
+            by("[2001:db8:1:2::1]:1"),
+            by("[2001:db8:1:2:ffff:ffff:ffff:ffff]:2")
+        );
+        assert_ne!(by("[2001:db8:1:2::1]:1"), by("[2001:db8:1:3::1]:1"));
+        assert_eq!(by("[::ffff:192.0.2.1]:1"), by("192.0.2.1:2"));
+        assert_ne!(by("192.0.2.1:1"), by("192.0.2.2:1"));
+    }
+
     #[test]
     fn a_client_report_as_json() {
         let delivery = |policy: &str, answer| Delivery {

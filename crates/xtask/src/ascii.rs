@@ -55,11 +55,17 @@ const DATA: [&str; 3] = [
 ];
 
 /// Files whose literals are not looked at, and why.
-const EXEMPT: [(&str, &str); 1] = [(
-    "crates/kmipkit/src/profiles/generated.rs",
-    "the notes of the profiles cite the specification by section: data a program asks for, in \
-     no message and no line of the logs",
-)];
+const EXEMPT: [(&str, &str); 2] = [
+    (
+        "crates/kmipkit/src/profiles/generated.rs",
+        "the notes of the profiles cite the specification by section: data a program asks for, in \
+         no message and no line of the logs",
+    ),
+    (
+        "crates/kmipkit-ffi/src/samples.rs",
+        "values for the tests alone, some with a letter that is not ASCII on purpose",
+    ),
+];
 
 /// Characters the code looks for or puts in the words of others, not in
 /// its own: the file, the literal and why. One that is no longer there has

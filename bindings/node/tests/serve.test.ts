@@ -9,7 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { closing, Server } from './server.ts';
 import * as k from '../src/index.ts';
-import { lib } from '../src/native.ts';
+import { lib, off } from '../src/native.ts';
 
 const { Client, Listener, Tag, Version } = k;
 
@@ -111,6 +111,68 @@ test('a transport of the program, straight into a handler', async () => {
   assert.equal(closed, 1);
 });
 
+test('a transport in each encoding, with its TLS, limits and the requests of the server', async () => {
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const tlsDetails = { version: 'TLSv1.3', cipherSuite: null, group: 'X25519MLKEM768' };
+  const rewritten = (from: k.Encoding, message: Buffer, to: k.Encoding) =>
+    k.Item.decode(message, from).encode(to);
+  for (const [encoding, first] of [
+    [k.Encoding.TTLV, 0x42],
+    [k.Encoding.JSON, 0x7b],
+    [k.Encoding.XML, 0x3c],
+  ] as const) {
+    let last: Buffer = Buffer.alloc(0);
+    const carried: k.Transport = {
+      encoding,
+      tlsDetails,
+      async exchange(request) {
+        last = request;
+        const ttlv = rewritten(encoding, request, k.Encoding.TTLV);
+        const { response } = await k.respond({}, ttlv);
+        return rewritten(k.Encoding.TTLV, response, encoding);
+      },
+    };
+    const pool = closing(await k.AsyncPool.over(carried, Version.V2_1));
+    await pool.send(query);
+    assert.equal(last[0], first);
+    assert.deepEqual(pool.tlsDetails(), tlsDetails);
+
+    const plain = closing(await Client.over(carried, Version.V2_1));
+    assert.deepEqual(await plain.tlsDetails(), tlsDetails);
+    // One that says no more can do neither.
+    await assert.rejects(plain.send(query, { exchangeTimeoutMs: 1000 }), k.ConfigurationError);
+    await assert.rejects(plain.serve({}), k.ConfigurationError);
+
+    const limits: number[] = [];
+    let toCome = 2;
+    const replies: Buffer[] = [];
+    const whole: k.Transport = {
+      ...carried,
+      limitNextExchange: (timeoutMs) => limits.push(timeoutMs) > 0,
+      // What the client sent last, as if the server sent it; then, the end.
+      receive: () => (toCome-- > 0 ? last : null),
+      reply(response) {
+        if (toCome < 0) throw new Error('the tunnel is down');
+        replies.push(rewritten(encoding, response, k.Encoding.TTLV));
+      },
+    };
+    const client = closing(await Client.over(whole, Version.V2_1));
+    await client.send(query, { exchangeTimeoutMs: 1500 });
+    await client.send(query, { exchangeTimeoutMs: -1 });
+    assert.deepEqual(limits, [1500, -1]);
+    assert.equal(await client.serve({}), k.ServeEnd.CLOSED);
+    assert.equal(replies.length, 2);
+
+    const broken = { ...whole, receive: () => last };
+    const failing = closing(await Client.over(broken, Version.V2_1));
+    await assert.rejects(failing.serve({}), (error) => {
+      assert.ok(error instanceof k.ConnectionFailure, String(error));
+      assert.match(error.message, /the tunnel is down/);
+      return true;
+    });
+  }
+});
+
 test('a transport that fails, or answers something else', async () => {
   const cases: [(request: Buffer) => unknown, RegExp][] = [
     [() => Promise.reject(new Error('the tunnel is down')), /the tunnel is down/],
@@ -176,8 +238,150 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   assert.equal(asked, 1);
   // Aborted before, it is not given to the pool; and a client has nothing to stop.
   await assert.rejects(pool.locate({ call: { signal: underWay.signal } }), { name: 'AbortError' });
+  const query = new k.DiscoverVersionsRequest();
+  for (const check of ['validateRequest', 'previewRequest'] as const) {
+    await pool[check](query, { signal: new AbortController().signal });
+    await assert.rejects(pool[check](query, { signal: underWay.signal }), { name: 'AbortError' });
+    await assert.rejects(pool[check](query, { signal: 'stop' as never }), TypeError);
+  }
+  // Before anything else is looked at: also in a pool that is closed.
+  const shut = await k.AsyncPool.over({ exchange: () => new Uint8Array() }, Version.V2_1);
+  await shut.close();
+  for (const ended of [
+    shut.sendBatch(batchOfOne(), { signal: underWay.signal }),
+    shut.detectProfile({ signal: underWay.signal }),
+  ]) {
+    await assert.rejects(ended, { name: 'AbortError' });
+  }
   const client = closing(await Client.connect(server.options()));
   await assert.rejects(client.locate({ call: { signal: waiting.signal } }), /exchangeTimeoutMs/);
+});
+
+test('a signal stops a request whatever else it is told', { timeout: 30_000 }, async () => {
+  let asked = 0;
+  const pool = closing(
+    await k.AsyncPool.over(
+      {
+        exchange: () => {
+          asked += 1;
+          return new Promise(() => {});
+        },
+      },
+      Version.V2_1,
+    ),
+  );
+  const last = new AbortController();
+  const underWay = pool.discoverVersions({ call: { signal: last.signal } });
+  while (asked === 0) await sleep(5);
+  // One may still count for a moment after its promise was settled.
+  const alone = async () => {
+    while (pool.inFlight > 1) await sleep(1);
+  };
+  // Another listener lets nobody else hear of it.
+  const stop = new AbortController();
+  stop.signal.addEventListener('abort', (event) => event.stopImmediatePropagation());
+  const waiting = pool.locate({ call: { signal: stop.signal } });
+  stop.abort();
+  await assert.rejects(waiting, { name: 'AbortError' });
+  await alone();
+  // What is read of the call aborts it: nothing is given to the library.
+  const inside = new AbortController();
+  const call = {
+    signal: inside.signal,
+    get exchangeTimeoutMs() {
+      inside.abort();
+      return 1000;
+    },
+  };
+  const late = pool.locate({ call });
+  assert.equal(pool.inFlight, 1);
+  await assert.rejects(late, { name: 'AbortError' });
+  // The same for an operation of a vendor.
+  const vendor = new AbortController();
+  vendor.signal.addEventListener('abort', (event) => event.stopImmediatePropagation());
+  const sent = pool.sendOperation(0x80000001, [], {
+    signal: vendor.signal,
+    get exchangeTimeoutMs() {
+      vendor.abort();
+      return 1000;
+    },
+  });
+  assert.equal(pool.inFlight, 1);
+  await assert.rejects(sent, { name: 'AbortError' });
+  const stopped = new AbortController();
+  const vendors = pool.sendOperation(0x80000001, [], { signal: stopped.signal });
+  assert.equal(pool.inFlight, 2);
+  stopped.abort();
+  await assert.rejects(vendors, { name: 'AbortError' });
+  await alone();
+  // Nor if nobody can listen to the signal: it would free what the library calls.
+  const deaf = new AbortController();
+  Object.defineProperty(deaf.signal, 'addEventListener', {
+    value: () => {
+      throw new Error('nobody listens');
+    },
+  });
+  const unheard = pool.locate({ call: { signal: deaf.signal } });
+  assert.equal(pool.inFlight, 1);
+  await assert.rejects(unheard, /nobody listens/);
+  last.abort();
+  await assert.rejects(underWay, { name: 'AbortError' });
+  assert.equal(asked, 1);
+});
+
+test('a request that failed before it was cancelled says why', async () => {
+  const pool = closing(await k.AsyncPool.connect(server.options(), 1));
+  const stop = new AbortController();
+  const failing = pool.get('there-is-no-such-key', { call: { signal: stop.signal } });
+  // The answer arrives while JavaScript does something else.
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+  stop.abort();
+  await assert.rejects(failing, (error) => {
+    assert.ok(error instanceof k.ServerError, String(error));
+    assert.equal(error.resultReason, k.ResultReason.ITEM_NOT_FOUND);
+    return true;
+  });
+});
+
+test('the settings of a call are read the same with a signal', async () => {
+  class Checked {
+    signal?: AbortSignal;
+    get identifierCheck() {
+      return k.IdentifierCheck.MATCH;
+    }
+  }
+  const options = server.options({
+    port: server.otherIdentifier,
+    versions: [Version.V2_1],
+    identifierCheck: k.IdentifierCheck.OFF,
+  });
+  const pool = closing(await k.AsyncPool.connect(options, 1));
+  const { uniqueIdentifier } = await pool.createAesKey(256);
+  const id = String(uniqueIdentifier);
+  assert.equal((await pool.get(id)).uniqueIdentifier, `${id}-other`);
+  const [plain, signalled] = [new Checked(), new Checked()];
+  signalled.signal = new AbortController().signal;
+  for (const call of [plain, signalled]) {
+    await assert.rejects(pool.get(id, { call }), k.InvalidResponse);
+  }
+});
+
+test('a handshake that does not start frees its connection', async () => {
+  const listener = closing(await Listener.bind(listening()));
+  const socket = connect(listener.port, '127.0.0.1');
+  await once(socket, 'connect');
+  const incoming = await listener.incoming();
+  const calls = off() as { kmip_incoming_handshake: unknown };
+  const real = calls.kmip_incoming_handshake;
+  calls.kmip_incoming_handshake = () => Promise.reject(new Error('no more threads'));
+  try {
+    await assert.rejects(incoming.handshake(), /no more threads/);
+  } finally {
+    calls.kmip_incoming_handshake = real;
+  }
+  // Closed by the library: the other side sees the end.
+  socket.resume();
+  await once(socket, 'close', { signal: AbortSignal.timeout(10_000) });
 });
 
 const batchOfOne = () => {
@@ -222,12 +426,16 @@ test('a silent server holds no other: the handshakes are apart', async () => {
     server.options({ port: listener.port, versions: [Version.V2_1] }),
   );
   const second = await listener.incoming();
+  assert.equal(second.closed, false);
   const connection = closing(await second.handshake());
+  assert.equal(second.closed, true);
   closing(await connecting);
   assert.equal(connection.peer, second.peer);
   second.close();
   await assert.rejects(second.handshake(), k.StateError);
+  assert.equal(first.closed, false);
   first.close();
+  assert.equal(first.closed, true);
   await assert.rejects(first.handshake(), k.StateError);
   silent.destroy();
 });
@@ -283,4 +491,73 @@ test('an accept gives up when told, and the listener is still good', async () =>
   await assert.rejects(listener.accept(), k.TimeoutFailure);
   await assert.rejects(Listener.bind(listening({ cipherList: 'nonsense' })), k.ConfigurationError);
   await assert.rejects(Listener.bind({ ...listening(), nope: 1 } as never), /nope/);
+});
+
+test('the size of a message', () => {
+  const header = Buffer.from('42007b010000001042', 'hex');
+  assert.equal(k.messageLength(header), 24);
+  assert.equal(k.messageLength(header, 24), 24);
+  assert.throws(() => k.messageLength(header, 23), k.KmipError);
+  assert.throws(() => k.messageLength(header.subarray(0, 7)), k.KmipError);
+  header[3] = 2; // no structure
+  assert.throws(() => k.messageLength(header), k.KmipError);
+});
+
+test('the message extensions of the server', async () => {
+  const extension = (vendor: string, critical: boolean) =>
+    k.Item.structure(
+      Tag.MESSAGE_EXTENSION,
+      k.Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+      k.Item.boolean(Tag.CRITICALITY_INDICATOR, critical),
+      k.Item.structure(Tag.VENDOR_EXTENSION, k.Item.text(Tag.COMMENT, 'ticket')),
+    );
+  // The answer to a Discover Versions with an extension of "acme" and one of `vendor`.
+  const answered = async (handler: k.Handler, vendor: string, critical: boolean) => {
+    const request = k.Item.structure(
+      Tag.REQUEST_MESSAGE,
+      k.Item.structure(
+        Tag.REQUEST_HEADER,
+        k.Item.protocolVersion(Version.V2_1),
+        k.Item.integer(Tag.BATCH_COUNT, 1),
+      ),
+      k.Item.structure(
+        Tag.BATCH_ITEM,
+        k.Item.enumeration(Tag.OPERATION, k.Operation.DISCOVER_VERSIONS),
+        k.Item.structure(Tag.REQUEST_PAYLOAD),
+        extension('acme', true),
+        extension(vendor, critical),
+      ),
+    ).encode();
+    const { response } = await k.respond(handler, request);
+    const item = k.Item.decode(response).child(Tag.BATCH_ITEM)!;
+    return {
+      reason: item.child(Tag.RESULT_REASON)?.getEnumeration(),
+      extensions: item.children(Tag.MESSAGE_EXTENSION).map(String),
+    };
+  };
+  const asked: unknown[] = [];
+  const acme: k.Handler = {
+    async onMessageExtension(operation, extension, version) {
+      asked.push([operation, version]);
+      await sleep(1);
+      const vendor = extension.vendorIdentification;
+      if (vendor === 'broken') throw new Error('a secret of the program');
+      if (vendor !== 'acme') throw new k.Refusal(k.ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+      return extension;
+    },
+  };
+  assert.deepEqual(await answered(acme, 'other', false), {
+    reason: undefined,
+    extensions: [String(extension('acme', true))],
+  });
+  assert.deepEqual(asked, Array(2).fill([k.Operation.DISCOVER_VERSIONS, Version.V2_1]));
+  // One it does not understand and is critical refuses the message; so does a failure.
+  const unknown = { reason: k.ResultReason.UNKNOWN_MESSAGE_EXTENSION, extensions: [] };
+  assert.deepEqual(await answered(acme, 'other', true), unknown);
+  assert.deepEqual(await answered(acme, 'broken', false), {
+    reason: k.ResultReason.GENERAL_FAILURE,
+    extensions: [],
+  });
+  // Without the function none is understood, and that of "acme" is critical.
+  assert.deepEqual(await answered({}, 'other', false), unknown);
 });

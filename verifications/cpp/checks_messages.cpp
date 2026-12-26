@@ -337,6 +337,22 @@ void batches(Session& s) {
         undo);
 }
 
+// ---- The size of the answer
+
+void maximum_response_size(Session& s) {
+    QueryRequest request{};
+    request.query_functions = {QueryFunction::QueryOperations};
+    CallOptions call{};
+    call.header_fields.emplace().maximum_response_size = 64;
+    Client& client = s.client();
+    const auto found = answer_of([&] { return client.send(request, call); });
+    if (found.error && found.error->result_reason() == ResultReason::ResponseTooLarge) {
+        return;
+    }
+    response_of(s, "Query", found);
+    ensure(false, "the server answered with more bytes than the Maximum Response Size of the request");
+}
+
 // ---- The Asynchronous Indicator
 
 void asynchronous_create(Session& s, AsynchronousIndicator indicator) {
@@ -393,4 +409,9 @@ void checks_messages(session* raw) {
     Session s(raw);
     batches(s);
     asynchronous(s);
+    s.check(
+        AREA, "Maximum Response Size", "on a Query",
+        "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
+        "it must be refused with Response Too Large",
+        maximum_response_size);
 }

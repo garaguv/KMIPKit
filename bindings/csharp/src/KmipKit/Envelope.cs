@@ -54,7 +54,8 @@ public sealed unsafe class Envelope : IDisposable
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
         KmipException.Check(Native.kmip_envelope_new(arena.WriteText(key, "key"), outPtr, errPtr), errPtr);
-        _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope");
+        // A callback of a call (a stream, a function of the client) may use the envelope shared, as that call does.
+        _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope", nests: true);
     }
 
     // Null if the constructor failed.
@@ -62,6 +63,12 @@ public sealed unsafe class Envelope : IDisposable
 
     private Envelope Set(Func<nint, MarshalArena, nint, uint> setting)
     {
+        // It would wait for the call it is in.
+        if (_lock.IsInCallHere)
+        {
+            throw new InvalidOperationException(
+                "the envelope is in a call on this thread: a callback cannot change its settings");
+        }
         _settings.EnterWriteLock();
         try
         {
@@ -143,10 +150,23 @@ public sealed unsafe class Envelope : IDisposable
     public void ClearDataKeys()
     {
         Library.Require("kmip_envelope_clear_data_keys", "kmipkit_c 1.3.0");
+        Shared(() => Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error)));
+    }
+
+    /// <summary>
+    /// What <paramref name="body"/> gives, with the envelope shared. A callback of a call on this thread has it shared
+    /// already: asking again would fail, or wait for a setting that waits for that call.
+    /// </summary>
+    private T Shared<T>(Func<T> body)
+    {
+        if (_lock.IsInCallHere)
+        {
+            return body();
+        }
         _settings.EnterReadLock();
         try
         {
-            Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error));
+            return body();
         }
         finally
         {
@@ -164,19 +184,11 @@ public sealed unsafe class Envelope : IDisposable
     internal T Call<T>(Client client, Func<nint, nint, MarshalArena, nint, T> body)
     {
         ArgumentNullException.ThrowIfNull(client);
-        _settings.EnterReadLock();
-        try
+        return Shared(() => _lock.Use(envelope => client.WithHandle(handle =>
         {
-            return _lock.Use(envelope => client.WithHandle(handle =>
-            {
-                using var arena = new MarshalArena();
-                return body(envelope, handle, arena, arena.AllocPointer());
-            }));
-        }
-        finally
-        {
-            _settings.ExitReadLock();
-        }
+            using var arena = new MarshalArena();
+            return body(envelope, handle, arena, arena.AllocPointer());
+        })));
     }
 
     internal static byte[] TakeBuffer(KmipBuffer* buffer, bool wipe)
@@ -198,7 +210,7 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>Seals <paramref name="data"/>, bound to <paramref name="context"/>, with one <em>Encrypt</em>.</summary>
     /// <param name="client">The client, its own or one of a pool.</param>
     /// <param name="data">The data.</param>
-    /// <param name="context">Bytes of the caller's, not stored, needed to open.</param>
+    /// <param name="context">Bytes of the caller's, not stored, needed to open. Empty, or null, is no context.</param>
     /// <returns>The sealed data.</returns>
     public byte[] Seal(Client client, ReadOnlySpan<byte> data, ReadOnlySpan<byte> context)
     {
@@ -218,6 +230,14 @@ public sealed unsafe class Envelope : IDisposable
                 return TakeBuffer(buffer, wipe: false);
             });
         }
+    }
+
+    /// <inheritdoc cref="Seal(Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null: what is missing is not empty.</exception>
+    public byte[] Seal(Client client, byte[] data, ReadOnlySpan<byte> context)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Seal(client, data.AsSpan(), context);
     }
 
     /// <summary>
@@ -246,6 +266,14 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
+    /// <inheritdoc cref="Open(Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
+    public byte[] Open(Client client, byte[] sealedData, ReadOnlySpan<byte> context)
+    {
+        ArgumentNullException.ThrowIfNull(sealedData);
+        return Open(client, sealedData.AsSpan(), context);
+    }
+
     /// <summary>
     /// The same sealed data for the KMS key <paramref name="newKey"/>: only its key part changes, the data is copied,
     /// and the context is not needed. Its key must be one this envelope accepts.
@@ -270,6 +298,14 @@ public sealed unsafe class Envelope : IDisposable
                 return TakeBuffer(buffer, wipe: false);
             });
         }
+    }
+
+    /// <inheritdoc cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
+    public byte[] Rewrap(Client client, byte[] sealedData, string newKey)
+    {
+        ArgumentNullException.ThrowIfNull(sealedData);
+        return Rewrap(client, sealedData.AsSpan(), newKey);
     }
 
     /// <summary>Seals what <paramref name="input"/> gives until its end to <paramref name="output"/>, a segment at a
@@ -401,7 +437,7 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    /// <summary><see cref="Rewrap"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
+    /// <summary><see cref="Rewrap(Client, ReadOnlySpan{byte}, string)"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
     /// which may be the source: whole or not at all.</summary>
     public void RewrapFile(Client client, string source, string target, string newKey)
     {
@@ -458,6 +494,14 @@ public sealed unsafe class Envelope : IDisposable
                 Native.kmip_rewrap_report_free(report);
             }
         });
+    }
+
+    /// <inheritdoc cref="Info(ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedData"/> is null: what is missing is not empty.</exception>
+    public static SealedInfo Info(byte[] sealedData)
+    {
+        ArgumentNullException.ThrowIfNull(sealedData);
+        return Info(sealedData.AsSpan());
     }
 
     /// <summary>What <paramref name="sealedData"/> says of itself, without the KMS.</summary>

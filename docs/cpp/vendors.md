@@ -22,6 +22,7 @@ auto certified = client.certify(public_key).attribute(subject.to_item()).send();
 Cosmian KMS reads this structure among the attributes of *Certify*, and nowhere
 else. An item a vendor reads next to the fields of a request goes in
 `CallOptions::extensions` ([requests](requests.md#more-than-the-fields-a-call)).
+In a batch, `batch.extensions(receipt, {item})` gives them to one request.
 
 Register a vendor extension table on an open connection with
 `client.add_vendor(Vendor::of("cosmian"))` (or on `ClientOptions::vendors`).
@@ -44,6 +45,30 @@ auto read = client.get_attributes(key).custom_attribute("example", "tier").send(
 client.delete_attribute(
     key, kmipkit::Structures::custom_attribute_reference("example", "tier")).send();
 ```
+
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client::send_operation` (or `AsyncPool::send_operation` and
+`send_operation_then`). What comes back is the *Response Payload* as the server
+sent it:
+
+```cpp
+// 0x80000001 stands for the number the vendor documents.
+const kmipkit::Item answer = client.send_operation(
+    0x80000001u, {kmipkit::Item::text(kmipkit::Tag::Comment, "hello")});
+if (const kmipkit::Item* comment = answer.child(kmipkit::Tag::Comment)) {
+    std::cout << comment->as_text().value_or("") << '\n';
+}
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `ErrorKind::InvalidRequest` and nothing is sent:
+an operation of KMIP has its own request. In a batch it is
+`Batch::add_operation`, whose answer `BatchResults::get` gives. From 1.4.0 on.
 
 ## Runtime vendor lookup
 

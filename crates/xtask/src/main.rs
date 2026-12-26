@@ -68,6 +68,7 @@ use std::{env, fs};
 
 mod abi;
 mod ascii;
+mod attributes;
 mod branches;
 mod changelog;
 mod codegen;
@@ -92,6 +93,7 @@ mod profiles;
 mod python;
 mod python_c;
 mod release;
+mod samples;
 mod server_pages;
 mod site;
 mod supply_chain;

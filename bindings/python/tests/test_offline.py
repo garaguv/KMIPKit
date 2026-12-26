@@ -15,6 +15,7 @@ import pytest
 
 import kmipkit
 from kmipkit import Attributes, Id, Item, Naming, Options, _ffi, _library, constants, operations
+from kmipkit._convert import _STRUCTURES
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -112,6 +113,14 @@ def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         with pytest.raises(NotImplementedError, match=r"1\.2\.0"):
             kmipkit.Listener(kmipkit.ListenerOptions(address="127.0.0.1:0", **given))
+    # Nor does it send every request without the credentials of the options.
+    credential = Item.structure(
+        Tag.CREDENTIAL,
+        Item.enumeration(Tag.CREDENTIAL_TYPE, constants.CredentialType.DEVICE),
+        Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042")),
+    )
+    with pytest.raises(NotImplementedError, match=r"Options\.credentials.*1\.4\.0"):
+        kmipkit.Client(Options(host="localhost", credentials=[credential]))
     assert _library.has_async()
 
 
@@ -281,6 +290,19 @@ def test_items_are_built_and_read() -> None:
         length.add(Item.integer(Tag.TAG_LENGTH, 1))
 
 
+def test_what_is_nested_too_deep_is_not_added() -> None:
+    deepest = Item.structure(Tag.ATTRIBUTE_VALUE)
+    for _ in range(63):
+        deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
+    assert Item.decode(deepest.encode()) == deepest
+    for _ in range(64):  # as deep as what is read; a message has less
+        deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
+    with pytest.raises(kmipkit.KmipLibraryError, match="deeper than 64 levels"):
+        deepest.encode()
+    with pytest.raises(ValueError, match="nested too deep"):
+        Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
+
+
 def test_every_type_of_item() -> None:
     assert Item.long_integer(Tag.USAGE_LIMITS_TOTAL, 1 << 40).get_long_integer() == 1 << 40
     assert Item.big_integer(Tag.MODULUS, 65537).get_bytes() == b"\x01\x00\x01"
@@ -330,6 +352,14 @@ def test_an_item_is_read_within_limits(encoding: Encoding) -> None:
         Item.decode(encoded, encoding, max_depth=1)
     with pytest.raises(ValueError):
         Item.decode(encoded, encoding, max_depth=-1)
+    # Limits of 0 are the default ones, and no limits, none for TTLV.
+    large = Item.bytes(Tag.DATA, bytes(2**24)).encode(encoding)
+    with pytest.raises(kmipkit.KmipError):
+        Item.decode(large, encoding, max_message_size=0)
+    with pytest.raises(kmipkit.KmipError):
+        Item.decode(large, encoding, max_depth=0)
+    if encoding == Encoding.TTLV:
+        assert len(Item.decode(large).get_bytes() or b"") == 2**24
 
 
 def test_an_item_is_described_with_the_names_of_a_vendor() -> None:
@@ -405,7 +435,9 @@ def test_attributes() -> None:
 
 
 def test_the_generated_operations_cover_the_abi() -> None:
-    requests = {name for name in dir(_ffi) if name.endswith("_request")}
+    # Two are structures of KMIP: Asynchronous Request and Certificate Request.
+    types = {each._C.__name__ for each in _STRUCTURES.values()}
+    requests = {name for name in dir(_ffi) if name.endswith("_request")} - types
     assert len(operations.REQUESTS) == len(requests)
     for number, request in operations.REQUESTS.items():
         assert number == request.OPERATION
@@ -609,6 +641,13 @@ def test_an_item_prints_its_value() -> None:
         repr(Item.integer(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage))
         == "<Item CryptographicUsageMask=Encrypt|Decrypt>"
     )
+    # The highest bit makes the Integer negative.
+    high = "CryptographicUsageMask=Sign|0x80000000"
+    masked = Attributes().add_cryptographic_usage_mask(0x80000001)
+    assert repr(masked) == f"<Attributes {high}>"
+    assert [repr(item) for item in masked] == [f"<Item {high}>"]
+    length = Attributes().add_integer(Tag.CRYPTOGRAPHIC_LENGTH, -1)
+    assert repr(length) == "<Attributes CryptographicLength=-1>"
     assert repr(Item.text(Tag.UNIQUE_IDENTIFIER, "k-1")) == "<Item UniqueIdentifier='k-1'>"
     assert repr(Item.text(Tag.PASSWORD, "hunter2")) == "<Item Password=(hidden)>"
     key = Item.bytes(Tag.KEY_MATERIAL, b"top secret")

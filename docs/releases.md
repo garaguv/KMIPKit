@@ -126,6 +126,31 @@ Which KMIP versions a release speaks is not in its number. It is here:
 |---|---|
 | Every package, every release up to 1.3.0 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
 
+### What waits for a major version
+
+What the interface has that is a trap, and that cannot be changed while a
+documented program may rely on it. The last column is what to write from today:
+it is right before and after the change.
+
+| Today | In the next MAJOR | Languages | Write |
+|---|---|---|---|
+| `TransferOptions.Only` of `nil` moves everything the client can see | `nil` and an empty list are the same: nothing | Go | `OnlyThese: true` whenever there is a list |
+| An empty `ca_pem`, `certificate_pem`, `key_pem` or `pkcs12` is one not set | An empty one is an error | C++ | The path of the file, or a check that what was read is not empty |
+| An empty byte string of `CryptographicParameters` (`p_source`, `context_string`, `input_key_material`, `random`) is one not set, also in what `from_item` reads | An empty one is sent, and one not set is `std::nullopt` | C++ | The item itself, by tag, where an empty one matters |
+| A receipt of another batch gives the result in the same place | It is an error | Go | Each receipt with the results of its own batch |
+| `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
+| `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
+| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | A new batch for each sending |
+| A request is read when the batch is sent | It is read when it is added | Python, Go, Node.js | A request object of its own for each `add` |
+| `clientCorrelationValue` is ignored by a `kmipkit_c` older than 1.2.0 | It is an error | Java, C#, C++, Python, Go | Use the library that comes with the package, or look at its version |
+| `Guard.SignDual` and `Guard.VerifyDual` of crypto-agility take nil data, and a nil signature, as no bytes | It is an error | Go | `[]byte{}` for no bytes, and a look at the error of what gave the data |
+| An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |
+| `Mode` and `Tag` of a closed `Guard` give what it had | They give `ErrClosed` | Go | A look at them before `Close` |
+| No identifier (`None`, `null`, `ID{}`) in a shortcut, or no data in Python and Node.js, leaves the field out, with a warning: in a batch the server takes the object of the request before | It is an error, as in the others | Python, Node.js, Go | The placeholder (`Id.placeholder()`, `PlaceholderID`), and empty bytes for no data |
+| A list or a structure that refused something (`kmip_attributes_add_*` or `kmip_item_add` gave `false`) is sent without it; the logs warn | The call that uses it is an error | C | A look at the answer of each, and another list or structure where one was `false` |
+| Zero in `every`, `ping_every`, `handshakes`, `handshakes_per_address`, `max_connections` and `page_size` of crypto-agility is the smallest value | It is the default, as in the others (of a store, `every` is then never) | Rust | Nothing, for the default: the method is not called |
+| A negative time turns the reuse of data keys, or their cache, off | It is an error, as in the others | Go | Zero |
+
 ## The ABI of the C library
 
 The C library has, besides its version, the number of its **binary
@@ -148,7 +173,10 @@ misbehave with the newer library:
 | KMIP's numbers (`kmipkit_constants.h`), the `static inline` functions | Not part of it |
 
 A program of ABI *N* runs with a library of ABI *N* that is **the release
-its header came from or newer**. An older library of the same ABI may not
+its header came from or newer**. On a 32-bit system, which the library is
+not released for, only with the library of the same release
+([why](platforms.md#what-is-not-tested)). An older library of the same ABI
+may not
 have a function the program calls (the loader says so). A field of a request
 or of options that it does not know, and that the program set, it refuses
 with `KMIP_STATUS_INVALID_ARGUMENT` from `kmipkit_c` 1.2.0 and
@@ -407,8 +435,8 @@ a prebuilt library has to take it from somewhere:
 
 | | OpenSSL | Why | What it costs |
 |---|---|---|---|
-| Linux archives, of `c`, `c-agility`, `probe` and `cli` | The system's, `libssl.so.3`, linked dynamically | What every library of a Linux system does: the distribution's security updates apply at once, and its FIPS provider and configuration are used. | The system must have OpenSSL 3 (all those in the table above do). |
-| macOS and Windows archives, of `c`, `c-agility`, `probe` and `cli` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c`, `kmipkit-probe` and `kmipkit-cli` (a PATCH, built with the fixed `openssl-src`). No FIPS provider. |
+| Linux archives, of `c`, `c-agility`, `probe` and `cli` | The system's, `libssl.so.3`, linked dynamically | What every library of a Linux system does: the distribution's security updates apply at once, and its configuration is used, the FIPS provider among it ([what that covers](fips.md)). | The system must have OpenSSL 3 (all those in the table above do). |
+| macOS and Windows archives, of `c`, `c-agility`, `probe` and `cli` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c`, `kmipkit-probe` and `kmipkit-cli` (a PATCH, built with the fixed `openssl-src`). No FIPS provider comes inside. |
 | Terraform provider, from 1.3.0 on, every platform | Built in | A provider is one file, and Terraform's own image has no OpenSSL. | As above, for the provider. It does not find the system's authorities by itself: `ca` says which. |
 | Image for Kubernetes, from 1.3.0 on | Built in | The image has one file and no system. | As above, for the image. |
 | PKCS#11 module, from 1.3.0 on, every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself ([decision 0055](decisions/0055-pkcs11-module.md)). | As above, for the module. Without `ca` it does not find the system's authorities. |

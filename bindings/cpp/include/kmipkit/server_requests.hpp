@@ -11,6 +11,7 @@
 
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/operations.hpp"
+#include "kmipkit/generated/types.hpp"
 #include "kmipkit/options.hpp"
 
 struct kmip_incoming;
@@ -59,6 +60,17 @@ struct Handler {
     /// Told the version of KMIP of each message of the server, before the functions above are
     /// called for its requests.
     std::function<void(Version)> on_message{};
+
+    /// Called for each Message Extension, what a vendor adds to a request, before any request of
+    /// the message is performed: with the operation of the request, the extension and the version
+    /// of KMIP of the message. Returns the Message Extension to put in the response, or none. One it does
+    /// not understand is a `Refusal` with `ResultReason::UnknownMessageExtension`: the extension is
+    /// ignored, or the whole message refused if it is critical, as KMIP asks. Any other `Refusal`
+    /// refuses the whole message, of which nothing is performed. Without this function none is
+    /// understood. From 1.4.0 on: with an older kmipkit_c, serving throws a `LibraryError`.
+    std::function<std::optional<types::MessageExtension>(
+        spec::Operation, const types::MessageExtension&, Version)>
+        on_message_extension{};
 };
 
 /// An accepted TLS/HTTPS connection from a KMIP server sending requests to the client.
@@ -114,6 +126,12 @@ public:
     /// `LibraryError`. Throws `TlsError` if the server is not accepted, or not in time.
     [[nodiscard]] Connection handshake();
 
+    /// Closes the connection, if its handshake was not made; nothing otherwise.
+    void close() noexcept { handle_.reset(); }
+
+    /// Whether its handshake can still be made: not once it was made, or this was closed.
+    [[nodiscard]] bool is_open() const noexcept { return static_cast<bool>(handle_); }
+
 private:
     friend class Listener;
     struct Free {
@@ -155,9 +173,9 @@ public:
     /// in a thread of the connection's own, so that a slow one holds no other. From 1.4.0 on.
     [[nodiscard]] Incoming incoming() const;
 
-    /// Interrupts any blocked `accept()`, waits for it to return (it throws
-    /// `ListenerClosedError`) and releases the port. Every `accept()` after it throws the
-    /// same. Closing twice does nothing. Throws `LibraryError` if this thread is accepting.
+    /// Interrupts any blocked `accept()` or `incoming()`, waits for it to return (it throws
+    /// `ListenerClosedError`) and releases the port. Every `accept()` or `incoming()` after it
+    /// throws the same. Closing twice does nothing. Throws `LibraryError` if this thread is accepting.
     void close();
 
 private:
@@ -179,5 +197,12 @@ struct RespondResult {
 /// messages on its own.
 [[nodiscard]] RespondResult respond(
     const Handler& handler, std::span<const std::uint8_t> request_bytes);
+
+/// The size in bytes, header included, of the TTLV message that starts with `header`, its first 8
+/// bytes or more: for a `CustomTransport` that reads its messages from a stream. Throws if they do
+/// not start a KMIP message, or if it is larger than `max_message_size` (0: 16 MiB). From 1.4.0
+/// on: with an older kmipkit_c it throws a `LibraryError`.
+[[nodiscard]] std::size_t message_length(
+    std::span<const std::uint8_t> header, std::size_t max_message_size = 0);
 
 } // namespace kmipkit

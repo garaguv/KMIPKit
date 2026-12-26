@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import {
   Client,
   CryptographicAlgorithm,
+  GetAttributesRequest,
   Item,
   KmipError,
   Operation,
@@ -151,6 +152,19 @@ test('what cannot be renewed is said', async () => {
   await assert.rejects(renewCertificate(client, web, { public_key: 'x' } as never), TypeError);
 });
 
+test('a renewal that is stopped has one problem, and not one for each thing not read', async () => {
+  const client = await connect();
+  const { uniqueIdentifier: old } = await named(client, 'web');
+  const stop = new AbortController();
+  const through = new Between(client, (request) => {
+    if (through.sent.includes(Operation.RE_CERTIFY) && request instanceof GetAttributesRequest) {
+      stop.abort();
+    }
+  });
+  const { problems } = await renewCertificate(through.client, old, { signal: stop.signal });
+  assert.equal(problems.length, 1, JSON.stringify(problems));
+});
+
 test('what fails after the Re-certify loses nothing', async () => {
   const client = await connect();
   const { uniqueIdentifier: old } = await named(client, 'web');
@@ -177,6 +191,12 @@ test(
       ['kmip_agility_certificates_start', 'certificates({}, 1)', '1.2.0'],
       ['kmip_agility_renewal_start', "renewCertificate({}, 'certificate')", '1.2.0'],
       ['kmip_agility_inventory_start', 'inventory({})', '1.3.0'],
+      [
+        'kmip_agility_policy_recipe',
+        "Policy.fromYaml('format: 1\\nname: a\\nserial: 1').recipe('b')",
+        '1.3.0',
+      ],
+      ['kmip_agility_central_clients', 'CentralServer.start({ caPem: Buffer.of(1) })', '1.3.0'],
     ] as const) {
       without(process.env['KMIPKIT_AGILITY_LIBRARY']!, name, (file) => {
         // In a process of its own, where no library is loaded.
@@ -187,7 +207,7 @@ test(
           encoding: 'utf8',
         });
         assert.match(said, /^ERR_KMIP_LIBRARY_TOO_OLD the library kmipkit_agility_c is older /);
-        assert.ok(said.includes(`needs ${needs} or later`), said);
+        assert.ok(said.includes(` ${needs} or later`), said);
       });
     }
   },

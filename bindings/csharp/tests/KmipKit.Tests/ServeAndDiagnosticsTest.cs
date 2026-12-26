@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -16,6 +17,8 @@ namespace KmipKit.Tests;
 
 public sealed class ServeAndDiagnosticsTest
 {
+    static ServeAndDiagnosticsTest() => TestServer.EnsureLibraryLoaded();
+
     [Fact]
     public async Task ListenerAcceptTimeoutAndDisposeInterruptWork()
     {
@@ -627,5 +630,59 @@ public sealed class ServeAndDiagnosticsTest
             Kmip.DisableLogging();
             Assert.False(Upcalls.IsRegistered(first));
         }
+    }
+
+    private static Item Extension(string vendor, bool critical) =>
+        Item.Structure(Tag.MessageExtension,
+            Item.Text(Tag.VendorIdentification, vendor),
+            Item.Bool(Tag.CriticalityIndicator, critical),
+            Item.Structure(Tag.VendorExtension, Item.Text(Tag.Comment, "ticket")));
+
+    /// <summary>The answer to a Discover Versions with an extension of "acme" and one of the vendor.</summary>
+    private static Item Extended(Handler handler, string vendor, bool critical)
+    {
+        byte[] request = Item.Structure(Tag.RequestMessage,
+            Item.Structure(Tag.RequestHeader,
+                Item.Structure(Tag.ProtocolVersion,
+                    Item.Integer(Tag.ProtocolVersionMajor, 2), Item.Integer(Tag.ProtocolVersionMinor, 1)),
+                Item.Integer(Tag.BatchCount, 1)),
+            Item.Structure(Tag.BatchItem,
+                Item.Enumeration(Tag.Operation, Operation.DiscoverVersions),
+                Item.Structure(Tag.RequestPayload),
+                Extension("acme", true),
+                Extension(vendor, critical))).Encode(Encoding.Ttlv);
+        return Item.Decode(Encoding.Ttlv, Kmip.Respond(handler, request).Bytes).Child(Tag.BatchItem)!;
+    }
+
+    private static void AssertRefused(uint reason, Item answer)
+    {
+        Assert.Equal(reason, answer.Child(Tag.ResultReason)!.EnumerationValue);
+        Assert.Empty(answer.ChildrenWith(Tag.MessageExtension));
+    }
+
+    [Fact]
+    public void MessageExtensionsOfTheServer()
+    {
+        var asked = new List<(uint, KmipVersion)>();
+        var acme = new Handler().OnMessageExtension((operation, extension, version) =>
+        {
+            asked.Add((operation, version));
+            return extension.VendorIdentification switch
+            {
+                "acme" => extension,
+                "broken" => throw new InvalidOperationException("a secret of the program"),
+                _ => throw new KmipRefusal(ResultReason.UnknownMessageExtension),
+            };
+        });
+        Item answer = Extended(acme, "other", false);
+        Assert.Equal(
+            [(Operation.DiscoverVersions, KmipVersion.V2_1), (Operation.DiscoverVersions, KmipVersion.V2_1)], asked);
+        Assert.Null(answer.Child(Tag.ResultReason));
+        Assert.Equal([Extension("acme", true)], answer.ChildrenWith(Tag.MessageExtension));
+        // One it does not understand and is critical refuses the message; so does a failure.
+        AssertRefused(ResultReason.UnknownMessageExtension, Extended(acme, "other", true));
+        AssertRefused(ResultReason.GeneralFailure, Extended(acme, "broken", false));
+        // Without the function none is understood, and that of "acme" is critical.
+        AssertRefused(ResultReason.UnknownMessageExtension, Extended(new Handler(), "other", false));
     }
 }

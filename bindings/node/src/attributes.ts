@@ -9,6 +9,7 @@ import { Item, shown, tagOf, takeText } from './item.ts';
 import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
 import { lib } from './native.ts';
+import { StandardAttributes } from './standard_attributes.ts';
 import { bytes, flag, kindOf, long, number, text } from './values.ts';
 
 /**
@@ -22,13 +23,14 @@ import { bytes, flag, kindOf, long, number, text } from './values.ts';
  * It is memory of the library, freed some time after it is no longer used;
  * `dispose()`, or `using`, frees it at once.
  */
-export class Attributes {
+export class Attributes extends StandardAttributes {
   readonly #owned: Owned;
   /** The indexes of what `addRaw` added: a copy of the list keeps them so. */
   readonly #asTheyAre = new Set<number>();
 
   /** An empty list, or one with copies of `items` (added with `addItem`). */
   constructor(...items: Item[]) {
+    super();
     const handle = lib().kmip_attributes_new();
     if (handle === null) throw new Error('no memory for a list of attributes');
     this.#owned = new Owned(
@@ -70,8 +72,8 @@ export class Attributes {
     this.dispose();
   }
 
-  #added(tag: number, added: boolean): this {
-    if (!added) throw new RangeError(`0x${tag.toString(16).padStart(6, '0')} is not a tag`);
+  #added(tag: number, added: boolean, why = 'is not a tag'): this {
+    if (!added) throw new RangeError(`0x${tag.toString(16).padStart(6, '0')} ${why}`);
     return this;
   }
 
@@ -162,7 +164,8 @@ export class Attributes {
    * a vendor's attribute...) or a value built with `Item`. */
   addItem(item: Item): this {
     const given = itemOf(item);
-    return this.#added(given.tag, lib().kmip_attributes_add_item(this.handle, given.copied()));
+    const added = lib().kmip_attributes_add_item(this.handle, given.copied());
+    return this.#added(given.tag, added, 'is nested too deep');
   }
 
   /** An attribute sent as it is (a copy of it): the library does not check it against the
@@ -170,7 +173,8 @@ export class Attributes {
    * testing servers. */
   addRaw(item: Item): this {
     const given = itemOf(item);
-    this.#added(given.tag, lib().kmip_attributes_add_raw(this.handle, given.copied()));
+    const added = lib().kmip_attributes_add_raw(this.handle, given.copied());
+    this.#added(given.tag, added, 'is nested too deep');
     this.#asTheyAre.add(this.length - 1);
     return this;
   }
@@ -233,7 +237,7 @@ export class Attributes {
 
   /** The attributes with their values, as people read them: `<Attributes Name='k',
    * State=PreActive>`. What may be secret is hidden, as `Item` hides it. */
-  toString(): string {
+  override toString(): string {
     const all = [...this].map(shown).join(', ');
     return all === '' ? '<Attributes>' : `<Attributes ${all}>`;
   }

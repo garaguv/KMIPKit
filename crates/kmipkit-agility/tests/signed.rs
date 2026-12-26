@@ -2,6 +2,8 @@
 //! and a store that asks for signatures.
 
 mod common;
+#[path = "../../kmipkit/tests/fips/mod.rs"]
+mod fips;
 
 use std::path::Path;
 
@@ -285,7 +287,9 @@ fn signatures_with_a_digest_made_by_the_openssl_command_line_are_accepted() {
         Policy::from_signed_yaml(&text, &[trusted]).unwrap();
     }
     // SM2 is taken as a key; its signatures name their digest (sm3:).
-    TrustedKey::from_pem(&fixture("sm2.pub")).unwrap();
+    if !fips::refuses("a key of SM2") {
+        TrustedKey::from_pem(&fixture("sm2.pub")).unwrap();
+    }
 }
 
 #[test]
@@ -293,6 +297,9 @@ fn keys_that_do_not_verify_are_refused_when_given() {
     if let Some(result) = newer_key("ml-kem-768.pub") {
         let error = result.unwrap_err();
         assert!(error.contains("does not verify signatures"), "{error}");
+    }
+    if fips::refuses("a key of X25519") {
+        return;
     }
     let x25519 = PKey::generate_x25519().unwrap();
     let error = TrustedKey::from_pem(&x25519.public_key_to_pem().unwrap()).unwrap_err();
@@ -333,6 +340,9 @@ fn signing_keeps_crlf_and_drops_blank_lines_and_an_old_signature() {
 /// digests that prove nothing today.
 #[test]
 fn a_weak_digest_is_not_taken_though_its_key_signed() {
+    if fips::refuses("a signature with MD5") {
+        return;
+    }
     let key = PKey::from_rsa(openssl::rsa::Rsa::generate(2048).unwrap()).unwrap();
     let signing = SigningKey::from_pem(&key.private_key_to_pem_pkcs8().unwrap()).unwrap();
     let trusted = [TrustedKey::from_pem(&key.public_key_to_pem().unwrap()).unwrap()];

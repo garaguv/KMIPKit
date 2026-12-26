@@ -369,6 +369,7 @@ pub(super) fn file(
         ("kmip_incoming_handshake", "Incoming.Handshake"),
         ("kmip_incoming_free", "Incoming.Close"),
         ("kmip_error_get_values", "Error.Values"),
+        ("kmip_message_length", "MessageLength"),
         ("kmip_vendor_tag_count", "VendorTags"),
         ("kmip_vendor_tag_at", "VendorTags"),
         ("kmip_vendor_value_count", "VendorValues"),
@@ -378,7 +379,7 @@ pub(super) fn file(
     }
     // What TLS agreed on is read all at once.
     table.insert(
-        "kmip_async_pool_copy_tls_detail".into(),
+        "kmip_async_pool_copy_tls_details".into(),
         "AsyncPool.TLSDetails".into(),
     );
     table.insert("kmip_async_pool_cancel".into(), "Pending.Cancel".into());

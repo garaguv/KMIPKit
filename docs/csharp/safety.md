@@ -23,7 +23,7 @@ native side is KMIPKit's Rust library and the OpenSSL it links to.
 
 ## Closing
 
-Eight types own native handles and implement `IDisposable` (`AsyncPool` also
+Nine types own native handles and implement `IDisposable` (`AsyncPool` also
 implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 
 | `Dispose()` of | Does | Waits for |
@@ -40,9 +40,9 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 | `BlindIndex` | Frees the index and erases its key. | The calls running with it. |
 
 `KmipRsa` and `KmipECDsa` are `IDisposable` as every `RSA` and `ECDsa`:
-`Dispose()` frees their copy of the public key, and leaves the pool open. They
-and a `JwsKey`, which has no `Dispose()`, also have a native handle, with nothing
-secret in it: the garbage collector frees it.
+`Dispose()` frees their copy of the public key, and leaves the pool open. They,
+and a `KmipEd25519` and a `JwsKey`, which have no `Dispose()`, also have a native
+handle, with nothing secret in it: the garbage collector frees it.
 
 How `HandleLock` guards every handle:
 
@@ -56,9 +56,10 @@ How `HandleLock` guards every handle:
   native handle is freed. A `Batch` does not hold its `Client` or `AsyncPool`:
   sending it once they are closed throws `ObjectDisposedException`. A
   `Connection` does not need its `Listener`.
-- **Finalizer safety net:** all eight types define finalizers calling
-  `HandleLock.FreeFromFinalizer()` so leaked handles are still freed by GC,
-  a `Pool` after the clients it lent. They are freed on the `ThreadPool`, where
+- **Finalizer safety net:** all nine types define finalizers, so leaked handles
+  are still freed by GC, a `Pool` after the clients it lent. An `Incoming`, which
+  calls nothing of the program, is freed by its finalizer; the others
+  (`HandleLock.FreeFromFinalizer()`) are freed on the `ThreadPool`, where
   the `Dispose()` of a transport is then called: that never blocks the GC
   finalizer thread. A trace, a request hook or a transport that refers to its own
   `Client` or pool does not keep it alive. Always dispose explicitly rather than
@@ -103,8 +104,9 @@ Safety guarantees on every upcall:
   [change the pool](concurrency.md#changing-the-asynchronous-pool) or send a
   request, but not wait for an answer.
 - **No managed exception crosses into C:** every `[UnmanagedCallersOnly]`
-  trampoline runs inside `Upcalls.Guarded(...)`. Trace, progress, and log
-  exceptions are swallowed; what a request hook throws refuses the request, with
+  trampoline runs inside `Upcalls.Guarded(...)`. Progress and log
+  exceptions are swallowed; those of a trace are written to
+  `System.Diagnostics.Trace`; what a request hook throws refuses the request, with
   what it threw as the reason; what `ITransport.Exchange` or
   `IAsyncTransport.ExchangeAsync` throws, or the task of the latter fails with,
   fails the call with `KmipLibraryException`; what a stream of an `Envelope`

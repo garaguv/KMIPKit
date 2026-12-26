@@ -419,24 +419,27 @@ class Item:
         encoding: int = Encoding.TTLV,
         naming: Naming | None = None,
         *,
-        max_message_size: int = 0,
-        max_depth: int = 0,
+        max_message_size: int | None = None,
+        max_depth: int | None = None,
     ) -> Item:
         """Reads an item from TTLV, or from the text of JSON or XML.
 
         For data the program does not trust, `max_message_size` is the most
         bytes read, in the three encodings, and `max_depth` the deepest
         nesting (at most 128): what is beyond either raises `KmipError`, as
-        anything else that cannot be read. 0, the default of both: TTLV of
-        any size and JSON and XML up to 16 MiB, nested up to 64 levels; with
-        only one of them set, the other is 16 MiB or 64 levels. Both are from
-        1.4.0 on: with an older kmipkit_c, setting one raises
-        `NotImplementedError`."""
+        anything else that cannot be read. With one of them set, the other,
+        or 0, is 16 MiB or 64 levels. With none: TTLV of any size and JSON
+        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on:
+        with an older kmipkit_c, setting one raises `NotImplementedError`."""
         encoding = number(encoding, c_uint32, "the encoding")
-        limits = (
-            number(max_message_size, c_size_t, "max_message_size"),
-            number(max_depth, c_size_t, "max_depth"),
-        )
+        limits = None
+        if max_message_size is not None or max_depth is not None:
+            size = 0 if max_message_size is None else max_message_size
+            depth = 0 if max_depth is None else max_depth
+            limits = (
+                number(size, c_size_t, "max_message_size"),
+                number(depth, c_size_t, "max_depth"),
+            )
         keep: list[Any] = []
         names = None if naming is None else naming._c(keep)
         item: Item = _call_with_bytes(
@@ -456,7 +459,9 @@ class Item:
             with self._lock:
                 added = _lib().kmip_item_add(self._handle, copy)
             if not added:
-                raise ValueError(f"cannot add to {self!r}: it is not a structure")
+                raise ValueError(
+                    f"cannot add to {self!r}: it is not a structure, or the item is nested too deep"
+                )
         return self
 
     def clone(self) -> Item:
@@ -741,7 +746,7 @@ def _shown(item: Item) -> str:
         return f"{head}={text!r}"
     bits = item.get_integer()
     if bits is not None:
-        mask = mask_describe(item.tag, bits)
+        mask = mask_describe(item.tag, bits & 0xFFFFFFFF)
         if mask:
             return f"{head}={mask.replace(' | ', '|')}"
     return f"{head}={value}"
@@ -872,9 +877,9 @@ class VendorEntry:
     value: int
     name: str
     wire_name: str | None
-    item_type: ItemType | None
+    item_type: ItemType | int | None
     enumeration: str | None
-    tags: tuple[Tag, ...]
+    tags: tuple[Tag | int, ...]
     since: str
     introduced: bool
     until: str | None
@@ -884,19 +889,27 @@ def _said(text: bytes | None) -> str | None:
     return None if text is None else text.decode("utf-8")
 
 
-def _vendor_entries(product: str, count: Any, at: Any) -> list[VendorEntry]:
-    of = _text(product)
+def _known(kind: Any, number: int) -> Any:
+    """`number` as one of `kind`, or the number itself: a newer library may
+    have a tag or a type this package has no name for."""
+    try:
+        return kind(number)
+    except ValueError:
+        return number
+
+
+def _vendor_entries(found: list[Any]) -> list[VendorEntry]:
     entries = []
-    for index in range(count(of)):
-        entry = at(of, index).contents
+    for one in found:
+        entry = one.contents
         entries.append(
             VendorEntry(
                 value=entry.value,
                 name=_said(entry.name) or "",
                 wire_name=_said(entry.wire_name),
-                item_type=ItemType(entry.item_type) if entry.item_type else None,
+                item_type=_known(ItemType, entry.item_type) if entry.item_type else None,
                 enumeration=_said(entry.enumeration),
-                tags=tuple(Tag(entry.tags.items[n]) for n in range(entry.tags.count)),
+                tags=tuple(_known(Tag, entry.tags.items[n]) for n in range(entry.tags.count)),
                 since=_said(entry.since) or "",
                 introduced=entry.introduced,
                 until=_said(entry.until),
@@ -909,7 +922,10 @@ def vendor_tags(product: str) -> list[VendorEntry]:
     """Every tag a vendor's product adds to KMIP; empty if the product is not
     known. From 1.4.0 on: `NotImplementedError` with an older kmipkit_c."""
     c = _library.lib_since("1.4.0")
-    return _vendor_entries(product, c.kmip_vendor_tag_count, c.kmip_vendor_tag_at)
+    of = _text(product)
+    return _vendor_entries(
+        [c.kmip_vendor_tag_at(of, index) for index in range(c.kmip_vendor_tag_count(of))]
+    )
 
 
 def vendor_values(product: str) -> list[VendorEntry]:
@@ -917,7 +933,10 @@ def vendor_values(product: str) -> list[VendorEntry]:
     if the product is not known. From 1.4.0 on: `NotImplementedError` with an
     older kmipkit_c."""
     c = _library.lib_since("1.4.0")
-    return _vendor_entries(product, c.kmip_vendor_value_count, c.kmip_vendor_value_at)
+    of = _text(product)
+    return _vendor_entries(
+        [c.kmip_vendor_value_at(of, index) for index in range(c.kmip_vendor_value_count(of))]
+    )
 
 
 def vendor_tag(product: str, name: str) -> int:
@@ -959,13 +978,14 @@ def decode_memory(
     length: int,
     encoding: int = Encoding.TTLV,
     names: Any = None,
-    limits: tuple[int, int] = (0, 0),
+    limits: tuple[int, int] | None = None,
 ) -> Item:
     """Reads an item from memory of C, which is not copied into Python.
-    `limits` are the most bytes and the deepest nesting, 0 for the default."""
+    `limits` are the most bytes and the deepest nesting, 0 for the default of
+    each; without them, TTLV of any size."""
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
-        if limits != (0, 0):
+        if limits is not None:
             status = _library.lib_since("1.4.0").kmip_item_decode_with(
                 encoding,
                 given,

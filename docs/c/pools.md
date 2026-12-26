@@ -81,7 +81,7 @@ a pool of 4 connections
 | `kmip_pool_size` | How many connections the pool may have. |
 | `kmip_pool_idle` | How many are open and not in use. |
 | `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
-| `kmip_pool_free` | Closes the pool. Every client it lent must have been freed first. |
+| `kmip_pool_free` | Closes the pool. Every client it lent must have been freed first: a call of one of them is not waited for. |
 
 - The pool itself can be used by every thread at once. A client taken
   from it is, like any client, for one thread at a time.
@@ -231,9 +231,8 @@ The pool can be used by every thread at once. More requests than
 connections is fine: the ones that do not have a connection yet wait for
 one inside the pool, without blocking the caller.
 
-There is no way to cancel a request that was given to the pool, and no
-way to be told from another event loop (a file descriptor to poll): the
-completion function is the only notification. A program with its own
+There is no way to be told from another event loop (a file descriptor to
+poll): the completion function is the only notification. A program with its own
 event loop has the function wake it up.
 
 ### Cancelling a request
@@ -245,15 +244,19 @@ one alone. It returns 0 if they had all been answered.
 - The completion function is still called once, on the pool's thread, soon
   after; it is what says that `user` can be freed. Its status is
   `KMIP_STATUS_CANCELLED`, unless the answer arrived first.
-- A request that was waiting for a connection was not sent, and
-  `kmip_error_nothing_was_sent` says so. The connection of one already sent is
-  closed, and the next request opens another. **The server may have done it all
+- A request that was waiting for a connection, or whose request hook was being
+  asked, is not sent, and `kmip_error_nothing_was_sent` says so. The connection
+  of one already sent is closed before its completion function is called, and
+  the next request opens another. **The server may have done it all
   the same**, or be doing it: cancelling undoes nothing there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)).
 - A batch and a `kmip_async_retire` are cancelled the same way; the requests
-  that a retire had not sent yet are not sent.
+  that a retire had not sent yet are not sent, nor is its hook asked about them.
+- A connection with nothing under way stays in the pool: that of a request its
+  hook cancelled, or of a retire between two of its requests. So does a
+  transport of your own.
 - Never give the `user` of a request whose function has returned: a new request
   may have the same address.
 
@@ -353,6 +356,7 @@ static kmip_status pool_over(struct tunnel *tunnel, kmip_async_pool **pool, kmip
 | An answer that never comes | The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free. |
 | `close` | Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null. |
 | `user` | Must stay valid until `close` has been called. A reply still not given does not need it. |
+| `encoding`, `tls_version`, `tls_cipher_suite`, `tls_group` | As in [`kmip_transport`](connecting.md#custom-transports): messages in JSON or XML, and what `kmip_async_pool_copy_tls_details` says. From 1.4.0 on. |
 | The version | With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one). |
 
 The pool cannot open the transport again. After `close`, every later request

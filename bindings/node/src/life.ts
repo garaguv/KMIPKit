@@ -55,6 +55,11 @@ export class Owned {
     return this.#handle;
   }
 
+  /** Whether it was taken or freed. */
+  get gone(): boolean {
+    return this.#handle === null;
+  }
+
   /** The handle, which is of whoever takes it from now on. */
   take(): Pointer {
     const handle = this.handle;
@@ -186,15 +191,20 @@ export class Life {
   }
 }
 
+/** The words of every language for a trace that throws. */
+export const TRACE = 'a trace failed; the call goes on';
+
 /** Runs a function of the program that the library only tells something: nothing waits for it, so it
- * may use what called it. What it throws is a warning of the process, and goes no further. */
+ * may use what called it. What it throws is a warning of the process, and goes no further. `what` is
+ * its name, or, for one every language has (a trace), the whole of the words they share. */
 export function tell<A extends unknown[]>(
   what: string,
   body: (...given: A) => unknown,
   ...given: A
 ) {
   const failed = (error: unknown) => {
-    process.emitWarning(`${what} failed: ${reasonOf(error)}`, {
+    const said = what.includes(' failed') ? what : `${what} failed`;
+    process.emitWarning(`${said}: ${reasonOf(error)}`, {
       type: 'KmipkitWarning',
       detail: error instanceof Error ? (error.stack ?? '') : '',
     });

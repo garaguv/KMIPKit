@@ -115,7 +115,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
 
 A recipe no policy in force has, or one of a deprecated policy, is an
 `AgilityError` with `REFUSED`, before anything is sent. To send the request
-another way (in a batch, through a pool), `keyRequest` gives it:
+another way (in a batch, with other options), `keyRequest` gives it:
 
 ```ts
 import { CreateRequest } from 'kmipkit';
@@ -236,7 +236,39 @@ const cyclonedx16 = inventory.cbom().includes('"specVersion": "1.6"');
 console.log(`the CBOM is CycloneDX 1.6: ${String(cyclonedx16)}`);
 ```
 
-These methods take a `Client`, which a `Pool` lends, and not an `AsyncPool`.
+### With an AsyncPool, and stopping a task
+
+These methods and `createKey`, [`inventory`](#what-is-in-the-kms-without-policies)
+without policies, [`certificates` and `renewCertificate`](#certificates-that-expire-and-their-renewal)
+and [`policy.check`](#whether-a-kms-can-make-the-keys) take a `Client`, one that a
+`Pool` lends or, from 1.4.0 on, an `AsyncPool`, in the same argument. They give,
+and fail with, the same. Through an `AsyncPool` a task keeps no thread while it
+waits, its requests take whichever connection is free, one after the other, and
+the hook of the pool sees each.
+
+From 1.4.0 on, all but `policy.check` take the `signal` of an `AbortController`,
+which stops them: in their options, or in an object as last argument.
+
+```ts
+import type { AsyncPool } from 'kmipkit';
+import type { Guard } from 'kmipkit-agility';
+
+async function rotateOver(pool: AsyncPool, guard: Guard): Promise<string> {
+  const signal = AbortSignal.timeout(30_000);
+  const rotated = await guard.rotate(pool, 'orders-dek', 'orders', null, { signal });
+  for (const { kind, message } of rotated.problems) console.warn(kind, message);
+  return rotated.created.uniqueIdentifier;
+}
+```
+
+Once it is aborted nothing more is sent, and the task fails with the `reason` of
+the signal. What only reads, encrypts, signs or verifies does not wait for the
+request under way in an `AsyncPool`; with a `Client`, which nothing interrupts, it
+does. `createKey`, `rotate`, `rotateIfDue`, `migrate` and `renewCertificate` wait
+for it with both, within its [time limit](settings.md): its answer may be the identifier of a new
+key. If the server had made the key, or the certificate, they do not fail: they
+give it, with what was left to do in its `problems`. If it is that request that
+fails, they fail with its error: the server may have made it.
 
 ## Certificates that expire, and their renewal
 
@@ -246,8 +278,8 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500). |
-| `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request, an array of `Item`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
+| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
+| `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`; from 1.4.0 on, `signatureAlgorithm` (its name in OpenSSL), `keyAlgorithm` (that of its public key, its name in KMIP) and `keyLength` (of an RSA, a DSA or an EC key). What is not known is `null`. |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal. |
 
@@ -578,9 +610,9 @@ after it.
 
 ## With an asynchronous pool
 
-`createKey` takes a client, so with an `AsyncPool` the program asks the guard
-for the request (`keyRequest`) and sends it through the pool. The hook is in
-the options of the pool: every connection asks the same guard
+`createKey` takes an `AsyncPool` as it takes a client, and so do
+[the other tasks](#with-an-asyncpool-and-stopping-a-task). The hook is in the
+options of the pool: every connection asks the same guard
 ([`policy-async.ts`](../../bindings/node-agility/examples/policy-async.ts)):
 
 <!-- node-example: bindings/node-agility/examples/policy-async.ts#pool -->
@@ -595,26 +627,14 @@ try {
 }
 ```
 
-<!-- node-example: bindings/node-agility/examples/policy-async.ts#create -->
-```ts
-/** Makes the key the recipe says, with the request the guard writes: what `guard.createKey` does on a
- * client, on a pool. */
-async function createKey(
-  pool: AsyncPool,
-  guard: Guard,
-  recipe: string,
-  name: string,
-): Promise<string> {
-  const request = guard.keyRequest(recipe, name, pool.version);
-  if (!(request instanceof CreateRequest)) throw new Error(`${recipe} is the recipe of a pair`);
-  return String((await pool.send(request)).uniqueIdentifier);
-}
-```
-
 <!-- node-example: bindings/node-agility/examples/policy-async.ts#async -->
 ```ts
 async function example(pool: AsyncPool, guard: Guard): Promise<void> {
-  const key = await createKey(pool, guard, 'payments-dek', uniqueName('async-dek'));
+  const { uniqueIdentifier: key } = await guard.createKey(
+    pool,
+    'payments-dek',
+    uniqueName('async-dek'),
+  );
   console.log(`made ${key} as the recipe payments-dek says`);
   try {
     // Another request, on any connection of the pool: the same policy refuses a
@@ -888,8 +908,11 @@ its serials in a file (`rememberSerials`).
 The [central server](../agility/central-server.md) serves the policies of its
 folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
-published. It **keeps the process running** until `close()`. It has `address`,
-`port`, `refresh()` (the names of the policies with a new version), `status()`
+published. It **keeps the process running** until `close()`; one started in a
+worker (`node:worker_threads`) ends with it. It has `address`,
+`port`, `refresh()` (the names of the policies with a new version), `policies()`
+(a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
+its version; from 1.4.0 on), `status()`
 (its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
@@ -1086,8 +1109,8 @@ a *Query* is sent to the KMS, and the policy is not applied.
 
 | Item | What it is |
 |---|---|
-| `policy.check(client)` | Checks the server of `client`: a `KmsReport`. The *Query* passes the client's hook, as any other request. |
-| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. |
+| `policy.check(client)` | Checks the server of `client`, a `Client` or, from 1.4.0 on, an `AsyncPool`: a `KmsReport`. The *Query* passes its hook, as any other request. |
+| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself, with a `signal` for example: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. |
 | `store.checkWith(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The store connects for each check. A program that registers none answers that it has none. |
 | `central.check(policy, cn, waitMs)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `waitMs` (an hour at most; 0 does not wait). A `CheckAnswer` for each, and for each program it knows that is not connected. |
 | `checkWithServer(state, policy, cn, waitMs)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do). `FAILED`, and why, if the policy is not valid or no server answers. |

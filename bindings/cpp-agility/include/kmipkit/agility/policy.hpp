@@ -3,12 +3,15 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <future>
 #include <memory>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include <kmipkit/async_pool.hpp>
 #include <kmipkit/client.hpp>
 #include <kmipkit/generated/constants.hpp>
 #include <kmipkit/item.hpp>
@@ -120,13 +123,18 @@ public:
     /// cannot be read.
     [[nodiscard]] KmsReport check(Client& client) const;
 
+    /// `check` over the connections of `pool`, without blocking a thread: what the other gives, or
+    /// throws, is in the future. From 1.4.0 on.
+    [[nodiscard]] std::future<KmsReport> check_async(
+        AsyncPool& pool, std::stop_token stop = {}) const;
+
     /// What `check_answer` reads of a *Query*. From 1.3.0 on.
     static constexpr std::array kCheckAsks{
         spec::QueryFunction::QueryOperations, spec::QueryFunction::QueryObjects,
         spec::QueryFunction::QueryServerInformation};
 
     /// The report of `check` from the answer of a server to a *Query* of `kCheckAsks` that the
-    /// program sent itself, with an asynchronous pool for example: nothing is sent. `answer` is its
+    /// program sent itself: nothing is sent. `answer` is its
     /// payload, as `send_raw` of a client or of a pool gives it, and `version` that of KMIP it was
     /// asked over. Throws `AgilityError` if it cannot be read. From 1.3.0 on.
     [[nodiscard]] KmsReport check_answer(const Item& answer, Version version) const;

@@ -23,7 +23,7 @@ A function that the library calls (trace, request hook, transport, handler) cann
 close the client or connection it runs under: that would wait for itself, so it
 throws `LibraryError`. So does closing the `Pool` of that client, or waiting in its
 `get()`. Destroying an object from there is allowed. The functions of
-an `AsyncPool` (trace, request hook, `AsyncTransport`) may use the pool
+an `AsyncPool` (trace, `TraceContext`, request hook, `AsyncTransport`) may use the pool
 ([change it](concurrency.md#changing-the-asynchronous-pool), send a request), but not
 close it nor another `AsyncPool`, nor wait for an answer; nor may a logger close one,
 since it may run on the pool's thread. Any other function, such as a trace of a
@@ -58,12 +58,13 @@ compiled `.cpp` translation units, preventing macro leakage into user code.
 
 Exceptions thrown from C++ callbacks passed across the FFI boundary
 (`Handler`, `TraceCallback`, `RequestHook`, `LogCallback`, `CustomTransport`,
-`AsyncTransport`) are caught
+`AsyncTransport`, and the two functions given to `AsyncPool::send_then`, `AsyncPool::send_raw_then` or
+`Batch::send_async_then`) are caught
 before crossing back into C: `Refusal` exceptions in `Handler` turn into the
 corresponding KMIP refusal, and what a request hook throws refuses the request,
 with its `what()` as the reason; what a transport throws fails the exchange, with its
 `what()` in the message; any other exception of a `Handler` is
-[logged on this side](server-requests.md#configuring-a-handler); any other exception is redacted to a generic error
+[logged on this side](server-requests.md#configuring-a-handler), and so is what a trace or a function given for an answer throws; any other exception is redacted to a generic error
 so internal details are never leaked and undefined behavior never occurs across
 `extern "C"`.
 

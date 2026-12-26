@@ -10,10 +10,11 @@ use openssl::ec::PointConversionForm;
 use openssl::ecdsa::EcdsaSig;
 use openssl::error::ErrorStack;
 use openssl::pkey::{PKey, Public};
+use zeroize::Zeroizing;
 
 use super::file::Address;
 use crate::memory::{Mechanism, Output, Parameter, Rv};
-use crate::module::Module;
+use crate::module::{Module, append};
 use crate::operation::{Job, Operation};
 use crate::process::OPENSSL;
 use crate::token::{self, Object};
@@ -40,6 +41,8 @@ pub enum Value {
 pub enum Setting<'a> {
     Number(i64),
     Text(&'a str),
+    /// In a type that no setting here is read in.
+    Other,
 }
 
 /// The module of the provider, made when it is first used, and again in a child
@@ -302,7 +305,7 @@ pub struct Signing {
     /// The hash of the mask, if it was said.
     mask: Option<Hash>,
     /// What came in parts.
-    message: Vec<u8>,
+    message: Zeroizing<Vec<u8>>,
 }
 
 /// `RSA_PKCS1_PADDING` and `RSA_PKCS1_PSS_PADDING`.
@@ -317,7 +320,7 @@ impl Default for Signing {
             pss: false,
             salt: None,
             mask: None,
-            message: Vec::new(),
+            message: Zeroizing::default(),
         }
     }
 }
@@ -351,7 +354,7 @@ impl Signing {
                 Ok(length) => self.salt = Some(length),
                 Err(_) => return false,
             },
-            ("digest" | "mgf1-digest" | "pad-mode", _) => return false,
+            ("digest" | "mgf1-digest" | "pad-mode" | "saltlen", _) => return false,
             _ => {}
         }
         true
@@ -361,7 +364,7 @@ impl Signing {
     pub fn add(&mut self, part: &[u8]) -> bool {
         let fits = self.message.len().saturating_add(part.len()) <= crate::operation::MOST;
         if fits {
-            self.message.extend_from_slice(part);
+            append(&mut self.message, part);
         }
         fits
     }
@@ -398,6 +401,10 @@ mod tests {
             ("mgf1-digest", Setting::Text("SHA1"), false),
             ("digest", Setting::Text("MD5"), false),
             ("digest", Setting::Number(1), false),
+            ("mgf1-digest", Setting::Other, false),
+            ("pad-mode", Setting::Other, false),
+            ("saltlen", Setting::Other, false),
+            ("properties", Setting::Other, true),
             // As the `properties` of a hash, which choose nothing here.
             ("properties", Setting::Text(""), true),
         ] {
@@ -412,7 +419,9 @@ mod tests {
         let mut signing = Signing::new(None).unwrap();
         assert!(signing.add(b"one"));
         assert!(!signing.add(&vec![0; crate::operation::MOST]));
-        assert_eq!(signing.message, b"one");
+        // It is erased when it grows, and when it or a copy of it ends.
+        let message: Zeroizing<Vec<u8>> = signing.clone().message;
+        assert_eq!(message[..], b"one"[..]);
     }
 
     #[test]

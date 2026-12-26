@@ -74,7 +74,7 @@ interface, and nothing in it names a server
 | `checks/objects.rs` | Managed objects, base objects, transparent key structures, key format types. |
 | `checks/algorithms.rs` | Algorithms and modes: key generation, encryption, signatures, MACs, hashes, derivation, wrapping. |
 | `checks/attributes.rs` | For each attribute, whether a client can set it, read it back and find objects by it, or whether the server sets it. |
-| `checks/messages.rs` | Batches, the *ID Placeholder*, what happens when a request of a batch fails, the *Asynchronous Indicator*. |
+| `checks/messages.rs` | Batches, the *ID Placeholder*, what happens when a request of a batch fails, the *Asynchronous Indicator*, the *Maximum Response Size*. |
 | `checks/connection.rs` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6. |
 | `checks/versions.rs` | What each KMIP version defines of its own. |
 | `checks/agility.rs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*). |

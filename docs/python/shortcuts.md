@@ -107,7 +107,8 @@ out of the Rust call does not compile. Where the field of the request may
 be absent, `None` leaves it out (`client.delete_attribute(key, None,
 current_attribute=value)` deletes by value instead of by tag), as the
 request form does; a method sends the same request as the request form
-when given no `name=` or `usage=`.
+when given no `name=` or `usage=`. `None` as the identifier, or as the data of a
+call that says nothing in its place, is deprecated ([identifiers](requests.md#identifiers)).
 
 The other 42 calls of Rust (`check`, `export`, `derive_key`, `query`...)
 have no shortcut in Python: their methods take the fields of the request
@@ -122,7 +123,7 @@ the request, named as the specification names them.
 
 | Rust | On | Python |
 |---|---|---|
-| `.name(text)` | `create*`, `create_key_pair`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*); for a key pair, in the common attributes, so both keys get the same, and in KMIP a name is of one object only |
+| `.name(text)` | `create*`, `create_key_pair`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*); for a key pair, in the common attributes, so both keys get the same, and in KMIP a name is of one object only. `name=None` is no name, as if it was not given: `locate(name=None)` finds every object |
 | `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT` |
 | `.usage(private, public)` | `create_key_pair` | `usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)` |
 | `.attribute(attribute)` | `create*`, `register`, `locate`, `re_key`, `certify` | `attributes=Attributes(item)`, or built with its `add_*` methods |

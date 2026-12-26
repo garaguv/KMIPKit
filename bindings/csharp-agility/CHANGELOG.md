@@ -40,14 +40,38 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `kmipkit`: a store reads its policies from a KMS, and checks one, over any
   connection (HTTPS, JSON, XML, a certificate from memory or in PKCS#12,
   credentials, a profile). It needs `kmipkit_agility_c` 1.3.0.
+- The policies that a central server gives, by name, and the *Unique Identifier* of the version
+  of each: `CentralServer.Policies`. It needs `kmipkit_agility_c` 1.3.0.
+- `Policy.CheckAsync` is `Check` over an `AsyncPool`.
 
 ### Fixed
 
+- What a listener of findings or of changes throws is written to
+  `System.Diagnostics.Trace`, as `a listener of findings failed; the request goes on`
+  or `a listener of changes failed; the store goes on`. It was dropped.
+- `Certificates.Renew` with a server that writes the link between a certificate and its key on
+  the key only: when that key could not be read (a connection that drops), the new
+  certificate was said not to be of the key asked for, as if it were of another. It is
+  now said that the key could not be read, and the renewal goes on when asked again.
+- `InventoryCertificate.Error` of a certificate read again when its renewal ends is of what
+  was read last: a *State* that could not be read and now is, is no longer told, and a
+  value that is not an X.509 certificate is told also when the *State* cannot be read.
+  A certificate OpenSSL reads only in part is told with nothing of what it says.
 - A certificate whose *State* the server gives and cannot be read is not renewed:
   it may be *Compromised*, and it was renewed with the same key. The error is
   an `AgilityException`, `NotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate.Error`:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
+- A listener that sets the listener of another guard or store is refused, as one that sets its
+  own was: two that set each other's from two threads waited for ever.
+- An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
+  not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 
 ## [1.3.0] - 2026-12-24
 

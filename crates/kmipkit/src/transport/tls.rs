@@ -336,7 +336,7 @@ impl TlsConfig {
     /// How long to wait for each read and write, and for the connection to
     /// open unless [`connect_timeout`](TlsConfig::connect_timeout) says
     /// otherwise; `None` waits for ever. The default is
-    /// [`DEFAULT_TIMEOUT`], 30 seconds.
+    /// [`DEFAULT_TIMEOUT`], 30 seconds. Zero is refused when connecting.
     pub fn timeout(mut self, timeout: Option<Duration>) -> TlsConfig {
         self.timeout = timeout;
         self
@@ -403,6 +403,22 @@ impl TlsConfig {
         self.connect_timeout.unwrap_or(self.timeout)
     }
 
+    /// A wait of zero is over before it starts: no connection could be
+    /// opened, and what the system says of it names no setting.
+    pub(super) fn check_timeouts(&self) -> Result<(), Error> {
+        for (name, timeout) in [
+            ("timeout", self.timeout),
+            ("connect_timeout", self.time_to_connect()),
+        ] {
+            if timeout == Some(Duration::ZERO) {
+                return Err(Error::Configuration(format!(
+                    "the {name} is zero: to wait for as long as it takes, it is None"
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// The largest response accepted.
     pub(crate) fn response_limits(&self) -> Limits {
         self.limits
@@ -417,6 +433,7 @@ impl TlsConfig {
 
     fn open_once(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
         check_address(host, port)?;
+        self.check_timeouts()?;
         let connector = self.connector()?;
         let tcp = connect_tcp(host, port, self.time_to_connect())?;
         tcp.set_read_timeout(self.timeout)?;
@@ -833,9 +850,15 @@ impl Identity {
                 }
                 let parsed = Pkcs12::from_der(archive)
                     .and_then(|archive| archive.parse2(password))
-                    .map_err(invalid(
-                        "the PKCS#12 archive cannot be read, or its password is not the right one",
-                    ))?;
+                    .map_err(|error| {
+                        let what = match lacks_an_algorithm(&error) {
+                            true => format!("the PKCS#12 archive {ALGORITHM_NOT_THERE}"),
+                            false => "the PKCS#12 archive cannot be read, or its password is \
+                                      not the right one"
+                                .into(),
+                        };
+                        invalid(&what)(error)
+                    })?;
                 let key = parsed.pkey.ok_or_else(|| {
                     Error::Configuration("the PKCS#12 archive has no private key".into())
                 })?;
@@ -858,6 +881,23 @@ pub(crate) const ENCRYPTED_KEY_WITHOUT_PASSPHRASE: &str =
 /// The start of the error for an encrypted PEM key its passphrase does not
 /// decrypt; the hint of the error looks for it.
 pub(crate) const KEY_NOT_DECRYPTED: &str = "cannot decrypt the private key with the passphrase";
+
+/// What the error for a key or an archive says when what protects it is an
+/// algorithm that no provider of OpenSSL in use has; the hint of the error
+/// looks for it.
+pub(crate) const ALGORITHM_NOT_THERE: &str =
+    "is protected with an algorithm that the OpenSSL in use does not have";
+
+/// Whether OpenSSL looked for an algorithm and no provider had it: MD5 or the
+/// key derivation of PKCS#12 with the FIPS provider, RC2 without the legacy one.
+fn lacks_an_algorithm(error: &ErrorStack) -> bool {
+    // `ERR_R_UNSUPPORTED` of the library `ERR_LIB_EVP`. Other libraries raise
+    // the same reason for a file they do not know.
+    error
+        .errors()
+        .iter()
+        .any(|error| error.code() == 0x0308_010C)
+}
 
 /// Whether a PEM private key is encrypted: PKCS #8 (`ENCRYPTED PRIVATE
 /// KEY`, RFC 5958) or OpenSSL's older form, which says so in a header
@@ -896,7 +936,9 @@ fn private_key(pem: &[u8], passphrase: Option<&str>) -> Result<PKey<Private>, Er
         Ok(bytes.len())
     });
     read.map_err(|error| {
-        if encrypted {
+        if encrypted && lacks_an_algorithm(&error) {
+            invalid(&format!("the encrypted private key {ALGORITHM_NOT_THERE}"))(error)
+        } else if encrypted {
             Error::Configuration(super::with_detail(KEY_NOT_DECRYPTED, OpenSslErrors(&error)))
         } else {
             Error::Configuration(super::with_detail(
@@ -1119,6 +1161,17 @@ pub struct TlsDetails {
 }
 
 impl TlsDetails {
+    /// Those of a connection a program opened itself, for the
+    /// [`Transport::tls_details`] of its own transport: the version alone.
+    /// The other two are `None` until set.
+    pub fn new(version: impl Into<String>) -> TlsDetails {
+        TlsDetails {
+            version: version.into(),
+            cipher_suite: None,
+            group: None,
+        }
+    }
+
     pub(crate) fn of(ssl: &SslRef) -> TlsDetails {
         // The crate openssl has no call for the negotiated group, and the
         // library has no unsafe code: OpenSSL (3.0 and later) writes it in

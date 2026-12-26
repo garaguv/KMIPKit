@@ -195,6 +195,8 @@ static Optional<String> agreedGroup(Client client) {
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made.
@@ -550,7 +552,7 @@ ClientOptions withPassword = new ClientOptions().host("kms.example.com")
 ```
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
-password, ticket) are built as the *Credential* structure they are, and given
+password, ticket and, in KMIP 3.0, password and certificate) are built as the *Credential* structure they are, and given
 to the options too, one call for each (from 1.4.0 on):
 
 ```java
@@ -631,7 +633,8 @@ it does not have with a `KmipException` of the kind `SERVER`, whose
 A client waits 30 seconds for each read and write unless told otherwise
 (`.timeout(Duration)`, `.connectTimeout(Duration)`; `.exchangeTimeout(Duration)`
 bounds a whole exchange), opens its connection
-again when it is lost, and sends again only the requests that only read.
+again when it is lost, and by default sends again only the requests that only
+read.
 The rules are in [connections.md](../connections.md); the setters, which
 of them applies to what and which wins, in [settings](settings.md#timeouts).
 
@@ -672,8 +675,8 @@ never closed, is in [safety](safety.md#closing).
 
 `Client.connect` covers TLS and HTTPS. For anything else (a tunnel, a test
 double, a transport the library does not have) implement `Transport`, one
-method that takes a request message in TTLV and returns the response
-message, and give it to `Client.over`:
+method that takes a request message and returns the response message, both in
+TTLV unless it says another encoding, and give it to `Client.over`:
 
 ```java
 static Client loopBack(Handler handler) {
@@ -700,6 +703,21 @@ when it is closed; either way `close()` is called once.
 The method runs on the thread that called the client, inside the call:
 [what such a function may do](safety.md#functions-the-library-calls).
 
+The rest is optional: methods of `Transport` with a default. From 1.4.0 on.
+
+| Method | What it says | Without it |
+|---|---|---|
+| `encoding()` | `JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is an `UnsupportedOperationException`. | TTLV |
+| `tlsDetails()` | What TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Asked once, by `over`. | Empty |
+| `limitNextExchange(timeout)` | Called before `exchange` for a call with `Call.exchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call fails with `CONFIGURATION`, nothing sent |
+| `receive()` and `reply(response)`, of the interface `Responder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.serve`](server-requests.md): the class implements `Transport` and `Responder`. | `serve` fails with `CONFIGURATION`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
+
 For an `AsyncPool` there is `AsyncTransport`, whose `exchange` returns the
-answer as a `CompletionStage`:
+answer as a `CompletionStage`, with the same `encoding()` and `tlsDetails()`;
+the pool keeps the time of each call itself:
 [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

@@ -650,7 +650,9 @@ SHAKE, so with a rule on the hash they are "unknown".
 
 **Signing and re-encrypting follow the same rules**, if the guard enforces
 its policies. `sign_dual` signs nothing if one of the two signatures would be
-refused or "unknown" for how its private key signs, and says why. `reencrypt`
+refused or "unknown" for how its private key signs, and says why. It looks at
+both keys by the policies in force when it is called: a refresh meanwhile does
+not mix two versions of them. `reencrypt`
 does not encrypt with parameters, written or the key's own, that a rule
 refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A
 rule on what nobody says is for `require`.

@@ -129,16 +129,14 @@ type Recipe struct {
 	// no name nor the mark of the policies, which Guard.KeyRequest adds.
 	Makes KeyRequest
 	// RotateEvery is its rotate_every: how old a key may be before
-	// Guard.RotateIfDue rotates it; 0 if it is never due.
+	// Guard.RotateIfDue rotates it; 0 if it is never due. One of more than 292
+	// years, which a Duration cannot be, is an *Error of StatusInvalidPolicy.
 	RotateEvery time.Duration
 }
 
 // Recipe is what its recipe name says; nil if it does not have it. From 1.3.0
 // on, with kmipkit_agility_c 1.3.0.
 func (p *Policy) Recipe(name string) (*Recipe, error) {
-	if !slices.Contains(p.recipes, name) {
-		return nil, nil
-	}
 	if C.kmipkit_agility_go_from_130() == 0 {
 		return nil, before130()
 	}
@@ -153,6 +151,10 @@ func (p *Policy) Recipe(name string) (*Recipe, error) {
 	if texts.err != nil {
 		return nil, texts.err
 	}
+	// After what fails for any name: a closed policy has no recipes to say.
+	if !slices.Contains(p.recipes, name) {
+		return nil, nil
+	}
 	made := C.kmip_agility_key_request{size: C.size_t(unsafe.Sizeof(C.kmip_agility_key_request{}))}
 	var seconds C.uint64_t
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
@@ -165,8 +167,11 @@ func (p *Policy) Recipe(name string) (*Recipe, error) {
 	if err != nil {
 		return nil, err
 	}
-	// More than 292 years, which a Duration cannot hold, is that.
-	every := time.Duration(min(uint64(seconds), math.MaxInt64/uint64(time.Second))) * time.Second
+	if uint64(seconds) > math.MaxInt64/uint64(time.Second) {
+		return nil, &Error{Kind: StatusInvalidPolicy, Message: fmt.Sprintf(
+			"kmipkit-agility: the rotate_every of the recipe %q (%d seconds) is longer than a time.Duration can be", name, uint64(seconds))}
+	}
+	every := time.Duration(seconds) * time.Second
 	return &Recipe{Name: name, Makes: request, RotateEvery: every}, nil
 }
 

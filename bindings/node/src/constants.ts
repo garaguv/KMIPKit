@@ -84,7 +84,7 @@ export const Status = {
   HTTP: 0xc,
   /**
    * The listener was closed (`Listener.close`) before or while
-   * `kmip_listener_accept` waited for a server: not a failure, the end of accepting.
+   * `Listener.accept` waited for a server: not a failure, the end of accepting.
    * Nothing was sent.
    */
   LISTENER_CLOSED: 0xd,
@@ -240,7 +240,7 @@ export type TlsVersion = Open<typeof TlsVersion>;
 export const TlsDetail = {
   /**
    * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-   * for `Client.tlsDetails` and `AsyncPool.tlsDetails`.
+   * for `Client.tlsDetails`.
    */
   VERSION: 0x1,
   /** The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`). */
@@ -420,6 +420,17 @@ export const IdentifierCheck = {
   OFF: 0x2,
 } as const;
 export type IdentifierCheck = Open<typeof IdentifierCheck>;
+
+/** Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on. */
+export const TimeStamp = {
+  /** The header has no *Time Stamp*. */
+  OMITTED: 0x1,
+  /** The *Time Stamp* is the time of this machine when the message is made. */
+  NOW: 0x2,
+  /** The *Time Stamp* is `time_stamp_at`. */
+  AT: 0x3,
+} as const;
+export type TimeStamp = Open<typeof TimeStamp>;
 
 /** The cloud a key is wrapped for (`byok`). From 1.3.0 on. */
 export const Cloud = {

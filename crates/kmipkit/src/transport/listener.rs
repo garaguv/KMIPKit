@@ -527,9 +527,9 @@ impl Listener {
     /// thread of the connection's own, so that a slow one holds no other.
     pub fn incoming(&self) -> Result<Incoming, Error> {
         let tcp = self.accept_within(self.config.accept_timeout)?;
-        tcp.set_read_timeout(self.config.timeout)?;
-        tcp.set_write_timeout(self.config.timeout)?;
-        tcp.set_nodelay(true)?;
+        unless_refused(tcp.set_read_timeout(self.config.timeout))?;
+        unless_refused(tcp.set_write_timeout(self.config.timeout))?;
+        unless_refused(tcp.set_nodelay(true))?;
         Ok(Incoming {
             tcp,
             acceptor: self.acceptor.clone(),
@@ -577,6 +577,20 @@ impl Listener {
             }
             std::thread::sleep(pause);
         }
+    }
+}
+
+/// The result of setting an option of a connection just accepted, unless
+/// the system refused it: a socket whose other end is already gone may
+/// (macOS answers `EINVAL`), and that is no failure of the listener. The
+/// handshake that follows says what is wrong with the connection
+/// ([`Error::Handshake`]), and a loop that serves servers accepts again. An
+/// option the system was never asked for (a timeout of zero) is still an
+/// error.
+fn unless_refused(set: std::io::Result<()>) -> std::io::Result<()> {
+    match set {
+        Err(error) if error.raw_os_error().is_some() => Ok(()),
+        other => other,
     }
 }
 
@@ -1074,6 +1088,24 @@ impl fmt::Debug for Connection {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What macOS answers when the other end of a connection just accepted
+    /// is gone already cannot be had on every system: this is what
+    /// `incoming` does with it.
+    #[test]
+    fn an_option_the_system_refuses_does_not_fail_the_listener() {
+        let (listener, peer) = {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let peer = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+            (listener.accept().unwrap().0, peer)
+        };
+        let refused = std::io::Error::from_raw_os_error(22);
+        assert!(unless_refused(Err(refused)).is_ok());
+        assert!(unless_refused(listener.set_nodelay(true)).is_ok());
+        // Never asked of the system: the mistake of whoever set it.
+        let zero = peer.set_read_timeout(Some(Duration::ZERO));
+        assert!(unless_refused(zero).is_err());
+    }
 
     #[test]
     fn the_content_type_is_its_media_type_in_any_case() {

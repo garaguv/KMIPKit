@@ -26,6 +26,17 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
   printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,
   where the plaintext goes only to the file, a line on standard error says so.
+- `kmipkit run` with `kmip@ID` does not refuse a secret for a *Name* that cannot be read,
+  which a server that sends more than it is asked for gives: the *Name* is not used then.
+- `kmipkit config check --json` says `file`, not `flag`, when `insecure` comes from the
+  configuration file.
+- The text of `kmipkit policy inventory` writes a line break in the name of a key as `\n`:
+  a name could look like the line of another key.
+- `kmipkit key create` and `kmipkit key import` with an algorithm of key pairs that they do
+  not make (`Ed25519`, `ML-DSA-65`) are wrong usage (exit status 2). They asked the server
+  for a symmetric key of it.
+- The policies for NIST SP 800-57 and PCI DSS refuse new DSA keys: FIPS 186-5 no longer
+  approves DSA to sign (docs/agility/packs.md).
 
 ## [1.3.0] - 2026-12-24
 

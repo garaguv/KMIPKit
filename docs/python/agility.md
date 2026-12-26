@@ -58,7 +58,7 @@ then the library is looked for by its name where the system's loader looks.
 
 | Name | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta` (one that does not fit in it is `INVALID_POLICY`). `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or None for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm. |
 | `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread. |
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
@@ -301,6 +301,7 @@ raises the same. The hook of the pool sees each request.
 | `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
 | `guard.inventory`, [`inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `inventory_async` |
 | [`certificates`, `renew_certificate`](#certificates-that-expire-and-their-renewal) | `certificates_async`, `renew_certificate_async` |
+| [`policy.check`](#whether-a-kms-can-make-the-keys) | `policy.check_async` |
 
 A task of asyncio that is cancelled meanwhile ends once the request under way
 is answered or fails, and sends nothing after it. If the server had made the
@@ -622,7 +623,8 @@ guard.mode = Mode.WARN
 
 It is called on the thread that sends the request, maybe several at once:
 it must be quick, must not block, and must be safe to call from several
-threads. What it raises is ignored. `on_finding(None)` stops it: once that
+threads. What it raises is logged (`kmipkit_agility`), and the request goes on.
+`on_finding(None)` stops it: once that
 returns, or once the guard is closed, it is called no more. It may use its
 guard (a request of its own is decided, and its findings told, on the same
 thread), but not change any listener nor close its guard
@@ -996,8 +998,9 @@ the folder: 1 second by default), `ping_every` (10 seconds) and
 `handshake_timeout` (5 seconds) are `timedelta`; `handshakes` is two numbers, the
 most at once in all and from one address, `(64, 8)` by default; and
 `max_connections` is 2048 by default. It has `address`,
-`port`, `refresh()` (the names of the policies with a new version) and
-`status()` (its `status.json`, as a `dict`). `validate`, `deprecate` and
+`port`, `refresh()` (the names of the policies with a new version),
+`policies()` (a `PublishedPolicy` for each it gives, its `name` and the
+`unique_identifier` of its version; from 1.4.0 on) and `status()` (its `status.json`, as a `dict`). `validate`, `deprecate` and
 `restore` are its commands, and need no server: `validate(folder,
 clients=None, keys=(), state=None)` gives a line for each mistake of the
 folder, none if it can be published; `deprecate(folder, name, signing=None)`
@@ -1212,7 +1215,8 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.check(client)` | Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own exception; if its answer cannot be read, `AgilityError`. |
-| `policy.check_answer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `send_raw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. From 1.3.0 on. |
+| `await policy.check_async(pool)` | The same over an `AsyncPool`. From 1.4.0 on. |
+| `policy.check_answer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is its payload, as `send_raw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. From 1.3.0 on. |
 | `store.check_with(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The same name again replaces it. The store connects for each check. A program that registers none answers that it has none. |
 | `central.check(policy, cn, wait)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait`, a `timedelta` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `INVALID_POLICY` if the text `policy` is not valid. |
 | `check_with_server(state, policy, cn, wait)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do) does. `FAILED`, and why, if the policy is not valid or no server answers. |

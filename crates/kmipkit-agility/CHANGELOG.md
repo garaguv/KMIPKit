@@ -21,14 +21,41 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `InventoryCertificate` says `signature_algorithm`, `key_algorithm` and `key_length`.
 - `ClientReport::to_json` writes what a central server knows of a connection, as the C
   library gives it.
+- `Policy::check_async` is `Policy::check` with the asynchronous client (feature `tokio`).
+- `Step::reference` says whether the identifier of a step is a *Reference* of KMIP 3.0.
 
 ### Fixed
 
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+- `Steps::next`, told that a request failed, ends with the error the procedure makes
+  of that failure when it makes one of its own, which says what to do (the link to take
+  away before a certificate is renewed again): it ended with `StepsError::Sending`
+  whatever the error was, once a request had failed.
+- `renew_certificate` with a server that writes the link between a certificate and its key on
+  the key only: when that key could not be read (a connection that drops), the new
+  certificate was said not to be of the key asked for, as if it were of another. It is
+  now said that the key could not be read, and the renewal goes on when asked again.
+- `InventoryCertificate::error` of a certificate read again when its renewal ends is of what
+  was read last: a *State* that could not be read and now is, is no longer told, and a
+  value that is not an X.509 certificate is told also when the *State* cannot be read.
+  A certificate OpenSSL reads only in part is told with nothing of what it says.
 - A certificate whose *State* the server gives and cannot be read is not renewed:
   it may be *Compromised*, and it was renewed with the same key. The error is
   `KeyError::NotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate::error`:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
+- A listener of findings that panics is logged at `error`, as `a listener of findings failed;
+  the request goes on`, and that is what the request does: the panic went on to the program that
+  sent it. One of changes was logged already, and now is as `a listener of changes failed; the
+  store goes on`.
 
 ## [1.2.0] - 2026-12-24
 

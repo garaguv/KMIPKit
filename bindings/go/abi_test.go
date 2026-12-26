@@ -78,6 +78,11 @@ var noWrapper = map[string]string{
 	"kmip_signing_key_decrypt":     "the Decrypter of a SigningKey sends its Decrypt itself",
 	"kmip_signing_key_private_key": "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
 	// And these with 1.2.0.
+	// And the structures of KMIP, with 1.4.0.
+	"kmip_type_to_item":                      "called by shim.c through a reference that may be null",
+	"kmip_from_poll":                         "called by shim.c through a reference that may be null",
+	"kmip_type_from_item":                    "called by shim.c through a reference that may be null",
+	"kmip_type_free":                         "called by shim.c through a reference that may be null",
 	"kmip_connection_close":                  "called by shim.c through a reference that may be null",
 	"kmip_listener_address":                  "called by shim.c through a reference that may be null",
 	"kmip_item_decode_with":                  "called by shim.c through a reference that may be null",
@@ -95,7 +100,7 @@ var noWrapper = map[string]string{
 	"kmip_vendor_value_at":                   "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                       "called by shim.c through a reference that may be null",
 	"kmip_async_pool_in_use":                 "called by shim.c through a reference that may be null",
-	"kmip_async_pool_copy_tls_detail":        "called by shim.c through a reference that may be null",
+	"kmip_async_pool_copy_tls_details":       "called by shim.c through a reference that may be null",
 	"kmip_async_pool_cancel":                 "called by shim.c through a reference that may be null",
 	"kmip_envelope_rewrap_files":             "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_rewrapped":           "called by shim.c through a reference that may be null",
@@ -104,6 +109,13 @@ var noWrapper = map[string]string{
 	"kmip_rewrap_report_failed_path":         "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_failed_error":        "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_free":                "called by shim.c through a reference that may be null",
+	"kmip_send_operation":                    "called by shim.c through a reference that may be null",
+	"kmip_batch_add_operation":               "called by shim.c through a reference that may be null",
+	"kmip_batch_get_payload":                 "called by shim.c through a reference that may be null",
+	"kmip_batch_set_any_order":               "called by shim.c through a reference that may be null",
+	"kmip_batch_set_extensions":              "called by shim.c through a reference that may be null",
+	"kmip_async_send_operation":              "called by shim.c through a reference that may be null",
+	"kmip_message_length":                    "called by shim.c through a reference that may be null",
 
 	// An Item is a Go value, read from the library's tree whole: there is
 	// no tree of the library to change in place.

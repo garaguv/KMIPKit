@@ -4,14 +4,15 @@ loop goes on meanwhile, and that a task cancelled does not lose the new key."""
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import sys
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 from typing import Any
 
 import pytest
-from kmipkit import AsyncPool, Client, Item, KmipError, Verdict
-from kmipkit.constants import Operation, Tag
+from kmipkit import AsyncPool, Client, Event, Item, KmipError, Verdict
+from kmipkit.constants import EventKind, Operation, Tag
 
 import kmipkit_agility as agility
 from kmipkit_agility import AgilityError, Created, Guard, Rotated, SignWith
@@ -135,13 +136,19 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
             assert operation is not None
             sent.append(operation.get_enumeration())
             if sent[-1] == cancelled_at:
-                loop.call_soon_threadsafe(running.cancel)
+                loop.call_soon_threadsafe(stop)
             return guard.decide(message)
 
+        def stop() -> None:
+            for task in asyncio.all_tasks(loop) if everyone else [running]:
+                if task is not waiting:
+                    task.cancel()
+
+        waiting, everyone = asyncio.current_task(), False
+
         async with await AsyncPool.connect(options(server, request_hook=hook), 1) as pool:
-            running: asyncio.Future[Any] = asyncio.ensure_future(
-                guard.rotate_async(pool, "dek", "python-cancelled")
-            )
+            running: asyncio.Future[Any]
+            running = asyncio.ensure_future(guard.rotate_async(pool, "dek", "python-cancelled"))
             with pytest.raises(asyncio.CancelledError) as cancelled:
                 await running
             # Up to Python 3.10, who awaits the task gets another error, caused by that of the task.
@@ -159,9 +166,9 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
                 await running
             assert not hasattr(cancelled.value, "rotated") and sent[-1] == Operation.LOCATE
 
-            # The request that makes the first key is answered too.
+            # A key that is being made is not lost either.
             cancelled_at = Operation.CREATE
-            running = asyncio.ensure_future(guard.create_key_async(pool, "dek", "python-first"))
+            running = asyncio.ensure_future(guard.create_key_async(pool, "dek", "python-new"))
             with pytest.raises(asyncio.CancelledError) as cancelled:
                 await running
             carrier = (
@@ -169,7 +176,19 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
             )
             created: Created = carrier.created  # type: ignore[union-attr]
             client.activate(created.unique_identifier)
-            assert created.unique_identifier == guard.key(client, "python-first")
+            assert guard.key(client, "python-new") == created.unique_identifier
+
+            # Nor when every task is cancelled, as the end of the event loop does.
+            everyone = True
+            running = asyncio.ensure_future(guard.rotate_async(pool, "dek", "python-new"))
+            cancelled_at = Operation.RE_KEY
+            with pytest.raises(asyncio.CancelledError) as cancelled:
+                await running
+            carrier = (
+                cancelled.value if sys.version_info >= (3, 11) else cancelled.value.__context__
+            )
+            rotated = carrier.rotated  # type: ignore[union-attr]
+            assert rotated.created.unique_identifier == guard.key(client, "python-new")
 
     with connected(server) as (guard, client):
         make(guard, client, "dek", "python-cancelled")
@@ -197,3 +216,25 @@ def test_a_timeout_carries_the_new_key(server: Server) -> None:
     with connected(server) as (guard, client):
         make(guard, client, "dek", "python-late")
         asyncio.run(tasks(guard, client))
+
+
+def test_every_request_of_a_task_is_of_where_it_was_started(server: Server) -> None:
+    """Those after the first too: the span of each is under that of the program."""
+    now: contextvars.ContextVar[str] = contextvars.ContextVar("now", default="none")
+    calls: list[str] = []
+
+    def trace(event: Event) -> None:
+        if event.kind == EventKind.CALL:
+            calls.append(now.get())
+
+    async def tasks(guard: Guard, client: Client) -> None:
+        make(guard, client, "dek", "python-async-traced")
+        async with pooled(server, guard) as pool:
+            pool.set_trace(trace)
+            now.set("task")
+            rotated = await guard.rotate_async(pool, "dek", "python-async-traced")
+            assert rotated.problems == []
+
+    with connected(server) as (guard, client):
+        asyncio.run(tasks(guard, client))
+    assert len(calls) > 1 and set(calls) == {"task"}

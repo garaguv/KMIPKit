@@ -61,13 +61,29 @@ One call can have its own `exchange_timeout`, instead of the connection's:
 `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout`
 in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that
 must end in two seconds on a client whose other calls may take minutes, or
-for one slow operation. A transport of the program's own cannot limit one
-exchange: a call that asks for it fails before it is sent.
+for one slow operation. A transport of the program's own limits one exchange
+only if it can (`limit_next_exchange`, with the case of each language): over
+another, a call that asks for it fails before it is sent.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in
 [Rust settings](rust/settings.md#tls-settings-and-the-builder)
 ([timeouts](connections.md#timeouts)).
+
+**Zero, and not given.** The field is what each language makes of it, and zero
+does not say the same in all:
+
+| | `timeout`, `connect_timeout` not given | The same, zero | `pool_wait` not given | `pool_wait` zero |
+|---|---|---|---|---|
+| Rust | The default; `None` is no limit | Refused when connecting (`Error::Configuration`, from 1.4.0 on) | For as long as it takes | Does not wait |
+| Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
+| C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
+
+In the last row a field left at 0 is one not given. To not wait for a
+connection, every language has `try_get` (`tryGet`, `TryGet`).
+
+A `delay` of a retry above zero and below a millisecond is one millisecond in
+every language that has a type for a time.
 
 ## Retries
 
@@ -111,6 +127,26 @@ it*: the library cannot know, so it does not assume it.
 How a version is agreed and what differs between them is in
 [versioning.md](versioning.md).
 
+## The fields of the request header
+
+`.header_fields(HeaderFields)` says, for every request of the connection,
+the fields of KMIP's *Request Header* that only the program knows. Every
+one is left out unless it is said, and a call or a batch says its own over
+them, field by field (from 1.4.0 on).
+
+| Field | Default | What it says | Say it when |
+|---|---|---|---|
+| `maximum_response_size` | not sent | The most bytes of TTLV the program can receive. | A response larger than that must not be sent at all, rather than refused once here. |
+| `attestation_capable`, `attestation_type` | not sent | Whether the client can produce an attestation, and of which kinds. | The server asks for one. |
+| `server_correlation_value` | not sent | The text a server gave for its logs. | A request goes with an earlier answer. |
+| `time_stamp` | only in a *Put* and a *Notify* | The time of the request. | The server wants it, or its clock and the program's are to be compared. |
+
+*Maximum Response Size* is not taken from `.limits(...)`: `max_message_size`
+is what the library reads, a guard against a broken server, in the encoding
+of the connection; the field is a promise about the server's answer, counted
+in TTLV, that some servers do not honour. A program that wants both says
+both. The order of a batch is the batch's: `Batch::any_order`.
+
 ## Server compatibility
 
 Where KMIP servers differ, the default is what KMIP says
@@ -133,7 +169,7 @@ inventory, with what each profile sets, is in [profiles.md](profiles.md).
 | `.xml_namespace(XmlNamespace::...)` | `Omitted` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns`. | yes | A server requires the namespace. |
 | `.text_reading(TextReading::...)` | `Lenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number. | yes | Testing that a server writes only the Profiles' forms (`Strict`). |
 | `.unreadable_attributes(UnreadableAttributes::...)` | `Fail` | What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`Keep`) is read without it and the attribute is kept as it arrived in `unread_attributes`. A raw send gives the payload whole either way ([profiles](profiles.md#what-a-raw-send-gives)). | yes | A server sends such attributes and the rest of the response is needed. |
-| `.identifier_check(IdentifierCheck::...)` | `Match` | Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests. No profile sets it. | yes | A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`). |
+| `.identifier_check(IdentifierCheck::...)` | `Match` | Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests, unless it let the server choose the order. No profile sets it. | yes | A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`). |
 | `.negotiation(Negotiation::...)` | `UnreadableIsRefusal` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement. | no: the version is the connection's | To see the error of such an answer (`OnlyRefusals`). |
 | `.settings(Settings)` | nothing said | Any of the above, as values: for a program that reads them from its configuration. | yes | |
 | `.vendor(product)` | none, or the profile's | Which product the server is ([vendors.md](vendors.md#the-version-of-the-product)). A request that uses something the product's version lacks fails before it is sent; in JSON and XML the product's own names are read. `Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included. | no | The server is a product the library has tables for and its extensions are used. |

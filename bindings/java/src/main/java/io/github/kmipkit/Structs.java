@@ -20,21 +20,24 @@ final class Structs {
     private Structs() {}
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_U32_LIST = Layouts.struct("kmip_u32_list",
         ADDRESS.withName("items"),
         JAVA_LONG.withName("count"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_TEXT_LIST = Layouts.struct("kmip_text_list",
         ADDRESS.withName("items"),
         JAVA_LONG.withName("count"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_ITEM_LIST = Layouts.struct("kmip_item_list",
         ADDRESS.withName("items"),
@@ -49,7 +52,8 @@ final class Structs {
         JAVA_LONG.withName("len"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_BYTES_LIST = Layouts.struct("kmip_bytes_list",
         ADDRESS.withName("items"),
@@ -107,7 +111,8 @@ final class Structs {
         JAVA_INT.withName("number"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_ID_LIST = Layouts.struct("kmip_id_list",
         ADDRESS.withName("items"),
@@ -173,7 +178,8 @@ final class Structs {
         Structs.KMIP_BYTES.withName("input_key_material"),
         ADDRESS.withName("internal"),
         ADDRESS.withName("external_mu"),
-        Structs.KMIP_BYTES.withName("random"));
+        Structs.KMIP_BYTES.withName("random"),
+        ADDRESS.withName("owner"));
 
     /**
      * The fields of Cosmian KMS's <em>Certificate Attributes</em> (its tag 0x540001):
@@ -222,6 +228,24 @@ final class Structs {
         Structs.KMIP_U32_LIST.withName("also"));
 
     /**
+     * Fields of the <em>Request Header</em> that only a program can say, for every
+     * request of a connection ({@code kmip_options.header_fields}) or for one call or
+     * batch ({@code kmip_call.header_fields}), whose fields come before the
+     * connection's one by one. The library writes none by itself, but the <em>Time</em>
+     * Stamp* of a <em>Put</em> or a <em>Notify</em>. The rest of the header is not the
+     * program's: the version, the credentials and the number of requests are the
+     * library's to write.
+     */
+    static final StructLayout KMIP_HEADER_FIELDS = Layouts.struct("kmip_header_fields",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("maximum_response_size"),
+        ADDRESS.withName("attestation_capable"),
+        Structs.KMIP_U32_LIST.withName("attestation_types"),
+        ADDRESS.withName("server_correlation_value"),
+        JAVA_INT.withName("time_stamp"),
+        JAVA_LONG.withName("time_stamp_at"));
+
+    /**
      * A product of a vendor the server is, so that its extensions have names.
      */
     static final StructLayout KMIP_VENDOR = Layouts.struct("kmip_vendor",
@@ -233,7 +257,8 @@ final class Structs {
         JAVA_SHORT.withName("patch"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_VENDOR_LIST = Layouts.struct("kmip_vendor_list",
         ADDRESS.withName("items"),
@@ -258,7 +283,8 @@ final class Structs {
         ADDRESS.withName("operation"),
         JAVA_LONG.withName("duration_us"),
         JAVA_INT.withName("error_kind"),
-        ADDRESS.withName("result_reason"));
+        ADDRESS.withName("result_reason"),
+        ADDRESS.withName("call_user"));
 
     /**
      * Everything that can be said of a connection. Only {@code host} is required:
@@ -319,7 +345,8 @@ final class Structs {
         ADDRESS.withName("request_hook"),
         ADDRESS.withName("request_hook_user"),
         ADDRESS.withName("groups"),
-        Structs.KMIP_ITEM_LIST.withName("credentials"));
+        Structs.KMIP_ITEM_LIST.withName("credentials"),
+        ADDRESS.withName("header_fields"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -387,7 +414,14 @@ final class Structs {
         JAVA_LONG.withName("size"),
         ADDRESS.withName("user"),
         ADDRESS.withName("exchange"),
-        ADDRESS.withName("close"));
+        ADDRESS.withName("close"),
+        JAVA_INT.withName("encoding"),
+        ADDRESS.withName("tls_version"),
+        ADDRESS.withName("tls_cipher_suite"),
+        ADDRESS.withName("tls_group"),
+        ADDRESS.withName("limit_next_exchange"),
+        ADDRESS.withName("receive"),
+        ADDRESS.withName("reply"));
 
     /**
      * One tag, or one enumeration value, that a vendor's product adds to KMIP.
@@ -427,7 +461,8 @@ final class Structs {
         JAVA_LONG.withName("keep_unread_answer"),
         JAVA_INT.withName("identifier_check"),
         JAVA_LONG.withName("exchange_timeout_ms"),
-        ADDRESS.withName("client_correlation_value"));
+        ADDRESS.withName("client_correlation_value"),
+        ADDRESS.withName("header_fields"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool
@@ -437,7 +472,11 @@ final class Structs {
         JAVA_LONG.withName("size"),
         ADDRESS.withName("user"),
         ADDRESS.withName("exchange"),
-        ADDRESS.withName("close"));
+        ADDRESS.withName("close"),
+        JAVA_INT.withName("encoding"),
+        ADDRESS.withName("tls_version"),
+        ADDRESS.withName("tls_cipher_suite"),
+        ADDRESS.withName("tls_group"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept
@@ -450,7 +489,8 @@ final class Structs {
         ADDRESS.withName("on_put"),
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
-        ADDRESS.withName("on_message"));
+        ADDRESS.withName("on_message"),
+        ADDRESS.withName("on_message_extension"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.

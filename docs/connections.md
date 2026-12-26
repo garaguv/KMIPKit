@@ -246,7 +246,9 @@ vendors, settings, trace and request hook) and can run over a transport of the p
 Cancelling a request under way, with what each language has for it, closes
 its connection, as [in Rust](rust/concurrency.md#cancelling-a-call): the
 server may have done it, or be doing it, and nothing of it is undone. One that
-was still waiting for a connection is not sent. A blocking client has no way
+was still waiting for a connection, or whose request hook was being asked, is
+not sent; nor are the requests that retiring an object had not sent yet. A
+connection with nothing under way stays open. A blocking client has no way
 to: its timeouts bound it. How it is written, and on which thread a program's
 functions run, is in each language's page.
 

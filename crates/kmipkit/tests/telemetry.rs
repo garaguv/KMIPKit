@@ -172,16 +172,30 @@ fn the_providers_of_the_program_are_used_instead_of_the_global_ones() {
         reason: None,
     });
 
+    // A call whose future was dropped.
+    telemetry.record(&kmipkit::client::Event::Cancelled {
+        operation: "Create".to_owned(),
+        duration: std::time::Duration::from_millis(1),
+    });
+
     meters.force_flush().unwrap();
     assert_eq!(
         histogram_points(
             &metrics.get_finished_metrics().unwrap(),
             "rpc.client.call.duration"
         ),
-        ["rpc.method=Get,rpc.system.name=kmip x1"]
+        [
+            "error.type=CANCELLED,rpc.method=Create,rpc.system.name=kmip x1",
+            "rpc.method=Get,rpc.system.name=kmip x1"
+        ]
     );
     let spans = spans.get_finished_spans().unwrap();
-    assert_eq!(spans.len(), 1);
+    assert_eq!(spans.len(), 2);
     assert_eq!(spans[0].name, "KMIP Get");
     assert_eq!(spans[0].instrumentation_scope.name(), "kmipkit");
+    assert_eq!(spans[1].name, "KMIP Create");
+    assert_eq!(
+        format!("{:?}", spans[1].status),
+        "Error { description: \"CANCELLED\" }"
+    );
 }

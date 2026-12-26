@@ -19,7 +19,8 @@ namespace detail {
 namespace {
 
 extern "C" void kmipkit_agility_cpp_change(void* user, const kmip_agility_change* changed) {
-    Slot<Change>::tell(user, [&] { return change_of(*changed); });
+    Slot<Change>::tell(
+        user, [&] { return change_of(*changed); }, "a listener of changes failed; the store goes on");
 }
 
 const std::shared_ptr<StoreState>& live(const std::shared_ptr<StoreState>& state) {

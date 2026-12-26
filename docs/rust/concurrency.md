@@ -138,7 +138,8 @@ cancelled call, every later call fails with a connection error, as with
 before it ends (in a `select!`, or with a timeout around it) abandons the
 exchange half way. The connection goes with it: it is closed, never handed
 to the next call, so a late answer to the abandoned request cannot be read
-as the answer to another. A client made by the builder opens another
+as the answer to another. (Dropped before its request began to leave, it was
+not sent, and the connection may stay.) A client made by the builder opens another
 connection for its next call; one made with `aio::Client::over`, or the
 pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an
 `aio::Pool` goes back to the pool without a connection, and opens one when

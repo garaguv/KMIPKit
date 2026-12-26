@@ -87,7 +87,10 @@ Dates are seconds since 1970-01-01 UTC (`int64_t`); intervals are seconds
 ### Lists
 
 Every list is a pointer and a count. In a request it points to an array
-of the program; in a response, into the response.
+of the program; in a response, into the response. A list of the program
+with a null pointer and a count that is not 0 is refused
+(`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an
+empty list.
 
 | List | Of |
 |---|---|
@@ -117,6 +120,16 @@ kmip_get_request request = KMIP_GET_REQUEST_INIT;
 request.unique_identifier.kind = KMIP_ID_PLACEHOLDER;
 request.unique_identifier.number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
 ```
+
+An identifier left out (a `.text` that is null) is not refused in C, which
+cannot tell it from one not wanted: the request is sent without it, and in a
+batch the server takes the placeholder. The other languages refuse it in their
+shortcuts, but for Python, Node.js and Go, which warn. An empty text is sent as
+it is. Look at an identifier that comes from elsewhere before giving it, and say
+the placeholder when it is what you mean.
+
+A zero byte in a text of a response is given as U+FFFD; a `kmip_item` has the text
+whole (`kmip_item_get_text`).
 
 A `kmip_id` read from a response can be assigned to a request as it is
 (`destroy.unique_identifier = created.unique_identifier`), as long as the
@@ -216,9 +229,19 @@ kmip_attributes_free(attributes);
 | `kmip_attributes_add_item` | Any item: a structure (*Link*, *Cryptographic Parameters*, a vendor's attribute). The list takes the item. |
 | `kmip_attributes_add_raw` | An item sent as it is, unchecked ([vendors](vendors.md#what-a-server-accepts-and-kmip-does-not-say)). The list takes the item. |
 
-Each returns `false` only if the list is null, the tag is not a tag, or
-the value is not one (a null item; a text that is null or not UTF-8), so
-the calls can be chained and checked once, as above.
+Each returns `false`, and adds nothing, if the list is null, the tag is not
+a tag, or the value is not one (a null item; a text that is null or not
+UTF-8; an item nested more than 128 levels deep, the most that is read).
+**Look at it**: the list stays as it was, and a request sent with it goes
+without that attribute. (A message has 64 levels at most: a request with an item
+that takes it further fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is
+sent.) The calls can be chained and checked once, as above.
+`kmip_item_add` does the same with a structure. From 1.4.0 on, the
+[logs](diagnostics.md#the-librarys-logs) say, as a warning, what was not added and why:
+
+```text
+Object Group was not added to a list of attributes: the text is not UTF-8
+```
 
 The values are checked later, when the request that carries the list is
 sent: each attribute against the specification (its type, and whether the
@@ -243,7 +266,8 @@ if (kmip_get_attributes(client, &request, &response, &error) == KMIP_STATUS_OK) 
     uint32_t state = 0;
     if (kmip_item_get_enumeration(kmip_attributes_get(response.attributes, KMIP_TAG_STATE),
                                   &state)) {
-        printf("state: %s\n", kmip_value_name(KMIP_TAG_STATE, state));
+        const char *shown = kmip_value_name(KMIP_TAG_STATE, state); /* null: a vendor's own */
+        printf("state: %s\n", shown != NULL ? shown : "?");
     }
     char *name = kmip_attributes_copy_name(response.attributes); /* the first Name, or null */
     printf("%zu attributes, called %s\n", kmip_attributes_count(response.attributes),
@@ -251,7 +275,8 @@ if (kmip_get_attributes(client, &request, &response, &error) == KMIP_STATUS_OK) 
     kmip_string_free(name);
     for (size_t i = 0; i < kmip_attributes_count(response.attributes); i++) {
         const kmip_item *attribute = kmip_attributes_at(response.attributes, i);
-        printf("%s\n", kmip_tag_name(kmip_item_tag(attribute)));
+        const char *tag = kmip_tag_name(kmip_item_tag(attribute)); /* null: a vendor's own */
+        printf("%s\n", tag != NULL ? tag : "an attribute of the vendor");
     }
 }
 kmip_response_free(&response);
@@ -265,6 +290,44 @@ kmip_response_free(&response);
 
 All of them accept a null list (a response without attributes) and answer
 null or 0.
+
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a function that adds it, with the type of its
+value, and one that reads it, so that no tag is needed:
+`kmip_attributes_add_<name>` and `kmip_attributes_get_<name>`, or
+`kmip_attributes_copy_<name>` for a text, to free with `kmip_string_free`:
+
+```c
+kmip_attributes *limited = kmip_attributes_new();
+kmip_attributes_add_comment(limited, "rotated each quarter");
+kmip_attributes_add_activation_date(limited, 1767225600);
+
+kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
+limits.total = 1000;
+limits.unit = KMIP_USAGE_LIMITS_UNIT_OBJECT;
+if (kmip_attributes_add_usage_limits(limited, &limits, &error) == KMIP_STATUS_OK) {
+    kmip_usage_limits read = KMIP_USAGE_LIMITS_INIT;
+    bool found = false;
+    if (kmip_attributes_get_usage_limits(limited, &read, &found, &error) == KMIP_STATUS_OK &&
+        found) {
+        printf("%lld\n", (long long)read.total);
+        kmip_usage_limits_free(&read);
+    }
+}
+kmip_attributes_free(limited);
+```
+
+One that cannot be added (a text that is not UTF-8, a structure that lacks a
+field) is `false`, or the status that says what the structure lacks: the list
+stays without it.
+
+The first attribute of that name is read, and `false` (a null pointer for a text or bytes) if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure ([below](#every-structure-as-a-structure-of-c)) says in `found`
+whether it is there, and fails if it cannot be read.
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
 
 ## Items: any structure of KMIP
 
@@ -452,7 +515,8 @@ static void print_format(const kmip_item *object)
     uint32_t format = 0;
     const kmip_item *block = kmip_item_child(object, KMIP_TAG_KEY_BLOCK);
     if (kmip_item_get_enumeration(kmip_item_child(block, KMIP_TAG_KEY_FORMAT_TYPE), &format)) {
-        printf("%s\n", kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format));
+        const char *name = kmip_value_name(KMIP_TAG_KEY_FORMAT_TYPE, format);
+        printf("%s\n", name != NULL ? name : "a format of the vendor");
     }
 }
 ```
@@ -508,6 +572,89 @@ if (kmip_item_encode(written, KMIP_ENCODING_TTLV, &ttlv, &error) == KMIP_STATUS_
 kmip_buffer_free(&ttlv);
 kmip_item_free(written);
 ```
+
+### Every structure as a structure of C
+
+From 1.4.0 on, each structure of KMIP the Rust API has as a type is a structure of C too,
+with the same fields: `kmip_usage_limits`, `kmip_key_wrapping_specification`,
+`kmip_digest`, `kmip_split_key`, `kmip_opaque_object`, `kmip_key_block` and
+the rest, all in `kmipkit_operations.h`. Each has three functions:
+
+| Function | What it does |
+|---|---|
+| `kmip_usage_limits_to_item(&value, &item, &error)` | Makes the item that a request, a list of attributes or another item takes, to free with `kmip_item_free` |
+| `kmip_usage_limits_from_item(item, &value, &error)` | Fills the structure with what an item of a response says |
+| `kmip_usage_limits_free(&value)` | Frees what `_from_item` gave, and erases its secrets |
+
+A structure starts from its `_INIT` macro, and an absent field is what it is
+in a request: 0 for an enumeration, a null pointer for a number, a text or a
+structure, null `data` for bytes. One inside another is given by its address,
+with no item in between:
+
+```c
+/* Ask for a key wrapped with AES Key Wrap by the key `wrapping_key`. */
+kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
+kmip_key_information with = KMIP_KEY_INFORMATION_INIT;
+with.unique_identifier.text = wrapping_key;
+with.cryptographic_parameters = &key_wrap;
+kmip_key_wrapping_specification wrapping = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+wrapping.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+wrapping.encryption_key_information = &with;
+
+kmip_item *specification = NULL;
+if (kmip_key_wrapping_specification_to_item(&wrapping, &specification, &error) ==
+    KMIP_STATUS_OK) {
+    kmip_get_request get = KMIP_GET_REQUEST_INIT;
+    get.unique_identifier.text = key;
+    get.key_wrapping_specification = specification;
+    kmip_get_response got = KMIP_GET_RESPONSE_INIT;
+    kmip_symmetric_key wrapped = KMIP_SYMMETRIC_KEY_INIT;
+    if (kmip_get(client, &get, &got, &error) == KMIP_STATUS_OK &&
+        kmip_symmetric_key_from_item(got.object, &wrapped, &error) == KMIP_STATUS_OK) {
+        printf("%zu bytes of wrapped key\n", wrapped.key_block->wrapped_key_value.len);
+    }
+    kmip_symmetric_key_free(&wrapped);
+    kmip_response_free(&got);
+}
+kmip_item_free(specification);
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is given as its number. A field the structure has no place
+  for, a required one that is absent or one repeated where it cannot be is an
+  error that names it, `KMIP_STATUS_INVALID_ARGUMENT`: the structure is left as
+  it was and the item can still be read with `kmip_item_*`.
+- **The key of a `kmip_key_block` is one of three**: `key_material`, the
+  bytes of most formats; `key_material_structure`, an item that
+  `kmip_transparent_rsa_private_key` and the other transparent formats make
+  and read (and `kmip_seed_private_key`); or `wrapped_key_value`, with
+  `key_wrapping_data`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `kmip_key_information` is an *Encryption Key Information* or, with
+  `KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key
+  Information*; `kmip_rng_parameters` is *RNG Parameters* or, with
+  `KMIP_TAG_RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the
+  first. Reading an item fills it, so what is read is written with the same
+  tag; inside another structure the field decides it.
+- **A credential for a request's header** is `kmip_credential_device`,
+  `kmip_credential_attestation`, `kmip_credential_one_time_password`,
+  `kmip_credential_hashed_password`, `kmip_credential_ticket`,
+  `kmip_credential_username_and_password` or, in KMIP 3.0 only,
+  `kmip_credential_password` and `kmip_credential_certificate`: its item goes in `credentials` of
+  `kmip_options` or in `kmip_client_add_credential`. The credentials KMIP 3.0
+  stores as objects are `kmip_password_credential`, `kmip_device_credential`,
+  `kmip_otp_credential` and `kmip_hashed_password_credential`.
+- `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free` are the
+  functions behind all of them, with the number of the type
+  (`KMIP_TYPE_USAGE_LIMITS`...): what a binding for another language calls.
 
 ## More than the fields of a request
 

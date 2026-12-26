@@ -12,6 +12,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- The connection of a store and of the reading of a server takes
+  `kmip_options.header_fields` (kmipkit_c 1.4.0): the fields of the request
+  header a program says.
 - `kmip_agility_inventory_cbom` writes the CBOM of an inventory with the certificates that
   `kmip_agility_certificates` gave, each with its subject, issuer, dates, the algorithm
   of its signature and its public key (docs/agility.md, "The certificates in the CBOM").
@@ -35,14 +38,37 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - `kmip_agility_central_clients` gives what a central server knows of each connection: from
   where it connected, whether it listens, and the *Unique Identifier* of the version of each
   policy it was sent, with its answer.
+- `kmip_agility_central_policies` gives the policies of a central server, by name, and the
+  *Unique Identifier* of the version of each.
 
 ### Fixed
 
+- `kmip_agility_steps_next`, told that a request failed, ends with the error the
+  procedure makes of that failure when it makes one of its own, which says what to do
+  (the link to take away before a certificate is renewed again): it ended with
+  `KMIP_AGILITY_STATUS_SENDING` whatever the error was.
+- `kmip_agility_renew_certificate` with a server that writes the link between a certificate and its key on
+  the key only: when that key could not be read (a connection that drops), the new
+  certificate was said not to be of the key asked for, as if it were of another. It is
+  now said that the key could not be read, and the renewal goes on when asked again.
+- The `"error"` of a certificate read again when its renewal ends is of what
+  was read last: a *State* that could not be read and now is, is no longer told, and a
+  value that is not an X.509 certificate is told also when the *State* cannot be read.
+  A certificate OpenSSL reads only in part is told with nothing of what it says.
 - A certificate whose *State* the server gives and cannot be read is not renewed:
   it may be *Compromised*, and it was renewed with the same key. The error is
   `KMIP_AGILITY_STATUS_NOT_KNOWN`. Such a *State*, also of the certificate that replaces
   another, is told in the `"error"` of the certificate:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
+  not as an *Identifier*: `kmip_agility_step_identifier_kind`,
+  which is new, says it for a program that sends the requests itself.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
 
 ## [1.2.0] - 2026-12-24
 

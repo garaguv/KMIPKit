@@ -77,6 +77,7 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
     });
     batch.Ephemeral(decrypted);              // its output stays on the server
     BatchResults results = batch.Send();
+    results.Get(decrypted);                  // throws if it was refused
     return results.Get(encrypted);           // results.Get(decrypted).Data is null
 }
 ```
@@ -136,14 +137,17 @@ items; `Undo` asks the server to roll back earlier items where supported.
 ### Caveats
 
 - **Retries.** After a dropped connection, a batch is automatically retried only
-  if every request in it is read-only
+  if every request in it is read-only, or is of an operation `WithAlso` names
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 - **Credentials** configured on the client are sent with the batch.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
   `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not
   part of `.Request`; configure batch-wide options on the `Batch` itself
-  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has no `WithExtension` and
-  no `WithValuesAsGiven`: send a request that needs one alone.
+  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has
+  no `WithValuesAsGiven`: send a request that needs it alone.
+- **Vendor fields** are given to one request: `batch.Extensions(receipt, [item])`
+  sends them after the fields of that request, and of no other. Called again, it
+  adds. From 1.4.0 on ([vendors](vendors.md#sending)).
 - **Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and
   `results.Raw(encoding)` return copies of the wire message even when items
   failed.
@@ -172,15 +176,29 @@ reused:
 static BatchResults CreateTwoWithNumbers(Client client, CreateRequest first, CreateRequest second)
 {
     using var batch = client.Batch().WithMaskNames(MaskNames.Number);
-    batch.Add(first);
-    batch.Add(second);
-    return batch.Send();
+    Receipt<CreateResponse> one = batch.Add(first);
+    Receipt<CreateResponse> two = batch.Add(second);
+    BatchResults results = batch.Send();
+    results.Get(one);                        // throws if it was refused
+    results.Get(two);
+    return results;
 }
 ```
 
 Over TTLV only `WithUnreadableAttributes`, `WithKeepUnreadAnswer`,
 `WithIdentifierCheck`, `WithExchangeTimeout`, and `WithClientCorrelationValue`
 have an effect.
+
+### Requests that do not depend on one another
+
+A server performs the requests in the order they were added in. `Batch.WithAnyOrder`
+lets it choose the order (the *Batch Order Option*, false), when none names
+the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
+sending the batch is an `ErrorKind.InvalidRequest`, with nothing sent. From 1.4.0 on.
+
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `ErrorKind.InvalidResponse`, with
+`IdentifierCheck.Off` too: the order of the answers says nothing here.
 
 ## Asynchronous operations
 
@@ -189,14 +207,13 @@ A KMIP server may accept a request and execute it later when the request sets an
 on a shortcut, or `batch.WithAsynchronous(...)`):
 
 ```csharp
-static IReadOnlyList<Item> CreateLater(Client client, CreateRequest request)
+static CreateResponse CreateLater(Client client, CreateRequest request)
 {
     var call = new Call().WithAsynchronous(AsynchronousIndicator.Optional);
     byte[] correlation;
     try
     {
-        CreateResponse now = client.Send(request, call);     // server answered immediately
-        return [Item.Text(Tag.UniqueIdentifier, now.UniqueIdentifier!.Text!)];
+        return client.Send(request, call);                   // server answered immediately
     }
     catch (KmipServerException pending) when (pending.Kind == ErrorKind.Pending)
     {
@@ -208,8 +225,9 @@ static IReadOnlyList<Item> CreateLater(Client client, CreateRequest request)
         Thread.Sleep(1000);
         try
         {
-            return client.Poll(new PollRequest()
-                .WithAsynchronousCorrelationValue(correlation)).Fields ?? [];
+            // The answer to Poll is that of the operation polled.
+            return CreateResponse.FromPoll(client.Poll(new PollRequest()
+                .WithAsynchronousCorrelationValue(correlation)));
         }
         catch (KmipServerException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -225,7 +243,8 @@ static IReadOnlyList<Item> CreateLater(Client client, CreateRequest request)
 | `Optional` | May reply *Operation Pending*: throws `KmipServerException` with `Kind == ErrorKind.Pending` and `CorrelationValue` populated. |
 | `Mandatory` | Must execute asynchronously. |
 
-With the correlation value: `client.Poll(...)` retrieves the result,
+With the correlation value: `client.Poll(...)` retrieves the result, which
+`FromPoll` of the response of the operation reads (from 1.4.0 on),
 `client.Cancel(...)` requests cancellation, and from KMIP 2.1 onward
 `client.Process(...)` prompts execution and
 `client.QueryAsynchronousRequests(...)` lists pending requests.

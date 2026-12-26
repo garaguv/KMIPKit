@@ -63,9 +63,10 @@ let jwks: String = jws::jwk_set([&current, &previous]);
 ## When it fails
 
 `Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with
-the algorithm asked for. `Error::UnexpectedResponse`: the signature of the server is
-not right for the public key; each one is checked before it is given. Any other
-error is of the *Get* or the *Sign*.
+the algorithm asked for, or OpenSSL could not check the signature here.
+`Error::UnexpectedResponse`: the signature of the server is not right for the
+public key; each one is checked before it is given. Any other error is of the
+*Get* or the *Sign*.
 
 It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with a `Client`
 of its own.

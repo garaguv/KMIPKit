@@ -52,7 +52,8 @@ profile is told the product as `.vendor(..)` would
   C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js,
   `kmip_attributes_add_item` in C), or as a field of the request payload.
   Such a field belongs to the call, not to the request: a request put in a
-  batch does not carry it.
+  batch does not carry it. In a batch it is given to one request, by its
+  receipt (`Batch::extensions`, `kmip_batch_set_extensions` in C).
 
 ### Vendor attributes by vendor and name
 
@@ -211,9 +212,10 @@ at that tag and no older version was checked.
   Block*, for example) is still an unexpected field.
 - A request payload received by this library (server-to-client operations)
   does not keep vendor fields.
-- Operations of a vendor (values `8XXXXXXX` of *Operation*) have no call,
-  and `Client::send` cannot send them: the type `Operation` has only those of
-  KMIP. In Rust, a message built by hand and `Transport::exchange` can.
+- An operation of a vendor (a value `8XXXXXXX` of *Operation*) has no
+  request of its own: it is asked for by its number and the fields of its
+  payload, with `Client::send_operation` and `Batch::add_operation`
+  (1.4.0). It can be neither checked nor previewed without sending it.
 - The standard *Vendor Attribute* structure (`Attribute::Vendor`) and
   *Message Extension* are part of KMIP, not of this: they work without any
   table.

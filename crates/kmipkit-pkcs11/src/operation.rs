@@ -7,6 +7,7 @@ use std::sync::Arc;
 use cryptoki_sys::*;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::{Data, SignRequest};
+use kmipkit::signing::not_one;
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, DigitalSignatureAlgorithm, HashingAlgorithm,
     MaskGenerator, PaddingMethod,
@@ -414,7 +415,7 @@ impl Operation {
         };
         // Whoever gets a wrong signature sees an error that says nothing of the
         // KMS, or somebody else sees it, later.
-        if !self.valid(hash, &hashed, &signature) {
+        if !self.valid(hash, &hashed, &signature)? {
             log::error!(
                 "{}: the signature the KMS made is not one of what it was given; not handed out{}",
                 self.key.uid,
@@ -435,7 +436,7 @@ impl Operation {
         if signature.len() != self.key.size() {
             return Err(CKR_SIGNATURE_LEN_RANGE);
         }
-        match self.valid(hash, &hashed, signature) {
+        match self.valid(hash, &hashed, signature)? {
             true => Ok(()),
             false => Err(CKR_SIGNATURE_INVALID),
         }
@@ -482,14 +483,21 @@ impl Operation {
         }
     }
 
-    fn valid(&self, hash: Hash, hashed: &[u8], signature: &[u8]) -> bool {
+    /// Whether the signature is of what was hashed; an error is that OpenSSL
+    /// could not check it here, which says nothing of the signature.
+    fn valid(&self, hash: Hash, hashed: &[u8], signature: &[u8]) -> Rv<bool> {
         let checked = match &self.key.kind {
             Kind::Rsa(public) => self.valid_rsa(public, hash, hashed, signature),
             Kind::Ec(public, _) => valid_ec(public, hashed, signature),
             _ => Ok(false),
         };
-        // A signature that is not even one is an error of OpenSSL's.
-        checked.unwrap_or(false)
+        checked.map_err(|why| {
+            log::error!(
+                "{}: the signature could not be checked here: OpenSSL: {why}",
+                self.key.uid
+            );
+            CKR_FUNCTION_FAILED
+        })
     }
 
     fn valid_rsa(
@@ -514,7 +522,7 @@ impl Operation {
             context.set_rsa_padding(Padding::PKCS1)?;
             context.set_signature_md(md(&hash)?)?;
         }
-        context.verify(hashed, signature)
+        context.verify(hashed, signature).or_else(not_one)
     }
 
     fn cipher(&self, token: &Token, mut data: Zeroizing<Vec<u8>>) -> Rv<Zeroizing<Vec<u8>>> {
@@ -597,7 +605,11 @@ fn valid_ec(public: &PKey<Public>, hashed: &[u8], signature: &[u8]) -> Result<bo
     let (r, s) = signature.split_at(signature.len() / 2);
     let signature =
         EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)?;
-    signature.verify(hashed, &*public.ec_key()?)
+    let mut context = PkeyCtx::new(public)?;
+    context.verify_init()?;
+    context
+        .verify(hashed, &signature.to_der()?)
+        .or_else(not_one)
 }
 
 /// What goes before a hash in its DigestInfo: SEQUENCE { SEQUENCE { the hash,
@@ -641,5 +653,35 @@ mod tests {
         assert_eq!(both[28..32], [0, 1, 1, 1]);
         assert_eq!(both[60..], [0, 2, 2, 2]);
         assert_eq!(plain(&both, 64), None);
+    }
+
+    /// A hash longer than the curve is cut, and numbers that no signature has
+    /// are no error of the module's.
+    #[test]
+    fn a_signature_of_a_curve_that_is_not_one_is_not_valid() {
+        let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+        let private = openssl::ec::EcKey::generate(&group).unwrap();
+        let private = PKey::from_ec_key(private).unwrap();
+        let public = PKey::public_key_from_der(&private.public_key_to_der().unwrap()).unwrap();
+        for hashed in [[7; 32].to_vec(), [7; 64].to_vec()] {
+            let mut context = PkeyCtx::new(&private).unwrap();
+            context.sign_init().unwrap();
+            let mut signature = Vec::new();
+            context.sign_to_vec(&hashed, &mut signature).unwrap();
+            let good = plain(&signature, 64).unwrap();
+            assert!(valid_ec(&public, &hashed, &good).unwrap());
+            for half in [[0; 32], [0xff; 32]] {
+                for wrong in [[&half, &good[32..]].concat(), [&good[..32], &half].concat()] {
+                    assert!(!valid_ec(&public, &hashed, &wrong).unwrap());
+                }
+            }
+            assert!(!valid_ec(&public, &[8; 32], &good).unwrap());
+            // OpenSSL cannot check it: that is not a wrong signature. Its FIPS provider has no X25519.
+            if let Ok(other) = PKey::generate_x25519() {
+                let other = other.raw_public_key().unwrap();
+                let other = PKey::public_key_from_raw_bytes(&other, openssl::pkey::Id::X25519);
+                assert!(valid_ec(&other.unwrap(), &hashed, &good).is_err());
+            }
+        }
     }
 }

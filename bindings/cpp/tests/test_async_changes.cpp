@@ -439,6 +439,199 @@ int main() {
             KMIP_CHECK_EQ(changed->load(), 0);
             KMIP_CHECK_EQ(old.use_count(), 1L);
         }},
+        {"what_takes_the_context_cannot_change_the_batch_being_sent", [&] {
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            pool.set_trace([](const TraceEvent&) {});
+            auto batch = pool.batch();
+            (void)batch.add(query_operations());
+            // It frees the one being sent.
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     batch = pool.batch();
+                     return nullptr;
+                 },
+                 [](const std::shared_ptr<void>&) -> std::shared_ptr<void> { return nullptr; }});
+            auto results = batch.send_async();
+            set_trace_context({});
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)results.get(); }, ErrorKind::InvalidArgument);
+            // The one it put there is of the program.
+            const auto receipt = batch.add(query_operations());
+            (void)batch.send_async().get().get(receipt);
+        }},
+        {"the_trace_of_a_request_runs_as_where_it_was_made", [&] {
+            // What a tracing library keeps as current: here, a number of the thread.
+            static thread_local int current = 0;
+            const auto taken = std::make_shared<std::atomic<int>>(0);
+            set_trace_context(
+                {[taken]() -> std::shared_ptr<void> {
+                     taken->fetch_add(1);
+                     return std::make_shared<int>(current);
+                 },
+                 [](const std::shared_ptr<void>& made) -> std::shared_ptr<void> {
+                     const int before =
+                         std::exchange(current, *std::static_pointer_cast<int>(made));
+                     return {nullptr, [before](void*) { current = before; }};
+                 }});
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            // Without a trace nothing is taken.
+            current = 7;
+            (void)pool.query(query_operations()).get();
+            KMIP_CHECK_EQ(taken->load(), 0);
+
+            std::mutex mutex;
+            std::vector<int> calls;
+            std::vector<int> cancelled;
+            int wrong = 0;
+            int in_the_answer = 0;
+            int chained = 0;
+            pool.set_trace([&](const TraceEvent& event) {
+                const std::lock_guard<std::mutex> lock(mutex);
+                // Every event of a request, not only its end.
+                wrong += current == 0 ? 1 : 0;
+                if (event.kind == EventKind::Call) {
+                    (event.error_kind == ErrorKind::Ok ? calls : cancelled).push_back(current);
+                }
+            });
+            // Two requests in flight, made under different numbers: each has its own.
+            current = 11;
+            auto first = pool.query(query_operations());
+            current = 22;
+            auto second = pool.query(query_operations());
+            // What the program is given with the answer runs as where the request was made, and so
+            // does the request it makes there.
+            current = 33;
+            std::promise<void> ended;
+            const auto request = query_operations();
+            pool.send_raw_then(
+                request, {}, {},
+                [&](const Item&) {
+                    in_the_answer = current;
+                    pool.send_raw_then(
+                        request, {}, {},
+                        [&](const Item&) {
+                            chained = current;
+                            ended.set_value();
+                        },
+                        [&](const std::exception_ptr&) { ended.set_value(); });
+                },
+                [&](const std::exception_ptr&) { ended.set_value(); });
+            current = 0;
+            (void)first.get();
+            (void)second.get();
+            ended.get_future().get();
+            KMIP_CHECK_EQ(in_the_answer, 33);
+            KMIP_CHECK_EQ(chained, 33);
+            // The thread of the program is as it was.
+            KMIP_CHECK_EQ(current, 0);
+            KMIP_CHECK_EQ(taken->load(), 4);
+            {
+                const std::lock_guard<std::mutex> lock(mutex);
+                KMIP_CHECK_EQ(wrong, 0);
+                KMIP_CHECK(calls == (std::vector<int>{11, 22, 33, 33}));
+            }
+
+            // A request stopped under way ends as a call that was cancelled, where it was made.
+            Held held;
+            auto slow = AsyncPool::over(
+                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer));
+            slow.set_trace([&](const TraceEvent& event) {
+                const std::lock_guard<std::mutex> lock(mutex);
+                if (event.kind == EventKind::Call) {
+                    KMIP_CHECK(to_string(event.error_kind) == "CANCELLED");
+                    cancelled.push_back(current);
+                }
+            });
+            std::stop_source stop;
+            current = 44;
+            auto sent = slow.query(query_operations(), {}, stop.get_token());
+            current = 0;
+            auto [asked, reply] = held.asked.get_future().get();
+            stop.request_stop();
+            (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
+            {
+                const std::lock_guard<std::mutex> lock(mutex);
+                KMIP_CHECK(cancelled == (std::vector<int>{44}));
+            }
+            slow.close();
+            answer_now(asked, reply);
+
+            // Taken away, nothing is taken any more.
+            set_trace_context({});
+            current = 55;
+            (void)pool.query(query_operations()).get();
+            current = 0;
+            KMIP_CHECK_EQ(taken->load(), 5);
+            const std::lock_guard<std::mutex> lock(mutex);
+            KMIP_CHECK_EQ(calls.back(), 0);
+        }},
+        {"a_trace_context_may_destroy_the_pool_and_not_close_it", [&] {
+            Held held;
+            std::unique_ptr<AsyncPool> pool;
+            bool refused = false;
+            std::atomic<bool> destroy{false};
+            std::atomic<int> destroyed{0};
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     (void)error_of<InvalidArgumentError>([&] { pool->close(); });
+                     refused = true;
+                     return nullptr;
+                 },
+                 [&](const std::shared_ptr<void>&) -> std::shared_ptr<void> {
+                     if (destroy.exchange(false)) {
+                         pool.reset();
+                         destroyed.fetch_add(1);
+                     }
+                     return nullptr;
+                 }});
+            const auto seen = std::make_shared<Seen>();
+            pool = std::make_unique<AsyncPool>(
+                AsyncPool::over(std::make_unique<Carried>(seen, held.answer)));
+            pool->set_trace([](const TraceEvent&) {});
+            auto query = pool->query(query_operations());
+            set_trace_context({});
+            KMIP_CHECK(refused);
+            KMIP_CHECK(pool->is_open());
+            auto [request, reply] = held.asked.get_future().get();
+            // The next event is told on the thread of the library.
+            destroy = true;
+            answer_now(request, reply);
+            KMIP_CHECK(query.wait_for(std::chrono::seconds(20)) == std::future_status::ready);
+            (void)query.get();
+            KMIP_CHECK_EQ(destroyed.load(), 1);
+            for (int n = 0; n < 2000 && seen->destroyed == 0; ++n) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+            KMIP_CHECK_EQ(seen->destroyed.load(), 1);
+        }},
+        {"a_trace_context_may_destroy_the_batch_it_is_asked_for", [&] {
+            const auto seen = std::make_shared<Seen>();
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen));
+            pool.set_trace([](const TraceEvent&) {});
+            auto batch = std::make_unique<Batch>(pool.batch());
+            (void)batch->add(query_operations());
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     batch.reset();
+                     return nullptr;
+                 },
+                 [](const std::shared_ptr<void>&) -> std::shared_ptr<void> { return nullptr; }});
+            auto sent = batch->send_async();
+            set_trace_context({});
+            (void)error_of<ClosedError>([&] { (void)sent.get(); });
+            KMIP_CHECK_EQ(seen->size(), std::size_t{0});
+        }},
+        {"what_answers_a_function_is_the_typed_response", [&] {
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            std::promise<QueryResponse> answered;
+            pool.send_then(
+                query_operations(), {}, {},
+                [&](QueryResponse response) { answered.set_value(std::move(response)); },
+                [&](const std::exception_ptr& why) { answered.set_exception(why); });
+            KMIP_CHECK(!answered.get_future().get().operations.empty());
+            (void)error_of<InvalidArgumentError>(
+                [&] { pool.send_then(query_operations(), {}, {}, {}, {}); });
+        }},
         {"a_stop_token_abandons_a_request_in_flight", [&] {
             Held held;
             const auto seen = std::make_shared<Seen>();

@@ -57,6 +57,7 @@ pub(crate) mod aio;
 mod batch;
 mod calls;
 mod core;
+mod header;
 mod hook;
 mod identifiers;
 mod kind;
@@ -66,6 +67,10 @@ mod trace;
 
 pub use batch::{Batch, BatchResults, Receipt};
 pub use calls::{Call, Retire};
+// For the C library, whose batches are filled before there is a `Batch`.
+#[doc(hidden)]
+pub use core::vendor_operation;
+pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
 pub use kind::{ErrorKind, Origin};
 pub use pool::{Pool, PooledClient};
@@ -849,6 +854,13 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             "check the passphrase given for the key (`TlsConfig::key_passphrase`; for a \
              listener, `ListenerConfig::key_passphrase`), and that the key file is the right one."
         }
+        transport::Error::Configuration(reason) if reason.contains(tls::ALGORITHM_NOT_THERE) => {
+            "OpenSSL's FIPS provider reads a PKCS#12 archive only with a PBMAC1 integrity check \
+             (openssl pkcs12 -export -pbmac1_pbkdf2, OpenSSL 3.4 or later), and an encrypted \
+             PEM key only as BEGIN ENCRYPTED PRIVATE KEY (openssl pkcs8 -topk8): \
+             docs/fips.md. Without that provider, export again what an old program protected \
+             with RC2 or DES."
+        }
         transport::Error::Configuration(reason) if reason.contains(tls::NOT_A_HOST) => {
             "the host is a name or an address alone: the port is a setting of its own \
              (`ClientBuilder::port`), and an IPv6 address is written without brackets."
@@ -1354,6 +1366,19 @@ impl Error {
     /// call says ([`Error::keeping`]).
     pub(crate) fn lifted(error: transport::Error) -> Error {
         match error {
+            // In TTLV the client reads the answer, not the transport: what a
+            // transport refuses of one is its size.
+            transport::Error::DecodeText {
+                encoding: Encoding::Ttlv,
+                answer,
+                ..
+            } => Error::Decode {
+                error: ttlv::DecodeError {
+                    offset: 0,
+                    kind: ttlv::DecodeErrorKind::TooLarge,
+                },
+                answer,
+            },
             transport::Error::DecodeText {
                 encoding,
                 error,
@@ -1416,6 +1441,10 @@ pub struct Client {
     /// `None` after the connection failed, until the next request opens
     /// another: only for a client that knows how (`connector`).
     transport: Option<Box<dyn Transport>>,
+    /// What TLS agreed on for the last connection closed after its request
+    /// ([`Connection::PerRequest`]): between two requests none is open to
+    /// ask.
+    closed_tls: Option<transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
     /// Everything that is not the connection.
@@ -1468,6 +1497,7 @@ impl Client {
             products: Vec::new(),
             profile: None,
             settings: Settings::new(),
+            header_fields: HeaderFields::new(),
             negotiation: None,
             retry: Retry::default(),
             connect_retry: Retry::never(),
@@ -1513,6 +1543,7 @@ impl Client {
         core.encoding = transport.encoding();
         Client {
             transport: Some(Box::new(transport)),
+            closed_tls: None,
             connector: None,
             core,
         }
@@ -1661,11 +1692,24 @@ impl Client {
     /// What TLS agreed on for the connection this client has open: the
     /// version, the cipher suite and the key exchange group
     /// ([`TlsDetails`](transport::tls::TlsDetails)). Over HTTPS, those of
-    /// the last connection opened. `None` when no connection is open (after
-    /// a failure, until the next request opens another) or the transport
-    /// does not say ([`Transport::tls_details`]).
+    /// the last connection opened; with a connection for each request
+    /// ([`Connection::PerRequest`]), those of the last one closed after its
+    /// request. `None` when no connection is open (after a failure, until
+    /// the next request opens another) or the transport does not say
+    /// ([`Transport::tls_details`]).
     pub fn tls_details(&self) -> Option<transport::tls::TlsDetails> {
-        self.transport.as_ref()?.tls_details()
+        match &self.transport {
+            Some(transport) => transport.tls_details(),
+            None => self.closed_tls.clone(),
+        }
+    }
+
+    /// Closes the connection a request is done with
+    /// ([`Connection::PerRequest`]), keeping what TLS agreed on for it.
+    fn close_after_request(&mut self) {
+        self.closed_tls = self.tls_details();
+        // Dropping the transport closes the connection.
+        self.transport = None;
     }
 
     /// Exchanges roles with the server (*Set Endpoint Role*) and answers the
@@ -1803,10 +1847,62 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let mut message = self.core.message(request, true, options)?;
+        let message = self.core.message(request, true, options)?;
+        self.payload_of(message, options)
+    }
+
+    /// The payload of the answer to the one request of `message`.
+    fn payload_of(
+        &mut self,
+        mut message: RequestMessage,
+        options: &CallOptions,
+    ) -> Result<Ttlv, Error> {
         let (response, _raw) = self.round_trip(&mut message, &options.settings, options.timeout)?;
+        self.core.payload(&message, &response, &options.settings)
+    }
+
+    /// Asks for an operation of a vendor, one KMIP does not define: `number`
+    /// is its value in the *Operation* enumeration, 0x80000000 to
+    /// 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in
+    /// order. Returns the payload of the response as the server sent it, a
+    /// *Response Payload* structure with every field it has.
+    ///
+    /// It is a call as any other: the version, the credentials and the
+    /// header of the connection, with what `options` say, its errors (a
+    /// refusal of the server is [`Error::Server`]), its trace. The library
+    /// cannot know what the operation does, so the request is only sent
+    /// again ([`Retry`]) if nothing of it had been sent. An operation of
+    /// KMIP is not asked for here but with its own call or with
+    /// [`send_raw`](Client::send_raw): another number fails with
+    /// [`Error::InvalidRequest`] and nothing is sent.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::client::CallOptions;
+    /// use kmipkit::spec::Tag;
+    /// use kmipkit::ttlv::{Ttlv, Value};
+    ///
+    /// let key = Ttlv::new(Tag::UniqueIdentifier, Value::TextString("1".into()));
+    /// let answer = client.send_operation(0x8000_0001, vec![key], &CallOptions::new())?;
+    /// for field in answer.children() {
+    ///     println!("{}", field.tag);
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn send_operation(
+        &mut self,
+        number: u32,
+        payload: Vec<Ttlv>,
+        options: &CallOptions,
+    ) -> Result<Ttlv, Error> {
+        let started = Instant::now();
+        let operation = Enumerated::<crate::spec::Operation>::Unknown(number);
+        let result = core::vendor_operation(number)
+            .and_then(|operation| self.core.message_of(operation, payload, true, options))
+            .and_then(|message| self.payload_of(message, options));
         self.core
-            .payload::<O>(&message, &response, &options.settings)
+            .traced(result, &options.settings, &operation, started)
     }
 
     /// Checks a request built by hand without sending it: what
@@ -1874,6 +1970,7 @@ impl Client {
         settings: &Settings,
         limit: Option<Option<Duration>>,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
+        self.core.ask_hook(message)?;
         let outgoing = self.core.outgoing(message)?;
         let naming = self.core.naming_for(settings);
         let received = {
@@ -1903,9 +2000,8 @@ impl Client {
         loop {
             let (error, sent) = match self.carry_once(request, naming, limit) {
                 Ok(received) => {
-                    // Dropping the transport closes the connection.
                     if self.core.connection == Connection::PerRequest && self.connector.is_some() {
-                        self.transport = None;
+                        self.close_after_request();
                     }
                     return Ok(received);
                 }
@@ -1979,9 +2075,9 @@ impl Client {
 }
 
 /// The fields of the payload with which the server answered a request of
-/// operation `O` in `item`, as they arrived; or why there is no answer: a
+/// the operation `asked` in `item`, as they arrived; or why there is no answer: a
 /// refusal, a pending operation, the result of another operation.
-fn payload<O: Operation>(item: &ResponseBatchItem) -> Result<&[Ttlv], Error> {
+fn payload(item: &ResponseBatchItem, asked: Enumerated<spec::Operation>) -> Result<&[Ttlv], Error> {
     if item.result_status == ResultStatus::OperationPending
         && let Some(correlation_value) = &item.asynchronous_correlation_value
     {
@@ -1997,12 +2093,11 @@ fn payload<O: Operation>(item: &ResponseBatchItem) -> Result<&[Ttlv], Error> {
     }
     // A Poll is answered with the result of the operation polled.
     if let Some(operation) = item.operation
-        && operation != O::OPERATION
-        && O::OPERATION != spec::Operation::Poll
+        && operation != asked
+        && asked != spec::Operation::Poll
     {
         return Err(Error::UnexpectedResponse(format!(
-            "the result of {operation} for a {} request",
-            Enumerated::Known(O::OPERATION)
+            "the result of {operation} for a {asked} request"
         )));
     }
     Ok(item.payload.as_deref().unwrap_or_default())
@@ -2016,7 +2111,7 @@ fn result<O: Operation>(
     raw: &RawMessages,
     unreadable: UnreadableAttributes,
 ) -> Result<O::Response, Error> {
-    let fields = payload::<O>(item)?;
+    let fields = payload(item, O::OPERATION.into())?;
     // The server says which version it wrote the response in.
     let mut response = match unreadable {
         UnreadableAttributes::Fail => match O::Response::decode(fields, version) {
@@ -2136,6 +2231,7 @@ pub struct ClientBuilder {
     profile: Option<Profile>,
     /// What the builder was told, before the profile.
     settings: Settings,
+    header_fields: HeaderFields,
     negotiation: Option<Negotiation>,
     retry: Retry,
     /// How `connect` tries again; never, by default.
@@ -2442,6 +2538,15 @@ impl ClientBuilder {
         self
     }
 
+    /// Fields of the *Request Header* that every request of the connection
+    /// carries, such as the *Maximum Response Size*: see [`HeaderFields`].
+    /// A call or a batch may say others. None by default. The messages that
+    /// agree on the KMIP version do not carry them.
+    pub fn header_fields(mut self, fields: HeaderFields) -> ClientBuilder {
+        self.header_fields = fields;
+        self
+    }
+
     /// Gives every exchange to `function` as it happens: the request, the
     /// response, reconnections, retries and errors ([`Event`]). The
     /// messages are text without the values that may be secret, so the
@@ -2743,7 +2848,7 @@ impl ClientBuilder {
         client.core.configure(&mut self);
         self.log_connected(&client.core);
         if self.connection == Connection::PerRequest {
-            client.transport = None;
+            client.close_after_request();
         }
         client.connector = Some(Box::new(self));
         Ok(client)

@@ -86,7 +86,7 @@ What each kind of field of KMIP is in Go:
 
 | In the specification | In Go | Absent |
 |---|---|---|
-| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` |
+| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, deprecated](#identifiers)) |
 | Data of a cryptographic operation | `kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)` | the zero value |
 | Byte String | `[]byte`; `kmipkit.Secret` if it may be secret | `nil` |
 | Text String | `string`; `*string` if optional | `""` / `nil` |
@@ -95,7 +95,7 @@ What each kind of field of KMIP is in Go:
 | Enumeration | its type (`kmipkit.ObjectType`) | `0` |
 | Mask | its type (`kmipkit.CryptographicUsageMask`); a pointer if optional | `nil` |
 | Attributes | `*kmipkit.Attributes` | `nil` |
-| Any other structure (Cryptographic Parameters, a managed object, a credential...) | `*kmipkit.Item`, of the tag the field's documentation names | `nil` |
+| Any other structure (Cryptographic Parameters, a managed object, a credential...) | `*kmipkit.Item`, of the tag the field's documentation names: the `ToItem` of [its struct](#every-structure-of-kmip-by-its-fields) | `nil` |
 | A list of any of these | a slice | `nil` |
 
 The zero value of a field is "not sent": a request has only the fields it
@@ -106,7 +106,8 @@ refused before anything is sent, with `StatusInvalidArgument`
 What a request holds is read when it is sent; the request can be changed
 and sent again, and the library keeps nothing of it. What a response holds
 is Go memory: it stays valid after the client is closed, and is the
-caller's to keep, change or erase.
+caller's to keep, change or erase. A zero byte in a text of the server is
+U+FFFD here; an `Item` gives the text whole.
 
 An optional value is given through a pointer. The package has no helper
 for it; a function of your own of one line does it:
@@ -156,8 +157,21 @@ an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`,
 `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at
 all.
 
+A request left without its identifier is about the ID Placeholder: in a batch,
+the object an earlier request made, and a *Destroy* destroys it. A
+[shortcut](shortcuts.md) that is given none, `ID{}` or `TextID("")`, which are
+the same in Go, is sent so, and the log (`slog.Default()`) has a warning each
+time the request is written, to send it, validate it or preview it. The next
+MAJOR version refuses it: look at an identifier that may be empty before giving
+it, and write `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is
+what you mean.
+The identifier may still be put in the request before it is sent, and
+`NewCertifyRequest` needs none with a `CertificateRequestValue`. A request
+written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written.
+
 The *Data* of a cryptographic operation has the same shape:
-`kmipkit.DataBytes(b)` is the bytes, and `DataIndex` and `DataOutputOf`
+`kmipkit.DataBytes(b)` is the bytes (a `nil` is no data, and the request is sent
+without its *Data*; an empty slice that is not `nil` is sent), and `DataIndex` and `DataOutputOf`
 (whose `Kind`, a `DataKind`, is `DataKindIndex` and `DataKindOutputOf`;
 `DataKindBytes` otherwise) take what an earlier request of the batch produced.
 
@@ -237,6 +251,36 @@ func stateOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (kmipki
 `String` describes the attributes one per line, as `Item.String` does, and
 `Wipe` overwrites what they hold.
 
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name that reads it, so that no tag is needed:
+
+```go
+func limited() (int64, error) {
+	attributes := kmipkit.NewAttributes().
+		AddComment("rotated each quarter").
+		AddActivationDate(time.Now()).
+		AddUsageLimits(kmipkit.UsageLimits{Total: 1000, Unit: kmipkit.UsageLimitsUnitObject})
+	if activation, ok := attributes.ActivationDate(); ok {
+		fmt.Println("active from", activation)
+	}
+	limits, err := attributes.UsageLimits()
+	if err != nil || limits == nil {
+		return 0, err
+	}
+	return limits.Total, nil
+}
+```
+
+The first attribute of that name is read, and `false` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure gives a pointer, `nil` if there is none, and the error of its
+`FromItem`; one added with a field missing is an error of the request that
+takes the list.
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items: any structure of KMIP
 
 An `*Item` is a tag, a type and a value, or a tag and the items inside it.
@@ -267,14 +311,16 @@ and returns it.
 | an Identifier, Reference, Name Reference (KMIP 3.0) | `Identifier`, `Reference`, `NameReference` | |
 | the identifier of an object inside a structure | `UniqueIdentifierItem(tag, id, client.Version())`: a Text String in 2.x, an Identifier in 3.0 | |
 
-Some structures of KMIP have a type with named fields whose `Item` writes
-them as the specification does, the same as the Rust API: `Name(value)`
+Every structure of KMIP the Rust API has as a type is also a
+[struct with named fields](#every-structure-of-kmip-by-its-fields). For the
+ones used most there is a shorter way, an `Item` that gives no error (it is
+`nil` if the fields cannot be written): `Name(value)`
 (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`,
 `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`,
 `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and
 Cosmian KMS's `CosmianCertificateAttributes`
-([vendors](vendors.md#sending)). Any other structure is built from items
-as above; `Item.AsProtocolVersion` reads a *Protocol Version*:
+([vendors](vendors.md#sending)). `Item.AsProtocolVersion` reads a *Protocol
+Version*:
 
 ```go
 func typedStructures(ctx context.Context, client *kmipkit.Client) error {
@@ -404,6 +450,86 @@ else (a certificate, a wrapped key, a transparent format) it fails with
 `StatusInvalidArgument`, whose message says why and whose hint what to
 read instead: a certificate's bytes are its `Child(kmipkit.TagCertificateValue)`.
 
+### Every structure of KMIP by its fields
+
+`UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`,
+`OpaqueObject`, `KeyBlock` and the rest: the package has a struct for each
+structure the Rust API has as a type, with the same fields. `ToItem` makes the
+`*Item` that a request, a list of attributes or another item takes, and
+`FromItem` reads the one of a response. One inside another is given as it is, with
+no item in between.
+
+```go
+func limitedKey(ctx context.Context, client *kmipkit.Client) (*kmipkit.CreateResponse, error) {
+	// At most 1000 messages with this key.
+	limits, err := kmipkit.UsageLimits{Total: 1000, Unit: kmipkit.UsageLimitsUnitObject}.ToItem()
+	if err != nil {
+		return nil, err
+	}
+	return client.Create(ctx, &kmipkit.CreateRequest{
+		ObjectType: kmipkit.ObjectTypeSymmetricKey,
+		Attributes: kmipkit.NewAttributes().
+			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
+			Add(kmipkit.Integer(kmipkit.TagCryptographicLength, 256)).
+			Add(limits),
+	})
+}
+
+func digestOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (*kmipkit.Digest, error) {
+	got, err := client.GetAttributes(ctx, &kmipkit.GetAttributesRequest{UniqueIdentifier: id})
+	if err != nil {
+		return nil, err
+	}
+	digest := new(kmipkit.Digest)
+	return digest, digest.FromItem(got.Attributes.Get(kmipkit.TagDigest))
+}
+```
+
+[Taking a key out wrapped](keys.md#taking-a-key-out-get-wrapped-or-in-the-clear)
+has one inside another.
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the structure has no place for, a
+  required one that is absent or one repeated where it cannot be is an error of
+  kind `StatusInvalidArgument` that names it, nothing is changed, and the item
+  can still be read by tag.
+- **The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of
+  most formats; `KeyMaterialStructure`, an item that
+  `TransparentRSAPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`.
+- **Two of them have a `Tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `TagMACSignatureKeyInformation`, a *MAC/Signature Key Information*;
+  `RNGParameters` is *RNG Parameters* or, with `TagRandomNumberGenerator`, a
+  *Random Number Generator*. 0 is the first. Reading an item fills it, so
+  what is read is written with the same tag; inside another structure the
+  field decides it.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket`,
+  `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword`
+  and `CredentialCertificate`: its item goes in `Options.Credentials` or
+  `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OTPCredential` and
+  `HashedPasswordCredential`.
+- ***Name* is `ObjectName`**, since `Name` is the function above.
+- **Keys and passwords are a `Secret` or a `SecretText`**, printed as
+  `<redacted>`. `Wipe` overwrites the bytes and lets the texts go, which Go
+  cannot overwrite.
+- An optional field is a pointer, with a method that gives its value or zero
+  (`GetCount`...), except those of the structures the package had before 1.4.0
+  whose zero is absent (`KeyBlock.CryptographicLength`).
+- They need `kmipkit_c` 1.4.0 or later: with an older one, `ToItem` and
+  `FromItem` return an error, and the `Item` of those the package had before
+  works as it did.
+
 ## Sending any request: Send
 
 The methods named after operations are `Send` with the response of the
@@ -442,6 +568,7 @@ name. A response of another operation than the request's is refused with
 | `IdentifierCheck` | Whether the response must name the object the request named (`IdentifierCheckMatch`, the default) or is read whatever object it names (`IdentifierCheckOff`); 0 leaves it to the connection ([settings](settings.md#a-response-about-another-object)). |
 | `ExchangeTimeout` | The longest the exchange of this request may take, instead of `Options.ExchangeTimeout`; 0 leaves it to the connection, negative is no limit ([settings](settings.md#a-call)). |
 | `ClientCorrelationValue` | The *Client Correlation Value* of the request header, a text a server may write in its logs; "" sends none ([settings](settings.md#a-call)). |
+| `HeaderFields` | Other fields of the request header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)). |
 
 `nil` options is `Send`. A setting of a call is for that request only: the
 next one is written as the connection says again.

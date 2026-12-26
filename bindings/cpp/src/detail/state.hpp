@@ -57,9 +57,6 @@ inline constexpr char kCallback = 1;
 /// know its thread. Closing an asynchronous pool there could wait for itself.
 inline constexpr char kPoolCallback = 2;
 
-/// An error of the binding's own among the library's logs: `message`, and `what` was thrown.
-void log_failure(const char* message, const char* what) noexcept;
-
 /// The `kmip_trace_function` of every trace: `user` is the `TraceCallback`.
 extern "C" void kmipkit_cpp_trace(void* user, const kmip_event* ev);
 
@@ -68,13 +65,11 @@ extern "C" void kmipkit_cpp_request_hook(
     void* user, const std::uint8_t* message, std::size_t len, kmip_verdict* verdict);
 
 [[noreturn]] inline void throw_closed(const char* what) {
-    throw LibraryError(ErrorKind::InvalidArgument, std::string(what) + " is closed");
+    throw ClosedError(std::string(what) + " is closed");
 }
 
 [[noreturn]] inline void throw_inside(const char* what) {
-    throw LibraryError(
-        ErrorKind::InvalidArgument,
-        std::string(what) +
+    throw InvalidArgumentError(std::string(what) +
             " is in a call on this thread: a function the library calls (trace, request "
             "hook, transport, handler, stream, logger) cannot use or close what it runs under");
 }
@@ -89,6 +84,7 @@ struct ClientState {
     TraceCallback trace;
     RequestHook hook;
     std::unique_ptr<CustomTransport> transport;
+    Responder* responder{nullptr}; // of `transport`, which is asked for it once
 
     ~ClientState() noexcept { kmip_client_free(handle); }
 };
@@ -194,6 +190,27 @@ struct Replaceable {
 
     const Function function;
     std::shared_ptr<Replaceable> next;
+};
+
+/// What the program gave to `set_trace_context`, or null.
+[[nodiscard]] std::shared_ptr<const TraceContext> trace_context_now();
+
+/// What `capture` gave where a request was made, and how to make it current.
+struct Captured {
+    std::shared_ptr<const TraceContext> how;
+    std::shared_ptr<void> what;
+
+    /// Current until what it returns is destroyed; nothing if nothing was taken.
+    [[nodiscard]] std::shared_ptr<void> enter() const noexcept {
+        try {
+            if (how && how->enter) {
+                return how->enter(what);
+            }
+        } catch (...) {
+            // The program's: the trace runs without it.
+        }
+        return nullptr;
+    }
 };
 
 /// What an asynchronous pool, or one of its requests, may call.

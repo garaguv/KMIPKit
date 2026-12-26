@@ -6,6 +6,7 @@
 #include "kmipkit/client.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 
 #include "kmipkit.h"
 
@@ -1746,6 +1747,30 @@ ValidateRequest from_c(const kmip_validate_request& c) {
     return out;
 }
 
+/// The answer of a *Poll*, read as the response `C` of `operation`.
+template <typename C>
+auto from_poll(const PollResponse& polled, std::uint32_t operation) {
+    Arena arena;
+    kmip_poll_response given{};
+    given.size = sizeof(given);
+    given.fields = arena.items(polled.fields);
+    given.extensions = arena.items(polled.info.extensions);
+    given.unread_attributes = arena.items(polled.info.unread_attributes);
+    C response{};
+    response.size = sizeof(response);
+    const ResponseGuard guard(&response);
+    kmip_error* error = nullptr;
+    const kmip_status status = KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);
+    if (status != KMIP_STATUS_OK) {
+        throw_error(status, error);
+    }
+    auto read = from_c(response);
+    read.info.raw_ttlv = polled.info.raw_ttlv;
+    read.info.raw_json = polled.info.raw_json;
+    read.info.raw_xml = polled.info.raw_xml;
+    return read;
+}
+
 } // namespace detail
 
 void ActivateRequest::wipe() noexcept {
@@ -1753,6 +1778,11 @@ void ActivateRequest::wipe() noexcept {
 
 void ActivateResponse::wipe() noexcept {
     info.wipe();
+}
+
+ActivateResponse ActivateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_activate_response>(
+        polled, spec::to_raw(spec::Operation::Activate));
 }
 
 ActivateResponse Client::activate(const ActivateRequest& request, const CallOptions& call) {
@@ -1807,6 +1837,28 @@ template <>
 std::future<ActivateResponse> AsyncPool::send(
     const ActivateRequest& request, const CallOptions& call, std::stop_token stop) {
     return activate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ActivateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ActivateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Activate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ActivateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_activate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -1871,7 +1923,7 @@ Receipt<ActivateResponse> Batch::add_activate(const ActivateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ActivateResponse>{index};
+    return Receipt<ActivateResponse>{index, number_};
 }
 
 template <>
@@ -1885,6 +1937,11 @@ void AddAttributeRequest::wipe() noexcept {
 
 void AddAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+AddAttributeResponse AddAttributeResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_add_attribute_response>(
+        polled, spec::to_raw(spec::Operation::AddAttribute));
 }
 
 AddAttributeResponse Client::add_attribute(const AddAttributeRequest& request, const CallOptions& call) {
@@ -1939,6 +1996,28 @@ template <>
 std::future<AddAttributeResponse> AsyncPool::send(
     const AddAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return add_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const AddAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(AddAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::AddAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<AddAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_add_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2003,7 +2082,7 @@ Receipt<AddAttributeResponse> Batch::add_add_attribute(const AddAttributeRequest
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<AddAttributeResponse>{index};
+    return Receipt<AddAttributeResponse>{index, number_};
 }
 
 template <>
@@ -2020,6 +2099,11 @@ void AdjustAttributeRequest::wipe() noexcept {
 
 void AdjustAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+AdjustAttributeResponse AdjustAttributeResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_adjust_attribute_response>(
+        polled, spec::to_raw(spec::Operation::AdjustAttribute));
 }
 
 AdjustAttributeResponse Client::adjust_attribute(const AdjustAttributeRequest& request, const CallOptions& call) {
@@ -2074,6 +2158,28 @@ template <>
 std::future<AdjustAttributeResponse> AsyncPool::send(
     const AdjustAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return adjust_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const AdjustAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(AdjustAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::AdjustAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<AdjustAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_adjust_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2138,7 +2244,7 @@ Receipt<AdjustAttributeResponse> Batch::add_adjust_attribute(const AdjustAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<AdjustAttributeResponse>{index};
+    return Receipt<AdjustAttributeResponse>{index, number_};
 }
 
 template <>
@@ -2151,6 +2257,11 @@ void ArchiveRequest::wipe() noexcept {
 
 void ArchiveResponse::wipe() noexcept {
     info.wipe();
+}
+
+ArchiveResponse ArchiveResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_archive_response>(
+        polled, spec::to_raw(spec::Operation::Archive));
 }
 
 ArchiveResponse Client::archive(const ArchiveRequest& request, const CallOptions& call) {
@@ -2205,6 +2316,28 @@ template <>
 std::future<ArchiveResponse> AsyncPool::send(
     const ArchiveRequest& request, const CallOptions& call, std::stop_token stop) {
     return archive(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ArchiveRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ArchiveResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Archive),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ArchiveResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_archive_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2269,7 +2402,7 @@ Receipt<ArchiveResponse> Batch::add_archive(const ArchiveRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ArchiveResponse>{index};
+    return Receipt<ArchiveResponse>{index, number_};
 }
 
 template <>
@@ -2282,6 +2415,11 @@ void CancelRequest::wipe() noexcept {
 
 void CancelResponse::wipe() noexcept {
     info.wipe();
+}
+
+CancelResponse CancelResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_cancel_response>(
+        polled, spec::to_raw(spec::Operation::Cancel));
 }
 
 CancelResponse Client::cancel(const CancelRequest& request, const CallOptions& call) {
@@ -2336,6 +2474,28 @@ template <>
 std::future<CancelResponse> AsyncPool::send(
     const CancelRequest& request, const CallOptions& call, std::stop_token stop) {
     return cancel(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CancelRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CancelResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Cancel),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CancelResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_cancel_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2400,7 +2560,7 @@ Receipt<CancelResponse> Batch::add_cancel(const CancelRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CancelResponse>{index};
+    return Receipt<CancelResponse>{index, number_};
 }
 
 template <>
@@ -2416,6 +2576,11 @@ void CertifyRequest::wipe() noexcept {
 
 void CertifyResponse::wipe() noexcept {
     info.wipe();
+}
+
+CertifyResponse CertifyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_certify_response>(
+        polled, spec::to_raw(spec::Operation::Certify));
 }
 
 CertifyResponse Client::certify(const CertifyRequest& request, const CallOptions& call) {
@@ -2470,6 +2635,28 @@ template <>
 std::future<CertifyResponse> AsyncPool::send(
     const CertifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return certify(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CertifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CertifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Certify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CertifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_certify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2534,7 +2721,7 @@ Receipt<CertifyResponse> Batch::add_certify(const CertifyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CertifyResponse>{index};
+    return Receipt<CertifyResponse>{index, number_};
 }
 
 template <>
@@ -2547,6 +2734,11 @@ void CheckRequest::wipe() noexcept {
 
 void CheckResponse::wipe() noexcept {
     info.wipe();
+}
+
+CheckResponse CheckResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_check_response>(
+        polled, spec::to_raw(spec::Operation::Check));
 }
 
 CheckResponse Client::check(const CheckRequest& request, const CallOptions& call) {
@@ -2601,6 +2793,28 @@ template <>
 std::future<CheckResponse> AsyncPool::send(
     const CheckRequest& request, const CallOptions& call, std::stop_token stop) {
     return check(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CheckRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CheckResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Check),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CheckResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_check_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2665,7 +2879,7 @@ Receipt<CheckResponse> Batch::add_check(const CheckRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CheckResponse>{index};
+    return Receipt<CheckResponse>{index, number_};
 }
 
 template <>
@@ -2679,6 +2893,11 @@ void CreateRequest::wipe() noexcept {
 
 void CreateResponse::wipe() noexcept {
     info.wipe();
+}
+
+CreateResponse CreateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_create_response>(
+        polled, spec::to_raw(spec::Operation::Create));
 }
 
 CreateResponse Client::create(const CreateRequest& request, const CallOptions& call) {
@@ -2733,6 +2952,28 @@ template <>
 std::future<CreateResponse> AsyncPool::send(
     const CreateRequest& request, const CallOptions& call, std::stop_token stop) {
     return create(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Create),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2797,7 +3038,7 @@ Receipt<CreateResponse> Batch::add_create(const CreateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateResponse>{index};
+    return Receipt<CreateResponse>{index, number_};
 }
 
 template <>
@@ -2812,6 +3053,11 @@ void CreateCredentialRequest::wipe() noexcept {
 
 void CreateCredentialResponse::wipe() noexcept {
     info.wipe();
+}
+
+CreateCredentialResponse CreateCredentialResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_create_credential_response>(
+        polled, spec::to_raw(spec::Operation::CreateCredential));
 }
 
 CreateCredentialResponse Client::create_credential(const CreateCredentialRequest& request, const CallOptions& call) {
@@ -2866,6 +3112,28 @@ template <>
 std::future<CreateCredentialResponse> AsyncPool::send(
     const CreateCredentialRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_credential(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateCredentialRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateCredentialResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateCredential),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateCredentialResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_credential_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -2930,7 +3198,7 @@ Receipt<CreateCredentialResponse> Batch::add_create_credential(const CreateCrede
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateCredentialResponse>{index};
+    return Receipt<CreateCredentialResponse>{index, number_};
 }
 
 template <>
@@ -2944,6 +3212,11 @@ void CreateGroupRequest::wipe() noexcept {
 
 void CreateGroupResponse::wipe() noexcept {
     info.wipe();
+}
+
+CreateGroupResponse CreateGroupResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_create_group_response>(
+        polled, spec::to_raw(spec::Operation::CreateGroup));
 }
 
 CreateGroupResponse Client::create_group(const CreateGroupRequest& request, const CallOptions& call) {
@@ -2998,6 +3271,28 @@ template <>
 std::future<CreateGroupResponse> AsyncPool::send(
     const CreateGroupRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_group(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateGroupRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateGroupResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateGroup),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateGroupResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_group_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3062,7 +3357,7 @@ Receipt<CreateGroupResponse> Batch::add_create_group(const CreateGroupRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateGroupResponse>{index};
+    return Receipt<CreateGroupResponse>{index, number_};
 }
 
 template <>
@@ -3087,6 +3382,11 @@ void CreateKeyPairRequest::wipe() noexcept {
 
 void CreateKeyPairResponse::wipe() noexcept {
     info.wipe();
+}
+
+CreateKeyPairResponse CreateKeyPairResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_create_key_pair_response>(
+        polled, spec::to_raw(spec::Operation::CreateKeyPair));
 }
 
 CreateKeyPairResponse Client::create_key_pair(const CreateKeyPairRequest& request, const CallOptions& call) {
@@ -3141,6 +3441,28 @@ template <>
 std::future<CreateKeyPairResponse> AsyncPool::send(
     const CreateKeyPairRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_key_pair(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateKeyPairRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateKeyPairResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateKeyPair),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateKeyPairResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_key_pair_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3205,7 +3527,7 @@ Receipt<CreateKeyPairResponse> Batch::add_create_key_pair(const CreateKeyPairReq
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateKeyPairResponse>{index};
+    return Receipt<CreateKeyPairResponse>{index, number_};
 }
 
 template <>
@@ -3219,6 +3541,11 @@ void CreateSplitKeyRequest::wipe() noexcept {
 
 void CreateSplitKeyResponse::wipe() noexcept {
     info.wipe();
+}
+
+CreateSplitKeyResponse CreateSplitKeyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_create_split_key_response>(
+        polled, spec::to_raw(spec::Operation::CreateSplitKey));
 }
 
 CreateSplitKeyResponse Client::create_split_key(const CreateSplitKeyRequest& request, const CallOptions& call) {
@@ -3273,6 +3600,28 @@ template <>
 std::future<CreateSplitKeyResponse> AsyncPool::send(
     const CreateSplitKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_split_key(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateSplitKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateSplitKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateSplitKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateSplitKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_split_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3337,7 +3686,7 @@ Receipt<CreateSplitKeyResponse> Batch::add_create_split_key(const CreateSplitKey
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateSplitKeyResponse>{index};
+    return Receipt<CreateSplitKeyResponse>{index, number_};
 }
 
 template <>
@@ -3351,6 +3700,11 @@ void CreateUserRequest::wipe() noexcept {
 
 void CreateUserResponse::wipe() noexcept {
     info.wipe();
+}
+
+CreateUserResponse CreateUserResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_create_user_response>(
+        polled, spec::to_raw(spec::Operation::CreateUser));
 }
 
 CreateUserResponse Client::create_user(const CreateUserRequest& request, const CallOptions& call) {
@@ -3405,6 +3759,28 @@ template <>
 std::future<CreateUserResponse> AsyncPool::send(
     const CreateUserRequest& request, const CallOptions& call, std::stop_token stop) {
     return create_user(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const CreateUserRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(CreateUserResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::CreateUser),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<CreateUserResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_create_user_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3469,7 +3845,7 @@ Receipt<CreateUserResponse> Batch::add_create_user(const CreateUserRequest& requ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateUserResponse>{index};
+    return Receipt<CreateUserResponse>{index, number_};
 }
 
 template <>
@@ -3485,6 +3861,11 @@ void DeactivateRequest::wipe() noexcept {
 
 void DeactivateResponse::wipe() noexcept {
     info.wipe();
+}
+
+DeactivateResponse DeactivateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_deactivate_response>(
+        polled, spec::to_raw(spec::Operation::Deactivate));
 }
 
 DeactivateResponse Client::deactivate(const DeactivateRequest& request, const CallOptions& call) {
@@ -3539,6 +3920,28 @@ template <>
 std::future<DeactivateResponse> AsyncPool::send(
     const DeactivateRequest& request, const CallOptions& call, std::stop_token stop) {
     return deactivate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DeactivateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DeactivateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Deactivate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DeactivateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_deactivate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3603,7 +4006,7 @@ Receipt<DeactivateResponse> Batch::add_deactivate(const DeactivateRequest& reque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeactivateResponse>{index};
+    return Receipt<DeactivateResponse>{index, number_};
 }
 
 template <>
@@ -3623,6 +4026,11 @@ void DecapsulateRequest::wipe() noexcept {
 
 void DecapsulateResponse::wipe() noexcept {
     info.wipe();
+}
+
+DecapsulateResponse DecapsulateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_decapsulate_response>(
+        polled, spec::to_raw(spec::Operation::Decapsulate));
 }
 
 DecapsulateResponse Client::decapsulate(const DecapsulateRequest& request, const CallOptions& call) {
@@ -3677,6 +4085,28 @@ template <>
 std::future<DecapsulateResponse> AsyncPool::send(
     const DecapsulateRequest& request, const CallOptions& call, std::stop_token stop) {
     return decapsulate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DecapsulateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DecapsulateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Decapsulate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DecapsulateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_decapsulate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3741,7 +4171,7 @@ Receipt<DecapsulateResponse> Batch::add_decapsulate(const DecapsulateRequest& re
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DecapsulateResponse>{index};
+    return Receipt<DecapsulateResponse>{index, number_};
 }
 
 template <>
@@ -3763,6 +4193,11 @@ void DecryptResponse::wipe() noexcept {
         data->wipe();
     }
     info.wipe();
+}
+
+DecryptResponse DecryptResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_decrypt_response>(
+        polled, spec::to_raw(spec::Operation::Decrypt));
 }
 
 DecryptResponse Client::decrypt(const DecryptRequest& request, const CallOptions& call) {
@@ -3817,6 +4252,28 @@ template <>
 std::future<DecryptResponse> AsyncPool::send(
     const DecryptRequest& request, const CallOptions& call, std::stop_token stop) {
     return decrypt(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DecryptRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DecryptResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Decrypt),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DecryptResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_decrypt_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -3881,7 +4338,7 @@ Receipt<DecryptResponse> Batch::add_decrypt(const DecryptRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DecryptResponse>{index};
+    return Receipt<DecryptResponse>{index, number_};
 }
 
 template <>
@@ -3902,6 +4359,11 @@ void DelegatedLoginRequest::wipe() noexcept {
 void DelegatedLoginResponse::wipe() noexcept {
     ticket.wipe();
     info.wipe();
+}
+
+DelegatedLoginResponse DelegatedLoginResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_delegated_login_response>(
+        polled, spec::to_raw(spec::Operation::DelegatedLogin));
 }
 
 DelegatedLoginResponse Client::delegated_login(const DelegatedLoginRequest& request, const CallOptions& call) {
@@ -3956,6 +4418,28 @@ template <>
 std::future<DelegatedLoginResponse> AsyncPool::send(
     const DelegatedLoginRequest& request, const CallOptions& call, std::stop_token stop) {
     return delegated_login(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DelegatedLoginRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DelegatedLoginResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DelegatedLogin),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DelegatedLoginResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_delegated_login_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4020,7 +4504,7 @@ Receipt<DelegatedLoginResponse> Batch::add_delegated_login(const DelegatedLoginR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DelegatedLoginResponse>{index};
+    return Receipt<DelegatedLoginResponse>{index, number_};
 }
 
 template <>
@@ -4039,6 +4523,11 @@ void DeleteAttributeRequest::wipe() noexcept {
 
 void DeleteAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+DeleteAttributeResponse DeleteAttributeResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_delete_attribute_response>(
+        polled, spec::to_raw(spec::Operation::DeleteAttribute));
 }
 
 DeleteAttributeResponse Client::delete_attribute(const DeleteAttributeRequest& request, const CallOptions& call) {
@@ -4093,6 +4582,28 @@ template <>
 std::future<DeleteAttributeResponse> AsyncPool::send(
     const DeleteAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return delete_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DeleteAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DeleteAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DeleteAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DeleteAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_delete_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4157,7 +4668,7 @@ Receipt<DeleteAttributeResponse> Batch::add_delete_attribute(const DeleteAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeleteAttributeResponse>{index};
+    return Receipt<DeleteAttributeResponse>{index, number_};
 }
 
 template <>
@@ -4172,6 +4683,11 @@ void DeriveKeyRequest::wipe() noexcept {
 
 void DeriveKeyResponse::wipe() noexcept {
     info.wipe();
+}
+
+DeriveKeyResponse DeriveKeyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_derive_key_response>(
+        polled, spec::to_raw(spec::Operation::DeriveKey));
 }
 
 DeriveKeyResponse Client::derive_key(const DeriveKeyRequest& request, const CallOptions& call) {
@@ -4226,6 +4742,28 @@ template <>
 std::future<DeriveKeyResponse> AsyncPool::send(
     const DeriveKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return derive_key(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DeriveKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DeriveKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DeriveKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DeriveKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_derive_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4290,7 +4828,7 @@ Receipt<DeriveKeyResponse> Batch::add_derive_key(const DeriveKeyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeriveKeyResponse>{index};
+    return Receipt<DeriveKeyResponse>{index, number_};
 }
 
 template <>
@@ -4303,6 +4841,11 @@ void DestroyRequest::wipe() noexcept {
 
 void DestroyResponse::wipe() noexcept {
     info.wipe();
+}
+
+DestroyResponse DestroyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_destroy_response>(
+        polled, spec::to_raw(spec::Operation::Destroy));
 }
 
 DestroyResponse Client::destroy(const DestroyRequest& request, const CallOptions& call) {
@@ -4357,6 +4900,28 @@ template <>
 std::future<DestroyResponse> AsyncPool::send(
     const DestroyRequest& request, const CallOptions& call, std::stop_token stop) {
     return destroy(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DestroyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DestroyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Destroy),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DestroyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_destroy_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4421,7 +4986,7 @@ Receipt<DestroyResponse> Batch::add_destroy(const DestroyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DestroyResponse>{index};
+    return Receipt<DestroyResponse>{index, number_};
 }
 
 template <>
@@ -4440,6 +5005,11 @@ void DiscoverVersionsResponse::wipe() noexcept {
         entry.wipe();
     }
     info.wipe();
+}
+
+DiscoverVersionsResponse DiscoverVersionsResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_discover_versions_response>(
+        polled, spec::to_raw(spec::Operation::DiscoverVersions));
 }
 
 DiscoverVersionsResponse Client::discover_versions(const DiscoverVersionsRequest& request, const CallOptions& call) {
@@ -4494,6 +5064,28 @@ template <>
 std::future<DiscoverVersionsResponse> AsyncPool::send(
     const DiscoverVersionsRequest& request, const CallOptions& call, std::stop_token stop) {
     return discover_versions(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const DiscoverVersionsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(DiscoverVersionsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::DiscoverVersions),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<DiscoverVersionsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_discover_versions_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4558,7 +5150,7 @@ Receipt<DiscoverVersionsResponse> Batch::add_discover_versions(const DiscoverVer
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DiscoverVersionsResponse>{index};
+    return Receipt<DiscoverVersionsResponse>{index, number_};
 }
 
 template <>
@@ -4578,6 +5170,11 @@ void EncapsulateRequest::wipe() noexcept {
 void EncapsulateResponse::wipe() noexcept {
     data.wipe();
     info.wipe();
+}
+
+EncapsulateResponse EncapsulateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_encapsulate_response>(
+        polled, spec::to_raw(spec::Operation::Encapsulate));
 }
 
 EncapsulateResponse Client::encapsulate(const EncapsulateRequest& request, const CallOptions& call) {
@@ -4632,6 +5229,28 @@ template <>
 std::future<EncapsulateResponse> AsyncPool::send(
     const EncapsulateRequest& request, const CallOptions& call, std::stop_token stop) {
     return encapsulate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const EncapsulateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(EncapsulateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Encapsulate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<EncapsulateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_encapsulate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4696,7 +5315,7 @@ Receipt<EncapsulateResponse> Batch::add_encapsulate(const EncapsulateRequest& re
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<EncapsulateResponse>{index};
+    return Receipt<EncapsulateResponse>{index, number_};
 }
 
 template <>
@@ -4718,6 +5337,11 @@ void EncryptResponse::wipe() noexcept {
         data->wipe();
     }
     info.wipe();
+}
+
+EncryptResponse EncryptResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_encrypt_response>(
+        polled, spec::to_raw(spec::Operation::Encrypt));
 }
 
 EncryptResponse Client::encrypt(const EncryptRequest& request, const CallOptions& call) {
@@ -4772,6 +5396,28 @@ template <>
 std::future<EncryptResponse> AsyncPool::send(
     const EncryptRequest& request, const CallOptions& call, std::stop_token stop) {
     return encrypt(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const EncryptRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(EncryptResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Encrypt),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<EncryptResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_encrypt_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4836,7 +5482,7 @@ Receipt<EncryptResponse> Batch::add_encrypt(const EncryptRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<EncryptResponse>{index};
+    return Receipt<EncryptResponse>{index, number_};
 }
 
 template <>
@@ -4854,6 +5500,11 @@ void ExportResponse::wipe() noexcept {
     attributes.wipe();
     object.wipe();
     info.wipe();
+}
+
+ExportResponse ExportResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_export_response>(
+        polled, spec::to_raw(spec::Operation::Export));
 }
 
 ExportResponse Client::export_object(const ExportRequest& request, const CallOptions& call) {
@@ -4908,6 +5559,28 @@ template <>
 std::future<ExportResponse> AsyncPool::send(
     const ExportRequest& request, const CallOptions& call, std::stop_token stop) {
     return export_object(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ExportRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ExportResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Export),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ExportResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_export_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -4972,7 +5645,7 @@ Receipt<ExportResponse> Batch::add_export_object(const ExportRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ExportResponse>{index};
+    return Receipt<ExportResponse>{index, number_};
 }
 
 template <>
@@ -4989,6 +5662,11 @@ void GetRequest::wipe() noexcept {
 void GetResponse::wipe() noexcept {
     object.wipe();
     info.wipe();
+}
+
+GetResponse GetResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_get_response>(
+        polled, spec::to_raw(spec::Operation::Get));
 }
 
 GetResponse Client::get(const GetRequest& request, const CallOptions& call) {
@@ -5043,6 +5721,28 @@ template <>
 std::future<GetResponse> AsyncPool::send(
     const GetRequest& request, const CallOptions& call, std::stop_token stop) {
     return get(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Get),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5107,7 +5807,7 @@ Receipt<GetResponse> Batch::add_get(const GetRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetResponse>{index};
+    return Receipt<GetResponse>{index, number_};
 }
 
 template <>
@@ -5123,6 +5823,11 @@ void GetAttributeListResponse::wipe() noexcept {
         entry.wipe();
     }
     info.wipe();
+}
+
+GetAttributeListResponse GetAttributeListResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_get_attribute_list_response>(
+        polled, spec::to_raw(spec::Operation::GetAttributeList));
 }
 
 GetAttributeListResponse Client::get_attribute_list(const GetAttributeListRequest& request, const CallOptions& call) {
@@ -5177,6 +5882,28 @@ template <>
 std::future<GetAttributeListResponse> AsyncPool::send(
     const GetAttributeListRequest& request, const CallOptions& call, std::stop_token stop) {
     return get_attribute_list(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetAttributeListRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetAttributeListResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetAttributeList),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetAttributeListResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_attribute_list_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5241,7 +5968,7 @@ Receipt<GetAttributeListResponse> Batch::add_get_attribute_list(const GetAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetAttributeListResponse>{index};
+    return Receipt<GetAttributeListResponse>{index, number_};
 }
 
 template <>
@@ -5258,6 +5985,11 @@ void GetAttributesRequest::wipe() noexcept {
 void GetAttributesResponse::wipe() noexcept {
     attributes.wipe();
     info.wipe();
+}
+
+GetAttributesResponse GetAttributesResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_get_attributes_response>(
+        polled, spec::to_raw(spec::Operation::GetAttributes));
 }
 
 GetAttributesResponse Client::get_attributes(const GetAttributesRequest& request, const CallOptions& call) {
@@ -5312,6 +6044,28 @@ template <>
 std::future<GetAttributesResponse> AsyncPool::send(
     const GetAttributesRequest& request, const CallOptions& call, std::stop_token stop) {
     return get_attributes(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetAttributesRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetAttributesResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetAttributes),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetAttributesResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_attributes_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5376,7 +6130,7 @@ Receipt<GetAttributesResponse> Batch::add_get_attributes(const GetAttributesRequ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetAttributesResponse>{index};
+    return Receipt<GetAttributesResponse>{index, number_};
 }
 
 template <>
@@ -5392,6 +6146,11 @@ void GetConstraintsResponse::wipe() noexcept {
         constraints->wipe();
     }
     info.wipe();
+}
+
+GetConstraintsResponse GetConstraintsResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_get_constraints_response>(
+        polled, spec::to_raw(spec::Operation::GetConstraints));
 }
 
 GetConstraintsResponse Client::get_constraints(const GetConstraintsRequest& request, const CallOptions& call) {
@@ -5446,6 +6205,28 @@ template <>
 std::future<GetConstraintsResponse> AsyncPool::send(
     const GetConstraintsRequest& request, const CallOptions& call, std::stop_token stop) {
     return get_constraints(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetConstraintsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetConstraintsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetConstraints),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetConstraintsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_constraints_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5510,7 +6291,7 @@ Receipt<GetConstraintsResponse> Batch::add_get_constraints(const GetConstraintsR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetConstraintsResponse>{index};
+    return Receipt<GetConstraintsResponse>{index, number_};
 }
 
 template <>
@@ -5523,6 +6304,11 @@ void GetUsageAllocationRequest::wipe() noexcept {
 
 void GetUsageAllocationResponse::wipe() noexcept {
     info.wipe();
+}
+
+GetUsageAllocationResponse GetUsageAllocationResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_get_usage_allocation_response>(
+        polled, spec::to_raw(spec::Operation::GetUsageAllocation));
 }
 
 GetUsageAllocationResponse Client::get_usage_allocation(const GetUsageAllocationRequest& request, const CallOptions& call) {
@@ -5577,6 +6363,28 @@ template <>
 std::future<GetUsageAllocationResponse> AsyncPool::send(
     const GetUsageAllocationRequest& request, const CallOptions& call, std::stop_token stop) {
     return get_usage_allocation(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const GetUsageAllocationRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(GetUsageAllocationResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::GetUsageAllocation),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<GetUsageAllocationResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_get_usage_allocation_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5641,7 +6449,7 @@ Receipt<GetUsageAllocationResponse> Batch::add_get_usage_allocation(const GetUsa
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetUsageAllocationResponse>{index};
+    return Receipt<GetUsageAllocationResponse>{index, number_};
 }
 
 template <>
@@ -5661,6 +6469,11 @@ void HashResponse::wipe() noexcept {
         data->wipe();
     }
     info.wipe();
+}
+
+HashResponse HashResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_hash_response>(
+        polled, spec::to_raw(spec::Operation::Hash));
 }
 
 HashResponse Client::hash(const HashRequest& request, const CallOptions& call) {
@@ -5715,6 +6528,28 @@ template <>
 std::future<HashResponse> AsyncPool::send(
     const HashRequest& request, const CallOptions& call, std::stop_token stop) {
     return hash(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const HashRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(HashResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Hash),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<HashResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_hash_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5779,7 +6614,7 @@ Receipt<HashResponse> Batch::add_hash(const HashRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<HashResponse>{index};
+    return Receipt<HashResponse>{index, number_};
 }
 
 template <>
@@ -5794,6 +6629,11 @@ void ImportRequest::wipe() noexcept {
 
 void ImportResponse::wipe() noexcept {
     info.wipe();
+}
+
+ImportResponse ImportResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_import_response>(
+        polled, spec::to_raw(spec::Operation::Import));
 }
 
 ImportResponse Client::import_object(const ImportRequest& request, const CallOptions& call) {
@@ -5848,6 +6688,28 @@ template <>
 std::future<ImportResponse> AsyncPool::send(
     const ImportRequest& request, const CallOptions& call, std::stop_token stop) {
     return import_object(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ImportRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ImportResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Import),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ImportResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_import_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -5912,7 +6774,7 @@ Receipt<ImportResponse> Batch::add_import_object(const ImportRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ImportResponse>{index};
+    return Receipt<ImportResponse>{index, number_};
 }
 
 template <>
@@ -5925,6 +6787,11 @@ void InteropRequest::wipe() noexcept {
 
 void InteropResponse::wipe() noexcept {
     info.wipe();
+}
+
+InteropResponse InteropResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_interop_response>(
+        polled, spec::to_raw(spec::Operation::Interop));
 }
 
 InteropResponse Client::interop(const InteropRequest& request, const CallOptions& call) {
@@ -5979,6 +6846,28 @@ template <>
 std::future<InteropResponse> AsyncPool::send(
     const InteropRequest& request, const CallOptions& call, std::stop_token stop) {
     return interop(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const InteropRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(InteropResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Interop),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<InteropResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_interop_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6043,7 +6932,7 @@ Receipt<InteropResponse> Batch::add_interop(const InteropRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<InteropResponse>{index};
+    return Receipt<InteropResponse>{index, number_};
 }
 
 template <>
@@ -6059,6 +6948,11 @@ void JoinSplitKeyRequest::wipe() noexcept {
 
 void JoinSplitKeyResponse::wipe() noexcept {
     info.wipe();
+}
+
+JoinSplitKeyResponse JoinSplitKeyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_join_split_key_response>(
+        polled, spec::to_raw(spec::Operation::JoinSplitKey));
 }
 
 JoinSplitKeyResponse Client::join_split_key(const JoinSplitKeyRequest& request, const CallOptions& call) {
@@ -6113,6 +7007,28 @@ template <>
 std::future<JoinSplitKeyResponse> AsyncPool::send(
     const JoinSplitKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return join_split_key(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const JoinSplitKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(JoinSplitKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::JoinSplitKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<JoinSplitKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_join_split_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6177,7 +7093,7 @@ Receipt<JoinSplitKeyResponse> Batch::add_join_split_key(const JoinSplitKeyReques
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<JoinSplitKeyResponse>{index};
+    return Receipt<JoinSplitKeyResponse>{index, number_};
 }
 
 template <>
@@ -6191,6 +7107,11 @@ void LocateRequest::wipe() noexcept {
 
 void LocateResponse::wipe() noexcept {
     info.wipe();
+}
+
+LocateResponse LocateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_locate_response>(
+        polled, spec::to_raw(spec::Operation::Locate));
 }
 
 LocateResponse Client::locate(const LocateRequest& request, const CallOptions& call) {
@@ -6245,6 +7166,28 @@ template <>
 std::future<LocateResponse> AsyncPool::send(
     const LocateRequest& request, const CallOptions& call, std::stop_token stop) {
     return locate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const LocateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LocateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Locate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LocateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_locate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6309,7 +7252,7 @@ Receipt<LocateResponse> Batch::add_locate(const LocateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LocateResponse>{index};
+    return Receipt<LocateResponse>{index, number_};
 }
 
 template <>
@@ -6322,6 +7265,11 @@ void LogRequest::wipe() noexcept {
 
 void LogResponse::wipe() noexcept {
     info.wipe();
+}
+
+LogResponse LogResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_log_response>(
+        polled, spec::to_raw(spec::Operation::Log));
 }
 
 LogResponse Client::log(const LogRequest& request, const CallOptions& call) {
@@ -6376,6 +7324,28 @@ template <>
 std::future<LogResponse> AsyncPool::send(
     const LogRequest& request, const CallOptions& call, std::stop_token stop) {
     return log(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const LogRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LogResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Log),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LogResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_log_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6440,7 +7410,7 @@ Receipt<LogResponse> Batch::add_log(const LogRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LogResponse>{index};
+    return Receipt<LogResponse>{index, number_};
 }
 
 template <>
@@ -6460,6 +7430,11 @@ void LoginRequest::wipe() noexcept {
 void LoginResponse::wipe() noexcept {
     ticket.wipe();
     info.wipe();
+}
+
+LoginResponse LoginResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_login_response>(
+        polled, spec::to_raw(spec::Operation::Login));
 }
 
 LoginResponse Client::login(const LoginRequest& request, const CallOptions& call) {
@@ -6514,6 +7489,28 @@ template <>
 std::future<LoginResponse> AsyncPool::send(
     const LoginRequest& request, const CallOptions& call, std::stop_token stop) {
     return login(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const LoginRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LoginResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Login),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LoginResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_login_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6578,7 +7575,7 @@ Receipt<LoginResponse> Batch::add_login(const LoginRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LoginResponse>{index};
+    return Receipt<LoginResponse>{index, number_};
 }
 
 template <>
@@ -6592,6 +7589,11 @@ void LogoutRequest::wipe() noexcept {
 
 void LogoutResponse::wipe() noexcept {
     info.wipe();
+}
+
+LogoutResponse LogoutResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_logout_response>(
+        polled, spec::to_raw(spec::Operation::Logout));
 }
 
 LogoutResponse Client::logout(const LogoutRequest& request, const CallOptions& call) {
@@ -6646,6 +7648,28 @@ template <>
 std::future<LogoutResponse> AsyncPool::send(
     const LogoutRequest& request, const CallOptions& call, std::stop_token stop) {
     return logout(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const LogoutRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(LogoutResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Logout),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<LogoutResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_logout_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6710,7 +7734,7 @@ Receipt<LogoutResponse> Batch::add_logout(const LogoutRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LogoutResponse>{index};
+    return Receipt<LogoutResponse>{index, number_};
 }
 
 template <>
@@ -6729,6 +7753,11 @@ void MACRequest::wipe() noexcept {
 
 void MACResponse::wipe() noexcept {
     info.wipe();
+}
+
+MACResponse MACResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_mac_response>(
+        polled, spec::to_raw(spec::Operation::MAC));
 }
 
 MACResponse Client::mac(const MACRequest& request, const CallOptions& call) {
@@ -6783,6 +7812,28 @@ template <>
 std::future<MACResponse> AsyncPool::send(
     const MACRequest& request, const CallOptions& call, std::stop_token stop) {
     return mac(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const MACRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(MACResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::MAC),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<MACResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_mac_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6847,7 +7898,7 @@ Receipt<MACResponse> Batch::add_mac(const MACRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<MACResponse>{index};
+    return Receipt<MACResponse>{index, number_};
 }
 
 template <>
@@ -6866,6 +7917,11 @@ void MACVerifyRequest::wipe() noexcept {
 
 void MACVerifyResponse::wipe() noexcept {
     info.wipe();
+}
+
+MACVerifyResponse MACVerifyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_mac_verify_response>(
+        polled, spec::to_raw(spec::Operation::MACVerify));
 }
 
 MACVerifyResponse Client::mac_verify(const MACVerifyRequest& request, const CallOptions& call) {
@@ -6920,6 +7976,28 @@ template <>
 std::future<MACVerifyResponse> AsyncPool::send(
     const MACVerifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return mac_verify(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const MACVerifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(MACVerifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::MACVerify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<MACVerifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_mac_verify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -6984,7 +8062,7 @@ Receipt<MACVerifyResponse> Batch::add_mac_verify(const MACVerifyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<MACVerifyResponse>{index};
+    return Receipt<MACVerifyResponse>{index, number_};
 }
 
 template <>
@@ -7001,6 +8079,11 @@ void ModifyAttributeRequest::wipe() noexcept {
 
 void ModifyAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+ModifyAttributeResponse ModifyAttributeResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_modify_attribute_response>(
+        polled, spec::to_raw(spec::Operation::ModifyAttribute));
 }
 
 ModifyAttributeResponse Client::modify_attribute(const ModifyAttributeRequest& request, const CallOptions& call) {
@@ -7055,6 +8138,28 @@ template <>
 std::future<ModifyAttributeResponse> AsyncPool::send(
     const ModifyAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return modify_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ModifyAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ModifyAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ModifyAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ModifyAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_modify_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7119,7 +8224,7 @@ Receipt<ModifyAttributeResponse> Batch::add_modify_attribute(const ModifyAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ModifyAttributeResponse>{index};
+    return Receipt<ModifyAttributeResponse>{index, number_};
 }
 
 template <>
@@ -7138,6 +8243,11 @@ void NotifyRequest::wipe() noexcept {
 
 void NotifyResponse::wipe() noexcept {
     info.wipe();
+}
+
+NotifyResponse NotifyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_notify_response>(
+        polled, spec::to_raw(spec::Operation::Notify));
 }
 
 NotifyResponse Client::notify(const NotifyRequest& request, const CallOptions& call) {
@@ -7192,6 +8302,28 @@ template <>
 std::future<NotifyResponse> AsyncPool::send(
     const NotifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return notify(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const NotifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(NotifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Notify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<NotifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_notify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7256,7 +8388,7 @@ Receipt<NotifyResponse> Batch::add_notify(const NotifyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<NotifyResponse>{index};
+    return Receipt<NotifyResponse>{index, number_};
 }
 
 template <>
@@ -7269,6 +8401,11 @@ void ObliterateRequest::wipe() noexcept {
 
 void ObliterateResponse::wipe() noexcept {
     info.wipe();
+}
+
+ObliterateResponse ObliterateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_obliterate_response>(
+        polled, spec::to_raw(spec::Operation::Obliterate));
 }
 
 ObliterateResponse Client::obliterate(const ObliterateRequest& request, const CallOptions& call) {
@@ -7323,6 +8460,28 @@ template <>
 std::future<ObliterateResponse> AsyncPool::send(
     const ObliterateRequest& request, const CallOptions& call, std::stop_token stop) {
     return obliterate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ObliterateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ObliterateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Obliterate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ObliterateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_obliterate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7387,7 +8546,7 @@ Receipt<ObliterateResponse> Batch::add_obliterate(const ObliterateRequest& reque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ObliterateResponse>{index};
+    return Receipt<ObliterateResponse>{index, number_};
 }
 
 template <>
@@ -7400,6 +8559,11 @@ void ObtainLeaseRequest::wipe() noexcept {
 
 void ObtainLeaseResponse::wipe() noexcept {
     info.wipe();
+}
+
+ObtainLeaseResponse ObtainLeaseResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_obtain_lease_response>(
+        polled, spec::to_raw(spec::Operation::ObtainLease));
 }
 
 ObtainLeaseResponse Client::obtain_lease(const ObtainLeaseRequest& request, const CallOptions& call) {
@@ -7454,6 +8618,28 @@ template <>
 std::future<ObtainLeaseResponse> AsyncPool::send(
     const ObtainLeaseRequest& request, const CallOptions& call, std::stop_token stop) {
     return obtain_lease(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ObtainLeaseRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ObtainLeaseResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ObtainLease),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ObtainLeaseResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_obtain_lease_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7518,7 +8704,7 @@ Receipt<ObtainLeaseResponse> Batch::add_obtain_lease(const ObtainLeaseRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ObtainLeaseResponse>{index};
+    return Receipt<ObtainLeaseResponse>{index, number_};
 }
 
 template <>
@@ -7531,6 +8717,11 @@ void PingRequest::wipe() noexcept {
 
 void PingResponse::wipe() noexcept {
     info.wipe();
+}
+
+PingResponse PingResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_ping_response>(
+        polled, spec::to_raw(spec::Operation::Ping));
 }
 
 PingResponse Client::ping(const PingRequest& request, const CallOptions& call) {
@@ -7585,6 +8776,28 @@ template <>
 std::future<PingResponse> AsyncPool::send(
     const PingRequest& request, const CallOptions& call, std::stop_token stop) {
     return ping(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const PingRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PingResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Ping),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PingResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_ping_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7649,7 +8862,7 @@ Receipt<PingResponse> Batch::add_ping(const PingRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PingResponse>{index};
+    return Receipt<PingResponse>{index, number_};
 }
 
 template <>
@@ -7668,6 +8881,11 @@ void PKCS11Response::wipe() noexcept {
         output_parameters->wipe();
     }
     info.wipe();
+}
+
+PKCS11Response PKCS11Response::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_pkcs11_response>(
+        polled, spec::to_raw(spec::Operation::PKCS11));
 }
 
 PKCS11Response Client::pkcs11(const PKCS11Request& request, const CallOptions& call) {
@@ -7722,6 +8940,28 @@ template <>
 std::future<PKCS11Response> AsyncPool::send(
     const PKCS11Request& request, const CallOptions& call, std::stop_token stop) {
     return pkcs11(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const PKCS11Request& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PKCS11Response)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::PKCS11),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PKCS11Response>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_pkcs11_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -7786,7 +9026,7 @@ Receipt<PKCS11Response> Batch::add_pkcs11(const PKCS11Request& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PKCS11Response>{index};
+    return Receipt<PKCS11Response>{index, number_};
 }
 
 template <>
@@ -7859,6 +9099,28 @@ std::future<PollResponse> AsyncPool::send(
 }
 
 template <>
+void AsyncPool::send_then(
+    const PollRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PollResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Poll),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PollResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_poll_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
+}
+
+template <>
 std::future<Item> AsyncPool::send_raw(
     const PollRequest& request, const CallOptions& call, std::stop_token stop) {
     return send_raw_c(
@@ -7920,7 +9182,7 @@ Receipt<PollResponse> Batch::add_poll(const PollRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PollResponse>{index};
+    return Receipt<PollResponse>{index, number_};
 }
 
 template <>
@@ -7933,6 +9195,11 @@ void ProcessRequest::wipe() noexcept {
 
 void ProcessResponse::wipe() noexcept {
     info.wipe();
+}
+
+ProcessResponse ProcessResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_process_response>(
+        polled, spec::to_raw(spec::Operation::Process));
 }
 
 ProcessResponse Client::process(const ProcessRequest& request, const CallOptions& call) {
@@ -7987,6 +9254,28 @@ template <>
 std::future<ProcessResponse> AsyncPool::send(
     const ProcessRequest& request, const CallOptions& call, std::stop_token stop) {
     return process(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ProcessRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ProcessResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Process),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ProcessResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_process_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8051,7 +9340,7 @@ Receipt<ProcessResponse> Batch::add_process(const ProcessRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ProcessResponse>{index};
+    return Receipt<ProcessResponse>{index, number_};
 }
 
 template <>
@@ -8068,6 +9357,11 @@ void PutRequest::wipe() noexcept {
 
 void PutResponse::wipe() noexcept {
     info.wipe();
+}
+
+PutResponse PutResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_put_response>(
+        polled, spec::to_raw(spec::Operation::Put));
 }
 
 PutResponse Client::put(const PutRequest& request, const CallOptions& call) {
@@ -8122,6 +9416,28 @@ template <>
 std::future<PutResponse> AsyncPool::send(
     const PutRequest& request, const CallOptions& call, std::stop_token stop) {
     return put(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const PutRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(PutResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Put),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<PutResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_put_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8186,7 +9502,7 @@ Receipt<PutResponse> Batch::add_put(const PutRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PutResponse>{index};
+    return Receipt<PutResponse>{index, number_};
 }
 
 template <>
@@ -8226,6 +9542,11 @@ void QueryResponse::wipe() noexcept {
         credential_information->wipe();
     }
     info.wipe();
+}
+
+QueryResponse QueryResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_query_response>(
+        polled, spec::to_raw(spec::Operation::Query));
 }
 
 QueryResponse Client::query(const QueryRequest& request, const CallOptions& call) {
@@ -8280,6 +9601,28 @@ template <>
 std::future<QueryResponse> AsyncPool::send(
     const QueryRequest& request, const CallOptions& call, std::stop_token stop) {
     return query(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const QueryRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(QueryResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Query),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<QueryResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_query_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8344,7 +9687,7 @@ Receipt<QueryResponse> Batch::add_query(const QueryRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<QueryResponse>{index};
+    return Receipt<QueryResponse>{index, number_};
 }
 
 template <>
@@ -8366,6 +9709,11 @@ void QueryAsynchronousRequestsResponse::wipe() noexcept {
         entry.wipe();
     }
     info.wipe();
+}
+
+QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_query_asynchronous_requests_response>(
+        polled, spec::to_raw(spec::Operation::QueryAsynchronousRequests));
 }
 
 QueryAsynchronousRequestsResponse Client::query_asynchronous_requests(const QueryAsynchronousRequestsRequest& request, const CallOptions& call) {
@@ -8420,6 +9768,28 @@ template <>
 std::future<QueryAsynchronousRequestsResponse> AsyncPool::send(
     const QueryAsynchronousRequestsRequest& request, const CallOptions& call, std::stop_token stop) {
     return query_asynchronous_requests(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const QueryAsynchronousRequestsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(QueryAsynchronousRequestsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::QueryAsynchronousRequests),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<QueryAsynchronousRequestsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_query_asynchronous_requests_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8484,7 +9854,7 @@ Receipt<QueryAsynchronousRequestsResponse> Batch::add_query_asynchronous_request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<QueryAsynchronousRequestsResponse>{index};
+    return Receipt<QueryAsynchronousRequestsResponse>{index, number_};
 }
 
 template <>
@@ -8500,6 +9870,11 @@ void ReCertifyRequest::wipe() noexcept {
 
 void ReCertifyResponse::wipe() noexcept {
     info.wipe();
+}
+
+ReCertifyResponse ReCertifyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_re_certify_response>(
+        polled, spec::to_raw(spec::Operation::ReCertify));
 }
 
 ReCertifyResponse Client::re_certify(const ReCertifyRequest& request, const CallOptions& call) {
@@ -8554,6 +9929,28 @@ template <>
 std::future<ReCertifyResponse> AsyncPool::send(
     const ReCertifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return re_certify(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ReCertifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReCertifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReCertify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReCertifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_certify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8618,7 +10015,7 @@ Receipt<ReCertifyResponse> Batch::add_re_certify(const ReCertifyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReCertifyResponse>{index};
+    return Receipt<ReCertifyResponse>{index, number_};
 }
 
 template <>
@@ -8634,6 +10031,11 @@ void ReKeyRequest::wipe() noexcept {
 
 void ReKeyResponse::wipe() noexcept {
     info.wipe();
+}
+
+ReKeyResponse ReKeyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_re_key_response>(
+        polled, spec::to_raw(spec::Operation::ReKey));
 }
 
 ReKeyResponse Client::re_key(const ReKeyRequest& request, const CallOptions& call) {
@@ -8688,6 +10090,28 @@ template <>
 std::future<ReKeyResponse> AsyncPool::send(
     const ReKeyRequest& request, const CallOptions& call, std::stop_token stop) {
     return re_key(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ReKeyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReKeyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReKey),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReKeyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_key_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8752,7 +10176,7 @@ Receipt<ReKeyResponse> Batch::add_re_key(const ReKeyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReKeyResponse>{index};
+    return Receipt<ReKeyResponse>{index, number_};
 }
 
 template <>
@@ -8774,6 +10198,11 @@ void ReKeyKeyPairRequest::wipe() noexcept {
 
 void ReKeyKeyPairResponse::wipe() noexcept {
     info.wipe();
+}
+
+ReKeyKeyPairResponse ReKeyKeyPairResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_re_key_key_pair_response>(
+        polled, spec::to_raw(spec::Operation::ReKeyKeyPair));
 }
 
 ReKeyKeyPairResponse Client::re_key_key_pair(const ReKeyKeyPairRequest& request, const CallOptions& call) {
@@ -8828,6 +10257,28 @@ template <>
 std::future<ReKeyKeyPairResponse> AsyncPool::send(
     const ReKeyKeyPairRequest& request, const CallOptions& call, std::stop_token stop) {
     return re_key_key_pair(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ReKeyKeyPairRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReKeyKeyPairResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReKeyKeyPair),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReKeyKeyPairResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_key_key_pair_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -8892,7 +10343,7 @@ Receipt<ReKeyKeyPairResponse> Batch::add_re_key_key_pair(const ReKeyKeyPairReque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReKeyKeyPairResponse>{index};
+    return Receipt<ReKeyKeyPairResponse>{index, number_};
 }
 
 template <>
@@ -8911,6 +10362,11 @@ void ReProvisionRequest::wipe() noexcept {
 
 void ReProvisionResponse::wipe() noexcept {
     info.wipe();
+}
+
+ReProvisionResponse ReProvisionResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_re_provision_response>(
+        polled, spec::to_raw(spec::Operation::ReProvision));
 }
 
 ReProvisionResponse Client::re_provision(const ReProvisionRequest& request, const CallOptions& call) {
@@ -8965,6 +10421,28 @@ template <>
 std::future<ReProvisionResponse> AsyncPool::send(
     const ReProvisionRequest& request, const CallOptions& call, std::stop_token stop) {
     return re_provision(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ReProvisionRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ReProvisionResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::ReProvision),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ReProvisionResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_re_provision_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9029,7 +10507,7 @@ Receipt<ReProvisionResponse> Batch::add_re_provision(const ReProvisionRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReProvisionResponse>{index};
+    return Receipt<ReProvisionResponse>{index, number_};
 }
 
 template <>
@@ -9042,6 +10520,11 @@ void RecoverRequest::wipe() noexcept {
 
 void RecoverResponse::wipe() noexcept {
     info.wipe();
+}
+
+RecoverResponse RecoverResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_recover_response>(
+        polled, spec::to_raw(spec::Operation::Recover));
 }
 
 RecoverResponse Client::recover(const RecoverRequest& request, const CallOptions& call) {
@@ -9096,6 +10579,28 @@ template <>
 std::future<RecoverResponse> AsyncPool::send(
     const RecoverRequest& request, const CallOptions& call, std::stop_token stop) {
     return recover(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RecoverRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RecoverResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Recover),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RecoverResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_recover_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9160,7 +10665,7 @@ Receipt<RecoverResponse> Batch::add_recover(const RecoverRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RecoverResponse>{index};
+    return Receipt<RecoverResponse>{index, number_};
 }
 
 template <>
@@ -9175,6 +10680,11 @@ void RegisterRequest::wipe() noexcept {
 
 void RegisterResponse::wipe() noexcept {
     info.wipe();
+}
+
+RegisterResponse RegisterResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_register_response>(
+        polled, spec::to_raw(spec::Operation::Register));
 }
 
 RegisterResponse Client::register_object(const RegisterRequest& request, const CallOptions& call) {
@@ -9229,6 +10739,28 @@ template <>
 std::future<RegisterResponse> AsyncPool::send(
     const RegisterRequest& request, const CallOptions& call, std::stop_token stop) {
     return register_object(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RegisterRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RegisterResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Register),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RegisterResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_register_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9293,7 +10825,7 @@ Receipt<RegisterResponse> Batch::add_register_object(const RegisterRequest& requ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RegisterResponse>{index};
+    return Receipt<RegisterResponse>{index, number_};
 }
 
 template <>
@@ -9309,6 +10841,11 @@ void RevokeRequest::wipe() noexcept {
 
 void RevokeResponse::wipe() noexcept {
     info.wipe();
+}
+
+RevokeResponse RevokeResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_revoke_response>(
+        polled, spec::to_raw(spec::Operation::Revoke));
 }
 
 RevokeResponse Client::revoke(const RevokeRequest& request, const CallOptions& call) {
@@ -9363,6 +10900,28 @@ template <>
 std::future<RevokeResponse> AsyncPool::send(
     const RevokeRequest& request, const CallOptions& call, std::stop_token stop) {
     return revoke(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RevokeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RevokeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Revoke),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RevokeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_revoke_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9427,7 +10986,7 @@ Receipt<RevokeResponse> Batch::add_revoke(const RevokeRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RevokeResponse>{index};
+    return Receipt<RevokeResponse>{index, number_};
 }
 
 template <>
@@ -9441,6 +11000,11 @@ void RNGRetrieveRequest::wipe() noexcept {
 void RNGRetrieveResponse::wipe() noexcept {
     data.wipe();
     info.wipe();
+}
+
+RNGRetrieveResponse RNGRetrieveResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_rng_retrieve_response>(
+        polled, spec::to_raw(spec::Operation::RNGRetrieve));
 }
 
 RNGRetrieveResponse Client::rng_retrieve(const RNGRetrieveRequest& request, const CallOptions& call) {
@@ -9495,6 +11059,28 @@ template <>
 std::future<RNGRetrieveResponse> AsyncPool::send(
     const RNGRetrieveRequest& request, const CallOptions& call, std::stop_token stop) {
     return rng_retrieve(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RNGRetrieveRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RNGRetrieveResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::RNGRetrieve),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RNGRetrieveResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_rng_retrieve_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9559,7 +11145,7 @@ Receipt<RNGRetrieveResponse> Batch::add_rng_retrieve(const RNGRetrieveRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RNGRetrieveResponse>{index};
+    return Receipt<RNGRetrieveResponse>{index, number_};
 }
 
 template <>
@@ -9573,6 +11159,11 @@ void RNGSeedRequest::wipe() noexcept {
 
 void RNGSeedResponse::wipe() noexcept {
     info.wipe();
+}
+
+RNGSeedResponse RNGSeedResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_rng_seed_response>(
+        polled, spec::to_raw(spec::Operation::RNGSeed));
 }
 
 RNGSeedResponse Client::rng_seed(const RNGSeedRequest& request, const CallOptions& call) {
@@ -9627,6 +11218,28 @@ template <>
 std::future<RNGSeedResponse> AsyncPool::send(
     const RNGSeedRequest& request, const CallOptions& call, std::stop_token stop) {
     return rng_seed(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const RNGSeedRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(RNGSeedResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::RNGSeed),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<RNGSeedResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_rng_seed_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9691,7 +11304,7 @@ Receipt<RNGSeedResponse> Batch::add_rng_seed(const RNGSeedRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RNGSeedResponse>{index};
+    return Receipt<RNGSeedResponse>{index, number_};
 }
 
 template <>
@@ -9705,6 +11318,11 @@ void SetAttributeRequest::wipe() noexcept {
 
 void SetAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+SetAttributeResponse SetAttributeResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_set_attribute_response>(
+        polled, spec::to_raw(spec::Operation::SetAttribute));
 }
 
 SetAttributeResponse Client::set_attribute(const SetAttributeRequest& request, const CallOptions& call) {
@@ -9759,6 +11377,28 @@ template <>
 std::future<SetAttributeResponse> AsyncPool::send(
     const SetAttributeRequest& request, const CallOptions& call, std::stop_token stop) {
     return set_attribute(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SetAttributeRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetAttributeResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetAttribute),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetAttributeResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_attribute_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9823,7 +11463,7 @@ Receipt<SetAttributeResponse> Batch::add_set_attribute(const SetAttributeRequest
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetAttributeResponse>{index};
+    return Receipt<SetAttributeResponse>{index, number_};
 }
 
 template <>
@@ -9839,6 +11479,11 @@ void SetConstraintsRequest::wipe() noexcept {
 
 void SetConstraintsResponse::wipe() noexcept {
     info.wipe();
+}
+
+SetConstraintsResponse SetConstraintsResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_set_constraints_response>(
+        polled, spec::to_raw(spec::Operation::SetConstraints));
 }
 
 SetConstraintsResponse Client::set_constraints(const SetConstraintsRequest& request, const CallOptions& call) {
@@ -9893,6 +11538,28 @@ template <>
 std::future<SetConstraintsResponse> AsyncPool::send(
     const SetConstraintsRequest& request, const CallOptions& call, std::stop_token stop) {
     return set_constraints(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SetConstraintsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetConstraintsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetConstraints),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetConstraintsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_constraints_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -9957,7 +11624,7 @@ Receipt<SetConstraintsResponse> Batch::add_set_constraints(const SetConstraintsR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetConstraintsResponse>{index};
+    return Receipt<SetConstraintsResponse>{index, number_};
 }
 
 template <>
@@ -9973,6 +11640,11 @@ void SetDefaultsRequest::wipe() noexcept {
 
 void SetDefaultsResponse::wipe() noexcept {
     info.wipe();
+}
+
+SetDefaultsResponse SetDefaultsResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_set_defaults_response>(
+        polled, spec::to_raw(spec::Operation::SetDefaults));
 }
 
 SetDefaultsResponse Client::set_defaults(const SetDefaultsRequest& request, const CallOptions& call) {
@@ -10027,6 +11699,28 @@ template <>
 std::future<SetDefaultsResponse> AsyncPool::send(
     const SetDefaultsRequest& request, const CallOptions& call, std::stop_token stop) {
     return set_defaults(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SetDefaultsRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetDefaultsResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetDefaults),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetDefaultsResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_defaults_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10091,7 +11785,7 @@ Receipt<SetDefaultsResponse> Batch::add_set_defaults(const SetDefaultsRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetDefaultsResponse>{index};
+    return Receipt<SetDefaultsResponse>{index, number_};
 }
 
 template <>
@@ -10104,6 +11798,11 @@ void SetEndpointRoleRequest::wipe() noexcept {
 
 void SetEndpointRoleResponse::wipe() noexcept {
     info.wipe();
+}
+
+SetEndpointRoleResponse SetEndpointRoleResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_set_endpoint_role_response>(
+        polled, spec::to_raw(spec::Operation::SetEndpointRole));
 }
 
 SetEndpointRoleResponse Client::set_endpoint_role(const SetEndpointRoleRequest& request, const CallOptions& call) {
@@ -10158,6 +11857,28 @@ template <>
 std::future<SetEndpointRoleResponse> AsyncPool::send(
     const SetEndpointRoleRequest& request, const CallOptions& call, std::stop_token stop) {
     return set_endpoint_role(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SetEndpointRoleRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SetEndpointRoleResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SetEndpointRole),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SetEndpointRoleResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_set_endpoint_role_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10222,7 +11943,7 @@ Receipt<SetEndpointRoleResponse> Batch::add_set_endpoint_role(const SetEndpointR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetEndpointRoleResponse>{index};
+    return Receipt<SetEndpointRoleResponse>{index, number_};
 }
 
 template <>
@@ -10241,6 +11962,11 @@ void SignRequest::wipe() noexcept {
 
 void SignResponse::wipe() noexcept {
     info.wipe();
+}
+
+SignResponse SignResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_sign_response>(
+        polled, spec::to_raw(spec::Operation::Sign));
 }
 
 SignResponse Client::sign(const SignRequest& request, const CallOptions& call) {
@@ -10295,6 +12021,28 @@ template <>
 std::future<SignResponse> AsyncPool::send(
     const SignRequest& request, const CallOptions& call, std::stop_token stop) {
     return sign(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SignRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SignResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Sign),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SignResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_sign_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10359,7 +12107,7 @@ Receipt<SignResponse> Batch::add_sign(const SignRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SignResponse>{index};
+    return Receipt<SignResponse>{index, number_};
 }
 
 template <>
@@ -10381,6 +12129,11 @@ void SignatureVerifyResponse::wipe() noexcept {
         data->wipe();
     }
     info.wipe();
+}
+
+SignatureVerifyResponse SignatureVerifyResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_signature_verify_response>(
+        polled, spec::to_raw(spec::Operation::SignatureVerify));
 }
 
 SignatureVerifyResponse Client::signature_verify(const SignatureVerifyRequest& request, const CallOptions& call) {
@@ -10435,6 +12188,28 @@ template <>
 std::future<SignatureVerifyResponse> AsyncPool::send(
     const SignatureVerifyRequest& request, const CallOptions& call, std::stop_token stop) {
     return signature_verify(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const SignatureVerifyRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(SignatureVerifyResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::SignatureVerify),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<SignatureVerifyResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_signature_verify_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10499,7 +12274,7 @@ Receipt<SignatureVerifyResponse> Batch::add_signature_verify(const SignatureVeri
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SignatureVerifyResponse>{index};
+    return Receipt<SignatureVerifyResponse>{index, number_};
 }
 
 template <>
@@ -10515,6 +12290,11 @@ void ValidateRequest::wipe() noexcept {
 
 void ValidateResponse::wipe() noexcept {
     info.wipe();
+}
+
+ValidateResponse ValidateResponse::from_poll(const PollResponse& polled) {
+    return detail::from_poll<kmip_validate_response>(
+        polled, spec::to_raw(spec::Operation::Validate));
 }
 
 ValidateResponse Client::validate(const ValidateRequest& request, const CallOptions& call) {
@@ -10569,6 +12349,28 @@ template <>
 std::future<ValidateResponse> AsyncPool::send(
     const ValidateRequest& request, const CallOptions& call, std::stop_token stop) {
     return validate(request, call, std::move(stop));
+}
+
+template <>
+void AsyncPool::send_then(
+    const ValidateRequest& request,
+    const CallOptions& call,
+    std::stop_token stop,
+    std::function<void(ValidateResponse)> on_ok,
+    std::function<void(std::exception_ptr)> on_err) {
+    detail::require_both("send_then", on_err, static_cast<bool>(on_ok));
+    submit_c(
+        spec::to_raw(spec::Operation::Validate),
+        [&](detail::Arena& arena) -> const void* { return detail::to_c(request, arena); },
+        call,
+        std::move(stop),
+        detail::parsed<ValidateResponse>(
+            [](const void* raw) {
+                return detail::from_c(*static_cast<const kmip_validate_response*>(raw));
+            },
+            std::move(on_ok),
+            on_err),
+        on_err);
 }
 
 template <>
@@ -10633,7 +12435,7 @@ Receipt<ValidateResponse> Batch::add_validate(const ValidateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ValidateResponse>{index};
+    return Receipt<ValidateResponse>{index, number_};
 }
 
 template <>

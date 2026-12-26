@@ -5,11 +5,12 @@ use super::message::{
     EphemeralSetting, MessageExtension, RequestBatchItem, RequestHeader, RequestMessage,
     ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
+use super::objects::{Certificate, PasswordCredential};
 use super::{Enumerated, Error};
 use crate::Version;
 use crate::spec::{
-    self, AttestationType, CredentialType, Enumeration, HashingAlgorithm, Operation, ResultReason,
-    ResultStatus, Tag, TicketType,
+    self, AttestationType, CertificateType, CredentialType, Enumeration, HashingAlgorithm,
+    Operation, ResultReason, ResultStatus, Tag, TicketType,
 };
 use crate::ttlv::{Ttlv, Value};
 
@@ -533,23 +534,68 @@ fn credentials_round_trip() {
 
 #[test]
 fn credential_types_without_a_layout_are_kept_whole() {
-    // KMIP 3.0 defines the Password credential type but no value layout.
-    let tree = Ttlv::structure(
-        Tag::Credential,
-        vec![
-            Ttlv::new(
-                Tag::CredentialType,
-                Value::Enumeration(CredentialType::Password.value()),
-            ),
-            Ttlv::structure(Tag::CredentialValue, vec![]),
-        ],
-    );
+    // KMIP 3.0 defines the Password credential type but no value layout: one
+    // that does not have the fields of a Password Credential is kept, be it a
+    // structure or not.
+    let of = |value: Ttlv| {
+        Ttlv::structure(
+            Tag::Credential,
+            vec![
+                Ttlv::new(
+                    Tag::CredentialType,
+                    Value::Enumeration(CredentialType::Password.value()),
+                ),
+                value,
+            ],
+        )
+    };
+    let text = of(Ttlv::new(
+        Tag::CredentialValue,
+        Value::TextString("secret".into()),
+    ));
+    let read = Credential::decode(&text, Version::V3_0).unwrap();
+    assert_eq!(read.encode(Version::V3_0), Ok(text));
+    let tree = of(Ttlv::structure(Tag::CredentialValue, vec![]));
     let credential = Credential::decode(&tree, Version::V3_0).unwrap();
     assert!(matches!(credential, Credential::Other { .. }));
     assert_eq!(credential.encode(Version::V3_0), Ok(tree));
     // ...and that type cannot be written in 2.1.
     assert!(matches!(
         credential.encode(Version::V2_1),
+        Err(Error::NotInVersion { .. })
+    ));
+}
+
+#[test]
+fn the_password_and_certificate_credentials_are_those_of_the_objects() {
+    let password = |password: Option<&str>, salted: Option<&[u8]>| {
+        Credential::Password(PasswordCredential {
+            password: password.map(Into::into),
+            password_salt: None,
+            password_salt_algorithm: None,
+            salted_password: salted.map(Into::into),
+            iteration_count: None,
+        })
+    };
+    let certificate = Certificate::new(CertificateType::X509, [1, 2, 3]);
+    for (credential, tag) in [
+        (password(Some("clear-secret"), None), Tag::Password),
+        (password(None, Some(&[0xBB; 4])), Tag::SaltedPassword),
+        (Credential::Certificate(certificate), Tag::CertificateValue),
+    ] {
+        let tree = credential.encode(Version::V3_0).unwrap();
+        let value = tree.child(Tag::CredentialValue).unwrap();
+        assert!(value.child(tag).is_some());
+        assert!(!format!("{credential:?}").contains("clear-secret"));
+        assert_eq!(Credential::decode(&tree, Version::V3_0), Ok(credential));
+    }
+    assert!(matches!(
+        password(None, None).encode(Version::V3_0),
+        Err(Error::Missing { .. })
+    ));
+    // KMIP 2.1 has neither type.
+    assert!(matches!(
+        password(Some("x"), None).encode(Version::V2_1),
         Err(Error::NotInVersion { .. })
     ));
 }

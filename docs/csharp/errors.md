@@ -196,7 +196,7 @@ to its specification name.
 | `PoolTimeout` | 10 | All pool connections remained busy past `ClientOptions.PoolWait`. | No. |
 | `NoCommonVersion` | 11 | Server supports none of the client's allowed KMIP versions. | *Discover Versions* only. |
 | `Http` | 12 | HTTPS returned non-200 status or invalid HTTP. | Perhaps. |
-| `ListenerClosed` | 13 | `Listener.Accept()` ended because `Listener.Dispose()` was called. Not a failure. | No. |
+| `ListenerClosed` | 13 | `Listener.Accept()` or `Listener.Incoming()` ended because `Listener.Dispose()` was called. Not a failure. | No. |
 | `Refused` | 14 | The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
 | `Integrity` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `InvalidArgument` | 100 | Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML. | No. |
@@ -207,12 +207,12 @@ to its specification name.
 
 | Exception | When |
 |---|---|
-| `ObjectDisposedException` | Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` or `KmipECDsa` (except `Listener.Accept()`, which throws `KmipLibraryException` with `ErrorKind.ListenerClosed`). |
+| `ObjectDisposedException` | Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` or `KmipECDsa` (except `Listener.Accept()` and `Listener.Incoming()`, which throw `KmipLibraryException` with `ErrorKind.ListenerClosed`). |
 | `InvalidOperationException` | Re-entering or disposing an object from inside its own callback, also with `Transfer.Run`, which uses two clients; calling `AsyncPool.Dispose()` in a function an `AsyncPool` calls or in a `LogSink`; calling `Batch.Send()` on an `AsyncPool` batch or `SendAsync()` on a `Client` batch; ABI mismatch when loading `kmipkit_c`; calling `Kmip.LoadLibrary(path)` after already loaded. |
 | `ArgumentNullException` | Passing `null` for a required argument. |
 | `ArgumentOutOfRangeException` | `TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `0..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason. |
 | `ArgumentException` | Passing a non-text `Id` to `Retire`, or passing a `Receipt` from another batch to `BatchResults.Get` or `Batch.Ephemeral`. |
-| `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. Using, with an older `kmipkit_c` of your own, what came after it: in 1.1.0, `Kmip.OpenSslVersion` and `Envelope`; in 1.2.0, `InUse` of a pool, `Envelope.RewrapFiles`, and `MessageTimeout`, `MinimumTlsVersion`, `CipherList` and `CipherSuites` of `ListenerOptions` (from `Listener.Bind`); in 1.3.0, `WithReuseDataKeyBytes` and `ClearDataKeys` of an `Envelope`, `BlindIndex`, `Byok`, `Transfer`, `JwsKey`, `KmipRsa` and `KmipECDsa`; in 1.4.0, `Kmip.VendorTags`, `Kmip.VendorValues` and `TlsDetails` of an `AsyncPool`. With any library, `ImportParameters` of `KmipRsa` and of `KmipECDsa`, and `KmipECDsa.GenerateKey`. |
+| `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. Using, with an older `kmipkit_c` of your own, what came after it: in 1.1.0, `Kmip.OpenSslVersion` and `Envelope`; in 1.2.0, `InUse` of a pool, `Envelope.RewrapFiles`, and `MessageTimeout`, `MinimumTlsVersion`, `CipherList` and `CipherSuites` of `ListenerOptions` (from `Listener.Bind`); in 1.3.0, `WithReuseDataKeyBytes` and `ClearDataKeys` of an `Envelope`, `BlindIndex`, `Byok`, `Transfer`, `JwsKey`, `KmipRsa`, `KmipECDsa` and `KmipEd25519`; in 1.4.0, `Kmip.VendorTags`, `Kmip.VendorValues`, `TlsDetails` of an `AsyncPool`, `Address` and `Incoming` of a `Listener`, `SendOperation`, `WithAnyOrder`, `AddOperation` and `Extensions` of a `Batch`, `Kmip.MessageLength`, `Item.Decode` with limits, `Item.Describe` with a `Naming`, the structures of `KmipKit.Types`, `FromPoll` of a response, and the credentials of `ClientOptions` (from `Client.Connect` and the pools). With any library, `ImportParameters` of `KmipRsa` and of `KmipECDsa`, and `KmipECDsa.GenerateKey`. |
 | `EntryPointNotFoundException` | Up to 1.3.0 of the package, using `Envelope` with a `kmipkit_c` 1.0.0 of your own, instead of `NotSupportedException`. |
 | `DllNotFoundException` | `kmipkit_c` could not be found or loaded ([troubleshooting](troubleshooting.md#dllnotfoundexception-the-library-is-not-found)). |
 
@@ -232,7 +232,7 @@ humans and may change wording between releases: print them, do not parse them.
 - Failed signature or MAC verification (`ValidityIndicator == ValidityIndicator.Invalid`).
 - *Locate* matching zero objects (`UniqueIdentifiers` is empty).
 - Individual failing items in a batch (`Batch.Send()` succeeds; `BatchResults.Get(receipt)` throws).
-- Exceptions thrown inside a trace callback (caught and ignored so requests proceed).
+- Exceptions thrown inside a trace callback: `System.Diagnostics.Trace` gets `a trace failed; the call goes on`, with the exception, and the request proceeds.
 
 ## In a log
 

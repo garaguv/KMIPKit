@@ -31,6 +31,7 @@ what the other pages start with. The request form is the one to use:
 | `Id` | A *Unique Identifier*: a text, or one of the special forms. | `kmip_id` |
 | `Attributes` | The attributes of an object: a list of items. | `kmip_attributes` |
 | `Item` | Any structure of KMIP that is not a field of a request. | `kmip_item` |
+| `io.github.kmipkit.types` | A class for each structure, that makes an `Item` or reads one ([below](#every-structure-as-a-class)). | `kmip_usage_limits`... |
 | `io.github.kmipkit.spec` | Every tag, enumeration and mask of the specification, as `int` constants. | `KMIP_*` |
 | `Kmip` | Names of tags and values, the library's version. | `kmip_tag_name`... |
 
@@ -92,9 +93,16 @@ An identifier is a text the server chose. Where KMIP allows other forms, an
 | `Id.reference(text)` | An object by a reference. | 3.0 |
 | `Id.name(text)` | An object by its *Name*. | 3.0 |
 
+An identifier that is missing (`null`) is refused by the shortcuts: it is never
+taken for the placeholder, which is said with
+`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of("")`) is
+sent as it is, and the server says that there is no such object.
 A form the connection's version does not have is refused before anything is
 sent. In a response, `id.text()` is the identifier, and `id.toString()`
 prints it.
+
+A zero byte in a text of a response is given as U+FFFD; an `Item` has the text
+whole.
 
 ### Fields of every response
 
@@ -144,6 +152,27 @@ What a response returns (`client.getAttributes(...).attributes()`) is the
 same class, read with `first(tag)`, `all(tag)`, `at(index)`, `name()`, or a
 `for` loop over its items. [Keys](keys.md#attributes) shows reading and
 changing the attributes of an object on the server.
+
+### Every attribute by its name
+
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name that reads it, so that no tag is needed:
+
+```java
+Attributes limited = new Attributes()
+    .addComment("rotated each quarter")
+    .addActivationDate(1767225600)
+    .addUsageLimits(new UsageLimits().total(1000).unit(UsageLimitsUnit.OBJECT));
+Long activation = limited.activationDate();
+UsageLimits limits = limited.usageLimits();
+System.out.println(limited.comment() + " " + limits.total() + " " + (activation != null));
+```
+
+The first attribute of that name is read, and `null` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what `of` does ([below](#every-structure-as-a-class)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
 
 ## Items: any structure of KMIP
 
@@ -230,6 +259,66 @@ System.out.println("the server speaks KMIP " + versions);       // [2.1, 2.0]
 
 Each gives an ordinary `Item`: what it built can be read, changed with
 `with`, or sent where any item goes.
+
+### Every structure as a class
+
+From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of
+`io.github.kmipkit.types`, with the same fields: `UsageLimits`,
+`KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock`
+and the rest. A field is set with the method of its name and read with the
+one without argument, `item()` makes the item that a request, a list of
+attributes or another item takes, and `of(item)` reads the one of a response.
+One inside another is given as it is, with no item in between:
+
+```java
+// Ask for a key wrapped with AES Key Wrap by the key `wrappingKey`.
+KeyWrappingSpecification wrapping = new KeyWrappingSpecification()
+    .wrappingMethod(WrappingMethod.ENCRYPT)
+    .encryptionKeyInformation(new KeyInformation()
+        .uniqueIdentifier(wrappingKey)
+        .cryptographicParameters(new CryptographicParameters()
+            .blockCipherMode(BlockCipherMode.NISTKEYWRAP)));
+GetResponse got = client.get(new GetRequest()
+    .uniqueIdentifier(key)
+    .keyWrappingSpecification(wrapping.item()));
+SymmetricKey wrapped = SymmetricKey.of(got.object());
+System.out.println(wrapped.keyBlock().wrappedKeyValue().length + " bytes of wrapped key");
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the class has no place for, a required
+  one that is absent or one repeated where it cannot be is a `KmipException`
+  (`INVALID_ARGUMENT`) that names it, and the item can still be read by tag.
+- **The key of a `KeyBlock` is one of three**: `keyMaterial`, the bytes of
+  most formats; `keyMaterialStructure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*;
+  `RngParameters` is *RNG Parameters* or, with
+  `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the
+  first. Reading an item fills it, so what is read is written with the same
+  tag; inside another structure the field decides it.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket`,
+  `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword`
+  and `CredentialCertificate`: its item goes in `ClientOptions.credential`
+  or `client.addCredential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
+  `HashedPasswordCredential`.
+- **Secrets are not shown.** `toString()` says how many bytes there are and
+  that there is a password, not what they are ([secrets](safety.md#secrets)).
+- `equals` compares the fields. Bytes and lists are copied when they are set
+  and when they are read.
 
 ## More than the fields: a `Call`
 

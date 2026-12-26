@@ -117,6 +117,13 @@ struct Delivery {
     bool operator==(const Delivery&) const = default;
 };
 
+/// A policy that a central server gives (`CentralServer::policies`). From 1.4.0 on.
+struct PublishedPolicy {
+    std::string name{};
+    /// Of the version it gives: the `object` of a `Delivery`.
+    std::string unique_identifier{};
+};
+
 /// What a central server knows of a connection (`CentralServer::clients`).
 struct ClientReport {
     /// Its number, from 1, in the order they were accepted.
@@ -164,6 +171,10 @@ public:
     /// Reads the folder now, as it does every so often, and pushes what changed: the names of the
     /// policies with a new version.
     std::vector<std::string> refresh() const;
+
+    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with
+    /// kmipkit_agility_c 1.3.0 or later.
+    [[nodiscard]] std::vector<PublishedPolicy> policies() const;
 
     /// What it knows now, in the JSON of its `status.json`: the policies and their state, each
     /// program and the state of each of its policies there.

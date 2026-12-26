@@ -125,11 +125,14 @@ public sealed class CheckTest
         KmsReport asked = policy.Check(client);
         Assert.Equal(asked.Recipes, report.Recipes);
         Assert.Equal(asked with { Recipes = report.Recipes }, report);
+        Assert.Equal(report.Recipes, (await policy.CheckAsync(pool)).Recipes);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => policy.CheckAsync(pool, new CancellationToken(true)));
         // The version is that of the call.
         Assert.Equal(KmipVersion.V3_0, policy.CheckAnswer(answer, KmipVersion.V3_0).Version);
         Assert.Throws<AgilityException>(() => policy.CheckAnswer(Item.Text(Tag.NameValue, "x"), KmipVersion.V2_1));
         policy.Dispose();
         Assert.Throws<ObjectDisposedException>(() => policy.CheckAnswer(answer, KmipVersion.V2_1));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => policy.CheckAsync(pool));
     }
 
     [Fact]

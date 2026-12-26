@@ -67,6 +67,7 @@ public record Event(
     private static final long DURATION = Layouts.offset(Structs.KMIP_EVENT, "duration_us");
     private static final long ERROR_KIND = Layouts.offset(Structs.KMIP_EVENT, "error_kind");
     private static final long RESULT_REASON = Layouts.offset(Structs.KMIP_EVENT, "result_reason");
+    private static final long CALL_USER = Layouts.offset(Structs.KMIP_EVENT, "call_user");
 
     /**
      * An event with the fields it had before 1.2.0: those of a call are null or 0.
@@ -118,6 +119,13 @@ public record Event(
             call ? event.get(JAVA_LONG, DURATION) : 0,
             errorKind == 0 ? null : ErrorKind.of(errorKind),
             call ? Read.cText(event.get(ADDRESS, RESULT_REASON)) : null);
+    }
+
+    /** The {@code user} of the request of an asynchronous pool the event is of; 0 if none is said. */
+    static long request(MemorySegment pointer) {
+        MemorySegment event = pointer.reinterpret(Structs.KMIP_EVENT.byteSize());
+        // A library older than 1.4.0 made a smaller event.
+        return event.get(JAVA_LONG, SIZE) >= CALL_USER + ADDRESS.byteSize() ? event.get(ADDRESS, CALL_USER).address() : 0;
     }
 
     /** The event as text for a log: {@link #text()}. */

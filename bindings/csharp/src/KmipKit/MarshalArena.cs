@@ -95,7 +95,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         return new KmipBytes { Data = ptr, Len = (nuint)data.Length };
     }
 
-    internal KmipBytesList WriteBytesList(IReadOnlyList<byte[]>? list)
+    internal KmipBytesList WriteBytesList(IReadOnlyList<byte[]>? list, string field)
     {
         if (list is null)
         {
@@ -109,10 +109,14 @@ internal sealed unsafe class MarshalArena : IDisposable
         var arr = AllocArray<KmipBytes>(count);
         for (int i = 0; i < count; i++)
         {
-            arr[i] = WriteBytes(list[i] ?? Array.Empty<byte>());
+            arr[i] = WriteBytes(list[i] ?? throw NullIn(field));
         }
         return new KmipBytesList { Items = (nint)arr, Count = (nuint)count };
     }
+
+    /// <summary>A null in a list: sent as an empty value, the server would take it for one.</summary>
+    private static KmipException NullIn(string field) =>
+        KmipException.OfBinding(ErrorKind.InvalidArgument, $"{field}: null in the list");
 
     internal KmipTextList WriteTexts(IReadOnlyList<string>? list, string field)
     {
@@ -128,7 +132,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         var arr = AllocArray<nint>(count);
         for (int i = 0; i < count; i++)
         {
-            arr[i] = WriteText(list[i] ?? string.Empty, field);
+            arr[i] = WriteText(list[i] ?? throw NullIn(field), field);
         }
         return new KmipTextList { Items = (nint)arr, Count = (nuint)count };
     }
@@ -233,6 +237,24 @@ internal sealed unsafe class MarshalArena : IDisposable
         return new KmipItemList { Items = (nint)arr, Count = (nuint)count };
     }
 
+    internal nint WriteStructure(KmipStructure? structure) => structure is null ? 0 : structure.Write(this);
+
+    internal KmipItemList WriteStructures(IReadOnlyList<KmipStructure>? list, string field)
+    {
+        if (list is null)
+        {
+            return default;
+        }
+        int count = list.Count;
+        var arr = AllocArray<nint>(count);
+        for (int i = 0; i < count; i++)
+        {
+            var entry = list[i] ?? throw KmipException.OfBinding(ErrorKind.InvalidArgument, $"{field}: null in the list");
+            arr[i] = WriteStructure(entry);
+        }
+        return new KmipItemList { Items = (nint)arr, Count = (nuint)count };
+    }
+
     internal nint WriteAttributes(Attributes? attributes)
     {
         if (attributes is null)
@@ -332,6 +354,36 @@ internal sealed unsafe class MarshalArena : IDisposable
         return (nint)ptr;
     }
 
+    internal nint WriteHeaderFields(HeaderFields? fields)
+    {
+        if (fields is null)
+        {
+            return 0;
+        }
+        var ptr = (KmipHeaderFields*)Alloc((nuint)sizeof(KmipHeaderFields));
+        ptr->Size = (nuint)sizeof(KmipHeaderFields);
+        ptr->MaximumResponseSize = fields.MaximumResponseSize switch
+        {
+            null => 0,
+            <= 0 => throw new ArgumentOutOfRangeException(
+                nameof(fields), "HeaderFields.MaximumResponseSize must be above 0"),
+            int bytes => bytes,
+        };
+        ptr->AttestationCapable = WriteOptionalBool(fields.AttestationCapable);
+        ptr->AttestationTypes = WriteUIntList(fields.AttestationTypes);
+        ptr->ServerCorrelationValue = WriteText(fields.ServerCorrelationValue, "HeaderFields.ServerCorrelationValue");
+        ptr->TimeStamp = (uint)(fields.TimeStamp ?? 0);
+        ptr->TimeStampAt = fields.TimeStampAt.ToUnixTimeSeconds();
+        return (nint)ptr;
+    }
+
+    /// <summary>The <em>Request Payload</em> of an operation of a vendor, with these fields.</summary>
+    internal nint WriteVendorPayload(IReadOnlyList<Item> payload)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return WriteItem(Item.Structure(Spec.Tag.RequestPayload, payload));
+    }
+
     internal nint WriteNaming(Naming? naming)
     {
         if (naming is null)
@@ -378,6 +430,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->IdentifierCheck = (uint)(call.IdentifierCheck ?? 0);
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
         ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
+        ptr->HeaderFields = WriteHeaderFields(call.HeaderFields);
         return (nint)ptr;
     }
 

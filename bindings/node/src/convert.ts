@@ -5,8 +5,8 @@
 // One function per direction converts any payload from it.
 
 import { Attributes } from './attributes.ts';
-import { DataKind, IdKind } from './constants.ts';
-import type { Call, Response, ResponseValues, Specification } from './core.ts';
+import { DataKind, IdKind, Tag } from './constants.ts';
+import type { Call, HeaderFields, Response, ResponseValues, Specification } from './core.ts';
 import {
   CALL_FIELDS,
   DataSource,
@@ -15,6 +15,7 @@ import {
   type RequestSpecification,
   SETTINGS,
 } from './core.ts';
+import { attempt } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Layout, Pointer } from './native.ts';
@@ -29,7 +30,7 @@ import {
   readText,
   Struct,
 } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, snake, text } from './values.ts';
+import { bytes, fields, flag, kindOf, list, long, number, present, snake, text } from './values.ts';
 
 /** A structure whose fields are named by what is written in another place. */
 interface Loose {
@@ -97,10 +98,10 @@ export function keepingNow<T>(body: (keep: Keep) => T): T {
 
 /** Fails if the library is older than `release`, which added `what`: it would pass over it without
  * a word. */
-export function needs(release: string, what: string): void {
+export function needs(release: string, what: string, use = release): void {
   if (!library().has(release)) {
     throw new LibraryError(
-      `the library kmipkit_c is older than ${release} and would ignore ${what}: use ${release} or later`,
+      `the library kmipkit_c is older than ${release} and would ignore ${what}: use ${use} or later`,
       'ERR_KMIP_LIBRARY_TOO_OLD',
     );
   }
@@ -322,8 +323,72 @@ export function settingsToC(c: Loose, given: object, owner: string): void {
   }
 }
 
-/** A `kmip_call`, or null. */
-export function callToC(call: Call | null | undefined, keep: Keep): Pointer | null {
+const HEADER_FIELDS: ReadonlySet<string> = new Set([
+  'maximumResponseSize',
+  'attestationCapable',
+  'attestationTypes',
+  'serverCorrelationValue',
+  'timeStamp',
+  'timeStampAt',
+]);
+
+/** A `kmip_header_fields`. */
+export function headerFieldsToC(given: HeaderFields, keep: Arena, what: string): Pointer {
+  needs('1.4.0', what);
+  const of = fields(given, HEADER_FIELDS, what);
+  const c = loose(keep.struct(ffi.kmip_header_fields));
+  if (present(of.maximumResponseSize)) {
+    const size = number(of.maximumResponseSize, 'int32_t', `${what}.maximumResponseSize`);
+    c.set('maximum_response_size', size);
+  }
+  if (present(of.attestationCapable)) {
+    const capable = flag(of.attestationCapable, `${what}.attestationCapable`);
+    c.set('attestation_capable', keep.cell('b').set('value', capable).address);
+  }
+  if (present(of.attestationTypes)) {
+    const types = list(of.attestationTypes, `${what}.attestationTypes`).map((each) =>
+      number(each, 'uint32_t', `${what}.attestationTypes`),
+    );
+    const items = types.length > 0 ? keep.array('u', types) : null;
+    (c.get('attestation_types') as Loose).set('items', items).set('count', types.length);
+  }
+  if (present(of.serverCorrelationValue)) {
+    const value = text(of.serverCorrelationValue, `${what}.serverCorrelationValue`);
+    c.set('server_correlation_value', keep.text(value));
+  }
+  if (present(of.timeStamp)) {
+    c.set('time_stamp', number(of.timeStamp, 'uint32_t', `${what}.timeStamp`));
+  }
+  if (present(of.timeStampAt)) {
+    c.set('time_stamp_at', long(of.timeStampAt, 'int64_t', `${what}.timeStampAt`));
+  }
+  return c.address;
+}
+
+/** The fields of the payload of an operation of a vendor, checked. */
+export function vendorPayload(payload: readonly Item[], what = 'payload'): readonly Item[] {
+  return list(payload, what).map((each) => {
+    if (!(each instanceof Item)) throw new TypeError(`${what} is of Item, not ${kindOf(each)}`);
+    return each;
+  });
+}
+
+/** The *Request Payload* item with them. */
+export function vendorPayloadToC(payload: readonly Item[], keep: Keep): Pointer {
+  const made = Item.structure(Tag.REQUEST_PAYLOAD, ...payload);
+  try {
+    return keep.item(made);
+  } finally {
+    made.dispose();
+  }
+}
+
+/** A `kmip_call`, or null. Its signal is refused unless the caller is `cancellable` by it. */
+export function callToC(
+  call: Call | null | undefined,
+  keep: Keep,
+  cancellable = false,
+): Pointer | null {
   if (call === null || call === undefined) return null;
   const given = fields(call, CALL_FIELDS, 'Call');
   const c = loose(keep.struct(ffi.kmip_call));
@@ -345,7 +410,10 @@ export function callToC(call: Call | null | undefined, keep: Keep): Pointer | nu
     const value = text(given.clientCorrelationValue, 'Call.clientCorrelationValue');
     c.set('client_correlation_value', keep.text(value));
   }
-  if (given.signal !== undefined && given.signal !== null) {
+  if (given.headerFields !== undefined && given.headerFields !== null) {
+    c.set('header_fields', headerFieldsToC(given.headerFields, keep, 'Call.headerFields'));
+  }
+  if (!cancellable && given.signal !== undefined && given.signal !== null) {
     throw new TypeError(
       'Call.signal is of a request of an AsyncPool, given in its own call: nothing interrupts one of ' +
         'a Client, whose exchangeTimeoutMs bounds it',
@@ -513,4 +581,31 @@ export function takeResponse<R extends Response>(
   } finally {
     lib().kmip_response_free(c.address);
   }
+}
+
+/** The answer of a *Poll*, read as the response `Class` of `operation`. */
+export function responseFromPoll<R extends Response>(
+  Class: new (values: ResponseValues) => R,
+  operation: number,
+  polled: Response,
+): R {
+  const { SPECIFICATION } = Class as unknown as { SPECIFICATION: Specification };
+  const given = (polled?.constructor as typeof Response | undefined)?.SPECIFICATION;
+  if (given?.struct !== ffi.kmip_poll_response) {
+    throw new TypeError(`${Class.name}.fromPoll takes a PollResponse, not ${kindOf(polled)}`);
+  }
+  return keepingNow((keep) => {
+    const c = keep.struct(ffi.kmip_poll_response);
+    responseToC(polled, c, keep);
+    const unread = polled.unreadAttributes.map((each) => itemToC(each, keep, 'unreadAttributes'));
+    if (unread.length > 0) {
+      (loose(c).get('unread_attributes') as Loose)
+        .set('items', keep.array('p', unread))
+        .set('count', unread.length);
+    }
+    const response = keep.struct(SPECIFICATION.struct);
+    attempt(keep, (error) => lib().kmip_from_poll(c.address, operation, response.address, error));
+    const raw: Raw = [polled.rawTtlv, polled.rawJson, polled.rawXml];
+    return takeResponse(Class, response, raw);
+  });
 }

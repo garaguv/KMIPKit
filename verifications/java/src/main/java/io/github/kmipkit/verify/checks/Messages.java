@@ -11,9 +11,11 @@ import io.github.kmipkit.Encoding;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.GetRequest;
 import io.github.kmipkit.GetResponse;
+import io.github.kmipkit.HeaderFields;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipServerException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.LocateRequest;
 import io.github.kmipkit.LocateResponse;
@@ -27,6 +29,7 @@ import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.QueryFunction;
+import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
@@ -62,6 +65,10 @@ public final class Messages {
     public static void run(Session s) {
         batches(s);
         asynchronous(s);
+        s.check(AREA, "Maximum Response Size", "on a Query",
+            "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
+                + "it must be refused with Response Too Large",
+            Messages::maximumResponseSize);
     }
 
     // ---- The answer to one request of a batch
@@ -419,6 +426,26 @@ public final class Messages {
             "One message (Undo) with Create and Get of an object that does not exist; then Locate "
                 + "(the Name of the key)",
             Messages::undo);
+    }
+
+    // ---- The size of the answer
+
+    private static void maximumResponseSize(Session s) throws Fail {
+        QueryRequest request = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS));
+        try {
+            s.client().send(request, new Call().headerFields(new HeaderFields().maximumResponseSize(64)));
+        } catch (KmipServerException e) {
+            if (e.resultReason() == ResultReason.RESPONSE_TOO_LARGE) {
+                return;
+            }
+            throw failAnswer("Query", new Answer(null, e));
+        } catch (KmipException e) {
+            if (e.isConnectionFailure()) {
+                s.reconnect();
+            }
+            throw failAnswer("Query", new Answer(null, e));
+        }
+        throw Fail.wrong("the server answered with more bytes than the Maximum Response Size of the request");
     }
 
     // ---- The Asynchronous Indicator

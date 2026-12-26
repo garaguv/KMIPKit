@@ -59,7 +59,7 @@ an instance of the same class in both. In TypeScript, use
 |---|---|
 | `kmipkit` | Everything but what follows |
 | `kmipkit/constants` | The tags and enumerations only, which `kmipkit` has too: it does not load the native library |
-| `kmipkit/operations`, `kmipkit/vendors` | The request and response classes, the vendor extensions; `kmipkit` has them too |
+| `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors` | The request and response classes, the structures of KMIP by their fields (`types` in `kmipkit`), the vendor extensions; `kmipkit` has them too |
 | `kmipkit/probe` | [The probe](probe.md) |
 | `kmipkit/telemetry` | [Metrics and traces](telemetry.md); it needs `@opentelemetry/api` |
 | `kmipkit/internal` | What `kmipkit-agility` uses. Not for programs: it changes without notice |
@@ -73,7 +73,8 @@ It is looked for in this order:
 2. The path in the environment variable `KMIPKIT_LIBRARY`.
 3. The one in the package, `prebuilt/<platform>-<arch>/`. On Linux there are
    two: the one linked to the system's OpenSSL 3 is tried first, so that the
-   updates and the FIPS settings of the system apply; the one with OpenSSL
+   updates and the configuration of the system apply
+   ([with a FIPS provider](../fips.md)); the one with OpenSSL
    built in is used where the first does not load. macOS and Windows have the
    second only.
 4. One that an administrator installed. Linux: `libkmipkit_c.so` or

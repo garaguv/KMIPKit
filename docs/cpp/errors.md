@@ -22,12 +22,13 @@ only one without a kind of its own: its `kind()` is `InvalidArgument`,
 | `InvalidResponseError` | Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set). |
 | `PoolTimeoutError` | `Pool::get()` timed out waiting for a free connection. |
 | `NoCommonVersionError` | Client and server share no compatible KMIP version. |
-| `ListenerClosedError` | `Listener::accept()` returned because `close()` was called. |
+| `ListenerClosedError` | `Listener::accept()` or `Listener::incoming()` returned because `close()` was called. |
 | `RefusedError` | The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](request-hook.md)). |
 | `IntegrityError` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which (`ErrorKind::Integrity`, from 1.1.0 on). |
-| `InvalidArgumentError` | Invalid argument passed to the binding: nothing was sent. |
+| `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. From 1.4.0 on it is a `LibraryError` too, so a `catch` of it goes before that of `LibraryError`. |
+| `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on; before, a `LibraryError`, which it still is. |
 | `InternalError` | Unexpected internal error. |
-| `LibraryError` | An error of the binding: another ABI version, a handle that is closed or was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
+| `LibraryError` | An error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
 
 ## Catching and inspecting errors
 
@@ -60,7 +61,7 @@ try {
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
 - `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
-- `values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them, or if the library is older than 1.4.0.
+- `values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them, or if the library is older than 1.4.0 or linked statically.
 - `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
 
 ## Was anything sent?
@@ -111,7 +112,7 @@ std::optional<kmipkit::GetResponse> find(kmipkit::Client& client, const std::str
 ## From an `AsyncPool`
 
 The error of a request is thrown by the `get()` of its future, not by the call that
-made it. So is the `LibraryError` of a request to a closed pool, and the
+made it. So is the `ClosedError` of a request to a closed pool, and the
 `TimeoutError` of a stopped `std::stop_token`.
 
 ## What is not an error
@@ -122,4 +123,5 @@ made it. So is the `LibraryError` of a request to a closed pool, and the
 - A *Locate* that finds nothing: `unique_identifiers` is empty.
 - A request of a batch that failed: `send()` succeeds, and `results.get(receipt)`
   throws the error of that request ([batches](batches.md#sending-a-batch)).
-- What a trace function throws: it is dropped, and the request goes on.
+- What a trace function throws: it goes to the logger as `a trace failed; the
+  call goes on`, with its `what()`, and the request goes on.

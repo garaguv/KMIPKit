@@ -187,6 +187,21 @@ public final class Abi {
     public static final int ABI_VERSION = 1;
 
     /**
+     * The header has no <em>Time Stamp</em>.
+     */
+    public static final int TIME_STAMP_OMITTED = 1;
+
+    /**
+     * The <em>Time Stamp</em> is the time of this machine when the message is made.
+     */
+    public static final int TIME_STAMP_NOW = 2;
+
+    /**
+     * The <em>Time Stamp</em> is {@code time_stamp_at}.
+     */
+    public static final int TIME_STAMP_AT = 3;
+
+    /**
      * KMIP 2.0.
      */
     public static final int VERSION_2_0 = 0x0200;
@@ -406,7 +421,7 @@ public final class Abi {
 
     /**
      * The TLS version of the connection, as OpenSSL names it ({@code "TLSv1.3"}):
-     * for {@code kmip_client_copy_tls_detail} and {@code kmip_async_pool_copy_tls_detail}.
+     * for {@code kmip_client_copy_tls_detail}.
      */
     public static final int TLS_DETAIL_VERSION = 1;
 
