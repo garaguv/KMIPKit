@@ -67,6 +67,11 @@ std::string c_text(std::string_view value);
 /// Milliseconds for C; a negative time is refused.
 std::uint64_t c_millis(std::chrono::milliseconds value, const char* what);
 
+/// The same of one that may have no limit: any negative one is that.
+inline std::int64_t c_limit(std::chrono::milliseconds value) noexcept {
+    return value.count() < 0 ? -1 : value.count();
+}
+
 /// The pointer of an optional text; null for none.
 inline const char* c_str(const std::optional<std::string>& text) noexcept {
     return text ? text->c_str() : nullptr;

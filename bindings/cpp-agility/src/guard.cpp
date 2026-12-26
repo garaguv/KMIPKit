@@ -468,6 +468,7 @@ auto verify_dual_by(
         keys[index] = c_text(signatures[index].public_key);
         parameters[index] = detail::c_item(signatures[index].cryptographic_parameters);
         given[index].public_key = keys[index].c_str();
+        given[index].public_key_kind = detail::c_kind(signatures[index].reference);
         given[index].signature = detail::c_bytes(std::span(signatures[index].signature));
         given[index].cryptographic_parameters = detail::c_bytes(parameters[index]);
         task.c.signatures[index] = &given[index];
@@ -538,7 +539,7 @@ std::future<Inventory> Guard::inventory_async(
 
 namespace {
 
-std::string exported(const std::string& json, std::uint32_t format) {
+std::string exported(const Inventory& inventory, std::uint32_t format) {
     const auto function = detail::inventory_export();
     if (function == nullptr) {
         detail::fail(Status::Configuration,
@@ -546,7 +547,7 @@ std::string exported(const std::string& json, std::uint32_t format) {
             "1.1.0, or linked statically");
     }
     char* written = nullptr;
-    const std::string given = detail::c_text(json);
+    const std::string given = detail::c_text(detail::json_of(inventory));
     call_c([&](auto error) { return function(given.c_str(), format, &written, error); });
     return detail::owned_text(written);
 }
@@ -554,11 +555,11 @@ std::string exported(const std::string& json, std::uint32_t format) {
 }  // namespace
 
 std::string Inventory::csv() const {
-    return exported(json, KMIP_AGILITY_EXPORT_CSV);
+    return exported(*this, KMIP_AGILITY_EXPORT_CSV);
 }
 
 std::string Inventory::cbom() const {
-    return exported(json, KMIP_AGILITY_EXPORT_CBOM);
+    return exported(*this, KMIP_AGILITY_EXPORT_CBOM);
 }
 
 std::optional<Rotated> Guard::migrate(

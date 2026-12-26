@@ -469,13 +469,48 @@ void the_options_of_a_central_server_arrive() {
         .handshakes_per_address = 2,
         .handshake_timeout = 2s,
         .max_connections = 8,
+        .message_timeout = -1s,
+        .timeout = -1s,
+        .accept_timeout = -1s,
+        .max_message_size = 1 << 20,
+        .max_depth = 32,
     };
     auto central = CentralServer::start(options);
-    KMIP_CHECK(!central.status().empty());
+    const std::uint16_t port = central.port();
+    (void)Client::connect(kmipkit::agility::test::options(port, {}));
+    const auto status = CentralStatus::of(central.status());
+    KMIP_CHECK(!status.has_trouble && status.problems.empty());
+    KMIP_CHECK_EQ(status.policies.at(0).name, "payments");
+    KMIP_CHECK_EQ(status.policies.at(0).serial, 1u);
+    KMIP_CHECK(!status.policies.at(0).deprecated);
     central.close();
     central.close();
-    fails(Status::InvalidArgument, [&] { (void)central.port(); });
+    // Of a server that is closed, those it had.
+    KMIP_CHECK_EQ(central.port(), port);
+    KMIP_CHECK_EQ(central.address(), "127.0.0.1:" + std::to_string(port));
+    fails(Status::InvalidArgument, [&] { (void)central.status(); });
     KMIP_CHECK(std::filesystem::is_regular_file(folder.in("state") + "/status.json"));
+    const auto refused = CentralStatus::of(R"(
+        {"policies": [], "problems": [], "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": 3,
+         "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]})");
+    KMIP_CHECK(refused.has_trouble);
+    KMIP_CHECK((refused.clients.at(0) ==
+        ClientStatus{
+            1, "CN=a", "a", 3, true, std::chrono::sys_seconds(10s),
+            {{"p", PolicyStanding::State::Refused, "old"}}}));
+    KMIP_CHECK_EQ(to_string(refused.clients.at(0).policies.at(0).state), "REFUSED");
+    fails(Status::InvalidArgument, [] { (void)CentralStatus::of("{}"); });
+    // A message too large for it: the limits are the listener's.
+    options.max_message_size = 32;
+    const auto small = CentralServer::start(options);
+    bool answered = true;
+    try {
+        (void)Client::connect(kmipkit::agility::test::options(small.port(), {}));
+    } catch (const kmipkit::Error&) {
+        answered = false;
+    }
+    KMIP_CHECK(!answered);
+    options.max_message_size = 0;
     // Signatures asked for, and a policy without one.
     options.signed_by = {TrustedKey::from_pem(kPublic)};
     KMIP_CHECK(!validate(policies, clients, options.signed_by).empty());

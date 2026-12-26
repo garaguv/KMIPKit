@@ -203,7 +203,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0 they throw an `AgilityError` with `Status::Configuration`; with one linked statically they work on Linux, throw the same on Windows, and on macOS work only if the program exports `kmip_agility_inventory_export`, which is looked up by name there). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0 they throw an `AgilityError` with `Status::Configuration`; with one linked statically they work on Linux, throw the same on Windows, and on macOS work only if the program exports `kmip_agility_inventory_export`, which is looked up by name there): the `keys` there are, those a program left out or changed too (from 1.4.0 on; before, what the server had said). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
@@ -366,7 +366,7 @@ both.
 |---|---|
 | `agility::certificates(client, within, page_size)` | The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. |
 | `agility::renew_certificate(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `kRenewingSuffix` until it takes the name. |
-| `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
+| `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate may be an `Id::reference`, a *Reference* of KMIP 3.0, and `public_key_reference` says that the public key is one (from 1.4.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal. |
 
@@ -431,7 +431,7 @@ inventory without policies leaves out:
 | Item | What it is |
 |---|---|
 | `agility::inventory(client, page_size)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read. |
-| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `Status::InvalidArgument` if your program made one of the two without its `json`. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. As with `csv()`, those there are. |
 
 With an older one, the system ends a program that calls either, when it starts or at the call.
 The texts of the inventory come from the server: escape them before they go to a terminal.
@@ -466,7 +466,7 @@ What each does, and what to be careful with, in every language:
 | `guard.verify_dual(client, data, signatures, options)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
 | `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographic_parameters` if needed. |
-| `KeySignature` | `public_key`, `signature` and `cryptographic_parameters`. |
+| `KeySignature` | `public_key`, `signature` and `cryptographic_parameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference` says so, and `id()` is the key as a request takes it. An `Encrypted` has the same two. |
 | `SignatureCheck` | The `state` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `why`. What a later library says and this package does not know is `Unknown`. |
 
 Without options each is as safe as it can be:
@@ -1092,7 +1092,13 @@ the authorities (below), required, and `address`, `every`, `ping_every`,
 `handshakes_per_address`, `handshake_timeout` and `max_connections`. It has
 `address()`, `port()`, `refresh()` (the names of the policies with a new
 version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the
-`unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). The functions
+`unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`).
+`CentralStatus::of(json)` reads it, or the text of a `status.json`: its
+`policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a
+`PolicyStanding` for each policy), the `problems`, and `has_trouble`, whether
+something needs a person: a problem, a program that no line of `clients.yaml`
+names (its `line` is none), or a policy that a program refused (from 1.4.0
+on). A server that was closed still says its `address()` and its `port()`. The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
 
@@ -1115,15 +1121,20 @@ the clients, in one of two or in both:
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
-Four more options are those of [a listener](server-requests.md): which
+The other options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
-and how long a whole message may take:
+and the limits of a message. Zero is the default of each, and of the durations
+and numbers above:
 
 | Field | Default | What it does |
 |---|---|---|
 | `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
 | `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if either is given. |
-| `message_timeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. It cannot be turned off: a negative one is `Status::InvalidArgument`. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
+| `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `accept_timeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
+| `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
 
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):

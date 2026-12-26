@@ -1,7 +1,9 @@
 #include "detail/read.hpp"
 
 #include <array>
+#include <chrono>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 #include "detail/call.hpp"
@@ -65,6 +67,15 @@ constexpr std::array kAnswers{
     Word<Answer>{Answer::Refused, "refused", "REFUSED"},
 };
 
+using Standing = PolicyStanding::State;
+constexpr std::array kStandings{
+    Word<Standing>{Standing::Applied, "applied", "APPLIED"},
+    Word<Standing>{Standing::Deprecated, "deprecated", "DEPRECATED"},
+    Word<Standing>{Standing::Refused, "refused", "REFUSED"},
+    Word<Standing>{Standing::Kept, "kept", "KEPT"},
+    Word<Standing>{Standing::Pending, "pending", "PENDING"},
+};
+
 template <typename Words, typename Value>
 Value value_of(const Words& words, const detail::Json& json, Value otherwise) {
     const std::string& word = json.text();
@@ -112,6 +123,10 @@ std::string_view to_string(SignatureCheck::State state) noexcept {
     case SignatureCheck::State::Unknown: break;
     }
     return "UNKNOWN";
+}
+
+std::string_view to_string(PolicyStanding::State state) noexcept {
+    return name_of(kStandings, state, "OTHER");
 }
 
 namespace detail {
@@ -296,6 +311,156 @@ std::vector<ClientReport> clients_of(const Json& json) {
         clients.push_back(std::move(client));
     }
     return clients;
+}
+
+CentralStatus status_of(const Json& json) {
+    const auto since = [](const Json& of) {
+        return std::chrono::sys_seconds(
+            std::chrono::seconds(static_cast<std::int64_t>(of["since"].number())));
+    };
+    CentralStatus status{};
+    for (const Json& said : json["policies"].array()) {
+        status.policies.push_back({
+            .name = said["name"].text(),
+            .version = said["version"].text(),
+            .serial = said["serial"].number(),
+            .deprecated = said["state"].text() == "deprecated",
+            .since = since(said),
+        });
+    }
+    for (const Json& said : json["clients"].array()) {
+        ClientStatus client{};
+        client.number = said["number"].number();
+        client.identity = said["identity"].text();
+        client.cn = said["cn"].optional_text();
+        if (const Json& line = said["line"]; !line.is_null()) {
+            client.line = line.number();
+        }
+        client.connected = said["connected"].boolean();
+        client.since = since(said);
+        for (const Json& policy : said["policies"].array()) {
+            client.policies.push_back({
+                .policy = policy["policy"].text(),
+                .state = value_of(kStandings, policy["state"], PolicyStanding::State::Other),
+                .why = policy["why"].optional_text(),
+            });
+        }
+        status.clients.push_back(std::move(client));
+    }
+    for (const Json& problem : json["problems"].array()) {
+        status.problems.push_back(problem.text());
+    }
+    return status;
+}
+
+namespace {
+
+std::string written(std::string_view text) {
+    constexpr std::string_view kDigits = "0123456789abcdef";
+    std::string out = "\"";
+    for (const char each : text) {
+        const auto byte = static_cast<unsigned char>(each);
+        if (byte < 0x20 || each == '"' || each == '\\') {
+            out += "\\u00";
+            out += kDigits[byte >> 4];
+            out += kDigits[byte & 15];
+        } else {
+            out += each;
+        }
+    }
+    return out + '"';
+}
+
+std::string written(const std::string& text) { return written(std::string_view(text)); }
+
+std::string written(bool value) { return value ? "true" : "false"; }
+
+std::string written(std::chrono::sys_seconds date) {
+    return std::to_string(date.time_since_epoch().count());
+}
+
+/// A number, or a constant of KMIP: its bits.
+template <typename T>
+    requires std::is_enum_v<T> || std::is_same_v<T, std::int32_t>
+std::string written(T value) {
+    return std::to_string(static_cast<std::uint32_t>(value));
+}
+
+template <typename T>
+std::string written(const std::optional<T>& value) {
+    return value ? written(*value) : "null";
+}
+
+/// An array of what `each` writes.
+template <typename T, typename Each>
+std::string written(const std::vector<T>& values, Each each) {
+    std::string out = "[";
+    for (const T& value : values) {
+        if (out.size() > 1) {
+            out += ',';
+        }
+        out += each(value);
+    }
+    return out + ']';
+}
+
+std::string written(const std::vector<std::string>& texts) {
+    return written(texts, [](const std::string& text) { return written(text); });
+}
+
+std::string written(const InventoryKey& key) {
+    std::string out = "{\"unique_identifier\":" + written(key.unique_identifier) +
+        ",\"object_type\":" + written(key.object_type) + ",\"names\":" + written(key.names) +
+        ",\"state\":" + written(key.state) + ",\"algorithm\":" + written(key.algorithm) +
+        ",\"length\":" + written(key.length) + ",\"quantum_safe\":" + written(key.quantum_safe) +
+        ",\"error\":" + written(key.error);
+    if (key.made_under == MadeUnder::NotAsked) {
+        return out + '}';
+    }
+    const auto word = [](const auto& words, auto value) {
+        for (const auto& known : words) {
+            if (known.value == value) {
+                return written(known.json);
+            }
+        }
+        return written(std::string_view("unknown"));
+    };
+    out += ",\"made_under\":" + word(kMadeUnder, key.made_under) + ",\"policies\":" +
+        written(key.policies, [](const MarkedPolicy& policy) {
+            return "{\"name\":" + written(policy.name) + ",\"version\":" + written(policy.version) +
+                ",\"serial\":" + std::to_string(policy.serial) + '}';
+        });
+    out += ",\"recipe\":" + written(key.recipe) + ",\"today\":{\"rules\":" +
+        word(kAnswers, key.today.answer) + ",\"policy\":" + written(key.today.policy) +
+        ",\"rule\":" + written(key.today.rule) + ",\"why\":" + written(key.today.why) + '}';
+    return out + ",\"due\":" + written(key.due) + '}';
+}
+
+std::string written(const InventoryCertificate& one) {
+    return "{\"unique_identifier\":" + written(one.unique_identifier) + ",\"names\":" +
+        written(one.names) + ",\"state\":" + written(one.state) + ",\"subject\":" +
+        written(one.subject) + ",\"alternative_names\":" + written(one.alternative_names) +
+        ",\"issuer\":" + written(one.issuer) + ",\"serial_number\":" + written(one.serial_number) +
+        ",\"not_before\":" + written(one.not_before) + ",\"not_after\":" + written(one.not_after) +
+        ",\"public_key\":" + written(one.public_key) + ",\"replaced_by\":" +
+        written(one.replaced_by) + ",\"expiring\":" + written(one.expiring) + ",\"error\":" +
+        written(one.error) + ",\"signature_algorithm\":" + written(one.signature_algorithm) +
+        ",\"key_algorithm\":" + written(one.key_algorithm) + ",\"key_length\":" +
+        written(one.key_length) + '}';
+}
+
+} // namespace
+
+std::string json_of(const Inventory& inventory) {
+    return "{\"complete\":" + written(inventory.complete) + ",\"keys\":" +
+        written(inventory.keys, [](const InventoryKey& key) { return written(key); }) + '}';
+}
+
+std::string json_of(const CertificateInventory& inventory) {
+    return "{\"complete\":" + written(inventory.complete) + ",\"certificates\":" +
+        written(inventory.certificates,
+            [](const InventoryCertificate& one) { return written(one); }) +
+        '}';
 }
 
 } // namespace detail

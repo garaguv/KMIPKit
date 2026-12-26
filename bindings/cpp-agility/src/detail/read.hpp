@@ -1,10 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "detail/json.hpp"
 #include "kmipkit/agility/central.hpp"
+#include "kmipkit/agility/certificates.hpp"
 #include "kmipkit/agility/check.hpp"
 #include "kmipkit/agility/error.hpp"
 #include "kmipkit/agility/keys.hpp"
@@ -21,5 +23,11 @@ Inventory inventory_of(const Json& json);
 KmsReport report_of(const Json& json);
 std::vector<CheckAnswer> answers_of(const Json& json);
 std::vector<ClientReport> clients_of(const Json& json);
+/// All but `has_trouble`.
+CentralStatus status_of(const Json& json);
+
+/// The JSON the library reads, of the keys, or the certificates, there are now.
+std::string json_of(const Inventory& inventory);
+std::string json_of(const CertificateInventory& inventory);
 
 } // namespace kmipkit::agility::detail
