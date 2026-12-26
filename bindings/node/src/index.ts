@@ -69,6 +69,7 @@ export type { ErrorValues, KmipErrorFields } from './errors.ts';
 export {
   abiVersion,
   enumName,
+  fipsState,
   Item,
   LibraryError,
   libraryPath,
@@ -87,7 +88,7 @@ export {
   vendorValue,
   versionName,
 } from './item.ts';
-export type { DecodeLimits, ItemValue, Naming, VendorEntry } from './item.ts';
+export type { DecodeLimits, FipsState, ItemValue, Naming, VendorEntry } from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';

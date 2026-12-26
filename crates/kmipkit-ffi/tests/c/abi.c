@@ -176,6 +176,16 @@ static void test_names_and_statuses(void)
     CHECK(!kmip_tag_in_version(KMIP_TAG_UNIQUE_IDENTIFIER, 7));
     CHECK(strlen(kmip_library_version()) >= 5);
     CHECK(strncmp(kmip_openssl_version(), "OpenSSL ", 8) == 0);
+    bool by_default = false, loaded = false;
+    char *module = NULL, *module_version = NULL;
+    bool in_use = kmip_copy_fips_state(&by_default, &loaded, &module, &module_version);
+    CHECK(in_use == (by_default && loaded));
+    CHECK(loaded == (module_version != NULL) && loaded == (module != NULL));
+    /* The job of CI that turns the FIPS module on says so (docs/fips.md). */
+    CHECK(in_use || getenv("KMIPKIT_TESTS_FIPS") == NULL);
+    CHECK(kmip_copy_fips_state(NULL, NULL, NULL, NULL) == in_use);
+    kmip_string_free(module);
+    kmip_string_free(module_version);
     /* The library this program runs with is of the ABI of its header. */
     CHECK(kmip_abi_version() == KMIP_ABI_VERSION);
     CHECK(KMIP_ABI_VERSION >= 1);

@@ -734,3 +734,55 @@ func OpenSSLVersion() (string, error) {
 	}
 	return goText(text), nil
 }
+
+// FIPSDetails is whether OpenSSL's FIPS module is in use by the library, and
+// which ([FIPSState]): facts that OpenSSL gives. It does not say that the
+// program complies with FIPS 140, which no program can know of itself: a
+// certificate is of one version of a module, on the platforms it was tested
+// on (docs/fips.md).
+type FIPSDetails struct {
+	// InUse is whether what the library asks of OpenSSL goes to the FIPS
+	// module: both FIPSByDefault and ProviderLoaded.
+	InUse bool
+	// OpenSSLVersion is the OpenSSL that this is about ([OpenSSLVersion]). Its
+	// version is not that of the module.
+	OpenSSLVersion string
+	// FIPSByDefault is whether the default properties of OpenSSL ask for
+	// fips=yes.
+	FIPSByDefault bool
+	// ProviderLoaded is whether a provider with the name fips is loaded and
+	// active.
+	ProviderLoaded bool
+	// ProviderName is the name that provider gives itself ("OpenSSL FIPS
+	// Provider"); empty if it is not loaded, or does not say.
+	ProviderName string
+	// ProviderVersion is the version that provider gives itself ("3.5.9"), the
+	// one to look for in a certificate; empty if it is not loaded, or does not
+	// say.
+	ProviderVersion string
+}
+
+// FIPSState is whether OpenSSL's FIPS module is in use by the C library, and
+// which: to write it in a log when a program starts, to refuse to start
+// without it, or to show it to an auditor. It is about the OpenSSL of the
+// library, not about the cryptography of Go, and it is read each time. It
+// fails with a library older than kmipkit_c 1.5.0, which does not say. From
+// 1.5.0 on.
+func FIPSState() (FIPSDetails, error) {
+	var byDefault, loaded C.bool
+	var name, version *C.char
+	inUse := C.kmipkit_go_copy_fips_state(&byDefault, &loaded, &name, &version)
+	if inUse < 0 {
+		return FIPSDetails{}, errors.New("kmipkit: the C library does not say whether the FIPS module is in use: " +
+			"it is older than kmipkit_c 1.5.0")
+	}
+	openssl, err := OpenSSLVersion()
+	return FIPSDetails{
+		InUse:           inUse == 1,
+		OpenSSLVersion:  openssl,
+		FIPSByDefault:   bool(byDefault),
+		ProviderLoaded:  bool(loaded),
+		ProviderName:    takeText(name),
+		ProviderVersion: takeText(version),
+	}, err
+}

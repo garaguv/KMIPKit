@@ -1527,6 +1527,31 @@ const char *kmip_library_version(void);
 const char *kmip_openssl_version(void);
 
 /**
+ * Whether OpenSSL's FIPS module is in use by the library, and which: true
+ * when what the library asks of OpenSSL goes to it, which is when both
+ * `fips_by_default` and `provider_loaded` are true.
+ *
+ * - `fips_by_default`: whether the default properties of OpenSSL ask for
+ *   `fips=yes`.
+ * - `provider_loaded`: whether a provider with the name `fips` is loaded and
+ *   active.
+ * - `provider_name` and `provider_version`: what that provider says of
+ *   itself (`"OpenSSL FIPS Provider"`, `"3.5.9"`), for the caller to free with
+ *   `kmip_string_free`; null if it is not loaded, or does not say.
+ *
+ * A place that is null is not written. It is about the OpenSSL of the
+ * library (`kmip_openssl_version`), which may be another than the program's,
+ * and it says nothing of whether the program complies with FIPS 140: a
+ * certificate is of one version of a module, on the platforms it was tested
+ * on (docs/fips.md). It sends nothing and does not fail. From 1.5.0 on.
+ */
+bool kmip_copy_fips_state(
+    bool *fips_by_default,
+    bool *provider_loaded,
+    char **provider_name,
+    char **provider_version);
+
+/**
  * The name the specification gives to a value of the enumeration the tag
  * holds (`"Symmetric Key"` for `KMIP_TAG_OBJECT_TYPE` and
  * `KMIP_OBJECT_TYPE_SYMMETRIC_KEY`; `"Active"` for a *State*), or to one

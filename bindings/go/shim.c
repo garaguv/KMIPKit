@@ -430,6 +430,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_signing_key_free
 #pragma weak kmip_pool_in_use
 #pragma weak kmip_error_get_values
+#pragma weak kmip_copy_fips_state
 #pragma weak kmip_vendor_tag_count
 #pragma weak kmip_vendor_tag_at
 #pragma weak kmip_vendor_value_count
@@ -962,6 +963,13 @@ size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user)
     return cancel != NULL ? cancel(pool, (const void *)user) : 0;
 }
 #endif
+
+int kmipkit_go_copy_fips_state(bool *fips_by_default, bool *provider_loaded, char **provider_name,
+                               char **provider_version)
+{
+    __typeof__(&kmip_copy_fips_state) copy = KMIPKIT_GO_C(kmip_copy_fips_state);
+    return copy != NULL ? (int)copy(fips_by_default, provider_loaded, provider_name, provider_version) : -1;
+}
 
 /* These came together with 1.4.0. */
 int kmipkit_go_send_operation_present(void)

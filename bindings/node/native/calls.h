@@ -379,6 +379,10 @@ static void call_kmip_openssl_version(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(void))f)();
 }
+static void call_kmip_copy_fips_state(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(bool *, bool *, char **, char **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
 static void call_kmip_value_name(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(uint32_t, uint32_t))f)((uint32_t)a[0].u, (uint32_t)a[1].u);
@@ -3945,6 +3949,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_abi_version", call_kmip_abi_version, "", 'u'},
     {"kmip_library_version", call_kmip_library_version, "", 'p'},
     {"kmip_openssl_version", call_kmip_openssl_version, "", 'p'},
+    {"kmip_copy_fips_state", call_kmip_copy_fips_state, "pppp", 'b'},
     {"kmip_value_name", call_kmip_value_name, "uu", 'p'},
     {"kmip_object_key_bytes", call_kmip_object_key_bytes, "pupp", 'u'},
     {"kmip_item_name", call_kmip_item_name, "p", 'p'},

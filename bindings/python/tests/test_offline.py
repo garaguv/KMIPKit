@@ -6,7 +6,10 @@ from __future__ import annotations
 import ctypes
 import dataclasses
 import gc
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -91,6 +94,25 @@ def test_a_library_older_than_openssl_version(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(_library, "_missing", frozenset({"1.1.0"}))
     with pytest.raises(NotImplementedError, match=r"older than kmipkit_c 1\.1\.0"):
         kmipkit.openssl_version()
+
+
+def test_the_state_of_the_fips_module(tmp_path: Path) -> None:
+    state = kmipkit.fips_state()
+    assert state.in_use == (state.fips_by_default and state.provider_loaded)
+    assert state.provider_loaded == (state.provider_version is not None)
+    # The properties alone are not the module. In a process of its own:
+    # OpenSSL reads its configuration once.
+    configuration = tmp_path / "openssl.cnf"
+    configuration.write_text("openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n")
+    ran = subprocess.run(
+        [sys.executable, "-c", "import kmipkit; print(kmipkit.fips_state())"],
+        env={**os.environ, "OPENSSL_CONF": str(configuration)},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    expected = kmipkit.FipsState(False, kmipkit.openssl_version(), True, False, None, None)
+    assert ran.stdout.strip() == repr(expected)
 
 
 def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:

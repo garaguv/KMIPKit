@@ -81,6 +81,23 @@ public static class Kmip
         }
     }
 
+    /// <summary>
+    /// Whether OpenSSL's FIPS module is in use by the native library, and which: to write it in a log when a program
+    /// starts, to refuse to start without it, or to show it to an auditor. It is about the OpenSSL of the library, not
+    /// about the cryptography of .NET, and it is read each time. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The library is older than kmipkit_c 1.5.0 and does not say.</exception>
+    public static unsafe FipsState FipsState()
+    {
+        Library.EnsureLoaded();
+        Library.Require("kmip_copy_fips_state", "kmipkit_c 1.5.0");
+        bool byDefault = false, loaded = false;
+        nint name = 0, version = 0;
+        bool inUse = Native.kmip_copy_fips_state((nint)(&byDefault), (nint)(&loaded), (nint)(&name), (nint)(&version));
+        return new FipsState(
+            inUse, OpenSslVersion, byDefault, loaded, NativeRead.OwnedText(name), NativeRead.OwnedText(version));
+    }
+
     /// <summary>Binary interface version of the loaded native library (must match <see cref="Abi.AbiVersion"/>).</summary>
     public static uint AbiVersion
     {

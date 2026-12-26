@@ -3200,6 +3200,7 @@ export interface Functions {
   kmip_abi_version(): number;
   kmip_library_version(): Pointer | null;
   kmip_openssl_version(): Pointer | null;
+  kmip_copy_fips_state(fipsByDefault: Memory, providerLoaded: Memory, providerName: Memory, providerVersion: Memory): boolean;
   kmip_value_name(tag: number, value: number): Pointer | null;
   kmip_object_key_bytes(object: Memory, version: number, out: Memory, error: Memory): number;
   kmip_item_name(value: Memory): Pointer | null;
@@ -3491,6 +3492,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_item_decode_with: '1.4.0',
   kmip_item_describe_naming: '1.4.0',
   kmip_openssl_version: '1.1.0',
+  kmip_copy_fips_state: '1.5.0',
   kmip_type_to_item: '1.4.0',
   kmip_type_from_item: '1.4.0',
   kmip_type_free: '1.4.0',

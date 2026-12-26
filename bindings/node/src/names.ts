@@ -353,6 +353,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_constraint.object_types': 'types.Constraint.objectTypes',
   'kmip_constraints': 'types.constraints',
   'kmip_constraints.constraints': 'types.Constraints.constraints',
+  'kmip_copy_fips_state': 'fipsState',
   'kmip_create': 'Client.create',
   'kmip_create_credential': 'Client.createCredential',
   'kmip_create_group': 'Client.createGroup',

@@ -131,10 +131,12 @@ from .errors import (
     UnreadAnswer,
 )
 from .item import (
+    FipsState,
     Item,
     Naming,
     VendorEntry,
     abi_version,
+    fips_state,
     library_path,
     library_version,
     mask_describe,
@@ -283,6 +285,7 @@ __all__ = [
     "abi_version",
     "disable_logging",
     "enable_logging",
+    "fips_state",
     "jwk_set",
     "library_path",
     "library_version",

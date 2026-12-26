@@ -1066,6 +1066,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_async_client_pool"
         | "kmip_async_client_free" => Some("1.5.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
+        "kmip_copy_fips_state" => Some("1.5.0"),
         _ if name.starts_with("kmip_type_") => Some("1.4.0"),
         _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),
         _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),

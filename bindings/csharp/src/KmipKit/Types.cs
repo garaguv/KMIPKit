@@ -962,6 +962,35 @@ public sealed class CryptographicParameters : KmipStructure
 }
 
 /// <summary>
+/// Whether OpenSSL's FIPS module is in use by the library, and which (<see cref="Kmip.FipsState"/>): facts that OpenSSL
+/// gives. It does not say that the program complies with FIPS 140, which no program can know of itself: a certificate
+/// is of one version of a module, on the platforms it was tested on (docs/fips.md).
+/// </summary>
+/// <param name="InUse">
+/// Whether what the library asks of OpenSSL goes to the FIPS module: both <paramref name="FipsByDefault"/> and
+/// <paramref name="ProviderLoaded"/>.
+/// </param>
+/// <param name="OpenSslVersion">
+/// The OpenSSL that this is about (<see cref="Kmip.OpenSslVersion"/>). Its version is not that of the module.
+/// </param>
+/// <param name="FipsByDefault">Whether the default properties of OpenSSL ask for <c>fips=yes</c>.</param>
+/// <param name="ProviderLoaded">Whether a provider with the name <c>fips</c> is loaded and active.</param>
+/// <param name="ProviderName">
+/// The name that provider gives itself (<c>"OpenSSL FIPS Provider"</c>). Null if it is not loaded, or does not say.
+/// </param>
+/// <param name="ProviderVersion">
+/// The version that provider gives itself (<c>"3.5.9"</c>), the one to look for in a certificate. Null if it is not
+/// loaded, or does not say.
+/// </param>
+public sealed record FipsState(
+    bool InUse,
+    string OpenSslVersion,
+    bool FipsByDefault,
+    bool ProviderLoaded,
+    string? ProviderName,
+    string? ProviderVersion);
+
+/// <summary>
 /// What TLS agreed on for a connection (<see cref="Client.TlsDetails"/>, <see cref="AsyncPool.TlsDetails"/>): a program checks with it that a server
 /// accepted what was asked of it, such as a post-quantum group (<see cref="ClientOptions.Groups"/>).
 /// </summary>

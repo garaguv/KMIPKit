@@ -522,6 +522,7 @@ struct-sized kmip_constraints
     size_t size
     kmip_owner * owner
     kmip_constraint_list constraints
+function kmip_copy_fips_state(bool *, bool *, char **, char **) -> bool
 struct-sized kmip_cosmian_certificate_attributes
     size_t size
     const char * subject_cn

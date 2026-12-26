@@ -1237,6 +1237,36 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_COPY_FIPS_STATE =
+        Library.function("kmip_copy_fips_state", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Whether OpenSSL's FIPS module is in use by the library, and which: true
+     * when what the library asks of OpenSSL goes to it, which is when both
+     * {@code fips_by_default} and {@code provider_loaded} are true.
+     *
+     * - {@code fips_by_default}: whether the default properties of OpenSSL ask for
+     *   {@code fips=yes}.
+     * - {@code provider_loaded}: whether a provider with the name {@code fips} is loaded and
+     *   active.
+     * - {@code provider_name} and {@code provider_version}: what that provider says of
+     *   itself ({@code "OpenSSL FIPS Provider"}, {@code "3.5.9"}), for the caller to free with
+     *   {@code kmip_string_free}; null if it is not loaded, or does not say.
+     *
+     * A place that is null is not written. It is about the OpenSSL of the
+     * library ({@code kmip_openssl_version}), which may be another than the program's,
+     * and it says nothing of whether the program complies with FIPS 140: a
+     * certificate is of one version of a module, on the platforms it was tested
+     * on (docs/fips.md). It sends nothing and does not fail. From 1.5.0 on.
+     */
+    static boolean kmip_copy_fips_state(MemorySegment fipsByDefault, MemorySegment providerLoaded, MemorySegment providerName, MemorySegment providerVersion) {
+        try {
+            return (boolean) KMIP_COPY_FIPS_STATE.invokeExact(fipsByDefault, providerLoaded, providerName, providerVersion);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_VALUE_NAME =
         Library.function("kmip_value_name", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT));
 
@@ -6602,6 +6632,7 @@ final class Native {
         "kmip_abi_version",
         "kmip_library_version",
         "kmip_openssl_version",
+        "kmip_copy_fips_state",
         "kmip_value_name",
         "kmip_object_key_bytes",
         "kmip_item_name",

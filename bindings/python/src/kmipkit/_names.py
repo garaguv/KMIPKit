@@ -359,6 +359,7 @@ NAMES: dict[str, str] = {
     "kmip_constraint.object_types": "kmipkit.structures.Constraint.object_types",
     "kmip_constraints": "kmipkit.structures.Constraints",
     "kmip_constraints.constraints": "kmipkit.structures.Constraints.constraints",
+    "kmip_copy_fips_state": "kmipkit.fips_state",
     "kmip_create": "Client.create",
     "kmip_create_credential": "Client.create_credential",
     "kmip_create_group": "Client.create_group",

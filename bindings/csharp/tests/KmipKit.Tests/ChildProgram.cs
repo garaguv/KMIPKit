@@ -23,6 +23,9 @@ internal static class ChildProgram
             case "first-call":
                 Console.WriteLine(Item.Text(Tag.NameValue, "x").Encode(Encoding.Ttlv).Length);
                 return 0;
+            case "fips-state":
+                Console.WriteLine(Kmip.FipsState());
+                return 0;
             case "other-library":
                 try
                 {

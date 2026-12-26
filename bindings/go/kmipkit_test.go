@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -1919,4 +1921,31 @@ func TestCredentialsOfTheOptions(t *testing.T) {
 	options.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
 	_, err = kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a credential")
+}
+
+func TestTheStateOfTheFIPSModule(t *testing.T) {
+	state, err := kmipkit.FIPSState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv("KMIPKIT_FIPS_CHILD") != "" {
+		fmt.Printf("child: %+v\n", state)
+		return
+	}
+	expect(t, state.InUse == (state.FIPSByDefault && state.ProviderLoaded), "in use")
+	expect(t, state.ProviderLoaded == (state.ProviderVersion != ""), "the version of the module")
+	// The properties alone are not the module.
+	configuration := filepath.Join(t.TempDir(), "openssl.cnf")
+	text := "openssl_conf = init\n[init]\nalg_section = algorithms\n[algorithms]\ndefault_properties = fips=yes\n"
+	if err := os.WriteFile(configuration, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$", "-test.v")
+	command.Env = append(os.Environ(), "KMIPKIT_FIPS_CHILD=1", "OPENSSL_CONF="+configuration)
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+	want := fmt.Sprintf("child: %+v", kmipkit.FIPSDetails{OpenSSLVersion: state.OpenSSLVersion, FIPSByDefault: true})
+	expect(t, strings.Contains(string(output), want), string(output))
 }

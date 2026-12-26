@@ -305,6 +305,9 @@ void kmipkit_go_async_pool_copy_tls_details(const kmip_async_pool *pool, char **
 /* 0, if the library is older than 1.4.0. */
 size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
 #endif
+/* -1, if the library is older than 1.5.0; else whether the FIPS module is in use. */
+int kmipkit_go_copy_fips_state(bool *fips_by_default, bool *provider_loaded, char **provider_name,
+                               char **provider_version);
 /* Whether the library has it, and so those that follow (1.4.0). */
 int kmipkit_go_send_operation_present(void);
 kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
