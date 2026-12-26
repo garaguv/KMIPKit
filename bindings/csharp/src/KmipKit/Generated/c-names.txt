@@ -1997,6 +1997,7 @@ kmip_envelope_accept_any_key	Envelope.AcceptAnyKey()
 kmip_envelope_clear_data_keys	Envelope.ClearDataKeys()
 kmip_envelope_info	Envelope.Info()
 kmip_envelope_info_file	Envelope.InfoFile()
+kmip_envelope_key	Envelope.Key
 kmip_envelope_open	Envelope.Open()
 kmip_envelope_open_file	Envelope.OpenFile()
 kmip_envelope_open_stream	Envelope.OpenStream()

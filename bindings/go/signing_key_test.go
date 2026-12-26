@@ -203,7 +203,11 @@ func TestSigningKeyWhatWouldNotVerifyIsRefused(t *testing.T) {
 
 func TestSigningKeyDecrypts(t *testing.T) {
 	pool := signingPool(t)
-	key := signingKey(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
+	private, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
+	key, err := kmipkit.ReadSigningKey(pool, private, public)
+	if err != nil {
+		t.Fatal(err)
+	}
 	decrypter, err := key.Decrypter()
 	if err != nil {
 		t.Fatal(err)
@@ -218,8 +222,32 @@ func TestSigningKeyDecrypts(t *testing.T) {
 			t.Errorf("%v: %v", hash, err)
 		}
 	}
+	// With another hash in the mask, encrypted by the KMS: crypto/rsa cannot before Go 1.26.
+	client, err := pool.Acquire(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	if _, err := client.Activate(context.Background(), &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(public)}); err != nil {
+		t.Fatal(err)
+	}
+	oaep := kmipkit.CryptographicParameters{
+		PaddingMethod:                 kmipkit.PaddingMethodOAEP,
+		HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA1,
+	}
+	sealed, err := client.Encrypt(context.Background(), &kmipkit.EncryptRequest{UniqueIdentifier: kmipkit.TextID(public),
+		CryptographicParameters: oaep.Item(), Data: kmipkit.DataBytes([]byte("a data key"))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := decrypter.Decrypt(nil, sealed.Data, &rsa.OAEPOptions{Hash: crypto.SHA256, MGFHash: crypto.SHA1})
+	if err != nil || string(plain) != "a data key" {
+		t.Errorf("SHA-1 in the mask: %v", err)
+	}
 	// A key without an identifier decrypts nothing: the server would choose the key.
-	_, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
+	_, public = signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
 	unnamed, err := kmipkit.ReadSigningKey(pool, "", public)
 	if err != nil {
 		t.Fatal(err)

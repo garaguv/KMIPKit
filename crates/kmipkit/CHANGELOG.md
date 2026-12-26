@@ -26,6 +26,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`Error::Integrity`), and no envelope seals with such a key: C text cannot hold it, so
+  what named the key was another text there.
+- `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was in its list twice.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.

@@ -127,7 +127,8 @@ public sealed class KmipRsa : RSA
     /// <summary>
     /// Decrypts with one <em>Decrypt</em> of the KMS, only with OAEP. The private key must have that in its
     /// <em>Cryptographic Usage Mask</em>. PKCS#1 v1.5 fails with <see cref="ErrorKind.Configuration"/>: who can see
-    /// whether it failed can find what others encrypted.
+    /// whether it failed can find what others encrypted. .NET's padding has one hash for both; for another in the mask,
+    /// <see cref="DecryptOaep"/>.
     /// </summary>
     public override byte[] Decrypt(byte[] data, RSAEncryptionPadding padding)
     {
@@ -137,7 +138,18 @@ public sealed class KmipRsa : RSA
         {
             throw SigningKey.Refused("only RSA-OAEP decrypts");
         }
-        uint hash = padding.OaepHashAlgorithm.Name switch
+        return DecryptOaep(data, padding.OaepHashAlgorithm, padding.OaepHashAlgorithm);
+    }
+
+    /// <summary>
+    /// As Decrypt, of what was encrypted with OAEP and <paramref name="hash"/>, and another hash,
+    /// <paramref name="maskHash"/>, in its mask (MGF1): what Java does with <c>OAEPWithSHA-256AndMGF1Padding</c>, whose
+    /// mask has SHA-1. Each is SHA1, SHA256, SHA384 or SHA512.
+    /// </summary>
+    public byte[] DecryptOaep(byte[] data, HashAlgorithmName hash, HashAlgorithmName maskHash)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        static uint Number(HashAlgorithmName name) => name.Name switch
         {
             "SHA1" => HashingAlgorithm.Sha1,
             "SHA256" => HashingAlgorithm.Sha256,
@@ -145,16 +157,17 @@ public sealed class KmipRsa : RSA
             "SHA512" => HashingAlgorithm.Sha512,
             _ => throw SigningKey.Refused("RSA-OAEP with another hash than SHA1, SHA256, SHA384 and SHA512"),
         };
+        uint hashing = Number(hash), mask = Number(maskHash);
         using Client client = Key.Pool.Get();
         return PlaintextOf(client.Decrypt(new DecryptRequest()
             .WithUniqueIdentifier(_key.PrivateKey)
             .WithCryptographicParameters(new CryptographicParameters
             {
                 PaddingMethod = PaddingMethod.Oaep,
-                HashingAlgorithm = hash,
+                HashingAlgorithm = hashing,
                 CryptographicAlgorithm = CryptographicAlgorithm.Rsa,
                 MaskGenerator = MaskGenerator.Mgf1,
-                MaskGeneratorHashingAlgorithm = hash,
+                MaskGeneratorHashingAlgorithm = mask,
             }.ToItem())
             .WithData(data)));
     }

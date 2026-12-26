@@ -55,6 +55,9 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
 | `material` | `TransferMaterial::Wrapped`, `AsStored`, `Public` or `Clear`; `std::nullopt` if it did not get there |
 | `lost`, `compared`, `not_compared` | Lists of texts: what the target does not have, what both say the same of, and what could not be compared |
 
+An object whose *Name* is an empty text looks the same as one with none: the `json` of the
+report has `null` for what there is not.
+
 | `Error::kind()` | What happened |
 |---|---|
 | `InvalidArgument` | Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent |

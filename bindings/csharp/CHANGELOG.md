@@ -17,6 +17,14 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
+  millisecond is one millisecond. It was zero, which turns the setting off.
+- `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was there with its last error only. With
+  `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`ErrorKind.Integrity`), and no envelope seals with such a key: C text cannot hold it,
+  so what named the key was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -72,6 +80,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `KmipRsa.DecryptOaep(data, hash, maskHash)`: decrypts what was encrypted with OAEP and
+  another hash in its mask, which `RSAEncryptionPadding` of .NET cannot say
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md)).
+- The limits of an envelope as constants (`Envelope.DefaultSegmentSize`,
+  `MinSegmentSize`, `MaxSegmentSize`, `DefaultReuseBytes`, `MaxReuseMessages` and
+  `MaxReuseBytes`), and `Envelope.Key`, the identifier of the KMS key it seals with.
 - `CreateResponse.FromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/csharp/operations/poll.md](../../docs/csharp/operations/poll.md#basic-example)).

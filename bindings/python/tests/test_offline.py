@@ -66,6 +66,7 @@ NOT_WRAPPED = {
     "kmip_item_at_mut": "items read from an Item are copies",
     # What the binding knows without asking the library.
     "kmip_listener_is_closed": "Listener.closed says whether close was called",
+    "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
 }

@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was in its list twice. With `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`IntegrityError`), and no envelope seals with such a key: C text cannot hold it, so
+  what named the key was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -68,6 +73,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The limits of an envelope as constants (`Envelope::default_segment_size`,
+  `min_segment_size`, `max_segment_size`, `default_reuse_bytes`, `max_reuse_messages`
+  and `max_reuse_bytes`), and `Envelope::key()`, the identifier of the KMS key it seals
+  with.
 - `Client::send_operation`, `AsyncPool::send_operation` and
   `Batch::add_operation`: an operation of a vendor (`0x80000000` to
   `0x8FFFFFFF`) by its number and the fields of its payload

@@ -23,6 +23,7 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
   printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,
   where the plaintext goes only to the file, a line on standard error says so.

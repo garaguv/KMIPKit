@@ -151,6 +151,100 @@ def test_streams_and_files(servers: Servers, tmp_path: Path) -> None:
         assert sorted(path.name for path in tmp_path.iterdir()) == ["opened", "plain", "sealed"]
 
 
+class Short(io.RawIOBase):
+    """Takes up to seven bytes each time, as a pipe that is nearly full."""
+
+    def __init__(self, takes: int | None = 7) -> None:
+        self.takes = takes
+        self.taken = b""
+
+    def write(self, data: Any, /) -> int | None:
+        if self.takes is None:
+            return None
+        self.taken += bytes(data[: self.takes])
+        return min(self.takes, len(data))
+
+
+class Silent:
+    """Takes everything and says nothing."""
+
+    def __init__(self, says: object = None) -> None:
+        self.says = says
+        self.taken = b""
+
+    def write(self, data: bytes, /) -> object:
+        self.taken += data
+        return self.says
+
+
+def test_a_writer_that_takes_a_part_is_given_the_rest(servers: Servers) -> None:
+    with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
+        envelope.segment_size(64)
+        for sealed in (Short(), Silent(), Silent(True)):
+            envelope.seal_stream(client, io.BytesIO(data(300)), sealed, CONTEXT)
+            assert envelope.open(client, sealed.taken, CONTEXT) == data(300)
+            opened = Short()
+            envelope.open_stream(client, io.BytesIO(sealed.taken), opened, CONTEXT)
+            assert opened.taken == data(300)
+        with pytest.raises(OSError, match="took none"):
+            envelope.seal_stream(client, io.BytesIO(data(300)), Short(0), CONTEXT)
+        with pytest.raises(BlockingIOError):
+            envelope.seal_stream(client, io.BytesIO(data(300)), Short(None), CONTEXT)
+
+
+def test_the_data_keys_are_cleared_from_what_a_call_calls(servers: Servers) -> None:
+    def key_part(sealed: bytes) -> bytes:
+        return sealed[76 : Envelope.info(sealed).header_size]
+
+    class Clears(io.BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            envelope.clear_data_keys()
+            return super().read(size)
+
+    with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
+        envelope.reuse_data_key(100, 60)
+        before = envelope.seal(client, b"value", CONTEXT)
+        during = io.BytesIO()
+        envelope.seal_stream(client, Clears(b"value"), during, CONTEXT)
+        after = envelope.seal(client, b"value", CONTEXT)
+        assert key_part(during.getvalue()) == key_part(before)
+        assert key_part(after) != key_part(before)
+
+
+def test_a_time_under_a_millisecond_is_not_zero(servers: Servers) -> None:
+    calls: list[int] = []
+
+    class Library:
+        def __getattr__(self, name: str) -> Any:
+            return getattr(real, name)
+
+        def kmip_envelope_set_reuse_data_key(self, h: Any, n: int, ms: int, e: Any) -> int:
+            calls.append(ms)
+            return 0
+
+        def kmip_envelope_set_cache_data_keys(self, h: Any, n: int, ms: int, e: Any) -> int:
+            calls.append(ms)
+            return 0
+
+    real = kmipkit._library.lib()
+    with Envelope("a key") as envelope, pytest.MonkeyPatch.context() as patch:
+        patch.setattr(kmipkit._library, "lib", Library)
+        for seconds in (0, 0.0005, 1.5, float("inf")):
+            envelope.reuse_data_key(1, seconds).cache_data_keys(1, seconds)
+        assert calls == [0, 0, 1, 1, 1500, 1500, 2**64 - 1, 2**64 - 1]
+        with pytest.raises(ValueError, match="negative"):
+            envelope.reuse_data_key(1, -0.0001)
+
+
+def test_the_limits_and_the_key_are_public() -> None:
+    with Envelope("a key") as envelope:
+        assert envelope.key == "a key"
+    assert (Envelope.SEGMENT_SIZE, Envelope.MIN_SEGMENT_SIZE) == (64 << 10, 16)
+    assert Envelope.MAX_SEGMENT_SIZE == 16 << 20
+    assert (Envelope.REUSE_BYTES, Envelope.MAX_REUSE_BYTES) == (1 << 30, 1 << 40)
+    assert Envelope.MAX_REUSE_MESSAGES == 1 << 32
+
+
 def test_what_a_call_calls_cannot_change_nor_close_its_envelope(servers: Servers) -> None:
     refused: list[str] = []
 
@@ -209,7 +303,8 @@ def test_files_move_to_the_new_key_and_a_stopped_run_goes_on(
         with Envelope(rotated) as envelope:
             envelope.accept(old)
             assert envelope.rewrap_files(client, files[:1]).rewrapped == 1
-            report = envelope.rewrap_files(client, [files[0], broken, *files[1:]])
+            # One given twice is done, and reported, once.
+            report = envelope.rewrap_files(client, [files[0], broken, *files[1:], broken, files[0]])
             assert (report.rewrapped, report.already) == (2, 1)
             assert list(report.failed) == [str(broken)]
             assert isinstance(report.failed[str(broken)], Integrity)

@@ -150,7 +150,8 @@ kmip_envelope_free(envelope);
 ```
 
 An index is of one column, and many threads use it at once. It does not ask the
-KMS again. A missing value is `NULL` in both columns. To add it to a column with
+KMS again. A missing value is `NULL` in both columns, and the program sees to it:
+a `value` of `NULL` with a length of 0 is the empty text, which has a fingerprint. To add it to a column with
 data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
 
@@ -167,6 +168,13 @@ is shared between threads.
 | `kmip_envelope_set_reuse_data_key` | One data key for up to `messages` messages (2^32 at most) and `time_ms` milliseconds. Zero for either turns it off. | Off. |
 | `kmip_envelope_set_reuse_data_key_bytes` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `kmip_envelope_set_cache_data_keys` | Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off. | Off. |
+
+A `time_ms` of a program that counts in something smaller has to be rounded up:
+0 is off. The numbers of the table are constants: `KMIP_ENVELOPE_SEGMENT_SIZE`,
+`KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`,
+`KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` and
+`KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` is the identifier of the
+KMS key it seals with, lent by the envelope. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `kmip_envelope_clear_data_keys`

@@ -3388,6 +3388,7 @@ export interface Functions {
   kmip_detected_free(detected: Memory): undefined;
   kmip_envelope_new(key: Memory, envelope: Memory, error: Memory): number;
   kmip_envelope_free(envelope: Memory): undefined;
+  kmip_envelope_key(envelope: Memory): Pointer | null;
   kmip_envelope_accept(envelope: Memory, key: Memory, error: Memory): number;
   kmip_envelope_accept_any_key(envelope: Memory, error: Memory): number;
   kmip_envelope_set_segment_size(envelope: Memory, size: number, error: Memory): number;
@@ -3537,6 +3538,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_connection_close: '1.2.0',
   kmip_envelope_new: '1.1.0',
   kmip_envelope_free: '1.1.0',
+  kmip_envelope_key: '1.4.0',
   kmip_envelope_accept: '1.1.0',
   kmip_envelope_accept_any_key: '1.1.0',
   kmip_envelope_set_segment_size: '1.1.0',
@@ -3625,3 +3627,9 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
 
 export const KMIP_ABI_VERSION = 1;
 export const KMIP_UNREAD_ANSWER_MAX = 1048576;
+export const KMIP_ENVELOPE_SEGMENT_SIZE = 65536;
+export const KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 16;
+export const KMIP_ENVELOPE_MAX_SEGMENT_SIZE = 16777216;
+export const KMIP_ENVELOPE_REUSE_BYTES = 1073741824;
+export const KMIP_ENVELOPE_MAX_REUSE_MESSAGES = 4294967296;
+export const KMIP_ENVELOPE_MAX_REUSE_BYTES = 1099511627776;

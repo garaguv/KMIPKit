@@ -3236,6 +3236,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_detected_free": (None, (c_void_p,)),
     "kmip_envelope_new": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_envelope_free": (None, (c_void_p,)),
+    "kmip_envelope_key": (c_char_p, (c_void_p,)),
     "kmip_envelope_accept": (c_uint32, (c_void_p, c_char_p, POINTER(c_void_p))),
     "kmip_envelope_accept_any_key": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_envelope_set_segment_size": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3385,6 +3386,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_connection_close": "1.2.0",
     "kmip_envelope_new": "1.1.0",
     "kmip_envelope_free": "1.1.0",
+    "kmip_envelope_key": "1.4.0",
     "kmip_envelope_accept": "1.1.0",
     "kmip_envelope_accept_any_key": "1.1.0",
     "kmip_envelope_set_segment_size": "1.1.0",
@@ -3646,6 +3648,12 @@ KMIP_TYPE_ASYNCHRONOUS_REQUEST = 0x4b
 KMIP_TYPE_MESSAGE_EXTENSION = 0x4c
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
+KMIP_ENVELOPE_SEGMENT_SIZE = 0x10000
+KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 0x10
+KMIP_ENVELOPE_MAX_SEGMENT_SIZE = 0x1000000
+KMIP_ENVELOPE_REUSE_BYTES = 0x40000000
+KMIP_ENVELOPE_MAX_REUSE_MESSAGES = 0x100000000
+KMIP_ENVELOPE_MAX_REUSE_BYTES = 0x10000000000
 KMIP_CLOUD_AWS = 0x1
 KMIP_CLOUD_AZURE = 0x2
 KMIP_CLOUD_GOOGLE = 0x3

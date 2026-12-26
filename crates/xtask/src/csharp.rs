@@ -604,7 +604,7 @@ fn parse_header(text: &str) -> Result<Header, String> {
             }
             if let Some((name, value)) = rest.split_once(' ') {
                 let value = value.trim().trim_end_matches('u');
-                if value.parse::<u32>().is_ok()
+                if value.parse::<u64>().is_ok()
                     || value
                         .strip_prefix("0x")
                         .is_some_and(|hex| u32::from_str_radix(hex, 16).is_ok())
@@ -894,7 +894,12 @@ fn abi(header: &Header) -> String {
     for c in &header.constants {
         xml_summary(&mut out, "    ", &c.docs);
         let name = pascal_from_screaming(&c.name);
-        let _ = writeln!(out, "    public const uint {name} = {}u;\n", c.value);
+        // What a uint does not hold (a `uint64_t` of the ABI).
+        let kind = match c.value.parse::<u64>() {
+            Ok(value) if value > u32::MAX.into() => "ulong",
+            _ => "uint",
+        };
+        let _ = writeln!(out, "    public const {kind} {name} = {}u;\n", c.value);
     }
     out.push_str("}\n");
     out

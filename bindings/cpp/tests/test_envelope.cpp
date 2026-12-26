@@ -282,6 +282,9 @@ int main() {
             KMIP_CHECK_EQ(envelope.rewrap_files(client, {files[0]}).rewrapped, 1u);
             std::vector<std::string> all = files;
             all.insert(all.begin() + 1, broken);
+            // One given twice is done, and reported, once.
+            all.push_back(broken);
+            all.push_back(files[0]);
             const RewrapReport report = envelope.rewrap_files(client, all);
             KMIP_CHECK_EQ(report.rewrapped, 2u);
             KMIP_CHECK_EQ(report.already, 1u);
@@ -293,6 +296,18 @@ int main() {
                 KMIP_CHECK_EQ(Envelope::info_file(file).key, rotated);
                 KMIP_CHECK(same(envelope.open(client, read_file_bytes(file), kContext), bytes(40)));
             }
+        }},
+        {"the_limits_and_the_key_are_public", [&] {
+            Envelope envelope("a-key");
+            KMIP_CHECK_EQ(envelope.key(), std::string("a-key"));
+            envelope.segment_size(Envelope::default_segment_size)
+                .reuse_data_key(Envelope::max_reuse_messages, std::chrono::hours(1))
+                .reuse_data_key_bytes(Envelope::max_reuse_bytes);
+            KMIP_CHECK(Envelope::default_segment_size == 65536 && Envelope::min_segment_size == 16
+                && Envelope::max_segment_size == 16 << 20);
+            KMIP_CHECK(Envelope::default_reuse_bytes == std::uint64_t{1} << 30
+                && Envelope::max_reuse_messages == std::uint64_t{1} << 32
+                && Envelope::max_reuse_bytes == std::uint64_t{1} << 40);
         }},
         {"the_vectors_say_what_they_are", [&] {
             const std::filesystem::path vectors = "docs/envelope/vectors";

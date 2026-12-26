@@ -76,7 +76,8 @@ const std::string fingerprint = ibans.fingerprint("ES9121000418450200051332");
 ```
 
 A `BlindIndex` is of one column, and many threads use it at once. It does not ask
-the KMS again. A missing value is `NULL` in both columns. To add it to a column
+the KMS again. A missing value is `NULL` in both columns, and the program sees to
+it: an empty view is the empty text, which has a fingerprint. To add it to a column
 with data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
 
@@ -92,6 +93,11 @@ Each returns the envelope, and waits for the calls running.
 | `reuse_data_key(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`. | Off. |
 | `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`. | Off. |
+
+The numbers of the table are constants: `Envelope::default_segment_size`, `min_segment_size` and `max_segment_size` (the default size
+of a segment and its two ends), `default_reuse_bytes`, `max_reuse_messages` and `max_reuse_bytes`.
+A time in something smaller has to be rounded up, with `std::chrono::ceil`: zero is off.
+`envelope.key()` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)

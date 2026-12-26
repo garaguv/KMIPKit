@@ -32,6 +32,7 @@
 //! [`docs/envelope/format.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/envelope/format.md
 //! [`docs/envelope.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/envelope.md
 
+use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -518,15 +519,19 @@ impl Envelope {
     ///
     /// A run that was stopped goes on where it was when it is run again. A
     /// file that fails is put in the report with its error and the others go
-    /// on.
+    /// on. A path given twice is done, and counted, once.
     pub fn rewrap_files<P: AsRef<Path>>(
         &self,
         client: &mut Client,
         files: impl IntoIterator<Item = P>,
     ) -> RewrapReport {
         let mut report = RewrapReport::default();
+        let mut done = HashSet::new();
         for file in files {
             let path = file.as_ref();
+            if !done.insert(path.to_path_buf()) {
+                continue;
+            }
             let moved = info_file(path).and_then(|info| {
                 if info.key == self.key {
                     return Ok(false);
@@ -789,6 +794,11 @@ fn wrap(
             "the identifier of the KMS key must have 1 to {MAX_IDENTIFIER} bytes"
         )));
     }
+    if kms_key.contains('\0') {
+        return Err(Error::Envelope(
+            "the identifier of the KMS key cannot have a zero byte".into(),
+        ));
+    }
     // INTEROP 2026-12-17, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0:
     // both refuse Encrypt with additional data and no IV ("missing IV",
     // docs/interop), so the IV is chosen here; KMIP 2.1 *IV/Counter/Nonce*
@@ -987,6 +997,10 @@ impl Header {
         let id_length = length(field(reader, 2)?, MAX_IDENTIFIER)?;
         let key = String::from_utf8(field(reader, id_length)?)
             .map_err(|_| not_sealed("the identifier of its key is not UTF-8"))?;
+        // C text cannot hold one: the key named would be another there.
+        if key.contains('\0') {
+            return Err(not_sealed("the identifier of its key has a zero byte"));
+        }
         let iv_length = length(field(reader, 1)?, MAX_IV)?;
         let iv = field(reader, iv_length)?;
         // All of it and not less: a KMS may accept a tag cut short, which is
@@ -1531,6 +1545,9 @@ mod tests {
         broken("unknown-method", "method", &|sealed| sealed[FIXED] = 2);
         broken("empty-identifier", "identifier-length", &|sealed| {
             sealed[FIXED + 1..FIXED + 3].copy_from_slice(&[0, 0]);
+        });
+        broken("zero-in-identifier", "identifier-zero", &|sealed| {
+            sealed[FIXED + 1 + 2 + 6] = 0;
         });
         // The same tag without its last byte, and its length saying so.
         broken("short-tag", "tag-length", &|sealed| {

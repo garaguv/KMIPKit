@@ -449,6 +449,40 @@ public final class Abi {
     public static final int SERVE_END_ROLES_RESTORED = 2;
 
     /**
+     * The size of the segments an envelope seals unless
+     * {@code kmip_envelope_set_segment_size} says another: 64 KiB.
+     */
+    public static final int ENVELOPE_SEGMENT_SIZE = 65536;
+
+    /**
+     * The smallest size {@code kmip_envelope_set_segment_size} takes: 16 bytes.
+     */
+    public static final int ENVELOPE_MIN_SEGMENT_SIZE = 16;
+
+    /**
+     * The largest size {@code kmip_envelope_set_segment_size} takes: 16 MiB.
+     */
+    public static final int ENVELOPE_MAX_SEGMENT_SIZE = 16777216;
+
+    /**
+     * How many bytes one reused data key seals unless
+     * {@code kmip_envelope_set_reuse_data_key_bytes} says another number: 1 GiB.
+     */
+    public static final int ENVELOPE_REUSE_BYTES = 1073741824;
+
+    /**
+     * The most messages one data key seals, whatever
+     * {@code kmip_envelope_set_reuse_data_key} is told: 2^32.
+     */
+    public static final long ENVELOPE_MAX_REUSE_MESSAGES = 4294967296L;
+
+    /**
+     * The most bytes one reused data key seals, whatever
+     * {@code kmip_envelope_set_reuse_data_key_bytes} is told: 2^40 (1 TiB).
+     */
+    public static final long ENVELOPE_MAX_REUSE_BYTES = 1099511627776L;
+
+    /**
      * AWS KMS: the encrypted key material of {@code aws kms import-key-material}.
      */
     public static final int CLOUD_AWS = 1;

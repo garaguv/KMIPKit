@@ -6,11 +6,12 @@ library); docs/envelope.md says what it is and what each setting costs.
 
 from __future__ import annotations
 
+import io
 import os
 import threading
 import weakref
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from ctypes import (
     POINTER,
     byref,
@@ -25,7 +26,7 @@ from ctypes import (
     string_at,
 )
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 
 from . import _ffi, _library
 from ._life import Life, Uncopied, received, taken
@@ -45,7 +46,13 @@ class Reader(Protocol):
 
 
 class Writer(Protocol):
-    """What a stream is written to: a binary file object, `io.BytesIO`..."""
+    """What a stream is written to: a binary file object, `io.BytesIO`...
+
+    `write` gives how many bytes it took, as those of Python do: it is called
+    again with the rest until it has taken all. One that took none raises, and
+    so does `None` from an `io.RawIOBase`, which says the same. `None` from
+    any other writer is that it took all.
+    """
 
     def write(self, data: bytes, /) -> object: ...
 
@@ -92,8 +99,7 @@ class RewrapReport:
     Attributes:
         rewrapped: How many files this run rewrapped.
         already: How many were already under the envelope's key.
-        failed: Each file that failed, in order, with its exception (one
-            given twice is here once, with its last); it was
+        failed: Each file that failed, in order, with its exception; it was
             left as it was.
     """
 
@@ -171,7 +177,16 @@ def _write_stream(user: int, data: int, length: int) -> int:
     if streams is None:
         return 2
     try:
-        streams.writer.write(string_at(data, length))
+        rest = string_at(data, length)
+        while rest:
+            took = streams.writer.write(rest)
+            if took is None and isinstance(streams.writer, io.RawIOBase):
+                raise BlockingIOError("the writer takes no data now: give a blocking one")
+            if isinstance(took, bool) or not isinstance(took, int):
+                break
+            if took <= 0:
+                raise OSError(f"the writer took none of the {len(rest)} bytes it was given")
+            rest = rest[took:]
         return 0
     except BaseException as failure:  # noqa: BLE001 - raised again once C returns
         streams.failure = failure
@@ -199,6 +214,21 @@ class Envelope(Uncopied):
         opened = envelope.open(client, sealed, b"users.iban")
     """
 
+    #: The size of the segments unless `segment_size` says another: 64 KiB.
+    SEGMENT_SIZE: ClassVar[int] = _ffi.KMIP_ENVELOPE_SEGMENT_SIZE
+    #: The smallest size `segment_size` takes: 16 bytes.
+    MIN_SEGMENT_SIZE: ClassVar[int] = _ffi.KMIP_ENVELOPE_MIN_SEGMENT_SIZE
+    #: The largest size `segment_size` takes: 16 MiB.
+    MAX_SEGMENT_SIZE: ClassVar[int] = _ffi.KMIP_ENVELOPE_MAX_SEGMENT_SIZE
+    #: How many bytes a reused data key seals unless `reuse_data_key_bytes`
+    #: says another number: 1 GiB.
+    REUSE_BYTES: ClassVar[int] = _ffi.KMIP_ENVELOPE_REUSE_BYTES
+    #: The most messages one data key seals, whatever `reuse_data_key` is told: 2**32.
+    MAX_REUSE_MESSAGES: ClassVar[int] = _ffi.KMIP_ENVELOPE_MAX_REUSE_MESSAGES
+    #: The most bytes one reused data key seals, whatever `reuse_data_key_bytes`
+    #: is told: 1 TiB.
+    MAX_REUSE_BYTES: ClassVar[int] = _ffi.KMIP_ENVELOPE_MAX_REUSE_BYTES
+
     def __init__(self, key: str) -> None:
         """An envelope that seals with the KMS key `key` (its *Unique
         Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*)
@@ -209,9 +239,15 @@ class Envelope(Uncopied):
             check(lib.kmip_envelope_new(c_text(key, "key"), byref(out), byref(error)), error)
             self._life = Life(taken(out), lib.kmip_envelope_free, "envelope")
         self._finalizer = weakref.finalize(self, self._life.finalize)
+        self._key = key
         # Calls share it; a setting has it alone.
         self._settings = threading.Condition(threading.Lock())
         self._calls = 0
+
+    @property
+    def key(self) -> str:
+        """The *Unique Identifier* of the KMS key it seals with. From 1.4.0 on."""
+        return self._key
 
     def _set(self, call: Any) -> Envelope:
         error = c_void_p()
@@ -284,10 +320,13 @@ class Envelope(Uncopied):
     def clear_data_keys(self) -> None:
         """Erases the data keys kept to seal and to open with, without
         waiting for the calls running: the next message of each kind asks the
-        KMS. For when the KMS key was revoked or a permission withdrawn. Needs
-        kmipkit_c 1.3.0 or later."""
+        KMS. For when the KMS key was revoked or a permission withdrawn. A
+        function that a call of the envelope calls (a stream, a trace, a
+        request hook) may call it too. Needs kmipkit_c 1.3.0 or later."""
         error = c_void_p()
-        with self._shared() as handle:
+        # In such a function, the call it is in keeps the handle.
+        inside = self._life.here and self._life.handle is not None
+        with nullcontext(self._life.handle) if inside else self._shared() as handle:
             status = _lib("1.3.0").kmip_envelope_clear_data_keys(handle, byref(error))
         check(status, error)
 
@@ -497,7 +536,8 @@ class Envelope(Uncopied):
         any other is rewrapped, so its key must be one the envelope accepts.
         The header of each file is read, every time, so a run that was
         stopped goes on where it was when it is run again. A file that fails
-        is in the report with its exception, and the others go on.
+        is in the report with its exception, and the others go on. A path
+        given twice is done, and counted, once (with a kmipkit_c of 1.4.0).
         `NotImplementedError` with a kmipkit_c older than 1.2.0."""
         encoded = [c_text(os.fspath(file), "files") for file in files]
         texts = cast(
@@ -568,4 +608,6 @@ class Envelope(Uncopied):
 def _milliseconds(seconds: float) -> int:
     if seconds < 0:
         raise ValueError("a time cannot be negative")
-    return int(seconds * 1000)
+    # Under a millisecond is one, not zero, which is off; ctypes would keep the
+    # low bits of more than 64.
+    return max(1, int(min(seconds * 1000, 2**64 - 1))) if seconds else 0
