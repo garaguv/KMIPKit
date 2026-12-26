@@ -11,19 +11,20 @@ import {
   present,
   readText,
   text,
+  withArena,
   withArenaOff,
 } from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
-import { answersOf, ownedJson, wait, word } from './checks.ts';
-import { attemptOff } from './errors.ts';
+import { answersOf, ownedJson, wait, word, written } from './checks.ts';
+import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
 import { lib, library, needs, off } from './library.ts';
 import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, SigningKey } from './policy.ts';
-import { duration } from './store.ts';
+import { duration, limit } from './store.ts';
 
 /** What a central server is started with. Required: `folder`; a certificate, in one of three ways
  * (`certificateFile` and `keyFile`, `certificatePem` and `keyPem`, or `pkcs12`); and the authorities
@@ -79,9 +80,21 @@ export interface CentralOptions {
    * `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. */
   cipherSuites?: string | null | undefined;
   /** How long a whole message may take on a connection, from its first byte to its last, in
-   * milliseconds (120 seconds): past it the connection is closed, so that whoever sends a byte now
-   * and then cannot hold it. */
+   * milliseconds (120 seconds, or `timeoutMs` if that is longer): past it the connection is closed,
+   * so that whoever sends a byte now and then cannot hold it. Negative, no limit but `timeoutMs`
+   * (from 1.4.0 on). */
   messageTimeoutMs?: number | null | undefined;
+  /** How long to wait for each read and write, and so for the next request of a program, in
+   * milliseconds (30 seconds); negative, for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
+   * later, as the three after it. */
+  timeoutMs?: number | null | undefined;
+  /** How long each wait for a connection lasts before the server waits again, in milliseconds (5
+   * minutes); negative, for as long as it takes. */
+  acceptTimeoutMs?: number | null | undefined;
+  /** The largest message it accepts, in bytes (16 MiB). */
+  maxMessageSize?: number | null | undefined;
+  /** The deepest nesting it accepts (64), at most 128. */
+  maxDepth?: number | null | undefined;
 }
 
 const OPTIONS: ReadonlySet<string> = new Set([
@@ -108,6 +121,10 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'cipherList',
   'cipherSuites',
   'messageTimeoutMs',
+  'timeoutMs',
+  'acceptTimeoutMs',
+  'maxMessageSize',
+  'maxDepth',
 ]);
 
 function optionsToC(options: CentralOptions, arena: Arena) {
@@ -134,6 +151,18 @@ function optionsToC(options: CentralOptions, arena: Arena) {
   ];
   if (inMemory.some(present)) {
     needs('1.3.0', 'certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem');
+  }
+  const message = limit(given.messageTimeoutMs, 'messageTimeoutMs');
+  // It would take a negative one for a very long one, and not look at the others.
+  const ofListener: unknown[] = [
+    given.timeoutMs,
+    given.acceptTimeoutMs,
+    given.maxMessageSize,
+    given.maxDepth,
+  ];
+  if (message < 0n || ofListener.some((each) => present(each) && each !== 0)) {
+    const those = 'timeoutMs, acceptTimeoutMs, maxMessageSize, maxDepth';
+    needs('1.3.0', `${those} and a negative messageTimeoutMs`);
   }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
   const c = arena.struct(ffi.kmip_agility_central_options);
@@ -163,7 +192,11 @@ function optionsToC(options: CentralOptions, arena: Arena) {
       'minimum_tls_version',
       number(given.minimumTlsVersion ?? 0, 'uint32_t', 'minimumTlsVersion'),
     )
-    .set('message_timeout_ms', duration(given.messageTimeoutMs, 'messageTimeoutMs'));
+    .set('message_timeout_ms', BigInt.asUintN(64, message))
+    .set('timeout_ms', limit(given.timeoutMs, 'timeoutMs'))
+    .set('accept_timeout_ms', limit(given.acceptTimeoutMs, 'acceptTimeoutMs'))
+    .set('max_message_size', size(given.maxMessageSize, 'maxMessageSize'))
+    .set('max_depth', size(given.maxDepth, 'maxDepth'));
 }
 
 /**
@@ -374,6 +407,21 @@ export class CentralServer {
   [Symbol.asyncDispose](): Promise<void> {
     return this.close();
   }
+}
+
+/** Whether something in the `status` of a central server, or in the text of its `status.json`, needs a
+ * person: a problem, a program that no line of `clients.yaml` names, or a policy that a program
+ * refused. An `AgilityError` if it is not a status. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
+ * later. */
+export function statusHasTrouble(status: Readonly<Record<string, unknown>> | string): boolean {
+  const json = typeof status === 'string' ? status : written(status);
+  return withArena((arena) => {
+    const trouble = arena.cell('b');
+    attempt(arena, (error) =>
+      lib().kmip_agility_status_has_trouble(arena.text(json), trouble.address, error),
+    );
+    return trouble.get('value');
+  });
 }
 
 /** What `validate` checks besides the policies of the folder. */

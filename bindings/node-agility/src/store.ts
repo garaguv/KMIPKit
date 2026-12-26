@@ -33,6 +33,12 @@ export function duration(value: number | null | undefined, what: string): bigint
   return value === undefined || value === null ? 0n : long(value, 'uint64_t', what);
 }
 
+/** The same of one that may have no limit, which is any negative number. */
+export function limit(value: number | null | undefined, what: string): bigint {
+  const given = long(value ?? 0, 'int64_t', what);
+  return given < 0n ? -1n : given;
+}
+
 /** Any other connection than a `Connection`: the whole options of a client of the core, with HTTPS,
  * JSON, XML, a certificate from memory or in PKCS #12, a user name and a password, and the rest. They
  * have neither a trace nor a request hook, which are of a client. Their profile is one built in, or

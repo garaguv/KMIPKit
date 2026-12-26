@@ -55,7 +55,7 @@ export const kmip_agility_created = {
 } as const;
 
 export const kmip_agility_encrypted = {
-  size: 96,
+  size: 104,
   fields: {
     size: [0, 'z'],
     unique_identifier: [8, 'p'],
@@ -64,6 +64,7 @@ export const kmip_agility_encrypted = {
     authenticated_encryption_tag: [48, ffi.kmip_bytes],
     authenticated_encryption_additional_data: [64, ffi.kmip_bytes],
     cryptographic_parameters: [80, ffi.kmip_bytes],
+    identifier_kind: [96, 'u'],
   },
 } as const;
 
@@ -78,12 +79,13 @@ export const kmip_agility_sign_with = {
 } as const;
 
 export const kmip_agility_signature = {
-  size: 48,
+  size: 56,
   fields: {
     size: [0, 'z'],
     public_key: [8, 'p'],
     signature: [16, ffi.kmip_bytes],
     cryptographic_parameters: [32, ffi.kmip_bytes],
+    public_key_kind: [48, 'u'],
   },
 } as const;
 
@@ -108,7 +110,7 @@ export const kmip_agility_task = {
 } as const;
 
 export const kmip_agility_renewal = {
-  size: 64,
+  size: 72,
   fields: {
     size: [0, 'z'],
     certificate: [8, 'p'],
@@ -116,6 +118,8 @@ export const kmip_agility_renewal = {
     public_key: [24, 'p'],
     certificate_request: [32, ffi.kmip_bytes],
     attributes: [48, ffi.kmip_bytes],
+    certificate_kind: [64, 'u'],
+    public_key_kind: [68, 'u'],
   },
 } as const;
 
@@ -203,7 +207,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 240,
+  size: 272,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -231,6 +235,10 @@ export const kmip_agility_central_options = {
     pkcs12_password: [208, 'p'],
     key_passphrase: [216, 'p'],
     ca_pem: [224, ffi.kmip_bytes],
+    timeout_ms: [240, 'l'],
+    accept_timeout_ms: [248, 'l'],
+    max_message_size: [256, 'z'],
+    max_depth: [264, 'z'],
   },
 } as const;
 
@@ -327,6 +335,7 @@ export interface Functions {
   kmip_agility_central_refresh(central: Memory, names: Memory, error: Memory): number;
   kmip_agility_central_policies(central: Memory, names: Memory, identifiers: Memory, error: Memory): number;
   kmip_agility_central_status(central: Memory, json: Memory, error: Memory): number;
+  kmip_agility_status_has_trouble(json: Memory, trouble: Memory, error: Memory): number;
   kmip_agility_central_clients(central: Memory, json: Memory, error: Memory): number;
   kmip_agility_central_check(central: Memory, policy: Memory, cn: Memory, waitMs: bigint, json: Memory, error: Memory): number;
   kmip_agility_check_with_server(stateFolder: Memory, policy: Memory, cn: Memory, waitMs: bigint, json: Memory, error: Memory): number;
@@ -346,6 +355,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_agility_inventory_export: '1.1.0',
   kmip_agility_inventory_cbom: '1.3.0',
   kmip_agility_central_policies: '1.3.0',
+  kmip_agility_status_has_trouble: '1.3.0',
   kmip_agility_central_clients: '1.3.0',
 };
 

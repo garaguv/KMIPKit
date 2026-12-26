@@ -24,6 +24,7 @@ import {
   GetAttributesRequest,
   Id,
   Item,
+  KmipError,
   ObjectType,
   Operation,
   Refused,
@@ -702,10 +703,28 @@ test('the options of a central server arrive', async () => {
     handshakes: [4, 2],
     handshakeTimeoutMs: 2_000,
     maxConnections: 8,
+    messageTimeoutMs: -1,
+    timeoutMs: -1,
+    acceptTimeoutMs: -1,
+    maxMessageSize: 1 << 20,
+    maxDepth: 32,
   });
-  assert.ok(await central.status());
+  const { address, port } = central;
+  closing(await Client.connect(options(server, { port })));
+  const status = await central.status();
+  assert.ok(!agility.statusHasTrouble(status));
+  (status['problems'] as string[]).push('a file left out');
+  assert.ok(agility.statusHasTrouble(status));
+  assert.ok(!agility.statusHasTrouble(JSON.stringify({ ...status, problems: [], policies: [] })));
+  await failed(() => agility.statusHasTrouble({}), AgilityStatus.INVALID_ARGUMENT);
   // Written a moment after the server starts.
   await until(() => existsSync(join(elsewhere, 'state', 'status.json')));
+  await central.close();
+  // Of a server that is closed, those it had.
+  assert.deepEqual([central.address, central.port], [address, port]);
+  // A message too large for it: the limits are the listener's.
+  const small = await started(where, { clients, maxMessageSize: 32 });
+  await assert.rejects(Client.connect(options(server, { port: small.port })), KmipError);
 });
 
 test('a central server takes its certificate from memory', async () => {
@@ -852,7 +871,8 @@ test('what cannot cross is refused', async () => {
     { everyMs: -1 },
     { pingEveryMs: -1 },
     { handshakeTimeoutMs: -1 },
-    { messageTimeoutMs: -1 },
+    { maxMessageSize: -1 },
+    { maxDepth: -1 },
   ]) {
     await assert.rejects(started(where, wrong), RangeError);
   }

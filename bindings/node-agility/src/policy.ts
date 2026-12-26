@@ -1,7 +1,8 @@
 // Policies, and the keys that sign them.
 
-import type { AsyncPool, Client, Item, Version } from 'kmipkit';
+import type { Call, Client, Item, Version } from 'kmipkit';
 import {
+  AsyncPool,
   Attributes,
   CreateKeyPairRequest,
   CreateRequest,
@@ -9,7 +10,7 @@ import {
   QueryRequest,
 } from 'kmipkit';
 import type { Arena, Memory, Pointer, Struct } from 'kmipkit/internal';
-import { bytes, list, number, readText, text, withArena } from 'kmipkit/internal';
+import { bytes, checkSignal, list, number, readText, text, withArena } from 'kmipkit/internal';
 
 import type { KmsReport, ReportJson } from './checks.ts';
 import { ownedJson, reportOf } from './checks.ts';
@@ -281,14 +282,19 @@ export class Policy extends Held {
   /** Whether the server of `client`, a client or a pool, can make the key of each recipe, as far as can be known without
    * making one: a *Query* is sent and nothing else, and the policy is not applied. The *Query* passes
    * the client's request hook, as any other request. If it fails, that is the client's own error; an
-   * answer that cannot be read is an `AgilityError`. */
-  async check(client: Client | AsyncPool): Promise<KmsReport> {
+   * answer that cannot be read is an `AgilityError`. `call` is what the *Query* is sent with (from
+   * 1.4.0 on); its `signal` is looked at before it is sent, and cancels it if it is of a pool. */
+  async check(client: Client | AsyncPool, call: Call = {}): Promise<KmsReport> {
+    const { signal, ...rest } = call;
+    checkSignal(signal);
+    signal?.throwIfAborted();
     // Nothing is sent for a policy that was disposed of; one disposed of
     // meanwhile is checked to the end.
     const { handle } = this.life;
     const release = this.life.hold();
     try {
-      const answer = await client.sendRaw(new QueryRequest({ queryFunctions: Policy.CHECK_ASKS }));
+      const query = new QueryRequest({ queryFunctions: Policy.CHECK_ASKS });
+      const answer = await client.sendRaw(query, client instanceof AsyncPool ? call : rest);
       return report(handle, answer, client.version);
     } finally {
       release();

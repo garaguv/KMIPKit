@@ -37,7 +37,7 @@ a commit that is not released, build it from the repository, as the
 | `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotateEverySeconds`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `await store.guard(mode)`; `hook` for the client, `createKey`, `keyRequest`, `onFinding`, `setPolicy`, `mode`, `tag`, `policies()`, `decide(message)`, and what the next sections have. |
-| `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
+| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. `new Guard(policy)` and `store.guard()` without a mode enforce, as they always did; every other language but Python asks for the mode, so give it, as the examples here do. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding`, `FindingKind` | What a rule did or found: `policy`, `rule`, `kind` (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`), `operation`, `message`, `enforced`. |
 | `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. |
@@ -143,7 +143,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, pageSize?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`... ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)): the `keys` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
 | `MadeUnder` | `'in force'`, `'other'`, `'unmarked'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday` | Whether the rules would allow the key today: `rules` (`'allowed'`, `'refused'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` (a `bigint`) of a policy in a mark. |
@@ -246,8 +246,8 @@ and fail with, the same. Through an `AsyncPool` a task keeps no thread while it
 waits, its requests take whichever connection is free, one after the other, and
 the hook of the pool sees each.
 
-From 1.4.0 on, all but `policy.check` take the `signal` of an `AbortController`,
-which stops them: in their options, or in an object as last argument.
+From 1.4.0 on, all of them take the `signal` of an `AbortController`, which stops
+them: in their options, or in an object as last argument.
 
 ```ts
 import type { AsyncPool } from 'kmipkit';
@@ -279,7 +279,7 @@ policy nor a guard: a client is enough.
 | Item | What it is |
 |---|---|
 | `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
-| `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
+| `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `certificate` and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`; from 1.4.0 on, `signatureAlgorithm` (its name in OpenSSL), `keyAlgorithm` (that of its public key, its name in KMIP) and `keyLength` (of an RSA, a DSA or an EC key). What is not known is `null`. |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal. |
 
@@ -373,9 +373,9 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, options?)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`. |
 | `guard.signDual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. |
 | `guard.verifyDual(client, data, signatures, options?)` | Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`. |
-| `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData` and `cryptographicParameters` (an `Item`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key (or an `Id.reference`, as in `KeySignature`), `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData` and `cryptographicParameters` (an `Item`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographicParameters` if needed. |
-| `KeySignature` | `publicKey`, `signature` and `cryptographicParameters`. |
+| `KeySignature` | `publicKey`, `signature` and `cryptographicParameters`. The public key is a text or, if it is a *Reference* of KMIP 3.0, an `Id.reference`, also in what `signDual` gives from a server that names its keys so (from 1.4.0 on). |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. |
 
 By default each is as safe as it can be. `throughTheClient` lets the plaintext
@@ -910,10 +910,13 @@ folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
 published. It **keeps the process running** until `close()`; one started in a
 worker (`node:worker_threads`) ends with it. It has `address`,
-`port`, `refresh()` (the names of the policies with a new version), `policies()`
+`port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`
 (its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
+`statusHasTrouble(status)` says whether something in it, or in the text of a
+`status.json`, needs a person: a problem, a program that no line of
+`clients.yaml` names, or a policy that a program refused (from 1.4.0 on).
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
 
@@ -926,11 +929,14 @@ its commands.
 | `signedBy` | None | The keys every policy must be signed by |
 | `clients`, `state` | `clients.yaml` and `.state`, in the folder | The assignments; where it keeps the serials it published |
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
-| `messageTimeoutMs` | 120 s | How long a whole message may take, however its bytes are spread |
+| `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the two rows below |
+| `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
+| `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
+| `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
 
-The last four of the table need a `kmipkit_agility_c` of 1.1.0 or later: with an older one
+Zero is the default of each. The last four of the table need a `kmipkit_agility_c` of 1.1.0 or later: with an older one
 of yours, giving one is a `LibraryError`.
 
 The certificate of the server is given in one of three ways; the authorities of
@@ -1109,8 +1115,8 @@ a *Query* is sent to the KMS, and the policy is not applied.
 
 | Item | What it is |
 |---|---|
-| `policy.check(client)` | Checks the server of `client`, a `Client` or, from 1.4.0 on, an `AsyncPool`: a `KmsReport`. The *Query* passes its hook, as any other request. |
-| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself, with a `signal` for example: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. |
+| `policy.check(client, call?)` | Checks the server of `client`, a `Client` or, from 1.4.0 on, an `AsyncPool`: a `KmsReport`. The *Query* passes its hook, as any other request, and is sent with what `call` (a `Call` of the core) says; its `signal` is looked at before it is sent, and cancels it in a pool (from 1.4.0 on). |
+| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. |
 | `store.checkWith(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The store connects for each check. A program that registers none answers that it has none. |
 | `central.check(policy, cn, waitMs)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `waitMs` (an hour at most; 0 does not wait). A `CheckAnswer` for each, and for each program it knows that is not connected. |
 | `checkWithServer(state, policy, cn, waitMs)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do). `FAILED`, and why, if the policy is not valid or no server answers. |

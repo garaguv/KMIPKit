@@ -172,6 +172,14 @@ export function serials(name: string, value: unknown, context?: { source?: strin
   return name === 'serial' && typeof value === 'number' ? BigInt(context!.source!) : value;
 }
 
+/** `value` as JSON for the library: each bigint, a `serial`, whole. */
+export function written(value: unknown): string {
+  const { rawJSON } = JSON as unknown as { rawJSON: (text: string) => unknown };
+  return JSON.stringify(value, (_, each: unknown) =>
+    typeof each === 'bigint' ? rawJSON(String(each)) : each,
+  );
+}
+
 /** The JSON the library gave at `at`, read; its text is freed. */
 export function ownedJson<T>(at: Pointer): T {
   return JSON.parse(ownedText(at), serials) as T;

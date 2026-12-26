@@ -282,6 +282,7 @@ for (const over of ['client', 'pool'] as const) {
           { signal },
         ),
       () => inventory(client, 500, { signal }),
+      () => Policy.fromYaml(POLICY).check(client, { signal }),
       () => certificates(client, 0, { signal }),
       () => renewCertificate(client, 'a', { signal }),
     ]) {
@@ -294,19 +295,25 @@ for (const over of ['client', 'pool'] as const) {
 }
 
 test('a signal does not wait for the answer of what only reads', async () => {
-  const guard = new Guard(Policy.fromYaml(POLICY));
-  const stop = new AbortController();
+  const policy = Policy.fromYaml(POLICY);
+  const guard = new Guard(policy);
   const why = new Error('the program stops');
-  const pool = closing(
-    await AsyncPool.over(
-      {
-        exchange: () => {
-          stop.abort(why);
-          return new Promise<Buffer>(() => undefined);
+  for (const task of [
+    (pool: AsyncPool, signal: AbortSignal) => guard.key(pool, 'node-pool', { signal }),
+    (pool: AsyncPool, signal: AbortSignal) => policy.check(pool, { signal }),
+  ]) {
+    const stop = new AbortController();
+    const pool = closing(
+      await AsyncPool.over(
+        {
+          exchange: () => {
+            stop.abort(why);
+            return new Promise<Buffer>(() => undefined);
+          },
         },
-      },
-      Version.V2_1,
-    ),
-  );
-  await assert.rejects(guard.key(pool, 'node-pool', { signal: stop.signal }), why);
+        Version.V2_1,
+      ),
+    );
+    await assert.rejects(task(pool, stop.signal), why);
+  }
 });
