@@ -28,6 +28,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
+  The panic went up through it once the server had answered, and the answer was lost: the
+  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
+  as in the other languages.
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
 - A header whose KMS key identifier has a zero byte is not sealed data
