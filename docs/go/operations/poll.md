@@ -34,14 +34,18 @@ func createPairLater(ctx context.Context, client *kmipkit.Client) error {
 		answer, err = client.Poll(ctx, &kmipkit.PollRequest{
 			AsynchronousCorrelationValue: pending.CorrelationValue})
 		if err == nil {
-			for _, field := range answer.Fields { // those of Create Key Pair
-				fmt.Println(field)
+			var pair kmipkit.CreateKeyPairResponse // the answer is that of Create Key Pair
+			if err = answer.Into(&pair); err == nil {
+				fmt.Println(pair.PrivateKeyUniqueIdentifier.Text)
 			}
 		}
 	}
 	return err
 }
 ```
+
+`Into` (from 1.4.0 on) reads the answer as the response of the operation
+polled, whichever it is. `answer.Fields` has the same, as items.
 
 ## Advanced example
 
@@ -70,12 +74,8 @@ func createWithin(ctx context.Context, client *kmipkit.Client, request *kmipkit.
 		if err != nil {
 			return "", err
 		}
-		for _, field := range answer.Fields {
-			if id, ok := field.AsText(); ok && field.Tag == kmipkit.TagUniqueIdentifier {
-				return id, nil
-			}
-		}
-		return "", errors.New("the answer has no Unique Identifier")
+		err = answer.Into(&created)
+		return created.UniqueIdentifier.Text, err
 	}
 
 	canceled, err := client.Cancel(ctx, &kmipkit.CancelRequest{AsynchronousCorrelationValue: correlation})

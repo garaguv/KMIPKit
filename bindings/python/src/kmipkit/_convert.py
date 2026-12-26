@@ -602,3 +602,28 @@ def payload_from_c(
         values["extensions"] = _items(c.extensions)
         values["unread_attributes"] = _items(c.unread_attributes)
     return cls(**values)
+
+
+def response_from_poll(cls: type[_P], polled: Response) -> _P:
+    """The answer of a *Poll*, read as the response `cls`."""
+    from .operations import REQUESTS, PollResponse
+
+    if not isinstance(polled, PollResponse):
+        raise TypeError(f"expected a PollResponse, not {type(polled).__name__}")
+    operation = next((of for of, request in REQUESTS.items() if request._RESPONSE is cls), None)
+    if operation is None:
+        raise TypeError(f"{cls.__name__} is not the response of an operation")
+    lib = _library.lib()
+    given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]
+    given.size, c.size = sizeof(given), sizeof(c)
+    try:
+        response_to_c(polled, given, keep)
+        to_c_field(given, "unread_attributes", "items", polled.unread_attributes, keep,
+                   what="PollResponse.unread_attributes")
+        check(lib.kmip_from_poll(byref(given), operation, byref(c), byref(error)), error)
+    finally:
+        keep.wipe()
+    try:
+        return payload_from_c(cls, c, (polled.raw_ttlv, polled.raw_json, polled.raw_xml))
+    finally:
+        lib.kmip_response_free(byref(c))

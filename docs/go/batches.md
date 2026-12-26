@@ -293,14 +293,14 @@ request lets it, with [`CallOptions`](requests.md#more-than-the-fields-calloptio
 `kmipkit.NewAESKeyRequest(256)`):
 
 ```go
-func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) ([]*kmipkit.Item, error) {
+func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.CreateRequest) (*kmipkit.CreateResponse, error) {
 	var created kmipkit.CreateResponse
 	err := client.SendWith(ctx, request, &created,
 		&kmipkit.CallOptions{Asynchronous: kmipkit.AsynchronousIndicatorOptional})
 	var pending *kmipkit.Error
 	switch {
 	case err == nil: // the server answered at once
-		return []*kmipkit.Item{kmipkit.Text(kmipkit.TagUniqueIdentifier, created.UniqueIdentifier.Text)}, nil
+		return &created, nil
 	case !errors.As(err, &pending) || pending.Kind != kmipkit.StatusPending:
 		return nil, err
 	}
@@ -310,11 +310,11 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 			return nil, ctx.Err()
 		case <-time.After(time.Second):
 		}
-		// The answer to Poll is that of the operation polled, as items.
+		// The answer to Poll is that of the operation polled.
 		polled, err := client.Poll(ctx, &kmipkit.PollRequest{
 			AsynchronousCorrelationValue: pending.CorrelationValue})
 		if err == nil {
-			return polled.Fields, nil
+			return &created, polled.Into(&created)
 		}
 		if !errors.Is(err, kmipkit.StatusPending) {
 			return nil, err
@@ -329,7 +329,8 @@ func createLater(ctx context.Context, client *kmipkit.Client, request *kmipkit.C
 | `AsynchronousIndicatorOptional` | may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`. |
 | `AsynchronousIndicatorMandatory` | must perform it asynchronously. |
 
-With the correlation value: `client.Poll` asks for the result,
+With the correlation value: `client.Poll` asks for the result, which
+`PollResponse.Into` reads as the response of the operation (from 1.4.0 on),
 `client.Cancel` asks the server to stop, and, from KMIP 2.1,
 `client.Process` asks it to start without waiting and
 `client.QueryAsynchronousRequests` lists what is pending.

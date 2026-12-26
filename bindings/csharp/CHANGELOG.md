@@ -50,6 +50,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `CreateResponse.FromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/csharp/operations/poll.md](../../docs/csharp/operations/poll.md#basic-example)).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
   no tag

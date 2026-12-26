@@ -254,7 +254,7 @@ A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or
 and *Cancel* take.
 
 ```python
-from kmipkit import Call, Pending
+from kmipkit import Call, Pending, ReKeyResponse
 from kmipkit.constants import AsynchronousIndicator
 
 try:
@@ -262,11 +262,13 @@ try:
     response = client.re_key(key, call=Call(asynchronous=AsynchronousIndicator.OPTIONAL))
 except Pending as pending:
     polled = client.poll(asynchronous_correlation_value=pending.correlation_value)
-    # polled.fields: the payload of the answer, as items, once the server has it.
+    # Pending again until the server has it; then, the answer of Re-key:
+    response = ReKeyResponse.from_poll(polled)
     # client.cancel(asynchronous_correlation_value=...) gives up on it.
 ```
 
 A batch says the same with `Batch(asynchronous=...)`.
 `client.query_asynchronous_requests()` (KMIP 2.1 and later) lists what is pending.
-*Poll* returns the payload as items, not read, because the library does not
-know which operation it was: read them with [`Item`](requests.md#items).
+*Poll* returns the payload as items (`polled.fields`), because the library does
+not know which operation it was: `from_poll`, of the response of that operation,
+reads them (from 1.4.0 on).

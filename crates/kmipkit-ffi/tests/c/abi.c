@@ -1597,6 +1597,47 @@ static void test_pending(void)
     kmip_buffer_free(&response);
 }
 
+/* The answer of Poll, read as the response of the operation polled. */
+static void test_from_poll(void)
+{
+    kmip_item *id = kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, "made-1");
+    kmip_item *of_a_vendor = kmip_item_integer(0x540001, 7);
+    kmip_item *unread = kmip_item_integer(KMIP_TAG_STATE, 1);
+    const kmip_item *fields[] = {id}, *extensions[] = {of_a_vendor}, *kept[] = {unread};
+    static const uint8_t message[] = {1, 2, 3};
+    kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
+    polled.fields.items = fields;
+    polled.fields.count = 1;
+    polled.extensions.items = extensions;
+    polled.extensions.count = 1;
+    polled.unread_attributes.items = kept;
+    polled.unread_attributes.count = 1;
+    polled.raw_ttlv.data = message;
+    polled.raw_ttlv.len = sizeof message;
+
+    kmip_error *error = NULL;
+    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
+    CHECK(kmip_create_from_poll(&polled, &created, &error) == KMIP_STATUS_OK);
+    CHECK(strcmp(created.unique_identifier.text, "made-1") == 0);
+    CHECK(created.extensions.count == 1 && kmip_item_tag(created.extensions.items[0]) == 0x540001);
+    CHECK(created.unread_attributes.count == 1);
+    CHECK(created.raw_ttlv.len == 3 && memcmp(created.raw_ttlv.data, message, 3) == 0);
+    CHECK(created.raw_json.data == NULL);
+    kmip_response_free(&created);
+
+    /* The answer of another operation, no operation, and no structures. */
+    kmip_get_response got = KMIP_GET_RESPONSE_INIT;
+    CHECK(kmip_get_from_poll(&polled, &got, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "Object Type") != NULL);
+    kmip_error_free(error);
+    CHECK(kmip_from_poll(&polled, 0x7777, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_from_poll(NULL, KMIP_OPERATION_GET, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_from_poll(&polled, KMIP_OPERATION_GET, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_item_free(id);
+    kmip_item_free(of_a_vendor);
+    kmip_item_free(unread);
+}
+
 struct listening {
     kmip_listener *listener;
     struct received received;
@@ -4844,6 +4885,7 @@ int main(void)
     test_transport_and_handler();
     test_identifier_with_a_zero_byte();
     test_pending();
+    test_from_poll();
     test_listener();
     test_incoming();
     test_listener_close();

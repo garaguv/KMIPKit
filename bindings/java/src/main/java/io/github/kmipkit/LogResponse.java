@@ -55,6 +55,17 @@ public record LogResponse(
         unreadAttributes = Show.list(unreadAttributes);
     }
 
+    /**
+     * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     */
+    public static LogResponse fromPoll(PollResponse polled) {
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.LOG, LAYOUT, LogResponse::read);
+    }
+
     /** Reads the C structure the library filled. */
     static LogResponse read(MemorySegment structure) {
         return new LogResponse(

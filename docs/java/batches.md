@@ -211,12 +211,11 @@ or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a
 [shortcut](shortcuts.md#what-a-request-is-sent-with):
 
 ```java
-static List<Item> createLater(Client client, CreateRequest request) throws InterruptedException {
+static CreateResponse createLater(Client client, CreateRequest request) throws InterruptedException {
     Call call = new Call().asynchronous(AsynchronousIndicator.OPTIONAL);
     byte[] correlation;
     try {
-        CreateResponse now = client.send(request, call);     // the server answered at once
-        return List.of(Item.text(Tag.UNIQUE_IDENTIFIER, now.uniqueIdentifier().text()));
+        return client.send(request, call);                    // the server answered at once
     } catch (KmipException pending) {
         if (pending.kind() != ErrorKind.PENDING) {
             throw pending;
@@ -226,8 +225,9 @@ static List<Item> createLater(Client client, CreateRequest request) throws Inter
     while (true) {
         Thread.sleep(1000);
         try {
-            // The answer to Poll is that of the operation polled, as items.
-            return client.poll(new PollRequest().asynchronousCorrelationValue(correlation)).fields();
+            // The answer to Poll is that of the operation polled.
+            return CreateResponse.fromPoll(
+                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)));
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;
@@ -243,7 +243,8 @@ static List<Item> createLater(Client client, CreateRequest request) throws Inter
 | `OPTIONAL` | may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`. |
 | `MANDATORY` | must perform it asynchronously. |
 
-With the correlation value: `client.poll(...)` asks for the result,
+With the correlation value: `client.poll(...)` asks for the result, which
+`fromPoll` of the response of the operation reads (from 1.4.0 on),
 `client.cancel(...)` asks the server to stop, and, from KMIP 2.1,
 `client.process(...)` asks it to start without waiting and
 `client.queryAsynchronousRequests(...)` lists what is pending.

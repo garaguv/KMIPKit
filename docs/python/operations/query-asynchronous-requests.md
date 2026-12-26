@@ -43,7 +43,7 @@ only for the *Create* requests, and it keeps those that have finished and
 those that are still running apart.
 
 ```python
-from kmipkit import Item
+from kmipkit import CreateResponse, Item
 from kmipkit.constants import Operation, ProcessingStage, Tag
 
 
@@ -67,10 +67,8 @@ def pending_creations() -> tuple[list[bytes], list[bytes]]:
 
 finished, running = pending_creations()
 for correlation_value in finished:
-    created = client.poll(asynchronous_correlation_value=correlation_value)
-    for field in created.fields or ():
-        if field.tag == Tag.UNIQUE_IDENTIFIER:
-            print("ready:", field.get_text())
+    polled = client.poll(asynchronous_correlation_value=correlation_value)
+    print("ready:", CreateResponse.from_poll(polled).unique_identifier)
 print(len(running), "still running")
 ```
 

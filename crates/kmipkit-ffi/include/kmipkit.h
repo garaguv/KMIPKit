@@ -3728,6 +3728,22 @@ kmip_status kmip_send_raw(
     kmip_error **error);
 
 /**
+ * Reads the answer of a *Poll* as the response of the operation polled:
+ * `polled` is the `kmip_poll_response` that `kmip_poll` filled,
+ * `operation` the operation that was left pending (`KMIP_OPERATION_*`),
+ * and `response` its response structure, filled as if the server had
+ * answered at once and freed with `kmip_response_free`. `polled` is only
+ * read, and is freed apart. Nothing is sent. An answer that is not one of
+ * that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
+ * `kmip_<operation>_from_poll` functions of the header call this.
+ */
+kmip_status kmip_from_poll(
+    const void *polled,
+    uint32_t operation,
+    void *response,
+    kmip_error **error);
+
+/**
  * Checks, without sending anything, everything about a request that needs
  * no server: that it can be written in the KMIP version of the connection
  * (every field, attribute and enumeration value exists in it), that it

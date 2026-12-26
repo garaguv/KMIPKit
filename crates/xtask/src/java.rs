@@ -2245,6 +2245,20 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             })
             .collect::<String>()
     );
+    if operation.snake != "poll" {
+        let _ = writeln!(
+            out,
+            "    /**\n     \
+             * The answer of a <em>Poll</em>, read as this response: that of the operation polled.\n     *\n     \
+             * @param polled the answer, from {{@link Client#poll}}\n     \
+             * @return the response the server would have given at once\n     \
+             * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if it is of another operation\n     \
+             */\n    \
+             public static {class} fromPoll(PollResponse polled) {{\n        \
+             return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.{}, LAYOUT, {class}::read);\n    }}\n",
+            operation.snake.to_ascii_uppercase(),
+        );
+    }
     let _ = writeln!(
         out,
         "    /** Reads the C structure the library filled. */\n    \

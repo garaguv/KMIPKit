@@ -1,0 +1,44 @@
+package kmipkit_test
+
+import (
+	"errors"
+	"strings"
+	"testing"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+// TestTheAnswerOfPoll reads it as the response of the operation polled.
+func TestTheAnswerOfPoll(t *testing.T) {
+	const vendor = kmipkit.Tag(0x540001)
+	polled := &kmipkit.PollResponse{
+		Fields: []*kmipkit.Item{kmipkit.Text(kmipkit.TagUniqueIdentifier, "made-1")},
+		ResponseInfo: kmipkit.ResponseInfo{
+			RawTTLV:          kmipkit.Secret{1, 2},
+			Extensions:       []*kmipkit.Item{kmipkit.Integer(vendor, 7)},
+			UnreadAttributes: []*kmipkit.Item{kmipkit.Integer(kmipkit.TagState, 1)},
+		},
+	}
+	var created kmipkit.CreateResponse
+	if err := polled.Into(&created); err != nil {
+		t.Fatal(err)
+	}
+	if created.UniqueIdentifier.Text != "made-1" || len(created.RawTTLV) != 2 || len(created.RawJSON) != 0 {
+		t.Errorf("read as %+v", created)
+	}
+	if len(created.Extensions) != 1 || created.Extensions[0].Tag != vendor {
+		t.Errorf("the vendor's fields: %v", created.Extensions)
+	}
+	if len(created.UnreadAttributes) != 1 || created.UnreadAttributes[0].Tag != kmipkit.TagState {
+		t.Errorf("the attributes not read: %v", created.UnreadAttributes)
+	}
+
+	var got kmipkit.GetResponse
+	err := polled.Into(&got)
+	if !errors.Is(err, kmipkit.StatusInvalidArgument) || !strings.Contains(err.Error(), "Object Type") {
+		t.Errorf("read as the answer of a Get: %v", err)
+	}
+	if polled.Into(nil) == nil || polled.Into((*kmipkit.GetResponse)(nil)) == nil {
+		t.Error("read into nothing")
+	}
+}

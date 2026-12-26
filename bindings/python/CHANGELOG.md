@@ -51,6 +51,9 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `CreateResponse.from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/python/operations/poll.md](../../docs/python/operations/poll.md#basic-example)).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with
   no tag

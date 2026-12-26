@@ -44,7 +44,7 @@ only for the *Create* requests, and it keeps those that have finished and
 those that are still running apart.
 
 ```ts
-import { Item, Operation, ProcessingStage, Tag } from 'kmipkit';
+import { CreateResponse, Item, Operation, ProcessingStage, Tag } from 'kmipkit';
 
 /** The correlation values of the finished ones, and of the rest. */
 async function pendingCreations(): Promise<{ finished: Buffer[]; running: Buffer[] }> {
@@ -67,13 +67,8 @@ async function pendingCreations(): Promise<{ finished: Buffer[]; running: Buffer
 
 const { finished, running } = await pendingCreations();
 for (const correlationValue of finished) {
-  const { fields } = await client.poll({
-    asynchronousCorrelationValue: correlationValue,
-  });
-  console.log(
-    'ready:',
-    fields?.find((field) => field.tag === Tag.UNIQUE_IDENTIFIER)?.getText(),
-  );
+  const polled = await client.poll({ asynchronousCorrelationValue: correlationValue });
+  console.log('ready:', CreateResponse.fromPoll(polled).uniqueIdentifier);
 }
 console.log(running.length, 'still running');
 ```

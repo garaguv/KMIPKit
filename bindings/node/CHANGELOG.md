@@ -9,6 +9,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/node/operations/poll.md](../../docs/node/operations/poll.md#basic-example)).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`addActivationDate`, `addUsageLimits`...), and what reads it (the properties `activationDate`, `usageLimits`...), with
   no tag

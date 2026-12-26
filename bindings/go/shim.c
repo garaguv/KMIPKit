@@ -348,6 +348,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_vendor_value_count
 #pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
+#pragma weak kmip_from_poll
 #pragma weak kmip_type_to_item
 #pragma weak kmip_type_from_item
 #pragma weak kmip_type_free
@@ -888,6 +889,17 @@ const kmip_error *kmipkit_go_rewrap_report_failed_error(const kmip_rewrap_report
 void kmipkit_go_rewrap_report_free(kmip_rewrap_report *report)
 {
     KMIPKIT_GO_C(kmip_rewrap_report_free)(report);
+}
+
+int kmipkit_go_from_poll_present(void)
+{
+    return KMIPKIT_GO_C(kmip_from_poll) != NULL;
+}
+
+kmip_status kmipkit_go_from_poll(const void *polled, uint32_t operation, void *response,
+                                 kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_from_poll)(polled, operation, response, error);
 }
 
 int kmipkit_go_types_present(void)

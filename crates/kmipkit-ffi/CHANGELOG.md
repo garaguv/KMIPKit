@@ -43,6 +43,10 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_create_from_poll` and its like for each operation: the answer of *Poll*,
+  read as the response structure of the operation polled. They call
+  `kmip_from_poll`, by number
+  ([docs/c/operations/poll.md](../../docs/c/operations/poll.md#basic-example)).
 - A function for each of the 122 attributes of KMIP, to add it to a list
   (`kmip_attributes_add_activation_date`...) and to read it
   (`kmip_attributes_get_activation_date`, `kmip_attributes_copy_comment`...), over those

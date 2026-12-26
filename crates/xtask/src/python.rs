@@ -994,7 +994,8 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_async_pool_copy_tls_detail"
+        "kmip_from_poll"
+        | "kmip_async_pool_copy_tls_detail"
         | "kmip_async_pool_cancel"
         | "kmip_error_get_values"
         | "kmip_item_decode_with"

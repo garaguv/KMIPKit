@@ -53,12 +53,11 @@ static kmip_status create_later(kmip_client *client, kmip_error **error)
         last = NULL;
         kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
         status = kmip_poll(client, &poll, &polled, &last);
-        for (size_t i = 0; i < polled.fields.count; i++) { /* the answer of Create, as items */
-            if (kmip_item_tag(polled.fields.items[i]) == KMIP_TAG_UNIQUE_IDENTIFIER) {
-                char *id = kmip_item_copy_text(polled.fields.items[i]);
-                printf("made: %s\n", id != NULL ? id : "?");
-                kmip_string_free(id);
-            }
+        if (status == KMIP_STATUS_OK) { /* the answer is that of Create */
+            status = kmip_create_from_poll(&polled, &created, &last);
+        }
+        if (status == KMIP_STATUS_OK) {
+            printf("made: %s\n", created.unique_identifier.text);
         }
         kmip_response_free(&polled);
     }

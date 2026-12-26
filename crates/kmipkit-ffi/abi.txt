@@ -1023,6 +1023,7 @@ struct-sized kmip_extension_information
     const bool * extension_attribute
     const int32_t * extension_parent_structure_tag
     const char * extension_description
+function kmip_from_poll(const void *, uint32_t, void *, kmip_error **) -> kmip_status
 struct-sized kmip_get_attribute_list_request
     size_t size
     kmip_id unique_identifier

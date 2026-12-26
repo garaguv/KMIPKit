@@ -46,6 +46,15 @@ public sealed class CreateGroupResponse : Response, IEquatable<CreateGroupRespon
         UniqueIdentifier = uniqueIdentifier;
     }
 
+    /// <summary>
+    /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+    /// </summary>
+    /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <returns>The response the server would have given at once.</returns>
+    /// <exception cref="KmipException">It is the answer of another operation.</exception>
+    public static unsafe CreateGroupResponse FromPoll(PollResponse polled) =>
+        FromPoll(polled, Spec.Operation.CreateGroup, (nuint)sizeof(NativeStruct), Read);
+
     internal static unsafe CreateGroupResponse Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

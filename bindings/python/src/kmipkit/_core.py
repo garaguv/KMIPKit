@@ -337,6 +337,15 @@ class Response:
     extensions: tuple[Item, ...] = field(default=(), repr=False)
     unread_attributes: tuple[Item, ...] = field(default=(), repr=False)
 
+    @classmethod
+    def from_poll(cls: type[_R], polled: PollResponse) -> _R:
+        """The answer of a *Poll*, read as this response: that of the operation
+        polled, as in `CreateResponse.from_poll(client.poll(...))`. Raises
+        `InvalidArgument` if it is the answer of another operation."""
+        from . import _convert
+
+        return _convert.response_from_poll(cls, polled)
+
 
 @dataclass(frozen=True)
 class Receipt(Generic[_R]):

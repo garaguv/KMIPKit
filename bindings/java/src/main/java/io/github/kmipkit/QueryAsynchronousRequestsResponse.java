@@ -61,6 +61,17 @@ public record QueryAsynchronousRequestsResponse(
         unreadAttributes = Show.list(unreadAttributes);
     }
 
+    /**
+     * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     */
+    public static QueryAsynchronousRequestsResponse fromPoll(PollResponse polled) {
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.QUERY_ASYNCHRONOUS_REQUESTS, LAYOUT, QueryAsynchronousRequestsResponse::read);
+    }
+
     /** Reads the C structure the library filled. */
     static QueryAsynchronousRequestsResponse read(MemorySegment structure) {
         return new QueryAsynchronousRequestsResponse(

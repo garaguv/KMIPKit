@@ -60,6 +60,9 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `PollResponse.Into(&response)`: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/go/operations/poll.md](../../docs/go/operations/poll.md#basic-example)).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
   no tag

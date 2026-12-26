@@ -1213,6 +1213,18 @@ fn operations_header(
              return kmip_batch_get(results, receipt, {constant}, response, error);\n}}\n",
             v = operation.variant,
         );
+        if snake == "poll" {
+            continue;
+        }
+        let _ = write!(
+            out,
+            "\n/** The answer of a *Poll*, read as the response of the *{v}* polled\n \
+             * (`kmip_from_poll`). */\n\
+             static inline kmip_status kmip_{snake}_from_poll(const kmip_poll_response *polled,\n    \
+             kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
+             return kmip_from_poll(polled, {constant}, response, error);\n}}\n",
+            v = operation.variant,
+        );
     }
     out.push_str(
         "#ifdef __cplusplus\n}\n#endif\n\n#pragma pop_macro(\"interface\")\n\n\

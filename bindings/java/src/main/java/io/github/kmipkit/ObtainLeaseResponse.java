@@ -68,6 +68,17 @@ public record ObtainLeaseResponse(
         unreadAttributes = Show.list(unreadAttributes);
     }
 
+    /**
+     * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     */
+    public static ObtainLeaseResponse fromPoll(PollResponse polled) {
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.OBTAIN_LEASE, LAYOUT, ObtainLeaseResponse::read);
+    }
+
     /** Reads the C structure the library filled. */
     static ObtainLeaseResponse read(MemorySegment structure) {
         return new ObtainLeaseResponse(

@@ -15,6 +15,7 @@ import {
   type RequestSpecification,
   SETTINGS,
 } from './core.ts';
+import { attempt } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Layout, Pointer } from './native.ts';
@@ -513,4 +514,33 @@ export function takeResponse<R extends Response>(
   } finally {
     lib().kmip_response_free(c.address);
   }
+}
+
+/** The answer of a *Poll*, read as the response `Class` of `operation`. */
+export function responseFromPoll<R extends Response>(
+  Class: new (values: ResponseValues) => R,
+  operation: number,
+  polled: Response,
+): R {
+  const { SPECIFICATION } = Class as unknown as { SPECIFICATION: Specification };
+  const given = (polled?.constructor as typeof Response | undefined)?.SPECIFICATION;
+  if (given?.struct !== ffi.kmip_poll_response) {
+    throw new TypeError(`${Class.name}.fromPoll takes a PollResponse, not ${kindOf(polled)}`);
+  }
+  return keepingNow((keep) => {
+    const c = keep.struct(ffi.kmip_poll_response);
+    responseToC(polled, c, keep);
+    const unread = polled.unreadAttributes.map((each) => itemToC(each, keep, 'unreadAttributes'));
+    if (unread.length > 0) {
+      (loose(c).get('unread_attributes') as Loose)
+        .set('items', keep.array('p', unread))
+        .set('count', unread.length);
+    }
+    const response = keep.struct(SPECIFICATION.struct);
+    attempt(keep, (error) =>
+      lib().kmip_from_poll(c.address, operation, response.address, error),
+    );
+    const raw: Raw = [polled.rawTtlv, polled.rawJson, polled.rawXml];
+    return takeResponse(Class, response, raw);
+  });
 }
