@@ -136,7 +136,7 @@ library gave its fields as items. `kmip_from_poll` takes them and the number of
 that operation, and fills its response structure, as `kmip_type_from_item` does
 with a type; the version is not said, for the same reason. In the languages it
 belongs to the response that is read (`CreateResponse.from_poll(polled)`), and
-in Go to the answer (`polled.Into(&created)`), as `Send` takes a response there.
+in Go to the answer (`polled.Into(&created)`), as `SendWith` takes a response there.
 
 ## Consequences
 
