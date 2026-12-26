@@ -546,7 +546,7 @@ class AgilityTest {
         });
         try (Policy policy = Policy.fromYaml(POLICY);
             Guard guard = Guard.of(policy, Mode.WARN);
-            Client client = Client.connect(server.options().requestHook(guard.hook()))) {
+            Client client = Client.connect(TestServer.get().options().requestHook(guard.hook()))) {
             guard.onFinding(finding -> {
                 throw new IllegalStateException("of the listener");
             });
