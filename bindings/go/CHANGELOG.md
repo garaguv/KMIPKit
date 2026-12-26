@@ -18,11 +18,15 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Deprecated
+
+- No identifier (`ID{}`, `TextID("")`) in a request that a constructor makes. It is
+  sent as before, with a warning in the log (`log/slog`): in a batch the server takes
+  the object of the request before. The next MAJOR refuses it. Write
+  `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
+
 ### Fixed
 
-- A request that a constructor made with no identifier (`ID{}`, `TextID("")`) is
-  refused when it is sent or batched. In a batch the server took the object of the
-  request before. The placeholder is `PlaceholderID`.
 - What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
   on`. It was dropped.
 - A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same

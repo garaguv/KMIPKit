@@ -86,7 +86,7 @@ What each kind of field of KMIP is in Go:
 
 | In the specification | In Go | Absent |
 |---|---|---|
-| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, an error](#identifiers)) |
+| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, deprecated](#identifiers)) |
 | Data of a cryptographic operation | `kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)` | the zero value |
 | Byte String | `[]byte`; `kmipkit.Secret` if it may be secret | `nil` |
 | Text String | `string`; `*string` if optional | `""` / `nil` |
@@ -158,10 +158,13 @@ an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`,
 all.
 
 A request left without its identifier is about the ID Placeholder: in a batch,
-the object an earlier request made. So a [shortcut](shortcuts.md) that is given
-none, `ID{}` or `TextID("")`, which are the same in Go, is refused when it is
-sent (`StatusInvalidArgument`, and nothing is sent): say
-`PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` if that is what you mean.
+the object an earlier request made, and a *Destroy* destroys it. A
+[shortcut](shortcuts.md) that is given none, `ID{}` or `TextID("")`, which are
+the same in Go, is sent so, and the log (`slog.Default()`) has a warning each
+time the request is written, to send it, validate it or preview it. The next
+MAJOR version refuses it: look at an identifier that may be empty before giving
+it, and write `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is
+what you mean.
 The identifier may still be put in the request before it is sent, and
 `NewCertifyRequest` needs none with a `CertificateRequestValue`. A request
 written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written.
