@@ -123,7 +123,7 @@ it apart.
 
 ### Every attribute by its name
 
-Each attribute of KMIP also has a method that adds it, with the type of its
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
 value, and a property that reads it, so that no tag is needed:
 
 ```js

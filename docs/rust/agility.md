@@ -2068,7 +2068,7 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.check(&mut client)` | Checks the server of `client`. Returns a `KmsReport`, or the `Error` of the *Query*. |
-| `policy.check_async(&mut client)` | The same with the asynchronous client (feature `tokio`). |
+| `policy.check_async(&mut client)` | The same with the asynchronous client (feature `tokio`). From 1.3.0 on. |
 | `policy.check_answer(&answer, version)` | The same from the answer to a *Query* of `Policy::CHECK_ASKS` that the program sent itself. |
 | `KmsReport` | What the server says it is (`vendor_identification`, `server_name`, `product_name`, `server_version`), the `version` of KMIP, `measured` (`MeasuredOn`: the `product` and the `version` whose verification it was compared with, or `None`) and `recipes`, in the policy's order. `to_json()`: the JSON [the C library gives](../c/agility.md#whether-a-kms-can-make-the-keys). |
 | `RecipeCheck` | `recipe` (its name), `can` (`Capability::Yes`, `No` or `Unknown`) and `why`. |

@@ -253,7 +253,7 @@ func stateOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (kmipki
 
 ### Every attribute by its name
 
-Each attribute of KMIP also has a method that adds it, with the type of its
+From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its
 value, and one of the same name that reads it, so that no tag is needed:
 
 ```go
@@ -524,7 +524,7 @@ What to know of them
   `<redacted>`. `Wipe` overwrites the bytes and lets the texts go, which Go
   cannot overwrite.
 - An optional field is a pointer, with a method that gives its value or zero
-  (`GetTotal`...), except those of the structures the package had before 1.4.0
+  (`GetCount`...), except those of the structures the package had before 1.4.0
   whose zero is absent (`KeyBlock.CryptographicLength`).
 - They need `kmipkit_c` 1.4.0 or later: with an older one, `ToItem` and
   `FromItem` return an error, and the `Item` of those the package had before

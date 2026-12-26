@@ -291,7 +291,7 @@ null or 0.
 
 ### Every attribute by its name
 
-Each attribute of KMIP also has a function that adds it, with the type of its
+From 1.4.0 on, each attribute of KMIP also has a function that adds it, with the type of its
 value, and one that reads it, so that no tag is needed:
 `kmip_attributes_add_<name>` and `kmip_attributes_get_<name>`, or
 `kmip_attributes_copy_<name>` for a text, to free with `kmip_string_free`:
@@ -573,7 +573,7 @@ kmip_item_free(written);
 
 ### Every structure as a structure of C
 
-Each structure of KMIP the Rust API has as a type is a structure of C too,
+From 1.4.0 on, each structure of KMIP the Rust API has as a type is a structure of C too,
 with the same fields: `kmip_usage_limits`, `kmip_key_wrapping_specification`,
 `kmip_digest`, `kmip_split_key`, `kmip_opaque_object`, `kmip_key_block` and
 the rest, all in `kmipkit_operations.h`. Each has three functions:
