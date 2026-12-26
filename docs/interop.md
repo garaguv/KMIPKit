@@ -195,6 +195,7 @@ accommodates it is decided afterwards.
 | 2026-12-23 | Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0 | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)), one of a digest with PKCS#1 v1.5 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](transfer.md#what-each-server-does), [JWT](jwt.md) and [platform keys](platform-keys.md) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](certificates.md) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](pkcs11.md) work. |
 | 2026-12-24 | Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx) | 2.1 | TTLV over TLS; the first two also JSON over HTTPS, with the profile | [Terraform](terraform.md#build-and-test-it) and [Kubernetes](kubernetes.md#build-and-test-it) work, also when the KMS stops half way, and so do [the programs](pkcs11.md#how-it-is-tested). The server takes [any PIN](pkcs11.md#the-pin). |
 | 2026-12-24 | Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx) | 3.0 (negotiated), 2.1 | TTLV over TLS, port 5696 | [Terraform](terraform.md#build-and-test-it) and [Kubernetes](kubernetes.md#build-and-test-it) work, but destroying needs KMIP 2.1 ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). [TLS](pkcs11.md#how-it-is-tested) works with an EC key, not with RSA (E29). |
+| 2026-12-26 | Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed. |
 
 No other server has been tested.
 
@@ -263,7 +264,7 @@ Each verified server has one page in `docs/interop/`, for Cosmian KMS
 - [every check](interop/cosmian-kms-5.30.0.md#every-check): what was sent
   and what came back. Generated.
 
-To generate the first again (a minute or two; 633 checks in each of six
+To generate the first again (a minute or two; 634 checks in each of six
 configurations), with the server in a container
 ([`verifications/cosmian`](../verifications/cosmian/README.md)); the
 workflow `interop.yml` does the same every night, in the eight languages,
@@ -287,7 +288,8 @@ both gave the same numbers in each of the six configurations (of 3714
 checks, 1834 passed the standard way and 801 more only the flexible way; with
 the stricter checks of 2026-12-16, 1828 and 807; with those of envelope
 encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python,
-1880 and 833 of 3798: over
+1880 and 833 of 3798; with that of the longest response, in the eight
+languages, 1886 and 833 of 3804: over
 JSON the library writes masks by name by default, which this server
 refuses, and its profile writes numbers); the reports are the same line for
 line, but for how some notes print a value.
