@@ -90,6 +90,7 @@ options, the records and the report are the same by construction.
 | `harness.c` | Standard and flexible ways, outcomes, records, clean-up |
 | `settings.c` | The constraints and the defaults of the server, before the checks and after |
 | `relay.c` | The relay on this machine that cuts a connection, for the checks of what is sent again |
+| `tls.c` | The TLS server on this machine whose key is in the KMS, with the PKCS#11 module (`--pkcs11-module`) as a provider of OpenSSL |
 | `local.c` | Local OpenSSL 3 cryptography, to check what the server answers |
 | `report.c`, `util.c` | The Markdown report, and texts |
 
@@ -99,7 +100,7 @@ options, the records and the report are the same by construction.
 | `kit.hpp`, `kit.cpp` | Steps many checks share: create, activate, register, read, compare |
 | `settings.cpp` | Reading the constraints and the defaults, and putting them back |
 | `checks.hpp` | What the files of checks use of each other |
-| `checks_*.cpp` | The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](../README.md#the-package-of-crypto-agility)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](../README.md#envelope-encryption)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`). Each is the counterpart of the C file of the same name, with the same checks in the same order |
+| `checks_*.cpp` | The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](../README.md#the-package-of-crypto-agility)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](../README.md#envelope-encryption)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), signing with a key of the KMS (`checks_signing.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`). Each is the counterpart of the C file of the same name, with the same checks in the same order |
 
 A check is a function `void body(Session&)` given to `Session::check()`. It
 passes if it returns; a step that fails throws `Fail`, which says why.

@@ -968,6 +968,52 @@ bool local_certificate_request(session *s, EVP_PKEY *key, const char *common_nam
     return true;
 }
 
+bool local_request_to_sign(session *s, EVP_PKEY *public_key, const char *common_name,
+                           kmip_bytes *request, kmip_bytes *to_sign)
+{
+    X509_REQ *made = X509_REQ_new();
+    X509_NAME *name = subject(common_name);
+    unsigned char *whole = NULL, *part = NULL;
+    int whole_length = 0, part_length = 0;
+    /* OpenSSL writes a request with a key of its own, whose signature is left out. */
+    if (made != NULL && name != NULL && X509_REQ_set_version(made, 0) == 1 &&
+        X509_REQ_set_subject_name(made, name) == 1 && X509_REQ_set_pubkey(made, public_key) == 1 &&
+        X509_REQ_sign(made, local_ec(NID_X9_62_prime256v1), EVP_sha256()) > 0) {
+        whole_length = i2d_X509_REQ(made, &whole);
+        part_length = i2d_re_X509_REQ_tbs(made, &part);
+    }
+    X509_NAME_free(name);
+    X509_REQ_free(made);
+    bool worked = whole_length > 0 && part_length > 0;
+    if (worked) {
+        *request = kept_copy(s, whole, (size_t)whole_length);
+        *to_sign = kept_copy(s, part, (size_t)part_length);
+    }
+    OPENSSL_free(whole);
+    OPENSSL_free(part);
+    return worked;
+}
+
+bool local_request_signed(session *s, kmip_bytes request, kmip_bytes signature,
+                          EVP_PKEY *public_key, bool *valid)
+{
+    (void)s;
+    const unsigned char *cursor = request.data;
+    X509_REQ *made = d2i_X509_REQ(NULL, &cursor, (long)request.len);
+    ASN1_BIT_STRING *bits = ASN1_BIT_STRING_new();
+    int verified = -1;
+    if (made != NULL && bits != NULL &&
+        ASN1_STRING_set(bits, signature.data, (int)signature.len) == 1) {
+        X509_REQ_set0_signature(made, bits); /* it takes the signature */
+        bits = NULL;
+        verified = X509_REQ_verify(made, public_key);
+    }
+    ASN1_BIT_STRING_free(bits);
+    X509_REQ_free(made);
+    *valid = verified == 1;
+    return verified >= 0;
+}
+
 bool local_pkcs12(session *s, EVP_PKEY *key, const char *password, kmip_bytes *out)
 {
     X509 *certificate = self_signed(key, "kmipkit-interop-pkcs12");
@@ -1115,6 +1161,30 @@ bool local_of_this_machine(session *s, kmip_bytes *certificate, kmip_bytes *key)
            private_pem(s, own, key);
     X509_free(made);
     return done;
+}
+
+bool local_certificate_for(session *s, EVP_PKEY *public_key, const char *host, kmip_bytes *out)
+{
+    X509 *made = X509_new();
+    X509_NAME *name = subject("kmipkit-interop authority");
+    unsigned char *der = NULL;
+    int length = 0;
+    if (made != NULL && name != NULL && X509_set_version(made, 2) == 1 &&
+        X509_set_issuer_name(made, name) == 1 && X509_set_pubkey(made, public_key) == 1 &&
+        X509_gmtime_adj(X509_getm_notBefore(made), 0) != NULL &&
+        X509_gmtime_adj(X509_getm_notAfter(made), 24L * 3600) != NULL &&
+        add_extension(made, NID_subject_alt_name, keep_format(s, "DNS:%s", host)) &&
+        X509_sign(made, local_ec(NID_X9_62_prime256v1), EVP_sha256()) > 0) {
+        length = i2d_X509(made, &der);
+    }
+    X509_NAME_free(name);
+    X509_free(made);
+    if (length <= 0) {
+        return false;
+    }
+    *out = kept_copy(s, der, (size_t)length);
+    OPENSSL_free(der);
+    return true;
 }
 
 bool local_ed25519_pem(session *s, kmip_bytes *private_key, kmip_bytes *public_key)

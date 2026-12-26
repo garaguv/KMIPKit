@@ -100,6 +100,7 @@ reported at the end.
 | `catalogue.c` | The suites, the tables of the report and their rows | `catalogue.rs` |
 | `settings.c` | The constraints and the defaults of the server, before the checks and after | `settings.rs` |
 | `relay.c`, `relay.h` | The relay on this machine that cuts a connection, for the checks of what is sent again | `checks/client.rs` |
+| `tls.c`, `tls.h` | The TLS server on this machine whose key is in the KMS, with the PKCS#11 module (`--pkcs11-module`) as a provider of OpenSSL | `checks/signing.rs` |
 | `harness.c` | The session, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `connection.c` | Connecting, identification of the server, what a failed call means | `harness.rs` |
 | `checks_connection.c` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks/connection.rs` |
@@ -117,11 +118,12 @@ reported at the end.
 | `checks_policy_places.c` | Where the policies of the package are kept: in the KMS, in a folder and signed, and in a central server that the program starts on this machine | `checks/policy_places.rs` |
 | `checks_envelope.c` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, the two suites, a data key used again, streams that come in pieces or fail, a large file ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
 | `checks_data.c` | The columns of a database, the blind index, and a secret of a configuration | `checks/data.rs` |
+| `checks_signing.c` | A key of the KMS as what other libraries sign and decrypt with, and the keys of tokens over a change | `checks/signing.rs` |
 | `checks_client.c` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
 | `util.c`, `verify.h`, `checks.h` | Text, lists, and what the files share | |
 
 [`verifications/cpp`](../cpp/README.md) compiles `main.c`, `options.c`,
-`claims.c`, `catalogue.c`, `harness.c`, `settings.c`, `relay.c`, `local.c`, `report.c` and
+`claims.c`, `catalogue.c`, `harness.c`, `settings.c`, `relay.c`, `tls.c`, `local.c`, `report.c` and
 `util.c` too:
 they make no request, and must not need `kit.h` or `checks.h`. What they ask of
 the server goes through the functions `connection_*` of `verify.h`, which each

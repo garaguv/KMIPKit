@@ -390,6 +390,7 @@ static int run_verification(char **problem)
         checks_policy_places(&s);
         checks_envelope(&s);
         checks_data(&s);
+        checks_signing(&s);
         checks_client(&s);
         char *of_config = format_text(", %s", label);
         for (size_t i = 0; i < SUITE_COUNT; i++) {

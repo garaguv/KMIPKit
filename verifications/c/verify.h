@@ -763,6 +763,7 @@ void checks_policies(session *s);
 void checks_envelope(session *s);
 void checks_policy_places(session *s);
 void checks_data(session *s);
+void checks_signing(session *s);
 void checks_client(session *s);
 
 #ifdef __cplusplus

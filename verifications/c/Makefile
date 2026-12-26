@@ -33,15 +33,15 @@ endif
 
 # OpenSSL is what local.c computes with, to compare with the server; the
 # library itself needs it too.
-LIBS = -L$(KMIPKIT_LIB) -lkmipkit_agility_c -lkmipkit_c -Wl,-rpath,$(abspath $(KMIPKIT_LIB)) -lcrypto -lpthread
+LIBS = -L$(KMIPKIT_LIB) -lkmipkit_agility_c -lkmipkit_c -Wl,-rpath,$(abspath $(KMIPKIT_LIB)) -lssl -lcrypto -lpthread
 
 SOURCES = main.c options.c claims.c catalogue.c harness.c connection.c kit.c local.c report.c \
           checks_operations.c checks_messages.c checks_connection.c checks_objects.c checks_algorithms.c \
           checks_attributes.c checks_versions.c checks_agility.c checks_policies.c checks_policy_places.c \
           checks_envelope.c \
-          checks_data.c checks_client.c settings.c relay.c util.c
+          checks_data.c checks_signing.c checks_client.c settings.c relay.c tls.c util.c
 OBJECTS = $(SOURCES:.c=.o)
-HEADERS = verify.h relay.h kit.h local.h checks.h $(wildcard $(KMIPKIT_INC)/*.h $(AGILITY_INC)/*.h)
+HEADERS = verify.h relay.h tls.h kit.h local.h checks.h $(wildcard $(KMIPKIT_INC)/*.h $(AGILITY_INC)/*.h)
 
 kmipkit-verify-c: $(OBJECTS)
 	$(CC) $(LDFLAGS) -o $@ $(OBJECTS) $(LIBS)

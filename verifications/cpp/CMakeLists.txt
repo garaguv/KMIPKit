@@ -22,6 +22,7 @@ add_executable(kmipkit-verify-cpp
     ../c/relay.c
     ../c/report.c
     ../c/settings.c
+    ../c/tls.c
     ../c/util.c
     harness.cpp
     kit.cpp
@@ -38,6 +39,7 @@ add_executable(kmipkit-verify-cpp
     checks_policy_places.cpp
     checks_envelope.cpp
     checks_data.cpp
+    checks_signing.cpp
     checks_client.cpp
 )
 
@@ -60,6 +62,7 @@ set_target_properties(kmipkit-verify-cpp PROPERTIES
 
 target_link_libraries(kmipkit-verify-cpp PRIVATE
     kmipkit::agility_cpp
+    OpenSSL::SSL
     OpenSSL::Crypto
     Threads::Threads
     $<$<PLATFORM_ID:Windows>:ws2_32>

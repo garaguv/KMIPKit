@@ -139,6 +139,7 @@ public:
     [[nodiscard]] std::string file(const std::string& name) const {
         return (path_ / name).string();
     }
+    [[nodiscard]] std::string path() const { return path_.string(); }
 
 private:
     std::filesystem::path path_;
