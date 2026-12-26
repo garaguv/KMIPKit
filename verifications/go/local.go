@@ -259,6 +259,11 @@ func forTheRun(name string, make func() pkey, what string) pkey {
 	return key
 }
 
+// localCloudKey is the RSA pair of a cloud, made here (3072 bits).
+func localCloudKey() pkey {
+	return forTheRun("cloud", func() pkey { return C.lc_rsa_gen(3072) }, "an RSA key")
+}
+
 // localRSA is the RSA key pair of the run (2048 bits).
 func localRSA() pkey {
 	return forTheRun("rsa", func() pkey { return C.lc_rsa_gen(2048) }, "an RSA key")

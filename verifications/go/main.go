@@ -218,6 +218,9 @@ func runVerification() (int, error) {
 	if err != nil {
 		return 1, err
 	}
+	if _, err := secondProfile(); err != nil {
+		return 1, err
+	}
 	var documented *claims
 	if path := option("claims"); path != "" {
 		text, err := os.ReadFile(path)
@@ -295,6 +298,7 @@ func runVerification() (int, error) {
 		checksData(s)
 		checksClient(s)
 		checksSigning(s)
+		checksTransfer(s)
 		for _, of := range askedSuites() {
 			fmt.Printf("%s, %s: %s\n", of.key, c.label(), tallyOf(s.records, of, &c))
 		}

@@ -722,6 +722,37 @@ func (s *session) note(format string, values ...any) {
 	s.notes = append(s.notes, fmt.Sprintf(format, values...))
 }
 
+// destroyAll destroys objects, the last one made first. left are those that
+// could not be: with the connection lost, also the ones before.
+func destroyAll(client *kmipkit.Client, created []string) (left []string, lost bool) {
+	reason := kmipkit.Structure(kmipkit.TagRevocationReason,
+		kmipkit.Enumeration(kmipkit.TagRevocationReasonCode, kmipkit.RevocationReasonCodeCessationOfOperation))
+	for i := len(created) - 1; i >= 0; i-- {
+		id := kmipkit.TextID(created[i])
+		// Only an active object needs revoking; the result does not matter.
+		_, _ = client.Revoke(ctx, &kmipkit.RevokeRequest{UniqueIdentifier: id, RevocationReason: reason})
+		destroy := &kmipkit.DestroyRequest{UniqueIdentifier: id}
+		_, err := client.Destroy(ctx, destroy)
+		if err != nil && failure(err).Kind == kmipkit.StatusServer {
+			// An archived object is not destroyed until it is recovered.
+			if _, refused := client.Recover(ctx, &kmipkit.RecoverRequest{UniqueIdentifier: id}); refused == nil {
+				_, err = client.Destroy(ctx, destroy)
+			}
+		}
+		if err != nil && failure(err).Kind == kmipkit.StatusServer {
+			// Destroyed already, with its key pair or by the check, or
+			// refused and still there. Some servers still answer for the
+			// record of what they destroyed.
+			if failure(err).ResultReason != kmipkit.ResultReasonItemNotFound && exists(client, created[i]) {
+				left = append(left, created[i])
+			}
+		} else if err != nil {
+			return append(left, created[:i+1]...), true
+		}
+	}
+	return left, false
+}
+
 // cleanUp destroys the objects of the check that just ended, whatever state
 // they are in.
 func (s *session) cleanUp() {
@@ -739,33 +770,12 @@ func (s *session) cleanUp() {
 		}
 		s.client = client
 	}
-	reason := kmipkit.Structure(kmipkit.TagRevocationReason,
-		kmipkit.Enumeration(kmipkit.TagRevocationReasonCode, kmipkit.RevocationReasonCodeCessationOfOperation))
-	for i := len(created) - 1; i >= 0; i-- {
-		id := kmipkit.TextID(created[i])
-		// Only an active object needs revoking; the result does not matter.
-		_, _ = s.client.Revoke(ctx, &kmipkit.RevokeRequest{UniqueIdentifier: id, RevocationReason: reason})
-		destroy := &kmipkit.DestroyRequest{UniqueIdentifier: id}
-		_, err := s.client.Destroy(ctx, destroy)
-		if err != nil && failure(err).Kind == kmipkit.StatusServer {
-			// An archived object is not destroyed until it is recovered.
-			if _, refused := s.client.Recover(ctx, &kmipkit.RecoverRequest{UniqueIdentifier: id}); refused == nil {
-				_, err = s.client.Destroy(ctx, destroy)
-			}
-		}
-		if err != nil && failure(err).Kind == kmipkit.StatusServer {
-			// Destroyed already, with its key pair or by the check, or
-			// refused and still there. Some servers still answer for the
-			// record of what they destroyed.
-			if failure(err).ResultReason != kmipkit.ResultReasonItemNotFound && exists(s.client, created[i]) {
-				s.leftBehind = append(s.leftBehind, created[i])
-			}
-		} else if err != nil {
-			// Nor were the ones before it destroyed.
-			s.leftBehind = append(append(s.leftBehind, created[:i+1]...), system...)
-			s.dropClient()
-			return
-		}
+	left, lost := destroyAll(s.client, created)
+	s.leftBehind = append(s.leftBehind, left...)
+	if lost {
+		s.leftBehind = append(s.leftBehind, system...)
+		s.dropClient()
+		return
 	}
 	// The last one made first: a user before its credential.
 	for i := len(system) - 1; i >= 0; i-- {

@@ -11,7 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -401,28 +400,3 @@ func TestCommonEnvelopeLimits(t *testing.T) {
 	expect(t, newEnvelope(t, "a-key").Key() == "a-key", "the key")
 }
 
-func TestCommonTransferOfAKey(t *testing.T) {
-	from, to := commonOptions(t), commonOptions(t)
-	if os.Getenv("KMIP_HOST") == "" {
-		var ports [2]uint16
-		answer := server.ask(t, "transfer register")
-		if _, err := fmt.Sscanf(answer, "transfer %d %d", &ports[0], &ports[1]); err != nil {
-			t.Fatal(answer)
-		}
-		from.Port, to.Port = ports[0], ports[1]
-	}
-	source, target := commonConnect(t, from), commonConnect(t, to)
-	key := commonKey(t, source)
-	report := must(kmipkit.Transfer(source, target, "here", filepath.Join(t.TempDir(), "journal"),
-		&kmipkit.TransferOptions{Only: []string{key}, AllowClearMaterial: true, RegisterOnly: true}))
-	if !report.Complete || len(report.Objects) != 1 || report.Objects[0].TargetID == "" {
-		t.Fatal(report.Text)
-	}
-	moved := report.Objects[0].TargetID
-	commonRetire(t, target, moved)
-	bytesOf := func(client *kmipkit.Client, id string) []byte {
-		object := must(client.Get(t.Context(), kmipkit.NewGetRequest(kmipkit.TextID(id)))).Object
-		return must(kmipkit.ObjectKeyBytes(object, client.Version()))
-	}
-	expect(t, bytes.Equal(bytesOf(source, key), bytesOf(target, moved)), "other bytes")
-}

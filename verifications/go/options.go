@@ -372,15 +372,20 @@ func optionList(name string) ([]string, bool) {
 
 // serverProfile is the profile in the file --profile names, at the newest
 // version it lists; nil if the option is not set. Read once.
-var serverProfile = sync.OnceValues(func() (*kmipkit.Profile, error) {
-	path := option("profile")
+var serverProfile = sync.OnceValues(func() (*kmipkit.Profile, error) { return readProfile("profile") })
+
+// secondProfile is that of the second server, of --to-profile.
+var secondProfile = sync.OnceValues(func() (*kmipkit.Profile, error) { return readProfile("to-profile") })
+
+func readProfile(name string) (*kmipkit.Profile, error) {
+	path := option(name)
 	if path == "" {
 		return nil, nil
 	}
 	if err := kmipkit.LoadProfileFile(path); err != nil {
 		// Without the prefix that says the error is the library's: this one
 		// is about the option.
-		return nil, fmt.Errorf("--profile %s: %s", path, strings.TrimPrefix(failure(err).Message, "KMIPKit: "))
+		return nil, fmt.Errorf("--%s %s: %s", name, path, strings.TrimPrefix(failure(err).Message, "KMIPKit: "))
 	}
 	// The package does not say which profile the file was, nor its versions.
 	// Every version it lists is now among those of the library: the file is
@@ -394,10 +399,10 @@ var serverProfile = sync.OnceValues(func() (*kmipkit.Profile, error) {
 		}
 	}
 	if newest == nil {
-		return nil, fmt.Errorf("--profile %s: it lists no version", path)
+		return nil, fmt.Errorf("--%s %s: it lists no version", name, path)
 	}
 	return newest, nil
-})
+}
 
 // productVersion is the numbers of the version of a product, to compare it:
 // "8.50.0" is 8, 50 and 0.

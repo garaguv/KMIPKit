@@ -136,6 +136,7 @@ verifications/go/kmipkit-verify-go \
 | `checks_data.go` | The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration | `checks/data.rs` |
 | `checks_client.go` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
 | `checks_signing.go` | A key of the server as a `crypto.Signer` and a `crypto.Decrypter`: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change | `checks/signing.rs` |
+| `checks_transfer.go` | Keys that go to another place: wrapped for a cloud, and moved to a second server | `checks/transfer.rs` |
 
 A check is a function `func(s *session) bool` given to `s.check`. A step
 that fails records why and returns false, and the check returns false in
