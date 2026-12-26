@@ -183,6 +183,17 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
     assert servers.stored() == 0
 
 
+def test_a_list_can_be_used_after_an_attribute_was_refused(client: Client) -> None:
+    """C fails a list that was refused something. Here the program was told by
+    the exception, and what is sent is a copy, which was refused nothing."""
+    attributes = aes_attributes("refused")
+    with pytest.raises(ValueError, match="not a tag"):
+        attributes.add_text(0x12, "a")
+    attributes.add_text(Tag.OBJECT_GROUP, "payments")
+    created = client.create(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes)
+    client.destroy(unique_identifier=created.unique_identifier)
+
+
 def test_kmip_3_0_over_https_in_json(servers: Servers) -> None:
     settings = options(servers, port=servers.https_port, https=True, encoding=Encoding.JSON)
     with Client(settings) as client:
