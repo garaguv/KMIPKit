@@ -710,6 +710,54 @@ const kms = {
 const store = new Store(Source.kmip(kms, ['payments']));
 ```
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (`ConnectionFunction`) that returns the
+`Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`,
+`Source.central` and `store.checkWith` take it (`AnyConnection` is the type of
+the three). The store calls it for each connection it opens. From 1.5.0 on; it needs `kmipkit_agility_c` 1.5.0.
+
+```ts
+import { readFile } from 'node:fs/promises';
+import { Source, Store } from 'kmipkit-agility';
+import type { ConnectionFunction } from 'kmipkit-agility';
+
+// The password that is in the file when the store connects.
+const ofNow: ConnectionFunction = async () => ({
+  options: {
+    host: 'kms.example.com',
+    caFile: 'ca.pem',
+    certificateFile: 'client.pem',
+    keyFile: 'client.key',
+    username: 'payments',
+    password: (await readFile('/run/secrets/kms-password', 'utf8')).trim(),
+  },
+});
+const store = new Store(Source.kmip(ofNow, ['payments']));
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **It runs on the event loop**, and the thread that connects waits for its
+  answer, so a loop that is busy for long makes the store wait. Two calls may
+  be in progress at once.
+- **If it throws or rejects**, or gives something else, it is as if the server
+  could not be reached: the first `guard()` fails with `UNAVAILABLE`, and later
+  `whenUnavailable` says what happens. The text of the error is in that error
+  and in the logs, so it must have no password. A central server is never told
+  it.
+- **It has to answer.** The store waits for it, and so do `refresh()`,
+  `close()` and the `checkWith` that replaces it. The `timeoutMs` of the
+  connection does not count it: give a limit to what it waits for. Once
+  `close()` began it is not called any more.
+- **It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()`
+  and `close()` fail with `ERR_KMIP_REENTRANT`.
+- The copies the library makes of a password are wiped. A text of JavaScript
+  cannot be ([secrets](../secrets.md)).
+
 A folder, changed while the program runs
 ([`store.ts`](../../bindings/node-agility/examples/store.ts)):
 

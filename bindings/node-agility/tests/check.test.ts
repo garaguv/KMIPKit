@@ -160,6 +160,43 @@ test('a central server asks the programs, and so does its state folder', async (
       error: 'could not connect, or the connection was lost',
     });
   }
+  // A function gives the connection of each check: the host, and whether there is one.
+  const secret = 'hunter2';
+  const turns = [
+    () => connection(server, 1),
+    () => connection(server, server.tls),
+    () => {
+      throw new Error(secret);
+    },
+  ];
+  let running = 0;
+  let ended = 0;
+  await store.checkWith('gone', async () => {
+    const turn = turns.shift();
+    if (turn !== undefined) return turn();
+    running += 1;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    ended += 1;
+    return connection(server, server.tls);
+  });
+  for (const error of [
+    'could not connect, or the connection was lost',
+    null,
+    // Not what the program says of it: that is its own.
+    "the connection's settings are not valid",
+  ]) {
+    const [answer] = await central.check(ASKED, 'client', 10_000);
+    assert.equal(answer?.outcome.state, 'checked');
+    assert.equal(answer.outcome.connections[1]?.error, error);
+    assert.ok(!JSON.stringify(answer).includes(secret));
+  }
+  // Replaced while it runs: that waits, and it is called no more.
+  await central.check(ASKED, 'client', 100);
+  await until(() => running === 1);
+  assert.equal(ended, 0);
+  await store.checkWith('gone', connection(server, 1));
+  assert.deepEqual([running, ended], [1, 1]);
+
   assert.deepEqual(await central.check(ASKED, 'nobody', 0), []);
   // More than an hour is an hour.
   assert.deepEqual(await central.check(ASKED, 'nobody', 60 * 86_400_000), []);
