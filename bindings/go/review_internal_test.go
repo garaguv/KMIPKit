@@ -149,7 +149,15 @@ func TestACancelledCallSaysWhetherItWasSent(t *testing.T) {
 	says(err, true, context.Canceled)
 
 	// A client taken from the pool says it as its pool.
-	client, err := pool.Acquire(context.Background())
+	again := answersLater{make(chan struct{}, 1), make(chan struct{})}
+	other, err := AsyncPoolOver(again, Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	defer close(again.answer)
+	other.cancelledError = true
+	client, err := other.Acquire(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +167,7 @@ func TestACancelledCallSaysWhetherItWasSent(t *testing.T) {
 		_, err := client.Exchange(during, message, nil)
 		sent <- err
 	}()
-	<-transport.asked
+	<-again.asked
 	end()
 	says(<-sent, false, context.Canceled)
 }
