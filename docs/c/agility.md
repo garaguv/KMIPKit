@@ -892,6 +892,10 @@ connection it opens, and so does each check of
 `kmip_agility_store_check_with`. From 1.5.0 on.
 
 ```c
+/* The program's own; erase is explicit_bzero, or SecureZeroMemory on Windows. */
+bool vault_read(void *vault, const char *name, char *text, size_t len);
+void erase(void *memory, size_t len);
+
 static void from_the_vault(void *user, kmip_agility_connecting *connecting)
 {
     char password[128];
@@ -909,12 +913,15 @@ static void from_the_vault(void *user, kmip_agility_connecting *connecting)
     kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
     connection.options = &kms;
     kmip_agility_connecting_use(connecting, &connection, NULL); /* copied here */
-    explicit_bzero(password, sizeof password);
+    erase(password, sizeof password);
 }
+```
 
+```c
+void *vault = NULL; /* what vault_read takes */
 kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
 connection.connect = from_the_vault;
-connection.connect_user = &vault;
+connection.connect_user = vault;
 ```
 
 - **It is not called when the source is made**, but by the first guard, and
