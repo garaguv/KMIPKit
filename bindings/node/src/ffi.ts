@@ -3292,6 +3292,7 @@ export interface Functions {
   kmip_send(client: Memory, operation: number, request: Memory, response: Memory, error: Memory): number;
   kmip_send_with(client: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
+  kmip_from_poll(polled: Memory, operation: number, response: Memory, error: Memory): number;
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_request_preview(client: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
@@ -3483,6 +3484,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_vendor_tag_at: '1.4.0',
   kmip_vendor_value_count: '1.4.0',
   kmip_vendor_value_at: '1.4.0',
+  kmip_from_poll: '1.4.0',
   kmip_send_operation: '1.4.0',
   kmip_batch_set_any_order: '1.4.0',
   kmip_batch_add_operation: '1.4.0',

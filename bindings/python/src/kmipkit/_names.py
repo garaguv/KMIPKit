@@ -524,6 +524,7 @@ NAMES: dict[str, str] = {
     "kmip_extension_information.extension_parent_structure_tag": "kmipkit.structures.ExtensionInformation.extension_parent_structure_tag",
     "kmip_extension_information.extension_tag": "kmipkit.structures.ExtensionInformation.extension_tag",
     "kmip_extension_information.extension_type": "kmipkit.structures.ExtensionInformation.extension_type",
+    "kmip_from_poll": "Response.from_poll",
     "kmip_get": "Client.get",
     "kmip_get_attribute_list": "Client.get_attribute_list",
     "kmip_get_attributes": "Client.get_attributes",

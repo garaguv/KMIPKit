@@ -129,6 +129,15 @@ item of its type, so the C library has no function more.
 - `crates/kmipkit-ffi/tests/attributes.txt` is to them what `types.txt` is to
   the structures.
 
+### 7. The answer of *Poll*
+
+It is the response of another operation, which only the program knows, so the
+library gave its fields as items. `kmip_from_poll` takes them and the number of
+that operation, and fills its response structure, as `kmip_type_from_item` does
+with a type; the version is not said, for the same reason. In the languages it
+belongs to the response that is read (`CreateResponse.from_poll(polled)`), and
+in Go to the answer (`polled.Into(&created)`), as `SendWith` takes a response there.
+
 ## Consequences
 
 - A structure or a field added to Rust is in the eight languages when the

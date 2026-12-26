@@ -62,6 +62,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `CreateResponse.FromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/csharp/operations/poll.md](../../docs/csharp/operations/poll.md#basic-example)).
 - `Client.SendOperation`, `AsyncPool.SendOperationAsync` and
   `Batch.AddOperation`: an operation of a vendor (`0x80000000` to `0x8FFFFFFF`)
   by its number and the fields of its payload

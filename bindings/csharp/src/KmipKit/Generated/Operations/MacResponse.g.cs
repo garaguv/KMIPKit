@@ -67,6 +67,15 @@ public sealed class MacResponse : Response, IEquatable<MacResponse>
         CorrelationValue = correlationValue;
     }
 
+    /// <summary>
+    /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+    /// </summary>
+    /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <returns>The response the server would have given at once.</returns>
+    /// <exception cref="KmipException">It is the answer of another operation.</exception>
+    public static unsafe MacResponse FromPoll(PollResponse polled) =>
+        FromPoll(polled, Spec.Operation.Mac, (nuint)sizeof(NativeStruct), Read);
+
     internal static unsafe MacResponse Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

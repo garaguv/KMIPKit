@@ -45,15 +45,8 @@ static string CreateLater(Client client)
         {
             PollResponse done = client.Poll(new PollRequest()
                 .WithAsynchronousCorrelationValue(correlation));
-            // The fields are those of the answer to Create.
-            foreach (Item field in done.Fields ?? [])
-            {
-                if (field.Tag == Tag.UniqueIdentifier)
-                {
-                    return field.TextValue!;
-                }
-            }
-            throw new InvalidOperationException("the answer has no identifier");
+            // The answer is that of Create.
+            return CreateResponse.FromPoll(done).UniqueIdentifier!.Text!;
         }
         catch (KmipException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -62,6 +55,9 @@ static string CreateLater(Client client)
     }
 }
 ```
+
+`FromPoll`, which every response has (from 1.4.0 on), reads the answer as
+that of the operation polled. `done.Fields` has the same, as items.
 
 ## Advanced example
 

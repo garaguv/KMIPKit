@@ -894,7 +894,8 @@ fn generate_operations_hpp(
          namespace kmipkit {{\n\n\
          /// Maps a KMIP request struct to its response struct and `spec::Operation`.\n\
          template <typename Request>\n\
-         struct OperationTraits;\n"
+         struct OperationTraits;\n\n\
+         struct PollResponse;\n"
     );
 
     let op_names = operation_names(operations, spec)?;
@@ -972,6 +973,14 @@ fn write_payload_struct(
              \x20   ResponseInfo info{};\n",
         );
     }
+    if is_response && op_pascal != "Poll" {
+        let _ = writeln!(
+            out,
+            "\n    /// The answer of a *Poll*, read as this response: that of the operation polled.\n\
+             \x20   /// Throws `InvalidArgumentError` if it is of another operation.\n\
+             \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled);"
+        );
+    }
     let _ = writeln!(
         out,
         "\n    static constexpr spec::Operation operation = spec::Operation::{op_pascal};\n\n\
@@ -1044,7 +1053,8 @@ fn generate_operations_cpp(
          #include \"kmipkit/batch.hpp\"\n\
          #include \"kmipkit/client.hpp\"\n\
          #include \"detail/arena.hpp\"\n\
-         #include \"detail/convert.hpp\"\n\n\
+         #include \"detail/convert.hpp\"\n\
+         #include \"detail/look_up.hpp\"\n\n\
          #include \"kmipkit.h\"\n\n\
          namespace kmipkit {{\n"
     );
@@ -1114,7 +1124,31 @@ fn generate_operations_cpp(
         }
         out.push_str("    return out;\n}\n");
     }
-    out.push_str("\n} // namespace detail\n");
+    out.push_str(
+        "\n/// The answer of a *Poll*, read as the response `C` of `operation`.\n\
+         template <typename C>\n\
+         auto from_poll(const PollResponse& polled, std::uint32_t operation) {\n\
+         \x20   Arena arena;\n\
+         \x20   kmip_poll_response given{};\n\
+         \x20   given.size = sizeof(given);\n\
+         \x20   given.fields = arena.items(polled.fields);\n\
+         \x20   given.extensions = arena.items(polled.info.extensions);\n\
+         \x20   given.unread_attributes = arena.items(polled.info.unread_attributes);\n\
+         \x20   C response{};\n\
+         \x20   response.size = sizeof(response);\n\
+         \x20   const ResponseGuard guard(&response);\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   const kmip_status status = KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);\n\
+         \x20   if (status != KMIP_STATUS_OK) {\n\
+         \x20       throw_error(status, error);\n\
+         \x20   }\n\
+         \x20   auto read = from_c(response);\n\
+         \x20   read.info.raw_ttlv = polled.info.raw_ttlv;\n\
+         \x20   read.info.raw_json = polled.info.raw_json;\n\
+         \x20   read.info.raw_xml = polled.info.raw_xml;\n\
+         \x20   return read;\n\
+         }\n\n} // namespace detail\n",
+    );
 
     // wipe() + Client + AsyncPool + Batch + template specializations
     for operation in operations {
@@ -1134,6 +1168,16 @@ fn generate_operations_cpp(
         let _ = writeln!(out, "\nvoid {res_name}::wipe() noexcept {{");
         write_wipe_body(&mut out, &res_fields, true);
         out.push_str("}\n");
+
+        if snake != "poll" {
+            let _ = writeln!(
+                out,
+                "\n{res_name} {res_name}::from_poll(const PollResponse& polled) {{\n\
+                 \x20   return detail::from_poll<kmip_{snake}_response>(\n\
+                 \x20       polled, spec::to_raw(spec::Operation::{pascal}));\n\
+                 }}"
+            );
+        }
 
         // Client::<method>
         let _ = writeln!(

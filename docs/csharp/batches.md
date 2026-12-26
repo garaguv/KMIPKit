@@ -196,14 +196,13 @@ A KMIP server may accept a request and execute it later when the request sets an
 on a shortcut, or `batch.WithAsynchronous(...)`):
 
 ```csharp
-static IReadOnlyList<Item> CreateLater(Client client, CreateRequest request)
+static CreateResponse CreateLater(Client client, CreateRequest request)
 {
     var call = new Call().WithAsynchronous(AsynchronousIndicator.Optional);
     byte[] correlation;
     try
     {
-        CreateResponse now = client.Send(request, call);     // server answered immediately
-        return [Item.Text(Tag.UniqueIdentifier, now.UniqueIdentifier!.Text!)];
+        return client.Send(request, call);                   // server answered immediately
     }
     catch (KmipServerException pending) when (pending.Kind == ErrorKind.Pending)
     {
@@ -215,8 +214,9 @@ static IReadOnlyList<Item> CreateLater(Client client, CreateRequest request)
         Thread.Sleep(1000);
         try
         {
-            return client.Poll(new PollRequest()
-                .WithAsynchronousCorrelationValue(correlation)).Fields ?? [];
+            // The answer to Poll is that of the operation polled.
+            return CreateResponse.FromPoll(client.Poll(new PollRequest()
+                .WithAsynchronousCorrelationValue(correlation)));
         }
         catch (KmipServerException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -232,7 +232,8 @@ static IReadOnlyList<Item> CreateLater(Client client, CreateRequest request)
 | `Optional` | May reply *Operation Pending*: throws `KmipServerException` with `Kind == ErrorKind.Pending` and `CorrelationValue` populated. |
 | `Mandatory` | Must execute asynchronously. |
 
-With the correlation value: `client.Poll(...)` retrieves the result,
+With the correlation value: `client.Poll(...)` retrieves the result, which
+`FromPoll` of the response of the operation reads (from 1.4.0 on),
 `client.Cancel(...)` requests cancellation, and from KMIP 2.1 onward
 `client.Process(...)` prompts execution and
 `client.QueryAsynchronousRequests(...)` lists pending requests.

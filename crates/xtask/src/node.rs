@@ -726,6 +726,8 @@ const BUILT: &[&str] = &[
 fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
+        // `fromPoll` is of each response, which have no class in common here.
+        .filter(|(c, _)| *c != "kmip_from_poll")
         .map(|(c, python)| (c.clone(), node_name(c, python)))
         // Which Python has in asyncio, not in the package.
         .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])
@@ -1193,7 +1195,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
             tables.extend(enumeration_of(field).map(String::from));
         }
         request_class(&mut body, operation)?;
-        response_class(&mut body, variant, &operation.snake, &operation.response)?;
+        response_class(&mut body, operation)?;
         let _ = writeln!(
             requests,
             "  [Operation.{}, {variant}Request],",
@@ -1236,6 +1238,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
         out,
         "}} from './constants.ts';\n\
          import type {{ Answer, Call, DataSource, Identifier, Sent }} from './core.ts';\n\
+         import {{ responseFromPoll }} from './convert.ts';\n\
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type {{ Item }} from './item.ts';\n\
@@ -1315,7 +1318,8 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     Ok(())
 }
 
-fn response_class(out: &mut String, v: &str, snake: &str, payload: &Payload) -> Result<(), String> {
+fn response_class(out: &mut String, operation: &Operation) -> Result<(), String> {
+    let (v, snake, payload) = (&operation.variant, &operation.snake, &operation.response);
     comment(out, "", &payload.docs);
     let _ = writeln!(
         out,
@@ -1323,7 +1327,17 @@ fn response_class(out: &mut String, v: &str, snake: &str, payload: &Payload) -> 
          static override readonly SPECIFICATION = {{"
     );
     specification(out, snake, "response", payload);
-    let _ = writeln!(out, "  }} as const;\n}}\nexport interface {v}Response {{");
+    out.push_str("  } as const;\n");
+    if snake != "poll" {
+        let _ = writeln!(
+            out,
+            "\n  /** The answer of a *Poll*, read as this response: that of the operation polled. */\n  \
+             static fromPoll(polled: PollResponse): {v}Response {{\n    \
+             return responseFromPoll({v}Response, Operation.{}, polled);\n  }}",
+            operation.member
+        );
+    }
+    let _ = writeln!(out, "}}\nexport interface {v}Response {{");
     members(out, payload, true)?;
     out.push_str("}\n\n");
     Ok(())

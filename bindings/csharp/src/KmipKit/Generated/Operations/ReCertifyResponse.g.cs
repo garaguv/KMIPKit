@@ -46,6 +46,15 @@ public sealed class ReCertifyResponse : Response, IEquatable<ReCertifyResponse>
         UniqueIdentifier = uniqueIdentifier;
     }
 
+    /// <summary>
+    /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+    /// </summary>
+    /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <returns>The response the server would have given at once.</returns>
+    /// <exception cref="KmipException">It is the answer of another operation.</exception>
+    public static unsafe ReCertifyResponse FromPoll(PollResponse polled) =>
+        FromPoll(polled, Spec.Operation.ReCertify, (nuint)sizeof(NativeStruct), Read);
+
     internal static unsafe ReCertifyResponse Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

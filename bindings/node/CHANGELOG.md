@@ -9,6 +9,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/node/operations/poll.md](../../docs/node/operations/poll.md#basic-example)).
 - `Client.sendOperation`, `AsyncPool.sendOperation` and `Batch.addOperation`:
   an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
   fields of its payload

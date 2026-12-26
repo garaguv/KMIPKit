@@ -59,6 +59,9 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `CreateResponse.from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/python/operations/poll.md](../../docs/python/operations/poll.md#basic-example)).
 - `Client.send_operation`, `AsyncPool.send_operation` and
   `Batch.add_operation`: an operation of a vendor (`0x80000000` to
   `0x8FFFFFFF`) by its number and the fields of its payload

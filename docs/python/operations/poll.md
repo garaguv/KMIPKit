@@ -27,7 +27,8 @@ ready.
 import time
 
 from kmipkit import Call, Pending
-from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm, Tag
+from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm
+from kmipkit.operations import CreateKeyPairResponse
 
 try:
     later = Call(asynchronous=AsynchronousIndicator.MANDATORY)
@@ -40,12 +41,12 @@ except Pending as pending:
             break
         except Pending:
             print("not yet")
-    for field in done.fields or ():
-        if field.tag == Tag.PRIVATE_KEY_UNIQUE_IDENTIFIER:
-            print("private key:", field.get_text())
+    pair = CreateKeyPairResponse.from_poll(done)
+    print("private key:", pair.private_key_unique_identifier)
 ```
 
-`done.fields` has what the operation would have returned.
+`from_poll`, which every response has (from 1.4.0 on), reads the answer as
+that of the operation polled. `done.fields` has the same, as items.
 
 ## Advanced example
 
@@ -55,18 +56,18 @@ the server with questions, and when the time is up the request is cancelled.
 ```python
 import time
 
-from kmipkit import Call, Item, Pending
-from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm, Tag
+from kmipkit import Call, Pending
+from kmipkit.constants import AsynchronousIndicator, CryptographicAlgorithm
+from kmipkit.operations import CreateKeyPairResponse, PollResponse
 
 
-def wait(correlation_value: bytes, limit: float) -> tuple[Item, ...]:
-    """The fields of the answer, or TimeoutError when `limit` seconds pass."""
+def wait(correlation_value: bytes, limit: float) -> PollResponse:
+    """The answer, or TimeoutError when `limit` seconds pass."""
     deadline = time.monotonic() + limit
     pause = 0.5
     while True:
         try:
-            done = client.poll(asynchronous_correlation_value=correlation_value)
-            return done.fields or ()
+            return client.poll(asynchronous_correlation_value=correlation_value)
         except Pending:
             remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -81,9 +82,8 @@ try:
     pair = client.create_key_pair(CryptographicAlgorithm.RSA, 4096, call=later)
     print("at once:", pair.private_key_unique_identifier)
 except Pending as pending:
-    for field in wait(pending.correlation_value, limit=60):
-        if field.tag == Tag.PRIVATE_KEY_UNIQUE_IDENTIFIER:
-            print("private key:", field.get_text())
+    pair = CreateKeyPairResponse.from_poll(wait(pending.correlation_value, limit=60))
+    print("private key:", pair.private_key_unique_identifier)
 ```
 
 If the operation failed, *Poll* raises its `ServerError`. The server may

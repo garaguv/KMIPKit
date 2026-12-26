@@ -72,6 +72,17 @@ public record ExportResponse(
         unreadAttributes = Show.list(unreadAttributes);
     }
 
+    /**
+     * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     */
+    public static ExportResponse fromPoll(PollResponse polled) {
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.EXPORT, LAYOUT, ExportResponse::read);
+    }
+
     /** Reads the C structure the library filled. */
     static ExportResponse read(MemorySegment structure) {
         return new ExportResponse(

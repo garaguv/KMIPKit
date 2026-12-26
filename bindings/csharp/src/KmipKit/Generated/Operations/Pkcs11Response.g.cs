@@ -84,6 +84,15 @@ public sealed class Pkcs11Response : Response, IEquatable<Pkcs11Response>
         ReturnCode = returnCode;
     }
 
+    /// <summary>
+    /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+    /// </summary>
+    /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <returns>The response the server would have given at once.</returns>
+    /// <exception cref="KmipException">It is the answer of another operation.</exception>
+    public static unsafe Pkcs11Response FromPoll(PollResponse polled) =>
+        FromPoll(polled, Spec.Operation.Pkcs11, (nuint)sizeof(NativeStruct), Read);
+
     internal static unsafe Pkcs11Response Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

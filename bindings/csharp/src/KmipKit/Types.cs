@@ -632,6 +632,36 @@ public abstract class Response
     private protected readonly byte[]? _rawJson;
     private protected readonly byte[]? _rawXml;
 
+    /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>.</summary>
+    private protected static unsafe T FromPoll<T>(PollResponse polled, uint operation, nuint size, Func<nint, T> read)
+        where T : Response
+    {
+        ArgumentNullException.ThrowIfNull(polled);
+        Library.Require("kmip_from_poll", "kmipkit_c 1.4.0");
+        using var arena = new MarshalArena();
+        nuint given = (nuint)sizeof(PollResponse.NativeStruct);
+        var c = (PollResponse.NativeStruct*)arena.Alloc(given);
+        c->Size = given;
+        polled.Write(arena, (nint)c);
+        c->UnreadAttributes = arena.WriteItems(polled.UnreadAttributes);
+        c->RawTtlv = arena.WriteBytes(polled._rawTtlv);
+        c->RawJson = arena.WriteBytes(polled._rawJson);
+        c->RawXml = arena.WriteBytes(polled._rawXml);
+        nint response = arena.Alloc(size);
+        *(nuint*)response = size;
+        nint error = arena.AllocPointer();
+        uint status = Native.kmip_from_poll((nint)c, operation, response, error);
+        try
+        {
+            KmipException.Check(status, error);
+            return read(response);
+        }
+        finally
+        {
+            Native.kmip_response_free(response);
+        }
+    }
+
     protected Response(
         byte[]? rawTtlv,
         byte[]? rawJson,

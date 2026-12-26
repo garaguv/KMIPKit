@@ -1486,6 +1486,21 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
     }
     out.push_str("    }\n\n");
 
+    if operation.snake != "poll" {
+        let _ = writeln!(
+            out,
+            "    /// <summary>\n\
+             \x20   /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.\n\
+             \x20   /// </summary>\n\
+             \x20   /// <param name=\"polled\">The answer, from <c>Client.Poll</c>.</param>\n\
+             \x20   /// <returns>The response the server would have given at once.</returns>\n\
+             \x20   /// <exception cref=\"KmipException\">It is the answer of another operation.</exception>\n\
+             \x20   public static unsafe {class} FromPoll(PollResponse polled) =>\n\
+             \x20       FromPoll(polled, Spec.Operation.{}, (nuint)sizeof(NativeStruct), Read);\n",
+            upper_camel(&operation.snake),
+        );
+    }
+
     // Read from native struct.
     let _ = writeln!(
         out,

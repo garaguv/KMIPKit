@@ -72,6 +72,9 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `PollResponse.Into(&response)`: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/go/operations/poll.md](../../docs/go/operations/poll.md#basic-example)).
 - `Client.SendOperation`, `AsyncPool.SendOperation`, `AsyncPool.GoOperation`
   and `Batch.AddOperation`: an operation of a vendor (`0x80000000` to
   `0x8FFFFFFF`) by its number and the fields of its payload

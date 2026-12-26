@@ -56,6 +56,10 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_create_from_poll` and its like for each operation: the answer of *Poll*,
+  read as the response structure of the operation polled. They call
+  `kmip_from_poll`, by number
+  ([docs/c/operations/poll.md](../../docs/c/operations/poll.md#basic-example)).
 - `kmip_send_operation`, `kmip_async_send_operation` and
   `kmip_batch_add_operation`: an operation of a vendor (`0x80000000` to
   `0x8FFFFFFF`) by its number and the fields of its payload

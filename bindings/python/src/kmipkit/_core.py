@@ -28,6 +28,7 @@ from .constants import (
 
 if TYPE_CHECKING:
     from .item import Item
+    from .operations import PollResponse
 
 #: Bytes given to the library: any of the three forms, copied once into C and
 #: erased there after the call.
@@ -390,6 +391,15 @@ class Response:
     raw_xml: bytes | None = field(default=None, repr=False)
     extensions: tuple[Item, ...] = field(default=(), repr=False)
     unread_attributes: tuple[Item, ...] = field(default=(), repr=False)
+
+    @classmethod
+    def from_poll(cls: type[_R], polled: PollResponse) -> _R:
+        """The answer of a *Poll*, read as this response: that of the operation
+        polled, as in `CreateResponse.from_poll(client.poll(...))`. Raises
+        `InvalidArgument` if it is the answer of another operation."""
+        from . import _convert
+
+        return _convert.response_from_poll(cls, polled)
 
 
 @dataclass(frozen=True)

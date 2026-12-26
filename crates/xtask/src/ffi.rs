@@ -1159,6 +1159,8 @@ fn operations_header(
     );
     c_types(&mut out, types)?;
     out.push_str(&attributes::c(attributes));
+    let mut from_poll =
+        String::from("\n/* ---- The answer of Poll, as that of the operation polled ---- */\n");
     for operation in operations {
         let mut constant = None;
         for entry in table.entries.values() {
@@ -1213,7 +1215,21 @@ fn operations_header(
              return kmip_batch_get(results, receipt, {constant}, response, error);\n}}\n",
             v = operation.variant,
         );
+        if snake == "poll" {
+            continue;
+        }
+        let _ = write!(
+            from_poll,
+            "\n/** The answer of a *Poll*, read as the response of the *{v}* polled\n \
+             * (`kmip_from_poll`). */\n\
+             static inline kmip_status kmip_{snake}_from_poll(const kmip_poll_response *polled,\n    \
+             kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
+             return kmip_from_poll(polled, {constant}, response, error);\n}}\n",
+            v = operation.variant,
+        );
     }
+    out.push_str(&from_poll);
+    out.push('\n');
     out.push_str(
         "#ifdef __cplusplus\n}\n#endif\n\n#pragma pop_macro(\"interface\")\n\n\
          #endif /* KMIPKIT_OPERATIONS_H */\n",

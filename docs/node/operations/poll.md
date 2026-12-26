@@ -27,10 +27,10 @@ ready.
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
   AsynchronousIndicator,
+  CreateKeyPairResponse,
   CryptographicAlgorithm,
   Pending,
   PollResponse,
-  Tag,
 } from 'kmipkit';
 
 async function whenReady(correlationValue: Buffer): Promise<PollResponse> {
@@ -52,14 +52,13 @@ try {
 } catch (pending) {
   if (!(pending instanceof Pending)) throw pending;
   const done = await whenReady(pending.correlationValue);
-  const made = done.fields?.find(
-    (field) => field.tag === Tag.PRIVATE_KEY_UNIQUE_IDENTIFIER,
-  );
-  console.log('private key:', made?.getText());
+  const pair = CreateKeyPairResponse.fromPoll(done);
+  console.log('private key:', pair.privateKeyUniqueIdentifier);
 }
 ```
 
-`done.fields` has what the operation would have returned.
+`fromPoll`, which every response has (from 1.4.0 on), reads the answer as
+that of the operation polled. `done.fields` has the same, as items.
 
 ## Advanced example
 
@@ -70,24 +69,18 @@ the server with questions, and when the time is up the request is cancelled.
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
   AsynchronousIndicator,
+  CreateKeyPairResponse,
   CryptographicAlgorithm,
-  Item,
   Pending,
-  Tag,
+  PollResponse,
 } from 'kmipkit';
 
-/** The fields of the answer, or an error when `limitMs` pass. */
-async function wait(
-  correlationValue: Buffer,
-  limitMs: number,
-): Promise<readonly Item[]> {
+/** The answer, or an error when `limitMs` pass. */
+async function wait(correlationValue: Buffer, limitMs: number): Promise<PollResponse> {
   const deadline = performance.now() + limitMs;
   for (let pause = 500; ; pause = Math.min(pause * 2, 10_000)) {
     try {
-      const done = await client.poll({
-        asynchronousCorrelationValue: correlationValue,
-      });
-      return done.fields ?? [];
+      return await client.poll({ asynchronousCorrelationValue: correlationValue });
     } catch (error) {
       if (!(error instanceof Pending)) throw error;
     }
@@ -107,9 +100,10 @@ try {
   console.log('at once:', pair.privateKeyUniqueIdentifier);
 } catch (pending) {
   if (!(pending instanceof Pending)) throw pending;
-  const fields = await wait(pending.correlationValue, 60_000);
-  const made = fields.find((field) => field.tag === Tag.PRIVATE_KEY_UNIQUE_IDENTIFIER);
-  console.log('private key:', made?.getText());
+  const pair = CreateKeyPairResponse.fromPoll(
+    await wait(pending.correlationValue, 60_000),
+  );
+  console.log('private key:', pair.privateKeyUniqueIdentifier);
 }
 ```
 

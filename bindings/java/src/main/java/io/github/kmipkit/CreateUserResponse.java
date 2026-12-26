@@ -60,6 +60,17 @@ public record CreateUserResponse(
         unreadAttributes = Show.list(unreadAttributes);
     }
 
+    /**
+     * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     */
+    public static CreateUserResponse fromPoll(PollResponse polled) {
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.CREATE_USER, LAYOUT, CreateUserResponse::read);
+    }
+
     /** Reads the C structure the library filled. */
     static CreateUserResponse read(MemorySegment structure) {
         return new CreateUserResponse(

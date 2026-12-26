@@ -1034,7 +1034,8 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_async_pool_copy_tls_detail"
+        "kmip_from_poll"
+        | "kmip_async_pool_copy_tls_detail"
         | "kmip_async_pool_cancel"
         | "kmip_async_send_operation"
         | "kmip_batch_add_operation"
@@ -2377,6 +2378,9 @@ pub(crate) fn names_module(
             _ => {}
         }
     }
+
+    // Whatever reads a response calls it: it is the function of none.
+    names.remove("kmip_response_free");
 
     // The structures of KMIP, whose module is generated: the class, its
     // fields and the function that makes the item of each.

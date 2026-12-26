@@ -69,6 +69,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
+- `CreateResponse::from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
+  of the operation polled, in place of a list of items
+  ([docs/cpp/operations/poll.md](../../docs/cpp/operations/poll.md#basic-example)).
 - `Attributes` has a method for each of the 122 attributes of KMIP, to add it
   (`comment(text)`, `usage_limits(value)`...), and what reads it (`comment()`, `usage_limits()`...), with
   no tag

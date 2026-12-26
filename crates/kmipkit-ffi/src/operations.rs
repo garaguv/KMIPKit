@@ -4,16 +4,16 @@
 use std::ffi::{c_char, c_void};
 
 use kmipkit::client::{CallOptions, Settings};
-use kmipkit::protocol::operations::{Operation, Payload, Response};
+use kmipkit::protocol::operations::{Operation, Payload, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version, protocol};
 
 use crate::client::{SettingNumbers, kmip_client, kmip_header_fields};
-use crate::convert::Context;
-use crate::generated;
+use crate::convert::{Context, in_any_version};
+use crate::generated::{self, poll::kmip_poll_response};
 use crate::item::{self, kmip_item};
-use crate::memory::{self, kmip_list, kmip_owner};
+use crate::memory::{self, kmip_bytes, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_void, kmip_error, kmip_status};
 
 /// A C structure that mirrors a payload.
@@ -474,6 +474,73 @@ pub unsafe extern "C" fn kmip_send_raw(
                 answer,
             },
         )?
+    })
+}
+
+struct FromPoll {
+    polled: *const kmip_poll_response,
+    response: *mut c_void,
+}
+
+impl Visitor for FromPoll {
+    type Output = Result<(), Failure>;
+
+    fn visit<Rq, Rs>(self) -> Self::Output
+    where
+        Rq: Structure,
+        Rs: Structure,
+        Rq::Rust: Operation<Response = Rs::Rust>,
+        Rs::Rust: Response,
+    {
+        // SAFETY: the structure is the one of the operation (kmipkit.h).
+        unsafe { check_response(self.response) }?;
+        // SAFETY: a structure of the caller, which starts with its size.
+        let c = unsafe { memory::sized(self.polled) }.map_err(|failure| failure.at("polled"))?;
+        // Items are copied as they are, whatever the version.
+        let polled = c
+            .read(Context {
+                version: Version::V2_1,
+            })
+            .map_err(|failure| failure.at("polled"))?;
+        let fields = [polled.fields, polled.extensions].concat();
+        let (version, mut answer) = in_any_version(|version| {
+            Rs::Rust::decode(&fields, version).map(|answer| (version, answer))
+        })
+        .map_err(|why| Failure::detailed(&why))?;
+        // SAFETY: bytes of the caller (kmipkit.h).
+        let raw = |bytes: kmip_bytes| match unsafe { bytes.secret() } {
+            Some(message) => Raw::new(message.to_vec()),
+            None => Raw::default(),
+        };
+        answer.set_raw(RawMessages {
+            ttlv: raw(c.raw_ttlv),
+            json: raw(c.raw_json),
+            xml: raw(c.raw_xml),
+        });
+        answer.set_unread_attributes(polled.unread_attributes);
+        // SAFETY: as above.
+        unsafe { give::<Rs>(self.response, &answer, Context { version }) }
+    }
+}
+
+/// Reads the answer of a *Poll* as the response of the operation polled:
+/// `polled` is the `kmip_poll_response` that `kmip_poll` filled,
+/// `operation` the operation that was left pending (`KMIP_OPERATION_*`),
+/// and `response` its response structure, filled as if the server had
+/// answered at once and freed with `kmip_response_free`. `polled` is only
+/// read, and is freed apart. Nothing is sent. An answer that is not one of
+/// that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
+/// `kmip_<operation>_from_poll` functions of the header call this.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_from_poll(
+    polled: *const c_void,
+    operation: u32,
+    response: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let polled = polled.cast();
+        dispatch(operation, FromPoll { polled, response })?
     })
 }
 

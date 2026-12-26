@@ -2865,6 +2865,27 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_FROM_POLL =
+        Library.function("kmip_from_poll", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Reads the answer of a <em>Poll</em> as the response of the operation polled:
+     * {@code polled} is the {@code kmip_poll_response} that {@code kmip_poll} filled,
+     * {@code operation} the operation that was left pending ({@code KMIP_OPERATION_*}),
+     * and {@code response} its response structure, filled as if the server had
+     * answered at once and freed with {@code kmip_response_free}. {@code polled} is only
+     * read, and is freed apart. Nothing is sent. An answer that is not one of
+     * that operation is a {@code KMIP_STATUS_INVALID_ARGUMENT}. The typed
+     * {@code kmip_&lt;operation&gt;_from_poll} functions of the header call this.
+     */
+    static int kmip_from_poll(MemorySegment polled, int operation, MemorySegment response, MemorySegment error) {
+        try {
+            return (int) KMIP_FROM_POLL.invokeExact(polled, operation, response, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_SEND_OPERATION =
         Library.function("kmip_send_operation", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -6416,6 +6437,7 @@ final class Native {
         "kmip_send",
         "kmip_send_with",
         "kmip_send_raw",
+        "kmip_from_poll",
         "kmip_send_operation",
         "kmip_request_validate",
         "kmip_request_preview",

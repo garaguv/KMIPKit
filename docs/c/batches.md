@@ -308,14 +308,11 @@ if (status == KMIP_STATUS_PENDING) {
         error = NULL;
     }
     if (status == KMIP_STATUS_OK) {
-        /* The answer to Poll is the payload of the operation polled, as items. */
-        for (size_t i = 0; i < polled.fields.count; i++) {
-            if (kmip_item_tag(polled.fields.items[i]) == KMIP_TAG_UNIQUE_IDENTIFIER) {
-                char *made = kmip_item_copy_text(polled.fields.items[i]);
-                printf("created %s\n", made);
-                kmip_string_free(made);
-            }
-        }
+        /* The answer to Poll is that of the operation polled. */
+        status = kmip_create_from_poll(&polled, &created, &error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        printf("created %s\n", created.unique_identifier.text);
     }
     kmip_response_free(&polled);
     kmip_error_free(pending);
@@ -342,9 +339,11 @@ asks the server to stop and, from KMIP 2.1, `kmip_process` asks it to
 start without waiting and `kmip_query_asynchronous_requests` lists what is
 pending.
 
-`kmip_poll_response` has the fields of the answer as items
-(`fields`), not as the response structure of the operation polled: the
-header has no function that turns one into the other.
+`kmip_poll_response` has the fields of the answer as items (`fields`).
+`kmip_<operation>_from_poll` (from 1.4.0 on) reads them as the response
+structure of the operation polled, which is freed as always, with
+`kmip_response_free`. For an operation known only when the program runs,
+`kmip_from_poll` takes its number.
 
 For a whole batch the indicator is said on the batch, with
 `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL,

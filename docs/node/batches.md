@@ -155,7 +155,7 @@ is then a `Pending` error, whose `correlationValue` is what *Poll* and
 ```ts
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { AsynchronousIndicator, Pending } from 'kmipkit';
+import { AsynchronousIndicator, Pending, ReKeyResponse } from 'kmipkit';
 
 try {
   await client.reKey(key, { call: { asynchronous: AsynchronousIndicator.OPTIONAL } });
@@ -165,7 +165,8 @@ try {
   for (;;) {
     try {
       const polled = await client.poll({ asynchronousCorrelationValue });
-      console.log(polled); // the payload of the answer, as items
+      // The answer is that of Re-key; `polled.fields` has it as items.
+      console.log(ReKeyResponse.fromPoll(polled).uniqueIdentifier);
       break;
     } catch (still) {
       if (!(still instanceof Pending)) throw still;
@@ -176,4 +177,5 @@ try {
 }
 ```
 
+Every response has `fromPoll` (from 1.4.0 on).
 `client.cancel({ asynchronousCorrelationValue })` gives up on it.

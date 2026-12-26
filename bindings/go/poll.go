@@ -1,0 +1,40 @@
+package kmipkit
+
+/*
+#include "shim.h"
+*/
+import "C"
+
+import "unsafe"
+
+// Into reads the answer of a *Poll* as the response of the operation
+// polled, into response: a *CreateResponse if a *Create* was left pending.
+// It is what the server would have answered at once. It fails with
+// StatusInvalidArgument if the answer is that of another operation, and
+// response is then as it was.
+func (r *PollResponse) Into(response Response) error {
+	if r == nil || isNil(response) {
+		return argumentError("Into needs an answer and a response to read it into")
+	}
+	if C.kmipkit_go_from_poll_present() == 0 {
+		return typesMissing()
+	}
+	a := newArena()
+	defer a.free()
+	polled := (*C.kmip_poll_response)(r.toC(a))
+	polled.raw_ttlv = a.bytes(r.RawTTLV)
+	polled.raw_json = a.bytes(r.RawJSON)
+	polled.raw_xml = a.bytes(r.RawXML)
+	if a.err != nil {
+		return a.err
+	}
+	out := response.newC(a)
+	var failure *C.kmip_error
+	status := C.kmipkit_go_from_poll(unsafe.Pointer(polled), C.uint32_t(response.responseOf()), out, &failure)
+	if status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	defer C.kmip_response_free(out)
+	response.fromC(out)
+	return nil
+}
