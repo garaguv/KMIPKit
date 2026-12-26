@@ -11,7 +11,7 @@
 #                    OpenSSL inside
 #
 # What `make dist` needs besides Go and Rust with the target of the platform
-# (rustup target add), and python3 for the zip:
+# (rustup target add), and python3 for the licences and the zip:
 #
 #   linux_amd64, linux_arm64     musl-gcc (package musl-tools), on a machine
 #                                of that processor
@@ -83,6 +83,7 @@ dist:
 	source="$$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$$/\1/p' $(ROOT)/Cargo.lock | head -n 1)"; \
 	    cp "$$(find "$${CARGO_HOME:-$$HOME/.cargo}/registry/src" -path "*/openssl-src-$$source/openssl/LICENSE.txt" | head -n 1)" \
 	    dist/$(NAME)/LICENSE-OpenSSL.txt
-	cd dist/$(NAME) && $(PYTHON) -m zipfile -c ../$(NAME).zip $(PROGRAM) LICENSE LICENSE-OpenSSL.txt CHANGELOG.md
+	CGO_ENABLED=1 GOOS=$(SYSTEM) GOARCH=$(PROCESSOR) $(PYTHON) licenses.py dist/$(NAME)/LICENSE-third-party.txt
+	cd dist/$(NAME) && $(PYTHON) -m zipfile -c ../$(NAME).zip $(PROGRAM) LICENSE LICENSE-OpenSSL.txt LICENSE-third-party.txt CHANGELOG.md
 
 .PHONY: all library test docs dist
