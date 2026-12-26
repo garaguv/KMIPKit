@@ -103,6 +103,10 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `Batch(values_as_given=True)`: that of a `Call`, for every request of a
+  batch.
+- `from_poll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).

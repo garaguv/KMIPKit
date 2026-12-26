@@ -9,6 +9,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `valuesAsGiven` of `BatchOptions`: that of a `Call`, for every request of a
+  batch.
+- `fromPoll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/node/batches.md#each-request-has-its-own-outcome)).

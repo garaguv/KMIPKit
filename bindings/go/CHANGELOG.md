@@ -107,6 +107,10 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `Batch.ValuesAsGiven`: that of `CallOptions`, for every request of a batch.
+- `PollResponse.IntoVersion`: `Into` in the KMIP version of the connection and
+  in no other.
+- `EmptyText`: an empty text that is given, where "" means "not given".
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/go/batches.md)).
@@ -188,6 +192,10 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
+- A batch with no request fails with `StatusInvalidRequest`, as in the other
+  languages, and the trace tells it. `errors.Is` still says that it is a
+  `StatusInvalidArgument` too. With `AsyncPool.GoBatch` it is the error of the
+  `Pending`.
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
   closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
   stops where it is: the object may be left revoked, or deactivated, and not destroyed.

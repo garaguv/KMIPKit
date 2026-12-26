@@ -81,6 +81,12 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `Batch.valuesAsGiven()`: that of a `Call`, for every request of a batch.
+- `Batch.reset()`: leaves a batch as new, without its requests or its options.
+- `fromPoll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
+- `BatchResults.error(receipt)`: the error of one request, or null, without
+  throwing it.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).

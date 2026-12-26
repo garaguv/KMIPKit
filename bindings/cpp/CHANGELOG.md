@@ -73,6 +73,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Batch::call_options` takes `values_as_given`, for every request of the
+  batch. It was refused before.
+- `from_poll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
+- `BatchResults::error(receipt)`: the error of one request as a
+  `std::optional<Error>`, without throwing it.
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/cpp/batches.md)).

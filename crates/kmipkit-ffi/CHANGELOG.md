@@ -71,6 +71,12 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_batch_set_call` takes `values_as_given`, for every request of the
+  batch. It was refused before.
+- `kmip_batch_reset`: leaves a batch as new, without its requests or its
+  options.
+- `kmip_from_poll_version`: `kmip_from_poll` in the KMIP version of the
+  connection and in no other.
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
   `KMIP_ENVELOPE_MAX_REUSE_BYTES` and four more), and `kmip_envelope_key`, the
   identifier of the KMS key it seals with.

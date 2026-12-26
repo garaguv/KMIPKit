@@ -16,6 +16,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values
+  of enumerations go as the numbers given, without checking that the KMIP
+  version in use defines them. Only `protocol::as_received` did it before, and
+  not for the asynchronous client.
+- `PollResponse::response`: the answer of a *Poll* as the response of the
+  operation polled, with the fields of a vendor, the message as it arrived and
+  the attributes that were not read. `payload` reads only the fields of the
+  operation.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no
@@ -28,6 +36,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- `validate_request` and `preview_request` refuse a `timeout` of zero, as
+  sending does.
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
 - A header whose KMS key identifier has a zero byte is not sealed data

@@ -80,6 +80,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `Batch.WithValuesAsGiven()`: that of a `Call`, for every request of a batch.
+- `Batch.Reset()`: leaves a batch as new, without its requests or its options.
+- `FromPoll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
+- `BatchResults.Error(receipt)`: the error of one request, or null, without
+  throwing it.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).
