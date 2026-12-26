@@ -271,7 +271,7 @@ pub(crate) mod get {
     ) -> Get<Option<Attribute>> {
         // An attribute is read in the form it was written in, and sent in
         // the connection's (`kmip_item_name` writes the form of KMIP 2.x).
-        match item::borrowed(*c) {
+        match item::given(*c)? {
             Some(item) => Ok(Some(or_earlier(
                 crate::attributes::written_in(item, context.version),
                 |version| Attribute::decode(item, version),
@@ -285,7 +285,7 @@ pub(crate) mod get {
     }
 
     pub(crate) fn object(c: &*const kmip_item, context: Context) -> Get<ManagedObject> {
-        let item = item::borrowed(*c).ok_or_else(missing)?;
+        let item = item::given(*c)?.ok_or_else(missing)?;
         Ok(or_earlier(context.version, |version| {
             ManagedObject::decode(item, version)
         })?)
@@ -316,7 +316,7 @@ pub(crate) mod get {
         tag: Tag,
         context: Context,
     ) -> Get<Option<T>> {
-        match item::borrowed(*c) {
+        match item::given(*c)? {
             Some(item) => Ok(Some(or_earlier(context.version, |version| {
                 T::decode(item, tag, version)
             })?)),
@@ -350,7 +350,7 @@ pub(crate) mod get {
     }
 
     pub(crate) fn optional_item(c: &*const kmip_item, _: Context) -> Get<Option<Ttlv>> {
-        Ok(item::borrowed(*c).cloned())
+        Ok(item::given(*c)?.cloned())
     }
 
     /// A structure inside another, given as its own C structure.
