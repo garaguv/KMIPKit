@@ -394,6 +394,28 @@ func messageBatches(s *session) {
 		batchUndo)
 }
 
+// ---- The size of the answer ------------------------------------------------------
+
+func maximumResponseSize(s *session) bool {
+	client := s.connection()
+	if client == nil {
+		return false
+	}
+	request := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	err := client.SendWith(ctx, request, nil,
+		&kmipkit.CallOptions{HeaderFields: &kmipkit.HeaderFields{MaximumResponseSize: 64}})
+	if err == nil {
+		return s.failWrong("the server answered with more bytes than the Maximum Response Size of the request")
+	}
+	if failure(err).ResultReason == kmipkit.ResultReasonResponseTooLarge {
+		return true
+	}
+	if failure(err).ConnectionFailure {
+		s.reconnect()
+	}
+	return s.failStep("Query", err)
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 
 func asynchronousCreate(indicator kmipkit.AsynchronousIndicator) checkBody {
@@ -454,4 +476,8 @@ func messageAsynchronous(s *session) {
 func checksMessages(s *session) {
 	messageBatches(s)
 	messageAsynchronous(s)
+	s.check(areaMessage, "Maximum Response Size", "on a Query",
+		"Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "+
+			"it must be refused with Response Too Large",
+		maximumResponseSize)
 }

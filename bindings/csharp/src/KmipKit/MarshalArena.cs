@@ -354,6 +354,36 @@ internal sealed unsafe class MarshalArena : IDisposable
         return (nint)ptr;
     }
 
+    internal nint WriteHeaderFields(HeaderFields? fields)
+    {
+        if (fields is null)
+        {
+            return 0;
+        }
+        var ptr = (KmipHeaderFields*)Alloc((nuint)sizeof(KmipHeaderFields));
+        ptr->Size = (nuint)sizeof(KmipHeaderFields);
+        ptr->MaximumResponseSize = fields.MaximumResponseSize switch
+        {
+            null => 0,
+            <= 0 => throw new ArgumentOutOfRangeException(
+                nameof(fields), "HeaderFields.MaximumResponseSize must be above 0"),
+            int bytes => bytes,
+        };
+        ptr->AttestationCapable = WriteOptionalBool(fields.AttestationCapable);
+        ptr->AttestationTypes = WriteUIntList(fields.AttestationTypes);
+        ptr->ServerCorrelationValue = WriteText(fields.ServerCorrelationValue, "HeaderFields.ServerCorrelationValue");
+        ptr->TimeStamp = (uint)(fields.TimeStamp ?? 0);
+        ptr->TimeStampAt = fields.TimeStampAt.ToUnixTimeSeconds();
+        return (nint)ptr;
+    }
+
+    /// <summary>The <em>Request Payload</em> of an operation of a vendor, with these fields.</summary>
+    internal nint WriteVendorPayload(IReadOnlyList<Item> payload)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return WriteItem(Item.Structure(Spec.Tag.RequestPayload, payload));
+    }
+
     internal nint WriteNaming(Naming? naming)
     {
         if (naming is null)
@@ -400,6 +430,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->IdentifierCheck = (uint)(call.IdentifierCheck ?? 0);
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
         ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
+        ptr->HeaderFields = WriteHeaderFields(call.HeaderFields);
         return (nint)ptr;
     }
 

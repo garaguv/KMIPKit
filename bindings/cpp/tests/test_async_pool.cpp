@@ -48,6 +48,68 @@ int main() {
                 KMIP_CHECK(!d.unique_identifier.empty());
             }
         }},
+        {"an_operation_of_a_vendor", [&] {
+            // The one the server of the tests has: it answers its payload.
+            constexpr std::uint32_t echo = 0x80000001u;
+            constexpr std::uint32_t unknown = 0x80000002u;
+            const std::vector<Item> hello{Item::text(Tag::Comment, "hello")};
+            const auto says_hello = [](const Item& answer) {
+                return answer.tag() == Tag::ResponsePayload &&
+                       answer.child(Tag::Comment)->as_text() == "hello";
+            };
+            const auto reason = [](auto&& call) {
+                try {
+                    call();
+                } catch (const ServerError& refused) {
+                    return refused.result_reason().value_or(spec::ResultReason{});
+                }
+                return spec::ResultReason{};
+            };
+            CallOptions small{};
+            small.header_fields.emplace().maximum_response_size = 64;
+            auto client = Client::connect(server.tls_options());
+            KMIP_CHECK(says_hello(client.send_operation(echo, hello)));
+            (void)error_of<InvalidRequestError>(
+                [&] { (void)client.send_operation(spec::to_raw(spec::Operation::Get), {}); },
+                ErrorKind::InvalidRequest);
+            KMIP_CHECK(
+                reason([&] { (void)client.send_operation(unknown, {}); }) ==
+                spec::ResultReason::OperationNotSupported);
+            KMIP_CHECK(
+                reason([&] { (void)client.send_operation(echo, hello, small); }) ==
+                spec::ResultReason::ResponseTooLarge);
+
+            QueryRequest q{};
+            q.query_functions = {spec::QueryFunction::QueryOperations};
+            auto batch = client.batch();
+            batch.error_continuation(spec::BatchErrorContinuationOption::Continue);
+            const auto first = batch.add_operation(echo, hello);
+            const auto refused = batch.add_operation(unknown, {});
+            const auto query = batch.add(q);
+            const auto results = batch.send();
+            KMIP_CHECK(says_hello(results.get(first)));
+            KMIP_CHECK(
+                reason([&] { (void)results.get(refused); }) ==
+                spec::ResultReason::OperationNotSupported);
+            KMIP_CHECK(!results.get(query).operations.empty());
+
+            // What the connection says, a call says over it.
+            auto careful_options = server.tls_options();
+            careful_options.header_fields = small.header_fields;
+            auto careful = Client::connect(careful_options);
+            KMIP_CHECK(
+                reason([&] { (void)careful.send_operation(echo, hello); }) ==
+                spec::ResultReason::ResponseTooLarge);
+            CallOptions large{};
+            large.header_fields.emplace().maximum_response_size = 100'000;
+            KMIP_CHECK(says_hello(careful.send_operation(echo, hello, large)));
+
+            auto pool = AsyncPool::open(server.tls_options(), 2);
+            KMIP_CHECK(says_hello(pool.send_operation(echo, hello).get()));
+            KMIP_CHECK(
+                reason([&] { (void)pool.send_operation(unknown, {}).get(); }) ==
+                spec::ResultReason::OperationNotSupported);
+        }},
         {"send_raw_validate_preview_detect_profile_and_async_batch", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 2);
 

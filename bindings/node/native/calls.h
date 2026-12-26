@@ -606,6 +606,14 @@ _Static_assert(offsetof(kmip_retry, delay_ms) == 16, "kmip_retry.delay_ms");
 _Static_assert(offsetof(kmip_retry, backoff) == 24, "kmip_retry.backoff");
 _Static_assert(offsetof(kmip_retry, max_delay_ms) == 32, "kmip_retry.max_delay_ms");
 _Static_assert(offsetof(kmip_retry, also) == 40, "kmip_retry.also");
+_Static_assert(sizeof(kmip_header_fields) == 64, "kmip_header_fields");
+_Static_assert(offsetof(kmip_header_fields, size) == 0, "kmip_header_fields.size");
+_Static_assert(offsetof(kmip_header_fields, maximum_response_size) == 8, "kmip_header_fields.maximum_response_size");
+_Static_assert(offsetof(kmip_header_fields, attestation_capable) == 16, "kmip_header_fields.attestation_capable");
+_Static_assert(offsetof(kmip_header_fields, attestation_types) == 24, "kmip_header_fields.attestation_types");
+_Static_assert(offsetof(kmip_header_fields, server_correlation_value) == 40, "kmip_header_fields.server_correlation_value");
+_Static_assert(offsetof(kmip_header_fields, time_stamp) == 48, "kmip_header_fields.time_stamp");
+_Static_assert(offsetof(kmip_header_fields, time_stamp_at) == 56, "kmip_header_fields.time_stamp_at");
 _Static_assert(sizeof(kmip_vendor) == 24, "kmip_vendor");
 _Static_assert(offsetof(kmip_vendor, size) == 0, "kmip_vendor.size");
 _Static_assert(offsetof(kmip_vendor, product) == 8, "kmip_vendor.product");
@@ -633,7 +641,7 @@ _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us"
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
-_Static_assert(sizeof(kmip_options) == 440, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 448, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -689,6 +697,7 @@ _Static_assert(offsetof(kmip_options, request_hook) == 400, "kmip_options.reques
 _Static_assert(offsetof(kmip_options, request_hook_user) == 408, "kmip_options.request_hook_user");
 _Static_assert(offsetof(kmip_options, groups) == 416, "kmip_options.groups");
 _Static_assert(offsetof(kmip_options, credentials) == 424, "kmip_options.credentials");
+_Static_assert(offsetof(kmip_options, header_fields) == 440, "kmip_options.header_fields");
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -948,7 +957,7 @@ static void call_kmip_vendor_value(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const char *, uint32_t, const char *))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
 }
-_Static_assert(sizeof(kmip_call) == 112, "kmip_call");
+_Static_assert(sizeof(kmip_call) == 120, "kmip_call");
 _Static_assert(offsetof(kmip_call, size) == 0, "kmip_call.size");
 _Static_assert(offsetof(kmip_call, asynchronous) == 8, "kmip_call.asynchronous");
 _Static_assert(offsetof(kmip_call, extensions) == 16, "kmip_call.extensions");
@@ -967,6 +976,7 @@ _Static_assert(offsetof(kmip_call, keep_unread_answer) == 80, "kmip_call.keep_un
 _Static_assert(offsetof(kmip_call, identifier_check) == 88, "kmip_call.identifier_check");
 _Static_assert(offsetof(kmip_call, exchange_timeout_ms) == 96, "kmip_call.exchange_timeout_ms");
 _Static_assert(offsetof(kmip_call, client_correlation_value) == 104, "kmip_call.client_correlation_value");
+_Static_assert(offsetof(kmip_call, header_fields) == 112, "kmip_call.header_fields");
 static void call_kmip_send(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, uint32_t, const void *, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p);
@@ -978,6 +988,10 @@ static void call_kmip_send_with(void *f, const value *a, value *r) {
 static void call_kmip_send_raw(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_item **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_send_operation(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, uint32_t, const kmip_item *, const kmip_call *, kmip_item **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p, a[5].p);
 }
 static void call_kmip_request_validate(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -1007,6 +1021,10 @@ static void call_kmip_batch_set_asynchronous(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
 }
+static void call_kmip_batch_set_any_order(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_batch *, bool, kmip_error **))f)(a[0].p, a[1].b, a[2].p);
+}
 static void call_kmip_batch_set_call(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, const kmip_call *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -1014,6 +1032,10 @@ static void call_kmip_batch_set_call(void *f, const value *a, value *r) {
 static void call_kmip_batch_add(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, uint32_t, const void *, size_t *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p);
+}
+static void call_kmip_batch_add_operation(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_batch *, uint32_t, const kmip_item *, size_t *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p);
 }
 static void call_kmip_batch_set_ephemeral(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -1026,6 +1048,10 @@ static void call_kmip_batch_send(void *f, const value *a, value *r) {
 static void call_kmip_batch_get(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_batch_results *, size_t, uint32_t, void *, kmip_error **))f)(a[0].p, (size_t)a[1].u, (uint32_t)a[2].u, a[3].p, a[4].p);
+}
+static void call_kmip_batch_get_payload(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_batch_results *, size_t, kmip_item **, kmip_error **))f)(a[0].p, (size_t)a[1].u, a[2].p, a[3].p);
 }
 static void call_kmip_batch_results_count(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -1139,6 +1165,10 @@ static void call_kmip_async_send_with(void *f, const value *a, value *r) {
 static void call_kmip_async_send_raw(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, (kmip_completion)a[4].p, a[5].p, a[6].p);
+}
+static void call_kmip_async_send_operation(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, uint32_t, const kmip_item *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, (kmip_completion)a[4].p, a[5].p, a[6].p);
 }
 static void call_kmip_async_request_validate(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3933,6 +3963,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_send", call_kmip_send, "puppp", 'u'},
     {"kmip_send_with", call_kmip_send_with, "pupppp", 'u'},
     {"kmip_send_raw", call_kmip_send_raw, "pupppp", 'u'},
+    {"kmip_send_operation", call_kmip_send_operation, "pupppp", 'u'},
     {"kmip_request_validate", call_kmip_request_validate, "puppp", 'u'},
     {"kmip_request_preview", call_kmip_request_preview, "pupppp", 'u'},
     {"kmip_response_free", call_kmip_response_free, "p", 'v'},
@@ -3940,11 +3971,14 @@ static const struct function FUNCTIONS[] = {
     {"kmip_batch_free", call_kmip_batch_free, "p", 'v'},
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
     {"kmip_batch_set_asynchronous", call_kmip_batch_set_asynchronous, "pup", 'u'},
+    {"kmip_batch_set_any_order", call_kmip_batch_set_any_order, "pbp", 'u'},
     {"kmip_batch_set_call", call_kmip_batch_set_call, "ppp", 'u'},
     {"kmip_batch_add", call_kmip_batch_add, "puppp", 'u'},
+    {"kmip_batch_add_operation", call_kmip_batch_add_operation, "puppp", 'u'},
     {"kmip_batch_set_ephemeral", call_kmip_batch_set_ephemeral, "pzp", 'u'},
     {"kmip_batch_send", call_kmip_batch_send, "ppp", 'u'},
     {"kmip_batch_get", call_kmip_batch_get, "pzupp", 'u'},
+    {"kmip_batch_get_payload", call_kmip_batch_get_payload, "pzpp", 'u'},
     {"kmip_batch_results_count", call_kmip_batch_results_count, "p", 'z'},
     {"kmip_batch_results_raw", call_kmip_batch_results_raw, "pu", 's'},
     {"kmip_batch_results_free", call_kmip_batch_results_free, "p", 'v'},
@@ -3971,6 +4005,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_send", call_kmip_async_send, "pupppp", 'u'},
     {"kmip_async_send_with", call_kmip_async_send_with, "puppppp", 'u'},
     {"kmip_async_send_raw", call_kmip_async_send_raw, "puppppp", 'u'},
+    {"kmip_async_send_operation", call_kmip_async_send_operation, "puppppp", 'u'},
     {"kmip_async_request_validate", call_kmip_async_request_validate, "puppp", 'u'},
     {"kmip_async_request_preview", call_kmip_async_request_preview, "pupppp", 'u'},
     {"kmip_async_retire", call_kmip_async_retire, "pppuppp", 'u'},

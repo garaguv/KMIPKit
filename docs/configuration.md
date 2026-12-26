@@ -127,6 +127,26 @@ it*: the library cannot know, so it does not assume it.
 How a version is agreed and what differs between them is in
 [versioning.md](versioning.md).
 
+## The fields of the request header
+
+`.header_fields(HeaderFields)` says, for every request of the connection,
+the fields of KMIP's *Request Header* that only the program knows. Every
+one is left out unless it is said, and a call or a batch says its own over
+them, field by field (from 1.4.0 on).
+
+| Field | Default | What it says | Say it when |
+|---|---|---|---|
+| `maximum_response_size` | not sent | The most bytes of TTLV the program can receive. | A response larger than that must not be sent at all, rather than refused once here. |
+| `attestation_capable`, `attestation_type` | not sent | Whether the client can produce an attestation, and of which kinds. | The server asks for one. |
+| `server_correlation_value` | not sent | The text a server gave for its logs. | A request goes with an earlier answer. |
+| `time_stamp` | only in a *Put* and a *Notify* | The time of the request. | The server wants it, or its clock and the program's are to be compared. |
+
+*Maximum Response Size* is not taken from `.limits(...)`: `max_message_size`
+is what the library reads, a guard against a broken server, in the encoding
+of the connection; the field is a promise about the server's answer, counted
+in TTLV, that some servers do not honour. A program that wants both says
+both. The order of a batch is the batch's: `Batch::any_order`.
+
 ## Server compatibility
 
 Where KMIP servers differ, the default is what KMIP says

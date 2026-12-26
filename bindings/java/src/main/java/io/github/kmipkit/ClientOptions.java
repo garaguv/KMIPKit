@@ -87,6 +87,7 @@ public final class ClientOptions {
     private static final long PROFILE_VERSION = offset("profile_version");
     private static final long KEEP_UNREAD_ANSWER = offset("keep_unread_answer");
     private static final long CONNECT_RETRY = offset("connect_retry");
+    private static final long HEADER_FIELDS = offset("header_fields");
     private static final long EXCHANGE_TIMEOUT = offset("exchange_timeout_ms");
     private static final long IDENTIFIER_CHECK = offset("identifier_check");
 
@@ -142,6 +143,7 @@ public final class ClientOptions {
     private Profile profile;
     private Retry retry;
     private Retry connectRetry;
+    private HeaderFields headerFields;
     private ConnectionMode connection;
     private Consumer<Event> trace;
     private RequestHook requestHook;
@@ -806,6 +808,20 @@ public final class ClientOptions {
     }
 
     /**
+     * Fields of the header of every request, such as the <em>Maximum Response
+     * Size</em>, but of those that agree on the version. A call or a batch
+     * may say others. Null, the default: none. From 1.4.0 on; an older native
+     * library refuses them.
+     *
+     * @param fields the fields, or null
+     * @return these options
+     */
+    public ClientOptions headerFields(HeaderFields fields) {
+        this.headerFields = fields;
+        return this;
+    }
+
+    /**
      * When to connect.
      *
      * @param connection when
@@ -1005,6 +1021,7 @@ public final class ClientOptions {
         }
         o.set(ADDRESS, RETRY, retry == null ? MemorySegment.NULL : retry.write(marshal));
         o.set(ADDRESS, CONNECT_RETRY, connectRetry == null ? MemorySegment.NULL : connectRetry.write(marshal));
+        o.set(ADDRESS, HEADER_FIELDS, HeaderFields.write(marshal, headerFields));
         o.set(JAVA_INT, CONNECTION, connection == null ? 0 : connection.number());
         if (trace != null && !traceUser.equals(MemorySegment.NULL)) {
             o.set(ADDRESS, TRACE, Upcalls.Trace.FUNCTION);
@@ -1060,6 +1077,7 @@ public final class ClientOptions {
             "negotiation", negotiation,
             "retry", retry,
             "connectRetry", connectRetry,
-            "connection", connection);
+            "connection", connection,
+            "headerFields", headerFields);
     }
 }

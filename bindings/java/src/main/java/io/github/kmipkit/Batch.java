@@ -278,6 +278,35 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Other fields of the header of the batch ({@link Call#headerFields}).
+     *
+     * @param fields the fields
+     * @return this batch
+     */
+    public synchronized Batch headerFields(HeaderFields fields) {
+        return with(new Call().headerFields(Objects.requireNonNull(fields, "fields")));
+    }
+
+    /**
+     * Lets the server perform the requests in any order, and not in the one
+     * they were added in (the <em>Batch Order Option</em>, false): for
+     * requests that do not depend on one another. None of them may name the
+     * object of another by an ID placeholder. KMIP 2.0 and 2.1 only: in 3.0,
+     * where the field does not exist, sending the batch fails with
+     * {@link ErrorKind#INVALID_REQUEST} and nothing is sent. From 1.4.0 on.
+     *
+     * @return this batch
+     */
+    public synchronized Batch anyOrder() {
+        refuseReentry();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_set_any_order(pointer(), true, error), error);
+        }
+        return this;
+    }
+
+    /**
      * Sets what {@code settings} says for the message of the batch, over what
      * was set before; what it does not say stays as it was
      * ({@link Call#settings}).
@@ -307,6 +336,29 @@ public final class Batch implements AutoCloseable {
             KmipException.check(Native.kmip_batch_add(
                 pointer(), request.operation(), written, receipt, error), error);
             Receipt<R> added = new Receipt<>(this, receipt.get(JAVA_LONG, 0), request);
+            waiting.add(added);
+            return added;
+        }
+    }
+
+    /**
+     * Adds a request of an operation of a vendor, as
+     * {@link Client#sendOperation(int, List, Call)} takes it. Its answer is
+     * read with {@link BatchResults#payload}. From 1.4.0 on.
+     *
+     * @param operation its number, 0x80000000 to 0x8FFFFFFF
+     * @param payload the fields of its <em>Request Payload</em>, in order
+     * @return what to ask its answer with
+     */
+    public synchronized Receipt<?> addOperation(int operation, List<Item> payload) {
+        refuseReentry();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment receipt = marshal.allocate(JAVA_LONG);
+            MemorySegment error = marshal.pointer();
+            MemorySegment written = VendorRequest.payload(marshal, payload);
+            KmipException.check(
+                Native.kmip_batch_add_operation(pointer(), operation, written, receipt, error), error);
+            Receipt<?> added = new Receipt<>(this, receipt.get(JAVA_LONG, 0), new VendorRequest(operation));
             waiting.add(added);
             return added;
         }

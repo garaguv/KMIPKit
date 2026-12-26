@@ -211,9 +211,10 @@ at that tag and no older version was checked.
   Block*, for example) is still an unexpected field.
 - A request payload received by this library (server-to-client operations)
   does not keep vendor fields.
-- Operations of a vendor (values `8XXXXXXX` of *Operation*) have no call,
-  and `Client::send` cannot send them: the type `Operation` has only those of
-  KMIP. In Rust, a message built by hand and `Transport::exchange` can.
+- An operation of a vendor (a value `8XXXXXXX` of *Operation*) has no
+  request of its own: it is asked for by its number and the fields of its
+  payload, with `Client::send_operation` and `Batch::add_operation`
+  (1.4.0). It can be neither checked nor previewed without sending it.
 - The standard *Vendor Attribute* structure (`Attribute::Vendor`) and
   *Message Extension* are part of KMIP, not of this: they work without any
   table.

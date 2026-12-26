@@ -94,6 +94,7 @@ static const char *const MESSAGE_ROWS[] = {
     "Asynchronous Indicator: Prohibited",
     "Asynchronous Indicator: Optional",
     "Asynchronous Indicator: Mandatory",
+    "Maximum Response Size",
     NULL,
 };
 

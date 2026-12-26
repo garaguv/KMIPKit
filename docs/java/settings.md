@@ -103,6 +103,7 @@ A `Duration` here means:
 |---|---|---|
 | `retry(Retry)` | once, at once, the requests that only read | When a request is sent again after the connection failed. |
 | `connectRetry(Retry)` | null: one attempt | How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). `also` means nothing here. |
+| `headerFields(HeaderFields)` | null: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 `Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`,
 or `Retry.of(attempts, delay)` for the usual case.
@@ -359,6 +360,7 @@ table; they do not wait, and change it for every thread
 | `identifierCheck(IdentifierCheck)` | null: the connection's | The same, for the response to this request. |
 | `exchangeTimeout(Duration)` | null: the connection's | The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `clientCorrelationValue(String)` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older native library ignores it. |
+| `headerFields(HeaderFields)` | null: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 | `settings(Settings)` | | Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](#settings-as-one-value): what it says over what the call said. |
 
 A call cannot change what belongs to the connection, which every call
@@ -379,7 +381,7 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`,
 `xmlNamespace`, `textReading`, `unreadableAttributes`,
 `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`,
-`exchangeTimeout` and `clientCorrelationValue`, and `settings(Settings)`
+`exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
 batch ([batches](batches.md#the-settings-of-a-batch)). It has no `extension`
 and no `valuesAsGiven`: a request that needs one is sent alone. One setter is
@@ -391,6 +393,29 @@ the connection's for the batch's message, adds to those given before, and
 stays for the next time the batch is sent. None of them takes null, which in
 a `Call` leaves the setting to the connection: it is a
 `NullPointerException`.
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`ClientOptions.headerFields`), for a call (`Call.headerFields`)
+or for a batch (`Batch.headerFields`); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximumResponseSize` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. |
+| `attestationCapable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestationType` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `serverCorrelationValue` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `timeStamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`. |
+
+```java
+static GetResponse small(Client client, GetRequest request) {
+    // A server that would answer with more than 64 KiB refuses instead.
+    return client.send(request, new Call().headerFields(new HeaderFields().maximumResponseSize(65_536)));
+}
+```
 
 ## A listener
 

@@ -199,6 +199,35 @@ func vendorJSON(commonName string) (*kmipkit.Item, error) {
 }
 ```
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and
+`AsyncPool.GoOperation`). What comes back is the *Response Payload* as the
+server sent it:
+
+```go
+// 0x80000001 stands for the number the vendor documents.
+func greet(ctx context.Context, client *kmipkit.Client) error {
+	answer, err := client.SendOperation(ctx, 0x80000001,
+		[]*kmipkit.Item{kmipkit.Text(kmipkit.TagComment, "hello")}, nil)
+	if err != nil {
+		return err
+	}
+	comment, _ := answer.Child(kmipkit.TagComment).AsText()
+	fmt.Println(comment)
+	return nil
+}
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is a `StatusInvalidRequest` and nothing is sent: an
+operation of KMIP has its own request. In a batch it is `Batch.AddOperation`,
+whose answer `BatchResults.Payload` gives. From 1.4.0 on.
+
 ## Limits
 
 Those of [vendors.md](../vendors.md#limits). In Go, also: a vendor's tag is
