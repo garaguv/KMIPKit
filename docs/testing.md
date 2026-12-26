@@ -532,8 +532,9 @@ is released (`kubernetes-build.yml`, the same way) and tried in a cluster made w
 kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 [PKCS#11 module](pkcs11.md#how-it-is-tested): its file for each platform, built as it
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
-OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; and, as a provider of
-OpenSSL, in Python and Node.js on Linux, macOS and Windows.
+OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; as a provider of
+OpenSSL, in Python and Node.js on Linux, macOS and Windows; and the one for Linux that links the
+system's OpenSSL, without and with [OpenSSL's FIPS provider](fips.md#how-it-is-tested).
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above

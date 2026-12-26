@@ -111,8 +111,8 @@ release are made so, and contain OpenSSL
 ([which and why](../releases.md#openssl-in-the-prebuilt-libraries)): the
 macOS and Windows archives of the C libraries, of the probe and of the
 command line; the Python wheels; the jars, the NuGet packages and the npm
-packages; the Terraform provider, the PKCS#11 module and the image for
-Kubernetes. That
+packages; the Terraform provider, the PKCS#11 module (but not its archives
+`-system-openssl`, from 1.5.0 on) and the image for Kubernetes. That
 OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which
 carries its source; the version is in `Cargo.lock`, and the `README.txt`
 of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under

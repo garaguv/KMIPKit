@@ -1154,5 +1154,6 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0068. The span of a call is under the span of the program, in every language](../decisions/0068-the-context-of-a-request.md)
   - [0070. The same failure in every language](../decisions/0070-the-same-failure-in-every-language.md)
   - [0072. Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate](../decisions/0072-the-state-of-the-fips-module.md)
+  - [0074. A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL](../decisions/0074-pkcs11-module-with-the-systems-openssl.md)
   - [0078. One release for every package](../decisions/0078-one-release-for-every-package.md)
   - [0079. The connection of a store is asked for, each time](../decisions/0079-the-connection-of-a-store-is-asked-for.md)

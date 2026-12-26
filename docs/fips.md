@@ -150,12 +150,18 @@ validated module.
 | Java, C#, Node.js | The system's, with `KMIPKIT_OPENSSL=system`. The one with OpenSSL inside also took the provider that `OPENSSL_CONF` and `OPENSSL_MODULES` name. Tried: both, in npm 1.3.0 only | OpenSSL inside. Not tried |
 | Python wheel | OpenSSL inside. Not tried. Or `KMIPKIT_LIBRARY`, with a library that links the system's | OpenSSL inside. Not tried |
 | Go | What the C library it is given uses | The same |
-| PKCS#11 module of a release | **No.** It has OpenSSL inside and reads no configuration of OpenSSL, on purpose ([decision 0055](decisions/0055-pkcs11-module.md)). Tried | **No**, for the same reason |
-| PKCS#11 module built without `vendored-openssl` | The system's. Tried, as a PKCS#11 module; [as a provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl), not tried | Not tried |
+| PKCS#11 module, the archives `-system-openssl` of a release, from 1.5.0 on, or built without `vendored-openssl` | The system's ([which file to take](pkcs11.md#with-the-openssl-of-the-system)). Tried, as a PKCS#11 module, with OpenSSL 3.5.5 and 3.0.13. [As a provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl), **no**: with `fips=yes` OpenSSL does not take its keys. Tried | There is no archive. Not tried |
+| PKCS#11 module, the other archives | **No.** They have OpenSSL inside and read no configuration of OpenSSL, on purpose ([decision 0055](decisions/0055-pkcs11-module.md)). Tried | **No**, for the same reason |
 | Terraform provider, image for Kubernetes | No: on Linux they are static programs, which load no provider. Not tried | OpenSSL inside. Not tried |
 
 An OpenSSL of one version with the provider of another is something OpenSSL
 allows and the auditor has to accept.
+
+**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's
+OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no
+algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). It
+is a limit of [OpenSSL's provider](decisions/0074-pkcs11-module-with-the-systems-openssl.md#what-was-considered-and-left-out).
+Where a program uses FIPS, take the libraries that link the system's OpenSSL.
 
 ## What is not an approved service
 
@@ -237,3 +243,7 @@ test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are
 tried). It proves that the library works with that code; the provider compiled
 there is not a validated module. The bindings of the other languages are not
 tested with it.
+
+The archive of the PKCS#11 module for Linux x86-64 linked to the system's OpenSSL is tried before it is released
+([`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml)), in Debian 13, with a provider compiled the
+same way: through its functions, and by `pkcs11-tool`, SSH and Java. That for arm64 is tried without the provider.

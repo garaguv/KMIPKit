@@ -931,7 +931,13 @@ pub(crate) fn sboms(package: &str) -> Vec<(&'static str, &'static str, String)> 
             "",
             program("The program in the image"),
         )],
-        "pkcs11" => vec![("kmipkit-pkcs11", "", program("The module"))],
+        "pkcs11" => vec![
+            ("kmipkit-pkcs11", "", program("The module")),
+            system(
+                "kmipkit-pkcs11",
+                "The module of the archives with that in their name",
+            ),
+        ],
         "vscode" => vec![("kmipkit", "", plugin)],
         "jetbrains" => vec![("kmipkit-jetbrains", "", plugin)],
         _ => Vec::new(),

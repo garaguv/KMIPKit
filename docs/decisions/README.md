@@ -76,6 +76,7 @@ under the table says so.
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
 | [0072](0072-the-state-of-the-fips-module.md) | Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate | Accepted |
+| [0074](0074-pkcs11-module-with-the-systems-openssl.md) | A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL | Accepted |
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
 | [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
 
@@ -192,6 +193,8 @@ and not one.
 [0019](0019-the-c-abi.md) and [0021](0021-versions-and-releases.md).
 [0068](0068-the-context-of-a-request.md) changes
 [0047](0047-metrics-and-traces.md).
+[0074](0074-pkcs11-module-with-the-systems-openssl.md) adds to
+[0055](0055-pkcs11-module.md) a file of the module that links the system's OpenSSL.
 
 ## By question
 
@@ -210,6 +213,7 @@ and not one.
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
+| Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
