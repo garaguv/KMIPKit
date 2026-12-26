@@ -45,6 +45,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   taken for an *Active* one. With `kmipkit_c` 1.4.0.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both. With `kmipkit_c` 1.4.0.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same. With
+  `kmipkit_c` 1.4.0.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md). With `kmipkit_c`
+  1.4.0.
 
 ### Added
 

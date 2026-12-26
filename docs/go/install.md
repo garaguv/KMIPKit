@@ -37,7 +37,8 @@ go run .
 ```
 
 On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which
-must be installed; on macOS and Windows it carries its own.
+must be installed; on macOS and Windows it carries its own. To run with a
+FIPS provider: [FIPS 140](../fips.md).
 `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with, or an
 error if the library cannot say it (one linked statically, or older than 1.1.0).
 

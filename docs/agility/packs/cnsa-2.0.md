@@ -19,7 +19,8 @@ algorithms and the dates below:
 [KavachQ](https://kavachq.in/guides/cnsa-2-0) (on version 2.2),
 [Thought Kernel](https://thoughtkernel.com/cnsa-2/) (on version 2.1), and, for
 the algorithms, [Wikipedia](https://en.wikipedia.org/wiki/Commercial_National_Security_Algorithm_Suite)
-and the [Internet-Draft of its TLS profile](https://www.ietf.org/archive/id/draft-becker-cnsa2-tls-profile-05.html).
+and the [Internet-Draft of its TLS profile](https://www.ietf.org/archive/id/draft-becker-cnsa2-tls-profile-07.html)
+(version 07, 6 December 2026, seen again on 2026-12-26).
 
 ## The suite
 

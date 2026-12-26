@@ -141,7 +141,7 @@ func newSource(pointer *C.kmip_agility_source) *Source {
 func SourceFolder(path string) (*Source, error) {
 	var texts cstrings
 	defer texts.free()
-	c := texts.of(path)
+	c := texts.text(path)
 	if texts.err != nil {
 		return nil, texts.err
 	}
@@ -160,7 +160,7 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 	defer texts.free()
 	list := make([]*C.char, len(names))
 	for index, name := range names {
-		list[index] = texts.of(name)
+		list[index] = texts.text(name)
 	}
 	if texts.err != nil {
 		return nil, texts.err

@@ -35,6 +35,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit key create` and `kmipkit key import` with an algorithm of key pairs that they do
   not make (`Ed25519`, `ML-DSA-65`) are wrong usage (exit status 2). They asked the server
   for a symmetric key of it.
+- The policies for NIST SP 800-57 and PCI DSS refuse new DSA keys: FIPS 186-5 no longer
+  approves DSA to sign (docs/agility/packs.md).
 
 ## [1.3.0] - 2026-12-24
 

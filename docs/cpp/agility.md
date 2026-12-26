@@ -338,6 +338,7 @@ The hook of the pool sees each request.
 | `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
 | `guard.inventory`, [`agility::inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `agility::inventory_async` |
 | [`agility::certificates`, `agility::renew_certificate`](#certificates-that-expire-and-their-renewal) | `agility::certificates_async`, `agility::renew_certificate_async` |
+| [`policy.check`](#whether-a-kms-can-make-the-keys) | `policy.check_async` |
 
 ```cpp
 std::future<agility::Rotated> rotation = guard.rotate_async(pool, "orders-dek", "orders");
@@ -1088,7 +1089,8 @@ the authorities (below), required, and `address`, `every`, `ping_every`,
 `signed_by`, `clients_file`, `state_folder`, `handshakes`,
 `handshakes_per_address`, `handshake_timeout` and `max_connections`. It has
 `address()`, `port()`, `refresh()` (the names of the policies with a new
-version) and `status()` (the JSON of its `status.json`). The functions
+version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the
+`unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
 
@@ -1290,7 +1292,8 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.check(client)` | Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own error; if its answer cannot be read, `AgilityError`. |
-| `policy.check_answer(answer, version)` | The same report from the answer to a *Query* of `Policy::kCheckAsks` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `send_raw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. From 1.3.0 on. |
+| `policy.check_async(pool)` | The same over an `AsyncPool`, as a `std::future`. From 1.4.0 on. |
+| `policy.check_answer(answer, version)` | The same report from the answer to a *Query* of `Policy::kCheckAsks` that the program sent itself: nothing is sent. `answer` is its payload, as `send_raw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read. From 1.3.0 on. |
 | `store.check_with(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The same name again replaces it. The store connects for each check. A program that registers none answers that it has none. |
 | `central.check(policy, cn, wait)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `InvalidPolicy` if the text `policy` is not valid. |
 | `agility::check_with_server(state, policy, cn, wait)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do) does. `Failed`, and why, if the policy is not valid or no server answers. |

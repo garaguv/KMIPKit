@@ -22,6 +22,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   revoked, or whose *State* cannot be read, is said with a warning, and a custom attribute
   changed or removed only on the public key is a change to put back.
 - A `profile` without a version is named in the error, and not as `""`.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 - The SBOM writes the package URLs of Go modules in lower case, as their format says.
 
 ## [1.3.0] - 2026-12-24

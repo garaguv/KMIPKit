@@ -702,6 +702,24 @@ int main(void)
     CHECK(kmip_agility_central_clients(NULL, &(char *){NULL}, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
 
+    /* Which it gives, and the version of each: as its status says. */
+    kmip_agility_strings *names = NULL;
+    kmip_agility_strings *versions = NULL;
+    CHECK(kmip_agility_central_policies(central, &names, &versions, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_strings_count(names) == kmip_agility_strings_count(versions));
+    bool given = false;
+    for (size_t index = 0; index < kmip_agility_strings_count(names); index++) {
+        given |= strcmp(kmip_agility_strings_at(names, index), "payments") == 0 &&
+                 strncmp(kmip_agility_strings_at(versions, index), "payments-", 9) == 0;
+    }
+    CHECK(given);
+    kmip_agility_strings_free(names);
+    kmip_agility_strings_free(versions);
+    CHECK(kmip_agility_central_policies(central, &names, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_central_policies(NULL, &names, &versions, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+
     /* A policy that is not there. */
     CHECK(kmip_agility_deprecate(folder, "nothing", NULL, NULL, &error)
           == KMIP_AGILITY_STATUS_FAILED);

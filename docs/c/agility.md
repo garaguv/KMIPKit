@@ -383,7 +383,9 @@ begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a
 `kmip_agility_steps_answer` takes its answer, or why there is none, until the
 `operation` of a step is 0. If a step has `next`, it and those after it go in
 one message (a batch), with *Ephemeral* on the ones that say so, and each has
-its answer. The `fields` of a request may have a plaintext: do not log them.
+its answer. The object of a request is its `unique_identifier`, of the kind that
+`kmip_agility_step_identifier_kind(&step)` says: `KMIP_ID_TEXT`, or
+`KMIP_ID_REFERENCE` if a server of KMIP 3.0 wrote it so. The `fields` of a request may have a plaintext: do not log them.
 Give it every failure: once the server made a key it does not end the
 procedure, and the identifier of the new key is not lost. Before that, a
 request with no answer ends it: `kmip_agility_steps_next` fails with
@@ -1232,6 +1234,7 @@ Common Name of their certificates, and pushes each new version.
 | `kmip_agility_central_start(&options, &central, &error)` | Starts it: `kmip_agility_central_options` (from `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) has `folder`, its certificate and the authorities of the clients (required, below: every client shows a certificate), `address` (null: `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` and `signed_by_count`, `clients_file`, `state_folder`, the caps on handshakes and connections, and which TLS it accepts (below). Fails if the folder or `clients.yaml` cannot be published, or if it cannot listen. |
 | `kmip_agility_central_address`, `kmip_agility_central_port` | Where it listens: with port 0 asked for, the port given. |
 | `kmip_agility_central_refresh(central, &names, &error)` | Reads the folder now, as it does every `every_ms`, and pushes what changed; `names` (a `kmip_agility_strings`) are the policies with a new version. |
+| `kmip_agility_central_policies(central, &names, &identifiers, &error)` | The policies it gives, by name, and in the same places of the other `kmip_agility_strings` the *Unique Identifier* of the version of each. From 1.3.0 on. |
 | `kmip_agility_central_status(central, &json, &error)` | What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. |
 | `kmip_agility_central_clients(central, &json, &error)` | What it knows of each connection, those open and the last 256 that ended, a JSON array: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`, the last version of each policy sent: `policy`, `object` (its *Unique Identifier*), `answer` (`applied`, `refused`, `failed` or `kept`) and `why`. From 1.3.0 on. |
 | `kmip_agility_central_free(central)` | Stops it: the port is released, the connections that listen are closed. It does not wait for the threads of the other connections, which end at their next request or when their wait ends. |

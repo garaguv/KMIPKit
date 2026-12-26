@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"runtime/cgo"
+	"sync/atomic"
 	"unsafe"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -111,11 +112,24 @@ type Guard struct {
 	owned[*C.kmip_agility_guard]
 	listener *slot
 	store    *Store
+	last     *lastSettings
+}
+
+// lastSettings are the Mode and the Tag a guard had when it was closed. Apart
+// from it, for its copies to be the same guard.
+type lastSettings struct{ mode, tag atomic.Uint32 }
+
+// was is what a closed guard had; of one NewGuard did not make, off.
+func (g *Guard) was() (Mode, PolicyTag) {
+	if g.last == nil {
+		return ModeOff, TagOff
+	}
+	return Mode(g.last.mode.Load()), PolicyTag(g.last.tag.Load())
 }
 
 func newGuard(pointer *C.kmip_agility_guard, store *Store) *Guard {
 	listener := &slot{}
-	g := &Guard{listener: listener, store: store}
+	g := &Guard{listener: listener, store: store, last: &lastSettings{}}
 	own(g, &g.owned, pointer, func(q *C.kmip_agility_guard) {
 		C.kmip_agility_guard_free(q)
 		listener.forget()
@@ -174,11 +188,12 @@ func (g *Guard) SetMode(mode Mode) error {
 	})
 }
 
-// Mode is its mode.
+// Mode is its mode; of a closed one, that it had: it refuses every request.
 func (g *Guard) Mode() Mode {
 	pointer, err := g.get()
 	if err != nil {
-		return ModeOff
+		mode, _ := g.was()
+		return mode
 	}
 	defer g.done()
 	return Mode(C.kmip_agility_guard_mode(pointer))
@@ -196,11 +211,13 @@ func (g *Guard) SetTag(tag PolicyTag) error {
 	})
 }
 
-// Tag is where it writes the mark of the policies.
+// Tag is where it writes the mark of the policies; of a closed one, where it
+// did.
 func (g *Guard) Tag() PolicyTag {
 	pointer, err := g.get()
 	if err != nil {
-		return TagOff
+		_, tag := g.was()
+		return tag
 	}
 	defer g.done()
 	return PolicyTag(C.kmip_agility_guard_tag(pointer))
@@ -337,7 +354,7 @@ func (g *Guard) KeyRequest(recipe, name string, version kmipkit.Version) (KeyReq
 	defer g.done()
 	var texts cstrings
 	defer texts.free()
-	cRecipe, cName := texts.of(recipe), texts.of(name)
+	cRecipe, cName := texts.text(recipe), texts.text(name)
 	if texts.err != nil {
 		return KeyRequest{}, texts.err
 	}
@@ -453,4 +470,11 @@ func made(id kmipkit.ID) (string, error) {
 // Close frees it, once the calls in progress on it end; its listener is
 // called no more. From inside its listener it is an *Error of
 // StatusInvalidArgument, and the guard stays open.
-func (g *Guard) Close() error { return g.closeListened(g.OnFinding(nil)) }
+func (g *Guard) Close() error {
+	if pointer, err := g.get(); err == nil {
+		g.last.mode.Store(uint32(C.kmip_agility_guard_mode(pointer)))
+		g.last.tag.Store(uint32(C.kmip_agility_guard_tag(pointer)))
+		g.done()
+	}
+	return g.closeListened(g.OnFinding(nil))
+}

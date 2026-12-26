@@ -201,6 +201,19 @@ final class Native {
         }
     }
 
+    /** Whether the identifier of {@code step} is a reference; no with a library from before 1.3.0, which does not say it. */
+    static boolean isReference(MemorySegment step) {
+        if (LOOKUP == null || LOOKUP.find("kmip_agility_step_identifier_kind").isEmpty()) {
+            return false;
+        }
+        try {
+            // KMIP_ID_REFERENCE
+            return (int) STEP_IDENTIFIER_KIND.invokeExact(step) == 1;
+        } catch (Throwable failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
     /** Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with certificates. */
     static void requireInventory() {
         requireInventory(LOOKUP);
@@ -605,6 +618,8 @@ final class Native {
         "kmip_agility_policy_recipe", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle POLICY_UNDER =
         function("kmip_agility_policy_under", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle STEP_IDENTIFIER_KIND =
+        function("kmip_agility_step_identifier_kind", of(JAVA_INT, ADDRESS));
     static final MethodHandle POLICY_FREE = function("kmip_agility_policy_free", ofVoid(ADDRESS));
 
     static final MethodHandle SIGNING_KEY_FROM_PEM =
@@ -729,6 +744,8 @@ final class Native {
         function("kmip_agility_central_status", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_CLIENTS =
         function("kmip_agility_central_clients", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CENTRAL_POLICIES =
+        function("kmip_agility_central_policies", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_CHECK = function(
         "kmip_agility_central_check", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle CHECK_WITH_SERVER = function(

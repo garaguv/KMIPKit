@@ -2,13 +2,24 @@
 
 import type { TlsVersion } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { fields, hold, Life, number, present, readText, text } from 'kmipkit/internal';
+import {
+  addon,
+  fields,
+  hold,
+  Life,
+  number,
+  present,
+  readText,
+  text,
+  withArenaOff,
+} from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
 import { answersOf, ownedJson, wait, word } from './checks.ts';
+import { attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
-import { lib, needs, off } from './library.ts';
+import { lib, library, needs, off } from './library.ts';
 import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, SigningKey } from './policy.ts';
@@ -180,6 +191,13 @@ export interface Delivery {
   readonly why: string | null;
 }
 
+/** A policy that a central server gives (`CentralServer.policies`). From 1.4.0 on. */
+export interface PublishedPolicy {
+  readonly name: string;
+  /** Of the version it gives: the `object` of a `Delivery`. */
+  readonly uniqueIdentifier: string;
+}
+
 /** What a central server knows of a connection (`CentralServer.clients`). */
 export interface ClientReport {
   /** Its number, from 1, in the order they were accepted. */
@@ -205,7 +223,8 @@ const running = new Set<object>();
 /**
  * A central server of policies (docs/agility/central-server.md): it reads a folder, and gives each
  * client, known by the CN of its certificate, the policies `clients.yaml` assigns it, over KMIP with
- * mutual TLS, pushing each new version. It runs, and keeps the process running, until `close()`.
+ * mutual TLS, pushing each new version. It runs, and keeps the process running, until `close()`, or
+ * until the end of the worker that started it.
  *
  *     const central = await CentralServer.start({
  *       folder: 'policies',
@@ -222,11 +241,12 @@ export class CentralServer {
   readonly port: number;
 
   /** @internal */
-  constructor(handle: Pointer) {
+  constructor(handle: Pointer, slot: Pointer) {
     this.#life = new Life(
       this,
       handle,
       async (central) => {
+        addon().unslot(slot);
         try {
           await off().kmip_agility_central_free(central);
         } finally {
@@ -245,18 +265,26 @@ export class CentralServer {
 
   /** Starts a server of the policies of `options.folder`. */
   static async start(options: CentralOptions): Promise<CentralServer> {
-    return new CentralServer(
-      await madeOff(async (arena, out, error) => {
+    // A worker that ends without closing it, even while it starts, ends it too.
+    const slot = addon().slot(library().address('kmip_agility_central_free')!);
+    try {
+      await withArenaOff(async (arena) => {
         const c = optionsToC(options, arena);
         const keys = lend(options.signedBy, arena);
         try {
           c.set('signed_by', keys.array).set('signed_by_count', keys.count);
-          return await off().kmip_agility_central_start(c.address, out, error);
+          await attemptOff(arena, (error) =>
+            off().kmip_agility_central_start(c.address, slot, error),
+          );
         } finally {
           keys.release();
         }
-      }),
-    );
+      });
+    } catch (error) {
+      addon().unslot(slot);
+      throw error;
+    }
+    return new CentralServer(addon().read(slot, 8).readBigUInt64LE(), slot);
   }
 
   /** Reads the folder now, as it does every `everyMs`, and pushes what changed: the names of the
@@ -267,6 +295,21 @@ export class CentralServer {
         madeOff((_, out, error) => off().kmip_agility_central_refresh(central, out, error)),
       ),
     );
+  }
+
+  /** The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with `kmipkit_agility_c`
+   * 1.3.0 or later. */
+  async policies(): Promise<PublishedPolicy[]> {
+    const [names, versions] = await this.#life.use((central) =>
+      withArenaOff(async (arena) => {
+        const [named, identifiers] = [arena.cell('p'), arena.cell('p')];
+        await attemptOff(arena, (error) =>
+          off().kmip_agility_central_policies(central, named.address, identifiers.address, error),
+        );
+        return [ownedTexts(named.get('value')!), ownedTexts(identifiers.get('value')!)];
+      }),
+    );
+    return names.map((name, index) => ({ name, uniqueIdentifier: versions[index]! }));
   }
 
   /** What it publishes and who is connected, as `kmip_agility_central_status` says it

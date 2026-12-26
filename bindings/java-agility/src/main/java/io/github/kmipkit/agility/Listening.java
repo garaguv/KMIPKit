@@ -21,6 +21,9 @@ final class Listening<T> {
     private static final Map<Long, WeakReference<Consumer<?>>> ALL = new ConcurrentHashMap<>();
     private static final AtomicLong NEXT = new AtomicLong(1);
 
+    /** Set on a thread while it is in a listener, whichever. */
+    private static final ThreadLocal<Boolean> IN_ANY = new ThreadLocal<>();
+
     /** Set on a thread while it is in the listener. */
     private final ThreadLocal<Boolean> inside = new ThreadLocal<>();
     /** The number of the listener, or 0. */
@@ -51,10 +54,11 @@ final class Listening<T> {
      */
     void set(Owned owner, MethodHandle function, MemorySegment upcall, Consumer<T> listener) {
         // The library refuses it too, but the lock below may be of a thread
-        // that waits there for this listener to end.
-        if (inside.get() != null) {
+        // that waits there for this listener to end, or for one that waits for
+        // this thread's.
+        if (IN_ANY.get() != null) {
             throw new AgilityException(AgilityException.INVALID_ARGUMENT,
-                "kmipkit-agility: a listener cannot change itself", 0, 0, "");
+                "kmipkit-agility: a listener cannot change a listener", 0, 0, "");
         }
         Consumer<T> marked = listener == null ? null : marking(listener);
         long given = listener == null ? 0 : NEXT.getAndIncrement();
@@ -98,12 +102,17 @@ final class Listening<T> {
         return told -> {
             // It may be called from within itself.
             Boolean before = inside.get();
+            Boolean beforeAny = IN_ANY.get();
             inside.set(true);
+            IN_ANY.set(true);
             try {
                 listener.accept(told);
             } finally {
                 if (before == null) {
                     inside.remove();
+                }
+                if (beforeAny == null) {
+                    IN_ANY.remove();
                 }
             }
         };

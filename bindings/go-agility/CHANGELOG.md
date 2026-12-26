@@ -43,6 +43,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - Every request of a task has the `ctx` of the task as the `Context` of its events, so its
   span is under that of the program. A task given no `ctx` takes that of the client or the
   pool (`WithContext`).
+- `CentralServer.Policies` gives the policies that a central server gives, by name, and the
+  *Unique Identifier* of the version of each. `Policy.CheckAsync` is `Check` over an
+  `AsyncPool`.
 
 ### Fixed
 
@@ -64,6 +67,26 @@ A change to the module adds a line under **Unreleased** in the same commit.
   an `*agility.Error`, `StatusNotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate.Failure`:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- An empty identifier is refused with `StatusInvalidArgument` before its request is sent:
+  `RenewCertificate` of `""` asked the server for the object of the ID Placeholder in KMIP 2.0
+  and 2.1. In `VerifyDual`, the signature of a key with an empty identifier is
+  `SignatureUnknown`.
+- An empty recipe, name of a key, name of a policy in a KMS or folder is an empty text and not a
+  missing one, as in the other languages: `KeyRequest` and the tasks of a recipe `""` fail with
+  `StatusRefused` and not with `StatusInvalidArgument`.
+- `Guard.Mode` and `Guard.Tag` of a closed guard are those it had, and not off, which is a mode
+  of a guard that lets everything through; `CentralServer.Address` and `CentralServer.Port` too,
+  and not empty.
+- `InventoryOptions.PageSize` takes what the C library does, up to 4,294,967,295: one above
+  2,147,483,647 was refused.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
+- An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
+  not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 
 ## [1.2.0] - 2026-12-24
 

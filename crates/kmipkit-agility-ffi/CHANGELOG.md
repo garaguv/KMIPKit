@@ -38,6 +38,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - `kmip_agility_central_clients` gives what a central server knows of each connection: from
   where it connected, whether it listens, and the *Unique Identifier* of the version of each
   policy it was sent, with its answer.
+- `kmip_agility_central_policies` gives the policies of a central server, by name, and the
+  *Unique Identifier* of the version of each.
 
 ### Fixed
 
@@ -58,6 +60,15 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `KMIP_AGILITY_STATUS_NOT_KNOWN`. Such a *State*, also of the certificate that replaces
   another, is told in the `"error"` of the certificate:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
+  not as an *Identifier*: `kmip_agility_step_identifier_kind`,
+  which is new, says it for a program that sends the requests itself.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
 
 ## [1.2.0] - 2026-12-24
 

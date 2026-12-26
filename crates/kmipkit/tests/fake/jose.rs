@@ -99,6 +99,8 @@ fn signature(
         context.sign_init()?;
         if key.id() == Id::RSA {
             let pss = padding == Some(PaddingMethod::Pss);
+            // Before the padding, as in `real.rs`.
+            context.set_signature_md(md(hash))?;
             context.set_rsa_padding(if pss {
                 Padding::PKCS1_PSS
             } else {
@@ -109,7 +111,6 @@ fn signature(
                     .set_rsa_pss_saltlen(RsaPssSaltlen::custom(asked.salt_length.unwrap_or(20)))?;
                 context.set_rsa_mgf1_md(md(mask.expect("a hash of KMIP")))?;
             }
-            context.set_signature_md(md(hash))?;
         }
         let mut signature = Vec::new();
         context.sign_to_vec(&data, &mut signature)?;

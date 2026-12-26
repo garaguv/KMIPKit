@@ -10,6 +10,7 @@
 
 #include <kmipkit/errors.hpp>
 
+#include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 
@@ -424,7 +425,8 @@ private:
 AnyRequest request_of(const kmip_agility_step& step) {
     std::optional<Id> key;
     if (step.unique_identifier != nullptr) {
-        key = Id::of(step.unique_identifier);
+        key = is_reference(step) ? Id::reference(step.unique_identifier)
+                                 : Id::of(step.unique_identifier);
     }
     const std::optional<std::uint32_t> offset =
         step.has_offset ? std::optional(step.offset) : std::nullopt;

@@ -186,6 +186,13 @@ impl Policy {
         Ok(self.check_answer(&answer, client.version()))
     }
 
+    /// [`check`](Policy::check), with the asynchronous client.
+    #[cfg(feature = "tokio")]
+    pub async fn check_async(&self, client: &mut kmipkit::aio::Client) -> Result<KmsReport, Error> {
+        let answer = client.query(Self::CHECK_ASKS).send().await?;
+        Ok(self.check_answer(&answer, client.version()))
+    }
+
     /// What [`check_answer`](Policy::check_answer) reads of a *Query*.
     pub const CHECK_ASKS: [QueryFunction; 3] = [
         QueryFunction::QueryOperations,

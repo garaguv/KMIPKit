@@ -329,10 +329,11 @@ request into `main` must pass the check of the branch model
   Registry is not made yet
   ([the key](../releases.md#a-signature-from-maven-central),
   [supply chain](supply-chain.md#known-gaps)).
-- FIPS validation. Built from source, the library uses whatever OpenSSL
-  the system has; with OpenSSL's FIPS provider it has not been tested. The
+- FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that
+  can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on
+  Linux; sealing an envelope is not an approved service ([FIPS 140](../fips.md)). The
   OpenSSL [built into files of a
-  release](../releases.md#openssl-in-the-prebuilt-libraries) has no FIPS
+  release](../releases.md#openssl-in-the-prebuilt-libraries) brings no FIPS
   provider.
 - Memory protection beyond erasing: no `mlock`, no guard pages.
 - Envelope encryption has not been reviewed by anyone outside the project,

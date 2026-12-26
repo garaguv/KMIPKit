@@ -73,7 +73,8 @@ It is looked for in this order:
 2. The path in the environment variable `KMIPKIT_LIBRARY`.
 3. The one in the package, `prebuilt/<platform>-<arch>/`. On Linux there are
    two: the one linked to the system's OpenSSL 3 is tried first, so that the
-   updates and the FIPS settings of the system apply; the one with OpenSSL
+   updates and the configuration of the system apply
+   ([with a FIPS provider](../fips.md)); the one with OpenSSL
    built in is used where the first does not load. macOS and Windows have the
    second only.
 4. One that an administrator installed. Linux: `libkmipkit_c.so` or

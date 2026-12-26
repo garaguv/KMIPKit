@@ -48,7 +48,7 @@ where they are named.
 | `say-the-length` | A new symmetric key names its length | None: as above | - |
 | `say-the-modulus` | A new RSA, DSA or DH pair names its length | None: as above | - |
 | `symmetric-algorithms` | AES and HMAC only | Appendix G; the list, SP 800-57 section 4.2 and SP 800-131A tables 1 and 9 | Yes |
-| `key-pair-algorithms` | RSA, DSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only | Appendix G; the list, SP 800-57 table 2 and FIPS 203 to 205 | Yes |
+| `key-pair-algorithms` | RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA | Appendix G; the list, SP 800-57 table 2, FIPS 186-5 section 4 and FIPS 203 to 205 | Yes |
 | `symmetric-112` | Refuses under 112 bits | Appendix G, 3.7.1 | Yes |
 | `modulus-2048` | Refuses RSA, DSA and DH under 2048 | Appendix G; SP 800-57 table 2 | Yes |
 | `ec-224` | Refuses elliptic curves under 224 | Appendix G; SP 800-57 table 2 | Yes |
@@ -61,9 +61,9 @@ where they are named.
 | `curves-256-recommended` | The same, by the curve's name | As `ec-256-recommended`; the names are the pack's | Yes |
 | `wrapping-keys-256` | A key that wraps keys has 256 bits | 3.6.1, 3.6.1.2: "at least as strong as the data-encrypting keys they protect" | Yes |
 
-**Not checked**: whether FIPS 186-5 (2023) still takes DSA for new signatures.
-DSA is in the list because Revision 5 of SP 800-57, which is older, has it: take it
-out if you do not use it.
+DSA is out, as in NIST's: [FIPS 186-5](https://doi.org/10.6028/NIST.FIPS.186-5) (February 2023,
+section 4) approves it only to verify what was signed before. To bring in an old DSA
+public key, put `DSA` back in the list of `key-pair-algorithms`.
 
 An elliptic curve pair that names neither its length nor its curve passes: no rule
 can ask for one or the other.

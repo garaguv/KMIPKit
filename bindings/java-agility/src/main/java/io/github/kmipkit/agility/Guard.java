@@ -416,11 +416,12 @@ public final class Guard extends Owned {
             return CompletableFuture.failedFuture(refused);
         }
         if (request instanceof KeyRequest.Key key) {
-            return pool.send(key.create())
-                .thenApply(response -> new Created(made(response.uniqueIdentifier()), null));
+            return Steps.Stoppable.sent(pool.send(key.create()))
+                .then(response -> new Created(made(response.uniqueIdentifier()), null));
         }
-        return pool.send(((KeyRequest.Pair) request).createKeyPair()).thenApply(response -> new Created(
-            made(response.privateKeyUniqueIdentifier()), made(response.publicKeyUniqueIdentifier())));
+        return Steps.Stoppable.sent(pool.send(((KeyRequest.Pair) request).createKeyPair()))
+            .then(response -> new Created(
+                made(response.privateKeyUniqueIdentifier()), made(response.publicKeyUniqueIdentifier())));
     }
 
     /** The text {@code id} is, if a server assigned it; null for any other, a name or a reference too. */
@@ -468,7 +469,7 @@ public final class Guard extends Owned {
     }
 
     private CompletableFuture<String> key(Sender sender, String name) {
-        return Steps.start(this, sender, Steps.KEY, null, name, null).thenApply(Steps.Done::key);
+        return Steps.start(this, sender, Steps.KEY, null, name, null).then(Steps.Done::key);
     }
 
     /**
@@ -514,8 +515,9 @@ public final class Guard extends Owned {
 
     /**
      * {@link #rotate(Client, String, String, Duration)} over the connections
-     * of {@code pool}: no thread waits. To cancel what it returns does not
-     * stop the rotation, which goes on to its end.
+     * of {@code pool}: no thread waits. To cancel what it returns stops the
+     * rotation before its next request; if there is a new key already, it
+     * gives what was done, with what was not in its problems.
      *
      * @param pool the asynchronous pool
      * @param recipe the recipe the key was made by
@@ -530,7 +532,7 @@ public final class Guard extends Owned {
     /** A task that replaces a key: what it did, or null if the key is as it should be. */
     private CompletableFuture<Rotated> rotated(Sender sender, int kind, String recipe, String name, Duration offset) {
         return Steps.start(this, sender, kind, recipe, name, offset(offset))
-            .thenApply(done -> done.json() == null ? null : Rotated.of(done.json()));
+            .then(done -> done.json() == null ? null : Rotated.of(done.json()));
     }
 
     /**
@@ -635,7 +637,7 @@ public final class Guard extends Owned {
         int size = (int) Native.count(pageSize, "pageSize");
         return Steps.start(this, sender, Steps.INVENTORY, null, null, (arena, task) ->
             task.set(JAVA_INT, Native.offset(Native.TASK, "page_size"), size))
-            .thenApply(done -> Inventory.of(done.jsonText()));
+            .then(done -> Inventory.of(done.jsonText()));
     }
 
     /**
@@ -668,8 +670,7 @@ public final class Guard extends Owned {
 
     /**
      * {@link #migrate} over the connections of {@code pool}: no thread waits.
-     * Cancelling what it returns does not stop the migration, which goes on to
-     * its end.
+     * To cancel what it returns stops the migration as in {@link #rotateAsync}.
      *
      * @param pool the asynchronous pool
      * @param recipe the recipe, as it is now
@@ -744,7 +745,7 @@ public final class Guard extends Owned {
             task.set(ADDRESS, Native.offset(Native.TASK, "encrypted"), Steps.c(arena, data));
             Steps.put(arena, task, Native.TASK, "cryptographic_parameters", options.cryptographicParameters());
             task.set(JAVA_INT, Native.offset(Native.TASK, "options"), options.throughTheClient() ? 1 : 0);
-        }).thenApply(Steps.Done::encrypted);
+        }).then(Steps.Done::encrypted);
     }
 
     /**
@@ -780,7 +781,7 @@ public final class Guard extends Owned {
         return Steps.start(this, sender, Steps.SIGN_DUAL, null, null, (arena, task) -> {
             Steps.put(arena, task, Native.TASK, "data", data);
             two(task, "keys", keys.stream().map(key -> Steps.c(arena, key)).toList());
-        }).thenApply(Steps.Done::signatures);
+        }).then(Steps.Done::signatures);
     }
 
     /**
@@ -839,7 +840,7 @@ public final class Guard extends Owned {
             Steps.put(arena, task, Native.TASK, "data", data);
             two(task, "signatures", signatures.stream().map(signature -> Steps.c(arena, signature)).toList());
             task.set(JAVA_INT, Native.offset(Native.TASK, "options"), bits);
-        }).thenApply(Steps.Done::checks);
+        }).then(Steps.Done::checks);
     }
 
     /** Writes in a task the two pointers of its field {@code name}. */

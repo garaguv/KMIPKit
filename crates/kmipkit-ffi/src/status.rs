@@ -1317,6 +1317,11 @@ mod tests {
             Error::Transport(transport::Error::Configuration(
                 "cannot decrypt the private key with the passphrase: bad decrypt".into(),
             )),
+            Error::Transport(transport::Error::Configuration(
+                "the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does \
+                 not have"
+                    .into(),
+            )),
             io(io::ErrorKind::ConnectionRefused),
             io(io::ErrorKind::NotFound),
             io(io::ErrorKind::TimedOut),

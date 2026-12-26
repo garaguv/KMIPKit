@@ -258,6 +258,13 @@ public sealed record Delivery(string Policy, string Object, DeliveryAnswer Answe
         json.Text("why"));
 }
 
+/// <summary>A policy that a central server gives (<see cref="CentralServer.Policies"/>). From 1.4.0 on.</summary>
+/// <param name="Name">The name of the policy.</param>
+/// <param name="UniqueIdentifier">
+/// The <i>Unique Identifier</i> of the version it gives: the <see cref="Delivery.Object"/> of a delivery.
+/// </param>
+public sealed record PublishedPolicy(string Name, string UniqueIdentifier);
+
 /// <summary>What a central server knows of a connection (<see cref="CentralServer.Clients"/>).</summary>
 /// <param name="Number">The number of the connection, from 1, in the order they were accepted.</param>
 /// <param name="Identity">The subject of the client's certificate (<c>CN=payments, O=Example</c>).</param>

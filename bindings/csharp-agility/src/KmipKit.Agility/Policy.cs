@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 
 namespace KmipKit.Agility;
@@ -16,7 +18,7 @@ namespace KmipKit.Agility;
 /// </param>
 /// <param name="RotateEvery">
 /// Its <c>rotate_every</c>: how old a key may be before <see cref="Guard.RotateIfDue"/> rotates it; null if it is never
-/// due. <see cref="TimeSpan.MaxValue"/> if it is more than one holds: the guard goes by what the policy says.
+/// due.
 /// </param>
 public sealed record Recipe(string Name, KeyRequest Makes, TimeSpan? RotateEvery);
 
@@ -132,10 +134,13 @@ public sealed class Policy : NativeObject
                 AgilityNative.kmip_agility_policy_recipe(
                     policy, arena.Required(name), (nint)(&made), out ulong seconds, out nint error),
                 error);
-            // More than a TimeSpan holds (some 29 000 years) is the longest one.
-            TimeSpan? every = seconds == 0 ? null
-                : seconds >= (ulong)TimeSpan.MaxValue.TotalSeconds ? TimeSpan.MaxValue
-                : TimeSpan.FromSeconds(seconds);
+            // Of some 29 000 years: not said as a shorter one.
+            if (seconds > (ulong)(TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond))
+            {
+                throw new AgilityException(AgilityStatus.InvalidPolicy,
+                    $"kmipkit-agility: the rotate_every of the recipe {name} ({seconds} seconds) does not fit in a TimeSpan");
+            }
+            TimeSpan? every = seconds == 0 ? null : TimeSpan.FromTicks((long)seconds * TimeSpan.TicksPerSecond);
             return new Recipe(name, Guard.Read(made), every);
         }
         finally
@@ -179,8 +184,27 @@ public sealed class Policy : NativeObject
     }
 
     /// <summary>
+    /// <see cref="Check"/> over the connections of <paramref name="pool"/>, without blocking a thread. From 1.4.0 on.
+    /// </summary>
+    public Task<KmsReport> CheckAsync(AsyncPool pool, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pool);
+        return Checked(Handle, pool, cancellationToken);
+    }
+
+    private async Task<KmsReport> Checked(SafeHandle policy, AsyncPool pool, CancellationToken cancellationToken)
+    {
+        // As in Check, until the answer is read.
+        using var holds = new Holds();
+        holds.Pointer(this);
+        Item answer = await pool.SendRawAsync(
+            new QueryRequest { QueryFunctions = CheckAsks }, cancellationToken: cancellationToken).ConfigureAwait(false);
+        return Report(policy, answer, pool.Version);
+    }
+
+    /// <summary>
     /// The report of <see cref="Check"/> from the answer of a server to a <i>Query</i> of <see cref="CheckAsks"/> that the
-    /// program sent itself, with an asynchronous pool for example: nothing is sent. From 1.3.0 on.
+    /// program sent itself: nothing is sent. From 1.3.0 on.
     /// </summary>
     /// <param name="answer">
     /// The payload of the answer, as <see cref="Client.SendRaw"/> or <see cref="AsyncPool.SendRawAsync"/> gives it.
