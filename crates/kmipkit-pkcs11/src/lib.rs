@@ -231,7 +231,24 @@ unsafe extern "C" fn initialize(arguments: *mut c_void) -> CK_RV {
                 return Err(CKR_CANT_LOCK);
             }
         }
-        PKCS11.initialize()
+        PKCS11.initialize()?;
+        // Only for a log that shows it: it goes through the providers of an OpenSSL
+        // that may be the program's.
+        if log::log_enabled!(log::Level::Info) {
+            let ssl = kmipkit::fips_state();
+            let loaded = match (&ssl.provider_name, &ssl.provider_version) {
+                (Some(name), Some(version)) => format!("{name} {version}"),
+                _ if ssl.provider_loaded => "loaded".to_owned(),
+                _ => "not loaded".to_owned(),
+            };
+            log::info!(
+                "{}; FIPS module in use: {}; fips=yes by default: {}; provider fips: {loaded}",
+                ssl.openssl_version,
+                ssl.in_use,
+                ssl.fips_by_default
+            );
+        }
+        Ok(())
     })
 }
 

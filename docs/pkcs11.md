@@ -470,7 +470,9 @@ kept until the last one, and comes out then.
   the log says so: it is not a fault of the KMS.
 - **No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard
   error or in the file of `KMIPKIT_LOG_FILE` ([logs](diagnostics.md#the-librarys-logs)).
-  PKCS#11 has only numbers for errors, so look there first.
+  PKCS#11 has only numbers for errors, so look there first. When it starts it also says
+  which OpenSSL it has and [whether its FIPS module is in use](fips.md#asking-the-library),
+  from 1.5.0 on.
 - **In a program with more rights than who runs it** (setuid) the module does not
   start: that person wrote `KMIP_CONFIG`.
 - **A child of a process** starts again, with connections of its own, as PKCS#11 says.

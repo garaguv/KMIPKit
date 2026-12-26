@@ -72,7 +72,11 @@ fn world() -> &'static World {
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
-        unsafe { std::env::set_var("KMIP_CONFIG", kms.config_file()) };
+        unsafe {
+            std::env::set_var("KMIP_CONFIG", kms.config_file());
+            std::env::set_var("KMIPKIT_LOG", "info");
+            std::env::set_var("KMIPKIT_LOG_FILE", log_file(&kms));
+        }
         let pkcs11 = Pkcs11::new(common::module()).unwrap();
         pkcs11
             .initialize(CInitializeArgs::new(CInitializeFlags::OS_LOCKING_OK))
@@ -88,6 +92,22 @@ fn world() -> &'static World {
             garbled,
         }
     })
+}
+
+fn log_file(kms: &Kms) -> std::path::PathBuf {
+    kms.config_file().with_extension("log")
+}
+
+/// Who has to show what a system runs with reads it in the log.
+#[test]
+fn the_log_says_which_openssl_it_has() {
+    let log = std::fs::read_to_string(log_file(&world().kms)).unwrap();
+    let line = log.lines().find(|line| line.contains("FIPS module in use"));
+    let line = line.unwrap();
+    assert!(line.contains("OpenSSL "), "{line}");
+    let fips = std::env::var_os("KMIPKIT_TESTS_FIPS").is_some();
+    let said = format!("in use: {fips}; fips=yes by default: {fips}; provider fips: ");
+    assert!(line.contains(&said), "{line}");
 }
 
 impl World {
