@@ -624,7 +624,7 @@ pub(crate) fn as_structure(fields: &[Ttlv]) -> Ttlv {
 
 /// The operation of a vendor with this number, if it is one: "Extensions
 /// 8XXXXXXX" in the *Operation* enumeration of every version of KMIP.
-pub(crate) fn vendor_operation(number: u32) -> Result<Enumerated<spec::Operation>, Error> {
+pub fn vendor_operation(number: u32) -> Result<Enumerated<spec::Operation>, Error> {
     if number >> 28 != 0x8 {
         return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
             tag: Tag::Operation.into(),

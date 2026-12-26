@@ -2605,6 +2605,11 @@ static void test_vendor_operation(void)
     kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
     query.query_functions.items = functions;
     query.query_functions.count = 1;
+    /* An operation of KMIP is refused as kmip_send_operation refuses it. */
+    CHECK(kmip_batch_add_operation(batch, KMIP_OPERATION_QUERY, NULL, NULL, &error) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    kmip_error_free(error);
+    error = NULL;
     OK(kmip_batch_add_operation(batch, VENDOR_OPERATION, payload, &asked, &error));
     OK(kmip_batch_add_query(batch, &query, &queried, &error));
     kmip_batch_results *results = NULL;

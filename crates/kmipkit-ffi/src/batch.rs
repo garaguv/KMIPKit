@@ -441,11 +441,7 @@ pub unsafe extern "C" fn kmip_batch_add_operation(
     guard(error, || {
         let batch = batch(batch_pointer)?;
         let index = batch.waiting.len();
-        if operation >> 28 != 0x8 {
-            return Err(Failure::argument(
-                "operation is not one of a vendor, which are 0x80000000 to 0x8FFFFFFF",
-            ));
-        }
+        kmipkit::client::vendor_operation(operation)?;
         batch.waiting.push(Box::new(VendorRequest {
             operation,
             payload: operations::vendor_payload(payload)?,

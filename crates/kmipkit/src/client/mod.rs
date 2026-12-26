@@ -67,6 +67,9 @@ mod trace;
 
 pub use batch::{Batch, BatchResults, Receipt};
 pub use calls::{Call, Retire};
+// For the C library, whose batches are filled before there is a `Batch`.
+#[doc(hidden)]
+pub use core::vendor_operation;
 pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
 pub use kind::{ErrorKind, Origin};
