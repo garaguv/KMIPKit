@@ -238,6 +238,21 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   assert.equal(asked, 1);
   // Aborted before, it is not given to the pool; and a client has nothing to stop.
   await assert.rejects(pool.locate({ call: { signal: underWay.signal } }), { name: 'AbortError' });
+  const query = new k.DiscoverVersionsRequest();
+  for (const check of ['validateRequest', 'previewRequest'] as const) {
+    await pool[check](query, { signal: new AbortController().signal });
+    await assert.rejects(pool[check](query, { signal: underWay.signal }), { name: 'AbortError' });
+    await assert.rejects(pool[check](query, { signal: 'stop' as never }), TypeError);
+  }
+  // Before anything else is looked at: also in a pool that is closed.
+  const shut = await k.AsyncPool.over({ exchange: () => new Uint8Array() }, Version.V2_1);
+  await shut.close();
+  for (const ended of [
+    shut.sendBatch(batchOfOne(), { signal: underWay.signal }),
+    shut.detectProfile({ signal: underWay.signal }),
+  ]) {
+    await assert.rejects(ended, { name: 'AbortError' });
+  }
   const client = closing(await Client.connect(server.options()));
   await assert.rejects(client.locate({ call: { signal: waiting.signal } }), /exchangeTimeoutMs/);
 });
