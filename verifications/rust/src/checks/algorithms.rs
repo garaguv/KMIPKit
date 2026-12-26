@@ -115,7 +115,7 @@ fn key_generation(s: &mut Session) {
 
 /// What the public key of a generated pair must be.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Kind {
+pub(super) enum Kind {
     Rsa(u32),
     Ec(Nid),
     Other(Id),
@@ -127,13 +127,29 @@ enum Kind {
 }
 
 /// FIPS 203, 204 and 205, with the object identifiers NIST gives them.
-const ML_KEM_768: Kind = Kind::Spki(
+pub(super) const ML_KEM_768: Kind = Kind::Spki(
     b"\x30\x82\x04\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x02\x03\x82\x04\xA1\x00",
     1184,
 );
-const ML_DSA_65: Kind = Kind::Spki(
+pub(super) const ML_DSA_65: Kind = Kind::Spki(
     b"\x30\x82\x07\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x12\x03\x82\x07\xA1\x00",
     1952,
+);
+const ML_KEM_512: Kind = Kind::Spki(
+    b"\x30\x82\x03\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x01\x03\x82\x03\x21\x00",
+    800,
+);
+const ML_KEM_1024: Kind = Kind::Spki(
+    b"\x30\x82\x06\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x03\x03\x82\x06\x21\x00",
+    1568,
+);
+const ML_DSA_44: Kind = Kind::Spki(
+    b"\x30\x82\x05\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x11\x03\x82\x05\x21\x00",
+    1312,
+);
+const ML_DSA_87: Kind = Kind::Spki(
+    b"\x30\x82\x0A\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x13\x03\x82\x0A\x21\x00",
+    2592,
 );
 const SLH_DSA_SHA2_128S: Kind = Kind::Spki(
     b"\x30\x30\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x14\x03\x21\x00",
@@ -329,6 +345,22 @@ fn key_pairs(s: &mut Session) {
             Kind::Dh(2048),
         ),
         (
+            "ML-KEM-512",
+            "by name",
+            A::MlKem512.into(),
+            None,
+            None,
+            ML_KEM_512,
+        ),
+        (
+            "ML-KEM-512",
+            "by the KMIP 3.0 value, in this version's message",
+            by_value(A::MlKem512),
+            None,
+            None,
+            ML_KEM_512,
+        ),
+        (
             "ML-KEM-768",
             "by name",
             A::MlKem768.into(),
@@ -345,6 +377,38 @@ fn key_pairs(s: &mut Session) {
             ML_KEM_768,
         ),
         (
+            "ML-KEM-1024",
+            "by name",
+            A::MlKem1024.into(),
+            None,
+            None,
+            ML_KEM_1024,
+        ),
+        (
+            "ML-KEM-1024",
+            "by the KMIP 3.0 value, in this version's message",
+            by_value(A::MlKem1024),
+            None,
+            None,
+            ML_KEM_1024,
+        ),
+        (
+            "ML-DSA-44",
+            "by name",
+            A::MlDsa44.into(),
+            None,
+            None,
+            ML_DSA_44,
+        ),
+        (
+            "ML-DSA-44",
+            "by the KMIP 3.0 value, in this version's message",
+            by_value(A::MlDsa44),
+            None,
+            None,
+            ML_DSA_44,
+        ),
+        (
             "ML-DSA-65",
             "by name",
             A::MlDsa65.into(),
@@ -359,6 +423,22 @@ fn key_pairs(s: &mut Session) {
             None,
             None,
             ML_DSA_65,
+        ),
+        (
+            "ML-DSA-87",
+            "by name",
+            A::MlDsa87.into(),
+            None,
+            None,
+            ML_DSA_87,
+        ),
+        (
+            "ML-DSA-87",
+            "by the KMIP 3.0 value, in this version's message",
+            by_value(A::MlDsa87),
+            None,
+            None,
+            ML_DSA_87,
         ),
         (
             "SLH-DSA-SHA2-128s",
@@ -396,7 +476,7 @@ fn key_pairs(s: &mut Session) {
                     CryptographicUsageMask::KEY_AGREEMENT,
                     CryptographicUsageMask::KEY_AGREEMENT,
                 ),
-                ML_KEM_768 => kem_usage(),
+                ML_KEM_512 | ML_KEM_768 | ML_KEM_1024 => kem_usage(),
                 _ => (SIGN, VERIFY),
             };
             let (private, public) = kit::create_key_pair(
@@ -1421,23 +1501,31 @@ fn signatures(s: &mut Session) {
         },
     );
 
-    for (variant, algorithm) in [
-        ("by name", CryptographicAlgorithm::MlDsa65.into()),
-        (
-            "by the KMIP 3.0 value, in this version's message",
-            by_value(CryptographicAlgorithm::MlDsa65),
-        ),
+    for (row, algorithm) in [
+        ("ML-DSA-65", CryptographicAlgorithm::MlDsa65),
+        ("SLH-DSA-SHA2-128s", CryptographicAlgorithm::SlhDsaSha2_128s),
     ] {
-        s.check(
-            Area::Signature,
-            "ML-DSA-65",
-            variant,
-            "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify (valid, then other data)",
-            |s| {
-                let (private, public) = kit::key_pair(s, algorithm, None, None, SIGN, VERIFY)?;
-                server_signature(s, &private, &public, None, false)
-            },
-        );
+        for (variant, algorithm) in [
+            ("by name", algorithm.into()),
+            (
+                "by the KMIP 3.0 value, in this version's message",
+                by_value(algorithm),
+            ),
+        ] {
+            s.check(
+                Area::Signature,
+                row,
+                variant,
+                &format!(
+                    "Create Key Pair ({row}); Activate; Sign with no Cryptographic Parameters; \
+                     Signature Verify (valid, then other data)"
+                ),
+                |s| {
+                    let (private, public) = kit::key_pair(s, algorithm, None, None, SIGN, VERIFY)?;
+                    server_signature(s, &private, &public, None, false)
+                },
+            );
+        }
     }
 
     let curve = Some(RecommendedCurve::P256);
