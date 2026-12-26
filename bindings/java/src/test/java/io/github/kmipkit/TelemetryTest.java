@@ -283,6 +283,70 @@ class TelemetryTest {
         }
     }
 
+    /** A trace that asks {@code asked} what is current. */
+    private record Current(java.util.function.Supplier<Object> asked) implements Consumer<Event>, TraceContext {
+        @Override
+        public void accept(Event event) { }
+
+        @Override
+        public Object current() {
+            return asked.get();
+        }
+
+        @Override
+        public Scope enter(Object made) {
+            return () -> { };
+        }
+    }
+
+    @Test
+    void whatSaysWhatIsCurrentCannotFreeTheBatchBeingSent() throws Exception {
+        try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1); Batch batch = pool.batch()) {
+            List<String> refused = new CopyOnWriteArrayList<>();
+            pool.setTrace(new Current(() -> {
+                for (Runnable use : List.<Runnable>of(batch::close, () -> batch.onError(1), batch::sendAsync)) {
+                    try {
+                        use.run();
+                    } catch (IllegalStateException again) {
+                        refused.add(again.getMessage());
+                    }
+                }
+                return null;
+            }));
+            Receipt<QueryResponse> receipt = batch.add(QUERY);
+            assertNotNull(batch.sendAsync().get(30, TimeUnit.SECONDS).get(receipt));
+            assertEquals(3, refused.size());
+            // It is of the program again.
+            pool.setTrace(null);
+            batch.add(QUERY);
+            batch.sendAsync().get(30, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
+    void aFutureThatEndedKeepsNothingOfItsContext() throws Exception {
+        try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1)) {
+            List<java.lang.ref.WeakReference<Object>> given = new CopyOnWriteArrayList<>();
+            pool.setTrace(new Current(() -> {
+                Object context = new Object();
+                given.add(new java.lang.ref.WeakReference<>(context));
+                return context;
+            }));
+            List<CompletableFuture<QueryResponse>> ended = new ArrayList<>();
+            ended.add(pool.query(QUERY));
+            ended.get(0).get(30, TimeUnit.SECONDS);
+            ended.add(pool.send((QueryRequest) null));
+            assertTrue(ended.get(1).isCompletedExceptionally());
+            assertEquals(2, given.size());
+            for (int turn = 0; turn < 200 && given.stream().anyMatch(one -> one.get() != null); turn++) {
+                System.gc();
+                Thread.sleep(10);
+            }
+            assertTrue(given.stream().allMatch(one -> one.get() == null));
+            assertEquals(2, ended.size());
+        }
+    }
+
     @Test
     void whatIsCurrentIsOnlyAskedForATraceAndItsFailuresStopNothing() throws Exception {
         Asked asked = new Asked();

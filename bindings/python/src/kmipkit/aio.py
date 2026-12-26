@@ -640,10 +640,12 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         self._life.close()
         self._finalizer.detach()
-        # C calls them no more, and a closed pool keeps nothing.
-        self._held.clear()
-        self._traced = _Given(None, _trace_caller)
-        self._hooked = _Given(None, _hook_caller)
+        # C calls them no more, and a closed pool keeps nothing. After a
+        # `set_trace` that found it closing has taken its own away.
+        with self._given_lock:
+            self._held.clear()
+            self._traced = _Given(None, _trace_caller)
+            self._hooked = _Given(None, _hook_caller)
 
     async def aclose(self) -> None:
         """`close`, on another thread: the event loop goes on meanwhile."""
@@ -683,7 +685,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         older kmipkit_c."""
         with self._life.call() as handle:
             lib = _library.lib_since("1.4.0", "async 1.4.0")
-            return _tls_details(lambda detail: lib.kmip_async_pool_copy_tls_detail(handle, detail))
+            texts = c_void_p(), c_void_p(), c_void_p()
+            lib.kmip_async_pool_copy_tls_details(handle, *map(byref, texts))
+            return _tls_details(text.value for text in texts)
 
     @property
     def in_flight(self) -> int:

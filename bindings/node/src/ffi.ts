@@ -3318,7 +3318,7 @@ export interface Functions {
   kmip_async_pool_cancel(poolPointer: Memory, user: Memory): number;
   kmip_async_pool_size(poolPointer: Memory): number;
   kmip_async_pool_idle(poolPointer: Memory): number;
-  kmip_async_pool_copy_tls_detail(poolPointer: Memory, detail: number): Pointer | null;
+  kmip_async_pool_copy_tls_details(poolPointer: Memory, version: Memory, cipherSuite: Memory, group: Memory): boolean;
   kmip_async_pool_in_use(poolPointer: Memory): number;
   kmip_async_pool_add_credential(poolPointer: Memory, credential: Memory, error: Memory): number;
   kmip_async_pool_remove_credential(poolPointer: Memory, credential: Memory, removed: Memory, error: Memory): number;
@@ -3495,7 +3495,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_cancel: 'async 1.4.0',
   kmip_async_pool_size: 'async',
   kmip_async_pool_idle: 'async',
-  kmip_async_pool_copy_tls_detail: 'async 1.4.0',
+  kmip_async_pool_copy_tls_details: 'async 1.4.0',
   kmip_async_pool_in_use: 'async 1.2.0',
   kmip_async_pool_add_credential: 'async',
   kmip_async_pool_remove_credential: 'async',

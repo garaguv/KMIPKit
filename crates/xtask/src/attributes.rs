@@ -497,13 +497,21 @@ pub(crate) fn python(
          adds each, and a property reads it.\"\"\"\n\n\
          from __future__ import annotations\n\n\
          from collections.abc import Callable\n\
-         from typing import TYPE_CHECKING, TypeVar\n\n\
+         from typing import TYPE_CHECKING, Any, TypeVar\n\n\
          from .constants import Tag\n\
          from .item import Item\n\
 \n\
          if TYPE_CHECKING:\n    from .attributes import Attributes\n    \
          from .structures import (\n        {},\n    )\n\n\
          _T = TypeVar(\"_T\")\n\n\n\
+         def _item_of(value: Any, structure: type[Any]) -> Item:\n    \
+         if not isinstance(value, structure):\n        \
+         raise TypeError(f\"expected {{structure.__name__}}, not {{type(value).__name__}}\")\n    \
+         item: Item = value.to_item()\n    \
+         return item\n\n\n\
+         def _mask(item: Item) -> int | None:\n    \
+         bits = item.get_integer()\n    \
+         return None if bits is None else bits & 0xFFFFFFFF\n\n\n\
          class StandardAttributes:\n    \
          \"\"\"The attributes of KMIP by their names. A property is `None` if the list\n    \
          has no such attribute, or has it as another type (`get` gives its item);\n    \
@@ -541,8 +549,11 @@ pub(crate) fn python(
         let (add, get) = match &each.kind {
             Kind::Structure(name) => (
                 match each.retagged() {
-                    true => format!("add_item(Item.structure({tag}, *value.to_item()))"),
-                    false => "add_item(value.to_item())".into(),
+                    // As `ruff format` writes it.
+                    true => format!(
+                        "add_item(\n            Item.structure({tag}, *_item_of(value, {name}))\n        )"
+                    ),
+                    false => format!("add_item(_item_of(value, {name}))"),
                 },
                 format!("{name}.from_item"),
             ),
@@ -550,6 +561,7 @@ pub(crate) fn python(
                 format!("add_item(Item.reference({tag}, value))"),
                 format!("Item.{}", words.get),
             ),
+            Kind::Mask(_) => (format!("add_mask({tag}, value)"), "_mask".into()),
             _ => (
                 format!("{}({tag}, value)", words.add),
                 format!("Item.{}", words.get),
@@ -563,6 +575,12 @@ pub(crate) fn python(
             " -> Attributes:",
         ));
         docstring(&mut out, "        ", &each.docs_with(false));
+        // `structures` imports the module that has this one.
+        let import = match &each.kind {
+            Kind::Structure(name) => format!("        from .structures import {name}\n\n"),
+            _ => String::new(),
+        };
+        out.push_str(&import);
         let _ = writeln!(
             out,
             "        return self._list().{add}\n\n    @property\n    \
@@ -570,10 +588,7 @@ pub(crate) fn python(
             words.read
         );
         docstring(&mut out, "        ", &each.docs_with(true));
-        // `structures` imports the module that has this one.
-        if let Kind::Structure(name) = &each.kind {
-            let _ = writeln!(out, "        from .structures import {name}\n");
-        }
+        out.push_str(&import);
         let inside = format!("{tag}, {get}");
         out.push_str(&python_line("        ", "return self._read", &inside, ""));
     }
@@ -607,6 +622,9 @@ pub(crate) fn node(
          import type {{ Given }} from './structure.ts';\n\
          import {{\n  {},\n}} from './types.ts';\n\
          import type {{\n  {},\n}} from './types.ts';\n\n\
+         const maskOf = (item: Item): number | null => {{\n  \
+         const bits = item.getInteger();\n  \
+         return bits === null ? null : bits >>> 0;\n}};\n\n\
          /** The attributes of KMIP by their names. A property is null if the list has no such attribute,\n \
          * or has it as another type (`get` gives its item); one that is a structure throws what its\n \
          * `fromItem` does. */\n\
@@ -679,6 +697,7 @@ pub(crate) fn node(
                 format!("#add(Item.reference({tag}, value))"),
                 format!("item.{}()", words.get),
             ),
+            Kind::Mask(_) => (format!("addMask({tag}, value)"), "maskOf(item)".into()),
             _ => (
                 format!("{}({tag}, value)", words.add),
                 format!("item.{}()", words.get),

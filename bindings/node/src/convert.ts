@@ -383,8 +383,12 @@ export function vendorPayloadToC(payload: readonly Item[], keep: Keep): Pointer 
   }
 }
 
-/** A `kmip_call`, or null. */
-export function callToC(call: Call | null | undefined, keep: Keep): Pointer | null {
+/** A `kmip_call`, or null. Its signal is refused unless the caller is `cancellable` by it. */
+export function callToC(
+  call: Call | null | undefined,
+  keep: Keep,
+  cancellable = false,
+): Pointer | null {
   if (call === null || call === undefined) return null;
   const given = fields(call, CALL_FIELDS, 'Call');
   const c = loose(keep.struct(ffi.kmip_call));
@@ -409,7 +413,7 @@ export function callToC(call: Call | null | undefined, keep: Keep): Pointer | nu
   if (given.headerFields !== undefined && given.headerFields !== null) {
     c.set('header_fields', headerFieldsToC(given.headerFields, keep, 'Call.headerFields'));
   }
-  if (given.signal !== undefined && given.signal !== null) {
+  if (!cancellable && given.signal !== undefined && given.signal !== null) {
     throw new TypeError(
       'Call.signal is of a request of an AsyncPool, given in its own call: nothing interrupts one of ' +
         'a Client, whose exchangeTimeoutMs bounds it',

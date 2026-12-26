@@ -40,7 +40,7 @@ public final class Batch implements AutoCloseable {
     /** The asynchronous pool it was made for, or null. */
     private final AsyncPool pool;
     private final List<Receipt<?>> waiting = new ArrayList<>();
-    /** The thread sending it, while {@link #send()} runs; else null. */
+    /** The thread sending it, while {@link #send()} or {@link #sendAsync()} runs; else null. */
     private Thread sender;
 
     Batch(MemorySegment pointer, Client client, AsyncPool pool) {
@@ -444,9 +444,16 @@ public final class Batch implements AutoCloseable {
             throw new IllegalStateException("a batch of a client is sent with send");
         }
         List<Receipt<?>> sent = new ArrayList<>(waiting);
-        // Emptied when the library empties its batch: not when the pool is
-        // closed and the requests stay in the batch.
-        return pool.sendBatch(pointer(), sent, waiting::clear);
+        // The pool asks the trace of the program what is current
+        // (TraceContext), and that must not free what is being sent.
+        sender = Thread.currentThread();
+        try {
+            // Emptied when the library empties its batch: not when the pool is
+            // closed and the requests stay in the batch.
+            return pool.sendBatch(pointer(), sent, waiting::clear);
+        } finally {
+            sender = null;
+        }
     }
 
     /**

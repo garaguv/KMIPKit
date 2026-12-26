@@ -24,7 +24,8 @@ of the package (docs/releases.md).
   data unless the call gives a digest or says that it is a part. In a batch the server
   took the object of the request before. The placeholder is `Id.placeholder()`.
 - A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
-  closed, or that refuses it, is not kept.
+  closed, or that refuses it, is not kept; and one given while another thread closes
+  the pool no longer raises `IndexError`.
 - `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
   too.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,

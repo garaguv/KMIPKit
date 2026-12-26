@@ -6,6 +6,8 @@
 // `TypeError` or a `RangeError` that names the field. Neither says the value
 // of a text or of bytes, which may be a secret.
 
+import { addAbortListener } from 'node:events';
+
 const RANGES = {
   int32_t: [-(2n ** 31n), 2n ** 31n - 1n],
   int64_t: [-(2n ** 63n), 2n ** 63n - 1n],
@@ -23,6 +25,16 @@ export function checkSignal(signal: unknown): void {
   if (signal !== undefined && signal !== null && !(signal instanceof AbortSignal)) {
     throw new TypeError(`signal is an AbortSignal, not ${kindOf(signal)}`);
   }
+}
+
+/** Calls `stop` when `signal` is aborted, whatever its other listeners do; what it gives ends that. */
+export function whenAborted(signal: AbortSignal | null | undefined, stop: () => void): () => void {
+  let waiting = true;
+  const listening = signal ? addAbortListener(signal, () => waiting && stop()) : null;
+  return () => {
+    waiting = false;
+    listening?.[Symbol.dispose]();
+  };
 }
 
 /** What a value is, for the message of an error that says what it is not. */

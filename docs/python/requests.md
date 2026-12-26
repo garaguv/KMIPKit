@@ -219,7 +219,7 @@ Encrypt | Decrypt
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.name_reference` |
 | An object's identifier, typed as a version writes it | `Item.unique_identifier(tag, text, version)` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding, naming=None)` |
-| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. Unset, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
+| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|

@@ -43,7 +43,7 @@ import {
 } from './native.ts';
 import type { Options } from './options.ts';
 import { numbersToC, optionsToC, scalarsToC } from './options.ts';
-import { callable, checkSignal, fields, list, present, text } from './values.ts';
+import { callable, checkSignal, fields, list, present, text, whenAborted } from './values.ts';
 
 /** What a run of the probe is told. Only `connection` is required: what is 0, empty or not given is
  * the default. */
@@ -255,13 +255,14 @@ async function stoppable<T>(
   const now = () => {
     lib().kmip_probe_stop_now(stop);
   };
-  if (signal?.aborted === true) now();
-  signal?.addEventListener('abort', now);
+  let ignoreSignal = () => {};
   try {
+    ignoreSignal = whenAborted(signal, now);
+    if (signal?.aborted === true) now();
     return await body(stop);
   } finally {
-    signal?.removeEventListener('abort', now);
     lib().kmip_probe_stop_free(stop);
+    ignoreSignal();
   }
 }
 

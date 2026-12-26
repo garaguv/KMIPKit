@@ -636,7 +636,8 @@ internal static unsafe partial class Native
     internal static partial nuint kmip_async_pool_idle(nint poolPointer);
 
     [LibraryImport(LibraryName)]
-    internal static partial nint kmip_async_pool_copy_tls_detail(nint poolPointer, uint detail);
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_async_pool_copy_tls_details(nint poolPointer, nint version, nint cipherSuite, nint group);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_in_use(nint poolPointer);
@@ -1284,7 +1285,7 @@ internal static unsafe partial class Native
         "kmip_async_pool_cancel",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
-        "kmip_async_pool_copy_tls_detail",
+        "kmip_async_pool_copy_tls_details",
         "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
@@ -1442,7 +1443,7 @@ internal static unsafe partial class Native
         ("kmip_async_pool_cancel", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
-        ("kmip_async_pool_copy_tls_detail", "async"),
+        ("kmip_async_pool_copy_tls_details", "async"),
         ("kmip_async_pool_in_use", "async"),
         ("kmip_async_pool_add_credential", "async"),
         ("kmip_async_pool_remove_credential", "async"),

@@ -48,13 +48,10 @@ export interface TlsDetails {
   readonly group: string | null;
 }
 
-/** What a function of the library says of each detail; null without a version. */
-export function tlsDetailsOf(copy: (detail: number) => Pointer | null): TlsDetails | null {
-  const [version, cipherSuite, group] = [
-    TlsDetail.VERSION,
-    TlsDetail.CIPHER_SUITE,
-    TlsDetail.GROUP,
-  ].map((detail) => takeText(copy(detail)));
+/** The version, cipher suite and group the library gave as texts, which are freed; null without a
+ * version. */
+export function tlsDetailsOf(texts: (Pointer | null)[]): TlsDetails | null {
+  const [version, cipherSuite, group] = texts.map(takeText);
   return version == null
     ? null
     : { version, cipherSuite: cipherSuite ?? null, group: group ?? null };
@@ -381,7 +378,11 @@ export class Client extends Operations<'client'> {
    * (after a failure, until the next request opens another). */
   tlsDetails(): Promise<TlsDetails | null> {
     return this.#call((handle) =>
-      tlsDetailsOf((detail) => lib().kmip_client_copy_tls_detail(handle, detail)),
+      tlsDetailsOf(
+        [TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP].map((detail) =>
+          lib().kmip_client_copy_tls_detail(handle, detail),
+        ),
+      ),
     );
   }
 

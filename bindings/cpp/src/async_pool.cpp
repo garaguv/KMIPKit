@@ -6,6 +6,7 @@
 #include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
+#include <array>
 #include <atomic>
 #include <cstddef>
 #include <memory>
@@ -639,9 +640,10 @@ std::optional<TlsDetails> AsyncPool::tls_details() const {
     if (pool.handle() == nullptr) {
         detail::throw_closed("AsyncPool");
     }
-    return detail::tls_details([&pool](std::uint32_t which) {
-        return KMIPKIT_C(kmip_async_pool_copy_tls_detail)(pool.handle(), which);
-    });
+    std::array<char*, 3> texts{};
+    (void)KMIPKIT_C(kmip_async_pool_copy_tls_details)(
+        pool.handle(), &texts[0], &texts[1], &texts[2]);
+    return detail::tls_details(texts);
 }
 
 std::size_t AsyncPool::size() const noexcept {
@@ -868,12 +870,14 @@ void Batch::send_async_then(
     std::stop_token stop,
     std::function<void(BatchResults)> on_ok,
     std::function<void(std::exception_ptr)> on_err) {
-    auto* batch = static_cast<kmip_batch*>(require_handle());
+    (void)require_handle();
     if (async_pool_ == nullptr) {
         throw InvalidArgumentError("this Batch belongs to a synchronous Client; call send() instead");
     }
     require_both("send_async_then", on_err, static_cast<bool>(on_ok));
     const auto state = async_pool_;
+    const auto number = number_;
+    const auto count = extractors_.size();
     launch(
         state,
         stop,
@@ -885,6 +889,12 @@ void Batch::send_async_then(
             on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            // The capture of the program (TraceContext) ran after the batch was read: what it did
+            // to it, such as putting another in its place, must not be sent as that one.
+            auto* batch = static_cast<kmip_batch*>(require_handle());
+            if (number_ != number || extractors_.size() != count) {
+                throw InvalidArgumentError("the batch was changed by a function called to send it");
+            }
             // Taken before it is sent: a function may run, and destroy this batch or put another
             // in it, before the call returns. Once sent, C left it empty, and it is freed here.
             Batch sent(std::move(*this));

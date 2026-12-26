@@ -451,21 +451,19 @@ type TLSDetails struct {
 func (c *Client) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := c.with(func(client *C.kmip_client) error {
-		details = readTLSDetails(func(which C.uint32_t) *C.char {
-			return C.kmip_client_copy_tls_detail(client, which)
-		})
+		details = takeTLSDetails(
+			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_VERSION),
+			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_CIPHER_SUITE),
+			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_GROUP),
+		)
 		return nil
 	})
 	return details, err == nil && details.Version != ""
 }
 
-// readTLSDetails is what a function of the library says of each detail.
-func readTLSDetails(copied func(which C.uint32_t) *C.char) TLSDetails {
-	return TLSDetails{
-		Version:     takeText(copied(C.KMIP_TLS_DETAIL_VERSION)),
-		CipherSuite: takeText(copied(C.KMIP_TLS_DETAIL_CIPHER_SUITE)),
-		Group:       takeText(copied(C.KMIP_TLS_DETAIL_GROUP)),
-	}
+// takeTLSDetails is the details the library gave as texts, which are freed.
+func takeTLSDetails(version, suite, group *C.char) TLSDetails {
+	return TLSDetails{Version: takeText(version), CipherSuite: takeText(suite), Group: takeText(group)}
 }
 
 // original is what a copy of the struct at value was made of, self; the

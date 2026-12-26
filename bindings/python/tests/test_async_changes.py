@@ -720,3 +720,23 @@ asyncio.run(main())
 print(*said)
 """)
     assert (out, err) == (["the pool cannot be closed on its own thread"], "")
+
+
+@pytest.mark.parametrize("change", ["set_trace", "set_request_hook"])
+def test_a_change_that_finds_the_pool_closing_says_so(servers: Servers, change: str) -> None:
+    pool = AsyncPool(options(servers), 1)
+    call = pool._life.call
+    closing = threading.Thread(target=pool.close)
+
+    def closed_first() -> Any:
+        closing.start()
+        # It frees the pool, and forgets its functions after this.
+        closing.join(1)
+        assert pool.closed
+        return call()
+
+    pool._life.call = closed_first  # type: ignore[method-assign]
+    with pytest.raises(ValueError, match="closed"):
+        getattr(pool, change)(lambda _: None)
+    closing.join(30)
+    assert not closing.is_alive() and pool._held == []

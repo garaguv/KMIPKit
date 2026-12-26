@@ -136,7 +136,8 @@ export class Described {
         else if (LISTS.has(kind)) values[name] = value ?? [];
         else values[name] = value;
       }
-      if (secret && values[name] !== null) secrets.push(name);
+      // Absent too: the program may give it later.
+      if (secret) secrets.push(name);
     }
     return secrets.length > 0 ? hiding(values, secrets) : values;
   }
@@ -171,7 +172,7 @@ function pointersOf(c: Struct<Layout>): Pointer[] {
 function hiding(values: Record<string, unknown>, secrets: readonly string[]): object {
   const shown = () => {
     const all = { ...values };
-    for (const name of secrets) if (name in all) all[name] = '<redacted>';
+    for (const name of secrets) if ((all[name] ?? null) !== null) all[name] = '<redacted>';
     return all;
   };
   return Object.defineProperties(values, {

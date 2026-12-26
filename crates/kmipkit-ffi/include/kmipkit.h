@@ -3322,7 +3322,7 @@ uint32_t kmip_client_version(kmip_client *client);
 
 /**
  * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
- * for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_detail`.
+ * for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_details`.
  */
 #define KMIP_TLS_DETAIL_VERSION 1u
 
@@ -4220,14 +4220,20 @@ size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
 size_t kmip_async_pool_idle(const kmip_async_pool *pool_pointer);
 
 /**
- * What TLS agreed on for the pool's connections, as text for the caller to
- * free with `kmip_string_free`: `detail` is one of `KMIP_TLS_DETAIL_*`, as
- * for `kmip_client_copy_tls_detail`. It is that of the connection used
- * last; while all are in use, that of the last one seen, which there is
- * from the moment the pool is made. Null when the transport is not TLS, and
- * in the other cases of `kmip_client_copy_tls_detail`. From 1.4.0 on.
+ * What TLS agreed on for the pool's connections: its version, cipher suite
+ * and key exchange group, as `KMIP_TLS_DETAIL_*` say them, all three of one
+ * connection. It is the one used last; while all are in use, the last one
+ * seen, which there is from the moment the pool is made. Each text is for
+ * the caller to free with `kmip_string_free`, and null when it is not known
+ * (a key exchange may use no group); a place that is null is not written.
+ * False, with the three null, when the transport is not TLS or `pool` is
+ * null. From 1.4.0 on.
  */
-char *kmip_async_pool_copy_tls_detail(const kmip_async_pool *pool_pointer, uint32_t detail);
+bool kmip_async_pool_copy_tls_details(
+    const kmip_async_pool *pool_pointer,
+    char **version,
+    char **cipher_suite,
+    char **group);
 
 /**
  * How many connections the pool has lent to requests running now. From
@@ -4428,7 +4434,7 @@ typedef struct kmip_async_transport {
     uint32_t encoding;
     /**
      * As the `tls_version` of `kmip_transport`, for
-     * `kmip_async_pool_copy_tls_detail`. Null: not TLS, or not said.
+     * `kmip_async_pool_copy_tls_details`. Null: not TLS, or not said.
      */
     const char *tls_version;
     /**

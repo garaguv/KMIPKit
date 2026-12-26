@@ -162,6 +162,8 @@ test('stopped before it starts, or while it waits', async () => {
   assert.deepEqual(stopped.objects, []);
   const { options, tls } = await probed('slow');
   const stop = new AbortController();
+  // Another listener lets nobody else hear of it.
+  stop.signal.addEventListener('abort', (event) => event.stopImmediatePropagation());
   const result = await run({
     ...options,
     signal: stop.signal,
@@ -169,6 +171,7 @@ test('stopped before it starts, or while it waits', async () => {
       if (what.startsWith('Create')) setTimeout(() => stop.abort(), 100);
     },
   });
+  assert.ok(result.stopped);
   assert.equal(result.objects.length, 1);
   assert.match(await server.say(`state ${String(tls)}`, 'state'), /^untouched 0 0 Create,Destroy/);
 });

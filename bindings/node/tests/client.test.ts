@@ -250,6 +250,15 @@ test('what is wrong with a document, or with the profile asked for, as values', 
   assert.equal(wrong.ttlvValue, 3n);
   assert.equal(wrong.foundType, k.ItemType.INTEGER);
   assert.ok(wrong.ttlvOffset !== null);
+  // Whoever logs an error as JSON has it whole.
+  assert.throws(
+    () => Item.decode(ttlv),
+    (error) => {
+      const written = JSON.parse(JSON.stringify(error)) as { values: k.ErrorValues };
+      assert.deepEqual(written.values, { ...wrong, ttlvValue: '3' });
+      return true;
+    },
+  );
   // A type of zero is none of KMIP, and is what was found.
   const typeless = valuesOf(() => Item.decode(Buffer.from([0x42, 0, 0x0d, 0, 0, 0, 0, 0])));
   assert.deepEqual(

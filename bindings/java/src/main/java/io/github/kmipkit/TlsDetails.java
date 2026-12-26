@@ -5,7 +5,6 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.StructLayout;
 import java.util.Optional;
-import java.util.function.IntFunction;
 
 /**
  * What TLS agreed on for a connection: the version, the cipher suite and the
@@ -25,12 +24,13 @@ import java.util.function.IntFunction;
  *     transport or finite-field Diffie-Hellman)
  */
 public record TlsDetails(String version, Optional<String> cipherSuite, Optional<String> group) {
-    /** What {@code copy}, a function of the library, says of each detail; empty without a version. */
-    static Optional<TlsDetails> read(IntFunction<MemorySegment> copy) {
-        String version = Read.ownedText(copy.apply(Abi.TLS_DETAIL_VERSION));
-        return version == null ? Optional.empty() : Optional.of(new TlsDetails(version,
-            Optional.ofNullable(Read.ownedText(copy.apply(Abi.TLS_DETAIL_CIPHER_SUITE))),
-            Optional.ofNullable(Read.ownedText(copy.apply(Abi.TLS_DETAIL_GROUP)))));
+    /** The details the library gave as texts, which are freed; empty without a version. */
+    static Optional<TlsDetails> of(MemorySegment version, MemorySegment cipherSuite, MemorySegment group) {
+        String agreed = Read.ownedText(version);
+        String suite = Read.ownedText(cipherSuite);
+        String name = Read.ownedText(group);
+        return agreed == null ? Optional.empty()
+            : Optional.of(new TlsDetails(agreed, Optional.ofNullable(suite), Optional.ofNullable(name)));
     }
 
     /** What a transport of the program says, in its C structure. */

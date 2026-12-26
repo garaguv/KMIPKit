@@ -973,7 +973,7 @@ class Certificate(Structure):
     _C_NAMES: ClassVar[dict[str, str]] = {"value": "certificate_value"}
 
     certificate_type: int
-    value: Bytes
+    value: Bytes = field(repr=False)
 
 
 @dataclass(frozen=True, repr=False)

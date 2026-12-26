@@ -339,6 +339,14 @@ def test_an_item_is_read_within_limits(encoding: Encoding) -> None:
         Item.decode(encoded, encoding, max_depth=1)
     with pytest.raises(ValueError):
         Item.decode(encoded, encoding, max_depth=-1)
+    # Limits of 0 are the default ones, and no limits, none for TTLV.
+    large = Item.bytes(Tag.DATA, bytes(2**24)).encode(encoding)
+    with pytest.raises(kmipkit.KmipError):
+        Item.decode(large, encoding, max_message_size=0)
+    with pytest.raises(kmipkit.KmipError):
+        Item.decode(large, encoding, max_depth=0)
+    if encoding == Encoding.TTLV:
+        assert len(Item.decode(large).get_bytes() or b"") == 2**24
 
 
 def test_an_item_is_described_with_the_names_of_a_vendor() -> None:

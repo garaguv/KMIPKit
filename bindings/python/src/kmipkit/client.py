@@ -20,7 +20,7 @@ import logging
 import os
 import threading
 import weakref
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from ctypes import byref, c_bool, c_size_t, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
@@ -174,15 +174,11 @@ class TlsDetails:
     group: str | None
 
 
-def _tls_details(copy: Callable[[int], Any]) -> TlsDetails | None:
-    """What a function of the library says of each detail; None without a version."""
-    version, suite, group = (
-        _take_string(copy(detail))
-        for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
-    )
-    if version is None:
-        return None
-    return TlsDetails(version=version, cipher_suite=suite, group=group)
+def _tls_details(texts: Iterable[Any]) -> TlsDetails | None:
+    """The version, cipher suite and group the library gave as texts, which
+    are freed; None without a version."""
+    version, suite, group = [_take_string(text) for text in texts]
+    return None if version is None else TlsDetails(version, suite, group)
 
 
 @dataclass(frozen=True)
@@ -1472,7 +1468,10 @@ class Client(_Changeable, Operations):
         no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
-            return _tls_details(lambda detail: _lib().kmip_client_copy_tls_detail(handle, detail))
+            return _tls_details(
+                _lib().kmip_client_copy_tls_detail(handle, detail)
+                for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
+            )
 
     # ---- Sending ---------------------------------------------------------
 

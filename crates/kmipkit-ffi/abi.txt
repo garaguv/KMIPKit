@@ -282,7 +282,7 @@ opaque kmip_async_pool
 function kmip_async_pool_add_credential(const kmip_async_pool *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *, kmip_error **) -> kmip_status
 function kmip_async_pool_cancel(const kmip_async_pool *, const void *) -> size_t
-function kmip_async_pool_copy_tls_detail(const kmip_async_pool *, uint32_t) -> char *
+function kmip_async_pool_copy_tls_details(const kmip_async_pool *, char **, char **, char **) -> bool
 function kmip_async_pool_free(kmip_async_pool *) -> void
 function kmip_async_pool_idle(const kmip_async_pool *) -> size_t
 function kmip_async_pool_in_flight(const kmip_async_pool *) -> size_t

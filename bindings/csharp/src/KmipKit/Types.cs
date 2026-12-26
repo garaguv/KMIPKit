@@ -975,13 +975,13 @@ public sealed class CryptographicParameters : KmipStructure
 /// </param>
 public sealed record TlsDetails(string Version, string? CipherSuite, string? Group)
 {
-    /// <summary>What a function of the library says of each detail; null without a version.</summary>
-    internal static TlsDetails? Read(Func<uint, nint> copy)
+    /// <summary>The details the library gave as texts, which are freed; null without a version.</summary>
+    internal static TlsDetails? Of(nint version, nint cipherSuite, nint group)
     {
-        string? Detail(uint which) => NativeRead.OwnedText(copy(which));
-        return Detail(Abi.TlsDetailVersion) is string version
-            ? new TlsDetails(version, Detail(Abi.TlsDetailCipherSuite), Detail(Abi.TlsDetailGroup))
-            : null;
+        string? agreed = NativeRead.OwnedText(version);
+        string? suite = NativeRead.OwnedText(cipherSuite);
+        string? name = NativeRead.OwnedText(group);
+        return agreed is null ? null : new TlsDetails(agreed, suite, name);
     }
 
     /// <summary>The texts of what a transport of the program says; null pointers without <paramref name="details"/>.</summary>

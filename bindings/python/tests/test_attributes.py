@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from kmipkit import Attributes, Item
+from kmipkit import Attributes, Item, structures
 from kmipkit.constants import Tag
 from kmipkit.errors import InvalidArgument
-from kmipkit.structures import Digest, RngParameters
+from kmipkit.structures import Digest, Name, RngParameters
 
 LIST = Path(__file__).parents[3] / "crates/kmipkit-ffi/tests/attributes.txt"
 LINES = [
@@ -79,3 +79,28 @@ def test_a_structure_that_cannot_be_read_is_an_error_that_names_it() -> None:
 def test_the_generator_has_the_tag_of_its_attribute() -> None:
     attributes = Attributes().add_random_number_generator(RngParameters(rng_algorithm=1))
     assert attributes[0].tag == Tag.RANDOM_NUMBER_GENERATOR
+
+
+@pytest.mark.parametrize("bits", [0, 0x7FFFFFFF, 0x80000000, 0x80000001, 0xFFFFFFFF])
+def test_a_mask_is_read_with_the_bits_it_was_given(bits: int) -> None:
+    given = Attributes().add_cryptographic_usage_mask(bits).add_protection_storage_mask(bits)
+    assert given.cryptographic_usage_mask == given.protection_storage_mask == bits
+    again = Attributes().add_cryptographic_usage_mask(given.cryptographic_usage_mask)
+    assert again.cryptographic_usage_mask == bits
+
+
+def test_an_attribute_does_not_take_another_structure() -> None:
+    attributes = Attributes()
+    taken = 0
+    for name, add in inspect.getmembers(Attributes, inspect.isfunction):
+        value = inspect.signature(add).parameters.get("value")
+        structure = getattr(structures, str(value.annotation), None) if value else None
+        if not name.startswith("add_") or structure is None:
+            continue
+        taken += 1
+        other = Digest(hashing_algorithm=6) if structure is Name else Name("unexpected")
+        for wrong in (other, None, "a text"):
+            with pytest.raises(TypeError):
+                add(attributes, wrong)
+        assert len(attributes) == 0, name
+    assert taken >= 14

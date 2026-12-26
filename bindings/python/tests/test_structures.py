@@ -162,6 +162,8 @@ def test_a_key_is_not_shown() -> None:
     block = KeyBlock(KeyFormatType.RAW, b"top secret key!!")
     assert "top secret" not in repr(SymmetricKey(block))
     assert "input_key_material" not in repr(CryptographicParameters(input_key_material=b"x"))
+    # No secret, but long, and not shown since the class exists.
+    assert "DER" not in repr(Certificate(CertificateType.X_509, b"DER"))
 
 
 def test_cosmian_certificate_attributes() -> None:

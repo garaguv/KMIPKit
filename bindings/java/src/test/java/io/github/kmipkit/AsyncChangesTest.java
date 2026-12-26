@@ -17,6 +17,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
@@ -337,6 +338,54 @@ class AsyncChangesTest {
         assertEquals(1, transport.closed.get());
         assertEquals(1, transport.handed.size());
         transport.told.complete(null);
+    }
+
+    /** What is chained to a future runs in its cancel, and may wait for the request. */
+    @Test
+    void theRequestIsCancelledBeforeWhatWaitsForItRuns() throws Exception {
+        Held transport = new Held();
+        AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1);
+        CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+        assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
+        CompletableFuture<Void> closed = underWay.handle((answer, failure) -> {
+            pool.close();
+            return null;
+        });
+        Thread cancelling = new Thread(() -> underWay.cancel(true));
+        cancelling.setDaemon(true);
+        cancelling.start();
+        closed.get(30, TimeUnit.SECONDS);
+        assertTrue(underWay.isCancelled());
+        assertTrue(pool.isClosed());
+    }
+
+    /** Whichever says it first, the library or {@code cancel}. */
+    @Test
+    void aCancelledFutureIsAlwaysCancelled() throws Exception {
+        Held transport = new Held();
+        try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
+            CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+            for (int turn = 0; turn < 200; turn++) {
+                CompletableFuture<LocateResponse> waiting = pool.locate().send();
+                assertTrue(waiting.cancel(true));
+                assertTrue(waiting.isCancelled());
+                assertThrows(CancellationException.class, waiting::join);
+            }
+            assertTrue(underWay.cancel(true));
+        }
+        assertEquals(1, transport.handed.size());
+    }
+
+    /** A future the library never had does not name a pool that is freed. */
+    @Test
+    void aRequestThatWasNotTakenHasNothingToCancel() throws Exception {
+        AsyncPool pool = AsyncPool.over(new Held(), KmipVersion.V2_1);
+        CompletableFuture<QueryResponse> failed = pool.send((QueryRequest) null);
+        pool.close();
+        var native_ = failed.getClass().getDeclaredField("pool");
+        native_.setAccessible(true);
+        assertEquals(null, native_.get(failed));
+        assertTrue(failed.isCompletedExceptionally());
     }
 
     @Test

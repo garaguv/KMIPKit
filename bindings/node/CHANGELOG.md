@@ -78,6 +78,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- The `signal` of a run of the probe stops it although another listener of the signal
+  calls `stopImmediatePropagation`.
 - `null` or `undefined` as the identifier of a shortcut is a `TypeError`, and so is as
   its data unless the call gives a digest or says that it is a part. In a batch the
   server took the object of the request before. The placeholder is `Id.placeholder()`.

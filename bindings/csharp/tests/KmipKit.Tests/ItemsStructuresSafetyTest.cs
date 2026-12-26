@@ -79,8 +79,12 @@ public sealed class ItemsStructuresSafetyTest
     {
         TestServer.EnsureLibraryLoaded();
         byte[] data = new byte[17 << 20];
-        byte[] read = Item.Decode(Encoding.Ttlv, Item.Bytes(Tag.Data, data).Encode(Encoding.Ttlv)).BytesValue!;
+        byte[] whole = Item.Bytes(Tag.Data, data).Encode(Encoding.Ttlv);
+        byte[] read = Item.Decode(Encoding.Ttlv, whole).BytesValue!;
         Assert.Equal(data.Length, read.Length);
+        // Unless limits are given: 0 is the default one, 16 MiB.
+        var large = Assert.Throws<KmipLibraryException>(() => Item.Decode(Encoding.Ttlv, whole, null, 0, 0));
+        Assert.Equal(ErrorKind.InvalidArgument, large.Kind);
     }
 
     /// <summary>An item read within limits of the program's own: its size in bytes, and how deep it nests.</summary>

@@ -57,6 +57,11 @@ import type {
   X509CertificateSubject,
 } from './types.ts';
 
+const maskOf = (item: Item): number | null => {
+  const bits = item.getInteger();
+  return bits === null ? null : bits >>> 0;
+};
+
 /** The attributes of KMIP by their names. A property is null if the list has no such attribute,
  * or has it as another type (`get` gives its item); one that is a structure throws what its
  * `fromItem` does. */
@@ -760,7 +765,7 @@ export abstract class StandardAttributes {
    * The first one, if there are several.
    */
   get cryptographicUsageMask(): CryptographicUsageMask | null {
-    return this.#read(Tag.CRYPTOGRAPHIC_USAGE_MASK, (item) => item.getInteger());
+    return this.#read(Tag.CRYPTOGRAPHIC_USAGE_MASK, (item) => maskOf(item));
   }
 
   /**
@@ -1577,7 +1582,7 @@ export abstract class StandardAttributes {
    * The first one, if there are several.
    */
   get protectionStorageMask(): ProtectionStorageMask | null {
-    return this.#read(Tag.PROTECTION_STORAGE_MASK, (item) => item.getInteger());
+    return this.#read(Tag.PROTECTION_STORAGE_MASK, (item) => maskOf(item));
   }
 
   /** *Quantum Safe*. */

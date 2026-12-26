@@ -81,7 +81,7 @@ NAMES: dict[str, str] = {
     "kmip_async_pool": "AsyncPool",
     "kmip_async_pool_add_credential": "AsyncPool.add_credential",
     "kmip_async_pool_add_vendor": "AsyncPool.add_vendor",
-    "kmip_async_pool_copy_tls_detail": "AsyncPool.tls_details",
+    "kmip_async_pool_copy_tls_details": "AsyncPool.tls_details",
     "kmip_async_pool_idle": "AsyncPool.idle",
     "kmip_async_pool_in_flight": "AsyncPool.in_flight",
     "kmip_async_pool_in_use": "AsyncPool.in_use",
