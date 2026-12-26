@@ -624,7 +624,7 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   const headerFields = { maximumResponseSize: 64 };
   said(await client.sendOperation(ECHO, hello));
   assert.equal((await client.sendOperation(ECHO)).length, 0);
-  await assert.rejects(client.sendOperation(k.Operation.GET), k.InvalidRequest);
+  await assert.rejects(client.sendOperation(0x7fffffff), k.InvalidRequest);
   await assert.rejects(client.sendOperation(ECHO, ['hello'] as never), TypeError);
   await assert.rejects(client.sendOperation(ECHO, null as never), TypeError);
   const unsupported = refused(k.ResultReason.OPERATION_NOT_SUPPORTED);
@@ -645,9 +645,9 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   said(results.payload(first));
   assert.throws(() => results.payload(unknown), unsupported);
   assert.throws(() => results.payload(new Batch().addOperation(ECHO)), RangeError);
-  for (const standard of [k.Operation.GET, 0x7fffffff, 0x90000000]) {
+  for (const neither of [0x7fffffff, 0x90000000]) {
     assert.throws(
-      () => batch.addOperation(standard),
+      () => batch.addOperation(neither),
       (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
     );
   }

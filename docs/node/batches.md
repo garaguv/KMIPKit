@@ -45,12 +45,13 @@ console.log(uniqueIdentifier, 'is Active');
 | | |
 |---|---|
 | `new Batch(options?)` | [Its settings](settings.md#batch), and `errorContinuation`: what the server does after a failure |
+| `new Batch({ keepPayloads: true })` | Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; in `batch.options` too. From 1.5.0 on. |
 | the operations, `batch.add(request)` | Add one request; give its `Receipt`, whose `request` is the copy the batch has |
 | `batch.extensions(receipt, [item])` | Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. It needs kmipkit_c 1.4.0 ([vendors](vendors.md)). |
 | `batch.requests`, `batch.length` | What it has |
 | `client.sendBatch(batch)` | Sends it and gives its `BatchResults`. A request the library cannot write fails it before anything is sent. The batch can be sent again, and then does everything again. |
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
-| `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to an [operation of a vendor](vendors.md). Throws the error of a request the server refused; for a response that was read, a `RangeError`: to see its payload, send the request alone with `client.sendRaw`. It needs kmipkit_c 1.4.0. |
+| `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](requests.md#a-payload-you-write-yourself)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`. It needs kmipkit_c 1.4.0. |
 | `results.error(receipt)` | Its error, or `null` |
 | `results.rawTtlv`, `rawJson`, `rawXml` | The response message as it arrived |
 

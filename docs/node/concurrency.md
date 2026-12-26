@@ -48,8 +48,53 @@ try {
 - `sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`,
   `validateRequest` and `previewRequest` are there too. `serve` is not: it
   needs a connection of its own.
+- `sendOperation` and `exchange` send
+  [a payload you write yourself](requests.md#a-payload-you-write-yourself) and
+  [a message already encoded](requests.md#a-message-already-encoded), and
+  `acquire` gives [one connection to keep](#keeping-one-connection).
+- `close()` closes the clients taken with `acquire`, and waits for every
+  request in flight.
 - In `Promise.all`, the first request that fails rejects, and the others go
   on: `Promise.allSettled` tells the outcome of each.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+`await pool.acquire()` gives an `AsyncClient`, and its `close()` gives the
+connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on.
+
+```ts
+import type { AsyncPool } from 'kmipkit';
+import { QueryFunction } from 'kmipkit';
+
+async function overOneConnection(pool: AsyncPool, key: string): Promise<void> {
+  const client = await pool.acquire();
+  try {
+    await client.query({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] });
+    const answer = await client.get(key);
+    console.log(answer.object.describe());
+  } finally {
+    await client.close();
+  }
+}
+```
+
+- **It is an `AsyncPool` of one connection**, with every method of a pool. Its
+  requests go one after the other, however many you send at once.
+- **It is one connection less for the others** until it is closed. If all are in
+  use, `acquire` waits for one, as long as `Options.poolWaitMs` says.
+- **A wait that is cancelled** (`pool.acquire({ signal })`) loses no connection:
+  a client that was already on its way goes back by itself.
+- **What you change on it is its own** (a credential, the settings, the trace,
+  the request hook) and ends when it is closed.
+- **If its connection is lost**, or a request of it is cancelled half way, the
+  next one opens another, as in a pool. What the server kept of the first is
+  gone.
+- **Closing it** gives the connection back once its requests in flight end,
+  which is when the promise of `close()` is kept. Do not wait for it inside a
+  request hook of the pool or of the client: it is a `StateError`. One that is
+  lost without closing goes back when the garbage collector takes it.
 
 ### Changing the asynchronous pool
 
