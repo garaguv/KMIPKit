@@ -139,7 +139,7 @@ int main() {
             std::stop_source stopped;
             stopped.request_stop();
             const auto cancelled = error_of<TimeoutError>(
-                [&] { (void)client.destroy("k").send(stopped.get_token()); }, ErrorKind::Timeout);
+                [&] { (void)client.destroy("k").send(stopped.get_token()); }, ErrorKind::Cancelled);
             KMIP_CHECK(cancelled.nothing_was_sent());
             KMIP_CHECK_EQ(there, 0);
         }},

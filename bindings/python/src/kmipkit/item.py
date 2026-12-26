@@ -291,7 +291,7 @@ class Item:
     @classmethod
     def text(cls, tag: int, value: str) -> Item:
         """A Text String."""
-        return cls._own(_lib().kmip_item_text(_tag(tag), _text(value, "a Text String")))
+        return cls._of_text("kmip_item_text", ItemType.TEXT_STRING, tag, value, "a Text String")
 
     @classmethod
     def bytes(cls, tag: int, value: builtins.bytes | bytearray | memoryview) -> Item:
@@ -324,7 +324,9 @@ class Item:
     @classmethod
     def identifier(cls, tag: int, value: str) -> Item:
         """An Identifier (KMIP 3.0)."""
-        return cls._own(_lib().kmip_item_identifier(_tag(tag), _text(value, "an Identifier")))
+        return cls._of_text(
+            "kmip_item_identifier", ItemType.IDENTIFIER, tag, value, "an Identifier"
+        )
 
     @classmethod
     def unique_identifier(cls, tag: int, value: str, version: int) -> Item:
@@ -343,13 +345,23 @@ class Item:
     @classmethod
     def reference(cls, tag: int, value: str) -> Item:
         """A Reference (KMIP 3.0)."""
-        return cls._own(_lib().kmip_item_reference(_tag(tag), _text(value, "a Reference")))
+        return cls._of_text("kmip_item_reference", ItemType.REFERENCE, tag, value, "a Reference")
 
     @classmethod
     def name_reference(cls, tag: int, value: str) -> Item:
         """A Name Reference (KMIP 3.0)."""
-        value_bytes = _text(value, "a Name Reference")
-        return cls._own(_lib().kmip_item_name_reference(_tag(tag), value_bytes))
+        return cls._of_text(
+            "kmip_item_name_reference", ItemType.NAME_REFERENCE, tag, value, "a Name Reference"
+        )
+
+    @classmethod
+    def _of_text(cls, make: str, kind: int, tag: int, value: str, what: str) -> Item:
+        if isinstance(value, str) and "\0" in value:
+            # C text would end there; an item that was read can have it.
+            text = value.encode("utf-8")
+            c = _library.lib_since("1.4.0")
+            return cls._own(c.kmip_item_text_of(_tag(tag), kind, text, len(text)))
+        return cls._own(getattr(_lib(), make)(_tag(tag), _text(value, what)))
 
     @classmethod
     def protocol_version(cls, version: int) -> Item:

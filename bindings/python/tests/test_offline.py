@@ -324,10 +324,25 @@ def test_every_type_of_item() -> None:
     assert mask.value == CryptographicUsageMask.SIGN
     with pytest.raises(ValueError):
         Item.structure(0x12345678)
-    with pytest.raises(ValueError):
-        Item.text(Tag.OBJECT_GROUP, "zero\0byte")
     with pytest.raises(TypeError):
         Item()
+
+
+def test_a_text_with_a_zero_byte_is_written_again() -> None:
+    texts = (Item.text, Item.identifier, Item.reference, Item.name_reference)
+    kinds = [make(Tag.COMMENT, "zero\0byte").type for make in texts]
+    assert kinds == [
+        ItemType.TEXT_STRING,
+        ItemType.IDENTIFIER,
+        ItemType.REFERENCE,
+        ItemType.NAME_REFERENCE,
+    ]
+    for make in texts:
+        item = make(Tag.COMMENT, "zero\0byte")
+        for encoding in (Encoding.TTLV, Encoding.JSON):
+            read = Item.decode(item.encode(encoding), encoding)
+            assert read == item and read.get_text() == "zero\0byte"
+            assert read.encode(encoding) == item.encode(encoding)
 
 
 @pytest.mark.parametrize("encoding", [Encoding.TTLV, Encoding.JSON, Encoding.XML])

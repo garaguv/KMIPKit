@@ -548,7 +548,7 @@ int main() {
             current = 0;
             auto [asked, reply] = held.asked.get_future().get();
             stop.request_stop();
-            (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
+            (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Cancelled);
             {
                 const std::lock_guard<std::mutex> lock(mutex);
                 KMIP_CHECK(cancelled == (std::vector<int>{44}));
@@ -643,12 +643,12 @@ int main() {
             auto queued = pool.locate().send(waiting.get_token());
             waiting.request_stop();
             const auto unsent =
-                error_of<CancelledError>([&] { (void)queued.get(); }, ErrorKind::Timeout);
+                error_of<CancelledError>([&] { (void)queued.get(); }, ErrorKind::Cancelled);
             KMIP_CHECK(unsent.nothing_was_sent());
             KMIP_CHECK_EQ(sent.wait_for(std::chrono::seconds(0)), std::future_status::timeout);
             under_way.request_stop();
             const auto abandoned =
-                error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
+                error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Cancelled);
             KMIP_CHECK(!abandoned.nothing_was_sent());
             // Nobody answered, and closing does not wait for it.
             pool.close();

@@ -543,10 +543,14 @@ ItemPtr to_c_item(const Item& item) {
     Arena arena;
     const auto value = item.as_bytes().value_or(std::span<const std::uint8_t>{});
     const kmip_bytes bytes{address(value), value.size()};
-    const char* text = nullptr;
-    if (const auto given = item.as_text()) {
-        text = arena.c_str(*given);
-    }
+    const auto text = [&](auto* make) {
+        const std::string_view given = item.as_text().value_or(std::string_view{});
+        // C text would end at a NUL, which an item that was read can have.
+        return given.find('\0') == std::string_view::npos
+                   ? make(tag, arena.c_str(given))
+                   : KMIPKIT_C(kmip_item_text_of)(tag, static_cast<std::uint32_t>(item.type()),
+                         given.data(), given.size());
+    };
     kmip_item* made = nullptr;
     switch (item.type()) {
     case ItemType::Structure: made = kmip_item_structure(tag); break;
@@ -565,7 +569,7 @@ ItemPtr to_c_item(const Item& item) {
     case ItemType::Boolean:
         made = kmip_item_boolean(tag, item.as_boolean().value_or(false));
         break;
-    case ItemType::TextString: made = kmip_item_text(tag, text); break;
+    case ItemType::TextString: made = text(kmip_item_text); break;
     case ItemType::ByteString: made = kmip_item_bytes(tag, bytes.data, bytes.len); break;
     case ItemType::DateTime:
         made = kmip_item_date_time(tag, item.as_date_time().value_or(0));
@@ -576,9 +580,9 @@ ItemPtr to_c_item(const Item& item) {
     case ItemType::Interval:
         made = kmip_item_interval(tag, item.as_interval().value_or(0u));
         break;
-    case ItemType::Identifier: made = kmip_item_identifier(tag, text); break;
-    case ItemType::Reference: made = kmip_item_reference(tag, text); break;
-    case ItemType::NameReference: made = kmip_item_name_reference(tag, text); break;
+    case ItemType::Identifier: made = text(kmip_item_identifier); break;
+    case ItemType::Reference: made = text(kmip_item_reference); break;
+    case ItemType::NameReference: made = text(kmip_item_name_reference); break;
     }
     if (made == nullptr) {
         throw_argument("the item " + label(item) +

@@ -15,7 +15,7 @@ only one without a kind of its own: its `kind()` is `InvalidArgument`,
 | `ConfigurationError` | Invalid client, TLS, or profile configuration before connecting. |
 | `ConnectionError` | TCP connection failed or dropped unexpectedly. |
 | `TimeoutError` | Connect or exchange timed out. |
-| `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). It derives from `TimeoutError`, whose `kind()` it has: catch it first to tell it from a time that ran out. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
+| `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. It derives from `TimeoutError`, which was thrown before 1.4.0 and whose handlers still catch it: catch this one first to tell it from a time that ran out. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
 | `TlsError` | TLS handshake or certificate verification failed. |
 | `HttpError` | HTTPS transport returned an HTTP-level error. |
 | `InvalidRequestError` | Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`). |

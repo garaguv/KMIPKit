@@ -195,9 +195,8 @@ An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is
 not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an
 item that was read is written again as it was, but in XML, which has no such
-character. A text field of a request or a structure, and the methods of
-`Attributes`, still refuse one. In such a field of a response it is given as
-U+FFFD; an `Item` has the text whole.
+character. A text field of a request or a structure still refuses one. In such a
+field of a response it is given as U+FFFD; an `Item` has the text whole.
 
 ### Every structure of KMIP by its fields
 

@@ -218,7 +218,7 @@ Encrypt | Decrypt
 | A structure, with copies of the items given | `Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item |
 | Integer, Long Integer, Big Integer | `Item.integer`, `Item.long_integer`, `Item.big_integer` (bytes of the two's complement, or an `int`) |
 | Enumeration, mask, Boolean | `Item.enumeration`, `Item.mask`, `Item.boolean` |
-| Text String, Byte String | `Item.text`, `Item.bytes` (read with `get_bytes()`). The text of an item can have a zero character (`"\0"`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure cannot have one |
+| Text String, Byte String | `Item.text`, `Item.bytes` (read with `get_bytes()`). The text of an item can have a zero character (`"\0"`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one |
 | Date Time, Date Time Extended, Interval | `Item.date_time` (seconds), `Item.date_time_extended` (microseconds), `Item.interval` (seconds) |
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.name_reference` |
 | An object's identifier, typed as a version writes it | `Item.unique_identifier(tag, text, version)` |

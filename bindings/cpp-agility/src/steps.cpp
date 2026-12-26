@@ -196,7 +196,7 @@ public:
         }
         if (stop && failure_.thrown != nullptr && failure_.serious == nullptr) {
             kmipkit::Error::Fields why;
-            why.kind = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
+            why.kind = ErrorKind::Cancelled;
             why.message = "the task was cancelled: " + failure_.message;
             failure_.serious = std::make_exception_ptr(CancelledError(std::move(why)));
         }

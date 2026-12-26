@@ -162,6 +162,18 @@ test('what has no place is an error that names it', () => {
   refused(() => types.usageLimits.fromItem(item), /540001/);
   refused(() => types.usageLimits.fromItem(Item.structure(Tag.USAGE_LIMITS)), /Usage Limits Total/);
   refused(() => types.usageLimits.fromItem(Item.structure(Tag.NAME)), /Name/);
+  const said = (wrong: Item) => {
+    try {
+      types.usageLimits.fromItem(wrong);
+    } catch (error) {
+      if (error instanceof InvalidArgument) return error.values;
+    }
+    return assert.fail('it was read');
+  };
+  const [extra, less] = [said(item), said(Item.structure(Tag.USAGE_LIMITS))];
+  assert.deepEqual([extra?.missing, extra?.unexpected], [false, true]);
+  assert.deepEqual([less?.missing, less?.unexpected], [true, false]);
+  assert.equal(less?.tag, Tag.USAGE_LIMITS_TOTAL);
   refused(() => types.keyInformation.toItem({} as types.Given<types.KeyInformation>), /required/);
   assert.throws(
     () => types.usageLimits.toItem({ total: 1, units: 1 } as never),

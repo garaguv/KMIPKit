@@ -239,6 +239,8 @@ enum class ErrorKind : std::uint32_t {
     Integrity = 15u,
     InvalidArgument = 100u,
     Internal = 101u,
+    /// The `std::stop_token` of the call was stopped (`CancelledError`). From 1.4.0 on.
+    Cancelled = 102u,
 };
 
 /// TTLV item type codes.
