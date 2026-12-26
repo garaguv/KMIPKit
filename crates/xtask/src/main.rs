@@ -10,6 +10,8 @@
 //!   - the versions and changelogs of the packages agree (`release`);
 //!   - the catalogues of the verification battery, one per language under
 //!     `verifications/`, hold the same tables and rows (`verifications.rs`);
+//!   - every language has the common tests, those of `tests/common/cases.txt`
+//!     (`common_tests.rs`);
 //!   - `docs/evaluating/supply-chain.md` states the trees, versions and
 //!     package count of `Cargo.lock`, and the lock file of
 //!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
@@ -51,6 +53,8 @@
 //! - `branches check --head <branch> --base <branch> | rules`: whether a
 //!   pull request between those branches is allowed by the branch model
 //!   (see `docs/branching.md`).
+//! - `common-tests`: writes in `docs/languages.md` which common tests hold each
+//!   row.
 //! - `verify [--languages LIST] [--build-only] OPTIONS`: builds the
 //!   verification programs of every language, runs them one after another
 //!   against a server and compares what they say (`verify.rs`).
@@ -75,6 +79,7 @@ mod branches;
 mod changelog;
 mod client_profiles;
 mod codegen;
+mod common_tests;
 mod cpp;
 mod csharp;
 mod csv;
@@ -177,6 +182,7 @@ fn main() -> ExitCode {
         Some("site") => report(site::run(&repo_root(), &args[1..])),
         Some("verify") => report(verify::run(&repo_root(), &args[1..])),
         Some("server-pages") => report(server_pages::run(&repo_root(), &args[1..])),
+        Some("common-tests") => report(common_tests::run(&repo_root())),
         Some("measured") => report(measured::run(&repo_root(), checking)),
         Some("changelog") => report(changelog::run(&repo_root(), &args[1..])),
         Some("help" | "--help" | "-h") | None => {
@@ -196,8 +202,8 @@ fn print_help() {
         "usage: cargo xtask <command>\n\n\
          commands:\n  \
          check                    run repository rules (no hand-written KMIP tags, every payload fuzzed, versions and changelogs,\n                           \
-         the same catalogue in every verification battery, the supply chain page against Cargo.lock, the tests and cases the client profiles name,\n                           \
-         texts in ASCII)\n  \
+         the same catalogue in every verification battery, the common tests in every language, the supply chain page against Cargo.lock,\n                           \
+         the tests and cases the client profiles name, texts in ASCII)\n  \
          extract-spec <docs-dir>  copy the spec tables from the OASIS .docx files into spec/\n  \
          codegen [--check]        generate Rust from spec/, vendors/ and profiles/, and the schema of profile files (--check: fail if out of date)\n  \
          ffi [--check]            generate the C ABI of the operations and the C constants (--check: fail if out of date)\n  \
@@ -221,6 +227,7 @@ fn print_help() {
          branches rules           the branch names a pull request may come from, and where each may go\n  \
          server-pages [--check] [--report FILE]   the page of each tested server: tables, comments from its analysis, checks\n  \
          measured [--check]       generate the table of the keys each tested server makes, from those pages (--check: fail if out of date)\n  \
+         common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
          site                     build the website of the documentation in target/site/book, checking every link\n  \
          verify [--languages LIST] [--build-only] OPTIONS\n                           \
@@ -325,6 +332,7 @@ fn check() -> ExitCode {
         "the catalogues of the verifications",
         verifications::problems(&root),
     );
+    rule("the common tests", common_tests::problems(&root));
     rule("the links to releases", one_release::problems(&root));
     rule("the supply chain page", supply_chain::problems(&root));
     rule(
@@ -340,7 +348,7 @@ fn check() -> ExitCode {
         println!(
             "check: ok (no hand-written KMIP tags outside generated code; every payload is fuzzed; \
              versions, changelogs and licences agree; the catalogues of the verifications agree; \
-             the supply chain page agrees with Cargo.lock; the tests and cases \
+             every language has the common tests; the supply chain page agrees with Cargo.lock; the tests and cases \
              of the client profiles exist; the texts of the library are ASCII; \
              its `unsafe` is in one file)"
         );
