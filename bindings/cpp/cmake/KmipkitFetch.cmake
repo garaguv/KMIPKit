@@ -1,4 +1,4 @@
-# kmipkit_fetch_c(<name> <tag prefix> <version> <variable>)
+# kmipkit_fetch_c(<name> <tag prefix> <version> <variable> [<release tag>])
 #
 # Downloads the release archive of a C library of KMIPKit for this platform
 # (`<name>-<version>-<platform>.tar.gz`, `.zip` on Windows) from GitHub over
@@ -6,6 +6,10 @@
 # that every entry stays in its directory, and unpacks it in the build tree.
 # <variable> is set to the unpacked directory (include/, lib/, bin/). One
 # unpacked before is used as it is. docs/cpp/install.md.
+#
+# <release tag> is the release that has it: vX.Y.Z, one of KMIPKit, with the
+# files of every package and the checksums of each in a file of its own;
+# without it, the release of the library alone, <tag prefix><version>.
 
 # Where the releases are; changed only by the tests.
 set(KMIPKIT_RELEASES_URL "https://github.com/garaguv/KMIPKit/releases/download"
@@ -34,13 +38,22 @@ function(kmipkit_fetch_c name tag version variable)
     string(REPLACE "." "\\." _top_pattern "${_top}")
     set(_dir "${CMAKE_BINARY_DIR}/_kmipkit/${_top}")
     if(NOT EXISTS "${_dir}")
-        set(_release "${KMIPKIT_RELEASES_URL}/${tag}${version}")
+        set(_tag "${tag}${version}")
+        if(ARGC GREATER 4)
+            set(_tag "${ARGV4}")
+        endif()
+        set(_sums SHA256SUMS)
+        if(_tag MATCHES "^v[0-9]")
+            string(REGEX REPLACE "-v$" "" _package "${tag}")
+            set(_sums "SHA256SUMS-${_package}-${version}")
+        endif()
+        set(_release "${KMIPKIT_RELEASES_URL}/${_tag}")
         set(_work "${CMAKE_BINARY_DIR}/_kmipkit/download-${_top}")
         file(REMOVE_RECURSE "${_work}")
-        file(DOWNLOAD "${_release}/SHA256SUMS" "${_work}/SHA256SUMS" TLS_VERIFY ON STATUS _status)
+        file(DOWNLOAD "${_release}/${_sums}" "${_work}/SHA256SUMS" TLS_VERIFY ON STATUS _status)
         list(GET _status 0 _code)
         if(NOT _code EQUAL 0)
-            message(FATAL_ERROR "${_release}/SHA256SUMS: ${_status} (is there such a release?)")
+            message(FATAL_ERROR "${_release}/${_sums}: ${_status} (is there such a release?)")
         endif()
         set(_sum "")
         file(STRINGS "${_work}/SHA256SUMS" _lines)
@@ -53,7 +66,7 @@ function(kmipkit_fetch_c name tag version variable)
             endif()
         endforeach()
         if(NOT _sum)
-            message(FATAL_ERROR "${_release}/SHA256SUMS has no SHA-256 of ${_archive}")
+            message(FATAL_ERROR "${_release}/${_sums} has no SHA-256 of ${_archive}")
         endif()
         file(DOWNLOAD "${_release}/${_archive}" "${_work}/${_archive}" TLS_VERIFY ON
             EXPECTED_HASH SHA256=${_sum} STATUS _status)
@@ -98,7 +111,7 @@ function(kmipkit_fetch_c name tag version variable)
         endif()
         file(RENAME "${_work}/unpacked/${_top}" "${_dir}")
         file(REMOVE_RECURSE "${_work}")
-        message(STATUS "${_archive}: checked against SHA256SUMS of ${tag}${version}, unpacked in ${_dir}")
+        message(STATUS "${_archive}: checked against ${_sums} of ${_tag}, unpacked in ${_dir}")
     endif()
     set(${variable} "${_dir}" PARENT_SCOPE)
 endfunction()

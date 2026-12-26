@@ -52,9 +52,9 @@ func serve(t *testing.T, data []byte, sum string) *httptest.Server {
 	t.Helper()
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/c-v1.1.0/SHA256SUMS":
+		case "/c-v1.1.0/SHA256SUMS", "/v1.5.0/SHA256SUMS-c-1.1.0":
 			fmt.Fprintf(w, "%s  kmipkit_c-1.1.0-linux-x86_64.tar.gz\n", sum)
-		case "/c-v1.1.0/kmipkit_c-1.1.0-linux-x86_64.tar.gz":
+		case "/c-v1.1.0/kmipkit_c-1.1.0-linux-x86_64.tar.gz", "/v1.5.0/kmipkit_c-1.1.0-linux-x86_64.tar.gz":
 			w.Write(data)
 		default:
 			http.NotFound(w, r)
@@ -73,7 +73,7 @@ var good = []entry{
 	{name: "kmipkit_c-1.1.0-linux-x86_64/lib/pkgconfig/kmipkit.pc", content: "Name: kmipkit", kind: tar.TypeReg},
 }
 
-var lib = library{"kmipkit_c", "c-v", "1.1.0"}
+var lib = library{"kmipkit_c", "c", "1.1.0", "c-v1.1.0"}
 
 func TestAReleaseIsCheckedAndUnpacked(t *testing.T) {
 	data := archive(t, good)
@@ -106,6 +106,33 @@ func TestAReleaseIsCheckedAndUnpacked(t *testing.T) {
 	}
 	if env := environment("windows-x86_64", []string{"C:/Users/a b/kmipkit_c-1"}); !strings.Contains(env, `"-IC:/Users/a b/kmipkit_c-1/include"`) {
 		t.Fatal(env)
+	}
+}
+
+// A release of KMIPKit has the files of every package, and the checksums of
+// each apart.
+func TestTheReleaseThatHasAVersion(t *testing.T) {
+	for _, each := range []struct{ pack, version, release, tag string }{
+		{"c", cVersion, "", cTag},
+		{"c-agility", agilityVersion, "", agilityTag},
+		{"c", "1.2.0", "", "c-v1.2.0"},
+		{"c-agility", "1.1.0", "", "c-agility-v1.1.0"},
+		{"c", "1.10.0", "", "v1.10.0"},
+		{"c-agility", "1.9.1", "1.10.0", "v1.10.0"},
+	} {
+		if tag := tagOf(each.pack, each.version, each.release); tag != each.tag {
+			t.Errorf("%v: %s", each, tag)
+		}
+	}
+	data := archive(t, good)
+	server := serve(t, data, sha(data))
+	in := library{"kmipkit_c", "c", "1.1.0", tagOf("c", "1.1.0", "1.5.0")}
+	if _, err := fetch(server.Client(), server.URL, t.TempDir(), in, "linux-x86_64"); err != nil {
+		t.Fatal(err)
+	}
+	in.tag = tagOf("c", "1.1.0", "../x")
+	if _, err := fetch(server.Client(), server.URL, t.TempDir(), in, "linux-x86_64"); err == nil {
+		t.Fatal("a release that is not one")
 	}
 }
 
@@ -142,11 +169,11 @@ func TestRefused(t *testing.T) {
 
 func TestOtherReleasesAndPlatforms(t *testing.T) {
 	server := serve(t, nil, "")
-	if _, err := fetch(server.Client(), server.URL, t.TempDir(), library{"kmipkit_c", "c-v", "9.9.9"}, "linux-x86_64"); err == nil ||
+	if _, err := fetch(server.Client(), server.URL, t.TempDir(), library{"kmipkit_c", "c", "9.9.9", "v9.9.9"}, "linux-x86_64"); err == nil ||
 		!strings.Contains(err.Error(), "404") {
 		t.Fatal(err)
 	}
-	if _, err := fetch(server.Client(), server.URL, t.TempDir(), library{"kmipkit_c", "c-v", "1.1.0/../x"}, "linux-x86_64"); err == nil {
+	if _, err := fetch(server.Client(), server.URL, t.TempDir(), library{"kmipkit_c", "c", "1.1.0/../x", "c-v1.1.0"}, "linux-x86_64"); err == nil {
 		t.Fatal("a version that is not one")
 	}
 	if _, err := platformOf("freebsd", "amd64"); err == nil {

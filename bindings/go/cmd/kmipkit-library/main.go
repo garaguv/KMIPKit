@@ -7,8 +7,8 @@
 //	go run .
 //
 // -agility fetches the library of crypto-agility too, -dir unpacks
-// elsewhere, -version and -agility-version take other releases of the same
-// ABI. It needs neither cgo nor the C library (docs/go/install.md).
+// elsewhere, -version and -agility-version take other versions of the same
+// ABI, and -release says which release of KMIPKit has them. It needs neither cgo nor the C library (docs/go/install.md).
 package main
 
 import (
@@ -28,15 +28,22 @@ import (
 	"path"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 )
 
-// The releases of the C libraries this module was released with: of the
-// ABI it needs (`cargo xtask check` keeps them equal to the libraries').
+// The C libraries this module was released with, of the ABI it needs
+// (`cargo xtask check` keeps them equal to the libraries').
 const (
 	cVersion       = "1.3.0"
 	agilityVersion = "1.2.0"
+)
+
+// The tags of the releases that have them.
+const (
+	cTag       = "c-v1.3.0"
+	agilityTag = "c-agility-v1.2.0"
 )
 
 // Where the releases are. Only HTTPS.
@@ -47,8 +54,9 @@ const limit = 256 << 20
 
 func main() {
 	agility := flag.Bool("agility", false, "fetch kmipkit_agility_c too, for the module of crypto-agility")
-	version := flag.String("version", cVersion, "the release of kmipkit_c (c-v<version>)")
-	agilityRelease := flag.String("agility-version", agilityVersion, "the release of kmipkit_agility_c (c-agility-v<version>)")
+	version := flag.String("version", cVersion, "the version of kmipkit_c")
+	agilityRelease := flag.String("agility-version", agilityVersion, "the version of kmipkit_agility_c")
+	release := flag.String("release", "", "the release of KMIPKit (X.Y.Z) that has those versions, if its number is not theirs")
 	dir := flag.String("dir", "", "where to unpack (default: kmipkit under the user's cache directory)")
 	flag.Parse()
 	if flag.NArg() != 0 {
@@ -66,9 +74,10 @@ func main() {
 		*dir = filepath.Join(cache, "kmipkit")
 	}
 	client := &http.Client{Timeout: 10 * time.Minute}
-	libraries := []library{{"kmipkit_c", "c-v", *version}}
+	libraries := []library{{"kmipkit_c", "c", *version, tagOf("c", *version, *release)}}
 	if *agility {
-		libraries = append(libraries, library{"kmipkit_agility_c", "c-agility-v", *agilityRelease})
+		libraries = append(libraries, library{"kmipkit_agility_c", "c-agility", *agilityRelease,
+			tagOf("c-agility", *agilityRelease, *release)})
 	}
 	var unpacked []string
 	for _, each := range libraries {
@@ -86,8 +95,40 @@ func fail(err error) {
 	os.Exit(1)
 }
 
-// A library of a release: its name, the prefix of its tag and its version.
-type library struct{ name, tag, version string }
+// A library: its name, its package, its version and the tag of the release
+// that has it.
+type library struct{ name, pack, version, tag string }
+
+// tagOf is the tag of the release that has a version of a package: the one
+// asked for; that of this module's own version; up to 1.3.0 of kmipkit_c and
+// 1.2.0 of kmipkit_agility_c, a release of the package alone; and else the
+// release of KMIPKit of that number.
+func tagOf(pack, version, release string) string {
+	own, tag, alone := cVersion, cTag, [3]int{1, 3, 0}
+	if pack == "c-agility" {
+		own, tag, alone = agilityVersion, agilityTag, [3]int{1, 2, 0}
+	}
+	var number [3]int
+	// What is not a version is refused by fetch.
+	fmt.Sscanf(version, "%d.%d.%d", &number[0], &number[1], &number[2])
+	switch {
+	case release != "":
+		return "v" + release
+	case version == own:
+		return tag
+	case slices.Compare(number[:], alone[:]) <= 0:
+		return pack + "-v" + version
+	}
+	return "v" + version
+}
+
+// sums is the name of the checksums of the library in its release.
+func (lib library) sums() string {
+	if strings.HasPrefix(lib.tag, "v") {
+		return "SHA256SUMS-" + lib.pack + "-" + lib.version
+	}
+	return "SHA256SUMS"
+}
 
 // platformOf names the platform as the releases do.
 func platformOf(goos, goarch string) (string, error) {
@@ -113,6 +154,9 @@ func fetch(client *http.Client, base, dir string, lib library, platform string) 
 	if !validVersion(lib.version) {
 		return "", fmt.Errorf("%q is not a version (X.Y.Z)", lib.version)
 	}
+	if number, all := strings.CutPrefix(lib.tag, "v"); all && !validVersion(number) {
+		return "", fmt.Errorf("%q is not a release (X.Y.Z)", number)
+	}
 	name := fmt.Sprintf("%s-%s-%s", lib.name, lib.version, platform)
 	target := filepath.Join(dir, name)
 	if _, err := os.Stat(target); err == nil {
@@ -123,14 +167,14 @@ func fetch(client *http.Client, base, dir string, lib library, platform string) 
 	if strings.HasPrefix(platform, "windows-") {
 		archive = name + ".zip"
 	}
-	release := base + "/" + lib.tag + lib.version + "/"
-	sums, err := get(client, release+"SHA256SUMS")
+	release := base + "/" + lib.tag + "/"
+	sums, err := get(client, release+lib.sums())
 	if err != nil {
 		return "", err
 	}
 	want, err := sumOf(sums, archive)
 	if err != nil {
-		return "", fmt.Errorf("%sSHA256SUMS: %w", release, err)
+		return "", fmt.Errorf("%s%s: %w", release, lib.sums(), err)
 	}
 	data, err := get(client, release+archive)
 	if err != nil {
@@ -160,8 +204,8 @@ func fetch(client *http.Client, base, dir string, lib library, platform string) 
 	if err := os.Rename(filepath.Join(temporary, name), target); err != nil {
 		return "", fmt.Errorf("%s: no directory %s in it (%w)", archive, name, err)
 	}
-	fmt.Fprintf(os.Stderr, "kmipkit-library: %s, checked against SHA256SUMS of %s%s, unpacked in %s\n",
-		archive, lib.tag, lib.version, dir)
+	fmt.Fprintf(os.Stderr, "kmipkit-library: %s, checked against %s of %s, unpacked in %s\n",
+		archive, lib.sums(), lib.tag, dir)
 	return target, nil
 }
 
@@ -186,7 +230,7 @@ func get(client *http.Client, url string) ([]byte, error) {
 	}
 	defer answer.Body.Close()
 	if answer.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s: %s (is there such a release? -version names another)", url, answer.Status)
+		return nil, fmt.Errorf("%s: %s (is there such a release? -version names another version, and -release the release that has it)", url, answer.Status)
 	}
 	data, err := io.ReadAll(io.LimitReader(answer.Body, limit+1))
 	if err != nil {

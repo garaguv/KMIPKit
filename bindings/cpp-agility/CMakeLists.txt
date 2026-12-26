@@ -15,6 +15,8 @@ set(KMIPKIT_AGILITY_C_LIBRARY "" CACHE FILEPATH "Path to libkmipkit_agility_c (.
 # downloaded, checked against the release's SHA256SUMS; kmipkit_c too, through the
 # option KMIPKIT_CPP_FETCH_C of the core's binding, which this one turns on.
 option(KMIPKIT_AGILITY_CPP_FETCH_C "Download the release archives of kmipkit_agility_c and kmipkit_c when they are not found" OFF)
+# The tag of the release it downloads from.
+set(KMIPKIT_AGILITY_C_RELEASE_TAG c-agility-v1.2.0)
 # The release it downloads: the one this binding was released with (`cargo xtask check` holds it).
 set(KMIPKIT_AGILITY_C_RELEASE 1.2.0)
 if(KMIPKIT_AGILITY_CPP_FETCH_C)
@@ -64,7 +66,7 @@ if(NOT KMIPKIT_AGILITY_C_LIBRARY)
         else()
             include("${kmipkit-cpp_DIR}/KmipkitFetch.cmake")
         endif()
-        kmipkit_fetch_c(kmipkit_agility_c c-agility-v ${KMIPKIT_AGILITY_C_RELEASE} _fetched)
+        kmipkit_fetch_c(kmipkit_agility_c c-agility-v ${KMIPKIT_AGILITY_C_RELEASE} _fetched ${KMIPKIT_AGILITY_C_RELEASE_TAG})
         set(KMIPKIT_AGILITY_C_INCLUDE_DIR "${_fetched}/include" CACHE PATH "Path to kmipkit_agility.h" FORCE)
         if(WIN32)
             set(_fetched_library "${_fetched}/lib/kmipkit_agility_c.dll.lib")
