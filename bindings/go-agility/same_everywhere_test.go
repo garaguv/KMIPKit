@@ -62,7 +62,7 @@ func TestAnEmptyTextIsNotAMissingOne(t *testing.T) {
 
 // Each version of the policies has one of the two recipes, and none of them says
 // to sign with both: a refresh between the two keys does not mix them.
-func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
+func TestCommonAgilityTwoPoliciesDoNotSignTogether(t *testing.T) {
 	on := connect(t, needServer(t).pairs)
 	on.now()
 	on.make("signing", "go-versions-one")
@@ -80,7 +80,7 @@ func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
 }
 
 // A server of KMIP 3.0 that names what it finds by reference wants it back so.
-func TestAReferenceStaysOne(t *testing.T) {
+func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 	s := needServer(t)
 	options := s.options(nil)
 	options.Port, options.Versions = s.another(t, "references"), []kmipkit.Version{kmipkit.Version30}
@@ -117,7 +117,7 @@ func TestAReferenceStaysOne(t *testing.T) {
 }
 
 // Two recipes whose names C would cut into one.
-func TestANameHasNoZeroCharacter(t *testing.T) {
+func TestCommonAgilityNameWithAZero(t *testing.T) {
 	_, err := agility.PolicyFromYAML("format: 1\nname: \"a\\0b\"\n")
 	if kindOf(err) != agility.StatusInvalidPolicy || !strings.Contains(err.Error(), "zero character") {
 		t.Fatal(err)

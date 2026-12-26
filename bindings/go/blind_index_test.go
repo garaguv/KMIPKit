@@ -33,7 +33,7 @@ func newIndexKey(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Clien
 	return key
 }
 
-func TestBlindIndexTheVectors(t *testing.T) {
+func TestCommonBlindIndexVectors(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, acmeOptions(s))
 	envelope := newEnvelope(t, kmsKey(t, client))
