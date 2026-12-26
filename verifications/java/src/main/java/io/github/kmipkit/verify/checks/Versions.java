@@ -837,13 +837,86 @@ public final class Versions {
             "Decapsulate recovers another secret than Encapsulate made");
     }
 
-    private static void seedPrivateKey(Session s) throws Fail {
-        since(s, KmipVersion.V3_0, "Seed Private Key");
-        Kit.Pair pair = kemPair(s, CryptographicAlgorithm.ML_KEM_768, 0);
-        Item block = Kit.getBlock(s, pair.privateId(), KeyFormatType.SEED_PRIVATE_KEY);
-        int format = Kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
-        Session.ensure(format == KeyFormatType.SEED_PRIVATE_KEY,
-            () -> "the key came as " + Kit.enumName(Tag.KEY_FORMAT_TYPE, format));
+    /**
+     * A key of a post-quantum pair in a format of KMIP 3.0. {@code length} is
+     * that of its public key, and {@code seed} of its seed (FIPS 203 and 204).
+     */
+    private record Format(String family, String name, int algorithm, int length, int seed, boolean isPrivate, int format,
+                          String title) {
+        /** The key block of the key of a new pair, as the server gives it. */
+        Item made(Session s) throws Fail {
+            since(s, KmipVersion.V3_0, name);
+            Kit.Pair pair = family.equals("ML-KEM") ? kemPair(s, algorithm, 0)
+                : Kit.keyPair(s, algorithm, 0, 0, SIGN, VERIFY);
+            Item block = Kit.getBlock(s, isPrivate ? pair.privateId() : pair.publicId(), format);
+            int came = Kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+            Session.ensure(came == format, () -> "the key came as " + Kit.enumName(Tag.KEY_FORMAT_TYPE, came));
+            isThatKey(block);
+            return block;
+        }
+
+        /**
+         * Whether a key block has a key of this kind: the <em>Seed</em> or the
+         * <em>Key</em> of a <em>Seed Private Key</em>, a PrivateKeyInfo of the
+         * algorithm, or its SubjectPublicKeyInfo.
+         */
+        private void isThatKey(Item block) throws Fail {
+            if (format == KeyFormatType.SEED_PRIVATE_KEY) {
+                Item material = Kit.keyMaterial(block);
+                byte[] seedOf = Kit.childBytes(material, Tag.SEED);
+                byte[] key = Kit.childBytes(material, Tag.KEY);
+                Session.ensure(seedOf != null ? seedOf.length == seed : key != null && key.length > 0,
+                    "the Seed Private Key has neither a Seed as long as the standard says nor a Key");
+                return;
+            }
+            byte[] der = Kit.blockBytes(block);
+            byte[] start = Algorithms.spkiStart(algorithm);
+            if (!isPrivate) {
+                Session.ensure(der.length == start.length + length
+                    && Arrays.equals(Arrays.copyOf(der, start.length), start),
+                    "it is not a SubjectPublicKeyInfo of the algorithm");
+                return;
+            }
+            // SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in the public key.
+            byte[] identifier = Arrays.copyOfRange(start, 4, 17);
+            boolean found = false;
+            for (int at = 0; at < 16 && at + identifier.length <= der.length; at++) {
+                found |= Arrays.equals(Arrays.copyOfRange(der, at, at + identifier.length), identifier);
+            }
+            Session.ensure(der.length > 0 && der[0] == 0x30 && found, "it is not a PrivateKeyInfo of the algorithm");
+        }
+
+        void registered(Session s) throws Fail {
+            Item block = made(s);
+            int usage = family.equals("ML-KEM") ? isPrivate ? KEM_PRIVATE_USAGE : KEM_PUBLIC_USAGE
+                : isPrivate ? SIGN : VERIFY;
+            String id = Kit.register(s, Item.structure(isPrivate ? Tag.PRIVATE_KEY : Tag.PUBLIC_KEY, block),
+                new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm)
+                    .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage));
+            Session.ensure(Kit.itemEqual(Kit.keyMaterial(Kit.getBlock(s, id, format)), Kit.keyMaterial(block)),
+                "Get returned another key than the one registered");
+        }
+    }
+
+    private static List<Format> formatsOf(String family, String name, int algorithm, int length, int seed) {
+        return List.of(
+            new Format(family, name, algorithm, length, seed, true, KeyFormatType.SEED_PRIVATE_KEY, "Seed Private Key"),
+            new Format(family, name, algorithm, length, seed, true, KeyFormatType.PKCS_8, "PKCS#8"),
+            new Format(family, name, algorithm, length, seed, false, KeyFormatType.X_509, "X.509"));
+    }
+
+    private static void postQuantumFormats(Session s) {
+        List<Format> formats =
+            new ArrayList<>(formatsOf("ML-KEM", "ML-KEM-768", CryptographicAlgorithm.ML_KEM_768, 1184, 64));
+        formats.addAll(formatsOf("ML-DSA", "ML-DSA-65", CryptographicAlgorithm.ML_DSA_65, 1952, 32));
+        for (Format format : formats) {
+            String row = format.family() + (format.isPrivate() ? " Private" : " Public") + " Key: " + format.title();
+            String sent = "Create Key Pair (" + format.name() + "); Get the "
+                + (format.isPrivate() ? "private" : "public") + " key (Key Format Type: " + format.title() + ")";
+            s.check(Area.KEY_FORMAT, row, "generated by the server", sent, format::made);
+            s.check(Area.KEY_FORMAT, row, "registered", sent + "; Register what came; Get it (the same)",
+                format::registered);
+        }
     }
 
     private static Item withContext(String context) {
@@ -878,9 +951,7 @@ public final class Versions {
                     + "Get both Secret Data, which must be two objects with the same secret",
                 x -> decapsulateSame(x, how));
         }
-        s.check(Area.KEY_FORMAT, "ML-KEM Private Key: Seed Private Key", "generated by the server",
-            "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-            Versions::seedPrivateKey);
+        postQuantumFormats(s);
         s.check(Area.SIGNATURE, "ML-DSA-65", "with a Context String",
             "Create Key Pair (ML-DSA-65); Activate; Sign (Context String); Signature Verify with the same Context "
                 + "String (valid), then with another",

@@ -294,6 +294,27 @@ public final class Session {
                 return;
             }
         }
+        Destroyed done = destroyAll(client, objects);
+        leftBehind.addAll(done.left());
+        if (done.lost()) {
+            leftBehind.addAll(accounts);
+            dropClient();
+            return;
+        }
+        // The last one made first: a user before its credential.
+        for (int i = accounts.size() - 1; i >= 0; i--) {
+            if (!removeAccount(accounts.get(i))) {
+                leftBehind.add(accounts.get(i));
+            }
+        }
+    }
+
+    /** What {@link #destroyAll} could not destroy, and whether it lost the connection. */
+    public record Destroyed(List<String> left, boolean lost) {}
+
+    /** Destroys objects, the last one made first; with the connection lost, those before are left too. */
+    public static Destroyed destroyAll(Client client, List<String> objects) {
+        List<String> left = new ArrayList<>();
         Item reason = Item.structure(Tag.REVOCATION_REASON,
             Item.enumeration(Tag.REVOCATION_REASON_CODE, RevocationReasonCode.CESSATION_OF_OPERATION));
         for (int i = objects.size() - 1; i >= 0; i--) {
@@ -305,35 +326,31 @@ public final class Session {
                 // Not active, or gone already.
             }
             try {
-                destroy(id);
+                destroy(client, id);
             } catch (KmipException e) {
-                if (e.kind() == ErrorKind.SERVER) {
-                    // Destroyed already, with its key pair or by the check, or
-                    // refused and still there. Some servers still answer for
-                    // the record of what they destroyed.
-                    if (e.resultReason() != ResultReason.ITEM_NOT_FOUND && exists(id)) {
-                        leftBehind.add(id);
-                    }
-                } else {
-                    // The object may still be there, and the ones before it
-                    // too.
-                    leftBehind.addAll(objects.subList(0, i + 1));
-                    leftBehind.addAll(accounts);
-                    dropClient();
-                    return;
+                if (e.kind() != ErrorKind.SERVER) {
+                    // The object may still be there, and the ones before it too.
+                    left.addAll(objects.subList(0, i + 1));
+                    return new Destroyed(left, true);
+                }
+                // Destroyed already, with its key pair or by the check, or
+                // refused and still there. Some servers still answer for
+                // the record of what they destroyed.
+                if (e.resultReason() != ResultReason.ITEM_NOT_FOUND && exists(client, id)) {
+                    left.add(id);
                 }
             }
         }
-        // The last one made first: a user before its credential.
-        for (int i = accounts.size() - 1; i >= 0; i--) {
-            if (!removeAccount(accounts.get(i))) {
-                leftBehind.add(accounts.get(i));
-            }
-        }
+        return new Destroyed(left, false);
+    }
+
+    /** Objects of another server that could not be destroyed. */
+    public void leftIn(String server, List<String> ids) {
+        ids.forEach(id -> leftBehind.add(id + " (in the server of " + server + ")"));
     }
 
     /** Destroy; an archived object is not destroyed until it is recovered. */
-    private void destroy(String id) {
+    private static void destroy(Client client, String id) {
         try {
             client.destroy(new DestroyRequest().uniqueIdentifier(id));
         } catch (KmipException refused) {
@@ -353,7 +370,7 @@ public final class Session {
      * Whether the server still has an object it did not destroy: it answers for
      * it with a State other than the destroyed ones.
      */
-    private boolean exists(String id) {
+    private static boolean exists(Client client, String id) {
         try {
             GetAttributesResponse answer = client.getAttributes(new GetAttributesRequest().uniqueIdentifier(id)
                 .attributeReferences(List.of(Kit.makeReference(Tag.STATE))));

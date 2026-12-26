@@ -381,8 +381,8 @@ public final class Options {
         return items;
     }
 
-    /** What {@link #profile()} read; null before, and if --profile is not set. */
-    private static Profile profile;
+    /** What {@link #profile()} and {@link #toProfile()} read, by the name of the option. */
+    private static final Map<String, Profile> PROFILES = new HashMap<>();
 
     /**
      * The profile in the file --profile names, at the newest version it lists;
@@ -391,15 +391,24 @@ public final class Options {
      * @throws IllegalArgumentException with what is wrong in it
      */
     public static Profile profile() {
-        String path = option("profile");
-        if (path == null || profile != null) {
-            return profile;
+        return profile("profile");
+    }
+
+    /** That of the second server, of --to-profile. */
+    public static Profile toProfile() {
+        return profile("to-profile");
+    }
+
+    private static Profile profile(String name) {
+        String path = option(name);
+        if (path == null || PROFILES.containsKey(name)) {
+            return PROFILES.get(name);
         }
         Path file = Path.of(path);
         try {
             Profile.load(file);
         } catch (KmipException e) {
-            throw new IllegalArgumentException("--profile " + path + ": " + e.getMessage(), e);
+            throw new IllegalArgumentException("--" + name + " " + path + ": " + e.getMessage(), e);
         }
         // The binding does not say which versions a file lists, but the library
         // has them all now: the newest one the file gives a profile for.
@@ -407,13 +416,13 @@ public final class Options {
         versions.sort(Comparator.comparing(Options::versionNumber).reversed());
         for (String version : versions) {
             try {
-                profile = Profile.fromFile(file, version);
-                return profile;
+                PROFILES.put(name, Profile.fromFile(file, version));
+                return PROFILES.get(name);
             } catch (KmipException e) {
                 // A version of another profile.
             }
         }
-        throw new IllegalArgumentException("--profile " + path + ": it lists no version");
+        throw new IllegalArgumentException("--" + name + " " + path + ": it lists no version");
     }
 
     /** The numbers of a version, to compare: {@code major.minor.patch}, each of 32 bits at most. */

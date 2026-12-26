@@ -208,10 +208,14 @@ public final class Algorithms {
      * How the SubjectPublicKeyInfo of an algorithm of FIPS 203, 204 or 205
      * starts, up to the key, with the object identifier NIST gives it.
      */
-    private static byte[] spkiStart(int algorithm) {
+    static byte[] spkiStart(int algorithm) {
         return HexFormat.of().parseHex(switch (algorithm) {
+            case CryptographicAlgorithm.ML_KEM_512 -> "30820332300B06096086480165030404010382032100";
             case CryptographicAlgorithm.ML_KEM_768 -> "308204B2300B0609608648016503040402038204A100";
+            case CryptographicAlgorithm.ML_KEM_1024 -> "30820632300B06096086480165030404030382062100";
+            case CryptographicAlgorithm.ML_DSA_44 -> "30820532300B06096086480165030403110382052100";
             case CryptographicAlgorithm.ML_DSA_65 -> "308207B2300B0609608648016503040312038207A100";
+            case CryptographicAlgorithm.ML_DSA_87 -> "30820A32300B060960864801650304031303820A2100";
             case CryptographicAlgorithm.SLH_DSA_SHA2_128S -> "3030300B0609608648016503040314032100";
             default -> throw new IllegalArgumentException("no SubjectPublicKeyInfo of algorithm " + algorithm);
         });
@@ -389,10 +393,18 @@ public final class Algorithms {
             PairKind.OTHER, EVP_PKEY_ED448),
         new KeyPairCase("DSA-2048", "DSA", CryptographicAlgorithm.DSA, false, 2048, 0, PairKind.DSA, 2048),
         new KeyPairCase("DH-2048", "DH", CryptographicAlgorithm.DH, false, 2048, 0, PairKind.DH, 2048),
+        new KeyPairCase("ML-KEM-512", "by name", CryptographicAlgorithm.ML_KEM_512, false, 0, 0, PairKind.SPKI, 800),
+        new KeyPairCase("ML-KEM-512", BY_VALUE, CryptographicAlgorithm.ML_KEM_512, true, 0, 0, PairKind.SPKI, 800),
         new KeyPairCase("ML-KEM-768", "by name", CryptographicAlgorithm.ML_KEM_768, false, 0, 0, PairKind.SPKI, 1184),
         new KeyPairCase("ML-KEM-768", BY_VALUE, CryptographicAlgorithm.ML_KEM_768, true, 0, 0, PairKind.SPKI, 1184),
+        new KeyPairCase("ML-KEM-1024", "by name", CryptographicAlgorithm.ML_KEM_1024, false, 0, 0, PairKind.SPKI, 1568),
+        new KeyPairCase("ML-KEM-1024", BY_VALUE, CryptographicAlgorithm.ML_KEM_1024, true, 0, 0, PairKind.SPKI, 1568),
+        new KeyPairCase("ML-DSA-44", "by name", CryptographicAlgorithm.ML_DSA_44, false, 0, 0, PairKind.SPKI, 1312),
+        new KeyPairCase("ML-DSA-44", BY_VALUE, CryptographicAlgorithm.ML_DSA_44, true, 0, 0, PairKind.SPKI, 1312),
         new KeyPairCase("ML-DSA-65", "by name", CryptographicAlgorithm.ML_DSA_65, false, 0, 0, PairKind.SPKI, 1952),
         new KeyPairCase("ML-DSA-65", BY_VALUE, CryptographicAlgorithm.ML_DSA_65, true, 0, 0, PairKind.SPKI, 1952),
+        new KeyPairCase("ML-DSA-87", "by name", CryptographicAlgorithm.ML_DSA_87, false, 0, 0, PairKind.SPKI, 2592),
+        new KeyPairCase("ML-DSA-87", BY_VALUE, CryptographicAlgorithm.ML_DSA_87, true, 0, 0, PairKind.SPKI, 2592),
         new KeyPairCase("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SLH_DSA_SHA2_128S, false, 0, 0,
             PairKind.SPKI, 32),
         new KeyPairCase("SLH-DSA-SHA2-128s", BY_VALUE, CryptographicAlgorithm.SLH_DSA_SHA2_128S, true, 0, 0,
@@ -407,7 +419,7 @@ public final class Algorithms {
         if (pair.kind() == PairKind.DH) {
             privateUsage = CryptographicUsageMask.KEY_AGREEMENT;
             publicUsage = CryptographicUsageMask.KEY_AGREEMENT;
-        } else if (pair.algorithm() == CryptographicAlgorithm.ML_KEM_768) {
+        } else if (pair.row().startsWith("ML-KEM-")) {
             privateUsage = Versions.KEM_PRIVATE_USAGE;
             publicUsage = Versions.KEM_PUBLIC_USAGE;
         }
@@ -1089,14 +1101,16 @@ public final class Algorithms {
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",
             Algorithms::digestedEc);
 
-        ServerSigner[] mlDsa = {
+        ServerSigner[] postQuantum = {
             new ServerSigner("ML-DSA-65", "by name", CryptographicAlgorithm.ML_DSA_65, 0, false, false),
             new ServerSigner("ML-DSA-65", BY_VALUE, CryptographicAlgorithm.ML_DSA_65, 0, false, true),
+            new ServerSigner("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SLH_DSA_SHA2_128S, 0, false, false),
+            new ServerSigner("SLH-DSA-SHA2-128s", BY_VALUE, CryptographicAlgorithm.SLH_DSA_SHA2_128S, 0, false, true),
         };
-        for (ServerSigner signer : mlDsa) {
+        for (ServerSigner signer : postQuantum) {
             s.check(Area.SIGNATURE, signer.row(), signer.variant(),
-                "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
-                    + "(valid, then other data)",
+                "Create Key Pair (" + signer.row() + "); Activate; Sign with no Cryptographic Parameters; "
+                    + "Signature Verify (valid, then other data)",
                 x -> signWithServerKey(x, signer));
         }
 

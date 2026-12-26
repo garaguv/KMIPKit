@@ -601,6 +601,16 @@ public final class Local {
         return dsa;
     }
 
+    private static KeyPair cloud;
+
+    /** The RSA pair of a cloud, made here once for the whole run (3072 bits). */
+    public static synchronized KeyPair cloud() {
+        if (cloud == null) {
+            cloud = generate("RSA", 3072);
+        }
+        return cloud;
+    }
+
     private static KeyPair generate(String algorithm, int bits) {
         try {
             KeyPairGenerator generator = KeyPairGenerator.getInstance(algorithm);

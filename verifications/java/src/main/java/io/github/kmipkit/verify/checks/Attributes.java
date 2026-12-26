@@ -4,6 +4,7 @@ import io.github.kmipkit.AddAttributeRequest;
 import io.github.kmipkit.ArchiveRequest;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.DestroyRequest;
+import io.github.kmipkit.Encoding;
 import io.github.kmipkit.EncryptRequest;
 import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.GetAttributesResponse;
@@ -46,6 +47,7 @@ import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Session;
 import io.github.kmipkit.verify.Way;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -80,6 +82,73 @@ public final class Attributes {
         setByTheClient(s);
         setByTheServer(s);
         specialCases(s);
+        digests(s);
+    }
+
+    // ---- The Digest of the keys the server makes
+
+    /** A key the server makes, and what is asked of it. */
+    private record Digested(String variant, int algorithm, int bits, boolean isPrivate) {}
+
+    /**
+     * It is calculated on the <em>Key Material</em> (2.1 §4.21, 3.0 §4.24), and
+     * says that two copies are one key.
+     */
+    private static void digests(Session s) {
+        for (Digested one : List.of(
+                new Digested("AES-256", CryptographicAlgorithm.AES, 256, false),
+                new Digested("RSA-2048, the private key", CryptographicAlgorithm.RSA, 2048, true),
+                new Digested("RSA-2048, the public key", CryptographicAlgorithm.RSA, 2048, false),
+                new Digested("EC P-256, the private key", CryptographicAlgorithm.EC, 256, true),
+                new Digested("EC P-256, the public key", CryptographicAlgorithm.EC, 256, false))) {
+            boolean aes = one.algorithm() == CryptographicAlgorithm.AES;
+            s.check(AREA, "Digest: of the Key Material", one.variant(),
+                (aes ? "Create" : "Create Key Pair") + "; Get Attributes (Digest); Get in the format the Digest says; "
+                    + "the hash of its Key Material with OpenSSL", x -> {
+                    if (aes) {
+                        ofTheKeyMaterial(x, Kit.createAes(x, one.bits(), Kit.CIPHER_USAGE));
+                        return;
+                    }
+                    Kit.Pair pair = Kit.createKeyPair(x, one.algorithm(), one.bits(),
+                        one.algorithm() == CryptographicAlgorithm.EC ? RecommendedCurve.P_256 : 0,
+                        CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY);
+                    ofTheKeyMaterial(x, one.isPrivate() ? pair.privateId() : pair.publicId());
+                });
+        }
+    }
+
+    private static void ofTheKeyMaterial(Session s, String id) throws Fail {
+        int compared = 0;
+        for (Item digest : Kit.attributes(s, id, Tag.DIGEST)) {
+            if (digest.tag() != Tag.DIGEST || digest.child(Tag.DIGEST_VALUE) == null) {
+                continue;
+            }
+            int said = Kit.childEnumeration(digest, Tag.KEY_FORMAT_TYPE);
+            Item object = s.go("Get", new GetRequest().uniqueIdentifier(id).keyFormatType(said)).object();
+            Item block = object == null ? null : object.child(Tag.KEY_BLOCK);
+            Item value = block == null ? null : block.child(Tag.KEY_VALUE);
+            Item material = value == null ? null : value.child(Tag.KEY_MATERIAL);
+            Session.ensure(material != null, "Get returned no Key Material");
+            // Of a structure, what is hashed is its TTLV.
+            byte[] bytes = material.type() == ItemType.BYTE_STRING ? material.bytesValue() : material.encode(Encoding.TTLV);
+            int hash = Kit.childEnumeration(digest, Tag.HASHING_ALGORITHM);
+            byte[] right = Local.hashed(hash, bytes);
+            if (right == null) {
+                continue;
+            }
+            Session.ensure(Arrays.equals(Kit.childBytes(digest, Tag.DIGEST_VALUE), right),
+                () -> "the Digest is not the " + Kit.enumName(Tag.HASHING_ALGORITHM, hash) + " of the Key Material in "
+                    + formatOf(Kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE)) + ", and says that it is of "
+                    + formatOf(said));
+            compared++;
+        }
+        if (compared == 0) {
+            throw Fail.notRun("the server gives no Digest that can be compared");
+        }
+    }
+
+    private static String formatOf(int format) {
+        return format == 0 ? "no format" : Kit.enumName(Tag.KEY_FORMAT_TYPE, format);
     }
 
     // ---- Reading attributes
