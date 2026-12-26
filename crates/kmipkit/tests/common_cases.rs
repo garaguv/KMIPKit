@@ -9,7 +9,6 @@ mod servers;
 
 use std::collections::HashSet;
 use std::io::{self, Read, Write};
-use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::thread;
@@ -323,8 +322,13 @@ fn common_hook_refuses() {
 fn common_hook_that_throws() {
     let (mut client, shared) = in_memory();
     client.set_request_hook(|_| panic!("the hook panics"));
-    let sent = catch_unwind(AssertUnwindSafe(|| client.destroy("a-key").send()));
-    assert!(sent.is_err(), "the panic goes up");
+    let error = client.destroy("a-key").send().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Refused);
+    let said = error.to_string();
+    assert!(
+        said.contains("the request hook failed: the hook panics"),
+        "{said}"
+    );
     assert!(received(&shared).is_empty());
 }
 
