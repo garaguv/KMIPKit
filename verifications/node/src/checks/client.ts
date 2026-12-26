@@ -42,6 +42,7 @@ import {
   StateError,
   Status,
   Tag,
+  tagInVersion,
   TimeoutFailure,
 } from 'kmipkit';
 
@@ -468,10 +469,13 @@ function withOne(item: Item, given: Item): Item {
 
 const hookFills = checked(async (s) => {
   const name = s.newName();
+  // What a hook gives goes as it is: here nobody writes it as the version has it.
+  const structured = tagInVersion(Tag.NAME_VALUE, s.version);
+  const given = structured ? kit.makeName(name) : Item.text(Tag.NAME, name);
   const client = need(await s.client());
   await client.setRequestHook((message) =>
     operations(message).join() === String(Operation.CREATE)
-      ? { fill: withOne(message, kit.makeName(name)) }
+      ? { fill: withOne(message, given) }
       : 'send',
   );
   let identifier: Identifier;
@@ -628,17 +632,18 @@ const shownIsSent = checked(async (s) => {
 
 const alreadyEncoded = checked(async (s) => {
   const [major, minor] = versionLabel(s.version).split('.').map(Number) as [number, number];
+  const header = Item.structure(
+    Tag.REQUEST_HEADER,
+    Item.structure(
+      Tag.PROTOCOL_VERSION,
+      Item.integer(Tag.PROTOCOL_VERSION_MAJOR, major),
+      Item.integer(Tag.PROTOCOL_VERSION_MINOR, minor),
+    ),
+  );
+  if (tagInVersion(Tag.BATCH_COUNT, s.version)) header.add(Item.integer(Tag.BATCH_COUNT, 1));
   const message = Item.structure(
     Tag.REQUEST_MESSAGE,
-    Item.structure(
-      Tag.REQUEST_HEADER,
-      Item.structure(
-        Tag.PROTOCOL_VERSION,
-        Item.integer(Tag.PROTOCOL_VERSION_MAJOR, major),
-        Item.integer(Tag.PROTOCOL_VERSION_MINOR, minor),
-      ),
-      Item.integer(Tag.BATCH_COUNT, 1),
-    ),
+    header,
     Item.structure(
       Tag.BATCH_ITEM,
       Item.enumeration(Tag.OPERATION, Operation.DISCOVER_VERSIONS),

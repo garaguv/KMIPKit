@@ -43,6 +43,7 @@ from kmipkit import (
     Send,
     TimeoutFailure,
     Verdict,
+    tag_in_version,
 )
 from kmipkit.constants import (
     BatchErrorContinuationOption,
@@ -467,11 +468,14 @@ def _with(item: Item, given: Item) -> Item:
 
 def _hook_fills(s: Session) -> None:
     name = s.new_name()
+    # What a hook gives goes as it is: here nobody writes it as the version has it.
+    structured = tag_in_version(Tag.NAME_VALUE, s.version)
+    given = kit.make_name(name) if structured else Item.text(Tag.NAME, name)
 
     def hook(message: Item) -> Verdict:
         if _operations(message) != [Operation.CREATE]:
             return Send()
-        return Fill(_with(message, kit.make_name(name)))
+        return Fill(_with(message, given))
 
     client = need(s.client())
     client.set_request_hook(hook)
@@ -649,17 +653,19 @@ def _shown_is_sent(s: Session) -> None:
 
 def _already_encoded(s: Session) -> None:
     major, minor = (int(part) for part in str(kmipkit.constants.Version(s.version)).split("."))
+    header = Item.structure(
+        Tag.REQUEST_HEADER,
+        Item.structure(
+            Tag.PROTOCOL_VERSION,
+            Item.integer(Tag.PROTOCOL_VERSION_MAJOR, major),
+            Item.integer(Tag.PROTOCOL_VERSION_MINOR, minor),
+        ),
+    )
+    if tag_in_version(Tag.BATCH_COUNT, s.version):
+        header.add(Item.integer(Tag.BATCH_COUNT, 1))
     message = Item.structure(
         Tag.REQUEST_MESSAGE,
-        Item.structure(
-            Tag.REQUEST_HEADER,
-            Item.structure(
-                Tag.PROTOCOL_VERSION,
-                Item.integer(Tag.PROTOCOL_VERSION_MAJOR, major),
-                Item.integer(Tag.PROTOCOL_VERSION_MINOR, minor),
-            ),
-            Item.integer(Tag.BATCH_COUNT, 1),
-        ),
+        header,
         Item.structure(
             Tag.BATCH_ITEM,
             Item.enumeration(Tag.OPERATION, Operation.DISCOVER_VERSIONS),
