@@ -214,6 +214,18 @@ final class Native {
         }
     }
 
+    /** Fails if the library is from before 1.3.0: it does not say what a recipe says. */
+    static void requireRecipe() {
+        requireRecipe(LOOKUP);
+    }
+
+    static void requireRecipe(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_policy_recipe").isEmpty()) {
+            throw new UnsupportedOperationException(
+                "what a recipe says needs kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
+        }
+    }
+
     /** Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with certificates. */
     static void requireInventory() {
         requireInventory(LOOKUP);

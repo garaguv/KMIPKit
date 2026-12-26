@@ -239,6 +239,7 @@ public final class Policy extends Owned {
      */
     public Recipe recipe(String name) {
         holding(() -> null); // It fails if this is closed: a closed policy does not say it has none.
+        Native.requireRecipe(); // An older library says so for every name.
         if (!recipes.contains(name)) {
             return null;
         }

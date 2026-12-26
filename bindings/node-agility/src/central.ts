@@ -133,7 +133,7 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     given.caPem,
   ];
   if (inMemory.some(present)) {
-    needs('1.1.0', 'certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem');
+    needs('1.3.0', 'certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem');
   }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
   const c = arena.struct(ffi.kmip_agility_central_options);
