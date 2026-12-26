@@ -514,6 +514,28 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_central_clients(SafeHandle central, out nint json, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_central_policies(
+        SafeHandle central, out nint names, out nint identifiers, out nint error);
+
+    [LibraryImport(LibraryName)]
+    private static partial uint kmip_agility_step_identifier_kind(nint step);
+
+    private static readonly Lazy<bool> SaysReferences =
+        new(() => NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_step_identifier_kind", out _));
+
+    /// <summary>
+    /// Whether the identifier of <paramref name="step"/> is a reference (KMIP_ID_REFERENCE); no with a library from before
+    /// 1.3.0, which does not say it.
+    /// </summary>
+    internal static unsafe bool IsReference(in KmipAgilityStep step)
+    {
+        fixed (KmipAgilityStep* at = &step)
+        {
+            return SaysReferences.Value && kmip_agility_step_identifier_kind((nint)at) == 1;
+        }
+    }
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_central_status(SafeHandle central, out nint json, out nint error);
 
     [LibraryImport(LibraryName)]

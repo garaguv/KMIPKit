@@ -134,6 +134,13 @@ internal sealed unsafe class Holds : IDisposable
     public void Dispose() => _held.ForEach(handle => handle.DangerousRelease());
 }
 
+/// <summary>Whether this thread is in a listener, of whatever guard or store.</summary>
+internal static class InListener
+{
+    [ThreadStatic]
+    internal static int Depth;
+}
+
 /// <summary>The listener of a guard or of a store.</summary>
 internal sealed class Listening<T>
 {
@@ -143,10 +150,12 @@ internal sealed class Listening<T>
     /// <summary>Puts <paramref name="listener"/> in place of the one there is; <paramref name="give"/> tells the library its number.</summary>
     internal void Set(Action<T>? listener, Action<nint> give)
     {
-        // The library refuses it too, but the lock may be of a thread that waits for this listener to end.
-        if (_inside.Value > 0)
+        // The library refuses it too, but the lock may be of a thread that waits for this listener to end, or for one that
+        // waits for this thread's.
+        if (InListener.Depth > 0)
         {
-            throw new AgilityException(AgilityStatus.InvalidArgument, "kmipkit-agility: a listener cannot change itself");
+            throw new AgilityException(
+                AgilityStatus.InvalidArgument, "kmipkit-agility: a listener cannot change a listener");
         }
         // One change at a time: the number the library has is the one kept.
         lock (_inside)
@@ -168,6 +177,7 @@ internal sealed class Listening<T>
 
     private void Tell(Action<T> listener, T told)
     {
+        InListener.Depth++;
         _inside.Value++;
         try
         {
@@ -176,6 +186,7 @@ internal sealed class Listening<T>
         finally
         {
             _inside.Value--;
+            InListener.Depth--;
         }
     }
 

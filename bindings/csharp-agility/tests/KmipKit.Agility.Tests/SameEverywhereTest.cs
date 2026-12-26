@@ -1,0 +1,119 @@
+#nullable enable
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using KmipKit.Spec;
+using Xunit;
+
+namespace KmipKit.Agility.Tests;
+
+/// <summary>What every language does the same: the same failures, and nothing lost.</summary>
+public class SameEverywhereTest
+{
+    private static Policy Only(string recipe) => Policy.FromYaml(
+        $"format: 1\nname: payments\nrecipes:\n  {recipe}:\n    object_type: Key Pair\n");
+
+    /// <summary>
+    /// Each version of the policies has one of the two recipes, and none of them says to sign with both: a change between
+    /// the two keys does not mix them.
+    /// </summary>
+    [Fact]
+    public void TwoVersionsOfThePoliciesDoNotSignTogether()
+    {
+        using Connected on = MigrationTest.On();
+        on.Make("signing", "csharp-versions-one");
+        on.Make("classic", "csharp-versions-two");
+        on.Put(Only("signing"));
+        on.Before = _ =>
+        {
+            on.Put(Only("classic"));
+            return null;
+        };
+        Connected.Fails(AgilityStatus.Refused, () => on.Guard.SignDual(
+            on.Client,
+            [new SignWith("signing", "csharp-versions-one"), new SignWith("classic", "csharp-versions-two")],
+            [1]));
+        Assert.DoesNotContain(Operation.Sign, on.Sent);
+    }
+
+    /// <summary>A server of KMIP 3.0 that names what it finds by reference wants it back so.</summary>
+    [Fact]
+    public void AReferenceStaysOne()
+    {
+        TestServer server = TestServer.Get();
+        using Policy policy = Policy.FromYaml("""
+            format: 1
+            name: orders
+            recipes:
+              dek:
+                object_type: Symmetric Key
+                attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}
+
+            """);
+        using var guard = new Guard(policy, Mode.Enforce);
+        using Client client = Client.Connect(
+            server.Options(server.Another("references")).WithVersions(KmipVersion.V3_0));
+        string made = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
+        client.Activate(made).Send();
+        Assert.Equal(made, guard.Key(client, "orders"));
+    }
+
+    /// <summary>Two recipes whose names C would cut into one.</summary>
+    [Fact]
+    public void ANameHasNoZeroCharacter() => Assert.Contains(
+        "zero character",
+        Connected.Fails(AgilityStatus.InvalidPolicy, () => Policy.FromYaml("format: 1\nname: \"a\\0b\"\n")).Message);
+
+    /// <summary>Each listener asks for a change of the other's, while both run: none waits for the other.</summary>
+    [Fact]
+    public async Task TwoListenersDoNotWaitForEachOther()
+    {
+        using Policy policy = Policy.FromYaml("""
+            format: 1
+            name: orders
+            rules:
+              - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}
+
+            """);
+        using var both = new Barrier(2);
+        Guard[] guards = [new(policy, Mode.Warn), new(policy, Mode.Warn)];
+        TaskCompletionSource<AgilityStatus?>[] said = [new(), new()];
+        for (int index = 0; index < 2; index++)
+        {
+            Guard own = guards[index];
+            Guard other = guards[1 - index];
+            TaskCompletionSource<AgilityStatus?> answer = said[index];
+            own.OnFinding(_ =>
+            {
+                // It waits for this listener to end, to change it.
+                new Thread(() => own.OnFinding(null)) { IsBackground = true }.Start();
+                Thread.Sleep(200);
+                both.SignalAndWait(TimeSpan.FromSeconds(10));
+                try
+                {
+                    other.OnFinding(null);
+                    answer.SetResult(null);
+                }
+                catch (AgilityException refused)
+                {
+                    answer.SetResult(refused.Status);
+                }
+            });
+            Client client = Client.Connect(TestServer.Get().Options().WithRequestHook(own.Hook));
+            new Thread(() =>
+            {
+                using (client)
+                {
+                    client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 128).Send();
+                }
+            })
+            { IsBackground = true }.Start();
+        }
+        foreach (TaskCompletionSource<AgilityStatus?> answer in said)
+        {
+            Assert.Equal(AgilityStatus.InvalidArgument, await answer.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+        }
+        Array.ForEach(guards, guard => guard.Dispose());
+    }
+}

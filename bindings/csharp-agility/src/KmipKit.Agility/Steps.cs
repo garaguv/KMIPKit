@@ -239,7 +239,8 @@ internal static unsafe partial class Steps
     /// </summary>
     internal static Request Request(in KmipAgilityStep step)
     {
-        string? key = NativeRead.Text(step.UniqueIdentifier);
+        string? named = NativeRead.Text(step.UniqueIdentifier);
+        Id? key = named is not null && AgilityNative.IsReference(step) ? Id.Reference(named) : named;
         uint? offset = step.HasOffset != 0 ? step.Offset : null;
         IReadOnlyList<Item> items = Guard.Decoded(step.Items, step.ItemsLen).Children;
         var fields = new Dictionary<uint, Item>();
