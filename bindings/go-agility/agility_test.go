@@ -583,6 +583,9 @@ func TestTheCentralServer(t *testing.T) {
 	if sent.Policy != "payments" || sent.Answer != agility.DeliveryApplied || sent.Why != "" {
 		t.Fatalf("delivery %+v", sent)
 	}
+	if given := must(central.Policies()); !reflect.DeepEqual(given, []agility.PublishedPolicy{{Name: "payments", UniqueIdentifier: sent.Object}}) {
+		t.Fatalf("policies %+v, sent %+v", given, sent)
+	}
 
 	if _, err := agility.Deprecate(folder, "nothing", nil); kindOf(err) != agility.StatusFailed {
 		t.Fatalf("deprecate nothing: %v", err)

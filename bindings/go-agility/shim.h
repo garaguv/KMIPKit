@@ -55,5 +55,11 @@ kmip_status kmipkit_agility_go_sign_with(const kmip_agility_signing_key *key, co
 
 kmip_status kmipkit_agility_go_central_clients(const kmip_agility_central *central, char **json,
                                                kmip_agility_error **error);
+kmip_status kmipkit_agility_go_central_policies(const kmip_agility_central *central,
+                                                kmip_agility_strings **names,
+                                                kmip_agility_strings **identifiers,
+                                                kmip_agility_error **error);
+/* This one may be called always: with an older library, KMIP_ID_TEXT. */
+uint32_t kmipkit_agility_go_step_identifier_kind(const kmip_agility_step *step);
 
 #endif
