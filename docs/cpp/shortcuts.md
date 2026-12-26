@@ -107,4 +107,5 @@ client.retire(
 
 `retire` takes the identifier as a text only, not as an `Id`: of a response, pass
 `created.unique_identifier.text`. If `reason` is omitted (`std::nullopt`), `retire` defaults to
-`RevocationReasonCode::CessationOfOperation`.
+`RevocationReasonCode::CessationOfOperation`: a key that was exposed needs its own
+(`KeyCompromise`), or nobody will know.
