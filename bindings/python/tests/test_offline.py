@@ -715,3 +715,37 @@ def test_a_certificate_has_no_key_bytes_and_the_error_says_what_to_read() -> Non
     assert raised.value.hint is not None and "Certificate Value" in raised.value.hint
     value = certificate.child(Tag.CERTIFICATE_VALUE)
     assert value is not None and value.get_bytes() == b"\x30\x00"
+
+
+def test_a_pool_checks_a_request_without_a_connection() -> None:
+    asked = []
+
+    def hook(message: Item) -> kmipkit.Verdict:
+        asked.append(message)
+        return kmipkit.Send()
+
+    # Nobody listens there.
+    given = Options(
+        host="localhost",
+        port=1,
+        versions=[constants.Version.V2_0, constants.Version.V2_1],
+        request_hook=hook,
+    )
+    ask = operations.GetRequest(unique_identifier="a-key")
+    with kmipkit.Pool(given, 1) as pool:
+        pool.validate_request(ask)
+        assert "a-key" in pool.preview_request(ask)
+        assert len(asked) == 2
+        with pytest.raises(kmipkit.InvalidRequest) as not_in:
+            pool.validate_request(operations.GetRequest(unique_identifier=Id.name("a-key")))
+        assert not_in.value.is_not_in_version
+        assert pool.idle == 0
+    with pytest.raises(kmipkit.ClosedError):
+        pool.preview_request(ask)
+
+
+def test_a_pool_of_an_older_library_checks_no_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    with kmipkit.Pool(Options(host="localhost"), 1) as pool:
+        monkeypatch.setattr(_library, "_missing", frozenset({"1.4.0"}))
+        with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+            pool.validate_request(operations.GetRequest())

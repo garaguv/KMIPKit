@@ -172,4 +172,41 @@ std::size_t Pool::in_use() const {
     return pool.handle() != nullptr ? KMIPKIT_C(kmip_pool_in_use)(pool.handle()) : 0;
 }
 
+void Pool::validate_request_c(
+    std::uint32_t op, const void* c_request, const CallOptions& call) const {
+    // The request hook, called meanwhile, may destroy or move this object.
+    const auto state = state_;
+    const detail::Share pool(state);
+    if (pool.handle() == nullptr) {
+        detail::throw_closed("Pool");
+    }
+    detail::Arena arena;
+    kmip_error* err = nullptr;
+    const kmip_status st = KMIPKIT_C(kmip_pool_request_validate)(
+        pool.handle(), op, c_request, arena.call_options(call), &err);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+}
+
+std::string Pool::preview_request_c(
+    std::uint32_t op, const void* c_request, const CallOptions& call) const {
+    // The request hook, called meanwhile, may destroy or move this object.
+    const auto state = state_;
+    const detail::Share pool(state);
+    if (pool.handle() == nullptr) {
+        detail::throw_closed("Pool");
+    }
+    detail::Arena arena;
+    char* text = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = KMIPKIT_C(kmip_pool_request_preview)(
+        pool.handle(), op, c_request, arena.call_options(call), &text, &err);
+    const detail::Owned<char, kmip_string_free> owned(text);
+    if (st != KMIP_STATUS_OK) {
+        detail::throw_error(st, err);
+    }
+    return detail::get_text(text);
+}
+
 } // namespace kmipkit

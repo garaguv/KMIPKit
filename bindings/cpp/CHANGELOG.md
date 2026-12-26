@@ -149,6 +149,9 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   and puts back while its trace runs. `Telemetry` sets it.
 - `ErrorValues::missing` and `unexpected`: whether the item `tag` is what the structure
   `parent_tag` lacks, or what does not belong in it.
+- `Pool::validate_request` and `Pool::preview_request`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/cpp/concurrency.md)).
 
 ### Changed
 

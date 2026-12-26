@@ -101,6 +101,8 @@ var noWrapper = map[string]string{
 	"kmip_vendor_value_count":                "called by shim.c through a reference that may be null",
 	"kmip_vendor_value_at":                   "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                       "called by shim.c through a reference that may be null",
+	"kmip_pool_request_validate":             "Pool.ValidateRequest asks a client of the pool, as in 1.3.0",
+	"kmip_pool_request_preview":              "Pool.PreviewRequest asks a client of the pool, as in 1.3.0",
 	"kmip_async_pool_in_use":                 "called by shim.c through a reference that may be null",
 	"kmip_async_pool_copy_tls_details":       "called by shim.c through a reference that may be null",
 	"kmip_async_pool_cancel":                 "called by shim.c through a reference that may be null",

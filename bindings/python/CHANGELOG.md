@@ -159,6 +159,9 @@ of the package (docs/releases.md).
   `kmipkit_c` 1.4.0 ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
 - `ErrorValues.missing` and `unexpected`: whether the item `tag` is what the structure
   `parent_tag` lacks, or what does not belong in it.
+- `Pool.validate_request` and `Pool.preview_request`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/python/concurrency.md)).
 
 ### Changed
 

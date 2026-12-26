@@ -1855,6 +1855,49 @@ class Pool(Uncopied):
             in_use: int = _library.lib_1_2_0().kmip_pool_in_use(pool)
         return in_use
 
+    def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
+        """`Client.validate_request` for a request that would go through a
+        client of the pool. It needs no connection: it neither opens one nor
+        waits for one, and sends nothing. The request is checked for the
+        version of KMIP the first connection agreed on; before the pool has
+        opened one, for the newest of `Options.versions`. From 1.4.0 on:
+        `NotImplementedError` with an older kmipkit_c."""
+        _convert.check_request(request)
+        lib = _library.lib_since("1.4.0")
+        keep = _convert.Keep()
+        error = c_void_p()
+        try:
+            c_request = _convert.request_to_c(request, keep)
+            c_call = _convert.call_to_c(call, keep)
+            with self._life.call() as pool:
+                status = lib.kmip_pool_request_validate(
+                    pool, request.OPERATION, byref(c_request), c_call, byref(error)
+                )
+        finally:
+            keep.wipe()
+        check(status, error)
+
+    def preview_request(self, request: Request[Any], call: Call | None = None) -> str:
+        """`Client.preview_request` for a request that would go through a
+        client of the pool. Like `validate_request`, it needs no connection.
+        From 1.4.0 on."""
+        _convert.check_request(request)
+        lib = _library.lib_since("1.4.0")
+        keep = _convert.Keep()
+        text = c_void_p()
+        error = c_void_p()
+        try:
+            c_request = _convert.request_to_c(request, keep)
+            c_call = _convert.call_to_c(call, keep)
+            with self._life.call() as pool:
+                status = lib.kmip_pool_request_preview(
+                    pool, request.OPERATION, byref(c_request), c_call, byref(text), byref(error)
+                )
+        finally:
+            keep.wipe()
+        check(status, error)
+        return _take_string(text.value) or ""
+
     @property
     def closed(self) -> bool:
         """Whether `close` was called. From 1.3.0 on."""

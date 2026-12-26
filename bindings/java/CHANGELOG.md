@@ -76,6 +76,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   password could be wrong, or the passphrase (docs/fips.md).
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- `ClientOptions.toString` shows also the ciphers, the groups, the versions of TLS, the limits
+  of a message and `poolWait`: they were left out.
 
 ### Added
 
@@ -148,6 +150,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   ([docs/java/telemetry.md](../../docs/java/telemetry.md#the-parent-of-a-span)).
 - `ErrorValues.missing()` and `unexpected()`: whether the item `tag` is what the structure
   `parentTag` lacks, or what does not belong in it.
+- `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/java/concurrency.md)).
 
 ### Changed
 

@@ -1054,6 +1054,7 @@ fn generate_operations_cpp(
          #include \"kmipkit/async_pool.hpp\"\n\
          #include \"kmipkit/batch.hpp\"\n\
          #include \"kmipkit/client.hpp\"\n\
+         #include \"kmipkit/pool.hpp\"\n\
          #include \"detail/arena.hpp\"\n\
          #include \"detail/convert.hpp\"\n\
          #include \"detail/look_up.hpp\"\n\n\
@@ -1294,6 +1295,18 @@ fn generate_operations_cpp(
              }}\n\n\
              template <>\n\
              std::string AsyncPool::preview_request(const {req_name}& request, const CallOptions& call) const {{\n\
+             \x20   detail::Arena arena;\n\
+             \x20   auto* c_req = detail::to_c(request, arena);\n\
+             \x20   return preview_request_c(spec::to_raw(spec::Operation::{pascal}), c_req, call);\n\
+             }}\n\n\
+             template <>\n\
+             void Pool::validate_request(const {req_name}& request, const CallOptions& call) const {{\n\
+             \x20   detail::Arena arena;\n\
+             \x20   auto* c_req = detail::to_c(request, arena);\n\
+             \x20   validate_request_c(spec::to_raw(spec::Operation::{pascal}), c_req, call);\n\
+             }}\n\n\
+             template <>\n\
+             std::string Pool::preview_request(const {req_name}& request, const CallOptions& call) const {{\n\
              \x20   detail::Arena arena;\n\
              \x20   auto* c_req = detail::to_c(request, arena);\n\
              \x20   return preview_request_c(spec::to_raw(spec::Operation::{pascal}), c_req, call);\n\

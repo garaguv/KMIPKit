@@ -84,6 +84,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
 - `missing` and `unexpected` in `ErrorValues`: whether the item `tag` is what the structure
   `parentTag` lacks, or what does not belong in it.
+- `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/node/concurrency.md)).
 
 ### Deprecated
 

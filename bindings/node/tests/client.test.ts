@@ -382,6 +382,32 @@ test('a pool closed by the getters of its new settings is freed after they are s
   assert.equal(freed.mock.callCount(), 1);
 });
 
+test('a pool checks a request without a connection', async () => {
+  let asked = 0;
+  // Nobody listens there.
+  const pool = await Pool.connect(
+    {
+      host: 'localhost',
+      port: 1,
+      versions: [Version.V2_0, Version.V2_1],
+      requestHook: () => {
+        asked += 1;
+        return 'send';
+      },
+    },
+    1,
+  );
+  const ask = new k.GetRequest({ uniqueIdentifier: 'a-key' });
+  await pool.validateRequest(ask);
+  assert.match(await pool.previewRequest(ask), /a-key/);
+  assert.equal(asked, 2);
+  const byName = new k.GetRequest({ uniqueIdentifier: k.Id.byName('a-key') });
+  await assert.rejects(pool.validateRequest(byName), k.InvalidRequest);
+  assert.equal(pool.idle, 0);
+  await pool.close();
+  await assert.rejects(pool.validateRequest(ask), k.StateError);
+});
+
 test('the hook a check in progress asks is kept until it ends', async (t) => {
   const released = t.mock.method(addon(), 'release');
   const pool = closing(await AsyncPool.connect(server.options(), 1));

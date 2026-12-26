@@ -4,6 +4,7 @@
 #include "kmipkit/async_pool.hpp"
 #include "kmipkit/batch.hpp"
 #include "kmipkit/client.hpp"
+#include "kmipkit/pool.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
 #include "detail/look_up.hpp"
@@ -1901,6 +1902,20 @@ std::string AsyncPool::preview_request(const ActivateRequest& request, const Cal
     return preview_request_c(spec::to_raw(spec::Operation::Activate), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ActivateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Activate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ActivateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Activate), c_req, call);
+}
+
 Receipt<ActivateResponse> Batch::add_activate(const ActivateRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2055,6 +2070,20 @@ void AsyncPool::validate_request(const AddAttributeRequest& request, const CallO
 
 template <>
 std::string AsyncPool::preview_request(const AddAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::AddAttribute), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const AddAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::AddAttribute), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const AddAttributeRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::AddAttribute), c_req, call);
@@ -2222,6 +2251,20 @@ std::string AsyncPool::preview_request(const AdjustAttributeRequest& request, co
     return preview_request_c(spec::to_raw(spec::Operation::AdjustAttribute), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const AdjustAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::AdjustAttribute), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const AdjustAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::AdjustAttribute), c_req, call);
+}
+
 Receipt<AdjustAttributeResponse> Batch::add_adjust_attribute(const AdjustAttributeRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2380,6 +2423,20 @@ std::string AsyncPool::preview_request(const ArchiveRequest& request, const Call
     return preview_request_c(spec::to_raw(spec::Operation::Archive), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ArchiveRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Archive), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ArchiveRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Archive), c_req, call);
+}
+
 Receipt<ArchiveResponse> Batch::add_archive(const ArchiveRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2533,6 +2590,20 @@ void AsyncPool::validate_request(const CancelRequest& request, const CallOptions
 
 template <>
 std::string AsyncPool::preview_request(const CancelRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Cancel), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const CancelRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Cancel), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CancelRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Cancel), c_req, call);
@@ -2699,6 +2770,20 @@ std::string AsyncPool::preview_request(const CertifyRequest& request, const Call
     return preview_request_c(spec::to_raw(spec::Operation::Certify), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const CertifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Certify), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CertifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Certify), c_req, call);
+}
+
 Receipt<CertifyResponse> Batch::add_certify(const CertifyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2852,6 +2937,20 @@ void AsyncPool::validate_request(const CheckRequest& request, const CallOptions&
 
 template <>
 std::string AsyncPool::preview_request(const CheckRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Check), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const CheckRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Check), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CheckRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Check), c_req, call);
@@ -3011,6 +3110,20 @@ void AsyncPool::validate_request(const CreateRequest& request, const CallOptions
 
 template <>
 std::string AsyncPool::preview_request(const CreateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Create), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const CreateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Create), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CreateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Create), c_req, call);
@@ -3176,6 +3289,20 @@ std::string AsyncPool::preview_request(const CreateCredentialRequest& request, c
     return preview_request_c(spec::to_raw(spec::Operation::CreateCredential), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const CreateCredentialRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::CreateCredential), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CreateCredentialRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::CreateCredential), c_req, call);
+}
+
 Receipt<CreateCredentialResponse> Batch::add_create_credential(const CreateCredentialRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3330,6 +3457,20 @@ void AsyncPool::validate_request(const CreateGroupRequest& request, const CallOp
 
 template <>
 std::string AsyncPool::preview_request(const CreateGroupRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::CreateGroup), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const CreateGroupRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::CreateGroup), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CreateGroupRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::CreateGroup), c_req, call);
@@ -3505,6 +3646,20 @@ std::string AsyncPool::preview_request(const CreateKeyPairRequest& request, cons
     return preview_request_c(spec::to_raw(spec::Operation::CreateKeyPair), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const CreateKeyPairRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::CreateKeyPair), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CreateKeyPairRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::CreateKeyPair), c_req, call);
+}
+
 Receipt<CreateKeyPairResponse> Batch::add_create_key_pair(const CreateKeyPairRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3664,6 +3819,20 @@ std::string AsyncPool::preview_request(const CreateSplitKeyRequest& request, con
     return preview_request_c(spec::to_raw(spec::Operation::CreateSplitKey), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const CreateSplitKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::CreateSplitKey), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CreateSplitKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::CreateSplitKey), c_req, call);
+}
+
 Receipt<CreateSplitKeyResponse> Batch::add_create_split_key(const CreateSplitKeyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3818,6 +3987,20 @@ void AsyncPool::validate_request(const CreateUserRequest& request, const CallOpt
 
 template <>
 std::string AsyncPool::preview_request(const CreateUserRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::CreateUser), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const CreateUserRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::CreateUser), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const CreateUserRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::CreateUser), c_req, call);
@@ -3984,6 +4167,20 @@ std::string AsyncPool::preview_request(const DeactivateRequest& request, const C
     return preview_request_c(spec::to_raw(spec::Operation::Deactivate), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const DeactivateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Deactivate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DeactivateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Deactivate), c_req, call);
+}
+
 Receipt<DeactivateResponse> Batch::add_deactivate(const DeactivateRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4144,6 +4341,20 @@ void AsyncPool::validate_request(const DecapsulateRequest& request, const CallOp
 
 template <>
 std::string AsyncPool::preview_request(const DecapsulateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Decapsulate), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const DecapsulateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Decapsulate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DecapsulateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Decapsulate), c_req, call);
@@ -4316,6 +4527,20 @@ std::string AsyncPool::preview_request(const DecryptRequest& request, const Call
     return preview_request_c(spec::to_raw(spec::Operation::Decrypt), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const DecryptRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Decrypt), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DecryptRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Decrypt), c_req, call);
+}
+
 Receipt<DecryptResponse> Batch::add_decrypt(const DecryptRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4477,6 +4702,20 @@ void AsyncPool::validate_request(const DelegatedLoginRequest& request, const Cal
 
 template <>
 std::string AsyncPool::preview_request(const DelegatedLoginRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::DelegatedLogin), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const DelegatedLoginRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::DelegatedLogin), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DelegatedLoginRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::DelegatedLogin), c_req, call);
@@ -4646,6 +4885,20 @@ std::string AsyncPool::preview_request(const DeleteAttributeRequest& request, co
     return preview_request_c(spec::to_raw(spec::Operation::DeleteAttribute), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const DeleteAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::DeleteAttribute), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DeleteAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::DeleteAttribute), c_req, call);
+}
+
 Receipt<DeleteAttributeResponse> Batch::add_delete_attribute(const DeleteAttributeRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4806,6 +5059,20 @@ std::string AsyncPool::preview_request(const DeriveKeyRequest& request, const Ca
     return preview_request_c(spec::to_raw(spec::Operation::DeriveKey), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const DeriveKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::DeriveKey), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DeriveKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::DeriveKey), c_req, call);
+}
+
 Receipt<DeriveKeyResponse> Batch::add_derive_key(const DeriveKeyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4959,6 +5226,20 @@ void AsyncPool::validate_request(const DestroyRequest& request, const CallOption
 
 template <>
 std::string AsyncPool::preview_request(const DestroyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Destroy), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const DestroyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Destroy), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DestroyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Destroy), c_req, call);
@@ -5128,6 +5409,20 @@ std::string AsyncPool::preview_request(const DiscoverVersionsRequest& request, c
     return preview_request_c(spec::to_raw(spec::Operation::DiscoverVersions), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const DiscoverVersionsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::DiscoverVersions), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const DiscoverVersionsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::DiscoverVersions), c_req, call);
+}
+
 Receipt<DiscoverVersionsResponse> Batch::add_discover_versions(const DiscoverVersionsRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5288,6 +5583,20 @@ void AsyncPool::validate_request(const EncapsulateRequest& request, const CallOp
 
 template <>
 std::string AsyncPool::preview_request(const EncapsulateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Encapsulate), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const EncapsulateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Encapsulate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const EncapsulateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Encapsulate), c_req, call);
@@ -5460,6 +5769,20 @@ std::string AsyncPool::preview_request(const EncryptRequest& request, const Call
     return preview_request_c(spec::to_raw(spec::Operation::Encrypt), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const EncryptRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Encrypt), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const EncryptRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Encrypt), c_req, call);
+}
+
 Receipt<EncryptResponse> Batch::add_encrypt(const EncryptRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5618,6 +5941,20 @@ void AsyncPool::validate_request(const ExportRequest& request, const CallOptions
 
 template <>
 std::string AsyncPool::preview_request(const ExportRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Export), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const ExportRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Export), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ExportRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Export), c_req, call);
@@ -5785,6 +6122,20 @@ std::string AsyncPool::preview_request(const GetRequest& request, const CallOpti
     return preview_request_c(spec::to_raw(spec::Operation::Get), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const GetRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Get), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const GetRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Get), c_req, call);
+}
+
 Receipt<GetResponse> Batch::add_get(const GetRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5941,6 +6292,20 @@ void AsyncPool::validate_request(const GetAttributeListRequest& request, const C
 
 template <>
 std::string AsyncPool::preview_request(const GetAttributeListRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::GetAttributeList), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const GetAttributeListRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::GetAttributeList), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const GetAttributeListRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::GetAttributeList), c_req, call);
@@ -6108,6 +6473,20 @@ std::string AsyncPool::preview_request(const GetAttributesRequest& request, cons
     return preview_request_c(spec::to_raw(spec::Operation::GetAttributes), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const GetAttributesRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::GetAttributes), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const GetAttributesRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::GetAttributes), c_req, call);
+}
+
 Receipt<GetAttributesResponse> Batch::add_get_attributes(const GetAttributesRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6269,6 +6648,20 @@ std::string AsyncPool::preview_request(const GetConstraintsRequest& request, con
     return preview_request_c(spec::to_raw(spec::Operation::GetConstraints), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const GetConstraintsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::GetConstraints), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const GetConstraintsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::GetConstraints), c_req, call);
+}
+
 Receipt<GetConstraintsResponse> Batch::add_get_constraints(const GetConstraintsRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6422,6 +6815,20 @@ void AsyncPool::validate_request(const GetUsageAllocationRequest& request, const
 
 template <>
 std::string AsyncPool::preview_request(const GetUsageAllocationRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::GetUsageAllocation), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const GetUsageAllocationRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::GetUsageAllocation), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const GetUsageAllocationRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::GetUsageAllocation), c_req, call);
@@ -6592,6 +6999,20 @@ std::string AsyncPool::preview_request(const HashRequest& request, const CallOpt
     return preview_request_c(spec::to_raw(spec::Operation::Hash), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const HashRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Hash), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const HashRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Hash), c_req, call);
+}
+
 Receipt<HashResponse> Batch::add_hash(const HashRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6752,6 +7173,20 @@ std::string AsyncPool::preview_request(const ImportRequest& request, const CallO
     return preview_request_c(spec::to_raw(spec::Operation::Import), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ImportRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Import), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ImportRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Import), c_req, call);
+}
+
 Receipt<ImportResponse> Batch::add_import_object(const ImportRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6905,6 +7340,20 @@ void AsyncPool::validate_request(const InteropRequest& request, const CallOption
 
 template <>
 std::string AsyncPool::preview_request(const InteropRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Interop), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const InteropRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Interop), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const InteropRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Interop), c_req, call);
@@ -7071,6 +7520,20 @@ std::string AsyncPool::preview_request(const JoinSplitKeyRequest& request, const
     return preview_request_c(spec::to_raw(spec::Operation::JoinSplitKey), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const JoinSplitKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::JoinSplitKey), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const JoinSplitKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::JoinSplitKey), c_req, call);
+}
+
 Receipt<JoinSplitKeyResponse> Batch::add_join_split_key(const JoinSplitKeyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7230,6 +7693,20 @@ std::string AsyncPool::preview_request(const LocateRequest& request, const CallO
     return preview_request_c(spec::to_raw(spec::Operation::Locate), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const LocateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Locate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const LocateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Locate), c_req, call);
+}
+
 Receipt<LocateResponse> Batch::add_locate(const LocateRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7383,6 +7860,20 @@ void AsyncPool::validate_request(const LogRequest& request, const CallOptions& c
 
 template <>
 std::string AsyncPool::preview_request(const LogRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Log), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const LogRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Log), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const LogRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Log), c_req, call);
@@ -7553,6 +8044,20 @@ std::string AsyncPool::preview_request(const LoginRequest& request, const CallOp
     return preview_request_c(spec::to_raw(spec::Operation::Login), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const LoginRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Login), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const LoginRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Login), c_req, call);
+}
+
 Receipt<LoginResponse> Batch::add_login(const LoginRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7707,6 +8212,20 @@ void AsyncPool::validate_request(const LogoutRequest& request, const CallOptions
 
 template <>
 std::string AsyncPool::preview_request(const LogoutRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Logout), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const LogoutRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Logout), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const LogoutRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Logout), c_req, call);
@@ -7876,6 +8395,20 @@ std::string AsyncPool::preview_request(const MACRequest& request, const CallOpti
     return preview_request_c(spec::to_raw(spec::Operation::MAC), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const MACRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::MAC), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const MACRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::MAC), c_req, call);
+}
+
 Receipt<MACResponse> Batch::add_mac(const MACRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8040,6 +8573,20 @@ std::string AsyncPool::preview_request(const MACVerifyRequest& request, const Ca
     return preview_request_c(spec::to_raw(spec::Operation::MACVerify), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const MACVerifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::MACVerify), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const MACVerifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::MACVerify), c_req, call);
+}
+
 Receipt<MACVerifyResponse> Batch::add_mac_verify(const MACVerifyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8197,6 +8744,20 @@ void AsyncPool::validate_request(const ModifyAttributeRequest& request, const Ca
 
 template <>
 std::string AsyncPool::preview_request(const ModifyAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::ModifyAttribute), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const ModifyAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::ModifyAttribute), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ModifyAttributeRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::ModifyAttribute), c_req, call);
@@ -8366,6 +8927,20 @@ std::string AsyncPool::preview_request(const NotifyRequest& request, const CallO
     return preview_request_c(spec::to_raw(spec::Operation::Notify), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const NotifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Notify), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const NotifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Notify), c_req, call);
+}
+
 Receipt<NotifyResponse> Batch::add_notify(const NotifyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8519,6 +9094,20 @@ void AsyncPool::validate_request(const ObliterateRequest& request, const CallOpt
 
 template <>
 std::string AsyncPool::preview_request(const ObliterateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Obliterate), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const ObliterateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Obliterate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ObliterateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Obliterate), c_req, call);
@@ -8682,6 +9271,20 @@ std::string AsyncPool::preview_request(const ObtainLeaseRequest& request, const 
     return preview_request_c(spec::to_raw(spec::Operation::ObtainLease), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ObtainLeaseRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::ObtainLease), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ObtainLeaseRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::ObtainLease), c_req, call);
+}
+
 Receipt<ObtainLeaseResponse> Batch::add_obtain_lease(const ObtainLeaseRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8835,6 +9438,20 @@ void AsyncPool::validate_request(const PingRequest& request, const CallOptions& 
 
 template <>
 std::string AsyncPool::preview_request(const PingRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Ping), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const PingRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Ping), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const PingRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Ping), c_req, call);
@@ -9004,6 +9621,20 @@ std::string AsyncPool::preview_request(const PKCS11Request& request, const CallO
     return preview_request_c(spec::to_raw(spec::Operation::PKCS11), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const PKCS11Request& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::PKCS11), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const PKCS11Request& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::PKCS11), c_req, call);
+}
+
 Receipt<PKCS11Response> Batch::add_pkcs11(const PKCS11Request& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9155,6 +9786,20 @@ void AsyncPool::validate_request(const PollRequest& request, const CallOptions& 
 
 template <>
 std::string AsyncPool::preview_request(const PollRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Poll), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const PollRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Poll), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const PollRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Poll), c_req, call);
@@ -9318,6 +9963,20 @@ std::string AsyncPool::preview_request(const ProcessRequest& request, const Call
     return preview_request_c(spec::to_raw(spec::Operation::Process), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ProcessRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Process), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ProcessRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Process), c_req, call);
+}
+
 Receipt<ProcessResponse> Batch::add_process(const ProcessRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9475,6 +10134,20 @@ void AsyncPool::validate_request(const PutRequest& request, const CallOptions& c
 
 template <>
 std::string AsyncPool::preview_request(const PutRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Put), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const PutRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Put), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const PutRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Put), c_req, call);
@@ -9665,6 +10338,20 @@ std::string AsyncPool::preview_request(const QueryRequest& request, const CallOp
     return preview_request_c(spec::to_raw(spec::Operation::Query), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const QueryRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Query), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const QueryRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Query), c_req, call);
+}
+
 Receipt<QueryResponse> Batch::add_query(const QueryRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9832,6 +10519,20 @@ std::string AsyncPool::preview_request(const QueryAsynchronousRequestsRequest& r
     return preview_request_c(spec::to_raw(spec::Operation::QueryAsynchronousRequests), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const QueryAsynchronousRequestsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::QueryAsynchronousRequests), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const QueryAsynchronousRequestsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::QueryAsynchronousRequests), c_req, call);
+}
+
 Receipt<QueryAsynchronousRequestsResponse> Batch::add_query_asynchronous_requests(const QueryAsynchronousRequestsRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9993,6 +10694,20 @@ std::string AsyncPool::preview_request(const ReCertifyRequest& request, const Ca
     return preview_request_c(spec::to_raw(spec::Operation::ReCertify), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ReCertifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::ReCertify), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ReCertifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::ReCertify), c_req, call);
+}
+
 Receipt<ReCertifyResponse> Batch::add_re_certify(const ReCertifyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10149,6 +10864,20 @@ void AsyncPool::validate_request(const ReKeyRequest& request, const CallOptions&
 
 template <>
 std::string AsyncPool::preview_request(const ReKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::ReKey), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const ReKeyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::ReKey), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ReKeyRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::ReKey), c_req, call);
@@ -10321,6 +11050,20 @@ std::string AsyncPool::preview_request(const ReKeyKeyPairRequest& request, const
     return preview_request_c(spec::to_raw(spec::Operation::ReKeyKeyPair), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ReKeyKeyPairRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::ReKeyKeyPair), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ReKeyKeyPairRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::ReKeyKeyPair), c_req, call);
+}
+
 Receipt<ReKeyKeyPairResponse> Batch::add_re_key_key_pair(const ReKeyKeyPairRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10485,6 +11228,20 @@ std::string AsyncPool::preview_request(const ReProvisionRequest& request, const 
     return preview_request_c(spec::to_raw(spec::Operation::ReProvision), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const ReProvisionRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::ReProvision), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ReProvisionRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::ReProvision), c_req, call);
+}
+
 Receipt<ReProvisionResponse> Batch::add_re_provision(const ReProvisionRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10638,6 +11395,20 @@ void AsyncPool::validate_request(const RecoverRequest& request, const CallOption
 
 template <>
 std::string AsyncPool::preview_request(const RecoverRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Recover), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const RecoverRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Recover), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const RecoverRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Recover), c_req, call);
@@ -10798,6 +11569,20 @@ void AsyncPool::validate_request(const RegisterRequest& request, const CallOptio
 
 template <>
 std::string AsyncPool::preview_request(const RegisterRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Register), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const RegisterRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Register), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const RegisterRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Register), c_req, call);
@@ -10964,6 +11749,20 @@ std::string AsyncPool::preview_request(const RevokeRequest& request, const CallO
     return preview_request_c(spec::to_raw(spec::Operation::Revoke), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const RevokeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Revoke), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const RevokeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Revoke), c_req, call);
+}
+
 Receipt<RevokeResponse> Batch::add_revoke(const RevokeRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11118,6 +11917,20 @@ void AsyncPool::validate_request(const RNGRetrieveRequest& request, const CallOp
 
 template <>
 std::string AsyncPool::preview_request(const RNGRetrieveRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::RNGRetrieve), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const RNGRetrieveRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::RNGRetrieve), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const RNGRetrieveRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::RNGRetrieve), c_req, call);
@@ -11282,6 +12095,20 @@ std::string AsyncPool::preview_request(const RNGSeedRequest& request, const Call
     return preview_request_c(spec::to_raw(spec::Operation::RNGSeed), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const RNGSeedRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::RNGSeed), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const RNGSeedRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::RNGSeed), c_req, call);
+}
+
 Receipt<RNGSeedResponse> Batch::add_rng_seed(const RNGSeedRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11436,6 +12263,20 @@ void AsyncPool::validate_request(const SetAttributeRequest& request, const CallO
 
 template <>
 std::string AsyncPool::preview_request(const SetAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::SetAttribute), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const SetAttributeRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::SetAttribute), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const SetAttributeRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::SetAttribute), c_req, call);
@@ -11602,6 +12443,20 @@ std::string AsyncPool::preview_request(const SetConstraintsRequest& request, con
     return preview_request_c(spec::to_raw(spec::Operation::SetConstraints), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const SetConstraintsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::SetConstraints), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const SetConstraintsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::SetConstraints), c_req, call);
+}
+
 Receipt<SetConstraintsResponse> Batch::add_set_constraints(const SetConstraintsRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11763,6 +12618,20 @@ std::string AsyncPool::preview_request(const SetDefaultsRequest& request, const 
     return preview_request_c(spec::to_raw(spec::Operation::SetDefaults), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const SetDefaultsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::SetDefaults), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const SetDefaultsRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::SetDefaults), c_req, call);
+}
+
 Receipt<SetDefaultsResponse> Batch::add_set_defaults(const SetDefaultsRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11916,6 +12785,20 @@ void AsyncPool::validate_request(const SetEndpointRoleRequest& request, const Ca
 
 template <>
 std::string AsyncPool::preview_request(const SetEndpointRoleRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::SetEndpointRole), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const SetEndpointRoleRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::SetEndpointRole), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const SetEndpointRoleRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::SetEndpointRole), c_req, call);
@@ -12080,6 +12963,20 @@ void AsyncPool::validate_request(const SignRequest& request, const CallOptions& 
 
 template <>
 std::string AsyncPool::preview_request(const SignRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Sign), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const SignRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Sign), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const SignRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Sign), c_req, call);
@@ -12252,6 +13149,20 @@ std::string AsyncPool::preview_request(const SignatureVerifyRequest& request, co
     return preview_request_c(spec::to_raw(spec::Operation::SignatureVerify), c_req, call);
 }
 
+template <>
+void Pool::validate_request(const SignatureVerifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::SignatureVerify), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const SignatureVerifyRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::SignatureVerify), c_req, call);
+}
+
 Receipt<SignatureVerifyResponse> Batch::add_signature_verify(const SignatureVerifyRequest& request) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -12408,6 +13319,20 @@ void AsyncPool::validate_request(const ValidateRequest& request, const CallOptio
 
 template <>
 std::string AsyncPool::preview_request(const ValidateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    return preview_request_c(spec::to_raw(spec::Operation::Validate), c_req, call);
+}
+
+template <>
+void Pool::validate_request(const ValidateRequest& request, const CallOptions& call) const {
+    detail::Arena arena;
+    auto* c_req = detail::to_c(request, arena);
+    validate_request_c(spec::to_raw(spec::Operation::Validate), c_req, call);
+}
+
+template <>
+std::string Pool::preview_request(const ValidateRequest& request, const CallOptions& call) const {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
     return preview_request_c(spec::to_raw(spec::Operation::Validate), c_req, call);

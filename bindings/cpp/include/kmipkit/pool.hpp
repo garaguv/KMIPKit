@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
 
 #include "kmipkit/client.hpp"
 #include "kmipkit/options.hpp"
@@ -49,6 +51,20 @@ public:
     /// `LibraryError` with an older kmipkit_c.
     [[nodiscard]] std::size_t in_use() const;
 
+    /// `Client::validate_request` for a request that would go through a client of the pool. It
+    /// needs no connection: it neither opens one nor waits for one, and sends nothing. The
+    /// request is checked for the version of KMIP the first connection agreed on; before the
+    /// pool has opened one, for the newest of `options.versions`. From 1.4.0 on: `LibraryError`
+    /// with an older kmipkit_c.
+    template <typename Request>
+    void validate_request(const Request& request, const CallOptions& call = {}) const;
+
+    /// `Client::preview_request` for a request that would go through a client of the pool. Like
+    /// `validate_request`, it needs no connection. From 1.4.0 on.
+    template <typename Request>
+    [[nodiscard]] std::string preview_request(
+        const Request& request, const CallOptions& call = {}) const;
+
     /// Closes the clients it lent (waiting for a call another thread is making with one),
     /// then the pool. Closing twice does nothing. Throws `LibraryError` if this thread is in
     /// a call of the pool or of a client it lent (from its trace, for one).
@@ -56,6 +72,11 @@ public:
 
 private:
     explicit Pool(std::shared_ptr<detail::PoolState> state) noexcept;
+
+    void validate_request_c(
+        std::uint32_t op, const void* c_request, const CallOptions& call) const;
+    std::string preview_request_c(
+        std::uint32_t op, const void* c_request, const CallOptions& call) const;
 
     std::shared_ptr<detail::PoolState> state_;
 };

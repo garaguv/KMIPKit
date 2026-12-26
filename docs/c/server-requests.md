@@ -319,6 +319,8 @@ authority gets in**: what arrives here is key material to trust.
 | `naming` | null: the forms of the standard | In JSON and XML, a `kmip_naming`: the forms the answers are written in, how strictly the requests are read, and which products' names are understood ([options](options.md#names-in-json-and-xml-kmip_naming)). |
 | `insecure_accept_anyone` | `false` | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 
+In the four times a 0 is one not given: its default. A negative one is no limit.
+
 | Function | What it does |
 |---|---|
 | `kmip_listener_bind` | Starts listening. |
