@@ -132,7 +132,7 @@ public sealed record KmsReport(
     }
 }
 
-/// <summary>One connection registered with <see cref="Store.CheckWith"/>, checked.</summary>
+/// <summary>One connection registered with <see cref="Store.CheckWith(string, ServerConnection)"/>, checked.</summary>
 /// <param name="Name">The name it was registered with.</param>
 /// <param name="Report">The report; null if the KMS could not be asked.</param>
 /// <param name="Error">Why it could not be asked; null if there is a report.</param>

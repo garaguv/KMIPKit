@@ -284,8 +284,8 @@ public sealed unsafe class CentralServer : NativeObject
 
     /// <summary>
     /// Asks the programs that listen, and whose Common Name matches <paramref name="cn"/>, whether the KMSs they registered
-    /// (<see cref="Store.CheckWith"/>) can make the keys of <paramref name="policy"/>. No program applies it. It returns
-    /// one answer for each program, in the order of the names.
+    /// (<see cref="Store.CheckWith(string, ServerConnection)"/>) can make the keys of <paramref name="policy"/>. No program
+    /// applies it. It returns one answer for each program, in the order of the names.
     /// </summary>
     /// <param name="policy">The text of a policy, which need not be published nor signed.</param>
     /// <param name="cn">The Common Names, where <c>*</c> stands for any text.</param>

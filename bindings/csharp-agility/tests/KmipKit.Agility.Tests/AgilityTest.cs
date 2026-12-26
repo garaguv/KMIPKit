@@ -1130,6 +1130,113 @@ public sealed class AgilityTest
             Assert.Throws<AgilityException>(() => Source.Central(new ServerConnection(wrong))).Message);
     }
 
+    [Fact]
+    public void AFunctionGivesEachConnection()
+    {
+        const string Name = "asked-each-time";
+        TestServer server = TestServer.Get();
+        using (Client client = Client.Connect(server.Options()))
+        {
+            client.Send(new RegisterRequest
+            {
+                ObjectType = ObjectType.OpaqueObject,
+                Attributes = new Attributes().AddName(Name),
+                Object = Item.Structure(
+                    Tag.OpaqueObject,
+                    Item.Enumeration(Tag.OpaqueDataType, 0x80000001),
+                    Item.Bytes(
+                        Tag.OpaqueDataValue,
+                        System.Text.Encoding.UTF8.GetBytes(Version(5, "DES").Replace("name: payments", $"name: {Name}")))),
+            });
+        }
+        ServerConnection Of(string passphrase) => new(new ClientOptions
+        {
+            Host = "localhost",
+            Port = (ushort)server.Port,
+            CaFile = server.File("ca.pem"),
+            CertificatePem = File.ReadAllBytes(server.File("client.pem")),
+            KeyPem = File.ReadAllBytes(server.File("client-encrypted.key")),
+            KeyPassphrase = passphrase,
+        });
+        Store? itself = null;
+        // What the program has each time: the password, the host and the certificate change.
+        (Func<ServerConnection> Turn, string? Why)[] turns =
+        [
+            (() => throw new IOException("the vault\0is closed"),
+                "the function that gives the connection failed: the vault is closed"),
+            (() => null!, "it returned null, not a ServerConnection"),
+            (() => Of("of yesterday"), "cannot connect"),
+            (() => server.Connection(1), "cannot connect"),
+            (() => new ServerConnection("localhost"), "every connection is mutual TLS"),
+            (() =>
+            {
+                // It would wait for itself.
+                Store store = itself!;
+                Fails(AgilityStatus.InvalidArgument, () => store.Refresh());
+                Fails(AgilityStatus.InvalidArgument, () => store.Guard(Mode.Enforce));
+                Fails(AgilityStatus.InvalidArgument, () => store.CheckWith("x", server.Connection(1)));
+                Fails(AgilityStatus.InvalidArgument, () => store.OnChange(null));
+                Assert.Throws<InvalidOperationException>(store.Dispose);
+                return Of("kmipkit test passphrase");
+            }, null),
+        ];
+        int calls = 0;
+        ServerConnection OfNow() => turns[calls++].Turn();
+        using (var store = new Store(Source.Kmip(OfNow, [Name])))
+        {
+            itself = store;
+            Assert.Equal(0, calls);
+            for (int turn = 0; turn < turns.Length; turn++)
+            {
+                if (turns[turn].Why is string why)
+                {
+                    Assert.Contains(why, Fails(AgilityStatus.Unavailable, () => store.Guard(Mode.Enforce)).Message);
+                }
+                else
+                {
+                    using Guard guard = store.Guard(Mode.Enforce);
+                    Assert.Equal(5ul, Serial(guard));
+                }
+                Assert.Equal(turn + 1, calls);
+            }
+        }
+        // A source no store took asks nothing.
+        Source.Central(OfNow).Dispose();
+        Assert.Equal(turns.Length, calls);
+        // A library that does not ask says so: here, one that is not the library.
+        Assert.Throws<NotSupportedException>(
+            () => AgilityNative.RequireConnecting(System.Runtime.InteropServices.NativeLibrary.GetMainProgramHandle()));
+    }
+
+    [Fact]
+    public void AStoreClosedWhileItAsksForAConnection()
+    {
+        TestServer server = TestServer.Get();
+        using var folder = new Folder();
+        using CentralServer central = server.Central(folder.Path);
+        using var second = new ManualResetEventSlim();
+        int began = 0;
+        int ended = 0;
+        var store = new Store(Source.Central(() =>
+        {
+            if (Interlocked.Increment(ref began) == 2)
+            {
+                // The one on which it listens, on a thread of the library.
+                second.Set();
+                Thread.Sleep(300);
+            }
+            Interlocked.Increment(ref ended);
+            return server.Connection(central.Port);
+        }));
+        store.Guard(Mode.Enforce).Dispose();
+        Assert.True(second.Wait(TimeSpan.FromSeconds(10)));
+        Assert.Equal(1, Volatile.Read(ref ended));
+        store.Dispose();
+        Assert.Equal(2, Volatile.Read(ref ended));
+        Thread.Sleep(100);
+        Assert.Equal(2, Volatile.Read(ref began));
+    }
+
     private static void KeptIn(ClientOptions admin, ServerConnection kms)
     {
         const string Name = "kept-in-the-kms";
