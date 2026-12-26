@@ -849,6 +849,13 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             "check the passphrase given for the key (`TlsConfig::key_passphrase`; for a \
              listener, `ListenerConfig::key_passphrase`), and that the key file is the right one."
         }
+        transport::Error::Configuration(reason) if reason.contains(tls::ALGORITHM_NOT_THERE) => {
+            "OpenSSL's FIPS provider reads a PKCS#12 archive only with a PBMAC1 integrity check \
+             (openssl pkcs12 -export -pbmac1_pbkdf2, OpenSSL 3.4 or later), and an encrypted \
+             PEM key only as BEGIN ENCRYPTED PRIVATE KEY (openssl pkcs8 -topk8): \
+             docs/fips.md. Without that provider, export again what an old program protected \
+             with RC2 or DES."
+        }
         transport::Error::Configuration(reason) if reason.contains(tls::NOT_A_HOST) => {
             "the host is a name or an address alone: the port is a setting of its own \
              (`ClientBuilder::port`), and an IPv6 address is written without brackets."

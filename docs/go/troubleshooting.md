@@ -339,6 +339,7 @@ hint: check the files given to `Options`: PEM certificates and keys, or a PKCS#1
 | `the private key is not the one of the certificate` | `KeyFile` and `CertificateFile` are not a pair. |
 | `the private key is encrypted and no passphrase was given for it` | The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](connecting.md)). Nothing is asked on the terminal. |
 | `cannot decrypt the private key with the passphrase` | `KeyPassphrase` is not the key's, or the key file is not the one meant. |
+| `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...` | With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](../fips.md#keys-and-archives-that-cannot-be-read). |
 | A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`) | Not usable: the library needs the private key as PEM or PKCS #12 ([OpenSSL, not crypto/tls](connecting.md#openssl-not-cryptotls)). |
 
 ## The host is refused

@@ -152,6 +152,12 @@ pairs, or encrypted PEM keys without `WithKeyPassphrase(...)` all throw
 `KmipLibraryException` with `ErrorKind.Configuration` during `Client.Connect`.
 Convert DER keys with `openssl pkey -inform DER -in key.der -out key.pem`.
 
+**`is protected with an algorithm that the OpenSSL in use does not have`**, of a
+PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive
+without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive
+or key, with RC2 or DES. [How to write them
+again](../fips.md#keys-and-archives-that-cannot-be-read).
+
 ## The host is refused
 
 `ClientOptions.Host` must be a hostname, IPv4 address, or bare IPv6 address

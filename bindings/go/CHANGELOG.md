@@ -65,6 +65,10 @@ its shared library: the notes of each release say which release of
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same. With
   the shared library 1.4.0.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md). With the shared
+  library 1.4.0.
 
 ### Added
 

@@ -850,9 +850,15 @@ impl Identity {
                 }
                 let parsed = Pkcs12::from_der(archive)
                     .and_then(|archive| archive.parse2(password))
-                    .map_err(invalid(
-                        "the PKCS#12 archive cannot be read, or its password is not the right one",
-                    ))?;
+                    .map_err(|error| {
+                        let what = match lacks_an_algorithm(&error) {
+                            true => format!("the PKCS#12 archive {ALGORITHM_NOT_THERE}"),
+                            false => "the PKCS#12 archive cannot be read, or its password is \
+                                      not the right one"
+                                .into(),
+                        };
+                        invalid(&what)(error)
+                    })?;
                 let key = parsed.pkey.ok_or_else(|| {
                     Error::Configuration("the PKCS#12 archive has no private key".into())
                 })?;
@@ -875,6 +881,23 @@ pub(crate) const ENCRYPTED_KEY_WITHOUT_PASSPHRASE: &str =
 /// The start of the error for an encrypted PEM key its passphrase does not
 /// decrypt; the hint of the error looks for it.
 pub(crate) const KEY_NOT_DECRYPTED: &str = "cannot decrypt the private key with the passphrase";
+
+/// What the error for a key or an archive says when what protects it is an
+/// algorithm that no provider of OpenSSL in use has; the hint of the error
+/// looks for it.
+pub(crate) const ALGORITHM_NOT_THERE: &str =
+    "is protected with an algorithm that the OpenSSL in use does not have";
+
+/// Whether OpenSSL looked for an algorithm and no provider had it: MD5 or the
+/// key derivation of PKCS#12 with the FIPS provider, RC2 without the legacy one.
+fn lacks_an_algorithm(error: &ErrorStack) -> bool {
+    // `ERR_R_UNSUPPORTED` of the library `ERR_LIB_EVP`. Other libraries raise
+    // the same reason for a file they do not know.
+    error
+        .errors()
+        .iter()
+        .any(|error| error.code() == 0x0308_010C)
+}
 
 /// Whether a PEM private key is encrypted: PKCS #8 (`ENCRYPTED PRIVATE
 /// KEY`, RFC 5958) or OpenSSL's older form, which says so in a header
@@ -913,7 +936,9 @@ fn private_key(pem: &[u8], passphrase: Option<&str>) -> Result<PKey<Private>, Er
         Ok(bytes.len())
     });
     read.map_err(|error| {
-        if encrypted {
+        if encrypted && lacks_an_algorithm(&error) {
+            invalid(&format!("the encrypted private key {ALGORITHM_NOT_THERE}"))(error)
+        } else if encrypted {
             Error::Configuration(super::with_detail(KEY_NOT_DECRYPTED, OpenSslErrors(&error)))
         } else {
             Error::Configuration(super::with_detail(
