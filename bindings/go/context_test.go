@@ -99,6 +99,10 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 		_, err := client.SendRaw(ctx, query, nil)
 		return err
 	}
+	vendor := func(client *kmipkit.Client, ctx context.Context) error {
+		_, err := client.SendOperation(ctx, 0x80000001, nil, nil)
+		return err
+	}
 	together := func(client *kmipkit.Client, ctx context.Context) error {
 		_, err := client.SendBatch(ctx, batch())
 		return err
@@ -115,7 +119,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 	for name, call := range map[string]func(*kmipkit.Client, context.Context) error{
 		"send":  func(client *kmipkit.Client, ctx context.Context) error { return client.Send(ctx, query, nil) },
 		"raw":   raw,
-		"batch": together, "retire": retired,
+		"batch": together, "retire": retired, "operation": vendor,
 	} {
 		expect(t, call(client, task("given")) == nil, name)
 		events.all(t, name+" with a context", "given")

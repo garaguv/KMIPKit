@@ -44,3 +44,7 @@ Added with this decision: `ClientBuilder::timeout`, `connect_timeout`,
 - `Retry` holds a list now and is no longer `Copy`.
 - The limits of a response set on the builder reach the client too; before,
   only the transport knew them.
+- The fields of the request header a program can say (1.4.0,
+  `ClientBuilder::header_fields`) are settings of the connection that a call
+  or a batch may change, unlike those above: they say something of one
+  request, not of how the client works.

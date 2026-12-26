@@ -5,14 +5,14 @@ use std::ffi::{c_char, c_void};
 
 use kmipkit::client::{CallOptions, Settings};
 use kmipkit::protocol::operations::{Operation, Payload, Response};
-use kmipkit::spec::{AsynchronousIndicator, Enumeration};
-use kmipkit::ttlv::Ttlv;
+use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
+use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version, protocol};
 
-use crate::client::{SettingNumbers, kmip_client};
+use crate::client::{SettingNumbers, kmip_client, kmip_header_fields};
 use crate::convert::Context;
 use crate::generated;
-use crate::item::kmip_item;
+use crate::item::{self, kmip_item};
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_void, kmip_error, kmip_status};
 
@@ -199,6 +199,10 @@ pub struct kmip_call {
     /// return, so that both sides find the same request. Not a place for a
     /// secret. Null: the header has none.
     pub client_correlation_value: *const c_char,
+    /// Other fields of the request's header, before those of
+    /// `kmip_options.header_fields`, one by one. Null: those of the
+    /// connection.
+    pub header_fields: *const kmip_header_fields,
 }
 
 /// What a `kmip_call` says, read.
@@ -234,6 +238,8 @@ impl Call {
         options.timeout = crate::client::wait(call.exchange_timeout_ms);
         // SAFETY: null or C text of the caller (kmipkit.h).
         options.client_correlation_value = unsafe { memory::text(call.client_correlation_value) }?;
+        // SAFETY: null or fields of the caller, which start with their size.
+        options.header_fields = unsafe { crate::client::header_fields_of(call.header_fields) }?;
         Ok(Call {
             options,
             values_as_given: call.values_as_given,
@@ -468,6 +474,74 @@ pub unsafe extern "C" fn kmip_send_raw(
                 answer,
             },
         )?
+    })
+}
+
+/// The fields of the payload of an operation of a vendor: those of a
+/// *Request Payload* item, none if it is null.
+pub(crate) fn vendor_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Failure> {
+    let Some(item) = item::given(payload)? else {
+        return Ok(Vec::new());
+    };
+    match &item.value {
+        Value::Structure(fields) if item.tag == Tag::RequestPayload => Ok(fields.clone()),
+        _ => Err(Failure::argument(
+            "payload is not a structure with the tag KMIP_TAG_REQUEST_PAYLOAD",
+        )),
+    }
+}
+
+/// Reads the payload of an operation of a vendor and what it is sent with.
+///
+/// # Safety
+/// `payload` is null or an item of this library; `call` is null or points
+/// to a `kmip_call` the caller initialised.
+pub(crate) unsafe fn vendor_request(
+    payload: *const kmip_item,
+    call: *const kmip_call,
+    context: Context,
+) -> Result<(Vec<Ttlv>, CallOptions), Failure> {
+    let payload = vendor_payload(payload)?;
+    // SAFETY: the caller's promise.
+    let call = unsafe { Call::read(call, context) }?;
+    Ok((payload, call.options))
+}
+
+/// Asks for an operation of a vendor, one KMIP does not define: `operation`
+/// is its number, 0x80000000 to 0x8FFFFFFF, and `payload` a *Request
+/// Payload* item with its fields (`kmip_item_structure`), or null if it
+/// has none. `response_payload` receives the payload of the response as the
+/// server sent it, a *Response Payload* item for the caller to free with
+/// `kmip_item_free`.
+///
+/// It is a call as any other: the version, the credentials and the header
+/// of the connection, with what `call` says (it may be null), its errors,
+/// its trace. The payload is sent as given. The library cannot know what
+/// the operation does, so the request is only sent again
+/// (`kmip_options.retry`) if nothing of it had been sent. An operation of
+/// KMIP is not asked for here but with its own function or
+/// `kmip_send_raw`: another number fails with
+/// `KMIP_STATUS_INVALID_REQUEST` and nothing is sent.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_send_operation(
+    client: *mut kmip_client,
+    operation: u32,
+    payload: *const kmip_item,
+    call: *const kmip_call,
+    response_payload: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: null or a client of the caller (kmipkit.h).
+        let client = unsafe { kmip_client::of(client) }?;
+        crate::client::place_for(response_payload)?;
+        let context = Context {
+            version: client.version(),
+        };
+        // SAFETY: the caller's promises, passed on.
+        let (payload, options) = unsafe { vendor_request(payload, call, context) }?;
+        let answer = client.send_operation(operation, payload, &options)?;
+        crate::client::hand_over(response_payload, answer)
     })
 }
 

@@ -5,7 +5,10 @@
 //! Delete Attribute, Re-key, Re-key Key Pair, Encrypt, Decrypt, Discover
 //! Versions and Query. Any other operation is refused with *Operation Not
 //! Supported*, and so are Create Key Pair and Certify unless it is told to
-//! answer them ([`FakeServer::certifies`]).
+//! answer them ([`FakeServer::certifies`]). One operation is of a vendor
+//! ([`VENDOR_OPERATION`]): it is answered with the fields it was sent. A
+//! response larger than the *Maximum Response Size* of its request is a
+//! failure, *Response Too Large*.
 //!
 //! Its Re-key is KMIP's: the new key has the attributes of the old one, its
 //! names moved to it, and the links both ways; the dates are copied, or
@@ -117,6 +120,9 @@ use kmipkit::spec::{
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, TagId, Ttlv, Value};
+
+/// The operation of a vendor it answers, with the fields it was sent.
+pub const VENDOR_OPERATION: u32 = 0x8000_0001;
 
 /// The time stamp of every response: 2001-01-01T00:00:00Z.
 pub const NOW: i64 = 978_307_200;
@@ -590,10 +596,15 @@ impl FakeServer {
                         break;
                     }
                 }
+                let longest = request.header.maximum_response_size;
                 self.received.push(request);
-                ResponseMessage {
+                let response = ResponseMessage {
                     header: ResponseHeader::new(version, NOW),
                     batch_items: results,
+                };
+                match longest {
+                    Some(longest) => within(response, longest),
+                    None => response,
                 }
             }
             // A version this server does not speak, or not a valid message:
@@ -695,6 +706,7 @@ impl FakeServer {
             Some(Operation::Decrypt) => self.decrypt(fields, version),
             Some(Operation::DiscoverVersions) => self.discover_versions(fields, version),
             Some(Operation::Query) => self.query(fields, version),
+            None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
                 format!("{} is not supported", item.operation),
@@ -1866,6 +1878,27 @@ fn no_instance(id: &str) -> Failure {
         ResultReason::AttributeInstanceNotFound,
         format!("{id} has no such attribute"),
     )
+}
+
+/// `response`, or a failure (*Response Too Large*) in place of each of its
+/// results if it has more bytes than the *Maximum Response Size* asked for.
+fn within(mut response: ResponseMessage, longest: i32) -> ResponseMessage {
+    let tree = response.encode().expect("valid response");
+    let bytes = ttlv::encode(&tree).expect("encodable response").len();
+    if bytes as i64 > longest.into() {
+        for item in &mut response.batch_items {
+            let id = item.unique_batch_item_id.take();
+            *item = failure(
+                item.operation.and_then(|operation| operation.known()),
+                (
+                    ResultReason::ResponseTooLarge,
+                    format!("the response has {bytes} bytes"),
+                ),
+            );
+            item.unique_batch_item_id = id;
+        }
+    }
+    response
 }
 
 fn invalid(error: Error) -> Failure {

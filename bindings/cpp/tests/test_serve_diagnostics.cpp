@@ -500,6 +500,60 @@ int main() {
             (void)batch.send();
             KMIP_CHECK(has("order-5678"));
         }},
+        {"the_fields_of_the_header_a_program_says_arrive", [&] {
+            struct Keeping : CustomTransport {
+                explicit Keeping(std::vector<Item>& all) : sent(all) {}
+                std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+                    sent.push_back(*Item::decode(Encoding::Ttlv, request).child(Tag::RequestHeader));
+                    return respond(Handler{}, request).response;
+                }
+                std::vector<Item>& sent;
+            };
+            std::vector<Item> sent;
+            HeaderFields fields{};
+            fields.maximum_response_size = 4096;
+            fields.attestation_capable = false;
+            fields.attestation_types = {spec::AttestationType::TPMQuote};
+            fields.server_correlation_value = "answer-1";
+            fields.time_stamp = TimeStamp::At;
+            fields.time_stamp_at = std::chrono::sys_seconds(std::chrono::seconds(7));
+            CallOptions call{};
+            call.header_fields = fields;
+            {
+                auto client = Client::over(std::make_unique<Keeping>(sent), Version::V2_1);
+                (void)client.query(query_operations());
+                (void)client.send(query_operations(), call);
+                auto batch = client.batch();
+                batch.call_options(call).any_order();
+                (void)batch.add(query_operations());
+                (void)batch.send();
+            }
+            KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+            KMIP_CHECK(sent[0].child(Tag::MaximumResponseSize) == nullptr);
+            KMIP_CHECK(sent[0].child(Tag::TimeStamp) == nullptr);
+            for (std::size_t i = 1; i < 3; ++i) {
+                KMIP_CHECK(sent[i].child(Tag::MaximumResponseSize)->as_integer() == 4096);
+                KMIP_CHECK(sent[i].child(Tag::AttestationCapableIndicator)->as_boolean() == false);
+                KMIP_CHECK(
+                    sent[i].child(Tag::AttestationType)->as_enumeration() ==
+                    spec::to_raw(spec::AttestationType::TPMQuote));
+                KMIP_CHECK(sent[i].child(Tag::ServerCorrelationValue)->as_text() == "answer-1");
+                KMIP_CHECK(sent[i].child(Tag::TimeStamp) != nullptr);
+            }
+            KMIP_CHECK(sent[1].child(Tag::BatchOrderOption) == nullptr);
+            KMIP_CHECK(sent[2].child(Tag::BatchOrderOption)->as_boolean() == false);
+
+            // KMIP 3.0 has no Batch Order Option.
+            auto newer = Client::over(std::make_unique<Keeping>(sent), Version::V3_0);
+            auto refused = newer.batch();
+            (void)refused.any_order().add(query_operations());
+            (void)error_of<InvalidRequestError>(
+                [&] { (void)refused.send(); }, ErrorKind::InvalidRequest);
+            call.header_fields->maximum_response_size = 0;
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)newer.send(query_operations(), call); });
+            KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+        }},
         {"a_handler_knows_who_asks_and_cannot_use_or_close_its_connection", [&] {
             ListenerOptions opts{};
             opts.certificate_file = (server.dir / "server.pem").string();

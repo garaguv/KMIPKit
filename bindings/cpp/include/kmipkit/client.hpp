@@ -128,6 +128,18 @@ public:
     template <typename Request>
     [[nodiscard]] Item send_raw(const Request& request, const CallOptions& call = {});
 
+    /// Asks for an operation of a vendor, one KMIP does not define: `operation` is its number,
+    /// 0x80000000 to 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in order.
+    /// Returns the payload of the response as the server sent it, a *Response Payload* item.
+    ///
+    /// It is a call as any other: the version, the credentials and the header of the connection,
+    /// with what `call` says, its errors, its trace. The library cannot know what the operation
+    /// does, so the request is only sent again (`ClientOptions::retry`) if nothing of it had been
+    /// sent. An operation of KMIP is not asked for here but with its own request or `send_raw`:
+    /// another number is an `ErrorKind::InvalidRequest`, and nothing is sent. From 1.4.0 on.
+    [[nodiscard]] Item send_operation(
+        std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call = {});
+
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {});
 

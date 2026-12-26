@@ -57,6 +57,7 @@ pub(crate) mod aio;
 mod batch;
 mod calls;
 mod core;
+mod header;
 mod hook;
 mod identifiers;
 mod kind;
@@ -66,6 +67,10 @@ mod trace;
 
 pub use batch::{Batch, BatchResults, Receipt};
 pub use calls::{Call, Retire};
+// For the C library, whose batches are filled before there is a `Batch`.
+#[doc(hidden)]
+pub use core::vendor_operation;
+pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
 pub use kind::{ErrorKind, Origin};
 pub use pool::{Pool, PooledClient};
@@ -1479,6 +1484,7 @@ impl Client {
             products: Vec::new(),
             profile: None,
             settings: Settings::new(),
+            header_fields: HeaderFields::new(),
             negotiation: None,
             retry: Retry::default(),
             connect_retry: Retry::never(),
@@ -1828,10 +1834,62 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let mut message = self.core.message(request, true, options)?;
+        let message = self.core.message(request, true, options)?;
+        self.payload_of(message, options)
+    }
+
+    /// The payload of the answer to the one request of `message`.
+    fn payload_of(
+        &mut self,
+        mut message: RequestMessage,
+        options: &CallOptions,
+    ) -> Result<Ttlv, Error> {
         let (response, _raw) = self.round_trip(&mut message, &options.settings, options.timeout)?;
+        self.core.payload(&message, &response, &options.settings)
+    }
+
+    /// Asks for an operation of a vendor, one KMIP does not define: `number`
+    /// is its value in the *Operation* enumeration, 0x80000000 to
+    /// 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in
+    /// order. Returns the payload of the response as the server sent it, a
+    /// *Response Payload* structure with every field it has.
+    ///
+    /// It is a call as any other: the version, the credentials and the
+    /// header of the connection, with what `options` say, its errors (a
+    /// refusal of the server is [`Error::Server`]), its trace. The library
+    /// cannot know what the operation does, so the request is only sent
+    /// again ([`Retry`]) if nothing of it had been sent. An operation of
+    /// KMIP is not asked for here but with its own call or with
+    /// [`send_raw`](Client::send_raw): another number fails with
+    /// [`Error::InvalidRequest`] and nothing is sent.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::client::CallOptions;
+    /// use kmipkit::spec::Tag;
+    /// use kmipkit::ttlv::{Ttlv, Value};
+    ///
+    /// let key = Ttlv::new(Tag::UniqueIdentifier, Value::TextString("1".into()));
+    /// let answer = client.send_operation(0x8000_0001, vec![key], &CallOptions::new())?;
+    /// for field in answer.children() {
+    ///     println!("{}", field.tag);
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn send_operation(
+        &mut self,
+        number: u32,
+        payload: Vec<Ttlv>,
+        options: &CallOptions,
+    ) -> Result<Ttlv, Error> {
+        let started = Instant::now();
+        let operation = Enumerated::<crate::spec::Operation>::Unknown(number);
+        let result = core::vendor_operation(number)
+            .and_then(|operation| self.core.message_of(operation, payload, true, options))
+            .and_then(|message| self.payload_of(message, options));
         self.core
-            .payload::<O>(&message, &response, &options.settings)
+            .traced(result, &options.settings, &operation, started)
     }
 
     /// Checks a request built by hand without sending it: what
@@ -2003,9 +2061,9 @@ impl Client {
 }
 
 /// The fields of the payload with which the server answered a request of
-/// operation `O` in `item`, as they arrived; or why there is no answer: a
+/// the operation `asked` in `item`, as they arrived; or why there is no answer: a
 /// refusal, a pending operation, the result of another operation.
-fn payload<O: Operation>(item: &ResponseBatchItem) -> Result<&[Ttlv], Error> {
+fn payload(item: &ResponseBatchItem, asked: Enumerated<spec::Operation>) -> Result<&[Ttlv], Error> {
     if item.result_status == ResultStatus::OperationPending
         && let Some(correlation_value) = &item.asynchronous_correlation_value
     {
@@ -2021,12 +2079,11 @@ fn payload<O: Operation>(item: &ResponseBatchItem) -> Result<&[Ttlv], Error> {
     }
     // A Poll is answered with the result of the operation polled.
     if let Some(operation) = item.operation
-        && operation != O::OPERATION
-        && O::OPERATION != spec::Operation::Poll
+        && operation != asked
+        && asked != spec::Operation::Poll
     {
         return Err(Error::UnexpectedResponse(format!(
-            "the result of {operation} for a {} request",
-            Enumerated::Known(O::OPERATION)
+            "the result of {operation} for a {asked} request"
         )));
     }
     Ok(item.payload.as_deref().unwrap_or_default())
@@ -2040,7 +2097,7 @@ fn result<O: Operation>(
     raw: &RawMessages,
     unreadable: UnreadableAttributes,
 ) -> Result<O::Response, Error> {
-    let fields = payload::<O>(item)?;
+    let fields = payload(item, O::OPERATION.into())?;
     // The server says which version it wrote the response in.
     let mut response = match unreadable {
         UnreadableAttributes::Fail => match O::Response::decode(fields, version) {
@@ -2160,6 +2217,7 @@ pub struct ClientBuilder {
     profile: Option<Profile>,
     /// What the builder was told, before the profile.
     settings: Settings,
+    header_fields: HeaderFields,
     negotiation: Option<Negotiation>,
     retry: Retry,
     /// How `connect` tries again; never, by default.
@@ -2463,6 +2521,15 @@ impl ClientBuilder {
     /// connection.
     pub fn connection(mut self, connection: Connection) -> ClientBuilder {
         self.connection = connection;
+        self
+    }
+
+    /// Fields of the *Request Header* that every request of the connection
+    /// carries, such as the *Maximum Response Size*: see [`HeaderFields`].
+    /// A call or a batch may say others. None by default. The messages that
+    /// agree on the KMIP version do not carry them.
+    pub fn header_fields(mut self, fields: HeaderFields) -> ClientBuilder {
+        self.header_fields = fields;
         self
     }
 

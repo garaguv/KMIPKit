@@ -41,8 +41,8 @@
  *
  *   Every structure the caller allocates starts with its size, so that the
  *   library can grow it: those the caller fills (requests, options,
- *   kmip_retry, kmip_vendor, kmip_transport, kmip_async_transport,
- *   kmip_handler) and those the library fills (responses, kmip_settings,
+ *   kmip_retry, kmip_header_fields, kmip_vendor, kmip_transport,
+ *   kmip_async_transport, kmip_handler) and those the library fills (responses, kmip_settings,
  *   kmip_buffer). Always start from the _INIT macro, which sets it and leaves
  *   the rest at zero; each element of an array of kmip_vendor has it too.
  *   Only the values held inside another structure (kmip_bytes, kmip_id,
@@ -2185,6 +2185,80 @@ typedef struct kmip_retry {
 #endif
 
 /**
+ * Fields of the *Request Header* that only a program can say, for every
+ * request of a connection (`kmip_options.header_fields`) or for one call or
+ * batch (`kmip_call.header_fields`), whose fields come before the
+ * connection's one by one. The library writes none by itself, but the *Time
+ * Stamp* of a *Put* or a *Notify*. The rest of the header is not the
+ * program's: the version, the credentials and the number of requests are the
+ * library's to write.
+ */
+typedef struct kmip_header_fields {
+    /**
+     * `sizeof(kmip_header_fields)`: set by `KMIP_HEADER_FIELDS_INIT`.
+     */
+    size_t size;
+    /**
+     * *Maximum Response Size*: the most bytes of TTLV the program is able
+     * to receive in the response. A server that would answer with more
+     * refuses instead, with *Response Too Large*
+     * (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never said from
+     * `kmip_options.max_message_size`, which is what the library reads and
+     * not what the server writes. 0: not said.
+     */
+    int32_t maximum_response_size;
+    /**
+     * *Attestation Capable Indicator*: whether the client is able to
+     * produce an attestation, should the server ask for one. Null: not
+     * said.
+     */
+    const bool *attestation_capable;
+    /**
+     * *Attestation Type* (`KMIP_ATTESTATION_TYPE_*`): the kinds of
+     * attestation the client supports. Empty: not said.
+     */
+    kmip_u32_list attestation_types;
+    /**
+     * *Server Correlation Value*: the text a server gave for its logs, in a
+     * request that goes with an earlier answer of it. Null: not said.
+     */
+    const char *server_correlation_value;
+    /**
+     * `KMIP_TIME_STAMP_*`: whether the header has a *Time Stamp*. 0: not
+     * said, which is none but in a *Put* or a *Notify*, where KMIP requires
+     * it.
+     */
+    uint32_t time_stamp;
+    /**
+     * The time of `KMIP_TIME_STAMP_AT`, in seconds since the Unix epoch.
+     */
+    int64_t time_stamp_at;
+} kmip_header_fields;
+
+/** A `kmip_header_fields` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_HEADER_FIELDS_INIT \
+    ([] { kmip_header_fields value = kmip_header_fields(); value.size = sizeof(kmip_header_fields); return value; }())
+#else
+#define KMIP_HEADER_FIELDS_INIT { .size = sizeof(kmip_header_fields) }
+#endif
+
+/**
+ * The header has no *Time Stamp*.
+ */
+#define KMIP_TIME_STAMP_OMITTED 1u
+
+/**
+ * The *Time Stamp* is the time of this machine when the message is made.
+ */
+#define KMIP_TIME_STAMP_NOW 2u
+
+/**
+ * The *Time Stamp* is `time_stamp_at`.
+ */
+#define KMIP_TIME_STAMP_AT 3u
+
+/**
  * A product of a vendor the server is, so that its extensions have names.
  */
 typedef struct kmip_vendor {
@@ -2638,6 +2712,11 @@ typedef struct kmip_options {
      * any version of `versions` fails with `KMIP_STATUS_INVALID_ARGUMENT`.
      */
     kmip_item_list credentials;
+    /**
+     * Fields of the header of every request, but those that agree on the
+     * version. Null: none. It is copied.
+     */
+    const kmip_header_fields *header_fields;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3755,6 +3834,12 @@ typedef struct kmip_call {
      * secret. Null: the header has none.
      */
     const char *client_correlation_value;
+    /**
+     * Other fields of the request's header, before those of
+     * `kmip_options.header_fields`, one by one. Null: those of the
+     * connection.
+     */
+    const kmip_header_fields *header_fields;
 } kmip_call;
 
 /** A `kmip_call` with nothing set. */
@@ -3817,6 +3902,31 @@ kmip_status kmip_send_raw(
     const void *request,
     const kmip_call *call,
     kmip_item **payload,
+    kmip_error **error);
+
+/**
+ * Asks for an operation of a vendor, one KMIP does not define: `operation`
+ * is its number, 0x80000000 to 0x8FFFFFFF, and `payload` a *Request
+ * Payload* item with its fields (`kmip_item_structure`), or null if it
+ * has none. `response_payload` receives the payload of the response as the
+ * server sent it, a *Response Payload* item for the caller to free with
+ * `kmip_item_free`.
+ *
+ * It is a call as any other: the version, the credentials and the header
+ * of the connection, with what `call` says (it may be null), its errors,
+ * its trace. The payload is sent as given. The library cannot know what
+ * the operation does, so the request is only sent again
+ * (`kmip_options.retry`) if nothing of it had been sent. An operation of
+ * KMIP is not asked for here but with its own function or
+ * `kmip_send_raw`: another number fails with
+ * `KMIP_STATUS_INVALID_REQUEST` and nothing is sent.
+ */
+kmip_status kmip_send_operation(
+    kmip_client *client,
+    uint32_t operation,
+    const kmip_item *payload,
+    const kmip_call *call,
+    kmip_item **response_payload,
     kmip_error **error);
 
 /**
@@ -3889,10 +3999,22 @@ kmip_status kmip_batch_set_asynchronous(
     kmip_error **error);
 
 /**
+ * Whether the server may perform the requests in any order, and not in the
+ * one they were added in (the *Batch Order Option*, false): for requests
+ * that do not depend on one another. None of them may name the object of
+ * another by the *ID Placeholder*. KMIP 2.0 and 2.1 only: in 3.0, where the
+ * field does not exist, sending the batch fails before anything is sent.
+ */
+kmip_status kmip_batch_set_any_order(
+    kmip_batch *batch_pointer,
+    bool any_order,
+    kmip_error **error);
+
+/**
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
- * `asynchronous`, as `kmip_batch_set_asynchronous`, and its settings
- * (`tag_names`, `mask_names`...), which come before those of the
- * connection for the message of the batch. A batch has no fields of a
+ * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
+ * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
+ * those of the connection for the message of the batch. A batch has no fields of a
  * vendor of its own nor values sent as given: `extensions` and
  * `values_as_given` must be empty.
  */
@@ -3910,6 +4032,19 @@ kmip_status kmip_batch_add(
     kmip_batch *batch_pointer,
     uint32_t operation,
     const void *request,
+    size_t *receipt,
+    kmip_error **error);
+
+/**
+ * Adds a request of an operation of a vendor, as `kmip_send_operation`
+ * takes it: `operation` from 0x80000000 to 0x8FFFFFFF, and `payload` a
+ * *Request Payload* item, which is copied, or null. `receipt` receives what
+ * to give to `kmip_batch_get_payload`.
+ */
+kmip_status kmip_batch_add_operation(
+    kmip_batch *batch_pointer,
+    uint32_t operation,
+    const kmip_item *payload,
     size_t *receipt,
     kmip_error **error);
 
@@ -3953,6 +4088,20 @@ kmip_status kmip_batch_get(
     kmip_error **error);
 
 /**
+ * The payload of the response to the request with receipt `receipt`, as the
+ * server sent it, or why there is none, as `kmip_batch_get` says it: a
+ * *Response Payload* item for the caller to free with `kmip_item_free`. It
+ * is how the answer to an operation of a vendor is read
+ * (`kmip_batch_add_operation`); for any other request it is what
+ * `kmip_send_raw` is for one alone.
+ */
+kmip_status kmip_batch_get_payload(
+    const kmip_batch_results *results_pointer,
+    size_t receipt,
+    kmip_item **payload,
+    kmip_error **error);
+
+/**
  * How many requests the batch had.
  */
 size_t kmip_batch_results_count(const kmip_batch_results *results_pointer);
@@ -3979,7 +4128,8 @@ void kmip_batch_results_free(kmip_batch_results *results);
  * Called when a request is answered, on the thread of the pool, with the
  * `user` given with the request: `status` says how it went; if it went
  * well `response` points to the response structure of the operation (a
- * `const kmip_item *`, the payload, for `kmip_async_send_raw`; a
+ * `const kmip_item *`, the payload, for `kmip_async_send_raw` and
+ * `kmip_async_send_operation`; a
  * `const kmip_detected *` for `kmip_async_detect_profile`), and if not
  * `error` has the details. Both live only during the call: what is
  * to be kept is copied (`kmip_item_clone` for a payload,
@@ -4349,6 +4499,23 @@ kmip_status kmip_async_send_raw(
     const kmip_async_pool *pool_pointer,
     uint32_t operation,
     const void *request,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_send_operation` without waiting: asks for an operation of a vendor,
+ * 0x80000000 to 0x8FFFFFFF, with the fields of `payload` (a *Request
+ * Payload* item, which is copied, or null), and `completion` receives the
+ * payload of the response as its `response`: a `const kmip_item *` (a
+ * *Response Payload* item) that lives only during the call;
+ * `kmip_item_clone` keeps it. `call` may be null.
+ */
+kmip_status kmip_async_send_operation(
+    const kmip_async_pool *pool_pointer,
+    uint32_t operation,
+    const kmip_item *payload,
     const kmip_call *call,
     kmip_completion completion,
     void *user,

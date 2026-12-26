@@ -97,6 +97,9 @@ number KMIP_TAG_NAMES_BY_NAME 1
 number KMIP_TAG_NAMES_HEXADECIMAL 2
 number KMIP_TEXT_READING_LENIENT 1
 number KMIP_TEXT_READING_STRICT 2
+number KMIP_TIME_STAMP_AT 3
+number KMIP_TIME_STAMP_NOW 2
+number KMIP_TIME_STAMP_OMITTED 1
 number KMIP_TLS_1_2 12
 number KMIP_TLS_1_3 13
 number KMIP_TLS_DETAIL_CIPHER_SUITE 2
@@ -301,6 +304,7 @@ function kmip_async_request_preview(const kmip_async_pool *, uint32_t, const voi
 function kmip_async_request_validate(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_async_retire(const kmip_async_pool *, const char *, const kmip_item *, uint32_t, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_send(const kmip_async_pool *, uint32_t, const void *, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_send_operation(const kmip_async_pool *, uint32_t, const kmip_item *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_send_raw(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_send_with(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 struct-sized kmip_async_transport
@@ -345,15 +349,18 @@ function kmip_attributes_get(const kmip_attributes *, uint32_t) -> const kmip_it
 function kmip_attributes_new() -> kmip_attributes *
 opaque kmip_batch
 function kmip_batch_add(kmip_batch *, uint32_t, const void *, size_t *, kmip_error **) -> kmip_status
+function kmip_batch_add_operation(kmip_batch *, uint32_t, const kmip_item *, size_t *, kmip_error **) -> kmip_status
 function-type kmip_batch_completion(void *, kmip_status, const kmip_batch_results *, const kmip_error *) -> void
 function kmip_batch_free(kmip_batch *) -> void
 function kmip_batch_get(const kmip_batch_results *, size_t, uint32_t, void *, kmip_error **) -> kmip_status
+function kmip_batch_get_payload(const kmip_batch_results *, size_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_batch_new(kmip_client *) -> kmip_batch *
 opaque kmip_batch_results
 function kmip_batch_results_count(const kmip_batch_results *) -> size_t
 function kmip_batch_results_free(kmip_batch_results *) -> void
 function kmip_batch_results_raw(const kmip_batch_results *, uint32_t) -> kmip_bytes
 function kmip_batch_send(kmip_batch *, kmip_batch_results **, kmip_error **) -> kmip_status
+function kmip_batch_set_any_order(kmip_batch *, bool, kmip_error **) -> kmip_status
 function kmip_batch_set_asynchronous(kmip_batch *, uint32_t, kmip_error **) -> kmip_status
 function kmip_batch_set_call(kmip_batch *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_batch_set_ephemeral(kmip_batch *, size_t, kmip_error **) -> kmip_status
@@ -394,6 +401,7 @@ struct-sized kmip_call
     uint32_t identifier_check
     int64_t exchange_timeout_ms
     const char * client_correlation_value
+    const kmip_header_fields * header_fields
 struct-sized kmip_cancel_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -1128,6 +1136,14 @@ struct-sized kmip_hashed_password_credential
     uint32_t hashing_algorithm
     kmip_bytes hashed_username_password
     kmip_bytes hashed_password_username
+struct-sized kmip_header_fields
+    size_t size
+    int32_t maximum_response_size
+    const bool * attestation_capable
+    kmip_u32_list attestation_types
+    const char * server_correlation_value
+    uint32_t time_stamp
+    int64_t time_stamp_at
 struct kmip_id
     const char * text
     uint32_t kind
@@ -1605,6 +1621,7 @@ struct-sized kmip_options
     void * request_hook_user
     const char * groups
     kmip_item_list credentials
+    const kmip_header_fields * header_fields
 struct-sized kmip_otp_credential
     size_t size
     kmip_owner * owner
@@ -2098,6 +2115,7 @@ struct-sized kmip_seed_private_key
     kmip_bytes seed
     kmip_bytes key
 function kmip_send(kmip_client *, uint32_t, const void *, void *, kmip_error **) -> kmip_status
+function kmip_send_operation(kmip_client *, uint32_t, const kmip_item *, const kmip_call *, kmip_item **, kmip_error **) -> kmip_status
 function kmip_send_raw(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_item **, kmip_error **) -> kmip_status
 function kmip_send_with(kmip_client *, uint32_t, const void *, const kmip_call *, void *, kmip_error **) -> kmip_status
 struct-sized kmip_server_information

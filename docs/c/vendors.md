@@ -369,13 +369,41 @@ refused before it is sent:
 INVALID_REQUEST: KMIPKit: the request cannot be sent: Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1
 ```
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What
+comes back is the *Response Payload* as the server sent it:
+
+```c
+/* 0x80000001 stands for the number the vendor documents. */
+kmip_item *payload = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
+kmip_item_add(payload, kmip_item_text(KMIP_TAG_COMMENT, "hello"));
+kmip_item *answer = NULL;
+kmip_error *error = NULL;
+if (kmip_send_operation(client, 0x80000001u, payload, NULL, &answer, &error) == KMIP_STATUS_OK) {
+    const kmip_item *comment = kmip_item_child(answer, KMIP_TAG_COMMENT);
+    kmip_bytes text = kmip_item_get_text(comment);
+    printf("%.*s\n", (int)text.len, (const char *)text.data);
+}
+kmip_error_free(error);
+kmip_item_free(answer);
+kmip_item_free(payload);
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is a `KMIP_STATUS_INVALID_REQUEST` and nothing is sent:
+an operation of KMIP has its own request. In a batch it is
+`kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From
+1.4.0 on.
+
 ## Limits
 
 They are those of the library ([limits](../vendors.md#limits)), and one
 more that is the header's:
 
-- **Operations of a vendor cannot be sent.** `kmip_send` takes only the
-  operations the header has a structure for. In Rust a program can define
-  its own operation type; in C there is no equivalent.
 - **No typed readers.** Rust has a method per tag of a vendor; in C a
   vendor's item is read like any other item, by its tag.

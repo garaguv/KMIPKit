@@ -158,6 +158,16 @@ enum class IdentifierCheck : std::uint32_t {
     Off = 2u,
 };
 
+/// Whether the header of a request has a *Time Stamp* (`HeaderFields::time_stamp`). From 1.4.0 on.
+enum class TimeStamp : std::uint32_t {
+    /// The header has none.
+    Omitted = 1u,
+    /// The time of this machine when the message is made.
+    Now = 2u,
+    /// The time of `HeaderFields::time_stamp_at`.
+    At = 3u,
+};
+
 /// The cloud a key is wrapped for (`Byok`). From 1.3.0 on.
 enum class Cloud : std::uint32_t {
     /// AWS KMS: the encrypted key material of `aws kms import-key-material`.

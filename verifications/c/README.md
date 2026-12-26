@@ -79,7 +79,7 @@ reported at the end.
 | `local.c`, `local.h` | Cryptography on this side, with OpenSSL | `local.rs` |
 | `report.c` | The report | `report.rs` |
 | `checks_operations.c` | One check or more for every operation | `checks/operations.rs` |
-| `checks_messages.c` | Batches and the Asynchronous Indicator | `checks/messages.rs` |
+| `checks_messages.c` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks/messages.rs` |
 | `checks_objects.c` | Object types, key formats, transparent keys | `checks/objects.rs` |
 | `checks_algorithms.c` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks/algorithms.rs` |
 | `checks_attributes.c` | Every attribute, set by the client and by the server | `checks/attributes.rs` |

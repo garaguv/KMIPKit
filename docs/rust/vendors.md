@@ -178,8 +178,33 @@ static MINE: Vendor = Vendor { product: "My KMS", tags: &TAGS, values: &[] };
 let client = Client::builder(host).vendor(&MINE).connect()?;
 ```
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client::send_operation` (or the same method of `aio::Client`).
+What comes back is the *Response Payload* as the server sent it:
+
+```rust
+use kmipkit::client::CallOptions;
+use kmipkit::spec::Tag;
+use kmipkit::ttlv::{Ttlv, Value};
+
+// 0x80000001 stands for the number the vendor documents.
+let asked = Ttlv::new(Tag::Comment, Value::TextString("hello".into()));
+let answer = client.send_operation(0x8000_0001, vec![asked], &CallOptions::new())?;
+for field in answer.children() {
+    println!("{}", field.tag);
+}
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `Error::InvalidRequest` and nothing is sent: an
+operation of KMIP has its own request. In a batch it is `Batch::add_operation`,
+whose answer `BatchResults::payload` gives. From 1.4.0 on.
+
 ## Limits
 
-Those of [vendors.md](../vendors.md#limits). Operations of a vendor
-(values `8XXXXXXX` of *Operation*) have no call, and `Client::send`
-cannot send them: only a message built by hand, with `Transport::exchange`.
+Those of [vendors.md](../vendors.md#limits).

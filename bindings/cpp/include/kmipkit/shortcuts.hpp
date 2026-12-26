@@ -161,6 +161,11 @@ public:
         return self();
     }
 
+    Derived& header_fields(HeaderFields fields) {
+        call_.header_fields = std::move(fields);
+        return self();
+    }
+
     Derived& asynchronous(spec::AsynchronousIndicator indicator) {
         call_.asynchronous = indicator;
         return self();
