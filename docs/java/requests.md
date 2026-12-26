@@ -100,6 +100,9 @@ A form the connection's version does not have is refused before anything is
 sent. In a response, `id.text()` is the identifier, and `id.toString()`
 prints it.
 
+A zero byte in a text of a response is given as U+FFFD; an `Item` has the text
+whole.
+
 ### Fields of every response
 
 Besides its own fields:

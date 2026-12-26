@@ -44,7 +44,8 @@ lenient client could not read: [settings](settings.md#server-compatibility)).
 `console.log` of a response does not show the first three.
 
 What a request holds is read when it is sent. A response is a copy: it stays
-valid after the client is closed.
+valid after the client is closed. A zero byte in a text of the server is U+FFFD
+there; an `Item` has the text whole.
 
 ## Identifiers
 

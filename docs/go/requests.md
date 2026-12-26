@@ -106,7 +106,8 @@ refused before anything is sent, with `StatusInvalidArgument`
 What a request holds is read when it is sent; the request can be changed
 and sent again, and the library keeps nothing of it. What a response holds
 is Go memory: it stays valid after the client is closed, and is the
-caller's to keep, change or erase.
+caller's to keep, change or erase. A zero byte in a text of the server is
+U+FFFD here; an `Item` gives the text whole.
 
 An optional value is given through a pointer. The package has no helper
 for it; a function of your own of one line does it:

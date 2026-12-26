@@ -50,7 +50,8 @@ is in the `repr` of the response.
 
 What a request holds is read when it is sent: the same request can be
 changed and sent again. What a response holds was copied into Python when
-it arrived, so it stays valid after the client is closed.
+it arrived, so it stays valid after the client is closed. A zero byte in a
+text of the server is U+FFFD there; an `Item` has the text whole.
 
 ## Identifiers
 

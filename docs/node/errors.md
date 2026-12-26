@@ -186,6 +186,8 @@ give the rest. How to use it: [diagnostics](diagnostics.md#an-answer-that-cannot
 | `LibraryError`, `code` `'ERR_KMIP_LIBRARY'` | The native library cannot be loaded, or has another ABI ([troubleshooting](troubleshooting.md#the-library-is-not-found)) |
 | `LibraryError`, `code` `'ERR_KMIP_LIBRARY_TOO_OLD'` | The library loaded is older than what was asked of it |
 
+These are not a `KmipError` and have no `nothingWasSent`: nothing was sent.
+
 What a trace, a log function or a handler throws has nobody waiting for it:
 it is a warning of the process (`process.on('warning')`), named
 `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed;

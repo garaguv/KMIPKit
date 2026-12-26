@@ -81,7 +81,7 @@ a pool of 4 connections
 | `kmip_pool_size` | How many connections the pool may have. |
 | `kmip_pool_idle` | How many are open and not in use. |
 | `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
-| `kmip_pool_free` | Closes the pool. Every client it lent must have been freed first. |
+| `kmip_pool_free` | Closes the pool. Every client it lent must have been freed first: a call of one of them is not waited for. |
 
 - The pool itself can be used by every thread at once. A client taken
   from it is, like any client, for one thread at a time.

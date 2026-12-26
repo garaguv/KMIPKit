@@ -168,7 +168,8 @@ in `naming.vendors` by its name instead of its number. Both from 1.4.0 on.
 
 An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is
-not UTF-8 or has a NUL character.
+not UTF-8 or has a NUL character. A NUL in a text of a response is given as
+U+FFFD; an `Item` has the text whole.
 
 ### Every structure of KMIP by its fields
 

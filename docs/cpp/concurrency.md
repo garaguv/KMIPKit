@@ -30,7 +30,8 @@ Inspect capacity and idle connections with `pool.size()` and `pool.idle()`,
 how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is
 open with `pool.is_open()` (from 1.3.0 on),
 and close the pool early with `pool.close()`: it waits for the calls in
-progress, and closes the clients still borrowed. `pool_wait` is how long
+progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
+0 from then on. `pool_wait` is how long
 `get()` waits for a free connection; zero is one
 millisecond, and `try_get()` does not wait.
 

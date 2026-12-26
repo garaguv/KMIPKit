@@ -86,7 +86,8 @@ back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
 
 `pool.close()` closes the clients it lent, each after the call it is in, and
-waits for them; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
+waits for them. On a closed pool `size`, `idle` and `inUse` throw a
+`StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
 waiting for (a request hook): it is a `StateError`.
 
 ## One client from several places

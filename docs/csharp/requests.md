@@ -102,7 +102,11 @@ An identifier that is missing (`null`) is refused by the shortcuts: it is never
 taken for the placeholder, which is said with `Id.Placeholder()`. An empty one
 is refused too. A form unsupported by the negotiated KMIP version is refused locally before
 anything is sent. In a response, `id.Text` returns the identifier string and
-`id.ToString()` formats it.
+`id.ToString()` formats it. A zero byte in a text of a response is given as
+U+FFFD; an `Item` has the text whole.
+
+A null inside a list of texts or of bytes is a `KmipException` of kind
+`InvalidArgument`, and nothing is sent.
 
 ### Fields of every response
 
