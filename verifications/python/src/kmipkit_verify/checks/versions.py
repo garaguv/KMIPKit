@@ -37,6 +37,7 @@ from kmipkit.constants import (
     CryptographicUsageMask,
     DeactivationReasonCode,
     HashingAlgorithm,
+    ItemType,
     KemAlgorithm,
     KeyFormatType,
     LinkType,
@@ -76,7 +77,7 @@ from .. import kit, local
 from ..catalogue import Area
 from ..harness import Session, version_label
 from ..kit import CIPHER_USAGE
-from .algorithms import validity_text
+from .algorithms import SPKI, validity_text
 from .operations import (
     OF_THE_SERVER,
     create_aes,
@@ -1207,19 +1208,112 @@ def decapsulate_the_same_secret(s: Session, mechanism: Mechanism) -> bool:
     )
 
 
-def seed_private_key(s: Session, argument: Any) -> bool:
-    if not since(s, Version.V3_0, "Seed Private Key"):
-        return False
-    pair = kem_pair(s, CryptographicAlgorithm.ML_KEM_768, 0)
+@dataclass(frozen=True)
+class PostQuantumFormat:
+    """A key of a post-quantum pair in a format of KMIP 3.0."""
+
+    row: str
+    name: str
+    algorithm: CryptographicAlgorithm
+    private: bool
+    format_type: int
+    title: str
+
+
+_KEM = ("ML-KEM-768", CryptographicAlgorithm.ML_KEM_768)
+_DSA = ("ML-DSA-65", CryptographicAlgorithm.ML_DSA_65)
+_F = KeyFormatType
+
+POST_QUANTUM_FORMATS = (
+    PostQuantumFormat(
+        "ML-KEM Private Key: Seed Private Key", *_KEM, True, _F.SEED_PRIVATE_KEY, "Seed Private Key"
+    ),
+    PostQuantumFormat("ML-KEM Private Key: PKCS#8", *_KEM, True, _F.PKCS_8, "PKCS#8"),
+    PostQuantumFormat("ML-KEM Public Key: X.509", *_KEM, False, _F.X_509, "X.509"),
+    PostQuantumFormat(
+        "ML-DSA Private Key: Seed Private Key", *_DSA, True, _F.SEED_PRIVATE_KEY, "Seed Private Key"
+    ),
+    PostQuantumFormat("ML-DSA Private Key: PKCS#8", *_DSA, True, _F.PKCS_8, "PKCS#8"),
+    PostQuantumFormat("ML-DSA Public Key: X.509", *_DSA, False, _F.X_509, "X.509"),
+)
+
+# FIPS 203 and 204 say how long the seed of a private key is.
+SEED_LENGTHS = {CryptographicAlgorithm.ML_KEM_768: 64, CryptographicAlgorithm.ML_DSA_65: 32}
+
+
+def _format_usage(wanted: PostQuantumFormat) -> tuple[int, int]:
+    kem = wanted.algorithm == CryptographicAlgorithm.ML_KEM_768
+    return kit.KEM_USAGE if kem else (SIGN, VERIFY)
+
+
+def _made_in_format(s: Session, wanted: PostQuantumFormat) -> Item | None:
+    """The key block that the server gives of a key it generated."""
+    if not since(s, Version.V3_0, wanted.name):
+        return None
+    pair = kit.key_pair(s, wanted.algorithm, 0, 0, *_format_usage(wanted))
     if pair is None:
+        return None
+    block = kit.get_block(s, pair[0 if wanted.private else 1], wanted.format_type)
+    if block is None:
+        return None
+    came = kit.child_enumeration(block, Tag.KEY_FORMAT_TYPE)
+    right = s.ensure(
+        came == wanted.format_type, f"the key came as {s.enum_name(Tag.KEY_FORMAT_TYPE, came)}"
+    )
+    return block if right and _is_that_key(s, block, wanted) else None
+
+
+def _is_that_key(s: Session, block: Item, wanted: PostQuantumFormat) -> bool:
+    """Whether a key block has a key of this kind: the Seed or the Key of a Seed
+    Private Key, a PrivateKeyInfo of the algorithm, or its SubjectPublicKeyInfo."""
+    material = kit.key_material(block)
+    seeded = wanted.format_type == KeyFormatType.SEED_PRIVATE_KEY
+    if seeded and material is not None and material.type == ItemType.STRUCTURE:
+        seed = kit.child_bytes(material, Tag.SEED)
+        return s.ensure(
+            bool(kit.child_bytes(material, Tag.KEY))
+            if seed is None
+            else len(seed) == SEED_LENGTHS[wanted.algorithm],
+            "the Seed Private Key has neither a Seed as long as the standard says nor a Key",
+        )
+    der = kit.block_bytes(s, block)
+    if der is None:
         return False
-    block = kit.get_block(s, pair[0], KeyFormatType.SEED_PRIVATE_KEY)
+    start, length = SPKI[wanted.algorithm]
+    if not wanted.private:
+        return s.ensure(
+            der.startswith(start) and len(der) == len(start) + length,
+            "it is not a SubjectPublicKeyInfo of the algorithm",
+        )
+    # SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in
+    # the public key.
+    return s.ensure(
+        der.startswith(b"0") and start[4:17] in der[:28],
+        "it is not a PrivateKeyInfo of the algorithm",
+    )
+
+
+def key_in_format(s: Session, wanted: PostQuantumFormat) -> bool:
+    return _made_in_format(s, wanted) is not None
+
+
+def registered_in_format(s: Session, wanted: PostQuantumFormat) -> bool:
+    block = _made_in_format(s, wanted)
     if block is None:
         return False
-    format_type = kit.child_enumeration(block, Tag.KEY_FORMAT_TYPE)
-    return s.ensure(
-        format_type == KeyFormatType.SEED_PRIVATE_KEY,
-        f"the key came as {s.enum_name(Tag.KEY_FORMAT_TYPE, format_type)}",
+    attributes = (
+        Attributes()
+        .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, wanted.algorithm)
+        .add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, _format_usage(wanted)[0 if wanted.private else 1])
+    )
+    tag = Tag.PRIVATE_KEY if wanted.private else Tag.PUBLIC_KEY
+    identifier = kit.register(s, kit.make_key(tag, block), attributes)
+    if identifier is None:
+        return False
+    again = kit.get_block(s, identifier, wanted.format_type)
+    return again is not None and s.ensure(
+        kit.item_equal(kit.key_material(again), kit.key_material(block)),
+        "Get returned another key than the one registered",
     )
 
 
@@ -1272,13 +1366,20 @@ def encapsulation(s: Session) -> None:
             decapsulate_the_same_secret,
             mechanism,
         )
-    s.check(
-        Area.KEY_FORMAT,
-        "ML-KEM Private Key: Seed Private Key",
-        "generated by the server",
-        "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-        seed_private_key,
-    )
+    for wanted in POST_QUANTUM_FORMATS:
+        got = (
+            f"Create Key Pair ({wanted.name}); Get the "
+            f"{'private' if wanted.private else 'public'} key (Key Format Type: {wanted.title})"
+        )
+        s.check(Area.KEY_FORMAT, wanted.row, "generated by the server", got, key_in_format, wanted)
+        s.check(
+            Area.KEY_FORMAT,
+            wanted.row,
+            "registered",
+            f"{got}; Register what came; Get it (the same)",
+            registered_in_format,
+            wanted,
+        )
     s.check(
         Area.SIGNATURE,
         "ML-DSA-65",

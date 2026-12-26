@@ -260,13 +260,29 @@ class KeyPair:
 # How the SubjectPublicKeyInfo of a key starts, up to the key, and the bytes of
 # the key: FIPS 203, 204 and 205, with the object identifiers NIST gives them.
 SPKI = {
+    CryptographicAlgorithm.ML_KEM_512: (
+        bytes.fromhex("30820332300B06096086480165030404010382032100"),
+        800,
+    ),
     CryptographicAlgorithm.ML_KEM_768: (
         bytes.fromhex("308204B2300B0609608648016503040402038204A100"),
         1184,
     ),
+    CryptographicAlgorithm.ML_KEM_1024: (
+        bytes.fromhex("30820632300B06096086480165030404030382062100"),
+        1568,
+    ),
+    CryptographicAlgorithm.ML_DSA_44: (
+        bytes.fromhex("30820532300B06096086480165030403110382052100"),
+        1312,
+    ),
     CryptographicAlgorithm.ML_DSA_65: (
         bytes.fromhex("308207B2300B0609608648016503040312038207A100"),
         1952,
+    ),
+    CryptographicAlgorithm.ML_DSA_87: (
+        bytes.fromhex("30820A32300B060960864801650304031303820A2100"),
+        2592,
     ),
     CryptographicAlgorithm.SLH_DSA_SHA2_128S: (
         bytes.fromhex("3030300B0609608648016503040314032100"),
@@ -374,10 +390,18 @@ KEY_PAIRS = (
     ),
     KeyPair("DSA-2048", "DSA", _A.DSA, False, 2048, 0, PairKind.DSA, 2048),
     KeyPair("DH-2048", "DH", _A.DH, False, 2048, 0, PairKind.DH, 2048),
+    KeyPair("ML-KEM-512", "by name", _A.ML_KEM_512, False, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-KEM-512", BY_VALUE, _A.ML_KEM_512, True, 0, 0, PairKind.SPKI, 0),
     KeyPair("ML-KEM-768", "by name", _A.ML_KEM_768, False, 0, 0, PairKind.SPKI, 0),
     KeyPair("ML-KEM-768", BY_VALUE, _A.ML_KEM_768, True, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-KEM-1024", "by name", _A.ML_KEM_1024, False, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-KEM-1024", BY_VALUE, _A.ML_KEM_1024, True, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-DSA-44", "by name", _A.ML_DSA_44, False, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-DSA-44", BY_VALUE, _A.ML_DSA_44, True, 0, 0, PairKind.SPKI, 0),
     KeyPair("ML-DSA-65", "by name", _A.ML_DSA_65, False, 0, 0, PairKind.SPKI, 0),
     KeyPair("ML-DSA-65", BY_VALUE, _A.ML_DSA_65, True, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-DSA-87", "by name", _A.ML_DSA_87, False, 0, 0, PairKind.SPKI, 0),
+    KeyPair("ML-DSA-87", BY_VALUE, _A.ML_DSA_87, True, 0, 0, PairKind.SPKI, 0),
     KeyPair("SLH-DSA-SHA2-128s", "by name", _A.SLH_DSA_SHA2_128S, False, 0, 0, PairKind.SPKI, 0),
     KeyPair("SLH-DSA-SHA2-128s", BY_VALUE, _A.SLH_DSA_SHA2_128S, True, 0, 0, PairKind.SPKI, 0),
 )
@@ -407,7 +431,7 @@ def create_key_pair(s: Session, pair: KeyPair) -> bool:
         )
     elif pair.kind is PairKind.DH:
         private_usage = public_usage = CryptographicUsageMask.KEY_AGREEMENT
-    elif pair.algorithm == _A.ML_KEM_768:
+    elif pair.algorithm in (_A.ML_KEM_512, _A.ML_KEM_768, _A.ML_KEM_1024):
         private_usage, public_usage = kit.KEM_USAGE
     made = (
         kit.create_key_pair_by_value(
@@ -1568,9 +1592,11 @@ EDWARDS = (
     ServerSigner("Ed448", "a pair the server generates", _A.ED448, 456, True, False),
 )
 
-ML_DSA = (
+POST_QUANTUM = (
     ServerSigner("ML-DSA-65", "by name", _A.ML_DSA_65, 0, False, False),
     ServerSigner("ML-DSA-65", BY_VALUE, _A.ML_DSA_65, 0, False, True),
+    ServerSigner("SLH-DSA-SHA2-128s", "by name", _A.SLH_DSA_SHA2_128S, 0, False, False),
+    ServerSigner("SLH-DSA-SHA2-128s", BY_VALUE, _A.SLH_DSA_SHA2_128S, 0, False, True),
 )
 
 
@@ -1672,12 +1698,12 @@ def signatures(s: Session) -> None:
         digested_ec,
     )
 
-    for signer in ML_DSA:
+    for signer in POST_QUANTUM:
         s.check(
             Area.SIGNATURE,
             signer.row,
             signer.variant,
-            "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
+            f"Create Key Pair ({signer.row}); Activate; Sign with no Cryptographic Parameters; "
             "Signature Verify (valid, then other data)",
             sign_with_server_key,
             signer,
