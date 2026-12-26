@@ -242,6 +242,11 @@ public static class Options
         {
             throw new ArgumentException($"--listen {listen}: an IP address and a port");
         }
+        if (Option("to-port") is string port
+            && !ushort.TryParse(port, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+        {
+            throw new ArgumentException($"--to-port {port}: a port is a number");
+        }
         foreach ((string name, string with) in new[]
         {
             ("policy-signers", "policy"), ("to-port", "to-host"), ("to-ca", "to-host"), ("to-cert", "to-host"),
@@ -399,19 +404,23 @@ public static class Options
         return items;
     }
 
-    private static Profile? _profile;
+    private static readonly Dictionary<string, Profile> _profiles = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The profile in the file --profile names, at the newest version it lists;
-    /// null if it is not set. Read once.
+    /// The profile in the file that <paramref name="option"/> names (--profile, or --to-profile for the
+    /// second server), at the newest version it lists; null if it is not set. Read once.
     /// </summary>
     /// <exception cref="ArgumentException">With what is wrong in it.</exception>
-    public static Profile? LoadProfile()
+    public static Profile? LoadProfile(string option = "profile")
     {
-        string? path = Option("profile");
-        if (path is null || _profile is not null)
+        string? path = Option(option);
+        if (path is null)
         {
-            return _profile;
+            return null;
+        }
+        if (_profiles.TryGetValue(option, out Profile? read))
+        {
+            return read;
         }
         try
         {
@@ -419,7 +428,7 @@ public static class Options
         }
         catch (KmipException e)
         {
-            throw new ArgumentException($"--profile {path}: {e.Message}", e);
+            throw new ArgumentException($"--{option} {path}: {e.Message}", e);
         }
         List<string> versions = Profile.All().Select(p => p.Version).Distinct(StringComparer.Ordinal).ToList();
         versions.Sort((a, b) => VersionNumber(b).CompareTo(VersionNumber(a)));
@@ -427,15 +436,14 @@ public static class Options
         {
             try
             {
-                _profile = Profile.FromFile(path, version);
-                return _profile;
+                return _profiles[option] = Profile.FromFile(path, version);
             }
             catch (KmipException)
             {
                 // A version of another profile.
             }
         }
-        throw new ArgumentException($"--profile {path}: it lists no version");
+        throw new ArgumentException($"--{option} {path}: it lists no version");
     }
 
     /// <summary>The numbers of a version, to compare: major.minor.patch, each of 32 bits at most.</summary>

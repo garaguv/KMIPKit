@@ -230,6 +230,7 @@ public static class Program
         try
         {
             profile = Options.LoadProfile();
+            Options.LoadProfile("to-profile");
         }
         catch (ArgumentException e)
         {
@@ -317,6 +318,7 @@ public static class Program
             Envelopes.Run(s);
             DataChecks.Run(s);
             Signing.Run(s);
+            Transfers.Run(s);
             ClientChecks.Run(s);
             foreach (Catalogue.Suite suite in Options.AskedSuites())
             {

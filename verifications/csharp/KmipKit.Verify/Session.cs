@@ -289,44 +289,11 @@ public sealed class Session : IDisposable
                 return;
             }
         }
-        Item reason = Item.Structure(Tag.RevocationReason,
-            Item.Enumeration(Tag.RevocationReasonCode, RevocationReasonCode.CessationOfOperation));
-        for (int i = objects.Count - 1; i >= 0; i--)
+        if (!DestroyAll(_client, objects, _leftBehind))
         {
-            string id = objects[i];
-            try
-            {
-                _client.Revoke(new RevokeRequest().WithUniqueIdentifier(id).WithRevocationReason(reason));
-            }
-            catch (KmipException)
-            {
-                // Not active, or gone already.
-            }
-            try
-            {
-                Destroy(_client, id);
-            }
-            catch (KmipException e)
-            {
-                if (e.Kind == ErrorKind.Server)
-                {
-                    // Destroyed already, with its key pair or by the check, or
-                    // refused and still there. Some servers still answer for
-                    // the record of what they destroyed.
-                    if (e.ResultReason != ResultReason.ItemNotFound && Exists(id))
-                    {
-                        _leftBehind.Add(id);
-                    }
-                }
-                else
-                {
-                    // Nor were the ones before it destroyed.
-                    _leftBehind.AddRange(objects.GetRange(0, i + 1));
-                    _leftBehind.AddRange(accounts);
-                    DropClient();
-                    return;
-                }
-            }
+            _leftBehind.AddRange(accounts);
+            DropClient();
+            return;
         }
         for (int i = accounts.Count - 1; i >= 0; i--)
         {
@@ -335,6 +302,50 @@ public sealed class Session : IDisposable
                 _leftBehind.Add(accounts[i]);
             }
         }
+    }
+
+    /// <summary>
+    /// Destroys what a check made in the server of <paramref name="client"/>, the last one first
+    /// and whatever state it is in, and adds to <paramref name="left"/> what it still has; false
+    /// if the connection was lost before the end.
+    /// </summary>
+    internal static bool DestroyAll(Client client, List<string> made, List<string> left)
+    {
+        Item reason = Item.Structure(Tag.RevocationReason,
+            Item.Enumeration(Tag.RevocationReasonCode, RevocationReasonCode.CessationOfOperation));
+        for (int i = made.Count - 1; i >= 0; i--)
+        {
+            string id = made[i];
+            try
+            {
+                client.Revoke(new RevokeRequest().WithUniqueIdentifier(id).WithRevocationReason(reason));
+            }
+            catch (KmipException)
+            {
+                // Not active, or gone already.
+            }
+            try
+            {
+                Destroy(client, id);
+            }
+            catch (KmipException e) when (e.Kind == ErrorKind.Server)
+            {
+                // Destroyed already, with its key pair or by the check, or
+                // refused and still there. Some servers still answer for
+                // the record of what they destroyed.
+                if (e.ResultReason != ResultReason.ItemNotFound && Exists(client, id))
+                {
+                    left.Add(id);
+                }
+            }
+            catch (KmipException)
+            {
+                // Nor were the ones before it destroyed.
+                left.AddRange(made.GetRange(0, i + 1));
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>Destroy; an archived object is not destroyed until it is recovered.</summary>
@@ -362,11 +373,11 @@ public sealed class Session : IDisposable
     /// Whether the server still has an object it did not destroy: it answers for
     /// it with a State other than the destroyed ones.
     /// </summary>
-    private bool Exists(string id)
+    private static bool Exists(Client client, string id)
     {
         try
         {
-            GetAttributesResponse answer = _client!.GetAttributes(new GetAttributesRequest().WithUniqueIdentifier(id)
+            GetAttributesResponse answer = client.GetAttributes(new GetAttributesRequest().WithUniqueIdentifier(id)
                 .WithAttributeReferences(new[] { Kit.MakeReference(Tag.State) }));
             uint? state = answer.Attributes?.Items.FirstOrDefault(item => item.Tag == Tag.State)?.EnumerationValue;
             return state is not (State.Destroyed or State.DestroyedCompromised);

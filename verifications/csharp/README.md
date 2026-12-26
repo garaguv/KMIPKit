@@ -107,7 +107,7 @@ In `KmipKit.Verify/`:
 | `Files.cs` | A folder for the files of a check, and the data of the common tests | `local.rs` |
 | `Report.cs` | The report | `report.rs` |
 | `Checks/Operations.cs` | One check or more for every operation | `checks/operations.rs` |
-| `Checks/Messages.cs` | Batches, the Asynchronous Indicator and the Maximum Response Size | `checks/messages.rs` |
+| `Checks/Messages.cs` | Batches, the Asynchronous Indicator, the Maximum Response Size and the Client Correlation Value | `checks/messages.rs` |
 | `Checks/Connection.cs` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks/connection.rs` |
 | `Checks/Objects.cs` | Object types, key formats, transparent keys | `checks/objects.rs` |
 | `Checks/Algorithms.cs` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks/algorithms.rs` |
@@ -119,6 +119,7 @@ In `KmipKit.Verify/`:
 | `Checks/Envelopes.cs` | Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](../README.md#envelope-encryption)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run | `checks/envelope.rs` |
 | `Checks/DataChecks.cs` | The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests | `checks/data.rs` |
 | `Checks/Signing.cs` | A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have | `checks/signing.rs` |
+| `Checks/Transfers.cs` | A key wrapped for a cloud, and keys moved to a second server | `checks/transfer.rs` |
 | `Checks/ClientChecks.cs` | What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile | `checks/client.rs` |
 | `Relay.cs` | The relay of this program that loses connections for `Checks/ClientChecks.cs` | `checks/client.rs` |
 

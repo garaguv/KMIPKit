@@ -15,6 +15,9 @@ internal sealed class Folder : IDisposable
 
     public Folder(Session s) => _path = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), s.Name())).FullName;
 
+    /// <summary>Its name, which no other check of any run has.</summary>
+    public string Name => Path.GetFileName(_path);
+
     public string File(string name) => Path.Combine(_path, name);
 
     public void Dispose()

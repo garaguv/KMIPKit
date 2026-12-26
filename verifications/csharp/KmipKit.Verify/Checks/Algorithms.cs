@@ -151,10 +151,14 @@ public static class Algorithms
     /// How the SubjectPublicKeyInfo of an algorithm of FIPS 203, 204 or 205
     /// starts, up to the key, with the object identifier NIST gives it.
     /// </summary>
-    private static byte[] SpkiStart(uint algorithm) => Convert.FromHexString(algorithm switch
+    internal static byte[] SpkiStart(uint algorithm) => Convert.FromHexString(algorithm switch
     {
+        CryptographicAlgorithm.MlKem512 => "30820332300B06096086480165030404010382032100",
         CryptographicAlgorithm.MlKem768 => "308204B2300B0609608648016503040402038204A100",
+        CryptographicAlgorithm.MlKem1024 => "30820632300B06096086480165030404030382062100",
+        CryptographicAlgorithm.MlDsa44 => "30820532300B06096086480165030403110382052100",
         CryptographicAlgorithm.MlDsa65 => "308207B2300B0609608648016503040312038207A100",
+        CryptographicAlgorithm.MlDsa87 => "30820A32300B060960864801650304031303820A2100",
         CryptographicAlgorithm.SlhDsaSha2_128s => "3030300B0609608648016503040314032100",
         _ => throw new InvalidOperationException($"no SubjectPublicKeyInfo of algorithm {algorithm}"),
     });
@@ -317,10 +321,18 @@ public static class Algorithms
             PairKind.Other, EvpPkeyEd448),
         new KeyPairCase("DSA-2048", "DSA", CryptographicAlgorithm.Dsa, false, 2048, 0, PairKind.Dsa, 2048),
         new KeyPairCase("DH-2048", "DH", CryptographicAlgorithm.Dh, false, 2048, 0, PairKind.Dh, 2048),
+        new KeyPairCase("ML-KEM-512", "by name", CryptographicAlgorithm.MlKem512, false, 0, 0, PairKind.Spki, 800),
+        new KeyPairCase("ML-KEM-512", ByValue, CryptographicAlgorithm.MlKem512, true, 0, 0, PairKind.Spki, 800),
         new KeyPairCase("ML-KEM-768", "by name", CryptographicAlgorithm.MlKem768, false, 0, 0, PairKind.Spki, 1184),
         new KeyPairCase("ML-KEM-768", ByValue, CryptographicAlgorithm.MlKem768, true, 0, 0, PairKind.Spki, 1184),
+        new KeyPairCase("ML-KEM-1024", "by name", CryptographicAlgorithm.MlKem1024, false, 0, 0, PairKind.Spki, 1568),
+        new KeyPairCase("ML-KEM-1024", ByValue, CryptographicAlgorithm.MlKem1024, true, 0, 0, PairKind.Spki, 1568),
+        new KeyPairCase("ML-DSA-44", "by name", CryptographicAlgorithm.MlDsa44, false, 0, 0, PairKind.Spki, 1312),
+        new KeyPairCase("ML-DSA-44", ByValue, CryptographicAlgorithm.MlDsa44, true, 0, 0, PairKind.Spki, 1312),
         new KeyPairCase("ML-DSA-65", "by name", CryptographicAlgorithm.MlDsa65, false, 0, 0, PairKind.Spki, 1952),
         new KeyPairCase("ML-DSA-65", ByValue, CryptographicAlgorithm.MlDsa65, true, 0, 0, PairKind.Spki, 1952),
+        new KeyPairCase("ML-DSA-87", "by name", CryptographicAlgorithm.MlDsa87, false, 0, 0, PairKind.Spki, 2592),
+        new KeyPairCase("ML-DSA-87", ByValue, CryptographicAlgorithm.MlDsa87, true, 0, 0, PairKind.Spki, 2592),
         new KeyPairCase("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SlhDsaSha2_128s, false, 0, 0,
             PairKind.Spki, 32),
         new KeyPairCase("SLH-DSA-SHA2-128s", ByValue, CryptographicAlgorithm.SlhDsaSha2_128s, true, 0, 0,
@@ -338,7 +350,8 @@ public static class Algorithms
             privateUsage = CryptographicUsageMask.KeyAgreement;
             publicUsage = CryptographicUsageMask.KeyAgreement;
         }
-        else if (pair.Algorithm == CryptographicAlgorithm.MlKem768)
+        else if (pair.Algorithm is CryptographicAlgorithm.MlKem512 or CryptographicAlgorithm.MlKem768
+            or CryptographicAlgorithm.MlKem1024)
         {
             privateUsage = Versions.KemPrivateUsage;
             publicUsage = Versions.KemPublicUsage;
@@ -1066,15 +1079,17 @@ public static class Algorithms
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",
             DigestedEc);
 
-        ServerSigner[] mlDsa = [
+        ServerSigner[] postQuantum = [
             new ServerSigner("ML-DSA-65", "by name", CryptographicAlgorithm.MlDsa65, 0, false, false),
             new ServerSigner("ML-DSA-65", ByValue, CryptographicAlgorithm.MlDsa65, 0, false, true),
+            new ServerSigner("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SlhDsaSha2_128s, 0, false, false),
+            new ServerSigner("SLH-DSA-SHA2-128s", ByValue, CryptographicAlgorithm.SlhDsaSha2_128s, 0, false, true),
         ];
-        foreach (ServerSigner signer in mlDsa)
+        foreach (ServerSigner signer in postQuantum)
         {
             ServerSigner sg = signer;
             s.Check(Area.Signature, sg.Row, sg.Variant,
-                "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
+                $"Create Key Pair ({sg.Row}); Activate; Sign with no Cryptographic Parameters; Signature Verify "
                     + "(valid, then other data)",
                 x => SignWithServerKey(x, sg));
         }

@@ -27,6 +27,17 @@ public static class Messages
             "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
                 + "it must be refused with Response Too Large",
             MaximumResponseSize);
+        s.Check(TableArea, "Client Correlation Value", "on a Query",
+            "Query (Query Operations) with a Client Correlation Value", ClientCorrelationValue);
+    }
+
+    /// <summary>The server logs it, which nobody sees from here: what is tried is that it is no obstacle.</summary>
+    private static void ClientCorrelationValue(Session s)
+    {
+        QueryResponse answer = Envelopes.Step(s, "Query", c => c.Send(
+            new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]),
+            new Call().WithClientCorrelationValue("kmipkit-interop")));
+        Session.Ensure(answer.Operations is { Count: > 0 }, "the answer has no operations");
     }
 
     // ---- The answer to one request of a batch
