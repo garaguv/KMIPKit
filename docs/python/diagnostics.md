@@ -369,6 +369,7 @@ if state.provider_loaded:
     print(state.provider_name, state.provider_version)  # OpenSSL FIPS Provider 3.5.9
 ```
 
+It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`.
 It does not say that the program complies with FIPS 140. What each field means,
 and which OpenSSL it is about, is in
 [FIPS 140](../fips.md#asking-the-library).
