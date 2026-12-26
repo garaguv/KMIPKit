@@ -39,7 +39,7 @@ from kmipkit.jws import jwk_set
 
 from .. import kit, local
 from ..catalogue import Area
-from ..harness import Session, version_label
+from ..harness import Session, Way, version_label
 from ..options import option, profile
 from .envelope import Stop, checked, ensure, need, step
 
@@ -175,6 +175,22 @@ activate = 1
 """
 
 
+# The flexible way of `transport_options`, as the profile file that the module takes.
+_FLEXIBLE = (
+    "format: 1\nproduct: flexible\nversions: [1.0.0]\nsource: harness.py\nsettings:\n"
+    + "".join(
+        f"  - setting: {setting}\n    value: {value}\n    since: 1.0.0\n    note:\n"
+        "      date: 2026-12-27\n      change: the flexible way\n      reason: the standard way failed\n"
+        "      standard: both are valid\n      evidence: none\n"
+        for setting, value in (
+            ("enumeration_names", "hexadecimal"),
+            ("mask_names", "number"),
+            ("unreadable_attributes", "keep"),
+        )
+    )
+)
+
+
 def _der(tag: int, held: bytes) -> bytes:
     size = len(held)
     if size < 0x80:
@@ -193,7 +209,7 @@ def _address_of(private: str) -> str:
     return f"-----BEGIN {label}-----\n{body}-----END {label}-----\n"
 
 
-def _configuration(s: Session) -> str:
+def _configuration(s: Session, write: Callable[[str, str], str]) -> str:
     """How the module connects: as this check does."""
     options = s.options()
     settings = {
@@ -206,10 +222,14 @@ def _configuration(s: Session) -> str:
         "transport": s.config.transport.name.lower().replace("_", "-"),
         "kmip-version": version_label(s.version),
     }
-    chosen = profile() if options.profile else None
-    if chosen is not None:
-        settings["profile-file"] = option("profile")
-        settings["profile"] = f"{chosen.product} {chosen.version}"
+    if s.way is Way.FLEXIBLE:
+        chosen = profile()
+        if chosen is None:
+            settings["profile-file"] = write("profile.yaml", _FLEXIBLE)
+            settings["profile"] = "flexible 1.0.0"
+        else:
+            settings["profile-file"] = option("profile")
+            settings["profile"] = f"{chosen.product} {chosen.version}"
     lines = [f'    {name}: "{value}"' for name, value in settings.items() if value]
     if options.insecure_skip_verification:
         lines.append("    insecure: true")
@@ -234,7 +254,7 @@ def _tls(s: Session) -> None:
         module = str(Path(option("pkcs11-module") or "").resolve()).replace("\\", "/")
         environment = {
             **os.environ,
-            "KMIP_CONFIG": write("config.yaml", _configuration(s)),
+            "KMIP_CONFIG": write("config.yaml", _configuration(s, write)),
             "OPENSSL_CONF": write("openssl.cnf", _OPENSSL.format(module)),
         }
         web = write("web.pem", certificate.decode()), write("web.key", _address_of(private))
