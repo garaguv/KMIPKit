@@ -166,6 +166,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 - The warning of a trace that throws says `a trace failed; the call goes on`, as in
   every language.
+- A time in milliseconds may have a fraction, which is rounded up, as in Rust, Java, C#, Python
+  and Go: 0.9 is 1 ms. It was an error before, and `NaN` and what is not a number still are
+  ([settings](../../docs/node/settings.md)).
 
 ## [1.3.0] - 2026-12-24
 
