@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+// It names the C library.
+import './server.ts';
 import {
   CreateResponse,
   DestroyResponse,
