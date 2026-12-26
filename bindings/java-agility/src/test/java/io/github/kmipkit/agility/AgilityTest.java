@@ -542,7 +542,7 @@ class AgilityTest {
         java.util.logging.Filter before = log.getFilter();
         log.setFilter(record -> {
             records.add(record);
-            return false;
+            throw new IllegalStateException("of the logger, which would end the JVM");
         });
         try (Policy policy = Policy.fromYaml(POLICY);
             Guard guard = Guard.of(policy, Mode.WARN);

@@ -38,7 +38,11 @@ final class Listening<T> {
 
     /** What a listener threw, which may not cross into the library: said in the logs. */
     static void failed(String message, Throwable failure) {
-        System.getLogger("io.github.kmipkit.agility").log(System.Logger.Level.ERROR, message, failure);
+        try {
+            System.getLogger("io.github.kmipkit.agility").log(System.Logger.Level.ERROR, message, failure);
+        } catch (Throwable ignored) {
+            // Nor may what a logger throws: it would end the JVM.
+        }
     }
 
     /**

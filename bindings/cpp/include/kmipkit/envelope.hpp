@@ -88,8 +88,8 @@ public:
     Envelope& reuse_data_key_bytes(std::uint64_t bytes);
     /// Keeps up to `entries` data keys the KMS opened, each for at most `time`. Off by default;
     /// zero for either turns it off, and a negative time is an `InvalidArgumentError` (from 1.4.0
-    /// on). A KMS key revoked, or a permission withdrawn, still opens until the time passes, or `clear_data_keys`; and the keys kept open for every client the
-    /// envelope is used with.
+    /// on). A KMS key revoked, or a permission withdrawn, still opens until the time passes, or
+    /// `clear_data_keys`; and the keys kept open for every client the envelope is used with.
     Envelope& cache_data_keys(std::size_t entries, std::chrono::milliseconds time);
     /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
     /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
