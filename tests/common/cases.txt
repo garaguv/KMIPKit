@@ -144,7 +144,6 @@ then The request has its answer: the call goes on.
 case transport_that_throws
 row A transport of the program's own
 server none
-except c 42
 do Sends a request over a transport of the program that throws, or fails, with the words `the tunnel is gone`.
 then The request fails with the kind Connection, and the words are in its error or in the cause of it.
 
