@@ -201,8 +201,9 @@ def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
         cryptographic_parameters=parameters,
     )
     results = client.send_batch(batch)
-    for receipt in (inner, created, activated):
-        results.get(receipt)  # raises if that request was refused
+    results.get(inner)  # raises if it was refused
+    results.get(created)
+    results.get(activated)
     return results.get(outer).data
 ```
 

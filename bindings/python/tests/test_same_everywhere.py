@@ -47,7 +47,8 @@ def test_an_identifier_left_out_is_deprecated(call: Callable[[Any], object]) -> 
     # The warning is of the line of the program, and the request goes as in 1.3.0.
     assert [warning.filename for warning in told] == [__file__]
     assert len(batch) == 1
-    assert batch.requests[0].unique_identifier is None
+    request: Any = batch.requests[0]
+    assert request.unique_identifier is None
 
 
 def test_an_identifier_left_out_is_deprecated_in_a_client_and_a_pool() -> None:
