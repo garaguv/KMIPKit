@@ -332,7 +332,7 @@ elsewhere:
 
 | Platform | `system`: linked to the system's OpenSSL 3 | `bundled`: OpenSSL built in |
 |---|---|---|
-| Linux | Tried first: the distribution's updates of OpenSSL, and its FIPS settings, apply. | Used when the first does not load (no `libssl.so.3`). |
+| Linux | Tried first: the distribution's updates of OpenSSL, and its configuration, apply; [with a FIPS provider](../fips.md). | Used when the first does not load (no `libssl.so.3`). |
 | macOS, Windows | None: the system has no OpenSSL to link to. | Used. |
 
 `KMIPKIT_OPENSSL=system` or `bundled` (or `-Dkmipkit.openssl=`) takes only

@@ -39,6 +39,7 @@ openssl = { version = "0.10", features = ["vendored"] }
 
 Why each language does what it does:
 [OpenSSL: installed apart, or inside](../platforms.md#openssl-installed-apart-or-inside).
+To run with OpenSSL's FIPS provider: [FIPS 140](../fips.md).
 
 ## From crates.io
 

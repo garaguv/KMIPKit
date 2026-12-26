@@ -223,6 +223,7 @@ nothing was sent: true
 | `the private key cannot be read as PEM`, `the client certificate cannot be read as PEM`, `the certificate file has no certificate in PEM` | The file is not what the field wants: a key in DER (convert it with `openssl pkey -inform DER -in key.der -out key.pem`), a PKCS #12 archive (give its bytes to `pkcs12` instead), or the certificate given twice. |
 | `the private key is encrypted and no passphrase was given for it` | The PEM key is encrypted: give its passphrase in `key_passphrase` ([connecting](connecting.md)). Nothing is asked on the terminal. |
 | `cannot decrypt the private key with the passphrase` | `key_passphrase` is not the key's, or the key file is not the one meant. |
+| `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...` | With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](../fips.md#keys-and-archives-that-cannot-be-read). |
 | `the private key is not the one of the certificate` | The two files are not a pair. |
 
 The two fields of a pair go together: `certificate_file` without

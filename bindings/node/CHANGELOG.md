@@ -109,6 +109,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
   request fails at once. It waited for its time limit, 120 seconds by default, or for ever
   without one, with its threads and its memory.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
 
 ### Changed
 

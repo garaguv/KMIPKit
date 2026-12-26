@@ -116,6 +116,12 @@ A private key encrypted with a passphrase needs `keyPassphrase`. Without it
 the message says `the private key is encrypted and no passphrase was given
 for it`.
 
+**`is protected with an algorithm that the OpenSSL in use does not have`**, of a
+PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive
+without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive
+or key, with RC2 or DES. [How to write them
+again](../fips.md#keys-and-archives-that-cannot-be-read).
+
 ## The host is refused
 
 The host is a name or an address alone. `kms.example.com:5696`, or an IPv6

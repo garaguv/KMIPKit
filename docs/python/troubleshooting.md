@@ -209,6 +209,12 @@ passphrase was given for it`, with a hint that names
 `Options.key_passphrase`. A passphrase that is not the key's fails with
 `cannot decrypt the private key with the passphrase`.
 
+**`is protected with an algorithm that the OpenSSL in use does not have`**, of a
+PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive
+without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive
+or key, with RC2 or DES. [How to write them
+again](../fips.md#keys-and-archives-that-cannot-be-read).
+
 ## The host is refused
 
 The host is a name or an address alone. A port in it, or an IPv6 address in

@@ -4,6 +4,7 @@
 
 mod certificates;
 mod fake;
+mod fips;
 mod receiver;
 mod servers;
 
@@ -340,12 +341,11 @@ fn what_does_not_sign_tokens_is_refused() {
     let k256 = register(KeyFormatType::X509, k256.public_key_to_der().unwrap());
     let garbage = register(KeyFormatType::X509, vec![1, 2, 3]);
     let odd = register(KeyFormatType::Raw, vec![4; 65]);
-    refused(
-        &mut client,
-        &k256,
-        None,
-        "JWS has no algorithm for this key",
-    );
+    let why = match fips::refuses("the reason of a key of secp256k1, which cannot be read") {
+        true => "not a key that signs",
+        false => "JWS has no algorithm for this key",
+    };
+    refused(&mut client, &k256, None, why);
     refused(&mut client, &garbage, None, "not a key that signs");
     refused(&mut client, &odd, None, "in the format Raw");
 }

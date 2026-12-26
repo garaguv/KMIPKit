@@ -29,7 +29,7 @@ what is of C++, and for the rest says where to go there
 | `LibraryError`: `kmipkit_c was built without ...` | [A library without the asynchronous pool or the probe](#a-library-without-the-asynchronous-pool-or-the-probe) |
 | `TlsError` | [The server's certificate is not trusted](../c/troubleshooting.md#the-servers-certificate-is-not-trusted), [the name in the certificate is not the host](../c/troubleshooting.md#the-name-in-the-certificate-is-not-the-host) |
 | `ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting | [The server does not accept the client](../c/troubleshooting.md#the-server-does-not-accept-the-client) |
-| `ConfigurationError`: `cannot read the file ...`, `the private key cannot be read as PEM` | [The files cannot be read](../c/troubleshooting.md#the-certificate-or-key-files-cannot-be-read) |
+| `ConfigurationError`: `cannot read the file ...`, `the private key cannot be read as PEM`, `is protected with an algorithm that the OpenSSL in use does not have` | [The files cannot be read](../c/troubleshooting.md#the-certificate-or-key-files-cannot-be-read) |
 | `ConfigurationError`: `is not a host name` | [The host is refused](../c/troubleshooting.md#the-host-is-refused) |
 | `ConnectionError`: `could not connect to ...`, `could not find the address of` | [Nothing answers](../c/troubleshooting.md#nothing-answers) |
 | `TimeoutError` in the first request, or `HttpError` with `404 Not Found` | [The port or the path is another](../c/troubleshooting.md#the-first-request-hangs-or-the-server-closes-the-connection) |

@@ -341,6 +341,7 @@ hint: check the files given to `ClientOptions`: PEM certificates and keys, or a 
 | `the private key is not the one of the certificate` | The two files are not a pair. |
 | `the private key is encrypted and no passphrase was given for it` | The PEM key is encrypted: give its passphrase with `keyPassphrase` ([connecting](connecting.md)). Nothing is asked on the terminal. |
 | `cannot decrypt the private key with the passphrase` | The passphrase is not the key's, or the key file is not the one meant. |
+| `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...` | With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](../fips.md#keys-and-archives-that-cannot-be-read). |
 | The certificates are in a JKS or JCEKS key store | Not read. `keytool -importkeystore -srckeystore client.jks -destkeystore client.p12 -deststoretype PKCS12` makes a PKCS#12 archive, which `.pkcs12(...)` takes. |
 
 ## The host is refused

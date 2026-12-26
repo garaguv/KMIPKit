@@ -12,6 +12,8 @@
 mod certificates;
 #[path = "../../kmipkit/tests/fake/mod.rs"]
 mod fake;
+#[path = "../../kmipkit/tests/fips/mod.rs"]
+mod fips;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -794,6 +796,12 @@ fn shared(library: &Path) -> Vec<String> {
 fn the_store() {
     use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
 
+    // The crate openssl writes no archive without the MAC that provider refuses.
+    if fips::refuses(
+        "the stores of policies in C, which take their identity from a PKCS#12 archive",
+    ) {
+        return;
+    }
     let library = library_dir();
     let certificates = Certificates::new();
     let server = servers::serve(&certificates, 0);
@@ -903,6 +911,10 @@ fn the_store() {
 fn the_central_server() {
     use kmipkit::protocol::operations::ServerInformation;
 
+    // The crate openssl writes no archive without the MAC that provider refuses.
+    if fips::refuses("the central servers in C, which take their identity from a PKCS#12 archive") {
+        return;
+    }
     let library = library_dir();
     let certificates = Certificates::new();
     let kms = servers::serve(&certificates, 0);
