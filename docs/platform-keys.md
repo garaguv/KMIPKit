@@ -161,6 +161,7 @@ takes the key by PKCS#11, such as nginx.
 |---|---|
 | Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key | `Configuration`: nothing was sent |
 | The signature is not of the public key: the private key is of another pair, or the server signs in another way | `InvalidResponse` |
+| The signature could not be checked here, because OpenSSL failed: it says nothing of the server, and the signature is not given | `Configuration` |
 | The KMS refused (the key is not *Active*, or may not sign), or cannot be reached | Its own, as for [any call](diagnostics.md#error-kinds) |
 
 Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is

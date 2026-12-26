@@ -231,9 +231,8 @@ The pool can be used by every thread at once. More requests than
 connections is fine: the ones that do not have a connection yet wait for
 one inside the pool, without blocking the caller.
 
-There is no way to cancel a request that was given to the pool, and no
-way to be told from another event loop (a file descriptor to poll): the
-completion function is the only notification. A program with its own
+There is no way to be told from another event loop (a file descriptor to
+poll): the completion function is the only notification. A program with its own
 event loop has the function wake it up.
 
 ### Cancelling a request

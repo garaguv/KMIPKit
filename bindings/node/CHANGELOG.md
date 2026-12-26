@@ -88,6 +88,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- An item nested deeper than a message can be, 64 levels, is refused when it is added, with
+  a `RangeError`: it was refused when the request was written, and enough levels ended the program.
 - The `signal` of a run of the probe stops it although another listener of the signal
   calls `stopImmediatePropagation`.
 - A `Worker` that ends while a connection it serves answers a *Query*

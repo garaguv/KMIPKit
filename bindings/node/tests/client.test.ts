@@ -69,8 +69,7 @@ test('the life of a key', async () => {
   await assert.rejects(client.get(uniqueIdentifier), k.ServerError);
 });
 
-// C fails a list that was refused something. Here the program was told by the exception, and what
-// is sent is a copy, which was refused nothing.
+// The program was told by the exception, and the list stays as it was.
 test('a list can be used after an attribute was refused', async () => {
   const attributes = new k.Attributes()
     .addEnumeration(k.Tag.CRYPTOGRAPHIC_ALGORITHM, k.CryptographicAlgorithm.AES)

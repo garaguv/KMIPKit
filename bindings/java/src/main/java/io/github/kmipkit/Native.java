@@ -683,18 +683,13 @@ final class Native {
     /**
      * Adds {@code child} at the end of the structure {@code parent}, which becomes its
      * owner: {@code child} is not to be used or freed afterwards, whatever the
-     * result. Returns whether it was added: it is not if either is null or
-     * {@code parent} is not a structure.
-     *
-     * A structure given a null {@code child} ({@code kmip_item_text} returns null for a
-     * text that is not UTF-8, for example) remembers it: from then on every
-     * call that would send it, encode it or check it, alone or inside another
-     * item or a list of attributes, fails with {@code KMIP_STATUS_INVALID_ARGUMENT}
-     * before anything is sent, and the error says so. Calls can be nested,
-     * {@code kmip_item_add(p, kmip_item_integer(...))}, without looking at each
-     * answer. Only this answer says that {@code parent} is null (what
-     * {@code kmip_item_find_mut} returns when it finds nothing) or is not a
-     * structure: that item is as it was, and is sent without {@code child}.
+     * result. Returns whether it was added, so that calls can be nested and
+     * checked once: {@code ok &amp;= kmip_item_add(p, kmip_item_integer(...))}. It is not
+     * if either is null ({@code kmip_item_text} returns null for a text that is not
+     * UTF-8, for example), if {@code parent} is not a structure, or, from 1.4.0 on, if
+     * {@code child} would then be nested deeper than an item can be sent (64 levels).
+     * {@code parent} stays as it was, and is sent without {@code child}: look at the answer.
+     * The logs say, as a warning, what was not added and why.
      */
     static boolean kmip_item_add(MemorySegment parent, MemorySegment child) {
         try {
@@ -708,7 +703,8 @@ final class Native {
         Library.function("kmip_item_clone", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
     /**
-     * A copy of an item, for the caller to free. Null if {@code item} is null.
+     * A copy of an item, for the caller to free. Null if {@code item} is null, or
+     * nested deeper than 128 levels.
      */
     static MemorySegment kmip_item_clone(MemorySegment item) {
         try {
@@ -1705,10 +1701,10 @@ final class Native {
      *
      * Like every {@code kmip_attributes_add_*}, returns false if it adds nothing:
      * the list is null, {@code tag} is not a tag, a text is null or not UTF-8, the
-     * bytes or an item are null. A list that is not null remembers it: from
-     * then on every call that would send it, or check it, fails with
-     * {@code KMIP_STATUS_INVALID_ARGUMENT} before anything is sent, and the error
-     * says what was not added and why. Looking at each answer is not needed.
+     * bytes or an item are null, or an item is nested too deep
+     * ({@code kmip_item_add}). The list stays as it was, and is sent without it: look
+     * at the answer, of all of them once ({@code ok &amp;= ...}). The logs say, as a
+     * warning, what was not added and why.
      */
     static boolean kmip_attributes_add_integer(MemorySegment attributes, int tag, int value) {
         try {
@@ -5269,7 +5265,8 @@ final class Native {
      *
      * The signature is checked here with the public key before it is given. One
      * that is not right fails with {@code KMIP_STATUS_INVALID_RESPONSE}: the private key
-     * is of another pair, or the server signs in another way.
+     * is of another pair, or the server signs in another way. One that OpenSSL
+     * cannot check fails with {@code KMIP_STATUS_CONFIGURATION}.
      */
     static int kmip_signing_key_sign(MemorySegment key, MemorySegment client, int hashingAlgorithm, int paddingMethod, boolean digested, MemorySegment data, long dataLen, MemorySegment signature, MemorySegment error) {
         try {

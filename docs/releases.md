@@ -147,6 +147,7 @@ it is right before and after the change.
 | An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |
 | `Mode` and `Tag` of a closed `Guard` give what it had | They give `ErrClosed` | Go | A look at them before `Close` |
 | No identifier (`None`, `null`, `ID{}`) in a shortcut, or no data in Python and Node.js, leaves the field out, with a warning: in a batch the server takes the object of the request before | It is an error, as in the others | Python, Node.js, Go | The placeholder (`Id.placeholder()`, `PlaceholderID`), and empty bytes for no data |
+| A list or a structure that refused something (`kmip_attributes_add_*` or `kmip_item_add` gave `false`) is sent without it; the logs warn | The call that uses it is an error | C | A look at the answer of each, and another list or structure where one was `false` |
 | Zero in `every`, `ping_every`, `handshakes`, `handshakes_per_address`, `max_connections` and `page_size` of crypto-agility is the smallest value | It is the default, as in the others (of a store, `every` is then never) | Rust | Nothing, for the default: the method is not called |
 | A negative time turns the reuse of data keys, or their cache, off | It is an error, as in the others | Go | Zero |
 

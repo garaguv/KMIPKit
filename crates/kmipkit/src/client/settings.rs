@@ -214,7 +214,8 @@ pub enum IdentifierCheck {
     /// The identifier of the response is not compared, for a server known
     /// to answer in a form of its own (another spelling of the same
     /// identifier, a name instead of it). Answers without a *Unique Batch
-    /// Item ID* are taken in the order of the requests.
+    /// Item ID* are taken in the order of the requests, except in a batch
+    /// that let the server choose it ([`Batch::any_order`](super::Batch::any_order)).
     Off,
 }
 

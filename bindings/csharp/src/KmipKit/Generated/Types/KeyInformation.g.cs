@@ -22,6 +22,7 @@ public sealed class KeyInformation : KmipStructure
         public nint Owner;
         public KmipId UniqueIdentifier;
         public nint CryptographicParameters;
+        public uint Tag;
     }
 
     /// <summary>
@@ -35,6 +36,14 @@ public sealed class KeyInformation : KmipStructure
     /// Null if absent.
     /// </summary>
     public CryptographicParameters? CryptographicParameters { get; set; }
+
+    /// <summary>
+    /// The tag of its item: <c>EncryptionKeyInformation</c> if absent, or <c>MacSignatureKeyInformation</c>.
+    /// Inside another structure the field decides it, not this.
+    /// Values of <c>KmipKit.Spec.Tag</c>.
+    /// 0 if absent.
+    /// </summary>
+    public uint Tag { get; set; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field
@@ -50,6 +59,7 @@ public sealed class KeyInformation : KmipStructure
         var native = (NativeStruct*)pointer;
         native->UniqueIdentifier = arena.WriteId(UniqueIdentifier, "KeyInformation.UniqueIdentifier");
         native->CryptographicParameters = arena.WriteStructure(CryptographicParameters);
+        native->Tag = Tag;
     }
 
     private protected override unsafe void ReadFields(nint pointer)
@@ -57,11 +67,13 @@ public sealed class KeyInformation : KmipStructure
         var native = (NativeStruct*)pointer;
         UniqueIdentifier = NativeRead.Id(native->UniqueIdentifier)!;
         CryptographicParameters = NativeRead.Structure<CryptographicParameters>(native->CryptographicParameters);
+        Tag = native->Tag;
     }
 
     private protected override (string Name, object? Value, object? Shown)[] Fields =>
     [
         (nameof(UniqueIdentifier), UniqueIdentifier, UniqueIdentifier),
         (nameof(CryptographicParameters), CryptographicParameters, CryptographicParameters),
+        (nameof(Tag), Tag, Number(Tag)),
     ];
 }

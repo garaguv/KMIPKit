@@ -222,7 +222,8 @@ with `KMIP_STATUS_INVALID_RESPONSE` if one that is not a failure does not.
 
 `KMIP_IDENTIFIER_CHECK_OFF` stops the comparison, for a server known to
 write identifiers in a form of its own, and takes the answers of a batch in
-the order of the requests: in `kmip_options` for the
+the order of the requests, unless the batch let the server choose it
+([batches](batches.md#requests-that-do-not-depend-on-one-another)): in `kmip_options` for the
 connection, in `kmip_call` or a batch's call for one request or batch, or
 later with `kmip_settings`. The call comes first.
 [Decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)

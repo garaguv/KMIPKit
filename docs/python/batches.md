@@ -275,6 +275,10 @@ lets it choose the order (the *Batch Order Option*, false), when none names
 the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
 sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on.
 
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `InvalidResponse`, with
+`IdentifierCheck.OFF` too: the order of the answers says nothing here.
+
 ## Asynchronous operations
 
 A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or

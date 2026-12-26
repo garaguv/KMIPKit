@@ -477,6 +477,9 @@ impl Client {
         naming: Option<&Naming>,
         limit: Option<Option<Duration>>,
     ) -> Result<Received, (transport::Error, bool)> {
+        // Whoever cancels this can do it here, before each message leaves:
+        // an answer that is ready at once gives no other chance between two.
+        tokio::task::yield_now().await;
         // The connection is out of the client while the exchange is under
         // way, and goes back only once the exchange ends in a known state.
         // If the future is dropped half way (a timeout, `select!`), the

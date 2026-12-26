@@ -178,6 +178,10 @@ lets it choose the order (the *Batch Order Option*, false), when none names
 the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and
 sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on.
 
+Each answer then has to say which request it is of (the *Unique Batch Item
+ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with
+`IdentifierCheck::Off` too: the order of the answers says nothing here.
+
 ## Asynchronous operations
 
 A server may take a request and perform it later (*asynchronous

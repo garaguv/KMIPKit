@@ -1291,6 +1291,7 @@ struct-sized kmip_key_information
     kmip_owner * owner
     kmip_id unique_identifier
     const kmip_cryptographic_parameters * cryptographic_parameters
+    uint32_t tag
 struct-sized kmip_key_value_location
     size_t size
     kmip_owner * owner
@@ -2070,6 +2071,7 @@ struct-sized kmip_rng_parameters
     uint32_t recommended_curve
     uint32_t fips186_variation
     const bool * prediction_resistance
+    uint32_t tag
 struct-sized kmip_rng_retrieve_request
     size_t size
     int32_t data_length

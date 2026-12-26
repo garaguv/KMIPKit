@@ -290,6 +290,15 @@ def test_items_are_built_and_read() -> None:
         length.add(Item.integer(Tag.TAG_LENGTH, 1))
 
 
+def test_what_is_nested_too_deep_is_not_added() -> None:
+    deepest = Item.structure(Tag.ATTRIBUTE_VALUE)
+    for _ in range(63):
+        deepest = Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
+    assert Item.decode(deepest.encode()) == deepest
+    with pytest.raises(ValueError, match="nested too deep"):
+        Item.structure(Tag.ATTRIBUTE_VALUE, deepest)
+
+
 def test_every_type_of_item() -> None:
     assert Item.long_integer(Tag.USAGE_LIMITS_TOTAL, 1 << 40).get_long_integer() == 1 << 40
     assert Item.big_integer(Tag.MODULUS, 65537).get_bytes() == b"\x01\x00\x01"

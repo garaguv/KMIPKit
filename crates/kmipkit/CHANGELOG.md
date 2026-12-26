@@ -47,6 +47,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   HTTPS may be on another.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
+- A `ttlv::Value` with thousands of structures one inside another, which a program can
+  build, is freed without using up the stack: the program ended.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`Error::Key`), and not that the server's signature is wrong. The signature is not
+  given, as before.
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS

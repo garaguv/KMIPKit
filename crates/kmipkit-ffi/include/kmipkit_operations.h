@@ -635,6 +635,12 @@ typedef struct kmip_rng_parameters {
      * Null if absent.
      */
     const bool *prediction_resistance;
+    /**
+     * The tag of its item: `RngParameters` if absent, or `RandomNumberGenerator`.
+     * Inside another structure the field decides it, not this.
+     * Values of `Tag`; 0 if absent.
+     */
+    uint32_t tag;
 } kmip_rng_parameters;
 
 /** A `kmip_rng_parameters` with nothing set. */
@@ -1092,6 +1098,12 @@ typedef struct kmip_key_information {
      * Null if absent.
      */
     const kmip_cryptographic_parameters *cryptographic_parameters;
+    /**
+     * The tag of its item: `EncryptionKeyInformation` if absent, or `MacSignatureKeyInformation`.
+     * Inside another structure the field decides it, not this.
+     * Values of `Tag`; 0 if absent.
+     */
+    uint32_t tag;
 } kmip_key_information;
 
 /** A `kmip_key_information` with nothing set. */
@@ -4799,8 +4811,7 @@ static inline kmip_status kmip_attributes_add_alternative_name(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_alternative_name_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -4845,8 +4856,7 @@ static inline kmip_status kmip_attributes_add_application_specific_information(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_application_specific_information_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -5566,8 +5576,7 @@ static inline kmip_status kmip_attributes_add_cryptographic_domain_parameters(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_cryptographic_domain_parameters_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -5612,8 +5621,7 @@ static inline kmip_status kmip_attributes_add_cryptographic_parameters(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_cryptographic_parameters_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -5684,8 +5692,7 @@ static inline kmip_status kmip_attributes_add_deactivation_reason(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_deactivation_reason_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -5749,8 +5756,7 @@ static inline kmip_status kmip_attributes_add_digest(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_digest_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -5886,8 +5892,7 @@ static inline kmip_status kmip_attributes_add_key_value_location(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_key_value_location_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -5970,8 +5975,7 @@ static inline kmip_status kmip_attributes_add_link(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_link_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -6692,8 +6696,7 @@ static inline kmip_status kmip_attributes_add_random_number_generator(
         kmip_item_free(item);
         item = own;
     }
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -6721,8 +6724,7 @@ static inline kmip_status kmip_attributes_add_revocation_reason(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_revocation_reason_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -6839,8 +6841,7 @@ static inline kmip_status kmip_attributes_add_rotate_name(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_rotate_name_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -7031,8 +7032,7 @@ static inline kmip_status kmip_attributes_add_usage_limits(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_usage_limits_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -7060,8 +7060,7 @@ static inline kmip_status kmip_attributes_add_x509_certificate_identifier(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_x509_certificate_identifier_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -7089,8 +7088,7 @@ static inline kmip_status kmip_attributes_add_x509_certificate_issuer(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_x509_certificate_issuer_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;
@@ -7118,8 +7116,7 @@ static inline kmip_status kmip_attributes_add_x509_certificate_subject(
 {
     kmip_item *item = NULL;
     kmip_status status = kmip_x509_certificate_subject_to_item(value, &item, error);
-    /* Also when there is no item: the list remembers that it lacks it. */
-    if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
         status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     return status;

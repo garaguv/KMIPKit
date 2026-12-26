@@ -76,7 +76,7 @@ An `*Error`, of these [kinds](errors.md) besides those of any request:
 
 | `Kind` | What happened |
 |---|---|
-| `StatusConfiguration` | From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `StatusConfiguration` | From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given |
 | `StatusInvalidResponse` | From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way |
 
 ## The whole of it

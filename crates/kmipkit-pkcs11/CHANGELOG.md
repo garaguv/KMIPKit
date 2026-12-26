@@ -31,6 +31,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
   its `CKA_SIGN`, `CKA_VERIFY`, `CKA_ENCRYPT` and `CKA_DECRYPT` are false. Any use was
   taken for allowed, and a verification, which is made in the module, was not refused.
   The log says it.
+- When OpenSSL cannot check a signature in the module, the log says so, and not that the
+  KMS made a wrong one; and `C_Verify` is `CKR_FUNCTION_FAILED`, not
+  `CKR_SIGNATURE_INVALID`. The signature is not given, as before.
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same.
 

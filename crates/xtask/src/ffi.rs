@@ -344,6 +344,11 @@ const TYPE_SOURCES: [(&str, &str); 10] = [
     ),
 ];
 
+/// The field that says which tag the item of a structure has, in those that
+/// may have more than one. The type of `kmipkit` has none: its item is
+/// written with the tag it is told.
+pub(crate) const TAG_FIELD: &str = "tag";
+
 /// The structures of [`TYPES`], in the order of their numbers.
 pub(crate) fn load_types(root: &Path) -> Result<Vec<Type>, String> {
     let mut declared = Vec::new();
@@ -360,6 +365,20 @@ pub(crate) fn load_types(root: &Path) -> Result<Vec<Type>, String> {
         let fields = payload.fields.iter_mut().flat_map(|field| &mut field.docs);
         for line in payload.docs.iter_mut().chain(fields) {
             *line = line.replace("[`", "`").replace("`]", "`");
+        }
+        if let [first, others @ ..] = *tags
+            && !others.is_empty()
+        {
+            let others = others.join("` or `");
+            payload.fields.push(Field {
+                docs: vec![
+                    format!("The tag of its item: `{first}` if absent, or `{others}`."),
+                    "Inside another structure the field decides it, not this.".into(),
+                ],
+                name: TAG_FIELD.into(),
+                rust_type: "Option<Enumerated<Tag>>".into(),
+                tag: None,
+            });
         }
         types.push(Type {
             number: index + 1,
@@ -934,11 +953,17 @@ fn rust_types(out: &mut String, types: &[Type]) {
             .iter()
             .map(|tag| format!("kmipkit::spec::Tag::{tag}"))
             .collect();
+        let tag = match each.payload.fields.last() {
+            Some(field) if field.name == TAG_FIELD => {
+                "\nfn tag(&mut self) -> Option<&mut u32> {\nSome(&mut self.tag)\n}\n"
+            }
+            _ => "",
+        };
         let _ = writeln!(
             out,
             "impl Typed for {name} {{\n\
              const TAGS: &'static [kmipkit::spec::Tag] = &[{}];\n\
-             const OWNER: usize = std::mem::offset_of!({name}, owner);\n}}\n",
+             const OWNER: usize = std::mem::offset_of!({name}, owner);\n{tag}}}\n",
             tags.join(", ")
         );
     }
@@ -985,6 +1010,15 @@ impl Shape {
     }
 }
 
+/// The tag of a field that is a structure of [`TYPES`] with several, if it is
+/// not the first.
+pub(crate) fn other_tag(field: &Field) -> Option<&'static str> {
+    let name = element(&field.rust_type);
+    let (_, tags) = TYPES.iter().find(|(known, _)| *known == name)?;
+    let others = tags.iter().skip(1);
+    others.copied().find(|tag| snake(tag) == field.name)
+}
+
 fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, shape: Shape) {
     let response = shape == Shape::Response;
     let crossings: Vec<Crossing> = payload
@@ -1008,7 +1042,15 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
          fn read(&self, context: Context) -> Result<Self::Rust, Failure> {{\n\
          Ok({path} {{"
     );
-    for (field, crossing) in payload.fields.iter().zip(&crossings) {
+    let in_rust = |field: &Field| shape != Shape::Type || field.name != TAG_FIELD;
+    let fields = || {
+        payload
+            .fields
+            .iter()
+            .zip(&crossings)
+            .filter(|(field, _)| in_rust(field))
+    };
+    for (field, crossing) in fields() {
         let _ = writeln!(
             out,
             "{f}: get::{}(&self.{c}, {}context).map_err(|failure| failure.at(\"{f}\"))?,",
@@ -1032,7 +1074,10 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
          fn write(&mut self, rust: &Self::Rust, owner: &mut kmip_owner, context: Context) \
          -> Result<(), Failure> {\n",
     );
-    for (field, crossing) in payload.fields.iter().zip(&crossings) {
+    for (field, crossing) in fields() {
+        // One of several tags is said by the structure inside too: it may be
+        // written on its own.
+        let other = other_tag(field).filter(|_| shape == Shape::Type);
         let _ = writeln!(
             out,
             "self.{c} = put::{}(&rust.{f}, {}owner, context)?;",
@@ -1040,9 +1085,13 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
                 (Shape::Type, "text") => "whole_text",
                 (Shape::Type, "optional_text") => "optional_whole_text",
                 (Shape::Type, "texts") => "whole_texts",
+                (_, "optional_nested") if other.is_some() => "optional_nested_as",
                 (_, function) => function,
             },
-            tag(field, crossing),
+            other.map_or_else(
+                || tag(field, crossing),
+                |other| format!("kmipkit::spec::Tag::{other}, ")
+            ),
             f = field.name,
             c = field.c_name()
         );

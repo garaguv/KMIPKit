@@ -557,6 +557,11 @@ type RNGParameters struct {
 	// *Prediction Resistance*.
 	// Nil if absent.
 	PredictionResistance *bool
+
+	// The tag of its item: `RngParameters` if absent, or `RandomNumberGenerator`.
+	// Inside another structure the field decides it, not this.
+	// 0 if absent.
+	Tag Tag
 }
 
 // GetCryptographicLength is CryptographicLength, or the zero int32 if it is absent.
@@ -608,6 +613,7 @@ func (r *RNGParameters) toC(a *arena) *C.kmip_rng_parameters {
 	c.recommended_curve = C.uint32_t(r.RecommendedCurve)
 	c.fips186_variation = C.uint32_t(r.FIPS186Variation)
 	c.prediction_resistance = a.optionalBool(r.PredictionResistance)
+	c.tag = C.uint32_t(r.Tag)
 	return c
 }
 
@@ -620,6 +626,7 @@ func (r *RNGParameters) fromC(c *C.kmip_rng_parameters) {
 	r.RecommendedCurve = RecommendedCurve(c.recommended_curve)
 	r.FIPS186Variation = FIPS186Variation(c.fips186_variation)
 	r.PredictionResistance = getOptionalBool(c.prediction_resistance)
+	r.Tag = Tag(c.tag)
 }
 
 // Wipe overwrites with zeros what it holds that may be secret. A text cannot be
@@ -1020,6 +1027,11 @@ type KeyInformation struct {
 	// *Cryptographic Parameters*.
 	// Nil if absent.
 	CryptographicParameters *CryptographicParameters
+
+	// The tag of its item: `EncryptionKeyInformation` if absent, or `MacSignatureKeyInformation`.
+	// Inside another structure the field decides it, not this.
+	// 0 if absent.
+	Tag Tag
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1047,12 +1059,14 @@ func (r *KeyInformation) toC(a *arena) *C.kmip_key_information {
 	c.size = C.sizeof_kmip_key_information
 	c.unique_identifier = a.id(r.UniqueIdentifier)
 	c.cryptographic_parameters = r.CryptographicParameters.toC(a)
+	c.tag = C.uint32_t(r.Tag)
 	return c
 }
 
 func (r *KeyInformation) fromC(c *C.kmip_key_information) {
 	r.UniqueIdentifier = getID(c.unique_identifier)
 	r.CryptographicParameters = getStructure[CryptographicParameters](c.cryptographic_parameters)
+	r.Tag = Tag(c.tag)
 }
 
 // Wipe overwrites with zeros what it holds that may be secret. A text cannot be

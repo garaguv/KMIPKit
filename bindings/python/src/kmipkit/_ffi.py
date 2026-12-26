@@ -599,6 +599,7 @@ class kmip_rng_parameters(Structure):
         ("recommended_curve", c_uint32),
         ("fips186_variation", c_uint32),
         ("prediction_resistance", POINTER(c_bool)),
+        ("tag", c_uint32),
     ]
 
 
@@ -673,6 +674,7 @@ class kmip_key_information(Structure):
         ("owner", c_void_p),
         ("unique_identifier", kmip_id),
         ("cryptographic_parameters", POINTER(kmip_cryptographic_parameters)),
+        ("tag", c_uint32),
     ]
 
 

@@ -351,6 +351,9 @@ class RngParameters(Structure):
         fips186_variation: *FIPS186 Variation*.
             Values of `Fips186Variation`.
         prediction_resistance: *Prediction Resistance*.
+        tag: The tag of its item: `RngParameters` if absent, or `RandomNumberGenerator`.
+            Inside another structure the field decides it, not this.
+            Values of `Tag`.
     """
 
     _TYPE: ClassVar[int] = 11
@@ -364,6 +367,7 @@ class RngParameters(Structure):
         ("recommended_curve", "optional_enumeration"),
         ("fips186_variation", "optional_enumeration"),
         ("prediction_resistance", "optional:bool"),
+        ("tag", "optional_enumeration"),
     )
 
     _: KW_ONLY
@@ -375,6 +379,7 @@ class RngParameters(Structure):
     recommended_curve: int = 0
     fips186_variation: int = 0
     prediction_resistance: bool | None = None
+    tag: int = 0
 
 
 @dataclass(frozen=True, repr=False)
@@ -549,6 +554,9 @@ class KeyInformation(Structure):
     Attributes:
         unique_identifier: *Unique Identifier* of the key.
         cryptographic_parameters: *Cryptographic Parameters*.
+        tag: The tag of its item: `EncryptionKeyInformation` if absent, or `MacSignatureKeyInformation`.
+            Inside another structure the field decides it, not this.
+            Values of `Tag`.
     """
 
     _TYPE: ClassVar[int] = 19
@@ -556,11 +564,13 @@ class KeyInformation(Structure):
     _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
         ("unique_identifier", "id"),
         ("cryptographic_parameters", "optional_nested:CryptographicParameters"),
+        ("tag", "optional_enumeration"),
     )
 
     _: KW_ONLY
     unique_identifier: str | Id
     cryptographic_parameters: CryptographicParameters | None = None
+    tag: int = 0
 
 
 @dataclass(frozen=True, repr=False)

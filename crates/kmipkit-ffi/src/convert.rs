@@ -422,11 +422,12 @@ pub(crate) mod put {
     use kmipkit::protocol::attributes::Attribute;
     use kmipkit::protocol::objects::ManagedObject;
     use kmipkit::protocol::operations::{Data, Raw};
-    use kmipkit::spec::{Enumeration, Mask};
-    use kmipkit::ttlv::Ttlv;
+    use kmipkit::spec::{Enumeration, Mask, Tag};
+    use kmipkit::ttlv::{TagId, Ttlv};
 
     use super::*;
     use crate::attributes::kmip_attributes;
+    use crate::types::Typed;
 
     type Put<T> = Result<T, Failure>;
     type Owner<'a> = &'a mut kmip_owner;
@@ -852,6 +853,28 @@ pub(crate) mod put {
             Some(rust) => nested(rust, owner, context),
             None => Ok(ptr::null()),
         }
+    }
+
+    /// One whose item may have more than one tag, and here has not the first.
+    pub(crate) fn optional_nested_as<S: Typed, T>(
+        rust: &Option<T>,
+        tag: Tag,
+        owner: Owner<'_>,
+        context: Context,
+    ) -> Put<*const S>
+    where
+        T: Clone + TryInto<S::Rust>,
+        Failure: From<<T as TryInto<S::Rust>>::Error>,
+    {
+        let Some(rust) = rust else {
+            return Ok(ptr::null());
+        };
+        let mut structure = S::empty();
+        structure.write(&rust.clone().try_into()?, owner, context)?;
+        if let Some(place) = structure.tag() {
+            *place = TagId::from(tag).raw();
+        }
+        Ok(owner.keep(structure))
     }
 
     pub(crate) fn nested_list<S: Structure, T>(

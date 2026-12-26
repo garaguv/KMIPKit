@@ -10,6 +10,7 @@ use std::ffi::c_void;
 use kmipkit::Version;
 use kmipkit::protocol::{Item, as_received};
 use kmipkit::spec::Tag;
+use kmipkit::ttlv::TagId;
 
 use crate::convert::{Context, in_any_version};
 use crate::generated;
@@ -20,10 +21,17 @@ use crate::status::{Failure, guard, guard_void, kmip_error, kmip_status};
 
 /// A C structure that is an item on its own.
 pub(crate) trait Typed: Structure<Rust: Item> {
-    /// The tags its item may have; the first is the one it is written with.
+    /// The tags its item may have; it is written with the first unless
+    /// [`Typed::tag`] says another.
     const TAGS: &'static [Tag];
     /// Where its `owner` is.
     const OWNER: usize;
+
+    /// Its field with the tag of its item, if it may have more than one: 0 is
+    /// the first.
+    fn tag(&mut self) -> Option<&mut u32> {
+        None
+    }
 }
 
 /// Something to do with one of the structures, whichever it is
@@ -62,11 +70,17 @@ impl TypeVisitor for ToItem {
 
     fn visit<S: Typed>(self) -> Self::Output {
         // SAFETY: the structure is the one of the type (kmipkit.h).
-        let structure = unsafe { memory::sized(self.0.cast::<S>()) }?;
+        let mut structure = unsafe { memory::sized(self.0.cast::<S>()) }?;
         let rust = structure.read(Context {
             version: Version::V2_1,
         })?;
-        let tag = S::TAGS[0];
+        let tag = match structure.tag() {
+            None | Some(0) => S::TAGS[0],
+            Some(number) => *S::TAGS
+                .iter()
+                .find(|tag| TagId::from(**tag).raw() == *number)
+                .ok_or_else(|| Failure::argument("is not one its item may have").at("tag"))?,
+        };
         in_any_version(|version| rust.encode(tag, version)).or_else(|error| {
             // A value of an enumeration that the version with the rest of
             // the fields does not have is a number all the same: it is
@@ -98,6 +112,9 @@ impl TypeVisitor for FromItem {
         let mut owner = Box::new(kmip_owner::default());
         let mut structure = S::empty();
         structure.write(&rust, &mut owner, Context { version })?;
+        if let Some(place) = structure.tag().filter(|_| tag != S::TAGS[0]) {
+            *place = TagId::from(tag).raw();
+        }
         // SAFETY: as above; what the fields that do not fit point to is
         // still the owner's.
         unsafe {
@@ -240,7 +257,12 @@ pub(crate) mod tests {
         fields: &'static str,
         rust: &S::Rust,
     ) -> Sample {
-        let write = |version| rust.encode(S::TAGS[0], version);
+        let given = fields
+            .lines()
+            .find_map(|line| line.strip_prefix("tag number "));
+        let is_given = |tag: &&Tag| given == Some(&TagId::from(**tag).raw().to_string());
+        let tag = *S::TAGS.iter().find(is_given).unwrap_or(&S::TAGS[0]);
+        let write = |version| rust.encode(tag, version);
         let item = in_any_version(write).unwrap_or_else(|why| panic!("{name}: {why}"));
         let context = Context {
             version: Version::V2_1,
@@ -248,6 +270,9 @@ pub(crate) mod tests {
         let mut owner = kmip_owner::default();
         let mut structure = S::empty();
         structure.write(rust, &mut owner, context).unwrap();
+        if let Some(place) = structure.tag() {
+            *place = TagId::from(tag).raw();
+        }
         let to_item = |structure: &S| {
             let structure = ptr::from_ref(structure).cast();
             let made = ToItem(structure).visit::<S>();

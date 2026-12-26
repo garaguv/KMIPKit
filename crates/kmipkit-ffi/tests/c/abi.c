@@ -241,11 +241,8 @@ static void test_items(void)
     added &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16));
     added &= kmip_item_add(parameters, kmip_item_text(KMIP_TAG_NAME_VALUE, "héllo"));
     CHECK(added);
+    CHECK(!kmip_item_add(parameters, NULL));
     CHECK(!kmip_item_add(NULL, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 1)));
-    kmip_item *refused = kmip_item_clone(parameters);
-    CHECK(!kmip_item_add(refused, NULL));
-    CHECK(kmip_item_count(refused) == 3);
-    kmip_item_free(refused);
     CHECK(kmip_item_structure(0x12) == NULL);
 
     /* The identifier of an object has the type its version gives it. */
@@ -629,6 +626,7 @@ static void test_key_lifecycle(void)
     kmip_attributes *raw = kmip_attributes_new();
     CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
     CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
+    CHECK(!kmip_attributes_add_raw(raw, NULL));
     CHECK(kmip_attributes_count(raw) == 1);
     later.attributes = checked;
     CHECK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error) ==
@@ -637,8 +635,6 @@ static void test_key_lifecycle(void)
     error = NULL;
     later.attributes = raw;
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
-    CHECK(!kmip_attributes_add_raw(raw, NULL));
-    CHECK(kmip_attributes_count(raw) == 1);
     /* A Rotate Name, like a Name, is read in the form it is written in: the
      * text of KMIP 3.0 is sent as this connection writes it. */
     kmip_attributes *as_text = kmip_attributes_new();
@@ -1333,6 +1329,45 @@ static void loop_back(void *user, const uint8_t *request, size_t len, kmip_reply
     } else {
         kmip_reply_fail(reply, kmip_error_message(error));
         kmip_error_free(error);
+    }
+}
+
+/* An answer over the limit of a message is not read: it says it has far more
+ * bytes than there are. */
+static const uint8_t one_byte[1] = {0x42};
+#define TOO_MANY ((size_t)1 << 30)
+
+static void answer_too_much(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    (void)request;
+    (void)len;
+    (*(int *)user)++;
+    kmip_reply_set(reply, one_byte, TOO_MANY);
+}
+
+/* It is refused as one that cannot be read, and the transport goes on. */
+static void test_answer_too_large(void)
+{
+    const uint32_t encodings[] = {KMIP_ENCODING_TTLV, KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
+    for (size_t i = 0; i < 3; i++) {
+        int asked = 0;
+        kmip_transport transport = KMIP_TRANSPORT_INIT;
+        transport.user = &asked;
+        transport.exchange = answer_too_much;
+        transport.encoding = encodings[i];
+        kmip_client *client = NULL;
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        for (int call = 1; call <= 2; call++) {
+            kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+            kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+            kmip_error *why = NULL;
+            CHECK(kmip_query(client, &query, &answer, &why) == KMIP_STATUS_INVALID_RESPONSE);
+            CHECK(encodings[i] != KMIP_ENCODING_TTLV ||
+                  kmip_error_get_values(why)->ttlv_problem == KMIP_TTLV_PROBLEM_TOO_LARGE);
+            kmip_error_free(why);
+            CHECK(asked == call);
+        }
+        kmip_client_free(client);
     }
 }
 
@@ -2608,14 +2643,6 @@ static void test_vendor_operation(void)
     kmip_error_free(error);
     error = NULL;
     kmip_item_free(loose);
-    /* Nor without a field that could not be added. */
-    kmip_item *incomplete = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
-    CHECK(!kmip_item_add(incomplete, kmip_item_text(KMIP_TAG_COMMENT, "caf\xe9")));
-    CHECK(kmip_send_operation(client, VENDOR_OPERATION, incomplete, NULL, &answer, &error) ==
-          KMIP_STATUS_INVALID_ARGUMENT);
-    kmip_error_free(error);
-    error = NULL;
-    kmip_item_free(incomplete);
 
     /* The server refuses an answer larger than the program can receive: of a
      * call, and of every request of a connection. */
@@ -3751,6 +3778,126 @@ static void test_async_cancel(void)
     outcomes_end(&under_way);
 }
 
+/* One item of a response of KMIP 2.1 that went well, with no identifier. It
+ * takes the payload. */
+static kmip_item *went_well(uint32_t operation, kmip_item *payload)
+{
+    kmip_item *one = kmip_item_structure(KMIP_TAG_BATCH_ITEM);
+    kmip_item_add(one, kmip_item_enumeration(KMIP_TAG_OPERATION, operation));
+    kmip_item_add(one, kmip_item_enumeration(KMIP_TAG_RESULT_STATUS, KMIP_RESULT_STATUS_SUCCESS));
+    kmip_item_add(one, payload);
+    return one;
+}
+
+/* The message of a response of KMIP 2.1 with these items, which it takes. */
+static kmip_buffer response_of(kmip_item *const *items, int count)
+{
+    kmip_item *version = kmip_item_structure(KMIP_TAG_PROTOCOL_VERSION);
+    kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MAJOR, 2));
+    kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MINOR, 1));
+    kmip_item *header = kmip_item_structure(KMIP_TAG_RESPONSE_HEADER);
+    kmip_item_add(header, version);
+    kmip_item_add(header, kmip_item_date_time(KMIP_TAG_TIME_STAMP, 1000000000));
+    kmip_item_add(header, kmip_item_integer(KMIP_TAG_BATCH_COUNT, count));
+    kmip_item *message = kmip_item_structure(KMIP_TAG_RESPONSE_MESSAGE);
+    kmip_item_add(message, header);
+    for (int i = 0; i < count; i++) {
+        kmip_item_add(message, items[i]);
+    }
+    kmip_buffer response = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(message, 0, &response, &error));
+    kmip_item_free(message);
+    return response;
+}
+
+/* A program that cancels its request while a transport carries it, or while
+ * its hook is asked, and what the transport was given. */
+struct canceller {
+    kmip_async_pool *pool;
+    struct outcomes *of;
+    int asked;
+};
+
+static void cancel_and_answer(void *user, const uint8_t *request, size_t len,
+                              kmip_async_reply *reply)
+{
+    struct canceller *canceller = user;
+    (void)request;
+    (void)len;
+    canceller->asked++;
+    CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+    kmip_item *payload = kmip_item_structure(KMIP_TAG_RESPONSE_PAYLOAD);
+    kmip_item_add(payload, kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, "k"));
+    kmip_item *revoked = went_well(KMIP_OPERATION_REVOKE, payload);
+    kmip_buffer response = response_of(&revoked, 1);
+    kmip_async_reply_set(reply, response.data, response.len);
+    kmip_buffer_free(&response);
+}
+
+static void cancel_when_asked(void *user, const uint8_t *message, size_t len,
+                              kmip_verdict *verdict)
+{
+    struct canceller *canceller = user;
+    (void)message;
+    (void)len;
+    (void)verdict;
+    CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+}
+
+/* Once it is cancelled, no other request of a retirement leaves, though the
+ * answer to the first is there at once; nor one its hook cancelled. */
+static void test_async_cancel_between_requests(void)
+{
+    for (int hooked = 0; hooked < 2; hooked++) {
+        struct outcomes outcomes;
+        outcomes_start(&outcomes);
+        struct canceller canceller = {.of = &outcomes};
+        kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
+        transport.user = &canceller;
+        transport.exchange = cancel_and_answer;
+        OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &canceller.pool, &error));
+        if (hooked) {
+            OK(kmip_async_pool_set_request_hook(canceller.pool, cancel_when_asked, &canceller,
+                                                &error));
+        }
+        kmip_item *reason = kmip_item_revocation_reason(
+            KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
+        OK(kmip_async_retire(canceller.pool, "k", reason, KMIP_STATE_ACTIVE, on_outcome,
+                             &outcomes, &error));
+        kmip_item_free(reason);
+        CHECK(outcome(&outcomes, 1) == KMIP_STATUS_CANCELLED);
+        kmip_async_pool_free(canceller.pool);
+        CHECK(canceller.asked == (hooked ? 0 : 1));
+        outcomes_end(&outcomes);
+    }
+}
+
+/* `test_answer_too_large`, without waiting. */
+static void answer_too_much_async(void *user, const uint8_t *request, size_t len,
+                                  kmip_async_reply *reply)
+{
+    (void)user;
+    (void)request;
+    (void)len;
+    kmip_async_reply_set(reply, one_byte, TOO_MANY);
+}
+
+static void test_async_answer_too_large(void)
+{
+    struct outcomes outcomes;
+    outcomes_start(&outcomes);
+    kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
+    transport.exchange = answer_too_much_async;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    for (int call = 1; call <= 2; call++) {
+        ask_versions(pool, NULL, &outcomes);
+        CHECK(outcome(&outcomes, call) == KMIP_STATUS_INVALID_RESPONSE);
+    }
+    kmip_async_pool_free(pool);
+    outcomes_end(&outcomes);
+}
+
 /* What the trace of an asynchronous pool was told, and of which request. */
 struct whose {
     pthread_mutex_t lock;
@@ -4386,100 +4533,31 @@ static void test_nothing_sent_without_a_place_for_the_answer(void)
     kmip_attributes_free(attributes);
 }
 
-/* What could not be added to a list or to a structure is not left out of the
- * request in silence: a program that does not look at the answer of the
- * function that adds gets an error of the call, and nothing is sent. */
-static void test_nothing_sent_without_what_was_not_added(void)
+/* A program that looks at the answer of the function that adds, and adds
+ * something else to the same list or structure, sends its request. */
+static void test_another_after_one_refused(void)
 {
+    kmip_item *parameters = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
+    if (!kmip_item_add(parameters, NULL)) {
+        CHECK(kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16)));
+    }
+    kmip_buffer bytes = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &bytes, &error));
+    kmip_buffer_free(&bytes);
+
     kmip_options opts = options();
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
-    if (client == NULL) {
-        return;
-    }
-
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
     OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9"); /* not UTF-8 */
-    const char *group = "Object Group was not added to the list: the text is not UTF-8";
-    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error), group);
-    kmip_call call = KMIP_CALL_INIT;
-    kmip_item *payload = NULL;
-    REFUSED_UNSENT(kmip_send_raw(client, KMIP_OPERATION_CREATE, &create, &call, &payload, &error),
-                   group);
-    REFUSED_UNSENT(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, &call, &error),
-                   group);
-    char *preview = NULL;
-    REFUSED_UNSENT(
-        kmip_request_preview(client, KMIP_OPERATION_CREATE, &create, &call, &preview, &error),
-        group);
-    CHECK(payload == NULL && preview == NULL);
-    kmip_batch *batch = kmip_batch_new(client);
-    size_t receipt = 0;
-    REFUSED_UNSENT(kmip_batch_add_create(batch, &create, &receipt, &error), group);
-    kmip_batch_free(batch);
-    kmip_attributes_free(attributes);
-
-    /* The functions named after an attribute: a text, and a structure that
-     * lacks a field, for which there is no item to add. */
-    attributes = kmip_attributes_new();
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    kmip_attributes_add_comment(attributes, "caf\xe9");
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
-                   "Comment was not added to the list: the text is not UTF-8");
-    kmip_attributes_free(attributes);
-    attributes = kmip_attributes_new();
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    kmip_usage_limits no_unit = KMIP_USAGE_LIMITS_INIT;
-    (void)kmip_attributes_add_usage_limits(attributes, &no_unit, NULL);
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
-                   "an item was not added to the list: it was null");
-    kmip_attributes_free(attributes);
-
-    /* A structure: in a list, in a field of its own, and beside the request. */
-    kmip_item *limits = kmip_item_structure(KMIP_TAG_USAGE_LIMITS);
-    kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_TOTAL, 1000));
-    kmip_item_add(limits, kmip_item_text(KMIP_TAG_USAGE_LIMITS_UNIT, "\xff"));
-    CHECK(kmip_item_count(limits) == 1);
-    const char *unit = "an item was not added to Usage Limits: it was null";
-    attributes = kmip_attributes_new();
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    CHECK(kmip_attributes_add_item(attributes, kmip_item_clone(limits)));
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error), unit);
-
-    kmip_set_attribute_request set = KMIP_SET_ATTRIBUTE_REQUEST_INIT;
-    set.unique_identifier.text = "no-such-object";
-    set.new_attribute = limits;
-    kmip_set_attribute_response changed = KMIP_SET_ATTRIBUTE_RESPONSE_INIT;
-    REFUSED_UNSENT(kmip_set_attribute(client, &set, &changed, &error), unit);
-
-    const kmip_item *extensions[] = {limits};
-    call.extensions.items = extensions;
-    call.extensions.count = 1;
-    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
-    kmip_query_response told = KMIP_QUERY_RESPONSE_INIT;
-    REFUSED_UNSENT(kmip_send_with(client, KMIP_OPERATION_QUERY, &query, &call, &told, &error),
-                   unit);
-    REFUSED_UNSENT(kmip_client_add_credential(client, limits, &error), unit);
-    kmip_buffer bytes = KMIP_BUFFER_INIT;
-    REFUSED_UNSENT(kmip_item_encode(limits, KMIP_ENCODING_TTLV, &bytes, &error), unit);
-    kmip_client_free(client);
-
-    kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&opts, 1, &pool, &error));
-    if (pool != NULL) {
-        REFUSED_UNSENT(kmip_async_create(pool, &create, on_refused, NULL, &error), unit);
-        CHECK(kmip_async_pool_in_flight(pool) == 0);
-        kmip_async_pool_free(pool);
+    if (!kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9")) {
+        CHECK(kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "cafe"));
     }
+    CHECK(kmip_attributes_add_item(attributes, parameters));
+    OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, NULL, &error));
     kmip_attributes_free(attributes);
-    kmip_item_free(limits);
+    kmip_client_free(client);
 }
 
 /* Sends Discover Versions to the server of unreadable answers in
@@ -5201,6 +5279,46 @@ static void test_types(void)
     kmip_key_wrapping_specification_free(&read);
     kmip_key_wrapping_specification_free(&read);
 
+    /* One whose item may have two tags keeps the one it was read with: alone,
+     * and from inside another. The field it is given in decides, not its tag. */
+    const uint32_t tags[] = {KMIP_TAG_ENCRYPTION_KEY_INFORMATION,
+                             KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION};
+    wrapping.mac_signature_key_information = &with;
+    OK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &error));
+    OK(kmip_key_wrapping_specification_from_item(item, &read, &error));
+    const kmip_key_information *both[] = {read.encryption_key_information,
+                                          read.mac_signature_key_information};
+    for (size_t i = 0; i < 2; i++) {
+        kmip_item *one = NULL;
+        OK(kmip_key_information_to_item(both[i], &one, &error));
+        CHECK(kmip_item_tag(one) == tags[i]);
+        kmip_key_information alone = KMIP_KEY_INFORMATION_INIT;
+        OK(kmip_key_information_from_item(one, &alone, &error));
+        kmip_item_free(one);
+        one = NULL;
+        OK(kmip_key_information_to_item(&alone, &one, &error));
+        CHECK(kmip_item_tag(one) == tags[i]);
+        kmip_item_free(one);
+        kmip_key_information_free(&alone);
+    }
+    kmip_item_free(item);
+    item = NULL;
+    wrapping.encryption_key_information = read.mac_signature_key_information;
+    wrapping.mac_signature_key_information = NULL;
+    OK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &error));
+    CHECK(kmip_item_find(item, KMIP_TAG_ENCRYPTION_KEY_INFORMATION) != NULL);
+    CHECK(kmip_item_find(item, KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION) == NULL);
+    kmip_item_free(item);
+    item = NULL;
+    kmip_key_wrapping_specification_free(&read);
+    /* A tag that neither is. */
+    with.tag = KMIP_TAG_KEY_BLOCK;
+    CHECK(kmip_key_information_to_item(&with, &item, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(item == NULL && why != NULL &&
+          strstr(kmip_error_message(why), "tag: is not one its item may have") != NULL);
+    kmip_error_free(why);
+    why = NULL;
+
     /* A value nobody defines yet is its number, there and back. */
     kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
     limits.total = 1000;
@@ -5645,6 +5763,7 @@ int main(void)
     test_connection_errors();
     test_transport_and_handler();
     test_transport_in_text();
+    test_answer_too_large();
     test_message_length();
     test_message_extensions();
     test_identifier_with_a_zero_byte();
@@ -5665,7 +5784,7 @@ int main(void)
     test_sizes_of_what_the_library_reads();
     test_async();
     test_nothing_sent_without_a_place_for_the_answer();
-    test_nothing_sent_without_what_was_not_added();
+    test_another_after_one_refused();
     test_profiles_and_settings();
     test_profile_list_and_live_settings();
     test_unread_answer();
@@ -5677,6 +5796,8 @@ int main(void)
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
     test_async_cancel();
+    test_async_cancel_between_requests();
+    test_async_answer_too_large();
     test_async_events_say_their_request();
     test_async_transport();
     test_async_pool_changes_in_flight();

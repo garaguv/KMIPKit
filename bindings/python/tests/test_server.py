@@ -190,8 +190,7 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
 
 
 def test_a_list_can_be_used_after_an_attribute_was_refused(client: Client) -> None:
-    """C fails a list that was refused something. Here the program was told by
-    the exception, and what is sent is a copy, which was refused nothing."""
+    """The program was told by the exception, and the list stays as it was."""
     attributes = aes_attributes("refused")
     with pytest.raises(ValueError, match="not a tag"):
         attributes.add_text(0x12, "a")

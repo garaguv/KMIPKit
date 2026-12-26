@@ -123,7 +123,8 @@ pub unsafe extern "C" fn kmip_signing_key_public_key(
 ///
 /// The signature is checked here with the public key before it is given. One
 /// that is not right fails with `KMIP_STATUS_INVALID_RESPONSE`: the private key
-/// is of another pair, or the server signs in another way.
+/// is of another pair, or the server signs in another way. One that OpenSSL
+/// cannot check fails with `KMIP_STATUS_CONFIGURATION`.
 ///
 /// # Safety
 /// `key` and `client` are of this library; `data` null (with a length of 0) or

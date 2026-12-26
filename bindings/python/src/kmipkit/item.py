@@ -459,7 +459,9 @@ class Item:
             with self._lock:
                 added = _lib().kmip_item_add(self._handle, copy)
             if not added:
-                raise ValueError(f"cannot add to {self!r}: it is not a structure")
+                raise ValueError(
+                    f"cannot add to {self!r}: it is not a structure, or the item is nested too deep"
+                )
         return self
 
     def clone(self) -> Item:

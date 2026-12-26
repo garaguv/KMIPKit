@@ -386,7 +386,8 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
             };
             if (!done) {
                 throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, String.format(
-                    "the attribute with tag 0x%06X cannot be added: the tag is not one", each.tag));
+                    "the attribute with tag 0x%06X cannot be added: the tag is not one, or the item is nested too deep",
+                    each.tag));
             }
         }
     }

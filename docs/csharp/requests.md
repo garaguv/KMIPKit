@@ -300,6 +300,13 @@ What to know of them
   most formats; `KeyMaterialStructure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
   (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`.
+- **Two of them have a `Tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `Tag.MacSignatureKeyInformation`, a *MAC/Signature Key Information*;
+  `RngParameters` is *RNG Parameters* or, with `Tag.RandomNumberGenerator`,
+  a *Random Number Generator*. 0 is the first. Reading an item fills it, so
+  what is read is written with the same tag; inside another structure the
+  field decides it.
 - **A credential for a request's header** is `CredentialDevice`,
   `CredentialAttestation`, `CredentialOneTimePassword`,
   `CredentialHashedPassword`, `CredentialTicket`,

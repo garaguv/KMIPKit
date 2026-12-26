@@ -121,6 +121,16 @@ fn enumeration(spec: &Spec, name: &str) -> Result<u32, String> {
     Err(format!("spec: no enumeration `{name}`"))
 }
 
+/// The number of a tag, by its name in Rust.
+fn number(spec: &Spec, name: &str) -> Result<u32, String> {
+    for (value, entry) in &spec.tags.entries {
+        if ident::camel("Tag", &entry.name)? == name {
+            return Ok(*value);
+        }
+    }
+    Err(format!("spec: no tag `{name}`"))
+}
+
 /// The value of a field, or none if it is left out: with `full`, every field
 /// has one; without, the required ones. `at` makes the values different.
 fn value(
@@ -186,6 +196,11 @@ fn value(
                     return Err(format!("no sample of a `{inner}`"));
                 }
                 let variant = if full { "full" } else { "minimal" };
+                // One that says its tag, which is not the first of its type's.
+                if let Some(tag) = ffi::other_tag(field) {
+                    let rust = format!("{}_minimal()", ffi::snake(inner));
+                    return made("nested", format!("{inner} {tag}"), rust);
+                }
                 made(
                     "nested",
                     format!("{inner} {variant}"),
@@ -297,13 +312,7 @@ pub fn rust(
          use crate::types::tests::{{Sample, attribute, item, sample}};\n\n"
     );
     let mut all = String::new();
-    let mut add = |out: &mut String, each: &Type, variant: &str, lines: &str, fields: &str| {
-        let snake = ffi::snake(&each.payload.name);
-        let _ = writeln!(
-            out,
-            "fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
-            path = each.path
-        );
+    let mut line = |each: &Type, variant: &str, rust: &str, lines: &str| {
         let module = if each.payload.name == ffi::BY_HAND {
             "crate::structures"
         } else {
@@ -311,14 +320,26 @@ pub fn rust(
         };
         let _ = writeln!(
             all,
-            "sample::<{module}::kmip_{}>(\"{} {variant}\", {lines:?}, &{snake}_{variant}()),",
-            each.snake, each.payload.name
+            "sample::<{module}::kmip_{}>(\"{} {variant}\", {lines:?}, &{}_{rust}()),",
+            each.snake,
+            each.payload.name,
+            ffi::snake(&each.payload.name)
+        );
+    };
+    let add = |out: &mut String, each: &Type, variant: &str, fields: &str| {
+        let snake = ffi::snake(&each.payload.name);
+        let _ = writeln!(
+            out,
+            "fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
+            path = each.path
         );
     };
     for each in types {
         for full in [true, false] {
             let (mut lines, mut fields) = (String::new(), String::new());
-            for (index, field) in each.payload.fields.iter().enumerate() {
+            let fields_of_rust = each.payload.fields.iter();
+            let fields_of_rust = fields_of_rust.filter(|field| field.name != ffi::TAG_FIELD);
+            for (index, field) in fields_of_rust.enumerate() {
                 let value = value(spec, types, &each.payload.name, field, index + 1, full)?;
                 let absent = if field.rust_type.starts_with("Vec<") {
                     "Vec::new()"
@@ -332,11 +353,18 @@ pub fn rust(
                 }
             }
             let variant = if full { "full" } else { "minimal" };
-            add(&mut out, each, variant, &lines, &fields);
+            add(&mut out, each, variant, &fields);
+            line(each, variant, variant, &lines);
+            // With each of the other tags its item may have.
+            for tag in each.tags.iter().skip(1).filter(|_| !full) {
+                let lines = format!("{lines}{} number {}\n", ffi::TAG_FIELD, number(spec, tag)?);
+                line(each, tag, variant, &lines);
+            }
         }
         if each.payload.name == "KeyBlock" {
             for (variant, lines, fields) in KEY_BLOCKS {
-                add(&mut out, each, variant, lines, fields);
+                add(&mut out, each, variant, fields);
+                line(each, variant, variant, lines);
             }
         }
     }
