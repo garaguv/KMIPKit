@@ -115,6 +115,26 @@ bool register_rsa(session *s, const char **private_id, const char **public_id);
  * OpenSSL NID, as local_ec takes). */
 bool register_ec(session *s, int curve, const char **private_id, const char **public_id);
 
+/* ---- checks_envelope.c ------------------------------------------------------ */
+
+/* An Active AES-256 key that may Encrypt and Decrypt, destroyed when the check
+ * ends. */
+bool kms_key(session *s, const char **id);
+/* An envelope of `key`, kept by the session. */
+bool kept_envelope(session *s, const char *key, kmip_envelope **envelope);
+/* An Open that must be refused as not authentic, and not for another reason. */
+bool envelope_refused(session *s, const char *step, kmip_envelope *envelope, kmip_bytes sealed,
+                      const char *context);
+/* A folder for the files of a check, which removes both; NULL, with the failure
+ * recorded, if it cannot be made. */
+const char *new_folder(session *s);
+
+/* ---- checks_signing.c ------------------------------------------------------- */
+
+/* A pair of the server, as the library gives it; kept by the session. */
+bool read_signing_key(session *s, const char *private_id, const char *public_id,
+                      kmip_signing_key **key);
+
 /* ---- checks_versions.c ------------------------------------------------------ */
 
 /* What the private and the public key of an encapsulation are for. KMIP has

@@ -803,10 +803,8 @@ static bool from_store(session *s, const char *folder, const char *file)
 static bool from_folder(session *s, const void *argument)
 {
     (void)argument;
-    const char *temporary = getenv("TMPDIR");
-    char *folder = keep_format(s, "%s/kmipkit-interop-XXXXXX",
-                               temporary != NULL && *temporary != '\0' ? temporary : "/tmp");
-    if (!ensure(s, mkdtemp(folder) != NULL, "the folder of policies: %s cannot be made", folder)) {
+    const char *folder = new_folder(s);
+    if (folder == NULL) {
         return false;
     }
     const char *file = keep_format(s, "%s/interop.yaml", folder);
