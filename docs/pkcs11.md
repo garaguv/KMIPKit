@@ -48,7 +48,8 @@ servers:
 
 Each server of the file is a token, whose label is its name. The one that
 `default:` names (without that line, the one called `default`) is the first slot,
-and the others follow by name. Every setting of the command line works here, `profile`,
+and the others follow by name. If `default:` names none of them, the module does not
+start. Every setting of the command line works here, `profile`,
 `profile-file`, `transport` and `kmip-version` too. Two more are only for the module:
 
 | | Default | |

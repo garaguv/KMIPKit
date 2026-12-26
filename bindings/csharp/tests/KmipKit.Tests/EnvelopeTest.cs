@@ -132,6 +132,34 @@ public sealed class EnvelopeTest
         }
     }
 
+    /// <summary>Data whose reading uses the envelope it is sealed with.</summary>
+    private sealed class Inside(Envelope envelope) : MemoryStream
+    {
+        internal Exception? Setting;
+        internal bool Cleared;
+
+        public override int Read(Span<byte> buffer)
+        {
+            Setting ??= Record.Exception(() => envelope.Accept("another-key"));
+            envelope.ClearDataKeys();
+            Cleared = true;
+            return 0;
+        }
+    }
+
+    [Fact]
+    public void ACallbackUsesTheEnvelopeItIsInAndCannotChangeIt()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client));
+        using var inside = new Inside(envelope);
+        envelope.SealStream(client, inside, System.IO.Stream.Null, Context);
+        Assert.True(inside.Cleared);
+        Assert.IsType<InvalidOperationException>(inside.Setting);
+        // And it is as it was.
+        envelope.WithSegmentSize(64);
+    }
+
     [Fact]
     public async Task TheDataKeysAreClearedWhileOtherThreadsSeal()
     {

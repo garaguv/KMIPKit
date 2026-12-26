@@ -136,11 +136,11 @@ def test_key_lifecycle(servers: Servers, client: Client) -> None:
     assert client.send(request, call).unique_identifier == key
 
     # An attribute of a later version is refused, unless it is given raw.
-    checked = Attributes().add_item(Item.text(Tag.ROTATE_NAME, "next"))
+    checked = Attributes().add_item(Item.text(Tag.CERTIFICATE_SUBJECT_DN, "x"))
     create = operations.CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=checked)
     with pytest.raises(kmipkit.InvalidRequest):
         client.validate_request(create)
-    create.attributes = Attributes().add_raw(Item.text(Tag.ROTATE_NAME, "next"))
+    create.attributes = Attributes().add_raw(Item.text(Tag.CERTIFICATE_SUBJECT_DN, "x"))
     client.validate_request(create)
 
     # A value of a later version, unless the call says to send it as given.

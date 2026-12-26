@@ -133,7 +133,7 @@ pub unsafe extern "C" fn kmip_profile_identify(
             }
         }
         if let Some(failure) = failure {
-            return Err(Failure::argument(format!("server_information: {failure}")));
+            return Err(Failure::detailed(&failure).at("server_information"));
         }
         let rust = QueryResponse {
             vendor_identification,

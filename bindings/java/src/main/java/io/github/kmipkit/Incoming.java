@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
+import java.lang.ref.Reference;
 
 /**
  * A server that connected to a {@link Listener}, before the TLS handshake
@@ -18,6 +19,8 @@ public final class Incoming implements AutoCloseable {
         this.handle = new Handle(this, pointer, Native::kmip_incoming_free, null);
         this.listener = listener;
         this.peer = Read.ownedText(Native.kmip_incoming_peer(pointer));
+        // The cleaner must not free it while it is read here.
+        Reference.reachabilityFence(this);
     }
 
     /**
@@ -49,6 +52,15 @@ public final class Incoming implements AutoCloseable {
                 Native.kmip_incoming_handshake(handle.take("incoming connection"), out, error), error);
             return new Connection(out.get(ADDRESS, 0), listener);
         }
+    }
+
+    /**
+     * Whether this is closed: by {@link #close}, or by its handshake.
+     *
+     * @return whether it is closed
+     */
+    public boolean isClosed() {
+        return handle.isClosed();
     }
 
     /** Closes the connection if its handshake was not made; nothing otherwise. */

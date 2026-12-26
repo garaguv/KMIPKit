@@ -23,6 +23,7 @@ func TestSettingsThatAreWrong(t *testing.T) {
 		`"soon" is not a time such as 10s`:       {"host": "h", "timeout": "soon"},
 		"cert and key go together":               {"host": "h", "cert": "client.pem"},
 		"The setting profile is not valid":       {"host": "h", "profile": "Nobody 1.0.0"},
+		`has no profile for "nobody"`:            {"host": "h", "profile": "nobody"},
 		"The setting profile_file is not valid":  {"host": "h", "profile_file": "no-such-file.yaml"},
 		`"Nobody 1.0.0" is not a product`:        {"host": "h", "vendors": []string{"Nobody 1.0.0"}},
 		`"Cosmian KMS 5.70000.0": 70000 is not`:  {"host": "h", "vendors": []string{"Cosmian KMS 5.70000.0"}},

@@ -11,7 +11,7 @@ import type {
 import { Encoding, Status } from './constants.ts';
 import type { Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import { Keep, loose, settingsToC } from './convert.ts';
+import { Keep, loose, needs, settingsToC } from './convert.ts';
 import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
@@ -417,6 +417,8 @@ export function optionsToC(
       keep.item(credentialOf(each)),
     );
     if (credentials.length > 0) {
+      // Every request would leave without them: 1.2.0 and 1.3.0 refuse them themselves.
+      needs('1.2.0', 'Options.credentials', '1.4.0');
       const items = keep.array('p', credentials);
       struct.get('credentials').set('items', items).set('count', credentials.length);
     }

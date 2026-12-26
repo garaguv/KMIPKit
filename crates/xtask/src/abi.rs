@@ -272,6 +272,9 @@ fn parse(text: &str) -> Result<(u64, BTreeMap<String, Item>), String> {
 
 /// The size and alignment of a type in the C of the platforms the library
 /// is released for, all of 64 bits; none for a type this does not know.
+// shortcut: the layout of a 32-bit system is not computed, so a field added
+// in the padding a structure has only there is not seen (`credentials` of
+// `kmip_options`, 1.4.0); compute both when a 32-bit library is released.
 fn layout(c_type: &str, items: &BTreeMap<String, Item>) -> Option<(u64, u64)> {
     let both = |size| Some((size, size));
     match c_type {

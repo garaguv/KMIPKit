@@ -53,6 +53,23 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- A `Worker` that ends while a connection it serves answers a *Query*
+  (`Handler.onQuery`) no longer frees the answer the library is reading.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `setTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `null`, because no connection is open
+  between requests.
 - The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is
   exported.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
@@ -61,6 +78,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
+  request fails at once. It waited for its time limit, 120 seconds by default, or for ever
+  without one, with its threads and its memory.
 
 ## [1.3.0] - 2026-12-24
 

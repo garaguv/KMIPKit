@@ -112,6 +112,18 @@ function optionsToC(options: CentralOptions, arena: Arena) {
   if (newer.some((each) => present(each) && each !== 0 && each !== 0n)) {
     needs('1.1.0', 'minimumTlsVersion, cipherList, cipherSuites and messageTimeoutMs');
   }
+  // It would start without the authorities, or the passphrase, it was given.
+  const inMemory: unknown[] = [
+    given.certificatePem,
+    given.keyPem,
+    given.pkcs12,
+    given.pkcs12Password,
+    given.keyPassphrase,
+    given.caPem,
+  ];
+  if (inMemory.some(present)) {
+    needs('1.1.0', 'certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem');
+  }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
   const c = arena.struct(ffi.kmip_agility_central_options);
   lendBytes(given.certificatePem, c.get('certificate_pem'), arena, 'certificatePem');

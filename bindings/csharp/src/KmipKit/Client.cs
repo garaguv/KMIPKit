@@ -117,7 +117,8 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     public KmipVersion Version => _lock.Use(h => KmipVersionExtensions.FromNumber(Native.kmip_client_version(h)));
 
     /// <summary>
-    /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened.
+    /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened;
+    /// with a connection for each request, that of the last one closed after its request.
     /// Null when no connection is open (after a failure, until the next request opens another) or the transport is not TLS.
     /// </summary>
     public TlsDetails? TlsDetails() =>

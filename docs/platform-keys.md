@@ -116,7 +116,7 @@ needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs on
 | Node.js | [`KmipKey.decrypt`](node/platform-keys.md#decrypting), from 1.4.0 on |
 
 The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be
-another. Both sides have to say the same: what was encrypted with other hashes is an error of the KMS.
+another, except in C#, where .NET has one hash for both. Both sides have to say the same: what was encrypted with other hashes is an error of the KMS.
 
 PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what
 others encrypted, one question at a time, and a KMS says whether it failed. TLS

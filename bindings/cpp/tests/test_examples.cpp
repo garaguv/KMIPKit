@@ -47,8 +47,8 @@ int main(int argc, char** argv) {
         prints("encrypt", acme, {"decrypted: the invoice of March", "refused ("}),
         prints("batch", server.port,
             {"returned its 32 bytes", "destroy: done", "after destroy: refused ("}),
-        prints("pool", server.port,
-            {"80 messages encrypted by 8 threads over 3 connections in "}),
+        // As many connections as were needed: a thread may end before the next one begins.
+        prints("pool", server.port, {"80 messages encrypted by 8 threads over "}),
         prints("async_pool", server.port,
             {"80 messages encrypted by 8 tasks over 3 connections in "}),
         prints("diagnostics", server.port,

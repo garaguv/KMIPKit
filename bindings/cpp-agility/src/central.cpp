@@ -89,6 +89,14 @@ CentralServer CentralServer::start(const CentralOptions& options) {
             "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
             "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later");
     }
+    // It would start without the authorities, or the passphrase, it was given.
+    if ((!options.certificate_pem.empty() || !options.key_pem.empty() || !options.pkcs12.empty() ||
+            options.pkcs12_password || options.key_passphrase || !options.ca_pem.empty()) &&
+        detail::older_than_1_2()) {
+        detail::fail(Status::Configuration,
+            "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
+            "pkcs12_password, key_passphrase and ca_pem, and would ignore them: use 1.3.0 or later");
+    }
     const std::string folder = c_text(options.folder);
     const std::string certificate = c_text(options.certificate_file);
     const std::string key = c_text(options.key_file);

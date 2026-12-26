@@ -582,7 +582,7 @@ pub unsafe extern "C" fn kmip_envelope_rewrap_files(
             count,
         };
         // SAFETY: the caller gave `count` texts (kmipkit.h).
-        let files = unsafe { list.values() }
+        let files = unsafe { list.values() }?
             .iter()
             // SAFETY: each is C text.
             .map(|text| unsafe { required_text(*text) })

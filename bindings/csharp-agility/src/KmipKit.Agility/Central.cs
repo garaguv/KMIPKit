@@ -159,6 +159,11 @@ public sealed unsafe class CentralServer : NativeObject
         {
             AgilityNative.RequireCentralSettings();
         }
+        if (options.CertificatePem is not null || options.KeyPem is not null || options.Pkcs12 is not null
+            || options.Pkcs12Password is not null || options.KeyPassphrase is not null || options.CaPem is not null)
+        {
+            AgilityNative.RequireCentralInMemory();
+        }
         using var arena = new MarshalArena();
         using var holds = new Holds();
         KmipAgilityCentralOptions made = default;
@@ -225,6 +230,7 @@ public sealed unsafe class CentralServer : NativeObject
     /// </summary>
     public IReadOnlyList<ClientReport> Clients()
     {
+        AgilityNative.RequireFrom130("kmip_agility_central_clients");
         AgilityException.Check(AgilityNative.kmip_agility_central_clients(Handle, out nint json, out nint error), error);
         return Json.Read(AgilityNative.Owned(json), ClientReport.All);
     }

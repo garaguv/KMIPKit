@@ -23,6 +23,8 @@ import (
 // many goroutines at once. The KMS is asked only to make it. From 1.3.0 on;
 // with a kmipkit_c older than that, OpenBlindIndex fails.
 type BlindIndex struct {
+	// self is the index that was opened: a copy of the struct is the same one.
+	self    *BlindIndex
 	mu      sync.RWMutex
 	handle  *C.kmip_blind_index
 	cleanup runtime.Cleanup
@@ -82,6 +84,7 @@ func OpenBlindIndex(envelope *Envelope, client *Client, sealedKey, context []byt
 		return nil, err
 	}
 	i := &BlindIndex{handle: opened}
+	i.self = i
 	i.cleanup = runtime.AddCleanup(i, func(handle *C.kmip_blind_index) { C.kmipkit_go_blind_index_free(handle) }, opened)
 	return i, nil
 }
@@ -91,6 +94,7 @@ func OpenBlindIndex(envelope *Envelope, client *Client, sealedKey, context []byt
 // accents and spaces count: write a value in one way before this, when it is
 // stored and when it is looked for.
 func (i *BlindIndex) Fingerprint(value []byte) (string, error) {
+	i = original(i.self, i)
 	i.mu.RLock()
 	defer i.mu.RUnlock()
 	if i.handle == nil {
@@ -111,6 +115,7 @@ func (i *BlindIndex) Fingerprint(value []byte) (string, error) {
 // Close frees the index, erasing its key, after the calls running. Closing
 // again does nothing.
 func (i *BlindIndex) Close() error {
+	i = original(i.self, i)
 	i.mu.Lock()
 	defer i.mu.Unlock()
 	if i.handle != nil {

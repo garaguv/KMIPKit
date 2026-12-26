@@ -166,6 +166,11 @@ recipes:
 	if none := must(policy.Recipe("other")); none != nil {
 		t.Fatalf("a recipe it does not have: %+v", none)
 	}
+	// Closed, it does not say it has none.
+	policy.Close()
+	if _, err := policy.Recipe("other"); !errors.Is(err, agility.ErrClosed) {
+		t.Fatalf("a closed policy: %v", err)
+	}
 }
 
 // A policy under another: its rules are applied to what is sent.
@@ -408,6 +413,12 @@ func serial(t *testing.T, guard *agility.Guard) uint64 {
 	return policies[0].Serial()
 }
 
+// copied is a copy of a struct: what go vet reports of one with a lock.
+func copied[T any](value *T) *T {
+	other := *value
+	return &other
+}
+
 func TestTheStore(t *testing.T) {
 	s := needServer(t)
 	folder := t.TempDir()
@@ -464,6 +475,12 @@ func TestTheStore(t *testing.T) {
 	must(agility.NewStore(source, nil)).Close()
 	if _, err := agility.NewStore(source, nil); !errors.Is(err, agility.ErrClosed) {
 		t.Fatalf("a source used twice: %v", err)
+	}
+	// Nor a copy of it: the store took both.
+	source = must(agility.SourceFolder(folder))
+	must(agility.NewStore(copied(source), nil)).Close()
+	if _, err := agility.NewStore(source, nil); !errors.Is(err, agility.ErrClosed) {
+		t.Fatalf("a source whose copy was used: %v", err)
 	}
 
 	// A profile that does not exist.

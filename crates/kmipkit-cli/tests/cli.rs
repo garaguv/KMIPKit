@@ -381,6 +381,26 @@ fn the_life_of_a_key() {
         0 => assert!(pair.json()["public_key"].is_string()),
         code => assert!(code == 1 && pair.err.contains("error"), "{}", pair.err),
     }
+
+    // Nor is a symmetric key made of any other algorithm of key pairs.
+    for algorithm in [
+        "Ed25519",
+        "ML-DSA-65",
+        "Hash-SLH-DSA-SHA2-128s-with-SHA256",
+        "X25519MLKEM768",
+    ] {
+        let pair = lab.run(&["key", "create", "--algorithm", algorithm]);
+        assert_eq!(pair.code, 2, "{algorithm}: {}", pair.err);
+        assert!(pair.err.contains("it is of key pairs"), "{}", pair.err);
+        let stored = lab.run(&[
+            "key",
+            "import",
+            &lab.path("ca.pem"),
+            "--algorithm",
+            algorithm,
+        ]);
+        assert_eq!(stored.code, 2, "{algorithm}: {}", stored.err);
+    }
 }
 
 #[test]
@@ -925,6 +945,13 @@ fn policies() {
     // A name the terminal must not get as it is, in a JSON that still is JSON.
     let odd = "odd\u{7f}\u{9b}2J";
     lab.ok(&["key", "create", "--name", odd, "--json"]);
+    // Nor one that would be a line of its own.
+    lab.ok(&["key", "create", "--name", "two\nlines  allowed", "--json"]);
+    let text = lab.run(&["policy", "inventory", &policy]).out;
+    assert!(
+        text.contains("  two\\nlines  allowed  made under: "),
+        "{text}"
+    );
     let broken = lab.run(&["policy", "inventory", &policy, "--json"]);
     assert_eq!(broken.code, 3, "{}", broken.err);
     let keys = broken.json()["keys"].as_array().unwrap().clone();
@@ -1000,7 +1027,7 @@ fn configuration_file_and_precedence() {
     });
     std::fs::create_dir_all(&folder).unwrap();
     let config = format!(
-        "default: lab\nservers:\n  lab:\n    host: localhost\n    port: 1\n    ca: {}\n    cert: {}\n    key: {}\n  other:\n    host: elsewhere.invalid\n",
+        "default: lab\nservers:\n  lab:\n    host: localhost\n    port: 1\n    ca: {}\n    cert: {}\n    key: {}\n  other:\n    host: elsewhere.invalid\n    insecure: true\n",
         lab.path("ca.pem"),
         lab.path("client.pem"),
         lab.path("client.key")
@@ -1033,6 +1060,7 @@ fn configuration_file_and_precedence() {
         other.json()["settings"]["host"]["value"],
         "elsewhere.invalid"
     );
+    assert_eq!(other.json()["settings"]["insecure"]["from"], "file");
     assert_eq!(lab.bare(&["info", "--server", "nowhere"], &[]).code, 1);
 
     // A password: never in the file, never shown, from a file only its owner reads.
@@ -1242,6 +1270,11 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     assert!(ran.err.contains("the State or the Name"), "{}", ran.err);
     let ran = run_program(&lab, &[("DB_PASSWORD", &format!("kmip@{id}"))], print);
     assert_eq!(ran.code, 0, "{}", ran.err);
+    // Nor is the Name of one given by its identifier, if the server sends it unasked.
+    lab.server.state.lock().unwrap().sends_names = true;
+    let ran = run_program(&lab, &[("DB_PASSWORD", &format!("kmip@{id}"))], print);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    lab.server.state.lock().unwrap().sends_names = false;
     lab.server.state.lock().unwrap().garbles.clear();
     // A name that is not UTF-8 is replaced like any other.
     #[cfg(unix)]

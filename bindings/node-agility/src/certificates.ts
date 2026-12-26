@@ -1,8 +1,9 @@
 // The certificates of a server: which end soon, and their renewal
 // (docs/certificates.md). They need no `Guard`.
 
-import type { Client, State } from 'kmipkit';
+import type { AsyncPool, Client, State } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
+import type { Arena, Pointer } from 'kmipkit/internal';
 import { fields, list, long, number, present, text } from 'kmipkit/internal';
 
 import * as ffi from './ffi.ts';
@@ -72,8 +73,11 @@ export interface Renewed {
 export interface CertificatesOptions {
   /** How many each *Locate* asks for: 500 by default. */
   pageSize?: number | undefined;
+  /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
+   * task"). */
+  signal?: AbortSignal | null | undefined;
 }
-const READING: ReadonlySet<string> = new Set(['pageSize']);
+const READING: ReadonlySet<string> = new Set(['pageSize', 'signal']);
 
 /**
  * The certificates `client` sees, and which end within `withinMs` milliseconds or have ended
@@ -85,15 +89,18 @@ const READING: ReadonlySet<string> = new Set(['pageSize']);
  * needs kmipkit_agility_c 1.2.0.
  */
 export async function certificates(
-  client: Client,
+  client: Client | AsyncPool,
   withinMs: number,
   options: CertificatesOptions = {},
 ): Promise<CertificateInventory> {
-  const { pageSize } = fields(options, READING, 'CertificatesOptions');
+  const { pageSize, signal } = fields(options, READING, 'CertificatesOptions');
   const within = long(withinMs, 'uint64_t', 'withinMs') / 1000n;
   const size = number(pageSize ?? 500, 'uint32_t', 'pageSize');
-  const { json } = await runSteps(client, (_, out, error) =>
-    lib().kmip_agility_certificates_start(within, size, client.version, out, error),
+  const { json } = await runSteps(
+    client,
+    (_, out, error) =>
+      lib().kmip_agility_certificates_start(within, size, client.version, out, error),
+    signal,
   );
   const answer = JSON.parse(json!) as { complete: boolean; certificates: CertificateJson[] };
   const found = { certificates: answer.certificates.map(certificateOf), complete: answer.complete };
@@ -114,12 +121,16 @@ export interface RenewalOptions {
   /** The attributes of the request, without a *Name* and, with an `offset`, without an *Activation
    * Date*. If there are none, a *Certify* of a `publicKey` has the subject of the old certificate. */
   attributes?: readonly Item[] | null | undefined;
+  /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
+   * task"). */
+  signal?: AbortSignal | null | undefined;
 }
 const RENEWAL: ReadonlySet<string> = new Set([
   'offset',
   'publicKey',
   'certificateRequest',
   'attributes',
+  'signal',
 ]);
 
 /**
@@ -134,13 +145,13 @@ const RENEWAL: ReadonlySet<string> = new Set([
  * kmipkit_agility_c 1.2.0.
  */
 export async function renewCertificate(
-  client: Client,
+  client: Client | AsyncPool,
   certificate: string,
   options: RenewalOptions = {},
 ): Promise<Renewed> {
   const given = fields(options, RENEWAL, 'RenewalOptions');
   const attributes = present(given.attributes) ? list(given.attributes, 'attributes') : [];
-  const { json } = await runSteps(client, (arena, out, error) => {
+  const start = (arena: Arena, out: Pointer, error: Pointer) => {
     const c = arena
       .struct(ffi.kmip_agility_renewal)
       .set('certificate', arena.text(text(certificate, 'certificate')));
@@ -157,7 +168,8 @@ export async function renewCertificate(
       lendBytes(wanted.encode(), c.get('attributes'), arena, 'attributes');
     }
     return lib().kmip_agility_renewal_start(c.address, client.version, out, error);
-  });
+  };
+  const { json } = await runSteps(client, start, given.signal, true);
   const answer = JSON.parse(json!) as {
     created: CertificateJson;
     replaced: CertificateJson;

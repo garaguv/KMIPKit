@@ -1045,6 +1045,12 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         if value is not None:
             setattr(c, name, keep.text(value, f"Options.{name}"))
     if options.credentials:
+        if not _library.has_release("1.2.0"):
+            # It passes over what it does not know, and says nothing.
+            raise NotImplementedError(
+                "the kmipkit_c library is older than Options.credentials, and would send "
+                "every request without them: use kmipkit_c 1.4.0 or later"
+            )
         _convert.to_c_field(
             c, "credentials", "items", options.credentials, keep, what="Options.credentials"
         )
@@ -1342,7 +1348,9 @@ class Client(_Changeable, Operations):
     def tls_details(self) -> TlsDetails | None:
         """What TLS agreed on for the connection this client has open: the
         version, the cipher suite and the key exchange group. Over HTTPS,
-        those of the last connection opened. None when no connection is open
+        those of the last connection opened; with a connection for each
+        request, those of the last one closed after its request. None when
+        no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
             return _tls_details(lambda detail: _lib().kmip_client_copy_tls_detail(handle, detail))

@@ -622,8 +622,8 @@ static void test_key_lifecycle(void)
     later.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     kmip_attributes *checked = kmip_attributes_new();
     kmip_attributes *raw = kmip_attributes_new();
-    CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_ROTATE_NAME, "next")));
-    CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_ROTATE_NAME, "next")));
+    CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
+    CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
     CHECK(!kmip_attributes_add_raw(raw, NULL));
     CHECK(kmip_attributes_count(raw) == 1);
     later.attributes = checked;
@@ -633,6 +633,13 @@ static void test_key_lifecycle(void)
     error = NULL;
     later.attributes = raw;
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
+    /* A Rotate Name, like a Name, is read in the form it is written in: the
+     * text of KMIP 3.0 is sent as this connection writes it. */
+    kmip_attributes *as_text = kmip_attributes_new();
+    CHECK(kmip_attributes_add_item(as_text, kmip_item_text(KMIP_TAG_ROTATE_NAME, "next")));
+    later.attributes = as_text;
+    OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
+    kmip_attributes_free(as_text);
     kmip_attributes_free(checked);
     kmip_attributes_free(raw);
 
@@ -2835,10 +2842,19 @@ static void test_async_pool_changes(void)
     /* What is not a credential is refused before anything is opened. */
     kmip_item *other = kmip_item_text(KMIP_TAG_USERNAME, "eva");
     given[0] = other;
-    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
+    kmip_error *not_one = NULL;
+    CHECK(kmip_pool_new(&with, 2, &lends, &not_one) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* With the tag it has and the one it should have, as values. */
+    const kmip_error_values *wrong = kmip_error_get_values(not_one);
+    CHECK(wrong != NULL && wrong->expected_tag == KMIP_TAG_CREDENTIAL);
+    CHECK(wrong != NULL && wrong->tag == KMIP_TAG_USERNAME);
+    kmip_error_free(not_one);
     given[0] = NULL;
     REFUSED(kmip_pool_new(&with, 2, &lends, &error));
     kmip_item_free(other);
+    /* A list that counts one and points to none is not an empty list. */
+    with.credentials.items = NULL;
+    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
 
     /* No function: nobody is told. */
     OK(kmip_async_pool_set_trace(pool, NULL, NULL, &error));
@@ -4072,6 +4088,10 @@ static void test_profile_detect_and_load(void)
     /* A version the file does not have. */
     CHECK(kmip_profile_load_file(env("KMIP_TEST_PROFILE_FILE"), "9.9.9", &again, &error) ==
           KMIP_STATUS_INVALID_ARGUMENT);
+    /* Those it has are in the values, as when one is looked for. */
+    values = kmip_error_get_values(error);
+    CHECK(values != NULL && values->product_versions.count > 0);
+    CHECK(values != NULL && strcmp(values->product_version, "9.9.9") == 0);
     kmip_error_free(error);
 }
 

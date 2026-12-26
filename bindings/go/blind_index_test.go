@@ -95,6 +95,14 @@ func TestBlindIndexWhatIsNotAKeyDoesNotOpenAndAClosedOneSaysSo(t *testing.T) {
 	if _, err := index.Fingerprint(nil); err == nil {
 		t.Fatal("a closed index answered")
 	}
+	// A copy is the same index: closed with it.
+	again := openIndex(t, envelope, client, newIndexKey(t, envelope, client), "t.c")
+	if err := copied(again).Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := again.Fingerprint(nil); err == nil {
+		t.Fatal("its copy was closed, and the index answered")
+	}
 }
 
 func TestSqlfieldARowIsFoundByItsFingerprint(t *testing.T) {

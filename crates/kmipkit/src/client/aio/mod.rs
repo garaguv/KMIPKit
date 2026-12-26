@@ -38,6 +38,9 @@ pub struct Client {
     /// `None` after the connection failed, until the next request opens
     /// another: only for a client that knows how (`connector`).
     transport: Option<Box<dyn AsyncTransport>>,
+    /// What TLS agreed on for the last connection closed after its request
+    /// ([`Connection::PerRequest`]).
+    closed_tls: Option<crate::transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
     /// Everything that is not the connection: the same as the synchronous
@@ -51,6 +54,13 @@ impl Client {
         if let Some(mut transport) = self.transport.take() {
             transport.close().await;
         }
+    }
+
+    /// Closes the connection a request is done with
+    /// ([`Connection::PerRequest`]), keeping what TLS agreed on for it.
+    async fn close_after_request(&mut self) {
+        self.closed_tls = self.tls_details();
+        self.close().await;
     }
 
     /// Speaks `version` from now on, also over a connection opened later.
@@ -93,6 +103,7 @@ impl Client {
         core.encoding = transport.encoding();
         Client {
             transport: Some(Box::new(transport)),
+            closed_tls: None,
             connector: None,
             core,
         }
@@ -228,7 +239,10 @@ impl Client {
     /// [`Client::tls_details`](crate::Client::tls_details) is for the
     /// synchronous client.
     pub fn tls_details(&self) -> Option<crate::transport::tls::TlsDetails> {
-        self.transport.as_ref()?.tls_details()
+        match &self.transport {
+            Some(transport) => transport.tls_details(),
+            None => self.closed_tls.clone(),
+        }
     }
 
     /// Starts a batch: several requests sent in one message and performed
@@ -410,9 +424,8 @@ impl Client {
                     // closes.
                     let mut ttlv = Zeroizing::new(ttlv);
                     let mut text = text.map(|(encoding, text)| (encoding, Zeroizing::new(text)));
-                    // Dropping the transport closes the connection.
                     if self.core.connection == Connection::PerRequest && self.connector.is_some() {
-                        self.close().await;
+                        self.close_after_request().await;
                     }
                     return Ok(Received {
                         ttlv: take(&mut ttlv),
@@ -630,7 +643,7 @@ impl ClientBuilder {
         client.core.configure(&mut self);
         self.log_connected(&client.core);
         if self.connection == Connection::PerRequest {
-            client.close().await;
+            client.close_after_request().await;
         }
         client.connector = Some(Box::new(self));
         Ok(client)

@@ -115,6 +115,10 @@ public sealed class Policy : NativeObject
     /// </summary>
     public unsafe Recipe? Recipe(string name)
     {
+        ArgumentNullException.ThrowIfNull(name);
+        // Before the answer that needs neither: a disposed policy and an older library say so for every name.
+        SafeHandle policy = Handle;
+        AgilityNative.RequireFrom130("kmip_agility_policy_recipe");
         if (!Recipes.Contains(name))
         {
             return null;
@@ -126,9 +130,13 @@ public sealed class Policy : NativeObject
         {
             AgilityException.Check(
                 AgilityNative.kmip_agility_policy_recipe(
-                    Handle, arena.Required(name), (nint)(&made), out ulong seconds, out nint error),
+                    policy, arena.Required(name), (nint)(&made), out ulong seconds, out nint error),
                 error);
-            return new Recipe(name, Guard.Read(made), seconds == 0 ? null : TimeSpan.FromSeconds(seconds));
+            // More than a TimeSpan holds (some 29 000 years) is the longest one.
+            TimeSpan? every = seconds == 0 ? null
+                : seconds >= (ulong)TimeSpan.MaxValue.TotalSeconds ? TimeSpan.MaxValue
+                : TimeSpan.FromSeconds(seconds);
+            return new Recipe(name, Guard.Read(made), every);
         }
         finally
         {
@@ -147,6 +155,7 @@ public sealed class Policy : NativeObject
     public Policy Under(Policy floor)
     {
         ArgumentNullException.ThrowIfNull(floor);
+        AgilityNative.RequireFrom130("kmip_agility_policy_under");
         AgilityException.Check(
             AgilityNative.kmip_agility_policy_under(Handle, floor.Handle, out nint made, out nint error), error);
         return new Policy(made);
@@ -242,6 +251,7 @@ public sealed class SigningKey : NativeObject
     /// </exception>
     public string SignWith(string text, string? digest)
     {
+        AgilityNative.RequireFrom130("kmip_agility_signing_key_sign_with");
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_signing_key_sign_with(

@@ -28,7 +28,8 @@ impl From<Problem> for Failure {
 /// A setting and where it came from: `flag`, `variable` or `file`.
 pub struct Settings {
     found: BTreeMap<&'static str, (String, &'static str)>,
-    insecure: bool,
+    /// Where "insecure" came from, if it was asked for.
+    insecure: Option<&'static str>,
     /// Whether they are those of `--to-server`.
     target: bool,
     /// The configuration file read, and the server of it.
@@ -69,9 +70,9 @@ impl Settings {
             .collect();
         Ok(Settings {
             found,
-            insecure: settings
-                .get("insecure")
-                .is_some_and(|value| value == "true"),
+            insecure: (settings.get("insecure"))
+                .is_some_and(|value| value == "true")
+                .then_some("file"),
             file: Some((path, name.to_string())),
             target: true,
         })
@@ -148,10 +149,8 @@ impl Settings {
                 found.insert(*name, value);
             }
         }
-        let insecure = args.on("insecure")
-            || file_settings
-                .get("insecure")
-                .is_some_and(|value| value == "true");
+        let in_file = (file_settings.get("insecure")).is_some_and(|value| value == "true");
+        let insecure = (args.on("insecure").then_some("flag")).or(in_file.then_some("file"));
         Ok(Settings {
             found,
             insecure,
@@ -178,8 +177,8 @@ impl Settings {
             json.insert((*name).into(), json!({"value": value, "from": from}));
             text.push_str(&format!("{name}: {value} ({from})\n"));
         }
-        if self.insecure {
-            json.insert("insecure".into(), json!({"value": "true", "from": "flag"}));
+        if let Some(from) = self.insecure {
+            json.insert("insecure".into(), json!({"value": "true", "from": from}));
             text.push_str("insecure: the server certificate is NOT verified\n");
         }
         (Value::Object(json), text)
@@ -212,7 +211,7 @@ impl Settings {
                 "no server: give --host, KMIP_HOST, or a server of the configuration file (kmipkit config check)".into(),
             )
         })?;
-        let mut builder = server::builder(host, "--", self.insecure, false, |name| {
+        let mut builder = server::builder(host, "--", self.insecure.is_some(), false, |name| {
             self.get(name).map(str::to_string)
         })?;
         if let Some(username) = self.get("username") {

@@ -480,6 +480,15 @@ void the_same_over_an_asynchronous_pool() {
     auto nobody = on.guard.rotate_async(pool, "dek", "cpp-async-nobody");
     auto key = on.guard.key_async(pool, "cpp-async");
     fails(Status::NotFound, [&] { (void)nobody.get(); });
+    // What fails before anything is sent is in the future too: the function throws nothing.
+    auto unknown = on.guard.create_key_async(pool, "no-such-recipe", "cpp-async-none");
+    bool refused = false;
+    try {
+        (void)unknown.get();
+    } catch (const AgilityError&) {
+        refused = true;
+    }
+    KMIP_CHECK(refused);
     KMIP_CHECK_EQ(key.get(), rotated.created.unique_identifier);
     pool.close();
     bool closed = false;

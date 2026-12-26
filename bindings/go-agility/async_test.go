@@ -1,3 +1,5 @@
+//go:build !kmipkit_no_async
+
 package agility_test
 
 // The same tasks over an asynchronous pool: what they give, and that a

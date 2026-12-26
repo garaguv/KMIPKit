@@ -118,11 +118,11 @@ class ClientTest {
             // An attribute of a later version is refused by the library,
             // unless it is given to be sent as it is.
             CreateRequest later = new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
-                .attributes(new Attributes().addItem(Item.text(Tag.ROTATE_NAME, "next")));
+                .attributes(new Attributes().addItem(Item.text(Tag.CERTIFICATE_SUBJECT_DN, "x")));
             assertEquals(ErrorKind.INVALID_REQUEST,
                 assertThrows(KmipException.class, () -> client.validateRequest(later)).kind());
             client.validateRequest(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
-                .attributes(new Attributes().addRaw(Item.text(Tag.ROTATE_NAME, "next"))));
+                .attributes(new Attributes().addRaw(Item.text(Tag.CERTIFICATE_SUBJECT_DN, "x"))));
 
             // A value of a later version is refused unless the call says to
             // send the numbers as given.

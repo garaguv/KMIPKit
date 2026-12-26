@@ -17,6 +17,27 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- A function that a call of an `Envelope` calls (a stream it reads or writes, the
+  trace of the client) can use that envelope, and changing its settings from there
+  fails with `InvalidOperationException`, as the documentation says. Both failed
+  with `LockRecursionException`.
+- `KmipRsa.TryDecrypt` erases the copy of the plaintext it makes. It was the one of
+  `RSA`, which leaves that copy in memory.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `SetTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.TlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `null`, because no connection is open
+  between requests.
 - `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
   `NotSupportedException`, which says the release that has them, as everything else that
   came later: it was `EntryPointNotFoundException`.

@@ -300,23 +300,47 @@ impl<T> kmip_list<T> {
         count: 0,
     };
 
+    /// `values` where they are, which must outlive the use of the result.
+    /// No values are a null pointer: Rust's own pointer for an empty slice is
+    /// an address nothing lives at (see [`kmip_bytes::EMPTY`]).
+    pub(crate) fn of(values: &[T]) -> kmip_list<T> {
+        if values.is_empty() {
+            return kmip_list::NONE;
+        }
+        kmip_list {
+            items: values.as_ptr(),
+            count: values.len(),
+        }
+    }
+
     /// Whether the pointer is null.
     pub(crate) fn is_none(&self) -> bool {
         self.items.is_null()
     }
 
-    /// The values.
+    /// The values. A list that counts some and points to none is a mistake
+    /// of the caller, not an empty list: what it meant to give would be
+    /// left out without a word.
     ///
     /// # Safety
     /// `items` is null or points to `count` values.
-    pub(crate) unsafe fn values(&self) -> &[T] {
-        if self.items.is_null() || self.count == 0 {
-            &[]
-        } else {
-            // SAFETY: the caller's promise.
-            unsafe { std::slice::from_raw_parts(self.items, self.count) }
+    pub(crate) unsafe fn values(&self) -> Result<&[T], Failure> {
+        if self.count == 0 {
+            return Ok(&[]);
         }
+        if self.items.is_null() {
+            return Err(no_items(self.count));
+        }
+        // SAFETY: the caller's promise.
+        Ok(unsafe { std::slice::from_raw_parts(self.items, self.count) })
     }
+}
+
+/// The failure of a list of the caller with a count and a null pointer.
+fn no_items(count: usize) -> Failure {
+    Failure::argument(format!(
+        "the list says it has {count} items and its pointer is null"
+    ))
 }
 
 /// What a result of the library points into: everything it allocated to
@@ -444,8 +468,11 @@ pub(crate) unsafe fn write_sized<T>(pointer: *mut T, value: &T) -> Result<(), Fa
 /// `list.items` is null or points to `list.count` elements of the
 /// program's own size, each starting with its size.
 pub(crate) unsafe fn sized_values<T>(list: &kmip_list<T>) -> Result<Vec<T>, Failure> {
-    if list.items.is_null() || list.count == 0 {
+    if list.count == 0 {
         return Ok(Vec::new());
+    }
+    if list.items.is_null() {
+        return Err(no_items(list.count));
     }
     // SAFETY: the first field of every element is a `usize`.
     let stride = unsafe { list.items.cast::<usize>().read_unaligned() };
@@ -598,6 +625,33 @@ mod tests {
         later[0] = usize::MAX;
         let why = format!("{:?}", read(&later).err());
         assert!(why.contains("_INIT"), "{why}");
+    }
+
+    #[test]
+    fn a_list_with_a_count_and_no_items_is_refused() {
+        let nothing = kmip_list::<u32> {
+            items: ptr::null(),
+            count: 2,
+        };
+        // SAFETY (each): null, or as many as the count says.
+        let why = format!("{:?}", unsafe { nothing.values() }.err());
+        assert!(why.contains("its pointer is null"), "{why}");
+        let why = format!("{:?}", unsafe { sized_values(&nothing) }.err());
+        assert!(why.contains("its pointer is null"), "{why}");
+        // No items at all, with a pointer or without, is an empty list.
+        assert!(
+            unsafe { kmip_list::<u32>::NONE.values() }
+                .unwrap()
+                .is_empty()
+        );
+        let empty = kmip_list {
+            items: &7,
+            count: 0,
+        };
+        assert!(unsafe { empty.values() }.unwrap().is_empty());
+        let two = kmip_list::of(&[7, 8]);
+        assert_eq!(unsafe { two.values() }.unwrap(), [7, 8]);
+        assert!(kmip_list::<u32>::of(&[]).is_none());
     }
 
     #[test]

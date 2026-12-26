@@ -70,6 +70,11 @@ public sealed class KmipHealthCheck(Pool pool) : IHealthCheck
                     return string.Join(", ", (client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions ?? [])
                         .Select(version => version.ProtocolVersionValue()));
                 });
+                // A check nobody waits for any more may fail: its error is looked at, and not left for the collector.
+                _ = running.ContinueWith(
+                    static failed => _ = failed.Exception, CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
             }
             return running;
         }

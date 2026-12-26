@@ -105,7 +105,7 @@ struct EnvelopeState {
 };
 } // namespace detail
 
-Envelope::Envelope(std::string_view key) : state_(std::make_unique<detail::EnvelopeState>()) {
+Envelope::Envelope(std::string_view key) : state_(std::make_shared<detail::EnvelopeState>()) {
     auto make = KMIPKIT_C(kmip_envelope_new);
     detail::Arena arena;
     kmip_error* error = nullptr;
@@ -117,14 +117,14 @@ Envelope& Envelope::operator=(Envelope&& other) noexcept = default;
 Envelope::~Envelope() noexcept = default;
 
 namespace {
-detail::EnvelopeState& live(const std::unique_ptr<detail::EnvelopeState>& state) {
+std::shared_ptr<detail::EnvelopeState> live(const std::shared_ptr<detail::EnvelopeState>& state) {
     if (!state) {
         throw LibraryError(ErrorKind::InvalidArgument, "the envelope was moved from");
     }
-    return *state;
+    return state;
 }
 
-kmip_envelope* open_handle(const std::unique_ptr<detail::EnvelopeState>& state) {
+kmip_envelope* open_handle(const std::shared_ptr<detail::EnvelopeState>& state) {
     if (!state || state->handle == nullptr) {
         throw LibraryError(ErrorKind::InvalidArgument, "the envelope was moved from");
     }
@@ -135,14 +135,16 @@ kmip_envelope* open_handle(const std::unique_ptr<detail::EnvelopeState>& state) 
 /// could wait for a setting that waits for the call.
 class Sharing {
 public:
-    explicit Sharing(detail::EnvelopeState& state) {
-        if (!detail::Inside::of(&state)) {
-            lock_ = std::shared_lock(state.mutex);
+    explicit Sharing(std::shared_ptr<detail::EnvelopeState> state) : state_(std::move(state)) {
+        if (!detail::Inside::of(state_.get())) {
+            lock_ = std::shared_lock(state_->mutex);
         }
-        inside_.emplace(&state);
+        inside_.emplace(state_.get());
     }
 
 private:
+    /// Kept until the call ends: a function it calls may destroy the envelope, or give it another.
+    std::shared_ptr<detail::EnvelopeState> state_;
     std::shared_lock<std::shared_mutex> lock_;
     std::optional<detail::Inside> inside_;
 };
@@ -158,7 +160,7 @@ std::unique_lock<std::shared_mutex> alone(detail::EnvelopeState& state) {
 
 Envelope& Envelope::accept(std::string_view key) {
     auto function = KMIPKIT_C(kmip_envelope_accept);
-    const auto lock = alone(live(state_));
+    const auto lock = alone(*live(state_));
     detail::Arena arena;
     kmip_error* error = nullptr;
     check(function(open_handle(state_), arena.c_str(key), &error), &error);
@@ -167,7 +169,7 @@ Envelope& Envelope::accept(std::string_view key) {
 
 Envelope& Envelope::accept_any_key() {
     auto function = KMIPKIT_C(kmip_envelope_accept_any_key);
-    const auto lock = alone(live(state_));
+    const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), &error), &error);
     return *this;
@@ -175,7 +177,7 @@ Envelope& Envelope::accept_any_key() {
 
 Envelope& Envelope::segment_size(std::uint32_t bytes) {
     auto function = KMIPKIT_C(kmip_envelope_set_segment_size);
-    const auto lock = alone(live(state_));
+    const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), bytes, &error), &error);
     return *this;
@@ -183,7 +185,7 @@ Envelope& Envelope::segment_size(std::uint32_t bytes) {
 
 Envelope& Envelope::reuse_data_key(std::uint64_t messages, std::chrono::milliseconds time) {
     auto function = KMIPKIT_C(kmip_envelope_set_reuse_data_key);
-    const auto lock = alone(live(state_));
+    const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
     const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
     check(function(open_handle(state_), messages, ms, &error), &error);
@@ -192,7 +194,7 @@ Envelope& Envelope::reuse_data_key(std::uint64_t messages, std::chrono::millisec
 
 Envelope& Envelope::reuse_data_key_bytes(std::uint64_t bytes) {
     auto function = KMIPKIT_C(kmip_envelope_set_reuse_data_key_bytes);
-    const auto lock = alone(live(state_));
+    const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), bytes, &error), &error);
     return *this;
@@ -200,7 +202,7 @@ Envelope& Envelope::reuse_data_key_bytes(std::uint64_t bytes) {
 
 Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::milliseconds time) {
     auto function = KMIPKIT_C(kmip_envelope_set_cache_data_keys);
-    const auto lock = alone(live(state_));
+    const auto lock = alone(*live(state_));
     kmip_error* error = nullptr;
     const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
     check(function(open_handle(state_), entries, ms, &error), &error);

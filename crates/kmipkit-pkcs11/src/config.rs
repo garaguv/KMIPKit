@@ -66,6 +66,12 @@ fn load() -> Result<Vec<Server>, String> {
     if servers.is_empty() {
         return Err(at("it has no servers".into()));
     }
+    // To go on with another would be to use the keys of another KMS.
+    if let Some(name) = (default.as_ref()).filter(|name| !servers.contains_key(*name)) {
+        return Err(at(format!(
+            "default names {name}, which is not a server of it"
+        )));
+    }
     let mut all = Vec::new();
     for (name, settings) in &servers {
         let one = one(name, settings).map_err(|why| at(format!("server {name}: {why}")))?;

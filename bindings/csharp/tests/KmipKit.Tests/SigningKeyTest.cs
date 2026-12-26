@@ -232,6 +232,12 @@ public sealed class SigningKeyTest : IDisposable
         foreach (RSAEncryptionPadding padding in new[] { RSAEncryptionPadding.OaepSHA1, RSAEncryptionPadding.OaepSHA256 })
         {
             Assert.Equal(secret, key.Decrypt(key.Encrypt(secret, padding), padding));
+            // Into what the caller gives, if it fits.
+            byte[] sealedSecret = key.Encrypt(secret, padding), into = new byte[secret.Length];
+            Assert.True(key.TryDecrypt(sealedSecret, into, padding, out int written));
+            Assert.Equal(secret, into[..written]);
+            Assert.False(key.TryDecrypt(sealedSecret, new byte[secret.Length - 1], padding, out written));
+            Assert.Equal(0, written);
         }
         // The message the plaintext came in is not left behind.
         using (Client client = _pool.Get())

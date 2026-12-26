@@ -521,12 +521,47 @@ export function errorFrom(status: number, handle: Pointer | null, cause?: unknow
 
 /** A copy of what the error knows as values; null with a library older than the function: an error is
  * made with any. */
+/** The values of a wait for a connection that the pool gave up, as the library gives them. */
+export function waitedValues(waitedMs: number): ErrorValues {
+  return {
+    requestedIdentifier: null,
+    answeredIdentifier: null,
+    unreadableAttributes: [],
+    serverVersions: [],
+    waitedMs,
+    itemName: null,
+    kmipVersion: null,
+    product: null,
+    productVersion: null,
+    productVersions: [],
+    tag: null,
+    parentTag: null,
+    expectedTag: null,
+    expectedType: null,
+    foundType: null,
+    ttlvProblem: null,
+    ttlvValue: 0n,
+    ttlvOffset: null,
+    itemPath: null,
+    problem: null,
+    step: null,
+    profileFile: null,
+    profileLine: 0,
+    profileColumn: 0,
+    profileKey: null,
+  };
+}
+
 function readValues(handle: Pointer): ErrorValues | null {
   const at = library().has('1.4.0') ? lib().kmip_error_get_values(handle) : null;
   if (at === null) return null;
   const c = readSized(ffi.kmip_error_values, at);
   const waited = Number(c.get('waited_ms'));
   const offset = Number(c.get('ttlv_offset'));
+  const problem: number = c.get('ttlv_problem');
+  // Zero is a value when it is what is wrong, and no value otherwise.
+  const said = (value: number, wrong: number): number | null =>
+    value !== 0 || problem === wrong ? value : null;
   return {
     requestedIdentifier: readText(c.get('requested_identifier')),
     answeredIdentifier: readText(c.get('answered_identifier')),
@@ -538,12 +573,12 @@ function readValues(handle: Pointer): ErrorValues | null {
     product: readText(c.get('product')),
     productVersion: readText(c.get('product_version')),
     productVersions: readTexts(c.get('product_versions')),
-    tag: c.get('tag') || null,
+    tag: said(c.get('tag'), constants.TtlvProblem.INVALID_TAG),
     parentTag: c.get('parent_tag') || null,
     expectedTag: c.get('expected_tag') || null,
     expectedType: c.get('expected_type') || null,
-    foundType: c.get('found_type') || null,
-    ttlvProblem: c.get('ttlv_problem') || null,
+    foundType: said(c.get('found_type'), constants.TtlvProblem.UNKNOWN_ITEM_TYPE),
+    ttlvProblem: problem || null,
     ttlvValue: c.get('ttlv_value'),
     ttlvOffset: offset < 0 ? null : offset,
     itemPath: readText(c.get('item_path')),

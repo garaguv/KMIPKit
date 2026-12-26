@@ -136,6 +136,26 @@ struct Later {
     }
 };
 
+/// A future that fails with `why`, of the type `like` points to.
+template <typename Result>
+std::future<Result> failed(const std::future<Result>* /*like*/, std::exception_ptr why) {
+    std::promise<Result> promise;
+    promise.set_exception(std::move(why));
+    return promise.get_future();
+}
+
+/// The future `start` returns. What it throws before it has one (a closed guard or pool, a recipe
+/// the policies do not have, a time that cannot be) fails a future too: an asynchronous function
+/// throws nothing itself.
+template <typename Start>
+auto later(const Start& start) -> decltype(start()) {
+    try {
+        return start();
+    } catch (...) {
+        return failed(static_cast<decltype(start())*>(nullptr), std::current_exception());
+    }
+}
+
 /// The request of `step`, typed. A field this package does not know is an error: without it the
 /// request would ask for something else.
 AnyRequest request_of(const kmip_agility_step& step);

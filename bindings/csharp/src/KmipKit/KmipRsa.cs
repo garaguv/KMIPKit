@@ -159,6 +159,28 @@ public sealed class KmipRsa : RSA
             .WithData(data)));
     }
 
+    /// <summary>As Decrypt, into <paramref name="destination"/>: the copy made on the way is erased.</summary>
+    public override bool TryDecrypt(ReadOnlySpan<byte> data, Span<byte> destination, RSAEncryptionPadding padding,
+        out int bytesWritten)
+    {
+        byte[] plaintext = Decrypt(data.ToArray(), padding);
+        try
+        {
+            bytesWritten = 0;
+            if (plaintext.Length > destination.Length)
+            {
+                return false;
+            }
+            plaintext.CopyTo(destination);
+            bytesWritten = plaintext.Length;
+            return true;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plaintext);
+        }
+    }
+
     /// <summary>The plaintext of an answer, whose message as it arrived has it too and is erased: the program never
     /// sees it.</summary>
     internal static byte[] PlaintextOf(DecryptResponse response)

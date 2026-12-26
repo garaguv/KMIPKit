@@ -44,6 +44,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `Certificates.renew` with a server that writes the link between a certificate and its key on
+  the key only: when that key could not be read (a connection that drops), the new
+  certificate was said not to be of the key asked for, as if it were of another. It is
+  now said that the key could not be read, and the renewal goes on when asked again.
+- `InventoryCertificate.error()` of a certificate read again when its renewal ends is of what
+  was read last: a *State* that could not be read and now is, is no longer told, and a
+  value that is not an X.509 certificate is told also when the *State* cannot be read.
+  A certificate OpenSSL reads only in part is told with nothing of what it says.
 - A certificate whose *State* the server gives and cannot be read is not renewed:
   it may be *Compromised*, and it was renewed with the same key. The error is
   an `AgilityException`, `NOT_KNOWN`. Such a *State*, also of the certificate that replaces

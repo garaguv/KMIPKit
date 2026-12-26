@@ -537,6 +537,21 @@ fn a_key_whose_state_cannot_be_read_does_nothing() {
         code(session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256])),
         RvError::KeyFunctionNotPermitted
     );
+
+    // Nor is a Cryptographic Usage Mask that cannot be read: a verification is
+    // made here, and the KMS would not be asked.
+    world.garbled.server.state.lock().unwrap().garbles = vec![Tag::CryptographicUsageMask];
+    let session = world.session("garbled");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "garbled");
+    let read = session.get_attributes(public, &[AttributeType::Verify]);
+    assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
+    assert_eq!(
+        code(session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256])),
+        RvError::KeyFunctionNotPermitted
+    );
+    let private = find(&session, ObjectClass::PRIVATE_KEY, "garbled");
+    let read = session.get_attributes(private, &[AttributeType::Sign]);
+    assert_eq!(read.unwrap(), [Attribute::Sign(false)]);
 }
 
 #[test]

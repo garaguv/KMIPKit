@@ -384,7 +384,17 @@ public sealed unsafe class Guard : NativeObject
         {
             return Task.FromCanceled<Created>(cancellationToken);
         }
-        return KeyRequest(recipe, name, pool.Version) switch
+        KeyRequest request;
+        try
+        {
+            request = KeyRequest(recipe, name, pool.Version);
+        }
+        catch (AgilityException refused)
+        {
+            // As the other asynchronous functions: the task fails, and nothing is thrown here.
+            return Task.FromException<Created>(refused);
+        }
+        return request switch
         {
             KeyRequest.Key key => pool.SendAsync(key.Create)
                 .Then(one => new Created(Made(one.UniqueIdentifier), null)),
