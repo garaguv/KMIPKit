@@ -1157,5 +1157,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0071. Envelope suite 2: nonces made inside the cryptographic module, and a key derivation for symmetric keys](../decisions/0071-envelope-suite-2.md)
   - [0072. Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate](../decisions/0072-the-state-of-the-fips-module.md)
   - [0074. A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL](../decisions/0074-pkcs11-module-with-the-systems-openssl.md)
+  - [0076. The signature algorithms of TLS are a setting](../decisions/0076-signature-algorithms-of-tls.md)
+  - [0077. Whether the KMS's certificate was revoked: a list the program gives](../decisions/0077-revocation-of-the-servers-certificate.md)
   - [0078. One release for every package](../decisions/0078-one-release-for-every-package.md)
   - [0079. The connection of a store is asked for, each time](../decisions/0079-the-connection-of-a-store-is-asked-for.md)

@@ -390,6 +390,8 @@ class kmip_options(Structure):
         ("groups", c_char_p),
         ("credentials", kmip_item_list),
         ("header_fields", POINTER(kmip_header_fields)),
+        ("signature_algorithms", c_char_p),
+        ("crl_file", c_char_p),
     ]
 
 

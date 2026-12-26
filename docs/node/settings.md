@@ -42,6 +42,8 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |
 | `groups` | OpenSSL's | The key exchange groups to offer ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)) |
+| `signatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
+| `crlFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 
 ### The protocol
 

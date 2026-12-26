@@ -2769,6 +2769,31 @@ typedef struct kmip_options {
      * version. Null: none. It is copied.
      */
     const kmip_header_fields *header_fields;
+    /**
+     * The signature algorithms of the TLS handshake, in order of
+     * preference, by the names OpenSSL gives them:
+     * `"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"`. They are those the
+     * server may sign with, and those this client signs with if it has a
+     * certificate; TLS announces them for the signatures of the
+     * certificates too. Null: OpenSSL's list. `mldsa87` and its like need
+     * OpenSSL 3.5 or later; a name this OpenSSL does not have fails with
+     * `KMIP_STATUS_CONFIGURATION` when connecting, and the message says
+     * which.
+     */
+    const char *signature_algorithms;
+    /**
+     * A PEM file with the certificate revocation lists (CRL) that say
+     * whether the server's certificate, or one of its chain, was revoked:
+     * one of each authority of the chain, the root's included, one after
+     * another. Null: nothing is checked. With a file, a certificate that
+     * was revoked does not connect, and neither does one whose authority
+     * has no list in it, or one out of date or signed by somebody else. The file
+     * is read again for each connection that is opened; the library never
+     * downloads a list. A file that cannot be read fails with
+     * `KMIP_STATUS_CONFIGURATION` when connecting. With
+     * `insecure_skip_verification` nothing is checked.
+     */
+    const char *crl_file;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -6575,7 +6600,7 @@ typedef struct kmip_probe_options {
      * The server and how to reach it, as for `kmip_connect`: `host`, TLS
      * (`ca_*`, `certificate_*`, `key_*`, `pkcs12*`, `server_name`,
      * `insecure_skip_verification`, `cipher_*`, `groups`,
-     * `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
+     * `signature_algorithms`, `crl_file`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
      * `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
      * measure (none: every one the server answers in). The probe opens

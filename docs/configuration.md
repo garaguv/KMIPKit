@@ -142,6 +142,8 @@ it*: the library cannot know, so it does not assume it.
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
 | `TlsConfig::cipher_list` / `cipher_suites` | OpenSSL's | The TLS 1.2 cipher suites and the TLS 1.3 ones. | A policy names the suites allowed. |
 | `TlsConfig::groups` | OpenSSL's | The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on. | A policy requires a post-quantum key exchange ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
+| `TlsConfig::signature_algorithms` | OpenSSL's | The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on. | A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
+| `TlsConfig::crl_file` | nothing is checked | A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on. | You have to refuse a KMS whose certificate was revoked ([how to keep the file](tls-recipes.md#revoked-certificates)). |
 | `TlsConfig::ca_file`, `server_name`, `insecure_skip_verification` | the system's authorities; the host; verify | How the server's certificate is verified. | See [the first table](#server-address-and-client-identity). |
 
 How a version is agreed and what differs between them is in

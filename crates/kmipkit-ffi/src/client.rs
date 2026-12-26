@@ -460,6 +460,27 @@ pub struct kmip_options {
     /// Fields of the header of every request, but those that agree on the
     /// version. Null: none. It is copied.
     pub header_fields: *const kmip_header_fields,
+    /// The signature algorithms of the TLS handshake, in order of
+    /// preference, by the names OpenSSL gives them:
+    /// `"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"`. They are those the
+    /// server may sign with, and those this client signs with if it has a
+    /// certificate; TLS announces them for the signatures of the
+    /// certificates too. Null: OpenSSL's list. `mldsa87` and its like need
+    /// OpenSSL 3.5 or later; a name this OpenSSL does not have fails with
+    /// `KMIP_STATUS_CONFIGURATION` when connecting, and the message says
+    /// which.
+    pub signature_algorithms: *const c_char,
+    /// A PEM file with the certificate revocation lists (CRL) that say
+    /// whether the server's certificate, or one of its chain, was revoked:
+    /// one of each authority of the chain, the root's included, one after
+    /// another. Null: nothing is checked. With a file, a certificate that
+    /// was revoked does not connect, and neither does one whose authority
+    /// has no list in it, or one out of date or signed by somebody else. The file
+    /// is read again for each connection that is opened; the library never
+    /// downloads a list. A file that cannot be read fails with
+    /// `KMIP_STATUS_CONFIGURATION` when connecting. With
+    /// `insecure_skip_verification` nothing is checked.
+    pub crl_file: *const c_char,
 }
 
 /// KMIP 2.0.
@@ -1853,6 +1874,12 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     }
     if let Some(groups) = text(options.groups)? {
         tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = text(options.signature_algorithms)? {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(path) = text(options.crl_file)? {
+        tls = tls.crl_file(path);
     }
     tls = match options.minimum_tls_version {
         0 => tls,

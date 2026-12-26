@@ -348,7 +348,9 @@ final class Structs {
         ADDRESS.withName("request_hook_user"),
         ADDRESS.withName("groups"),
         Structs.KMIP_ITEM_LIST.withName("credentials"),
-        ADDRESS.withName("header_fields"));
+        ADDRESS.withName("header_fields"),
+        ADDRESS.withName("signature_algorithms"),
+        ADDRESS.withName("crl_file"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a

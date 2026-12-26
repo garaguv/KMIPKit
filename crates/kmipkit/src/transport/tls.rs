@@ -27,7 +27,7 @@ use std::fmt;
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::ops::Deref;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
@@ -35,10 +35,11 @@ use openssl::error::ErrorStack;
 use openssl::pkcs12::Pkcs12;
 use openssl::pkey::{PKey, Private};
 use openssl::ssl::{
-    HandshakeError, SslConnector, SslContextBuilder, SslMethod, SslRef, SslStream, SslVerifyMode,
-    SslVersion,
+    HandshakeError, SslConnector, SslContextBuilder, SslFiletype, SslMethod, SslRef, SslStream,
+    SslVerifyMode, SslVersion,
 };
-use openssl::x509::store::{X509Store, X509StoreBuilder};
+use openssl::x509::store::{X509Lookup, X509Store, X509StoreBuilder, X509StoreBuilderRef};
+use openssl::x509::verify::X509VerifyFlags;
 use openssl::x509::{X509, X509VerifyResult};
 use zeroize::Zeroizing;
 
@@ -140,6 +141,8 @@ pub struct TlsConfig {
     cipher_list: Option<String>,
     cipher_suites: Option<String>,
     groups: Option<String>,
+    signature_algorithms: Option<String>,
+    crl_file: Option<PathBuf>,
     timeout: Option<Duration>,
     /// `None` until set: opening the connection then takes `timeout`.
     connect_timeout: Option<Option<Duration>>,
@@ -189,6 +192,8 @@ impl TlsConfig {
             cipher_list: None,
             cipher_suites: None,
             groups: None,
+            signature_algorithms: None,
+            crl_file: None,
             timeout: Some(DEFAULT_TIMEOUT),
             connect_timeout: None,
             exchange_timeout: Some(DEFAULT_EXCHANGE_TIMEOUT),
@@ -330,6 +335,46 @@ impl TlsConfig {
     pub fn groups(mut self, groups: impl Into<String>) -> TlsConfig {
         self.context = None;
         self.groups = Some(groups.into());
+        self
+    }
+
+    /// The signature algorithms of the handshake, in order of preference,
+    /// separated by colons, by the names OpenSSL gives them (for example
+    /// `"ecdsa_secp384r1_sha384"`, `"rsa_pss_rsae_sha256"`, `"mldsa87"`).
+    /// They are those the server may sign with, and those this client signs
+    /// with if it has a certificate: a server or a client whose
+    /// certificate has a key of another kind does not connect. TLS
+    /// announces them for the signatures of the certificates too, so list
+    /// those of the whole chain. `mldsa87` and its like need OpenSSL 3.5 or
+    /// later. A name this OpenSSL does not have is an error when
+    /// connecting, which says which. The default is OpenSSL's list.
+    /// [`TlsDetails`] does not say which one was used.
+    pub fn signature_algorithms(mut self, algorithms: impl Into<String>) -> TlsConfig {
+        self.context = None;
+        self.signature_algorithms = Some(algorithms.into());
+        self
+    }
+
+    /// Checks that the certificate of the server, and every one of its
+    /// chain, was not revoked, against the certificate revocation lists
+    /// (CRL) of a PEM file. By default nothing is checked.
+    ///
+    /// The file has the list of every authority of the chain, the root's
+    /// included, one after another. A certificate that is in a list does not
+    /// connect, and neither does one whose authority has no list in the file, or
+    /// has one whose *Next Update* has passed or that the authority did not sign.
+    ///
+    /// The file is read again for each connection that is opened, so a new
+    /// list is used from the next one on. A connection already open is not
+    /// checked again. The library never downloads a list: the program, or
+    /// a task beside it, replaces the file (writing another and renaming
+    /// it, so that no half of one is read).
+    ///
+    /// With [`insecure_skip_verification`](TlsConfig::insecure_skip_verification)
+    /// nothing is checked, and this neither.
+    pub fn crl_file(mut self, path: impl Into<PathBuf>) -> TlsConfig {
+        self.context = None;
+        self.crl_file = Some(path.into());
         self
     }
 
@@ -506,8 +551,12 @@ impl TlsConfig {
     /// connection opened again, one per request, or one of a pool does not
     /// read the system's authorities and the files again (milliseconds
     /// each time). A setting that changes the context ends the sharing.
+    ///
+    /// With [`crl_file`](TlsConfig::crl_file) nothing is shared: a list is
+    /// replaced many times in the life of a pool.
+    // shortcut: every file is read for each connection then, compare the date of the list if somebody measures that it costs.
     pub(crate) fn sharing_its_context(mut self) -> TlsConfig {
-        self.context = Some(Arc::default());
+        self.context = self.crl_file.is_none().then(Arc::default);
         self
     }
 
@@ -550,9 +599,15 @@ impl TlsConfig {
                 "the key exchange groups are not ones this OpenSSL has",
             ))?;
         }
+        if let Some(algorithms) = &self.signature_algorithms {
+            signature_algorithms(&mut builder, algorithms)?;
+        }
         if !self.authorities.is_empty() {
             // Replace the system's authorities, which the builder starts with.
             builder.set_cert_store(trust_store(&self.authorities)?);
+        }
+        if let Some(path) = &self.crl_file {
+            check_revocation(builder.cert_store_mut(), path)?;
         }
         if let Some(identity) = &self.identity {
             identity.apply(
@@ -599,6 +654,40 @@ pub(super) fn minimum_version_and_ciphers(
         ))?;
     }
     Ok(())
+}
+
+/// Sets the signature algorithms of a context. OpenSSL does not say which name
+/// it refused, so each is tried alone.
+fn signature_algorithms(builder: &mut SslContextBuilder, algorithms: &str) -> Result<(), Error> {
+    let Err(error) = builder.set_sigalgs_list(algorithms) else {
+        return Ok(());
+    };
+    let refused = algorithms
+        .split(':')
+        .find(|name| builder.set_sigalgs_list(name).is_err())
+        .unwrap_or(algorithms);
+    let what = format!("the signature algorithm \"{refused}\" is not one this OpenSSL has");
+    Err(invalid(&what)(error))
+}
+
+/// Has every certificate of a chain checked against the lists in a file.
+fn check_revocation(store: &mut X509StoreBuilderRef, path: &Path) -> Result<(), Error> {
+    // OpenSSL's own words do not say which file, and the crate stops the
+    // program if the path is not text or has a zero in it.
+    std::fs::File::open(path).map_err(|e| Error::Configuration(unreadable_file(path, &e)))?;
+    let what = format!("cannot use the revocation lists of {}", path.display());
+    if path.to_str().is_none() {
+        return Err(Error::Configuration(format!(
+            "{what}: the path is not UTF-8"
+        )));
+    }
+    let set = |store: &mut X509StoreBuilderRef| {
+        store
+            .add_lookup(X509Lookup::file())?
+            .load_crl_file(path, SslFiletype::PEM)?;
+        store.set_flags(X509VerifyFlags::CRL_CHECK | X509VerifyFlags::CRL_CHECK_ALL)
+    };
+    set(store).map_err(invalid(&what))
 }
 
 /// Maps an OpenSSL error to a configuration error that says what was being
@@ -996,6 +1085,8 @@ impl fmt::Debug for TlsConfig {
             .field("cipher_list", &self.cipher_list)
             .field("cipher_suites", &self.cipher_suites)
             .field("groups", &self.groups)
+            .field("signature_algorithms", &self.signature_algorithms)
+            .field("crl_file", &self.crl_file)
             .field("timeout", &self.timeout)
             .field("connect_timeout", &self.time_to_connect())
             .field("exchange_timeout", &self.exchange_timeout)

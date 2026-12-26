@@ -94,16 +94,16 @@ let client = Client::builder("kms.example.com").tls(tls).connect()?;
 
 ### Their names in each language
 
-| Language | Oldest TLS | Suites of TLS 1.3 | Suites of TLS 1.2 | Groups |
-|---|---|---|---|---|
-| [Rust](rust/settings.md) | `minimum_version` | `cipher_suites` | `cipher_list` | `groups` |
-| [C](c/connecting.md) | `minimum_tls_version` | `cipher_suites` | `cipher_list` | `groups` |
-| [Java](java/settings.md) | `minimumTlsVersion` | `cipherSuites` | `cipherList` | `groups` |
-| [C#](csharp/settings.md) | `MinimumTlsVersion` | `CipherSuites` | `CipherList` | `Groups` |
-| [C++](cpp/settings.md) | `minimum_tls_version` | `cipher_suites` | `cipher_list` | `groups` |
-| [Python](python/settings.md) | `minimum_tls_version` | `cipher_suites` | `cipher_list` | `groups` |
-| [Go](go/settings.md) | `MinimumTLSVersion` | `CipherSuites` | `CipherList` | `Groups` |
-| [Node.js](node/settings.md) | `minimumTlsVersion` | `cipherSuites` | `cipherList` | `groups` |
+| Language | Oldest TLS | Suites of TLS 1.3 | Suites of TLS 1.2 | Groups | Signature algorithms |
+|---|---|---|---|---|---|
+| [Rust](rust/settings.md) | `minimum_version` | `cipher_suites` | `cipher_list` | `groups` | `signature_algorithms` |
+| [C](c/connecting.md) | `minimum_tls_version` | `cipher_suites` | `cipher_list` | `groups` | `signature_algorithms` |
+| [Java](java/settings.md) | `minimumTlsVersion` | `cipherSuites` | `cipherList` | `groups` | `signatureAlgorithms` |
+| [C#](csharp/settings.md) | `MinimumTlsVersion` | `CipherSuites` | `CipherList` | `Groups` | `SignatureAlgorithms` |
+| [C++](cpp/settings.md) | `minimum_tls_version` | `cipher_suites` | `cipher_list` | `groups` | `signature_algorithms` |
+| [Python](python/settings.md) | `minimum_tls_version` | `cipher_suites` | `cipher_list` | `groups` | `signature_algorithms` |
+| [Go](go/settings.md) | `MinimumTLSVersion` | `CipherSuites` | `CipherList` | `Groups` | `SignatureAlgorithms` |
+| [Node.js](node/settings.md) | `minimumTlsVersion` | `cipherSuites` | `cipherList` | `groups` | `signatureAlgorithms` |
 
 After connecting, the TLS details of the client say the version, the suite
 and the group that were agreed on.

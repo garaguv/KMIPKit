@@ -432,6 +432,26 @@ type Options struct {
 	// does not have fails with StatusConfiguration when connecting.
 	// Client.TLSDetails says which one TLS agreed on.
 	Groups string
+	// SignatureAlgorithms are the signature algorithms of the TLS handshake,
+	// in order of preference, by the names OpenSSL gives them:
+	// "ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256". They are those the server
+	// may sign with, and those this client signs with if it has a
+	// certificate; TLS announces them for the signatures of the certificates
+	// too. "": OpenSSL's list. mldsa87 and its like need OpenSSL 3.5 or
+	// later; a name this OpenSSL does not have fails with
+	// StatusConfiguration when connecting, and the message says which. From
+	// 1.5.0 on; an older C library refuses them.
+	SignatureAlgorithms string
+	// CRLFile is a PEM file with the certificate revocation lists (CRL) that
+	// say whether the server's certificate, or one of its chain, was revoked:
+	// one of each authority of the chain, the root's included, one after
+	// another. "": nothing is checked. With a file, a certificate that was
+	// revoked does not connect, and neither does one whose authority has no list
+	// in it, or one out of date or signed by somebody else. The file is read
+	// again for each connection that is opened; the library never downloads a
+	// list. With InsecureSkipVerification nothing is checked. From 1.5.0 on;
+	// an older C library refuses it.
+	CRLFile string
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
 	MinimumTLSVersion TLSVersion
 	// MaximumTLSVersion is the newest TLS offered, to see whether a server
@@ -677,6 +697,18 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)
+	if (options.SignatureAlgorithms != "" || options.CRLFile != "") &&
+		C.kmipkit_go_connection_close_present() == 0 {
+		// It passes over what it does not know, and says nothing.
+		a.fail(&Error{
+			Kind: StatusConfiguration,
+			Message: libraryPrefix + "the C library is older than Options.SignatureAlgorithms and " +
+				"Options.CRLFile, and would ignore them: use kmipkit_c 1.5.0 or later",
+			NothingWasSent: true,
+		})
+	}
+	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
+	c.crl_file = a.cTextOrNil(options.CRLFile)
 	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
 	c.maximum_tls_version = C.uint32_t(options.MaximumTLSVersion)
 	c.https = C.bool(options.HTTPS)

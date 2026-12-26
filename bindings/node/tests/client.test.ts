@@ -1034,3 +1034,27 @@ test('a trace that throws is told in the words of every language', async () => {
   await one.discoverVersions();
   assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
 });
+
+test('the signatures accepted, and the revocation lists', async () => {
+  // The key of the server is on P-256.
+  const good = server.options({
+    signatureAlgorithms: 'ecdsa_secp256r1_sha256',
+    crlFile: server.file('ca.crl'),
+  });
+  await (await Client.connect(good)).close();
+  const pool = await AsyncPool.connect(good, 1);
+  assert.ok(pool.tlsDetails());
+  await pool.close();
+  for (const [changes, kind, says] of [
+    [{ signatureAlgorithms: 'rsa_pss_rsae_sha256' }, k.TlsError, 'handshake'],
+    [{ signatureAlgorithms: 'ed25519:NO-SUCH-NAME' }, k.ConfigurationError, 'NO-SUCH-NAME'],
+    [{ crlFile: server.file('revoked.crl') }, k.TlsError, 'certificate revoked'],
+    [{ crlFile: server.file('no-such.crl') }, k.ConfigurationError, 'no-such.crl'],
+  ] as const) {
+    await assert.rejects(Client.connect(server.options(changes)), (error: Error) => {
+      assert.ok(error instanceof kind, String(error));
+      assert.ok(error.message.includes(says), error.message);
+      return true;
+    });
+  }
+});

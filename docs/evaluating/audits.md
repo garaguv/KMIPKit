@@ -101,7 +101,7 @@ matters. What a reviewer usually wants to see:
 | Measure | What the library gives | What stays with you |
 |---|---|---|
 | op.exp.10, protection of cryptographic keys | The [ENS pack](../agility/packs/ens.md); keys that stay in the KMS | The KMS, and the procedures of the life of the keys |
-| mp.com.2, mp.com.3, protected communications | Mutual TLS; [suites and groups can be set](../tls-recipes.md) | The algorithms that CCN-STIC 807 authorises for your category: read the guide |
+| mp.com.2, mp.com.3, protected communications | Mutual TLS; [suites, groups and signatures can be set](../tls-recipes.md), and [revocation lists given](../tls-recipes.md#revoked-certificates) | The algorithms that CCN-STIC 807 authorises for your category: read the guide |
 | mp.si.2, encrypted media | [Envelope encryption](../envelope.md) of files | Which media; the category |
 | mp.info.3, electronic signature | [Signing with a key of the KMS](../platform-keys.md) | The certificate, the format, and whether the signature has to be qualified |
 | op.pl.5, certified components (categories MEDIA and ALTA) | **Nothing**: KMIPKit is not in the CPSTIC catalogue and has no certification | Whether your system needs one here, and which |

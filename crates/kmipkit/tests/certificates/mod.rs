@@ -3,7 +3,7 @@
 //! interface (`tls.rs`, `https.rs`).
 #![allow(dead_code)] // each test binary uses a different part
 
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use kmipkit::transport::tls::TlsConfig;
 use openssl::asn1::Asn1Time;
@@ -15,9 +15,10 @@ use openssl::pkey::{PKey, Private};
 use openssl::rsa::Rsa;
 use openssl::ssl::{SslAcceptor, SslAcceptorBuilder, SslMethod, SslVerifyMode, SslVersion};
 use openssl::x509::extension::{
-    AuthorityKeyIdentifier, BasicConstraints, SubjectAlternativeName, SubjectKeyIdentifier,
+    AuthorityKeyIdentifier, BasicConstraints, CrlNumber, SubjectAlternativeName,
+    SubjectKeyIdentifier,
 };
-use openssl::x509::{X509, X509NameBuilder};
+use openssl::x509::{X509, X509CrlBuilder, X509NameBuilder, X509RevokedBuilder};
 
 /// The passphrase of the encrypted keys of the tests.
 pub const KEY_PASSPHRASE: &str = "kmipkit test passphrase";
@@ -58,6 +59,36 @@ impl Identity {
                 KEY_PASSPHRASE.as_bytes(),
             )
             .unwrap()
+    }
+}
+
+impl Identity {
+    /// The revocation list of this authority, in PEM, with `revoked` in it. Its
+    /// *Next Update* is in so many days, or was if they are negative.
+    pub fn revocation_list(&self, revoked: &[&Identity], days: i64) -> Vec<u8> {
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let day = |days: i64| Asn1Time::from_unix(now.as_secs() as i64 + days * 86_400).unwrap();
+        let mut list = X509CrlBuilder::new().unwrap();
+        list.set_issuer_name(self.certificate.subject_name())
+            .unwrap();
+        list.set_last_update(&day(-7)).unwrap();
+        list.set_next_update(&day(days)).unwrap();
+        let number = CrlNumber::new(BigNum::from_u32(1).unwrap()).unwrap();
+        list.append_extension(number.build().unwrap()).unwrap();
+        let unused = X509::builder().unwrap();
+        let context = unused.x509v3_context(Some(&self.certificate), None);
+        let signer = AuthorityKeyIdentifier::new().keyid(true).build(&context);
+        list.append_extension(signer.unwrap()).unwrap();
+        for identity in revoked {
+            let mut entry = X509RevokedBuilder::new().unwrap();
+            entry.set_revocation_date(&day(-1)).unwrap();
+            entry
+                .set_serial_number(identity.certificate.serial_number())
+                .unwrap();
+            list.add_revoked(entry.build()).unwrap();
+        }
+        list.sign(&self.key, digest(&self.key)).unwrap();
+        list.build().unwrap().to_pem().unwrap()
     }
 }
 

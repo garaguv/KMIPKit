@@ -13,7 +13,9 @@
 //! client.pem, client.key, server.pem, server.key, and the client's key
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
-//! its certificate, in server.p12), prints one line
+//! its certificate, in server.p12; and two revocation lists of the authority,
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate),
+//! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
 //! its standard input with `stored <n>`: how many objects the TLS server
 //! holds (a test that cleans up after itself leaves none). It ends when its
@@ -211,6 +213,10 @@ fn main() {
         certificates.client.encrypted_key_pem(),
     );
     write("server.pem", certificates.server.certificate_pem());
+    let list =
+        |revoked: &[&certificates::Identity]| certificates.authority.revocation_list(revoked, 7);
+    write("ca.crl", list(&[]));
+    write("revoked.crl", list(&[&certificates.server]));
     write("server.key", certificates.server.key_pem());
     write(
         "server-encrypted.key",

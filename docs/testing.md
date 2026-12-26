@@ -148,7 +148,8 @@ cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs
 It writes `ca.pem`, `client.pem`, `client.key`, `server.pem` and
 `server.key` in that directory, and `client-encrypted.key`, the client's
 key encrypted with the passphrase `kmipkit test passphrase` (for the tests
-of the key passphrase setting), prints `ready <TLS port> <HTTPS port>`
+of the key passphrase setting), and two revocation lists, `ca.crl`, with nothing in it, and
+`revoked.crl`, with the server's certificate, prints `ready <TLS port> <HTTPS port>`
 (KMIP 2.1 in TTLV over TLS on the first; KMIP 3.0 and 2.1 over HTTPS on the
 second), and answers each line it reads on its standard input with
 `stored <n>`, the number of objects it holds, so that a test can tell it

@@ -133,7 +133,7 @@ fn the_european_lists() {
     let certificates = p384();
     let signature = "ecdsa_secp384r1_sha384";
     let connect = |suites: &str, groups: &str, server: &str| {
-        let tls = recipe(certificates.config(), suites, groups);
+        let tls = recipe(certificates.config(), suites, groups).signature_algorithms(signature);
         agreed(&certificates, signature, server, tls)
     };
     // Without OpenSSL 3.5, for the three.
@@ -143,6 +143,10 @@ fn the_european_lists() {
         both(AES_256, "secp384r1")
     );
     assert!(connect(AES_256, classical, "P-256").is_err());
+    // The KMS has a certificate on P-256.
+    let other = Certificates::new();
+    let tls = recipe(other.config(), AES_256, classical).signature_algorithms(signature);
+    assert!(agreed(&other, "ecdsa_secp256r1_sha256", CLASSICAL, tls).is_err());
     if !has_ml_kem() {
         return;
     }
@@ -178,79 +182,23 @@ fn cnsa_2_0() {
     if !has_ml_kem() {
         return;
     }
-    let cnsa = |certificates: &Certificates| recipe(certificates.config(), AES_256, "MLKEM1024");
+    let cnsa = |certificates: &Certificates| {
+        recipe(certificates.config(), AES_256, "MLKEM1024").signature_algorithms("mldsa87")
+    };
     let server = "MLKEM1024:SecP384r1MLKEM1024:P-384";
     let expected = both(AES_256, "MLKEM1024");
 
-    // The signature is not a setting: with other certificates it is another.
+    // A KMS with an ECDSA certificate is refused, and it is for the signature:
+    // without that setting it is not.
     let classical = p384();
     let signature = "ecdsa_secp384r1_sha384";
-    assert_eq!(
-        agreed(&classical, signature, server, cnsa(&classical)),
-        expected
-    );
-    let refused = agreed(&classical, signature, CLASSICAL, cnsa(&classical));
-    assert!(refused.is_err());
+    assert!(agreed(&classical, signature, server, cnsa(&classical)).is_err());
+    let without = recipe(classical.config(), AES_256, "MLKEM1024");
+    assert_eq!(agreed(&classical, signature, server, without), expected);
 
     if let Some(certificates) = ml_dsa_87() {
-        assert_eq!(
-            agreed(&certificates, "mldsa87", server, cnsa(&certificates)),
-            expected
-        );
+        let connect = |groups| agreed(&certificates, "mldsa87", groups, cnsa(&certificates));
+        assert_eq!(connect(server), expected);
+        assert!(connect(CLASSICAL).is_err());
     }
-}
-
-/// `SignatureAlgorithms` of OpenSSL's own configuration, which the library has
-/// no setting for. OpenSSL reads it once in a process, so each value is tried
-/// in a process of its own: this same test, with `CHILD` set.
-#[test]
-fn the_signature_is_chosen_in_the_configuration_of_openssl() {
-    const CHILD: &str = "KMIPKIT_TEST_SIGNATURE";
-    const P384: &str = "ecdsa_secp384r1_sha384";
-    if let Ok(signature) = std::env::var(CHILD) {
-        let (listed, other, not_listed) = match signature.as_str() {
-            P384 => (Some(p384()), Certificates::new(), "ecdsa_secp256r1_sha256"),
-            _ => (ml_dsa_87(), p384(), P384),
-        };
-        let connect = |certificates: &Certificates, signature: &str| {
-            let tls = recipe(certificates.config(), AES_256, "secp384r1");
-            agreed(certificates, signature, "P-384", tls)
-        };
-        if let Some(listed) = listed {
-            assert_eq!(connect(&listed, &signature), both(AES_256, "secp384r1"));
-        }
-        assert!(connect(&other, not_listed).is_err());
-        return;
-    }
-    if std::env::var_os("OPENSSL_CONF").is_some() {
-        eprintln!("not tried: OPENSSL_CONF is already set");
-        return;
-    }
-    let file = std::env::temp_dir().join(format!("kmipkit-signature-{}.cnf", std::process::id()));
-    let mut signatures = vec![P384];
-    if has_ml_kem() {
-        signatures.push("mldsa87");
-    }
-    for signature in signatures {
-        // The file of the page.
-        let configuration = format!(
-            "openssl_conf = openssl_init\n[openssl_init]\nssl_conf = ssl_sect\n\
-             [ssl_sect]\nsystem_default = tls_sect\n\
-             [tls_sect]\nSignatureAlgorithms = {signature}\n"
-        );
-        fs::write(&file, configuration).unwrap();
-        let child = Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "the_signature_is_chosen_in_the_configuration_of_openssl",
-            ])
-            .env(CHILD, signature)
-            .env("OPENSSL_CONF", &file)
-            .output()
-            .unwrap();
-        let said = String::from_utf8_lossy(&child.stdout);
-        assert!(child.status.success(), "{signature}: {said}");
-        assert!(said.contains("1 passed"), "{said}");
-    }
-    fs::remove_file(&file).unwrap();
 }

@@ -1485,6 +1485,7 @@ credential_information	QueryResponse.CredentialInformation
 credential_type	CreateCredentialRequest.CredentialType
 credential_types	CredentialInformation.CredentialTypes
 criticality_indicator	MessageExtension.CriticalityIndicator
+crl_file	ClientOptions.CrlFile
 crt_coefficient	TransparentRsaPrivateKey.CrtCoefficient
 cryptographic_algorithm	CryptographicAlgorithm
 cryptographic_length	CryptographicLength
@@ -2250,6 +2251,7 @@ kmip_options.connect_retry	ClientOptions.ConnectRetry
 kmip_options.connect_timeout_ms	ClientOptions.ConnectTimeout
 kmip_options.connection	ClientOptions.Connection
 kmip_options.credentials	ClientOptions.Credentials
+kmip_options.crl_file	ClientOptions.CrlFile
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout
@@ -2281,6 +2283,7 @@ kmip_options.port	ClientOptions.Port
 kmip_options.request_hook	ClientOptions.RequestHook
 kmip_options.retry	ClientOptions.Retry
 kmip_options.server_name	ClientOptions.ServerName
+kmip_options.signature_algorithms	ClientOptions.SignatureAlgorithms
 kmip_options.structure_types	ClientOptions.StructureTypes
 kmip_options.tag_names	ClientOptions.TagNames
 kmip_options.text_reading	ClientOptions.TextReading
@@ -2639,6 +2642,7 @@ server_serial_number	ServerInformation.ServerSerialNumber
 server_uri	ProfileInformation.ServerUri
 server_version	ServerInformation.ServerVersion
 shredding_algorithm	CapabilityInformation.ShreddingAlgorithm
+signature_algorithms	ClientOptions.SignatureAlgorithms
 signature_data	SignatureData
 split_key_method	SplitKeyMethod
 split_key_parts	SplitKeyParts

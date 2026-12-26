@@ -265,7 +265,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 448,
+  size: 464,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -323,6 +323,8 @@ export const kmip_options = {
     groups: [416, 'p'],
     credentials: [424, kmip_item_list],
     header_fields: [440, 'p'],
+    signature_algorithms: [448, 'p'],
+    crl_file: [456, 'p'],
   },
 } as const;
 

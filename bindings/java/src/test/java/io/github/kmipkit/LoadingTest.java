@@ -150,6 +150,14 @@ class LoadingTest {
     }
 
     @Test
+    void aLibraryThatWouldIgnoreTheChecksOfTlsIsRefused() {
+        Library.requireTlsChecks();
+        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
+            () -> Library.requireTlsChecks(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("crlFile"), refused.getMessage());
+    }
+
+    @Test
     void aFunctionTheLibraryLacksThrowsANewExceptionEachCall() {
         MethodHandle handle = Library.missing("kmip_nothing", FunctionDescriptor.ofVoid());
         UnsupportedOperationException first =

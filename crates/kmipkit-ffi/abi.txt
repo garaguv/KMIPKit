@@ -1644,6 +1644,8 @@ struct-sized kmip_options
     const char * groups
     kmip_item_list credentials
     const kmip_header_fields * header_fields
+    const char * signature_algorithms
+    const char * crl_file
 struct-sized kmip_otp_credential
     size_t size
     kmip_owner * owner

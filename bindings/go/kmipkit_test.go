@@ -545,6 +545,27 @@ func TestTLSDetails(t *testing.T) {
 	expect(t, !ok, "closed")
 }
 
+// The signatures a client accepts, and the lists of revoked certificates it
+// looks in.
+func TestSignatureAlgorithmsAndRevocation(t *testing.T) {
+	s := needServer(t)
+	options := s.options()
+	// The key of the server is on P-256.
+	options.SignatureAlgorithms = "ecdsa_secp256r1_sha256"
+	options.CRLFile = s.file("ca.crl")
+	s.connect(t, options).Close()
+	refused := func(algorithms, list string, status kmipkit.Status, says string) {
+		t.Helper()
+		options.SignatureAlgorithms, options.CRLFile = algorithms, list
+		_, err := kmipkit.Connect(options)
+		expect(t, errors.Is(err, status) && strings.Contains(err.Error(), says), says)
+	}
+	refused("rsa_pss_rsae_sha256", "", kmipkit.StatusTLS, "handshake")
+	refused("ed25519:NO-SUCH-NAME", "", kmipkit.StatusConfiguration, "NO-SUCH-NAME")
+	refused("", s.file("revoked.crl"), kmipkit.StatusTLS, "certificate revoked")
+	refused("", s.file("no-such.crl"), kmipkit.StatusConfiguration, "no-such.crl")
+}
+
 // An ephemeral Decrypt keeps its output on the server for the Encrypt after
 // it: the plaintext does not come back.
 func TestBatchEphemeral(t *testing.T) {

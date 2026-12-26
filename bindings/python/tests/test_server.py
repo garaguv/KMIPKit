@@ -338,6 +338,29 @@ def test_the_client_says_which_group_tls_agreed_on(servers: Servers) -> None:
         Client(options(servers, groups="NO-SUCH-GROUP"))
 
 
+def test_the_signatures_accepted_and_the_revocation_lists(servers: Servers) -> None:
+    lists = servers.ca.parent
+    # The key of the server is on P-256.
+    good = options(
+        servers, signature_algorithms="ecdsa_secp256r1_sha256", crl_file=lists / "ca.crl"
+    )
+    Client(good).close()
+
+    async def of_a_pool() -> kmipkit.TlsDetails | None:
+        async with AsyncPool(good, 1) as pool:
+            return pool.tls_details
+
+    assert asyncio.run(of_a_pool()) is not None
+    with pytest.raises(kmipkit.TlsError):
+        Client(options(servers, signature_algorithms="rsa_pss_rsae_sha256"))
+    with pytest.raises(kmipkit.ConfigurationError, match="NO-SUCH-NAME"):
+        Client(options(servers, signature_algorithms="ed25519:NO-SUCH-NAME"))
+    with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
+        Client(options(servers, crl_file=lists / "revoked.crl"))
+    with pytest.raises(kmipkit.ConfigurationError):
+        Client(options(servers, crl_file=lists / "no-such.crl"))
+
+
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
 
 

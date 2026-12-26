@@ -145,6 +145,8 @@ What is sent again and what is not:
 | `maximum_tls_version` | the newest | `TlsConfig::maximum_version` |
 | `cipher_list`, `cipher_suites` | OpenSSL's | `TlsConfig::cipher_list`, `cipher_suites` |
 | `groups` | OpenSSL's | `TlsConfig::groups` |
+| `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
+| `crl_file` | nothing is checked | `TlsConfig::crl_file` |
 
 ### Server compatibility
 

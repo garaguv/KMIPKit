@@ -307,6 +307,22 @@ final class Library {
     }
 
     /**
+     * Fails if the library is from before 1.2.0, which passes over what it does
+     * not know: it would accept the signatures and the revoked certificates
+     * the options forbid. A later one that does not know them refuses them itself.
+     */
+    static void requireTlsChecks() {
+        requireTlsChecks(LOOKUP);
+    }
+
+    static void requireTlsChecks(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_client_set_request_hook").isEmpty()) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than the options "
+                + "signatureAlgorithms and crlFile, and would ignore them: use kmipkit_c 1.5.0 or later");
+        }
+    }
+
+    /**
      * Fails if the library is from before 1.2.0: a listener would accept the
      * TLS its options forbid, without a word.
      */

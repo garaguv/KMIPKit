@@ -105,7 +105,7 @@ pub struct kmip_probe_options {
     /// The server and how to reach it, as for `kmip_connect`: `host`, TLS
     /// (`ca_*`, `certificate_*`, `key_*`, `pkcs12*`, `server_name`,
     /// `insecure_skip_verification`, `cipher_*`, `groups`,
-    /// `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
+    /// `signature_algorithms`, `crl_file`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
     /// `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
     /// `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
     /// measure (none: every one the server answers in). The probe opens

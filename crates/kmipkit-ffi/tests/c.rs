@@ -710,6 +710,12 @@ impl Ground {
             certificates.client.encrypted_key_pem(),
         );
         write("server.pem", certificates.server.certificate_pem());
+        let authority = &certificates.authority;
+        write("ca.crl", authority.revocation_list(&[], 7));
+        write(
+            "revoked.crl",
+            authority.revocation_list(&[&certificates.server], 7),
+        );
         write("server.key", certificates.server.key_pem());
         write(
             "server-encrypted.key",
@@ -790,6 +796,8 @@ impl Ground {
                     .join("../kmipkit/tests/profile-files/example-kms.yaml"),
             )
             .env("KMIP_TEST_CA", self.file("ca.pem"))
+            .env("KMIP_TEST_CRL", self.file("ca.crl"))
+            .env("KMIP_TEST_REVOKED_CRL", self.file("revoked.crl"))
             .env("KMIP_TEST_CERT", self.file("client.pem"))
             .env("KMIP_TEST_KEY", self.file("client.key"))
             .env("KMIP_TEST_SERVER_CERT", self.file("server.pem"))

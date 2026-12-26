@@ -14,17 +14,17 @@ want it together with a classical curve. No setting serves both, so the library 
 
 ## The settings
 
-All with **TLS 1.3 as the oldest TLS**. The names of the four settings in each of the eight languages are
+All with **TLS 1.3 as the oldest TLS**. The names of the five settings in each of the eight languages are
 in [one table](client-profiles.md#their-names-in-each-language).
 
-| List | Cipher suites of TLS 1.3 | Key exchange groups | Certificates of both sides |
+| List | Cipher suites of TLS 1.3 | Key exchange groups | Signature algorithms, and certificates of both sides |
 |---|---|---|---|
-| CNSA 2.0 | `TLS_AES_256_GCM_SHA384` | `MLKEM1024` | ML-DSA-87, and [one step more](#the-signature) |
-| ECCG ACM 3.0, what it recommends | `TLS_AES_256_GCM_SHA384` | `SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768` | ECDSA on P-384 |
-| BSI TR-02102-2, 2026-01 | `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256` | `SecP384r1MLKEM1024:secp384r1:secp521r1` | ECDSA on P-384 |
-| ANSSI | `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256` | `SecP384r1MLKEM1024:SecP256r1MLKEM768` | ECDSA on P-384 |
+| CNSA 2.0 | `TLS_AES_256_GCM_SHA384` | `MLKEM1024` | `mldsa87` |
+| ECCG ACM 3.0, what it recommends | `TLS_AES_256_GCM_SHA384` | `SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768` | `ecdsa_secp384r1_sha384` |
+| BSI TR-02102-2, 2026-01 | `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256` | `SecP384r1MLKEM1024:secp384r1:secp521r1` | `ecdsa_secp384r1_sha384` |
+| ANSSI | `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256` | `SecP384r1MLKEM1024:SecP256r1MLKEM768` | `ecdsa_secp384r1_sha384` |
 
-**Every group with `MLKEM` in its name needs OpenSSL 3.5 or later**, and a KMS whose TLS has it. With
+**Every group with `MLKEM` in its name, and `mldsa87`, need OpenSSL 3.5 or later**, and a KMS whose TLS has them. With
 an older OpenSSL, connecting is an error of the kind `Configuration`.
 
 - **One for the three European ones**: the suite `TLS_AES_256_GCM_SHA384` and the group `SecP384r1MLKEM1024`.
@@ -43,7 +43,8 @@ let tls = TlsConfig::new()
     .identity_files("client.pem", "client-key.pem")
     .minimum_version(TlsVersion::Tls13)
     .cipher_suites("TLS_AES_256_GCM_SHA384")
-    .groups("SecP384r1MLKEM1024");
+    .groups("SecP384r1MLKEM1024")
+    .signature_algorithms("ecdsa_secp384r1_sha384");
 let client = Client::builder("kms.example.com").tls(tls).connect()?;
 println!("{:?}", client.tls_details()); // the version, the suite and the group agreed on
 ```
@@ -71,49 +72,62 @@ TLS 1.2 is in none of the rows. ACM 3.0 and the BSI accept it until the end of 2
 
 ## The signature
 
-**No setting of the library chooses the signature algorithms.** The certificates do: yours, and that of
-the KMS. The client offers all those of its OpenSSL. So with the settings of CNSA 2.0 alone it
-still accepts a KMS with an ECDSA certificate, and a test shows it. Two things close that:
+The signature algorithms are those that the KMS may sign the handshake with, and those that your client signs with if
+it has a certificate. So a KMS whose certificate has a key of another kind is refused: with the
+settings of CNSA 2.0, one with an ECDSA certificate, and a test shows it. **Without this setting it would be
+accepted**, because the client offers all those of its OpenSSL.
 
-- **Trust only an authority that has, and signs, the right certificates** (the authority's file, `ca_file`).
-  It decides what is in the chain.
-- **OpenSSL's own configuration**, which the library obeys. It decides who signs the handshake: a KMS whose
-  own certificate has a key of another algorithm is then refused.
+- TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your
+  authority signs with another algorithm, add its name.
+- **Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain.
+- The setting is from 1.5.0 on ([decision 0076](decisions/0076-signature-algorithms-of-tls.md)). The
+  [tools](languages.md) that have no setting for the groups have none for this either.
 
-  ```ini
-  # tls.cnf, named by the variable OPENSSL_CONF
-  openssl_conf = openssl_init
-  [openssl_init]
-  ssl_conf = ssl_sect
-  [ssl_sect]
-  system_default = tls_sect
-  [tls_sect]
-  SignatureAlgorithms = mldsa87
+## Revoked certificates
+
+The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With
+the setting `crl_file` (from 1.5.0 on; [its names](#its-names-in-each-language)) it looks in the lists (CRL)
+of a file, for the certificate of the KMS and for each one of its chain.
+
+- **What the file has**: the list of every authority of the chain, the root's included, in PEM, one
+  after another. With one authority it is one list. Authorities usually publish them in DER:
+
+  ```sh
+  openssl crl -inform DER -in ca.crl.der -out ca.crl
   ```
 
-  For the European lists the value is `ecdsa_secp384r1_sha384`. The client announces it for the certificates
-  too, so sign the whole chain with it.
+- **What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an
+  authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which.
+- **The library never downloads it.** A task of the system does. Write another file and rename it over
+  the first, so that no connection reads half of one:
 
-The CNSA profile asks the client to offer ML-DSA-87 first, so **CNSA 2.0 needs both, the authority and
-that file**: the settings alone do not meet it. What to know of the file:
+  ```sh
+  curl -fsS -o ca.crl.der http://pki.example.com/ca.crl &&
+    openssl crl -inform DER -in ca.crl.der -out ca.crl.new &&
+    mv ca.crl.new ca.crl
+  ```
 
-- It is for **every** TLS connection that the process makes with that OpenSSL, not only those to the KMS.
-- OpenSSL reads it once, when the process first uses it. If you have one for the
-  [FIPS provider](fips.md#running-a-program-with-it), put the sections together.
-- `mldsa87` needs OpenSSL 3.5 or later.
-- Tried with the Rust library and the system's OpenSSL. A package with OpenSSL inside has a copy of
-  its own ([which](fips.md#asking-the-library)). The [PKCS#11 module](pkcs11.md) of a release with OpenSSL
-  inside reads no configuration.
+- **It is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A
+  connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool.
+- **Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout
+  -nextupdate` says when.
+- OCSP is not used, stapled or not ([decision 0077](decisions/0077-revocation-of-the-servers-certificate.md)).
+
+### Its names in each language
+
+| Rust, C, C++, Python | Java, Node.js | C# | Go |
+|---|---|---|---|
+| `crl_file` | `crlFile` | `CrlFile` | `CRLFile` |
 
 ## What to show
 
 After connecting, the TLS details of the client give the version, the suite and the group: write them in
-your program's log. They do not give the signature: the certificates show it, or
-`openssl s_client -connect kms.example.com:5696`.
+your program's log. They do not give the signature. With one name in the list, a connection means that one; else
+`openssl s_client -connect kms.example.com:5696` shows it.
 
 ## What the settings do not cover
 
-- **Whether a certificate was revoked.** The library does not check it. The CNSA profile asks for it.
+- **Whether a certificate was revoked**, unless you give [the lists](#revoked-certificates). The CNSA profile asks for it.
 - **The KMS.** It has to have the suite and the group. No real server was tried with these settings.
 - **The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits.
 
@@ -139,9 +153,10 @@ elliptic curves of December 2026, whose page came empty.
 [`crates/kmipkit/tests/tls_recipes.rs`](../crates/kmipkit/tests/tls_recipes.rs) connects with each row to a server of the
 tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The
 server takes one signature algorithm and no other, so a connection means both sides signed with it. A server
-that has only classical groups must be refused by the rows that have none. The file of OpenSSL is tried
-with both values. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5.
+that has only classical groups must be refused by the rows that have none, and one with a certificate of another
+algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5.
+The revocation lists are tried in [`tls.rs`](../crates/kmipkit/tests/tls.rs), with a chain of three.
 
-Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again, but for the file, with a FIPS provider compiled from
-the source of OpenSSL 3.6.3, which is not a validated module. The tests are of the Rust library; the other
+Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of
+OpenSSL 3.6.3, which is not a validated module. The tests are of the Rust library; the other
 seven languages use it through its C interface, with the same settings.

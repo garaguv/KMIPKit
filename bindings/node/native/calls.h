@@ -651,7 +651,7 @@ _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us"
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
-_Static_assert(sizeof(kmip_options) == 448, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 464, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -708,6 +708,8 @@ _Static_assert(offsetof(kmip_options, request_hook_user) == 408, "kmip_options.r
 _Static_assert(offsetof(kmip_options, groups) == 416, "kmip_options.groups");
 _Static_assert(offsetof(kmip_options, credentials) == 424, "kmip_options.credentials");
 _Static_assert(offsetof(kmip_options, header_fields) == 440, "kmip_options.header_fields");
+_Static_assert(offsetof(kmip_options, signature_algorithms) == 448, "kmip_options.signature_algorithms");
+_Static_assert(offsetof(kmip_options, crl_file) == 456, "kmip_options.crl_file");
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);

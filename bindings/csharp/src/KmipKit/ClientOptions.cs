@@ -101,6 +101,26 @@ public sealed class ClientOptions
     /// </summary>
     public string? Groups { get; set; }
 
+    /// <summary>
+    /// Signature algorithms of the TLS handshake, in order of preference, by the names OpenSSL gives them:
+    /// <c>"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"</c> (default: OpenSSL's list). They are those the server may
+    /// sign with, and those this client signs with if it has a certificate; TLS announces them for the signatures of
+    /// the certificates too. <c>mldsa87</c> and its like need OpenSSL 3.5 or later; a name this OpenSSL does not have
+    /// fails with <see cref="ErrorKind.Configuration"/> when connecting, and the message says which. From 1.5.0 on;
+    /// an older native library refuses them.
+    /// </summary>
+    public string? SignatureAlgorithms { get; set; }
+
+    /// <summary>
+    /// PEM file with the certificate revocation lists (CRL) that say whether the server's certificate, or one of its
+    /// chain, was revoked: one of each authority of the chain, the root's included, one after another (default:
+    /// nothing is checked). With a file, a certificate that was revoked does not connect, and neither does one whose
+    /// authority has no list in it, or one out of date or signed by somebody else. The file is read again for each
+    /// connection that is opened; the library never downloads a list. With <see cref="InsecureSkipVerification"/>
+    /// nothing is checked. From 1.5.0 on; an older native library refuses it.
+    /// </summary>
+    public string? CrlFile { get; set; }
+
     /// <summary>Minimum TLS version accepted (default: TLS 1.2).</summary>
     public TlsVersion? MinimumTlsVersion { get; set; }
 
@@ -281,6 +301,12 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="Groups"/>.</summary>
     public ClientOptions WithGroups(string? groups) { Groups = groups; return this; }
+
+    /// <summary>Sets <see cref="SignatureAlgorithms"/>.</summary>
+    public ClientOptions WithSignatureAlgorithms(string? algorithms) { SignatureAlgorithms = algorithms; return this; }
+
+    /// <summary>Sets <see cref="CrlFile"/>.</summary>
+    public ClientOptions WithCrlFile(string? path) { CrlFile = path; return this; }
 
     /// <summary>Sets <see cref="MinimumTlsVersion"/>.</summary>
     public ClientOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
@@ -532,7 +558,13 @@ public sealed class ClientOptions
         {
             Library.RequireCredentials();
         }
+        if (SignatureAlgorithms is not null || CrlFile is not null)
+        {
+            Library.RequireTlsChecks();
+        }
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
+        o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
+        o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->MaximumTlsVersion = (uint)(MaximumTlsVersion ?? 0);
         o->Https = Https ? (byte)1 : (byte)0;
@@ -610,6 +642,8 @@ public sealed class ClientOptions
         "CipherList", CipherList,
         "CipherSuites", CipherSuites,
         "Groups", Groups,
+        "SignatureAlgorithms", SignatureAlgorithms,
+        "CrlFile", CrlFile,
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,
