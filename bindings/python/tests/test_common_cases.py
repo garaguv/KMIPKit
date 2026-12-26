@@ -1,0 +1,356 @@
+"""The common tests: one for each case of tests/common/cases.txt, under the same
+name in every language (docs/testing.md#the-common-tests). Those that were here
+before are in the other files."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import traceback
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+
+import kmipkit
+from kmipkit import (
+    AsyncPool,
+    Batch,
+    Client,
+    ConnectionFailure,
+    Envelope,
+    InvalidArgument,
+    InvalidResponse,
+    Item,
+    KeyBlock,
+    KmipError,
+    Name,
+    Options,
+    Pool,
+    Refused,
+    SecretData,
+)
+from kmipkit.constants import (
+    Encoding,
+    KeyFormatType,
+    ObjectType,
+    Operation,
+    QueryFunction,
+    SecretDataType,
+    Tag,
+    Version,
+)
+from kmipkit.operations import DestroyRequest, GetRequest, QueryRequest, RegisterRequest
+from kmipkit.structures import CredentialUsernameAndPassword
+
+from .cases import rows, unhex
+
+
+class InMemory:
+    """A transport of the program, which keeps the messages it is given."""
+
+    def __init__(self) -> None:
+        self.sent: list[Item] = []
+
+    def exchange(self, request: bytes) -> bytes:
+        self.sent.append(Item.decode(request))
+        return kmipkit.respond(kmipkit.Handler(), request)[0]
+
+
+def in_memory() -> tuple[Client, list[Item]]:
+    transport = InMemory()
+    return Client.over(transport, Version.V2_1), transport.sent
+
+
+def identifiers(message: Item) -> list[object]:
+    """The Unique Identifier of each request of a message."""
+    found: list[object] = []
+    for each in message.children(Tag.BATCH_ITEM):
+        payload = each.child(Tag.REQUEST_PAYLOAD)
+        assert payload is not None
+        identifier = payload.child(Tag.UNIQUE_IDENTIFIER)
+        found.append(None if identifier is None else identifier.value)
+    return found
+
+
+# Items, structures and requests.
+
+
+def test_common_item_written_and_read() -> None:
+    make: dict[str, Callable[[str], Item]] = {
+        "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
+        "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
+        "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
+        "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
+        "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
+        "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),
+        "bytes": lambda value: Item.bytes(Tag.COMMENT, unhex(value)),
+        "date": lambda value: Item.date_time(Tag.COMMENT, int(value)),
+        "interval": lambda value: Item.interval(Tag.COMMENT, int(value)),
+        "date-micros": lambda value: Item.date_time_extended(Tag.COMMENT, int(value)),
+        "identifier": lambda value: Item.identifier(Tag.COMMENT, unhex(value).decode()),
+        "reference": lambda value: Item.reference(Tag.COMMENT, unhex(value).decode()),
+        "name-reference": lambda value: Item.name_reference(Tag.COMMENT, unhex(value).decode()),
+    }
+    for kind, value, written in rows("item_written_and_read"):
+        assert make[kind](value).encode() == unhex(written), (kind, value)
+        read = Item.decode(unhex(written))
+        said: Any = read.value
+        if isinstance(said, str):
+            said = said.encode()
+        if isinstance(said, bytes):
+            assert said == unhex(value), written
+        elif isinstance(said, bool):
+            assert said == (value == "true"), written
+        else:
+            assert said == int(value), written
+        assert read.encode() == unhex(written)
+
+
+def test_common_item_read_within_limits() -> None:
+    for data, size, depth, said in rows("item_read_within_limits"):
+
+        def read(data: str = data, size: str = size, depth: str = depth) -> Item:
+            return Item.decode(
+                unhex(data), Encoding.TTLV, max_message_size=int(size), max_depth=int(depth)
+            )
+
+        if said == "read":
+            read()
+        else:
+            with pytest.raises(KmipError, match=said.replace("_", " ")):
+                read()
+
+
+def test_common_item_text_that_is_no_text() -> None:
+    with pytest.raises(ValueError):
+        Item.text(Tag.COMMENT, "a\ud800").encode()
+    client, sent = in_memory()
+    with client, pytest.raises(ValueError):
+        client.destroy("a\ud800")
+    assert not sent
+
+
+def test_common_structure_missing_or_unexpected() -> None:
+    for data, tag, what in rows("structure_missing_or_unexpected"):
+        with pytest.raises(KmipError) as refused:
+            Name.from_item(Item.decode(unhex(data)))
+        values = refused.value.values
+        assert values is not None
+        assert values.tag == int(tag, 16)
+        assert (values.missing, values.unexpected) == (what == "missing", what == "unexpected")
+
+
+def test_common_request_with_an_empty_identifier() -> None:
+    client, sent = in_memory()
+    batch = Batch()
+    batch.add(DestroyRequest(unique_identifier=""))
+    batch.add(DestroyRequest())
+    with client:
+        client.send_batch(batch)
+    assert identifiers(sent[0]) == ["", None]
+
+
+def test_common_request_with_a_zero_in_a_text() -> None:
+    client, sent = in_memory()
+    with client, pytest.raises(ValueError):
+        client.destroy("a\0b")
+    assert not sent
+
+
+def test_common_secrets_are_not_shown() -> None:
+    secret = b"hunter2"
+    password = CredentialUsernameAndPassword(username="ana", password="hunter2")
+    block = KeyBlock(key_format_type=KeyFormatType.OPAQUE, key_material=secret)
+    held = SecretData(SecretDataType.PASSWORD, block)
+    request = RegisterRequest(object_type=ObjectType.SECRET_DATA, object=held.to_item())
+    options = Options(host="localhost", port=1, credentials=[password.to_item()])
+    client, _ = in_memory()
+    with client:
+        client.add_credential(password.to_item())
+        texts = [client.preview_request(request)]
+        shown = [
+            password,
+            password.to_item(),
+            block,
+            held,
+            held.to_item(),
+            request,
+            options,
+            client,
+        ]
+        texts += [form(each) for each in shown for form in (repr, str)]
+    for text in texts:
+        for each in ("hunter2", secret.hex(), base64.b64encode(secret).decode().rstrip("=")):
+            assert each.lower() not in text.lower(), text
+
+
+# Functions of the program.
+
+
+def test_common_hook_that_throws() -> None:
+    def hook(message: Item) -> Any:
+        raise OSError("the hook fails")
+
+    client, sent = in_memory()
+    with client:
+        client.set_request_hook(hook)
+        with pytest.raises(Refused):
+            client.destroy("a-key")
+    assert not sent
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_common_trace_that_throws() -> None:
+    def trace(event: kmipkit.Event) -> None:
+        raise OSError("the trace fails")
+
+    client, sent = in_memory()
+    with client:
+        client.set_trace(trace)
+        client.discover_versions()
+    assert len(sent) == 1
+
+
+def test_common_transport_that_throws() -> None:
+    class Gone:
+        def exchange(self, request: bytes) -> bytes:
+            raise OSError("the tunnel is gone")
+
+    client = Client.over(Gone(), Version.V2_1)
+    with client, pytest.raises(ConnectionFailure) as failed:
+        client.discover_versions()
+    assert "the tunnel is gone" in "".join(traceback.format_exception(None, failed.value, None))
+
+
+def test_common_nobody_listens() -> None:
+    with pytest.raises(ConnectionFailure) as failed:
+        Client(Options(host="127.0.0.1", port=1))
+    assert failed.value.nothing_was_sent
+
+
+# Batches.
+
+
+def test_common_batch_answer_that_cannot_be_read() -> None:
+    def operation(kind: int) -> bytes:
+        return bytes([0x42, 0, 0x5C, kind, 0, 0, 0, 4, 0, 0, 0, Operation.DISCOVER_VERSIONS])
+
+    class Changed(InMemory):
+        def exchange(self, request: bytes) -> bytes:
+            # Each Operation of the answer of Query comes after the two of the batch items.
+            return super().exchange(request).replace(operation(5), operation(2), 1)
+
+    batch = Batch()
+    asked = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
+    versions = batch.discover_versions()
+    with Client.over(Changed(), Version.V2_1) as client:
+        results = client.send_batch(batch)
+    with pytest.raises(InvalidResponse):
+        results.get(asked)
+    payload = results.payload(asked)
+    assert payload is not None and payload.child(Tag.OPERATION) is not None
+    results.get(versions)
+
+
+def test_common_batch_with_the_request_as_it_was_added() -> None:
+    client, sent = in_memory()
+    batch = Batch()
+    request = DestroyRequest(unique_identifier="first")
+    batch.add(request)
+    request.unique_identifier = "second"
+    batch.add(request)
+    with client:
+        client.send_batch(batch)
+    assert identifiers(sent[0]) == ["first", "second"]
+
+
+def test_common_batch_with_the_receipt_of_another() -> None:
+    client, _ = in_memory()
+    one, other = Batch(), Batch()
+    receipt = one.discover_versions()
+    other.discover_versions()
+    with client:
+        client.send_batch(one)
+        results = client.send_batch(other)
+    with pytest.raises(ValueError):
+        results.get(receipt)
+
+
+def test_common_batch_is_sent_once() -> None:
+    client, sent = in_memory()
+    batch = Batch(once=True)
+    batch.discover_versions()
+    with client:
+        client.send_batch(batch)
+        with pytest.raises(InvalidArgument):
+            client.send_batch(batch)
+    assert len(sent) == 1
+
+
+def test_common_batch_that_is_empty() -> None:
+    client, sent = in_memory()
+    with client, pytest.raises((KmipError, ValueError)):
+        client.send_batch(Batch())
+    assert not sent
+
+
+# Pools.
+
+
+def nobody() -> Options:
+    return Options(host="127.0.0.1", port=1, versions=(Version.V2_1,))
+
+
+def test_common_pool_of_size_zero() -> None:
+    with pytest.raises(InvalidArgument):
+        Pool(nobody(), 0)
+
+    async def asynchronous() -> None:
+        with pytest.raises(InvalidArgument):
+            await AsyncPool.connect(nobody(), 0)
+
+    asyncio.run(asynchronous())
+
+
+def test_common_pool_checks_without_a_connection() -> None:
+    with Pool(nobody(), 1) as pool:
+        request = GetRequest(unique_identifier="a-key")
+        pool.validate_request(request)
+        assert "a-key" in pool.preview_request(request)
+        assert (pool.in_use, pool.idle) == (0, 0)
+
+
+def test_common_async_pool_says_its_version() -> None:
+    asked: list[bytes] = []
+
+    class Counts:
+        async def exchange(self, request: bytes) -> bytes:
+            asked.append(request)
+            raise OSError("nothing is asked")
+
+    async def main() -> None:
+        async with await AsyncPool.over(Counts(), Version.V2_0) as pool:
+            assert pool.version == Version.V2_0
+
+    asyncio.run(main())
+    assert not asked
+
+
+# The envelope.
+
+
+def test_common_envelope_time_that_is_negative() -> None:
+    with Envelope("a-key") as envelope:
+        for seconds in (-1, -0.0001):
+            with pytest.raises(ValueError):
+                envelope.reuse_data_key(1, seconds)
+            with pytest.raises(ValueError):
+                envelope.cache_data_keys(1, seconds)
+
+
+def test_common_envelope_limits() -> None:
+    for name, value in rows("envelope_limits"):
+        assert getattr(Envelope, name.upper()) == int(value), name
+    with Envelope("a-key") as envelope:
+        assert envelope.key == "a-key"

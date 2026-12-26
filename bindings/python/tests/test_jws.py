@@ -10,8 +10,19 @@ import pytest
 from jwt.utils import base64url_encode
 
 import kmipkit._library
-from kmipkit import Attributes, Client, ConfigurationError, InvalidResponse, JwsKey, jwk_set
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, Tag
+from kmipkit import (
+    Attributes,
+    Client,
+    ConfigurationError,
+    InvalidResponse,
+    Item,
+    JwsKey,
+    KeyBlock,
+    PrivateKey,
+    PublicKey,
+    jwk_set,
+)
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, Tag
 from kmipkit.operations import CreateKeyPairRequest
 
 from .conftest import ROOT, Servers
@@ -85,6 +96,47 @@ def test_another_library_verifies(
             assert verified(jwks, (signed + b"." + signature).decode())
             forged = header + b"." + base64url_encode(b'{"sub":"eva"}')
             assert not verified(jwks, (forged + b"." + signature).decode())
+
+
+def test_common_jwt_vectors(servers: Servers) -> None:
+    kinds = {
+        "RS": CryptographicAlgorithm.RSA,
+        "ES": CryptographicAlgorithm.ECDSA,
+        "Ed": CryptographicAlgorithm.ED25519,
+    }
+    signed = 0
+    with connected(servers) as client:
+        for line in (ROOT / "docs/jwt/vectors.txt").read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            _, algorithm, kid, private_key, public_key, given, signature = line.split(" ")
+            if private_key == "-":
+                continue
+
+            def block(kind: int, key: str, algorithm: str = algorithm) -> KeyBlock:
+                return KeyBlock(
+                    key_format_type=kind,
+                    key_material=bytes.fromhex(key),
+                    cryptographic_algorithm=kinds[algorithm[:2]],
+                    cryptographic_length=256,
+                )
+
+            def register(made: Item, use: int) -> str:
+                attributes = Attributes().add_usage(use)
+                identifier = client.register(made, attributes=attributes).unique_identifier
+                client.activate(identifier)
+                return str(identifier)
+
+            shown = PublicKey(block(KeyFormatType.X_509, public_key)).to_item()
+            kept = PrivateKey(block(KeyFormatType.PKCS_8, private_key)).to_item()
+            key = JwsKey(client, register(shown, CryptographicUsageMask.VERIFY))
+            assert (key.algorithm, key.kid) == (algorithm, kid)
+            own = register(kept, CryptographicUsageMask.SIGN)
+            made = base64url_encode(key.sign(client, own, given.encode())).decode()
+            # ECDSA signs with a random number.
+            assert (made == signature) == (not algorithm.startswith("ES")), line
+            signed += 1
+    assert signed == 4
 
 
 def test_what_would_not_verify_is_refused(servers: Servers) -> None:

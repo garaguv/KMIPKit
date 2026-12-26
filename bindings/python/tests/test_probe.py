@@ -111,7 +111,7 @@ def test_there_are_scenarios() -> None:
 
 
 @pytest.mark.parametrize("path", SCENARIOS, ids=[path.stem for path in SCENARIOS])
-def test_a_scenario_gives_what_its_file_says(servers: Servers, path: Path) -> None:
+def test_common_probe_scenarios(servers: Servers, path: Path) -> None:
     asked, expected = path.read_text(encoding="utf-8").split("\nexpect\n", 1)
     server, *lines = asked.split("\n")
     tls, https = servers.probe(server.removeprefix("server "))

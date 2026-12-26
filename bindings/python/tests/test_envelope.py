@@ -313,7 +313,7 @@ def test_files_move_to_the_new_key_and_a_stopped_run_goes_on(
                 assert envelope.open(client, file.read_bytes(), CONTEXT) == data(40)
 
 
-def test_the_vectors_say_what_they_are() -> None:
+def test_common_envelope_vectors() -> None:
     vectors = REPOSITORY / "docs" / "envelope" / "vectors"
     checked = 0
     for line in (vectors / "vectors.txt").read_text().splitlines():
