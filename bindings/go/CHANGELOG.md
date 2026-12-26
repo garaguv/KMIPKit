@@ -20,6 +20,9 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- A request that a constructor made with no identifier (`ID{}`, `TextID("")`) is
+  refused when it is sent or batched. In a batch the server took the object of the
+  request before. The placeholder is `PlaceholderID`.
 - What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
   on`. It was dropped.
 - A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same

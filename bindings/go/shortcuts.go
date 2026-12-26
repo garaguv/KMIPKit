@@ -505,7 +505,7 @@ func NewLocateRequest(options ...LocateOption) *LocateRequest {
 //
 // Rust: `client.get(id)`.
 func NewGetRequest(id ID, options ...GetOption) *GetRequest {
-	r := &GetRequest{UniqueIdentifier: id}
+	r := &GetRequest{UniqueIdentifier: given(id)}
 	for _, o := range options {
 		if o != nil {
 			o.applyGet(r)
@@ -519,7 +519,7 @@ func NewGetRequest(id ID, options ...GetOption) *GetRequest {
 //
 // Rust: `client.get_attributes(id)`.
 func NewGetAttributesRequest(id ID, options ...GetAttributesOption) *GetAttributesRequest {
-	r := &GetAttributesRequest{UniqueIdentifier: id}
+	r := &GetAttributesRequest{UniqueIdentifier: given(id)}
 	for _, o := range options {
 		if o != nil {
 			o.applyGetAttributes(r)
@@ -532,7 +532,7 @@ func NewGetAttributesRequest(id ID, options ...GetAttributesOption) *GetAttribut
 //
 // Rust: `client.activate(id)`.
 func NewActivateRequest(id ID) *ActivateRequest {
-	return &ActivateRequest{UniqueIdentifier: id}
+	return &ActivateRequest{UniqueIdentifier: given(id)}
 }
 
 // NewRevokeRequest is a Revoke of the object id, for reason: a Revocation
@@ -540,7 +540,7 @@ func NewActivateRequest(id ID) *ActivateRequest {
 //
 // Rust: `client.revoke(id, reason)`.
 func NewRevokeRequest(id ID, reason *Item, options ...RevokeOption) *RevokeRequest {
-	r := &RevokeRequest{UniqueIdentifier: id, RevocationReason: reason}
+	r := &RevokeRequest{UniqueIdentifier: given(id), RevocationReason: reason}
 	for _, o := range options {
 		if o != nil {
 			o.applyRevoke(r)
@@ -553,21 +553,21 @@ func NewRevokeRequest(id ID, reason *Item, options ...RevokeOption) *RevokeReque
 //
 // Rust: `client.destroy(id)`.
 func NewDestroyRequest(id ID) *DestroyRequest {
-	return &DestroyRequest{UniqueIdentifier: id}
+	return &DestroyRequest{UniqueIdentifier: given(id)}
 }
 
 // NewAddAttributeRequest is an Add Attribute of attribute to the object id.
 //
 // Rust: `client.add_attribute(id, attribute)`.
 func NewAddAttributeRequest(id ID, attribute *Item) *AddAttributeRequest {
-	return &AddAttributeRequest{UniqueIdentifier: id, NewAttribute: attribute}
+	return &AddAttributeRequest{UniqueIdentifier: given(id), NewAttribute: attribute}
 }
 
 // NewSetAttributeRequest is a Set Attribute of attribute on the object id.
 //
 // Rust: `client.set_attribute(id, attribute)`.
 func NewSetAttributeRequest(id ID, attribute *Item) *SetAttributeRequest {
-	return &SetAttributeRequest{UniqueIdentifier: id, NewAttribute: attribute}
+	return &SetAttributeRequest{UniqueIdentifier: given(id), NewAttribute: attribute}
 }
 
 // NewModifyAttributeRequest is a Modify Attribute of the object id, to
@@ -575,7 +575,7 @@ func NewSetAttributeRequest(id ID, attribute *Item) *SetAttributeRequest {
 //
 // Rust: `client.modify_attribute(id, attribute)`.
 func NewModifyAttributeRequest(id ID, attribute *Item, options ...ModifyAttributeOption) *ModifyAttributeRequest {
-	r := &ModifyAttributeRequest{UniqueIdentifier: id, NewAttribute: attribute}
+	r := &ModifyAttributeRequest{UniqueIdentifier: given(id), NewAttribute: attribute}
 	for _, o := range options {
 		if o != nil {
 			o.applyModifyAttribute(r)
@@ -591,14 +591,14 @@ func NewModifyAttributeRequest(id ID, attribute *Item, options ...ModifyAttribut
 //
 // Rust: `client.delete_attribute(id, tag)`.
 func NewDeleteAttributeRequest(id ID, attribute AttributeReference) *DeleteAttributeRequest {
-	return &DeleteAttributeRequest{UniqueIdentifier: id, AttributeReference: referenceOf(attribute)}
+	return &DeleteAttributeRequest{UniqueIdentifier: given(id), AttributeReference: referenceOf(attribute)}
 }
 
 // NewReKeyRequest is a Re-key of the symmetric key id.
 //
 // Rust: `client.re_key(id)`.
 func NewReKeyRequest(id ID, options ...ReKeyOption) *ReKeyRequest {
-	r := &ReKeyRequest{UniqueIdentifier: id}
+	r := &ReKeyRequest{UniqueIdentifier: given(id)}
 	for _, o := range options {
 		if o != nil {
 			o.applyReKey(r)
@@ -612,15 +612,16 @@ func NewReKeyRequest(id ID, options ...ReKeyOption) *ReKeyRequest {
 //
 // Rust: `client.re_key_key_pair(private_key_id)`.
 func NewReKeyKeyPairRequest(privateKeyID ID) *ReKeyKeyPairRequest {
-	return &ReKeyKeyPairRequest{PrivateKeyUniqueIdentifier: privateKeyID}
+	return &ReKeyKeyPairRequest{PrivateKeyUniqueIdentifier: given(privateKeyID)}
 }
 
 // NewCertifyRequest is a Certify of the public key (or certificate request
-// object) id.
+// object) id. The zero ID, for a request that carries a certificate request
+// (set CertificateRequestValue): its public key is in it.
 //
 // Rust: `client.certify(id)`.
 func NewCertifyRequest(id ID, options ...CertifyOption) *CertifyRequest {
-	r := &CertifyRequest{UniqueIdentifier: id}
+	r := &CertifyRequest{UniqueIdentifier: given(id)}
 	for _, o := range options {
 		if o != nil {
 			o.applyCertify(r)
@@ -629,13 +630,22 @@ func NewCertifyRequest(id ID, options ...CertifyOption) *CertifyRequest {
 	return r
 }
 
+// certified is what the request certifies: with a certificate request in it,
+// no identifier is needed.
+func (r *CertifyRequest) certified() ID {
+	if r.UniqueIdentifier.Kind == idMissing && r.CertificateRequestValue != nil {
+		return ID{}
+	}
+	return r.UniqueIdentifier
+}
+
 // NewEncryptRequest is an Encrypt of data with the key id. For data an
 // earlier item of a batch produced, set Data of the request it returns
 // (DataOutputOf, DataIndex).
 //
 // Rust: `client.encrypt(id, data)`.
 func NewEncryptRequest(id ID, data []byte, options ...EncryptOption) *EncryptRequest {
-	r := &EncryptRequest{UniqueIdentifier: id, Data: DataBytes(data)}
+	r := &EncryptRequest{UniqueIdentifier: given(id), Data: DataBytes(data)}
 	for _, o := range options {
 		if o != nil {
 			o.applyEncrypt(r)
@@ -648,7 +658,7 @@ func NewEncryptRequest(id ID, data []byte, options ...EncryptOption) *EncryptReq
 //
 // Rust: `client.decrypt(id, data)`.
 func NewDecryptRequest(id ID, data []byte, options ...DecryptOption) *DecryptRequest {
-	r := &DecryptRequest{UniqueIdentifier: id, Data: DataBytes(data)}
+	r := &DecryptRequest{UniqueIdentifier: given(id), Data: DataBytes(data)}
 	for _, o := range options {
 		if o != nil {
 			o.applyDecrypt(r)
@@ -661,7 +671,7 @@ func NewDecryptRequest(id ID, data []byte, options ...DecryptOption) *DecryptReq
 //
 // Rust: `client.sign(id, data)`.
 func NewSignRequest(id ID, data []byte, options ...SignOption) *SignRequest {
-	r := &SignRequest{UniqueIdentifier: id, Data: DataBytes(data)}
+	r := &SignRequest{UniqueIdentifier: given(id), Data: DataBytes(data)}
 	for _, o := range options {
 		if o != nil {
 			o.applySign(r)
@@ -675,7 +685,7 @@ func NewSignRequest(id ID, data []byte, options ...SignOption) *SignRequest {
 //
 // Rust: `client.signature_verify(id, data, signature)`.
 func NewSignatureVerifyRequest(id ID, data, signature []byte, options ...SignatureVerifyOption) *SignatureVerifyRequest {
-	r := &SignatureVerifyRequest{UniqueIdentifier: id, Data: DataBytes(data), SignatureData: signature}
+	r := &SignatureVerifyRequest{UniqueIdentifier: given(id), Data: DataBytes(data), SignatureData: signature}
 	for _, o := range options {
 		if o != nil {
 			o.applySignatureVerify(r)
@@ -688,7 +698,7 @@ func NewSignatureVerifyRequest(id ID, data, signature []byte, options ...Signatu
 //
 // Rust: `client.mac(id, data)`.
 func NewMACRequest(id ID, data []byte, options ...MACOption) *MACRequest {
-	r := &MACRequest{UniqueIdentifier: id, Data: DataBytes(data)}
+	r := &MACRequest{UniqueIdentifier: given(id), Data: DataBytes(data)}
 	for _, o := range options {
 		if o != nil {
 			o.applyMAC(r)
@@ -702,7 +712,7 @@ func NewMACRequest(id ID, data []byte, options ...MACOption) *MACRequest {
 //
 // Rust: `client.mac_verify(id, data, mac)`.
 func NewMACVerifyRequest(id ID, data, mac []byte, options ...MACVerifyOption) *MACVerifyRequest {
-	r := &MACVerifyRequest{UniqueIdentifier: id, Data: DataBytes(data), MACData: mac}
+	r := &MACVerifyRequest{UniqueIdentifier: given(id), Data: DataBytes(data), MACData: mac}
 	for _, o := range options {
 		if o != nil {
 			o.applyMACVerify(r)

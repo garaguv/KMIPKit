@@ -42,6 +42,10 @@ auto placeholder = kmipkit::Id::placeholder(); // or another spec::UniqueIdentif
 auto by_index = kmipkit::Id::at_index(0);
 ```
 
+An identifier that is missing cannot be written in a shortcut, and is never
+taken for the placeholder, which is said with `Id::placeholder()`; an empty text
+is sent as it is, and the server says that there is no such object.
+
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
 object that has that *Name*, and a reference.
 

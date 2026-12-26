@@ -49,6 +49,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- `null` or `undefined` as the identifier of a shortcut is a `TypeError`, and so is as
+  its data unless the call gives a digest or says that it is a part. In a batch the
+  server took the object of the request before. The placeholder is `Id.placeholder()`.
 - A `Worker` that ends while a connection it serves answers a *Query*
   (`Handler.onQuery`) no longer frees the answer the library is reading.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,

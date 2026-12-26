@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from . import _library
+from ._core import Bytes, DataSource, Id
 from .attributes import Attributes
 from .constants import Tag
 from .item import Item, _tag
@@ -51,6 +52,29 @@ def attributes(
     if given is not None:
         made._add_copies(given)
     return made
+
+
+def given(identifier: str | Id | None, instead: object = None) -> str | Id | None:
+    """The identifier a shortcut was given. Without one a server would take the
+    object an earlier request of the batch left: that has to be asked for.
+    `instead` is what the call may give in its place."""
+    if identifier is None and instead is None:
+        raise TypeError(
+            "no identifier was given: in a batch, the object of an earlier request "
+            "is Id.placeholder()"
+        )
+    return identifier
+
+
+def given_data(data: Bytes | DataSource | None, *instead: object) -> Bytes | DataSource | None:
+    """The data a shortcut was given; without it, the call must say why: a
+    digest in its place, or a part of a longer operation."""
+    if data is None and all(other is None for other in instead):
+        raise TypeError(
+            "no data was given: for none, b''; None is for a call with a digest or "
+            "with a part of a longer operation (final_indicator)"
+        )
+    return data
 
 
 def usage_of(usage: tuple[int, int] | None, key: int) -> int | None:

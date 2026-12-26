@@ -66,6 +66,17 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 
 An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`,
+An identifier that is missing (`None`) is a `TypeError` in a
+[shortcut](shortcuts.md) (`client.destroy(None)`, `batch.get(None)`): it is never
+taken for the placeholder, which is said with `Id.placeholder()`. An empty text is sent as
+it is, and the server says that there is no such object. `certify` takes `None`
+with a `certificate_request_value`, which has the key in it. A request object
+is sent as written, and so is an operation whose fields are all optional
+(`client.archive()`): without an identifier, the server uses the placeholder. Data is as strict: `None` is a `TypeError`, and `b""` is
+sent, unless the call gives a digest (`digested_data`) or says that it is a part
+of a longer operation (`correlation_value`, `init_indicator`,
+`final_indicator`).
+
 `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`),
 `text` and `number`; `str()` of it is its text, or its form and its number
 (`PLACEHOLDER:1`) when it has none. A form the KMIP version of the connection does not

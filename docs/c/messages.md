@@ -121,6 +121,15 @@ request.unique_identifier.kind = KMIP_ID_PLACEHOLDER;
 request.unique_identifier.number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
 ```
 
+An identifier left out (a `.text` that is null) is not refused in C, which
+cannot tell it from one not wanted: the request is sent without it, and in a
+batch the server takes the placeholder. The other languages refuse it in their
+shortcuts. An empty text is sent as it is. Look at an identifier that comes from
+elsewhere before giving it, and say the placeholder when it is what you mean.
+
+A zero byte in a text of a response is given as U+FFFD; a `kmip_item` has the text
+whole (`kmip_item_get_text`).
+
 A `kmip_id` read from a response can be assigned to a request as it is
 (`destroy.unique_identifier = created.unique_identifier`), as long as the
 response lives until the call returns.

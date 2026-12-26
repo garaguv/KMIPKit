@@ -58,7 +58,7 @@ them.
 | `create_aes_key(length)` | `createAesKey(length)` | the same, AES |
 | `create_key_pair(algorithm, length)` | `createKeyPair(algorithm, length)` | *Create Key Pair* |
 | `register(object)` | `register(object)` | *Register*, the *Object Type* read from the object |
-| `locate()` | `locate()` | *Locate* |
+| `locate()` | `locate()` | *Locate*. A `name` of `null` or `undefined` is none, and finds every object |
 | `get(id)`, `get_attributes(id)` | `get(key)`, `getAttributes(key)` | *Get*, *Get Attributes* |
 | `activate(id)`, `destroy(id)` | `activate(key)`, `destroy(key)` | *Activate*, *Destroy* |
 | `revoke(id, reason)` | `revoke(key, revocationReason(code))` | *Revoke* |

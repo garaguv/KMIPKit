@@ -98,7 +98,9 @@ provides static factories:
 | `Id.Reference(text)` | A KMIP 3.0 Reference (`IdKind.Reference`). | 3.0 |
 | `Id.Name(text)` | A KMIP 3.0 Name Reference (`IdKind.Name`). | 3.0 |
 
-A form unsupported by the negotiated KMIP version is refused locally before
+An identifier that is missing (`null`) is refused by the shortcuts: it is never
+taken for the placeholder, which is said with `Id.Placeholder()`. An empty one
+is refused too. A form unsupported by the negotiated KMIP version is refused locally before
 anything is sent. In a response, `id.Text` returns the identifier string and
 `id.ToString()` formats it.
 
