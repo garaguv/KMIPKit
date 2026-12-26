@@ -20,6 +20,7 @@ pub fn run(s: &mut Session) {
     batches(s);
     asynchronous(s);
     maximum_response_size(s);
+    client_correlation_value(s);
 }
 
 /// Whether the object exists, by asking for its attributes.
@@ -348,6 +349,28 @@ fn maximum_response_size(s: &mut Session) {
                 }) if reason == ResultReason::ResponseTooLarge => Ok(()),
                 Err(error) => Err(s_fail("Query", error)),
             }
+        },
+    );
+}
+
+/// The server logs it, which nobody sees from here: what is tried is that it
+/// is no obstacle.
+fn client_correlation_value(s: &mut Session) {
+    s.check(
+        AREA,
+        "Client Correlation Value",
+        "on a Query",
+        "Query (Query Operations) with a Client Correlation Value",
+        |s| {
+            let answer = s
+                .client()?
+                .query([QueryFunction::QueryOperations])
+                .client_correlation_value("kmipkit-interop")
+                .send();
+            let answer = s.keep(answer).map_err(|error| s_fail("Query", error))?;
+            ensure(!answer.operations.is_empty(), || {
+                "the answer has no operations".into()
+            })
         },
     );
 }

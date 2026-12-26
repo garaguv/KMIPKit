@@ -251,6 +251,7 @@ needs nothing else.
 | An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`). | None needed by the caller: [signing for other libraries](platform-keys.md) and [JWS](jwt.md) read the key by its *Cryptographic Algorithm* and its size. | none needed |
 | *Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included. | None needed by the caller: [taking a key to a cloud](byok.md) names none for them, checks the one that comes, and names PKCS#8 for private keys. | none needed |
 | The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)). | Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](transfer.md)). | none needed |
+| An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](interop/cosmian-kms-5.30.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)). | None: the key signs all the same. A pair that is [moved to it](transfer.md) is told as `differs`. | none needed |
 
 When the server refuses a request for one of these reasons, the hint of the
 error ([diagnostics](diagnostics.md)) names the setting and the profile; a
