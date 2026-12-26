@@ -431,6 +431,7 @@ with the same fields as `CallOptions` but `ValuesAsGiven` and `Extensions`
 | `ClientCorrelationValue` | "": none is sent | The same, for the header of the batch. |
 | `HeaderFields` | `nil`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
 | `AnyOrder` | `false` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |
+| `KeepPayloads` | `false` | `BatchResults.Payload` gives the payload of every answer ([batches](batches.md#each-request-has-its-own-outcome)). From 1.5.0 on. |
 
 ## The fields of the request header
 

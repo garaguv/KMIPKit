@@ -152,7 +152,7 @@ func (p *AsyncPool) replace(handle cgo.Handle, set func(*asyncHeld, **C.kmip_err
 	defer p.mu.Unlock()
 	if p.held == nil {
 		deleteHandle(handle)
-		return errClosed("asynchronous pool")
+		return p.closed()
 	}
 	var failure *C.kmip_error
 	current, status := set(p.held, &failure)
@@ -181,6 +181,9 @@ type asyncFunctions struct {
 // of them grows.
 type asyncFunction struct {
 	next *asyncFunction
+	// of is the one of the pool that a client taken from it starts with, which
+	// C calls: what replaces it in the client is another chain.
+	of *asyncFunction
 }
 
 func newAsyncFunction(handle cgo.Handle) *asyncFunction {
