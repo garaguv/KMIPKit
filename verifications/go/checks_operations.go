@@ -1891,12 +1891,16 @@ func (s *session) certifying() {
 func (s *session) certify(step, publicID string, requestType kmipkit.CertificateRequestType,
 	certificateRequest []byte, attributes *kmipkit.Attributes) (string, bool) {
 	certified := &kmipkit.CertifyResponse{}
-	if !s.send(step, &kmipkit.CertifyRequest{
-		UniqueIdentifier:        kmipkit.TextID(publicID),
+	request := &kmipkit.CertifyRequest{
 		CertificateRequestType:  requestType,
 		CertificateRequestValue: certificateRequest,
 		Attributes:              attributes,
-	}, certified) {
+	}
+	// An empty TextID is sent, and is the identifier of nothing.
+	if publicID != "" {
+		request.UniqueIdentifier = kmipkit.TextID(publicID)
+	}
+	if !s.send(step, request, certified) {
 		s.certifying()
 		return "", false
 	}
