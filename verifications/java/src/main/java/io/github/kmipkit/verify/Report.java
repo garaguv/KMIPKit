@@ -34,13 +34,14 @@ public final class Report {
      * @param configs the configurations the checks ran in
      * @param server what the server said about itself
      * @param leftBehind objects the suite could not destroy
+     * @param settings of the constraints and the defaults of the server
      * @param claims null without --claims
      * @param vendor the product --vendor named, or null
      * @param profile the profile --profile gave, which is what the flexible way was; or null
      * @param command the options that say what was verified
      */
     public record Run(List<Record> records, List<Config> configs, Server server, List<String> leftBehind,
-            Claims claims, String vendor, Profile profile, String command) {}
+            Settings.Told settings, Claims claims, String vendor, Profile profile, String command) {}
 
     /** The mark of a table cell. */
     private enum Mark {
@@ -481,6 +482,14 @@ public final class Report {
         w.append("> **Generated file.** Written by `").append(Options.PROGRAM)
             .append("` (`verifications/java`), with KMIPKit ").append(Kmip.libraryVersion()).append(", on ")
             .append(now).append(" UTC. Do not edit it: run the verification again.\n\n");
+        if (!r.settings().warnings().isEmpty()) {
+            w.append("> [!WARNING]\n> ")
+                .append(String.join("\n>\n> ", r.settings().warnings().stream().map(Report::cell).toList()))
+                .append("\n\n");
+        }
+        for (String note : r.settings().notes()) {
+            w.append(cell(note)).append("\n\n");
+        }
         w.append("| | |\n|---|---|\n");
         w.append("| Server (from *Query*) | ").append(cell(server.name())).append(' ').append(cell(server.version()))
             .append(", vendor identification ").append(codeSpan(server.vendor()))
@@ -529,7 +538,7 @@ public final class Report {
         for (Catalogue.Suite suite : askedSuites()) {
             Tally tally = tallyOf(all, suite, null);
             w.append("| `").append(suite.key()).append("` | ").append(tally.pass()).append(" of ")
-                .append(tally.tried()).append(" | ").append(tally.pass() - tally.flexible()).append(" | ")
+                .append(tally.tried()).append(r.settings().doubt(tally)).append(" | ").append(tally.pass() - tally.flexible()).append(" | ")
                 .append(tally.flexible()).append(" | ").append(tally.fail()).append(" | ").append(tally.notRun())
                 .append(" |\n");
         }

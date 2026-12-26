@@ -110,6 +110,7 @@ import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Reach;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Settings;
 import java.io.ByteArrayInputStream;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
@@ -1987,35 +1988,22 @@ public final class Operations {
         s.go("Delegated Login", new DelegatedLoginRequest().rights(rights));
     }
 
-    /** Set Constraints; null clears them. */
-    static void setConstraints(Session s, String step, Item constraints) throws Fail {
-        s.go(step, new SetConstraintsRequest().constraints(constraints));
-    }
-
     /**
-     * Set Constraints with none, so that the server does not keep those of a
-     * check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-     * server refuses that, with an empty Constraints (2.1 Table 325 has the
-     * field REQUIRED).
+     * What a check that changes the settings of the whole server needs: nobody
+     * runs it by accident where there are other clients.
      */
-    static void clearConstraints(Session s) throws Fail {
-        try {
-            setConstraints(s, "Set Constraints (none)", null);
-        } catch (Fail none) {
-            setConstraints(s, "Set Constraints (empty)", Item.structure(Tag.CONSTRAINTS));
-        }
+    static final List<String> OF_THE_SERVER = List.of("--server-settings");
+
+    /** Set Constraints. */
+    static void setConstraints(Session s, Item constraints) throws Fail {
+        s.go("Set Constraints", new SetConstraintsRequest().constraints(constraints));
     }
 
     private static Item getConstraints(Session s) throws Fail {
         return s.go("Get Constraints", new GetConstraintsRequest()).constraints();
     }
 
-    /** Whether a server with these Constraints has none. */
-    private static boolean noConstraints(Item constraints) {
-        return constraints == null || constraints.count() == 0;
-    }
-
-    private static void setConstraintsAndClear(Session s) throws Fail {
+    private static void setConstraintsAndBack(Session s) throws Fail {
         int[] objectTypes = {ObjectType.CERTIFICATE, ObjectType.SYMMETRIC_KEY, ObjectType.PUBLIC_KEY,
             ObjectType.PRIVATE_KEY, ObjectType.SPLIT_KEY, ObjectType.SECRET_DATA, ObjectType.OPAQUE_OBJECT,
             ObjectType.PGP_KEY, ObjectType.CERTIFICATE_REQUEST};
@@ -2026,30 +2014,11 @@ public final class Operations {
         Item constraints = Item.structure(Tag.CONSTRAINTS,
             Item.structure(Tag.CONSTRAINT, Item.structure(Tag.OBJECT_TYPES, types)));
 
-        setConstraints(s, "Set Constraints", constraints);
-        Item set = null;
-        Fail first = null;
-        try {
-            set = getConstraints(s);
-        } catch (Fail f) {
-            first = f;
-        }
-        // Whatever happened, the server must not keep the constraints.
-        try {
-            clearConstraints(s);
-        } catch (Fail f) {
-            if (first == null) {
-                first = f;
-            }
-        }
-        if (first != null) {
-            // The first of the two failures is the one that counts.
-            throw first;
-        }
-        Item got = set;
+        Item got = s.keeping(Settings.CONSTRAINTS, () -> {
+            setConstraints(s, constraints);
+            return getConstraints(s);
+        });
         Session.ensure(constraints.equals(got), () -> "Get Constraints returned " + maybeLine(got));
-        Item none = getConstraints(s);
-        Session.ensure(noConstraints(none), () -> "after clearing, Get Constraints returned " + maybeLine(none));
     }
 
     private static void getNoConstraints(Session s) throws Fail {
@@ -2065,9 +2034,8 @@ public final class Operations {
         Item defaults = Item.structure(Tag.DEFAULTS_INFORMATION, Item.structure(Tag.OBJECT_DEFAULTS,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))));
-        s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
-        // Back to the server's own.
-        s.go("Set Defaults (none)", new SetDefaultsRequest());
+        s.keeping(Settings.DEFAULTS,
+            () -> s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults)));
     }
 
     private static void sessions(Session s) {
@@ -2082,16 +2050,17 @@ public final class Operations {
         s.check(OP, "Delegated Login", "rights over one operation", "Delegated Login (Rights: Operations [Get])",
             Operations::delegatedLogin);
 
-        s.check(OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-            "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else "
-                + "empty); Get Constraints",
-            Operations::setConstraintsAndClear);
+        s.checkIf(OP, "Set Constraints", "a constraint every object of this suite satisfies, then those of before",
+            "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
+                + "(those of before, none or else empty); Get Constraints",
+            OF_THE_SERVER, Operations::setConstraintsAndBack);
         s.check(OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
             Operations::getNoConstraints);
 
-        s.check(OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
-            Operations::setDefaultLength);
+        s.checkIf(OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
+            OF_THE_SERVER, Operations::setDefaultLength);
     }
 
     // ---- Operations the server is expected to refuse

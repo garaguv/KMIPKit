@@ -55,6 +55,7 @@ import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Settings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -397,23 +398,10 @@ public final class Versions {
         Item defaults = Item.structure(Tag.DEFAULTS_INFORMATION, Item.structure(Tag.OBJECT_DEFAULTS,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))));
-        s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
-        QueryResponse answer = null;
-        Fail failure = null;
-        try {
-            answer = Operations.query(s, "Query", QueryFunction.QUERY_DEFAULTS_INFORMATION);
-        } catch (Fail f) {
-            failure = f;
-        }
-        // Whatever happened, the server must not keep the defaults.
-        try {
-            s.go("Set Defaults (none)", new SetDefaultsRequest());
-        } catch (Fail f) {
-            failure = failure != null ? failure : f;
-        }
-        if (failure != null) {
-            throw failure;
-        }
+        QueryResponse answer = s.keeping(Settings.DEFAULTS, () -> {
+            s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
+            return Operations.query(s, "Query", QueryFunction.QUERY_DEFAULTS_INFORMATION);
+        });
         Session.ensure(hasDefaultLength(answer.defaultsInformation()),
             "Query Defaults Information does not return the default that was set");
     }
@@ -441,10 +429,11 @@ public final class Versions {
             "Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of the Create, "
                 + "and not Operation Pending",
             Versions::processPendingCreate);
-        s.check(Area.OPERATION, "Set Defaults", "Query Defaults Information returns them",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults "
-                + "Information); Set Defaults (none)",
-            Versions::defaultsAreReturned);
+        s.checkIf(Area.OPERATION, "Set Defaults", "Query Defaults Information returns them",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Query (Query Defaults Information); Set Defaults (those of before, or none); Query (Query "
+                + "Defaults Information)",
+            Operations.OF_THE_SERVER, Versions::defaultsAreReturned);
         s.check(Area.ATTRIBUTE, "Rotate Latest", "not true on the key that was replaced",
             "Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
             Versions::rotateLatestOfTheReplaced);

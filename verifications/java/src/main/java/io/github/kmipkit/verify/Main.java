@@ -68,7 +68,8 @@ import java.util.Locale;
  *
  * <p>The process ends with 0 when the verification was done, whatever the
  * server supports; with 1 when it could not be done (the server cannot be
- * reached, an option is wrong) or left objects on the server.
+ * reached, an option is wrong), left objects on the server, or the constraints
+ * or the defaults of the server are not those of before.
  *
  * <p>This is the Java counterpart of verifications/rust (and of
  * verifications/c): the same options, the same checks and the same report,
@@ -293,6 +294,12 @@ public final class Main {
                 configs.add(new Config(v, t));
             }
         }
+        // Before anything else is asked, whatever the suites.
+        Settings.Now had = new Settings.Now(configs);
+        Settings.Told settings = had.before();
+        settings.notes().forEach(System.out::println);
+        settings.warnings().forEach(warning -> System.out.println("WARNING: " + warning));
+
         List<Record> all = new ArrayList<>();
         List<String> leftBehind = new ArrayList<>();
         for (Config c : configs) {
@@ -317,14 +324,18 @@ public final class Main {
             s.close();
         }
 
+        List<String> changed = had.changed(new Settings.Now(configs));
+        settings.warnings().addAll(changed);
         System.out.println("--- result of each suite ---");
         for (Catalogue.Suite suite : Report.askedSuites()) {
-            System.out.println(suite.key() + ": " + Report.tallyOf(all, suite, null));
+            Report.Tally tally = Report.tallyOf(all, suite, null);
+            System.out.println(suite.key() + ": " + tally + settings.doubt(tally));
         }
+        changed.forEach(warning -> System.out.println("WARNING: " + warning));
 
         String document;
         try {
-            document = Report.render(new Report.Run(all, configs, server, leftBehind, documented, product, profile,
+            document = Report.render(new Report.Run(all, configs, server, leftBehind, settings, documented, product, profile,
                 command()));
         } catch (IllegalStateException e) {
             throw new Problem(e.getMessage());
@@ -343,7 +354,7 @@ public final class Main {
             System.out.println("report written to " + directory + "/" + fileName(server) + "-results.md");
         }
 
-        int result = 0;
+        int result = changed.isEmpty() ? 0 : 1;
         if (!leftBehind.isEmpty()) {
             System.err.println("objects left on the server: " + String.join(", ", leftBehind));
             result = 1;

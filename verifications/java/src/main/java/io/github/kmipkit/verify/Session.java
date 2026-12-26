@@ -23,6 +23,7 @@ import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The machinery of the suite: a connection in one configuration, running one
@@ -532,6 +533,79 @@ public final class Session {
         }
         Record last = records.get(records.size() - 1);
         records.add(new Record(area, row, last.variant(), last.sent(), last.config(), last.outcome(), last.notes()));
+    }
+
+    /** What {@link #keeping} runs. */
+    @FunctionalInterface
+    public interface Step<T> {
+        T run() throws Fail;
+    }
+
+    /**
+     * Runs {@code body}, which changes a setting of the whole server, and leaves
+     * the server with the one it had, whatever happened in between.
+     *
+     * <p>It is read and compared the standard way, always: the flexible one
+     * reads an answer without what it does not understand, and that would be
+     * put back without it. What cannot be read cannot be put back, and then
+     * nothing is changed. It is put back on a connection of its own, since the
+     * one of the check may be what failed.
+     */
+    public <T> T keeping(Settings setting, Step<T> body) throws Fail {
+        Item had;
+        try {
+            had = setting.readNow(config, Way.STANDARD);
+        } catch (KmipException e) {
+            Outcome outcome = Outcome.of("read the " + setting.what, e);
+            throw outcome.kind() == Outcome.Kind.NOT_IN_VERSION ? new Fail(outcome)
+                : Fail.notRun("the " + setting.what + " of the server cannot be read, so they could not be put back ("
+                    + outcome.text() + ")");
+        }
+        T done = null;
+        Fail failed = null;
+        String left = null;
+        try {
+            done = body.run();
+        } catch (Fail f) {
+            failed = f;
+        } finally {
+            left = putBack(setting, had);
+        }
+        if (left != null) {
+            // Said even if the body failed: somebody has to look at the server.
+            throw Fail.wrong("the " + setting.what + " of before were not put back: " + left);
+        }
+        if (failed != null) {
+            throw failed;
+        }
+        return done;
+    }
+
+    /** Null if the server has {@code had} again; else why not, which is in {@link #leftBehind} too. */
+    private String putBack(Settings setting, Item had) {
+        String left = null;
+        // The second time, in case the server takes only that.
+        for (Way each : Way.values()) {
+            KmipException refused = null;
+            try {
+                setting.writeNow(config, each, had);
+            } catch (KmipException e) {
+                refused = e;
+            }
+            try {
+                if (Objects.equals(setting.readNow(config, Way.STANDARD), had)) {
+                    return null;
+                }
+                left = "the server says others";
+            } catch (KmipException e) {
+                left = e.getMessage();
+            }
+            if (refused != null) {
+                left = refused.getMessage();
+            }
+        }
+        leftBehind.add("the " + setting.what + " of before, not put back (" + left + ")");
+        return left;
     }
 
     /** Closes the connection. */

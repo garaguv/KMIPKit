@@ -34,6 +34,7 @@ import io.github.kmipkit.verify.Area;
 import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Settings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -452,11 +453,11 @@ public final class Agility {
         s.check(AREA, "Protect Stop Date: past it, Encrypt is refused", "5 seconds after Create, 7 seconds later",
             "Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
             Agility::protectStopDate);
-        s.check(AREA, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
-            "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; Attributes: "
-                + "Cryptographic Length 256); Create (AES-128); "
-                + "Create (AES-256); Set Constraints (none, or else empty)",
-            Agility::createOutsideConstraints);
+        s.checkIf(AREA, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
+            "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: Symmetric Key; "
+                + "Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (those "
+                + "of before, none or else empty); Get Constraints",
+            Operations.OF_THE_SERVER, Agility::createOutsideConstraints);
     }
 
     /** Passes the check if the server refused; otherwise fails it with the error. */
@@ -513,36 +514,19 @@ public final class Agility {
         Item constraints = Item.structure(Tag.CONSTRAINTS, Item.structure(Tag.CONSTRAINT,
             Item.structure(Tag.OBJECT_TYPES, Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)),
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))));
-        Operations.setConstraints(s, "Set Constraints", constraints);
         // 2.1 §6.1.52 says what the constraints are, not how a server applies
         // them: this row measures whether it refuses a Create that does not
         // meet them.
-        Sent outside = null;
-        Sent inside = null;
-        Fail first = null;
-        try {
-            outside = sendCreate(s, 128);
-            inside = sendCreate(s, 256);
-        } catch (Fail f) {
-            first = f;
-        }
-        // Whatever happened, the server must not keep the constraints.
-        try {
-            Operations.clearConstraints(s);
-        } catch (Fail f) {
-            if (first == null) {
-                first = f;
-            }
-        }
-        for (Sent sent : Arrays.asList(outside, inside)) {
-            if (sent != null && sent.id() != null) {
-                s.track(sent.id());
-            }
-        }
-        if (first != null) {
-            // The first of the failures is the one that counts.
-            throw first;
-        }
+        List<Sent> sent = s.keeping(Settings.CONSTRAINTS, () -> {
+            Operations.setConstraints(s, constraints);
+            Sent small = sendCreate(s, 128);
+            s.track(small.id());
+            Sent large = sendCreate(s, 256);
+            s.track(large.id());
+            return List.of(small, large);
+        });
+        Sent outside = sent.get(0);
+        Sent inside = sent.get(1);
         if (inside.error() != null) {
             throw Session.fail("Create (AES-256)", inside.error());
         }
