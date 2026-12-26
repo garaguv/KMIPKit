@@ -604,6 +604,23 @@ int main() {
             }
             KMIP_CHECK_EQ(seen->destroyed.load(), 1);
         }},
+        {"a_trace_context_may_destroy_the_batch_it_is_asked_for", [&] {
+            const auto seen = std::make_shared<Seen>();
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen));
+            pool.set_trace([](const TraceEvent&) {});
+            auto batch = std::make_unique<Batch>(pool.batch());
+            (void)batch->add(query_operations());
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     batch.reset();
+                     return nullptr;
+                 },
+                 [](const std::shared_ptr<void>&) -> std::shared_ptr<void> { return nullptr; }});
+            auto sent = batch->send_async();
+            set_trace_context({});
+            (void)error_of<ClosedError>([&] { (void)sent.get(); });
+            KMIP_CHECK_EQ(seen->size(), std::size_t{0});
+        }},
         {"what_answers_a_function_is_the_typed_response", [&] {
             auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
             std::promise<QueryResponse> answered;

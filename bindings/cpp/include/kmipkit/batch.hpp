@@ -214,6 +214,7 @@ private:
     std::shared_ptr<detail::ClientState> client_;
     std::shared_ptr<detail::AsyncPoolState> async_pool_;
     std::vector<Extractor> extractors_{};
+    std::shared_ptr<bool> gone_; // Set when this is destroyed, for a send that calls the program.
 };
 
 } // namespace kmipkit
