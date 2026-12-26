@@ -27,6 +27,9 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - `JwsKey`, its `sign`, `byok.wrap`, `transfer.run` and `jwk_set` raise `TypeError` for
   an object that is not the `Client`, or the `JwsKey`, they take: a `Pool` there could
   end the program.

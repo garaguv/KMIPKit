@@ -17,6 +17,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - A null inside a list of texts or of bytes is a `KmipException` of kind
   `InvalidArgument`. It was sent as an empty value.
 - A null `byte[]` given to `Envelope.Seal`, `Open`, `Rewrap` and `Info`, `JwsKey.Sign`

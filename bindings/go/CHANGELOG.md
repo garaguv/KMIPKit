@@ -27,6 +27,9 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - What a trace panics with is logged (`log/slog`) as `a trace failed; the call goes
   on`. It was dropped.
 - A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same

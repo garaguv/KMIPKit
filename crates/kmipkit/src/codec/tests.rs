@@ -165,6 +165,7 @@ mod values {
         let algorithm = TagId::from(Tag::HashingAlgorithm);
         let length = TagId::from(Tag::CryptographicLength);
         let mask = TagId::from(Tag::CryptographicUsageMask);
+        let generator = TagId::from(Tag::MaskGenerator);
         let read = |tag, ty, text, naming| value_from_text(tag, ty, text, Syntax::Json, naming);
         // What the Profiles define: read both ways.
         for naming in [&none, &strict] {
@@ -172,6 +173,13 @@ mod values {
                 read(algorithm, ItemType::Enumeration, "SHA_256", naming),
                 Ok(Value::Enumeration(6))
             );
+            // As its test cases write it, and as its table does.
+            for name in ["MGF1", "MFG1"] {
+                assert_eq!(
+                    read(generator, ItemType::Enumeration, name, naming),
+                    Ok(Value::Enumeration(1))
+                );
+            }
             assert_eq!(
                 read(length, ItemType::Integer, "0x00000100", naming),
                 Ok(Value::Integer(256))

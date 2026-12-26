@@ -21,6 +21,9 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - An item nested deeper than 128 levels, the most an item is read with, is refused when
   it is added (`kmip_item_add` and `kmip_attributes_add_*` give `false`) and by every
   function that reads, copies, searches or describes one, and any item is freed: enough

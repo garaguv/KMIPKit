@@ -76,6 +76,10 @@ two chapters or two tables in one section, rather than guessing.
 
 A correction that matches no row is also an error.
 
+One name is read both ways in JSON and XML: *Mask Generator* `MFG1`, the typo of
+the table, is taken as `MGF1`, since a server that follows the table writes it.
+The library writes `MGF1`.
+
 ## Step 3: generation
 
 `crates/xtask/src/codegen.rs` merges the three versions of each table into one

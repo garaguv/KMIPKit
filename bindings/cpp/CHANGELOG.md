@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
 - An empty `Id::reference("")` or `Id::by_name("")` is sent, for the server to refuse, as
   in the other languages: it was an `InvalidArgumentError`, `has no text`. `Id{}` is
   still no identifier.
