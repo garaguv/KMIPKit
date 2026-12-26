@@ -293,6 +293,8 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 - **(17)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
 - **(18)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
 - **(19)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
+- **(43)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C there is nothing to say it, but for the pool: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program.
+- **(44)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract.
 
 ## How it is known
 
@@ -316,3 +318,12 @@ documentation. What changed after was checked in the pull request that changed i
 
 It does not say that a server was tried with each: that is in
 [interop](interop.md) and in [`verifications/`](../verifications/README.md).
+
+## The verification programs
+
+The eight programs of [`verifications/`](../verifications/README.md) have the same
+options, the same suites and the same report, so that a server can be tried from
+any language. Four suites are only in the program of Rust: `oasis`, `security`,
+`load` and `tools`. They measure the server, or a program that is made in Rust,
+and the language that asks changes nothing in the answer: seven more copies would
+say the same ([decision 0082](decisions/0082-the-verification-in-suites.md)).
