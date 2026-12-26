@@ -71,7 +71,9 @@ kmip_attributes_free(attributes);
   the batch is left empty.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
-  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
+  another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure. A
+  receipt is only the place of the request in its batch: one of another batch
+  is not detected, and gives the answer of the request in the same place.
 - **`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is
   the *ID Placeholder*: the object of the last request of the batch that
   had one ([identifiers](messages.md#identifiers-kmip_id)). The server

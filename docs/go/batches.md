@@ -125,7 +125,9 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   goroutine at a time.
 - **`batch.Add(request, response)`** adds a request with the response it is
   to fill (`nil` when only success matters, as for the *Destroy* above), and
-  returns a `Receipt`. The request is one a [shortcut](shortcuts.md)
+  returns a `Receipt`, the place of the request in this batch: with the results
+  of another one it gives those of the request in the same place, and that is
+  not detected. The request is one a [shortcut](shortcuts.md)
   builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
   `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations

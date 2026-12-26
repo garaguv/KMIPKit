@@ -177,7 +177,17 @@ int main() {
                            .send()
                            .data.value()
                            .constant_time_equals(secret));
-            (void)error_of([&] { batch.ephemeral(decrypted); }); // sent already
+            (void)error_of<ClosedError>([&] { batch.ephemeral(decrypted); }); // sent already
+            // The place of a request in one batch is not its place in another.
+            auto another = client.batch();
+            const auto first = another.add(client.decrypt(old, stored.span()).request());
+            (void)error_of<InvalidArgumentError>([&] { another.ephemeral(decrypted); });
+            const auto its = another.send();
+            (void)error_of<InvalidArgumentError>([&] { (void)its.get(decrypted); });
+            (void)error_of<InvalidArgumentError>([&] { (void)results.get(first); });
+            KMIP_CHECK(its.get(first).data.has_value());
+            // One made of an index alone is of any, as it was.
+            KMIP_CHECK(its.get(Receipt<DecryptResponse>(0)).data.has_value());
 
             // The same from a pool.
             auto pool = AsyncPool::open(server.tls_options(), 1);

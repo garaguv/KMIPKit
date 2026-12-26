@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `BatchResults::get` and `Batch::ephemeral` refuse a receipt of another batch. They
+  took the request in the same place.
 - `Envelope::seal_stream` and `open_stream` throw if the stream they read has failed,
   as that of a file that did not open. It was sealed as an empty document.
 - `Envelope::reuse_data_key` and `cache_data_keys` refuse a negative time. It was

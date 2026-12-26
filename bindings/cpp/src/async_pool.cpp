@@ -793,7 +793,9 @@ void Batch::send_async_then(
         state,
         stop,
         parsed<BatchResults>(
-            [extractors = extractors_](const void* raw) { return materialize_c(raw, extractors); },
+            [extractors = extractors_, number = number_](const void* raw) {
+                return materialize_c(raw, extractors, number);
+            },
             std::move(on_ok),
             on_err),
         on_err,

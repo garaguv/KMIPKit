@@ -1238,7 +1238,7 @@ fn generate_operations_cpp(
              \x20           }}\n\
              \x20           return std::any(detail::from_c(c_res));\n\
              \x20       }});\n\
-             \x20   return Receipt<{res_name}>{{index}};\n\
+             \x20   return Receipt<{res_name}>{{index, number_}};\n\
              }}\n\n\
              template <>\n\
              Receipt<{res_name}> Batch::add(const {req_name}& request) {{\n\
