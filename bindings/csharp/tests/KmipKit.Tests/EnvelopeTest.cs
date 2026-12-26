@@ -414,6 +414,19 @@ public sealed class EnvelopeTest
     }
 
     [Fact]
+    public void CommonEnvelopeTimeUnderAMillisecond()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(200, TimeSpan.FromMilliseconds(0.9));
+        var keys = new HashSet<string>();
+        for (int i = 0; i < 200; i++)
+        {
+            keys.Add(Convert.ToHexString(KeyPart(envelope.Seal(client, [], []))));
+        }
+        Assert.True(keys.Count < 200, "no data key was used twice");
+    }
+
+    [Fact]
     public void ThreadsShareAnEnvelopeAndAPool()
     {
         string key;

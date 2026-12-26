@@ -18,7 +18,7 @@ finding	unreadable_attributes	4			not observed	74,75,76,77	TTLV/TLS 2.1: read (#
 finding	negotiation	1			standard works	1,2,3,4,5,6,8,9,10	TTLV/TLS 3.0: refused: Invalid Message (cannot read the request) (#1) / TTLV/TLS 2.1: done (#2); it lists 2.1, 2.0 / TTLV/TLS 2.0: done (#3); it lists 2.1, 2.0 / JSON/HTTPS 3.0: refused: Invalid Message (a tag is in hexadecimal: RequestHeader ) (#4) / JSON/HTTPS 2.1: refused: Invalid Message (a tag is in hexadecimal: RequestHeader ) (#5) / JSON/HTTPS 2.0: refused: Invalid Message (a tag is in hexadecimal: RequestHeader ) (#6) / JSON/HTTPS 3.0 with tag_names: hexadecimal: refused: Invalid Message (cannot read the request) (#8) / JSON/HTTPS 2.1 with tag_names: hexadecimal: done (#9); it lists 2.1, 2.0 / JSON/HTTPS 2.0 with tag_names: hexadecimal: done (#10); it lists 2.1, 2.0
 observation	Protocol versions	1	2.1	1	2	lists 2.1, 2.0
 observation	Protocol versions	3	2.1	1	9	lists 2.1, 2.0
-observation	Query Operations	1	2.1	1	78	18 operations: Create, Register, Get, Get Attributes, Locate, Activate, Revoke, Destroy, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Re-key, Re-key Key Pair, Encrypt, Decrypt, Discover Versions, Query
+observation	Query Operations	1	2.1	1	78	20 operations: Create, Create Key Pair, Register, Re-key, Re-key Key Pair, Certify, Locate, Get, Get Attributes, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Activate, Revoke, Destroy, Query, Discover Versions, Encrypt, Decrypt
 observation	Query Objects	1	2.1	1	79	Symmetric Key, Public Key, Private Key, Certificate
 observation	Query Server Information	1	2.1	1	80	Vendor Identification "cosmian", Server Name "Cosmian KMS", Server Version "5.30.0"
 observation	Query Application Namespaces	1	2.1	1	81	nothing
@@ -50,7 +50,7 @@ observation	Hash	1	2.1	3	105	refused: Operation Not Supported (Hash is not suppo
 observation	RNG Retrieve	1	2.1	3	106	refused: Operation Not Supported (RNG Retrieve is not supported)
 observation	Ping	1	2.1	3	107	refused: Operation Not Supported (Ping is not supported)
 observation	Get Constraints	1	2.1	3	108	refused: Operation Not Supported (Get Constraints is not supported)
-observation	Query Operations	1	2.0	1	109	18 operations: Create, Register, Get, Get Attributes, Locate, Activate, Revoke, Destroy, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Re-key, Re-key Key Pair, Encrypt, Decrypt, Discover Versions, Query
+observation	Query Operations	1	2.0	1	109	20 operations: Create, Create Key Pair, Register, Re-key, Re-key Key Pair, Certify, Locate, Get, Get Attributes, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Activate, Revoke, Destroy, Query, Discover Versions, Encrypt, Decrypt
 observation	Query Objects	1	2.0	1	110	Symmetric Key, Public Key, Private Key, Certificate
 observation	Query Server Information	1	2.0	1	111	Vendor Identification "cosmian", Server Name "Cosmian KMS", Server Version "5.30.0"
 observation	Query Application Namespaces	1	2.0	1	112	nothing
