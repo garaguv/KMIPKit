@@ -104,6 +104,9 @@ func (p *Pool) take(ctx context.Context, wait bool) (*Client, error) {
 	// To the end: collected, the pool is closed, and what it lent refused.
 	defer runtime.KeepAlive(p)
 	h := p.held
+	if h == nil {
+		return nil, errClosed("pool")
+	}
 	h.mu.Lock()
 	if h.closed || h.pool == nil {
 		h.mu.Unlock()
@@ -166,6 +169,9 @@ func (p *Pool) InUse() int {
 func (p *Pool) count(f func(*C.kmip_pool) C.size_t) int {
 	defer runtime.KeepAlive(p)
 	h := p.held
+	if h == nil {
+		return 0
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.pool == nil {
@@ -228,6 +234,9 @@ func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, er
 // twice does nothing.
 func (p *Pool) Close() error {
 	p = original(p.self, p)
+	if p.held == nil {
+		return nil
+	}
 	p.cleanup.Stop()
 	p.held.close()
 	return nil

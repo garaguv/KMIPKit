@@ -526,6 +526,13 @@ func TestACopyIsTheOriginal(t *testing.T) {
 	other.Close()
 }
 
+func TestAPoolThatNewPoolDidNotMakeIsClosed(t *testing.T) {
+	pool := &kmipkit.Pool{}
+	expect(t, pool.Close() == nil && pool.Closed() && pool.Idle() == 0, "closed")
+	_, err := pool.Acquire(ctx)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("acquire: ", err))
+}
+
 // A copy of a key, and a view of the copy, keep what the original frees when it is collected.
 func TestACopyOfAKeyKeepsTheOriginal(t *testing.T) {
 	pool := signingPool(t)

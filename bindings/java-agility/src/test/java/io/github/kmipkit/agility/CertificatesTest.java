@@ -101,6 +101,7 @@ class CertificatesTest {
             assertThrows(IllegalStateException.class, () -> keys.cbom(made));
         }
         assertThrows(UnsupportedOperationException.class, () -> Native.requireInventory(name -> Optional.empty()));
+        assertThrows(UnsupportedOperationException.class, () -> Native.requireRecipe(name -> Optional.empty()));
     }
 
     @Test

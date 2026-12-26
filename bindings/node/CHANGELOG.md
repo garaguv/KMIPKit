@@ -88,6 +88,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- A mask with its highest bit is written with `|` between its names, as every other mask
+  (`<Item CryptographicUsageMask=Sign|0x80000000>`): it had spaces.
 - An item nested deeper than a message can be, 64 levels, is refused when it is added, with
   a `RangeError`: it was refused when the request was written, and enough levels ended the program.
 - The `signal` of a run of the probe stops it although another listener of the signal

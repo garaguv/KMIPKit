@@ -205,6 +205,8 @@ class Batch(BatchOperations):
 
 
 def _of_this_batch(receipt: Receipt[Any], token: object) -> None:
+    if not isinstance(receipt, Receipt):
+        raise TypeError(f"expected a Receipt, not {type(receipt).__name__}")
     if receipt._batch is not token:
         raise ValueError("the receipt is not of a request of this batch")
 
@@ -225,20 +227,24 @@ class BatchResults:
     raw_xml: bytes | None = field(default=None, repr=False)
     _batch: object = field(default=None, repr=False, compare=False)
 
+    def _of(self, receipt: Receipt[Any]) -> Response | Item | KmipError:
+        _of_this_batch(receipt, self._batch)
+        if receipt.index >= len(self._results):
+            raise ValueError("the request was added to the batch after it was sent")
+        return self._results[receipt.index]
+
     def get(self, receipt: Receipt[_R]) -> _R:
         """The response of the request with this receipt, or the `KmipError`
-        it failed with, raised. A receipt of another batch is a `ValueError`,
-        also for `error`."""
-        _of_this_batch(receipt, self._batch)
-        result = self._results[receipt.index]
+        it failed with, raised. A receipt of another batch, or of a request
+        added after this one was sent, is a `ValueError`, also for `error`."""
+        result = self._of(receipt)
         if isinstance(result, KmipError):
             raise result
         return result  # type: ignore[return-value]
 
     def error(self, receipt: Receipt[Any]) -> KmipError | None:
         """The error of the request with this receipt, or None if it worked."""
-        _of_this_batch(receipt, self._batch)
-        result = self._results[receipt.index]
+        result = self._of(receipt)
         return result if isinstance(result, KmipError) else None
 
     def __len__(self) -> int:

@@ -22,7 +22,7 @@ from . import _ffi, _library
 from ._convert import _sequence
 from ._life import received, taken
 from ._values import flag, text
-from .client import Client
+from .client import Client, _expect_client
 from .constants import TransferMaterial, TransferOutcome, TransferWay
 from .errors import check
 
@@ -162,6 +162,8 @@ def run(
             "it needs kmipkit_c 1.3.0 or later"
         )
     lib = _library.lib()
+    _expect_client(source)
+    _expect_client(target)
     name = text(source_name, "source_name")
     file = text(os.fspath(journal), "journal")
     options = _ffi.kmip_transfer_options()

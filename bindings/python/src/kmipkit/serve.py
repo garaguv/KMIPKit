@@ -311,11 +311,14 @@ def message_length(header: bytes, max_message_size: int = 0) -> int:
     on."""
     lib = _library.lib_since("1.4.0")
     keep = _convert.Keep()
-    given = keep.data(header, True, "header")
-    limit = _convert._number(max_message_size, c_size_t, "max_message_size")
     length = c_size_t()
     error = c_void_p()
-    status = lib.kmip_message_length(given.data, given.len, limit, byref(length), byref(error))
+    try:
+        given = keep.data(header, True, "header")
+        limit = _convert._number(max_message_size, c_size_t, "max_message_size")
+        status = lib.kmip_message_length(given.data, given.len, limit, byref(length), byref(error))
+    finally:
+        keep.wipe()
     check(status, error)
     return length.value
 

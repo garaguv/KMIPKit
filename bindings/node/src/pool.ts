@@ -314,6 +314,13 @@ const waited = (ms: number): Event => ({
   resultReason: null,
 });
 
+/** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
+function heed(signal: AbortSignal | null | undefined): void {
+  checkSignal(signal);
+  if (signal) needs('1.4.0', 'signal');
+  signal?.throwIfAborted();
+}
+
 /**
  * Connections to one server, at most `size`, for any number of requests at once: each goes through a
  * connection that is free, and all of them advance on one thread of the library (a hundred requests
@@ -645,9 +652,7 @@ export class AsyncPool extends Operations<'client'> {
     read: (answer: Pointer) => T,
     signal: AbortSignal | null | undefined,
   ): Promise<T> {
-    checkSignal(signal);
-    if (signal) needs('1.4.0', 'signal');
-    signal?.throwIfAborted();
+    heed(signal);
     // That of the program: inside `#use` it would be the pool's.
     const context = this.#traced ? AsyncLocalStorage.snapshot() : undefined;
     // Until the first `await`, this runs before `#submit` returns.
@@ -792,6 +797,7 @@ export class AsyncPool extends Operations<'client'> {
   /** Sends the requests of a batch in one message. `signal` cancels it, as that of a `Call`. */
   async sendBatch(batch: Batch, { signal }: Pick<Call, 'signal'> = {}): Promise<BatchResults> {
     batchOf(batch);
+    heed(signal);
     // It has nothing of the pool but how messages are written.
     const c = lib().kmip_async_batch_new(this.#life.handle);
     if (c === null) throw new Error('no batch could be made for the pool');
@@ -825,6 +831,7 @@ export class AsyncPool extends Operations<'client'> {
    * needs no connection: it neither opens one nor waits for one. */
   async validateRequest(request: Request<Response>, call?: Call | null): Promise<void> {
     const { operation } = specificationOf(request);
+    heed(call?.signal);
     // Off this thread: it asks the request hook.
     await keeping(async (keep) => {
       const c = requestToC(request, keep).address;
@@ -841,6 +848,7 @@ export class AsyncPool extends Operations<'client'> {
    * `validateRequest`, it needs no connection. */
   async previewRequest(request: Request<Response>, call?: Call | null): Promise<string> {
     const { operation } = specificationOf(request);
+    heed(call?.signal);
     return await keeping(async (keep) => {
       const c = requestToC(request, keep).address;
       const given = callToC(call, keep, true);

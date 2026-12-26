@@ -16,7 +16,7 @@ import { ownedJson, reportOf } from './checks.ts';
 import { attempt, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, Held, made, ownedText, readItem } from './held.ts';
-import { lib } from './library.ts';
+import { lib, needs } from './library.ts';
 
 /** `pem` read by `read`, whose copy is erased. */
 function fromPem(
@@ -238,6 +238,8 @@ export class Policy extends Held {
   recipe(name: string): Recipe | null {
     const { handle } = this.life;
     const of = text(name, 'the recipe');
+    // Before the answer that needs no library: an older one says so for every name.
+    needs('1.3.0', 'Policy.recipe');
     if (!this.recipes.includes(of)) return null;
     return withArena((arena) => {
       const request = arena.struct(ffi.kmip_agility_key_request);

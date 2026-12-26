@@ -86,7 +86,8 @@
 // wire is bounded by [Options.Timeout] for each read and write and by
 // [Options.ExchangeTimeout] as a whole, and waiting for a connection of a
 // pool by [Options.PoolWait]. An AsyncPool stops waiting when the context
-// ends (the request goes on, and its answer is dropped).
+// ends, and abandons the request: one that waits for a connection is not
+// sent, and the connection of one already sent is closed.
 //
 // # Memory
 //

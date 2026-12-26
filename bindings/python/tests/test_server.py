@@ -1333,6 +1333,25 @@ def test_message_length() -> None:
             kmipkit.message_length(wrong, limit)
 
 
+def test_message_length_erases_its_copy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from kmipkit import _convert
+
+    given: list[Any] = []
+
+    class Watched(_convert.Keep):
+        def wipe(self) -> None:
+            given.extend(self.secrets)
+            super().wipe()
+
+    monkeypatch.setattr(_convert, "Keep", Watched)
+    message = bytes.fromhex("42007b0100000010") + b"a password"
+    assert kmipkit.message_length(message) == 24
+    with pytest.raises(kmipkit.KmipError):
+        kmipkit.message_length(message, 8)
+    assert [bytes(copy) for copy in given] == [bytes(len(copy)) for copy in given]
+    assert [len(copy) >= len(message) for copy in given] == [True, True]
+
+
 def extended(vendor: str, critical: bool) -> bytes:
     """A *Discover Versions* of a server with two extensions: one of "acme"
     and one of `vendor`."""

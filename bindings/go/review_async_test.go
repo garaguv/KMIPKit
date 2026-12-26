@@ -212,3 +212,27 @@ func TestTheEncodingOfAnAsyncTransport(t *testing.T) {
 		}
 	}
 }
+
+// A copy of a Pending says how the request went, also when it was made before the answer.
+func TestACopyOfAPendingSaysItsAnswer(t *testing.T) {
+	s := needServer(t)
+	options, goOn := s.options(), make(chan struct{})
+	options.RequestHook = func(*kmipkit.Item) kmipkit.Verdict {
+		<-goOn // The copy is made before the answer.
+		return kmipkit.Refuse("not this one")
+	}
+	pool, err := kmipkit.NewAsyncPool(options, 1)
+	if err != nil {
+		t.Fatalf("asynchronous pool: %v", err)
+	}
+	defer pool.Close()
+	pending, err := pool.Go(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("missing")}, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := copied(pending)
+	close(goOn)
+	<-pending.Done
+	expect(t, pending.Err != nil && strings.Contains(pending.String(), "failed"), "it failed: "+pending.String())
+	expect(t, other.String() == pending.String(), "a copy says: "+other.String())
+}

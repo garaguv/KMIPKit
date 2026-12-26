@@ -30,6 +30,7 @@ from kmipkit.constants import (
     WrappingMethod,
 )
 from kmipkit.errors import InvalidArgument, InvalidRequest
+from kmipkit.operations import CreateResponse, PollResponse
 from kmipkit.structures import (
     CredentialUsernameAndPassword,
     KeyInformation,
@@ -232,6 +233,10 @@ def test_the_classes_of_1_3_0_do_without_the_library_of_1_4_0(
     for each in later:
         with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
             each.to_item()
+    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+        Name.from_item(now[0])
+    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+        CreateResponse.from_poll(PollResponse(fields=()))
 
 
 def test_the_fields_are_checked() -> None:
