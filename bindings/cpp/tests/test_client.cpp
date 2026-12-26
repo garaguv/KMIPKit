@@ -523,17 +523,6 @@ int main() {
             });
             (void)client.discover_versions(DiscoverVersionsRequest{});
             KMIP_CHECK(refused > 0);
-        }},
-        {"a_logger_may_move_or_close_the_pool_of_its_line", [&] {
-            std::optional<Pool> pool(Pool::open(server.tls_options(), 1));
-            std::optional<Pool> moved;
-            {
-                const ScopedLogger logger(LogLevel::Trace, [&](const LogRecord&) {
-                    if (pool) {
-                        moved = std::move(pool);
-                        pool.reset();
-                    }
-                });
             // One that throws is said in the logs, and the call goes on.
             std::vector<std::string> lines;
             {
@@ -547,6 +536,17 @@ int main() {
             KMIP_CHECK(!lines.empty());
             KMIP_CHECK_EQ(
                 lines.front(), std::string("a trace failed; the call goes on: the file is gone"));
+        }},
+        {"a_logger_may_move_or_close_the_pool_of_its_line", [&] {
+            std::optional<Pool> pool(Pool::open(server.tls_options(), 1));
+            std::optional<Pool> moved;
+            {
+                const ScopedLogger logger(LogLevel::Trace, [&](const LogRecord&) {
+                    if (pool) {
+                        moved = std::move(pool);
+                        pool.reset();
+                    }
+                });
                 const auto client = pool->get();
                 KMIP_CHECK(moved.has_value() && client.is_open());
             }

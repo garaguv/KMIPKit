@@ -66,7 +66,6 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 
-An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`,
 An identifier that is missing (`None`) is a `TypeError` in a
 [shortcut](shortcuts.md) (`client.destroy(None)`, `batch.get(None)`): it is never
 taken for the placeholder, which is said with `Id.placeholder()`. An empty text is sent as
@@ -78,6 +77,7 @@ sent, unless the call gives a digest (`digested_data`) or says that it is a part
 of a longer operation (`correlation_value`, `init_indicator`,
 `final_indicator`).
 
+An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`,
 `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`),
 `text` and `number`; `str()` of it is its text, or its form and its number
 (`PLACEHOLDER:1`) when it has none. A form the KMIP version of the connection does not

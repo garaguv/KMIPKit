@@ -59,7 +59,6 @@ forms:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
-`id.kind` is a member of `IdKind`. A form the KMIP version of the connection
 An identifier that is missing (`null`, `undefined`) is a `TypeError` in a
 [shortcut](shortcuts.md) (`client.destroy(id)`, `batch.get(id)`): it is never
 taken for the placeholder, which is said with `Id.placeholder()`. An empty text
@@ -72,6 +71,7 @@ placeholder. Data is as strict: `null` is a `TypeError`, and an empty
 that it is a part of a longer operation (`correlationValue`, `initIndicator`,
 `finalIndicator`).
 
+`id.kind` is a member of `IdKind`. A form the KMIP version of the connection
 does not have is refused before it is sent. Inside an item built by hand,
 `Item.uniqueIdentifier(tag, text, client.version)` writes an identifier as
 that version does.

@@ -157,7 +157,6 @@ an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`,
 `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at
 all.
 
-The *Data* of a cryptographic operation has the same shape:
 A request left without its identifier is about the ID Placeholder: in a batch,
 the object an earlier request made. So a [shortcut](shortcuts.md) that is given
 none, `ID{}` or `TextID("")`, which are the same in Go, is refused when it is
@@ -167,6 +166,7 @@ The identifier may still be put in the request before it is sent, and
 `NewCertifyRequest` needs none with a `CertificateRequestValue`. A request
 written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written.
 
+The *Data* of a cryptographic operation has the same shape:
 `kmipkit.DataBytes(b)` is the bytes (a `nil` is no data, and the request is sent
 without its *Data*; an empty slice that is not `nil` is sent), and `DataIndex` and `DataOutputOf`
 (whose `Kind`, a `DataKind`, is `DataKindIndex` and `DataKindOutputOf`;
