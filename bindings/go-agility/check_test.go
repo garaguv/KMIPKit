@@ -8,6 +8,7 @@ import (
 	"errors"
 	"path/filepath"
 	"reflect"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -160,6 +161,43 @@ func TestWhetherAKMSCanMakeTheKeys(t *testing.T) {
 		}
 		checkReport(t, first.Report)
 	}
+	// A function gives the connection of each check: the host, and whether there is one.
+	const secret = "hunter2"
+	var calls, ended atomic.Int32
+	slow := make(chan struct{})
+	check(t, store.CheckWithFunc("gone", func() (agility.Connection, error) {
+		switch calls.Add(1) {
+		case 1:
+			return gone, nil
+		case 2:
+			return kms, nil
+		case 3:
+			return kms, errors.New(secret)
+		}
+		close(slow)
+		time.Sleep(500 * time.Millisecond)
+		ended.Add(1)
+		return kms, nil
+	}))
+	// Not what the program says of it: that is its own.
+	for _, failure := range []string{"could not connect, or the connection was lost", "",
+		"the connection's settings are not valid"} {
+		answers := must(central.Check(asked, "client", 10*time.Second))
+		if found := answers[0].Outcome.Connections[1]; found.Failure != failure {
+			t.Fatalf("%q is not %q", found.Failure, failure)
+		}
+	}
+	// Replaced while it runs: that waits, and it is called no more.
+	must(central.Check(asked, "client", 100*time.Millisecond))
+	<-slow
+	if ended.Load() != 0 {
+		t.Fatal("it did not wait")
+	}
+	check(t, store.CheckWith("gone", gone))
+	if ended.Load() != 1 {
+		t.Fatal("replaced while it runs")
+	}
+
 	if none := must(central.Check(asked, "nobody", 0)); len(none) != 0 {
 		t.Fatalf("nobody: %+v", none)
 	}

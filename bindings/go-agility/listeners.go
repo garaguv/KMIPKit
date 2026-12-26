@@ -4,9 +4,11 @@ package agility
 import "C"
 
 import (
+	"fmt"
 	"log/slog"
 	"runtime/cgo"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"unsafe"
 )
@@ -114,6 +116,91 @@ func goAgilityChange(user C.uintptr_t, changed *C.kmip_agility_change) {
 	defer logPanic("a listener of changes failed; the store goes on")
 	listener := cgo.Handle(user).Value().(func(Change))
 	listener(changeOf(changed))
+}
+
+// slots are those of the functions that give the connections of the checks of a
+// store, by the name of each; apart from it, as slot.
+type slots struct {
+	mu    sync.Mutex
+	named map[string]*slot
+}
+
+func (s *slots) of(name string) *slot {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.named[name] == nil {
+		if s.named == nil {
+			s.named = map[string]*slot{}
+		}
+		s.named[name] = &slot{}
+	}
+	return s.named[name]
+}
+
+func (s *slots) forget() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, each := range s.named {
+		each.forget()
+	}
+}
+
+// asking is a connection of the library that asks connect each time, and the
+// handle of it: whoever gives it to the library deletes it.
+func asking(connect func() (Connection, error)) (C.kmip_agility_connection, cgo.Handle, error) {
+	connection := C.kmip_agility_connection{size: C.size_t(unsafe.Sizeof(C.kmip_agility_connection{}))}
+	if connect == nil {
+		return connection, 0, argument("the function that gives the connection is nil")
+	}
+	if C.kmipkit_agility_go_from_150() == 0 {
+		return connection, 0, before150()
+	}
+	handle := cgo.NewHandle(connect)
+	C.kmipkit_agility_go_ask(&connection, C.uintptr_t(handle))
+	return connection, handle, nil
+}
+
+func before150() error {
+	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: a function that gives the " +
+		"connection needs kmipkit_agility_c 1.5.0 or later, and the library loaded is older"}
+}
+
+//export goAgilityConnect
+func goAgilityConnect(user C.uintptr_t, connecting *C.kmip_agility_connecting) {
+	defer logPanic("a function that gives a connection failed, and so did saying why")
+	why := connectWith(cgo.Handle(user).Value().(func() (Connection, error)), connecting)
+	if why == "" {
+		return
+	}
+	var texts cstrings
+	defer texts.free()
+	reason := texts.text(strings.ReplaceAll("the function that gives the connection "+why, "\x00", " "))
+	_ = call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_connecting_fail(connecting, reason, e)
+	})
+}
+
+// connectWith answers connecting with what connect gives, or says why it does not.
+func connectWith(connect func() (Connection, error), connecting *C.kmip_agility_connecting) (why string) {
+	defer func() {
+		if failure := recover(); failure != nil {
+			why = fmt.Sprint("panicked: ", failure)
+		}
+	}()
+	connection, err := connect()
+	if err == nil {
+		var texts cstrings
+		defer texts.free()
+		err = connection.withC(&texts, func(c *C.kmip_agility_connection) error {
+			return call(func(e **C.kmip_agility_error) C.kmip_status {
+				return C.kmipkit_agility_go_connecting_use(connecting, c, e)
+			})
+		})
+	}
+	if err != nil {
+		return "failed: " + err.Error()
+	}
+	return ""
 }
 
 func changeOf(changed *C.kmip_agility_change) Change {
