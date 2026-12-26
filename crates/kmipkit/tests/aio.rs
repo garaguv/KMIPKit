@@ -420,6 +420,20 @@ async fn no_server_listens_on_port_0() {
 }
 
 #[tokio::test]
+async fn a_timeout_of_zero_is_refused_when_connecting() {
+    let certificates = Certificates::new();
+    let error = Client::builder("localhost")
+        .port(1)
+        .tls(certificates.config())
+        .timeout(Some(Duration::ZERO))
+        .connect_async()
+        .await
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");
+    assert!(error.to_string().contains("timeout is zero"), "{error}");
+}
+
+#[tokio::test]
 async fn a_connection_can_be_opened_and_closed_for_each_request() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
