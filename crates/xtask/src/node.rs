@@ -724,6 +724,8 @@ const BUILT: &[&str] = &[
 fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
+        // `fromPoll` is of each response, which have no class in common here.
+        .filter(|(c, _)| *c != "kmip_from_poll")
         .map(|(c, python)| (c.clone(), node_name(c, python)))
         // Which Python has in asyncio, not in the package.
         .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])

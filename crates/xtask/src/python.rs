@@ -2368,6 +2368,9 @@ pub(crate) fn names_module(
         }
     }
 
+    // Whatever reads a response calls it: it is the function of none.
+    names.remove("kmip_response_free");
+
     // The structures of KMIP, whose module is generated: the class, its
     // fields and the function that makes the item of each.
     for each in c_abi::load_types(root)? {
