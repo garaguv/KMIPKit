@@ -150,7 +150,7 @@ version) belong to a connection that is open already.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | 0: never | How many times more, at most |
+| `attempts` | 0: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given |
 | `delayMs` | at once | How long to wait before the first |
 | `backoff` | 2 | By how much the wait is multiplied each time |
 | `maxDelayMs` | 30 seconds | The longest wait |

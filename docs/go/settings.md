@@ -105,7 +105,7 @@ waits, in Rust and C: [connections.md](../connections.md#timeouts).
 
 | `Retry` | Default | What it decides |
 |---|---|---|
-| `Attempts` | 0: never | How many more times, at most. |
+| `Attempts` | 0: never | How many more times, at most. Left at 0, the other fields do nothing: the log warns of it ([logs](diagnostics.md#the-librarys-logs)). |
 | `Delay` | 0: none | The wait before the first repetition. |
 | `Backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
 | `MaxDelay` | 0, which means 30 seconds | The longest wait, however much it has grown. |

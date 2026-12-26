@@ -62,7 +62,8 @@ pub struct kmip_retry {
     /// `sizeof` this structure, from its `_INIT` macro: the library reads
     /// no more of it than that, and takes the rest as not given.
     pub size: usize,
-    /// How many times more, at most. 0: never.
+    /// How many times more, at most. 0: never, whatever the other fields say:
+    /// if one is given, the log warns of it.
     pub attempts: u32,
     /// How long to wait before the first, in milliseconds.
     pub delay_ms: u64,
@@ -702,6 +703,13 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
             Failure::argument(format!("{field}.also: not one of KMIP_OPERATION_*"))
         })?;
         retry = retry.also([operation]);
+    }
+    // Refused, a program that connects today would not connect.
+    if given.attempts == 0 && retry != Retry::never() {
+        log::warn!(
+            target: "kmipkit::client",
+            "conn=- call=- {field}: attempts is 0, so nothing is tried again and the other fields do nothing"
+        );
     }
     Ok(Some(retry))
 }

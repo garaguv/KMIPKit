@@ -54,7 +54,7 @@ again and what is not: [connections.md](../connections.md#what-is-sent-again-and
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | 0: never | How many times more, at most. |
+| `attempts` | 0: never | How many times more, at most. At 0 the other fields do nothing: the [log](diagnostics.md) warns if one is given. |
 | `delay` | 0: no wait | The wait before the first. A negative delay is refused. |
 | `backoff` | 0: the default, 2 | By how much the wait is multiplied each time. |
 | `max_delay` | 0: the default, 30 seconds | The longest wait. |

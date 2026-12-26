@@ -57,7 +57,8 @@ class Retry:
     """When to send a request again after the connection failed.
 
     Attributes:
-        attempts: How many times more, at most. 0: never.
+        attempts: How many times more, at most. 0: never, whatever the other
+            fields say: if one is given, the logs warn of it.
         delay_ms: How long to wait before the first, in milliseconds.
         backoff: By how much the wait is multiplied each time. 0: the default, 2.
         max_delay_ms: The longest wait, in milliseconds. 0: the default, 30 s.

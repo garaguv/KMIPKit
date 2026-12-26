@@ -2123,7 +2123,8 @@ typedef struct kmip_retry {
      */
     size_t size;
     /**
-     * How many times more, at most. 0: never.
+     * How many times more, at most. 0: never, whatever the other fields say:
+     * if one is given, the log warns of it.
      */
     uint32_t attempts;
     /**

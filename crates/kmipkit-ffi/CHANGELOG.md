@@ -43,6 +43,8 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- A `kmip_retry` whose `attempts` is 0, and which gives another field, writes a
+  warning in the logs: the other fields do nothing.
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type

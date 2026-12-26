@@ -37,7 +37,8 @@ import {
 
 /** When to send a request again after the connection failed. */
 export interface Retry {
-  /** How many times more, at most. 0: never. */
+  /** How many times more, at most. 0: never, whatever the other fields say: if one is given, the
+   * logs warn of it. */
   attempts?: number | undefined;
   /** How long to wait before the first, in milliseconds. */
   delayMs?: number | bigint | undefined;
