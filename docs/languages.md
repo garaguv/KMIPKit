@@ -172,7 +172,7 @@ language have a type as objects.
 | Closing a pool closes the clients it lent, each after its call [(39)](#notes) | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
 | A longest wait of zero between the attempts of a retry is no wait [(40)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | Cancelling a request that is under way [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What was cancelled says whether it had been sent [(34)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ❌ | 🟡 | ❌ |
+| What was cancelled says whether it had been sent [(34)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ❌ | 🟡 | ✅ |
 | One client of an asynchronous pool kept for several calls [(35)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -289,7 +289,7 @@ A note keeps its number when another goes, so some are missing.
 - **(31)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
 - **(32)** In the others, `send_raw` gives an answer unread, the fields of a vendor go in any request, and an operation of a vendor takes any payload.
 - **(33)** `Transport::exchange` and that of the asynchronous transport. In the others a transport of the program's own can send any bytes, over a connection of its own.
-- **(34)** Rust: the future is dropped, and only the trace tells of it. Go: `Pending.Cancel` does, and the error of a context does not. Java, Python and Node.js complete with the platform's own cancellation, which has no place for it. Take what does not say as sent.
+- **(34)** Rust: the future is dropped, and only the trace tells of it. Go: `Pending.Cancel` does, and the error of a context does not. Java and Python complete with the platform's own cancellation, which has no place for it. Take what does not say as sent.
 - **(35)** `aio::Pool::get`. In the others each call takes whichever connection is free; what has to go together goes in one batch, or in a client of the blocking pool.
 - **(36)** Reading each payload twice made a batch up to 17 % slower. In the others, `send_raw` gives the payload of a request sent alone, and the whole message is in the results of the batch.
 - **(37)** In Go the pool takes one of its connections for the check, waiting for it as `Acquire` does, and sends nothing on it. A program without a server cannot check a request with its pool.

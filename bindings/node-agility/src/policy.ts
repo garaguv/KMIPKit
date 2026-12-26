@@ -10,7 +10,16 @@ import {
   QueryRequest,
 } from 'kmipkit';
 import type { Arena, Memory, Pointer, Struct } from 'kmipkit/internal';
-import { bytes, checkSignal, list, number, readText, text, withArena } from 'kmipkit/internal';
+import {
+  bytes,
+  checkSignal,
+  list,
+  number,
+  readText,
+  text,
+  throwIfCancelled,
+  withArena,
+} from 'kmipkit/internal';
 
 import type { KmsReport, ReportJson } from './checks.ts';
 import { ownedJson, reportOf } from './checks.ts';
@@ -287,7 +296,7 @@ export class Policy extends Held {
   async check(client: Client | AsyncPool, call: Call = {}): Promise<KmsReport> {
     const { signal, ...rest } = call;
     checkSignal(signal);
-    signal?.throwIfAborted();
+    throwIfCancelled(signal);
     // Nothing is sent for a policy that was disposed of; one disposed of
     // meanwhile is checked to the end.
     const { handle } = this.life;

@@ -11,9 +11,11 @@ export * from './convert.ts';
 export {
   attempt,
   attemptOff,
+  CancelledError,
   constantName,
   KmipError,
   StateError,
+  throwIfCancelled,
   withArena,
   withArenaOff,
 } from './errors.ts';

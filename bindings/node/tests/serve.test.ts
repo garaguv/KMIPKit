@@ -197,6 +197,17 @@ test('a transport that fails, or answers something else', async () => {
   }
 });
 
+/** Whether an error is the one of a request that `by` cancelled. */
+const cancelled = (by: AbortController, nothingWasSent: boolean) => (error: unknown) => {
+  assert.ok(error instanceof k.CancelledError, String(error));
+  assert.ok(error instanceof k.KmipLibraryError);
+  assert.equal(error.name, 'CancelledError');
+  assert.equal(error.code, 'KMIP_CANCELLED');
+  assert.equal(error.cause, by.signal.reason);
+  assert.equal(error.nothingWasSent, nothingWasSent);
+  return true;
+};
+
 test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async () => {
   let closed = 0;
   let asked = 0;
@@ -229,19 +240,25 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   ];
   waiting.abort(new Error('not needed'));
   // All at once: one rejected before it is awaited would fail the test.
-  await Promise.all(others.map((other) => assert.rejects(other, /not needed/)));
+  await Promise.all(others.map((other) => assert.rejects(other, cancelled(waiting, true))));
   assert.equal(closed, 0);
   underWay.abort();
-  await assert.rejects(first, { name: 'AbortError' });
+  await assert.rejects(first, cancelled(underWay, false));
   await aborted.promise;
   while (closed === 0) await sleep(5);
   assert.equal(asked, 1);
   // Aborted before, it is not given to the pool; and a client has nothing to stop.
-  await assert.rejects(pool.locate({ call: { signal: underWay.signal } }), { name: 'AbortError' });
+  await assert.rejects(
+    pool.locate({ call: { signal: underWay.signal } }),
+    cancelled(underWay, true),
+  );
   const query = new k.DiscoverVersionsRequest();
   for (const check of ['validateRequest', 'previewRequest'] as const) {
     await pool[check](query, { signal: new AbortController().signal });
-    await assert.rejects(pool[check](query, { signal: underWay.signal }), { name: 'AbortError' });
+    await assert.rejects(
+      pool[check](query, { signal: underWay.signal }),
+      cancelled(underWay, true),
+    );
     await assert.rejects(pool[check](query, { signal: 'stop' as never }), TypeError);
   }
   // Before anything else is looked at: also in a pool that is closed.
@@ -251,7 +268,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
     shut.sendBatch(batchOfOne(), { signal: underWay.signal }),
     shut.detectProfile({ signal: underWay.signal }),
   ]) {
-    await assert.rejects(ended, { name: 'AbortError' });
+    await assert.rejects(ended, cancelled(underWay, true));
   }
   const client = closing(await Client.connect(server.options()));
   await assert.rejects(client.locate({ call: { signal: waiting.signal } }), /exchangeTimeoutMs/);
@@ -282,7 +299,7 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
   stop.signal.addEventListener('abort', (event) => event.stopImmediatePropagation());
   const waiting = pool.locate({ call: { signal: stop.signal } });
   stop.abort();
-  await assert.rejects(waiting, { name: 'AbortError' });
+  await assert.rejects(waiting, cancelled(stop, true));
   await alone();
   // What is read of the call aborts it: nothing is given to the library.
   const inside = new AbortController();
@@ -295,7 +312,7 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
   };
   const late = pool.locate({ call });
   assert.equal(pool.inFlight, 1);
-  await assert.rejects(late, { name: 'AbortError' });
+  await assert.rejects(late, cancelled(inside, true));
   // The same for an operation of a vendor.
   const vendor = new AbortController();
   vendor.signal.addEventListener('abort', (event) => event.stopImmediatePropagation());
@@ -307,12 +324,12 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
     },
   });
   assert.equal(pool.inFlight, 1);
-  await assert.rejects(sent, { name: 'AbortError' });
+  await assert.rejects(sent, cancelled(vendor, true));
   const stopped = new AbortController();
   const vendors = pool.sendOperation(0x80000001, [], { signal: stopped.signal });
   assert.equal(pool.inFlight, 2);
   stopped.abort();
-  await assert.rejects(vendors, { name: 'AbortError' });
+  await assert.rejects(vendors, cancelled(stopped, true));
   await alone();
   // Nor if nobody can listen to the signal: it would free what the library calls.
   const deaf = new AbortController();
@@ -325,7 +342,7 @@ test('a signal stops a request whatever else it is told', { timeout: 30_000 }, a
   assert.equal(pool.inFlight, 1);
   await assert.rejects(unheard, /nobody listens/);
   last.abort();
-  await assert.rejects(underWay, { name: 'AbortError' });
+  await assert.rejects(underWay, cancelled(last, false));
   assert.equal(asked, 1);
 });
 

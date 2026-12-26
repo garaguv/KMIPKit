@@ -41,6 +41,7 @@ export type {
   SealedInfo,
 } from './envelope.ts';
 export {
+  CancelledError,
   ConfigurationError,
   ConnectionFailure,
   HttpError,

@@ -74,7 +74,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `KmipKey.decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
-  `detectProfile` take one too.
+  `detectProfile` take one too. The request fails with a `CancelledError`, a `KmipError` that says
+  whether it had been sent (`nothingWasSent`) and has the signal's `reason` as its `cause`.
 - A `Transport` may carry JSON or XML (`encoding`), say its TLS details
   (`tlsDetails`), limit one exchange (`limitNextExchange`) and carry the requests of the server for
   `Client.serve` (`receive`, `reply`). They need kmipkit_c 1.4.0.

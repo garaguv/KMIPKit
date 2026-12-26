@@ -112,15 +112,17 @@ those after it.
 ## Cancelling a request
 
 A request of an `AsyncPool` takes the `signal` of an `AbortController` in its
-call, and fails with the signal's `reason` when it is aborted, unless its answer
+call, and fails with a `CancelledError` when it is aborted, unless its answer
 arrived first:
 
 ```ts
+import { CancelledError } from 'kmipkit';
+
 try {
   await asyncPool.get(key, { call: { signal: AbortSignal.timeout(2_000) } });
 } catch (error) {
-  if ((error as Error).name !== 'TimeoutError') throw error;
-  console.log('given up; the server may have done it');
+  if (!(error instanceof CancelledError)) throw error;
+  console.log(error.nothingWasSent ? 'given up' : 'given up; the server may have done it');
 }
 ```
 
@@ -130,9 +132,15 @@ nothing under way stays open. **The server may
 have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)). What is thrown is the signal's
-`reason`, the program's own, and does not say whether the request had left: take
-it as sent. `retire`, `sendBatch` and
+([was anything sent](errors.md#was-anything-sent)).
+
+A `CancelledError` is a `KmipError` of the kind `CANCELLED`. Its
+`nothingWasSent` says whether the request had not left, as when the signal was
+aborted before the call; and its `cause` is the `reason` of the signal: the
+`AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what
+the program gave `abort`. So an `AbortError` thrown as it is comes from something
+else that the program aborted with the same signal, a `fetch` for example, and
+not from this library. `retire`, `sendBatch` and
 `detectProfile` take the signal in an object of their own, as last argument:
 `asyncPool.sendBatch(batch, { signal })`. It needs kmipkit_c 1.4.0.
 

@@ -36,6 +36,7 @@ import {
 } from 'kmipkit';
 import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import {
+  CancelledError,
   checkSignal,
   number,
   readSized,
@@ -290,11 +291,20 @@ export async function runSteps(
 ): Promise<Done> {
   checkSignal(signal);
   const steps = made(start);
+  let sent = false;
+  /** What the task fails with once `signal` stopped it. */
+  const stopped = () => {
+    const what = sent ? ': the server may have done part of it' : ' before anything was sent';
+    return new CancelledError(`KMIPKit: the task was cancelled${what}`, {
+      cause: signal?.reason,
+      nothingWasSent: !sent,
+    });
+  };
   try {
     let failure: unknown;
     let done: Done | undefined;
     while (done === undefined) {
-      if (!makes) signal?.throwIfAborted();
+      if (!makes && signal?.aborted) throw stopped();
       // The memory of one step: an inventory has one for each key.
       await withArenaOff(async (arena) => {
         const step = arena.struct(ffi.kmip_agility_step);
@@ -303,14 +313,21 @@ export async function runSteps(
         } catch (error) {
           const sending = ffi.KMIP_AGILITY_STATUS_SENDING;
           // The library may take a task that was stopped for a key it could not read.
-          if (error instanceof AgilityError && error.status === sending) throw failure;
-          if (signal?.aborted && failure !== undefined) throw signal.reason;
+          if (error instanceof AgilityError && error.status === sending) {
+            throw failure instanceof CancelledError ? stopped() : failure;
+          }
+          if (signal?.aborted && failure !== undefined) throw stopped();
           throw error;
         }
         try {
           if (step.get('operation') === 0) done = doneOf(step);
-          else if (signal?.aborted) tellSteps(steps, null, (failure = signal.reason), true);
-          else failure = await exchange(client, steps, step, makes ? null : signal);
+          else if (signal?.aborted) {
+            failure = stopped();
+            tellSteps(steps, null, signal.reason, true);
+          } else {
+            failure = await exchange(client, steps, step, makes ? null : signal);
+            sent ||= !(failure instanceof KmipError && failure.nothingWasSent);
+          }
         } finally {
           lib().kmip_agility_step_free(step.address);
         }

@@ -27,6 +27,7 @@ import {
   readText,
   tell,
   text,
+  throwIfCancelled,
   withArena,
 } from 'kmipkit/internal';
 
@@ -411,7 +412,7 @@ export class Guard extends Held {
     { signal }: Pick<Call, 'signal'> = {},
   ): Promise<Created> {
     checkSignal(signal);
-    signal?.throwIfAborted();
+    throwIfCancelled(signal);
     const request = this.keyRequest(recipe, name, client.version);
     if (request instanceof CreateRequest) {
       const { uniqueIdentifier } = await client.send(request);

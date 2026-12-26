@@ -213,7 +213,7 @@ export interface Call extends Settings {
   /** Other fields of the request header, before those of `Options.headerFields`, field by field. They
    * need kmipkit_c 1.4.0. */
   headerFields?: HeaderFields | null | undefined;
-  /** Cancels a request of an `AsyncPool` when it is aborted, which fails with its `reason`. One that
+  /** Cancels a request of an `AsyncPool` when it is aborted, which fails with a `CancelledError`. One that
    * waits for a connection is not sent; one already sent is abandoned: its connection is closed, and
    * the server may have done it. An error in the request of a `Client`, which nothing can interrupt.
    * It needs kmipkit_c 1.4.0. */
