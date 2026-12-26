@@ -121,7 +121,10 @@ final class Upcalls {
             guarded(() -> {
                 Object target = target(user);
                 if (target instanceof java.util.function.Consumer<?> trace) {
-                    ((java.util.function.Consumer<Event>) trace).accept(Event.read(event));
+                    // The request of an asynchronous pool it is of: its trace runs as where it was made.
+                    Made made = TARGETS.get(Event.request(event)) instanceof Pending request
+                        ? request.made : Made.NOTHING;
+                    made.run(() -> ((java.util.function.Consumer<Event>) trace).accept(Event.read(event)));
                 }
             });
         }
@@ -206,6 +209,50 @@ final class Upcalls {
         void complete(int status, MemorySegment response, MemorySegment error);
     }
 
+    /**
+     * What was current where a request was made.
+     *
+     * @param how the trace the pool had, if it is a {@link TraceContext}; or null
+     * @param what what it gave
+     */
+    record Made(TraceContext how, Object what) {
+        static final Made NOTHING = new Made(null, null);
+
+        /** On the thread that makes a request, of a pool whose trace is {@code trace}. */
+        static Made now(Object trace) {
+            if (trace instanceof TraceContext how) {
+                try {
+                    return new Made(how, how.current());
+                } catch (RuntimeException | Error ignored) {
+                    // The program's: the request goes on, and its trace runs with nothing current.
+                }
+            }
+            return NOTHING;
+        }
+
+        /** Runs {@code body} with it current. */
+        void run(Runnable body) {
+            TraceContext.Scope scope = null;
+            if (how != null) {
+                try {
+                    scope = how.enter(what);
+                } catch (RuntimeException | Error ignored) {
+                    // As in now.
+                }
+            }
+            try {
+                body.run();
+            } finally {
+                if (scope != null) {
+                    scope.close();
+                }
+            }
+        }
+    }
+
+    /** A request of an asynchronous pool, until it is answered. */
+    record Pending(Made made, Completion completion) {}
+
     static final class Completions {
         static final MemorySegment FUNCTION = stub("call", Native.KMIP_COMPLETION, Completions.class);
         static final MemorySegment BATCH = stub("call", Native.KMIP_BATCH_COMPLETION, Completions.class);
@@ -214,9 +261,8 @@ final class Upcalls {
 
         static void call(MemorySegment user, int status, MemorySegment response, MemorySegment error) {
             guarded(() -> {
-                Object target = TARGETS.remove(user.address());
-                if (target instanceof Completion completion) {
-                    completion.complete(status, response, error);
+                if (TARGETS.remove(user.address()) instanceof Pending request) {
+                    request.completion.complete(status, response, error);
                 }
             });
         }

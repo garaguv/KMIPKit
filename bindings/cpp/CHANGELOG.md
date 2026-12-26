@@ -43,6 +43,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`comment(text)`, `usage_limits(value)`...), and what reads it (`comment()`, `usage_limits()`...), with
+  no tag
+  ([docs/cpp/requests.md](../../docs/cpp/requests.md#every-attribute-by-its-name)).
 - `Item::decode_with`: an item read within limits of the program's own, the most bytes and
   the deepest nesting; `Item::describe(const Naming&)`: the text of an item with what is a
   vendor's by its name; and `ListenerOptions::verifies_clients()`, whether the options ask
@@ -84,6 +88,12 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   that reads from a stream. It needs kmipkit_c 1.4.0.
 - `Handler::on_message_extension`: reads the *Message Extensions* a server puts in its
   requests, and may answer them. It needs kmipkit_c 1.4.0.
+- `kmipkit::Telemetry`, of the new header `<kmipkit/telemetry.hpp>`: metrics and spans of
+  every call through opentelemetry-cpp, each under the span of the program, also in an
+  `AsyncPool`. Only a program that includes it needs opentelemetry-cpp
+  ([docs/cpp/telemetry.md](../../docs/cpp/telemetry.md#opentelemetry)).
+- `set_trace_context`: what the program keeps of where a request of an `AsyncPool` was made
+  and puts back while its trace runs. `Telemetry` sets it.
 
 ### Changed
 

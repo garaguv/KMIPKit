@@ -12,6 +12,29 @@
 #include "kmipkit/generated/constants.hpp"
 #include "kmipkit/item.hpp"
 
+// The attributes that are a structure: `kmipkit/types.hpp` has them whole.
+namespace kmipkit {
+struct CryptographicParameters;
+} // namespace kmipkit
+
+namespace kmipkit::types {
+using kmipkit::CryptographicParameters;
+struct AlternativeName;
+struct ApplicationSpecificInformation;
+struct CryptographicDomainParameters;
+struct DeactivationReason;
+struct Digest;
+struct KeyValueLocation;
+struct Link;
+struct RevocationReason;
+struct RngParameters;
+struct RotateName;
+struct UsageLimits;
+struct X509CertificateIdentifier;
+struct X509CertificateIssuer;
+struct X509CertificateSubject;
+} // namespace kmipkit::types
+
 namespace kmipkit {
 
 /// Collection of KMIP object attributes, usable both as a fluent builder for
@@ -107,6 +130,9 @@ public:
 
     /// Overwrites sensitive attribute values recursively with zeros.
     void wipe() noexcept;
+
+    // --- Every attribute of KMIP by its name ---
+#include "kmipkit/generated/attributes.inc"
 
 private:
     Attributes& put(Item item, bool raw);

@@ -50,6 +50,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
+  no tag
+  ([docs/csharp/requests.md](../../docs/csharp/requests.md#every-attribute-by-its-name)).
 - The namespace `KmipKit.Types`: a class for each structure of KMIP (`UsageLimits`,
   `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
   every credential...), with a property for each field. `ToItem()` makes the item a request
@@ -92,6 +96,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   that reads from a stream. It needs kmipkit_c 1.4.0.
 - `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
   requests, and may answer them. It needs kmipkit_c 1.4.0.
+- The trace of an `AsyncPool` runs in the `ExecutionContext` of the code that made the
+  request, so the activity of the call is under that of the program, and every `AsyncLocal`
+  is there. It had no parent. With `kmipkit_c` 1.4.0
+  ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
 
 ### Changed
 

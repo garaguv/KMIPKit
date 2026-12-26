@@ -158,15 +158,21 @@ impl kmip_async_pool {
         let (flight, mut cancelled) = self.in_flight.one_more(completion.user);
         let completion = completion.armed(flight);
         let connections = self.pool.clone();
+        let user = completion.user.expose_provenance();
         self.runtime.spawn(async move {
-            let result = match until(connections.get(), &mut cancelled).await {
-                Some(Ok(client)) => match until(work(client), &mut cancelled).await {
-                    Some(done) => done.map_err(Failure::from),
-                    None => Err(Failure::Cancelled { sent: true }),
-                },
-                Some(Err(error)) => Err(error.into()),
-                None => Err(Failure::Cancelled { sent: false }),
+            // What the trace is told of this request says whose it is; the
+            // completion function is called after, outside it.
+            let request = async move {
+                match until(connections.get(), &mut cancelled).await {
+                    Some(Ok(client)) => match until(work(client), &mut cancelled).await {
+                        Some(done) => done.map_err(Failure::from),
+                        None => Err(Failure::Cancelled { sent: true }),
+                    },
+                    Some(Err(error)) => Err(error.into()),
+                    None => Err(Failure::Cancelled { sent: false }),
+                }
             };
+            let result = crate::client::of_request(user, request).await;
             finish(completion, result);
         });
     }

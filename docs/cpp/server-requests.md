@@ -79,10 +79,11 @@ message refused if it is critical. Any other refusal refuses the whole
 message.
 
 ```cpp
-handler.on_message_extension = [&](spec::Operation, const types::MessageExtension& extension,
-                                   Version) -> std::optional<types::MessageExtension> {
+handler.on_message_extension =
+    [&](kmipkit::spec::Operation, const kmipkit::types::MessageExtension& extension,
+        kmipkit::Version) -> std::optional<kmipkit::types::MessageExtension> {
     if (extension.vendor_identification != "acme") {
-        throw Refusal(spec::ResultReason::UnknownMessageExtension);
+        throw kmipkit::Refusal(kmipkit::spec::ResultReason::UnknownMessageExtension);
     }
     std::cout << extension.vendor_extension.size() << " things from acme\n";
     return std::nullopt; // no extension in the response

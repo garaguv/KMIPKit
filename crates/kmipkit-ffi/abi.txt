@@ -998,6 +998,7 @@ struct-sized kmip_event
     uint64_t duration_us
     uint32_t error_kind
     const char * result_reason
+    void * call_user
 struct-sized kmip_export_request
     size_t size
     kmip_id unique_identifier

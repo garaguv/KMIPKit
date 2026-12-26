@@ -9,6 +9,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`addActivationDate`, `addUsageLimits`...), and what reads it (the properties `activationDate`, `usageLimits`...), with
+  no tag
+  ([docs/node/requests.md](../../docs/node/requests.md#every-attribute-by-its-name)).
 - `types` (and `kmipkit/types`): each structure of KMIP by its fields, as a plain object
   (`usageLimits`, `keyWrappingSpecification`, `splitKey`, `opaqueObject`, `digest`, the
   transparent keys, every credential...). `types.usageLimits.toItem({ ... })` makes the item a
@@ -53,6 +57,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   that reads from a stream. It needs kmipkit_c 1.4.0.
 - `Handler.onMessageExtension`: reads the *Message Extensions* a server puts in its
   requests, and may answer them. It needs kmipkit_c 1.4.0.
+- The trace of an `AsyncPool` runs in the asynchronous context (`AsyncLocalStorage`) of the
+  code that made the request, so the span of the call is under that of the program. It had no
+  parent. With `kmipkit_c` 1.4.0 ([docs/node/telemetry.md](../../docs/node/telemetry.md)).
 
 ### Fixed
 
@@ -81,6 +88,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
+  request fails at once. It waited for its time limit, 120 seconds by default, or for ever
+  without one, with its threads and its memory.
 
 ## [1.3.0] - 2026-12-24
 

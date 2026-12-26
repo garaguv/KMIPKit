@@ -51,6 +51,10 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`add_activation_date`, `add_usage_limits`...), and what reads it (the properties `activation_date`, `usage_limits`...), with
+  no tag
+  ([docs/python/requests.md](../../docs/python/requests.md#every-attribute-by-its-name)).
 - `kmipkit.structures` has a class for each structure of KMIP (`UsageLimits`,
   `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys,
   every credential...), and all of them, those there were too, are read from an item with
@@ -83,6 +87,9 @@ of the package (docs/releases.md).
   that reads from a stream. It needs kmipkit_c 1.4.0.
 - `Handler.on_message_extension`: reads the *Message Extensions* a server puts in its
   requests, and may answer them. It needs kmipkit_c 1.4.0.
+- The trace of an `AsyncPool` runs in the context (`contextvars`) of the task that made the
+  request, so the span of the call is under that of the program. It had no parent. With
+  `kmipkit_c` 1.4.0 ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
 
 ### Changed
 

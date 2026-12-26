@@ -1,6 +1,10 @@
 package otel_test
 
 import (
+	"context"
+
+	"go.opentelemetry.io/otel"
+
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	kmipotel "github.com/garaguv/KMIPKit/bindings/go/otel"
 )
@@ -18,4 +22,26 @@ func ExampleNew() {
 	defer pool.Close()
 	stop := telemetry.ObservePool("kms", pool)
 	defer stop()
+}
+
+// The span of a call is under the span of its context: the one the call is
+// given or, for what takes a client and no context, that of WithContext.
+func ExampleTelemetry_Record() {
+	options := &kmipkit.Options{Host: "kms.example.com", Trace: kmipotel.New(nil, nil).Record}
+	client, err := kmipkit.Connect(options)
+	if err != nil {
+		return
+	}
+	defer client.Close()
+	ctx, span := otel.Tracer("example").Start(context.Background(), "seal the invoice")
+	defer span.End()
+	if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID("a-key")}); err != nil {
+		return
+	}
+	envelope, err := kmipkit.NewEnvelope("a-key")
+	if err != nil {
+		return
+	}
+	defer envelope.Close()
+	_, _ = envelope.Seal(client.WithContext(ctx), []byte("invoice"), nil)
 }

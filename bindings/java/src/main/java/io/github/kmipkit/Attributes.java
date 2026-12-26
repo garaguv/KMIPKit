@@ -34,7 +34,7 @@ import java.util.Objects;
  * with {@link #at(int)}, {@link #first(int)} and {@link #all(int)}. A list
  * built here is read the same way, as the library has it.
  */
-public final class Attributes implements Iterable<Item> {
+public final class Attributes extends StandardAttributes implements Iterable<Item> {
     /** How an attribute was added: the function of the C ABI that adds it. */
     private enum How { INTEGER, MASK, LONG, ENUMERATION, BOOLEAN, TEXT, BYTES, DATE_TIME, INTERVAL, NAME, ITEM, RAW }
 

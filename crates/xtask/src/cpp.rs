@@ -17,6 +17,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes::{self, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, load};
 use crate::ident;
@@ -30,6 +31,8 @@ const OPERATIONS_HPP: &str = "bindings/cpp/include/kmipkit/generated/operations.
 const CLIENT_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/client_ops.inc";
 const ASYNC_POOL_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/async_pool_ops.inc";
 const BATCH_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/batch_ops.inc";
+const ATTRIBUTES_INC: &str = "bindings/cpp/include/kmipkit/generated/attributes.inc";
+const ATTRIBUTES_CPP: &str = "bindings/cpp/src/generated/attributes.cpp";
 const CONSTANTS_CPP: &str = "bindings/cpp/src/generated/constants.cpp";
 const OPERATIONS_CPP: &str = "bindings/cpp/src/generated/operations.cpp";
 const TYPES_HPP: &str = "bindings/cpp/include/kmipkit/generated/types.hpp";
@@ -55,7 +58,24 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let operations_cpp = generate_operations_cpp(&operations, &spec, &names)?;
     let c_names_cpp = generate_c_names_cpp(root, &operations, &kmip_types, &spec)?;
 
+    let value = |kind: &Kind| match kind {
+        Kind::Mask(name) => format!("spec::{}", names.masks[name]),
+        Kind::Enumeration(name) => format!("spec::{}", names.enumerations[name]),
+        Kind::Structure(name) => format!("types::{name}"),
+        _ => String::new(),
+    };
+    let (declared, defined) = attributes::cpp(
+        &attributes::load(root)?,
+        doc_comment,
+        |name| names.tags[name].clone(),
+        value,
+    );
+    // The class has them by name before `types.hpp`, which includes it.
+    let attributes_inc = format!("{NOTICE}\n\n{declared}");
+
     let files = [
+        (ATTRIBUTES_INC, attributes_inc),
+        (ATTRIBUTES_CPP, format!("{NOTICE}\n\n{defined}")),
         (CONSTANTS_HPP, constants_hpp),
         (OPERATIONS_HPP, operations_hpp),
         (CLIENT_OPS_INC, client_ops_inc),

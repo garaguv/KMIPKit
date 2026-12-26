@@ -265,7 +265,8 @@ final class Structs {
         ADDRESS.withName("operation"),
         JAVA_LONG.withName("duration_us"),
         JAVA_INT.withName("error_kind"),
-        ADDRESS.withName("result_reason"));
+        ADDRESS.withName("result_reason"),
+        ADDRESS.withName("call_user"));
 
     /**
      * Everything that can be said of a connection. Only {@code host} is required:

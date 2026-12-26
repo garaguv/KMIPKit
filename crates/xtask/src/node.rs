@@ -23,6 +23,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes;
 use crate::codegen::Spec;
 use crate::ident;
 use crate::python::{self, Operation, Payload, PayloadField, Shortcut};
@@ -94,6 +95,13 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             source("types.ts"),
             types::module(&crate::ffi::load_types(root)?)?,
+        ),
+        (
+            source("standard_attributes.ts"),
+            format!(
+                "// {NOTICE}\n\n{}",
+                attributes::node(&attributes::load(root)?, comment)
+            ),
         ),
         (
             format!("{AGILITY_DIR}/src/ffi.ts"),
@@ -182,6 +190,10 @@ struct Layout {
     size: usize,
     align: usize,
     fields: Vec<(String, usize, Form)>,
+    /// Where its texts are: the pointers to `char`. Another pointer is an
+    /// address of the program's (`kmip_event.call_user`), and points to
+    /// nothing that can be copied.
+    texts: Vec<usize>,
 }
 
 struct Types {
@@ -254,6 +266,7 @@ impl Types {
             size: 0,
             align: 1,
             fields: Vec::new(),
+            texts: Vec::new(),
         };
         for field in &structure.fields {
             let form = match field.function {
@@ -282,7 +295,16 @@ impl Types {
                 }
                 None => (vec![field.name.clone()], 1),
             };
+            let text = field.function.is_none()
+                && field
+                    .c_type
+                    .trim_start_matches("const ")
+                    .starts_with("char")
+                && field.c_type.contains('*');
             for (index, name) in names.into_iter().enumerate() {
+                if text {
+                    layout.texts.push(offset + index * size);
+                }
                 layout
                     .fields
                     .push((name, offset + index * size, form.clone()));
@@ -470,16 +492,14 @@ fn callback(
                 letter = 'd';
             } else if let Some(layout) = types.layouts.get(pointed) {
                 letter = 'f';
-                let mut texts = Vec::new();
-                for (field, offset, form) in &layout.fields {
-                    match form {
-                        Form::Letter('p') => texts.push(offset.to_string()),
-                        Form::Letter(_) => {}
-                        Form::Structure(_) => {
-                            return Err(format!("{name}: {pointed}.{field} is not copied"));
-                        }
-                    }
+                if let Some((field, ..)) = layout
+                    .fields
+                    .iter()
+                    .find(|(_, _, form)| matches!(form, Form::Structure(_)))
+                {
+                    return Err(format!("{name}: {pointed}.{field} is not copied"));
                 }
+                let mut texts: Vec<String> = layout.texts.iter().map(usize::to_string).collect();
                 texts.push("0".into());
                 flat = Some((pointed.to_string(), texts.join(", ")));
             } else if c_type.starts_with("const ") {
@@ -520,6 +540,9 @@ fn callback(
                 }
                 None => "NULL",
             };
+            if name == "kmip_async_transport.exchange" {
+                out.push_str("    if (!owe(user, a2)) return;\n");
+            }
             let _ = writeln!(
                 out,
                 "    notice(user, {kind}, \"{letters}\", {count}, {arguments}, {flat});"

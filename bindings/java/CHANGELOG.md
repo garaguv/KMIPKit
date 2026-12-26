@@ -48,6 +48,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`addActivationDate`, `addUsageLimits`...), and what reads it (`activationDate()`, `usageLimits()`...), with
+  no tag
+  ([docs/java/requests.md](../../docs/java/requests.md#every-attribute-by-its-name)).
 - The package `io.github.kmipkit.types`: a class for each structure of KMIP
   (`UsageLimits`, `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the
   transparent keys, every credential...), with a method for each field. `item()` makes the
@@ -88,6 +92,12 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   that reads from a stream. It needs kmipkit_c 1.4.0.
 - `Handler.onMessageExtension`: reads the *Message Extensions* a server puts in its
   requests, and may answer them. It needs kmipkit_c 1.4.0.
+- The trace of an `AsyncPool` runs where the request was made: with `Telemetry`, the
+  OpenTelemetry context of the thread that made it is current, also while its future
+  completes, so the span of the call is under that of the program. It had no parent. A
+  trace of your own does the same for something else by implementing the new
+  `TraceContext`; `telemetry.andThen(...)` keeps it. With `kmipkit_c` 1.4.0
+  ([docs/java/telemetry.md](../../docs/java/telemetry.md#the-parent-of-a-span)).
 
 ### Changed
 

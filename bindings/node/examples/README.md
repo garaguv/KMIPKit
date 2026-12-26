@@ -39,7 +39,7 @@ what it prints, and what `batch.ts` and `reencrypt.ts` print is in
 | [`signing-key.ts`](signing-key.ts) | A private key that stays in the KMS, for a library that takes a function that signs ([the guide](../../../docs/node/platform-keys.md)). |
 | [`byok.ts`](byok.ts) | A key of the KMS wrapped by the KMS for AWS KMS, in the file that AWS imports ([the guide](../../../docs/node/byok.md)). `WRAPPING_KEY` is the file with the public key AWS gave. |
 | [`transfer.ts`](transfer.ts) | A key moved to another KMIP server, wrapped on the way: the rehearsal, the transfer, its report and the table of identifiers ([the guide](../../../docs/node/transfer.md)). `KMIP_TARGET_*` name the other server. |
-| [`telemetry.ts`](telemetry.ts) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry` of `kmipkit/telemetry`, [the guide](../../../docs/node/telemetry.md)). It needs `@opentelemetry/api` and `@opentelemetry/sdk-metrics`. |
+| [`telemetry.ts`](telemetry.ts) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry` of `kmipkit/telemetry`, [the guide](../../../docs/node/telemetry.md)). It needs `@opentelemetry/api`, `@opentelemetry/sdk-metrics`, `@opentelemetry/sdk-trace-base` and `@opentelemetry/context-async-hooks`. |
 | [`post-quantum.ts`](post-quantum.ts) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/node/post-quantum.md)). It needs a KMIP 3.0 server. |
 
 ## Running them

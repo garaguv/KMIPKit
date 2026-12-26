@@ -23,12 +23,16 @@ import (
 // Rust: `client.retire(id, reason).send().await`, on a client of
 // `kmipkit::aio::Pool`.
 func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...RetireOption) (*DestroyResponse, error) {
-	told, err := retireArguments(ctx, id, reason, options)
+	ctx, err := contextOf(ctx, p.ctx)
+	if err != nil {
+		return nil, err
+	}
+	told, err := retireArguments(nil, id, reason, options)
 	if err != nil {
 		return nil, err
 	}
 	response := &DestroyResponse{}
-	pending := &Pending{Done: pendingChannel(nil), into: response, retire: true}
+	pending := &Pending{Done: pendingChannel(nil), into: response, retire: true, ctx: ctx}
 	err = p.with(func(pool *C.kmip_async_pool) error {
 		a := newArena()
 		defer a.free()

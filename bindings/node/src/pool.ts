@@ -1,6 +1,8 @@
 // Connections to one server for several requests at once: `Pool`, which lends
 // them one by one, and `AsyncPool`, which sends through any that is free.
 
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import type { State, UnreadableAttributes } from './constants.ts';
 import { EventKind, Version } from './constants.ts';
 import type { Batch, BatchResults } from './batch.ts';
@@ -40,6 +42,7 @@ import {
   lib,
   library,
   LibraryError,
+  madeIn,
   off,
   readBytes,
   readStruct,
@@ -330,14 +333,18 @@ export class AsyncPool extends Operations<'client'> {
   // As in `Client`.
   readonly #callbacks = new Map<'trace' | 'hook', Callback>();
   readonly #releases: Map<'trace' | 'hook', () => void>;
+  /** Whether it has a trace: without one, no request keeps the context it was made in. */
+  #traced: boolean;
 
   /** @internal */
   constructor(
     handle: Pointer,
     given: readonly { readonly release: () => void }[],
     life: { current?: Life | undefined },
+    traced = false,
   ) {
     super();
+    this.#traced = traced;
     const releases = new Map<'trace' | 'hook', () => void>();
     const first = given?.map((each) => each.release);
     keptBy.set(this, given);
@@ -381,7 +388,7 @@ export class AsyncPool extends Operations<'client'> {
         for (const each of callbacks) each.release();
         throw error;
       }
-      return new AsyncPool(out.get('value')!, callbacks, life);
+      return new AsyncPool(out.get('value')!, callbacks, life, Boolean(options.trace));
     });
   }
 
@@ -562,10 +569,12 @@ export class AsyncPool extends Operations<'client'> {
   }
 
   /** Sets the function told what the requests that take a connection from now on do (null: none).
-   * Requests sent before may still call the old one until they are answered. */
+   * Requests sent before may still call the old one until they are answered. From 1.4.0 on it runs in
+   * the context (`AsyncLocalStorage`) the request was made in, which needs a kmipkit_c 1.4.0. */
   setTrace(trace: Trace | null): void {
     if (trace !== null) callable(trace, 'the trace');
     this.#replace('trace', trace === null ? null : () => traceCallback(trace));
+    this.#traced = trace !== null;
   }
 
   /** Sets the function asked about the request messages that take a connection from now on
@@ -636,6 +645,8 @@ export class AsyncPool extends Operations<'client'> {
     checkSignal(signal);
     if (signal) needs('1.4.0', 'signal');
     signal?.throwIfAborted();
+    // That of the program: inside `#use` it would be the pool's.
+    const context = this.#traced ? AsyncLocalStorage.snapshot() : undefined;
     // Until the first `await`, this runs before `#submit` returns.
     return this.#use(async (pool) => {
       const { promise, resolve, reject } = Promise.withResolvers<T>();
@@ -652,6 +663,7 @@ export class AsyncPool extends Operations<'client'> {
         },
       );
       const drop = hold();
+      const forget = context === undefined ? undefined : madeIn(completion.user, context);
       // The completion comes all the same, soon after, and says that it was cancelled.
       const cancel = () => {
         lib().kmip_async_pool_cancel(pool, completion.user);
@@ -667,6 +679,8 @@ export class AsyncPool extends Operations<'client'> {
       } finally {
         signal?.removeEventListener('abort', cancel);
         drop();
+        // The library told every event of the request before its completion.
+        forget?.();
         completion.release();
       }
     });

@@ -248,6 +248,7 @@ fn serve_rewriting(
                         break;
                     }
                 }
+                answer_arrives();
                 let _ = stream.shutdown();
                 drop(stream);
                 closing.fetch_add(1, Ordering::SeqCst);
@@ -295,6 +296,14 @@ pub enum Reply {
 
 /// What the server saw: the connection and `Content-Type` of each request.
 pub type Seen = Arc<Mutex<Vec<(usize, String)>>>;
+
+/// Waits for the client's system to confirm the answer before the connection
+/// is closed. Linux that is short of memory does not send the end of a
+/// connection with something not confirmed: it goes 200 ms later, and until
+/// then no client can know that the server closed it.
+fn answer_arrives() {
+    thread::sleep(std::time::Duration::from_millis(50));
+}
 
 /// Waits until the [`Reply::Idle`] server has closed `connections` in all,
 /// and a little more: that the server closed one does not mean that word of
@@ -416,6 +425,9 @@ pub fn serve_https_as(
                 if idle || matches!(reply, Reply::Close | Reply::Abrupt) {
                     break;
                 }
+            }
+            if idle {
+                answer_arrives();
             }
             drop(stream);
             if idle {
