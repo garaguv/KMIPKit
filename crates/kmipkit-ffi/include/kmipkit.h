@@ -4147,7 +4147,9 @@ kmip_status kmip_batch_set_extensions(
 
 /**
  * Sends the batch and waits for the answer. `results` receives the
- * results, to free with `kmip_batch_results_free`; the batch is left empty.
+ * results, to free with `kmip_batch_results_free`; the batch is left empty,
+ * and keeps its options (what to do after an error, the settings of its
+ * call...) for the next one: for others, make another batch.
  * `results` null is refused before anything is sent.
  */
 kmip_status kmip_batch_send(
@@ -4697,8 +4699,8 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
 
 /**
  * Sends a batch without waiting; `completion` is called with its results
- * on the thread of the pool. The batch is left empty and can be freed or
- * filled again at once.
+ * on the thread of the pool. The batch is left empty, with the options it
+ * had, and can be freed or filled again at once.
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
  * batch as it was if it was made for a client (`kmip_batch_new`) or for a

@@ -80,7 +80,9 @@ kmip_attributes_free(attributes);
   keeps it; the client never sees the identifier in between.
 - **The batch borrows its client.** The client must outlive the batch,
   and is not used for anything else until the batch is sent or freed.
-  An emptied batch can be filled again; it is freed with
+  An emptied batch can be filled again, and keeps its options (what to do
+  after an error, the settings of its call...): for others, make another. It
+  is freed with
   `kmip_batch_free` either way
   ([memory](memory.md#batches)).
 

@@ -44,13 +44,13 @@ crate and the C battery OpenSSL for the same. No other package is needed.
 > Run it against a test server, never against the one with your keys. It creates,
 > revokes and destroys objects, and it changes what is of the whole server:
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
+> - A server that has _Set Constraints_ or _Set Defaults_ ends the run **with none, also
 >   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
+>   the server has any, write them down first: _Get Constraints_, and _Query_ with
+>   _Query Defaults Information_.
 > - Constraints or defaults that were there before the run also change its results: a
 >   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - One that does _Re-Provision_ may refuse the credential of the run from then on.
 
 ```sh
 C=/path/to/certs

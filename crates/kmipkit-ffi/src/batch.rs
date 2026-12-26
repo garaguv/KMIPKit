@@ -536,7 +536,9 @@ pub unsafe extern "C" fn kmip_batch_set_extensions(
 }
 
 /// Sends the batch and waits for the answer. `results` receives the
-/// results, to free with `kmip_batch_results_free`; the batch is left empty.
+/// results, to free with `kmip_batch_results_free`; the batch is left empty,
+/// and keeps its options (what to do after an error, the settings of its
+/// call...) for the next one: for others, make another batch.
 /// `results` null is refused before anything is sent.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_send(
