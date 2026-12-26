@@ -43,7 +43,7 @@ const { SIGN, VERIFY, DECRYPT, ENCRYPT } = CryptographicUsageMask;
 const SIGNS = [SIGN, VERIFY] as const;
 
 /** A step that goes through the pool of the key, called so if it fails. */
-async function named<T>(s: Session, name: string, call: Promise<T>): Promise<T> {
+export async function named<T>(s: Session, name: string, call: Promise<T>): Promise<T> {
   try {
     return await call;
   } catch (error) {
@@ -52,7 +52,7 @@ async function named<T>(s: Session, name: string, call: Promise<T>): Promise<T> 
 }
 
 /** A pair of the server: the private key and the public one. */
-async function pair(
+export async function pair(
   s: Session,
   algorithm: CryptographicAlgorithm,
   bits: number,
@@ -63,7 +63,7 @@ async function pair(
 }
 
 /** Runs `body` with a pair of the server, as the library gives it. */
-async function withAKey(
+export async function withAKey(
   s: Session,
   algorithm: CryptographicAlgorithm,
   bits: number,

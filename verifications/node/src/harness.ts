@@ -388,6 +388,32 @@ async function exists(client: Client, identifier: string): Promise<boolean> {
   }
 }
 
+/** Destroys what a check made in the server of `client`, the last one first and whatever state it is in:
+ * what it still has, and whether the connection was lost before the end. */
+export async function destroyAll(
+  client: Client,
+  made: readonly string[],
+): Promise<{ left: string[]; lost: boolean }> {
+  const left: string[] = [];
+  const reason = revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+  for (let i = made.length - 1; i >= 0; i -= 1) {
+    const identifier = made[i]!;
+    // Only an active object needs revoking; the result does not matter.
+    await failure(client.revoke(identifier, reason));
+    const error = await destroy(client, identifier);
+    if (error === null) continue;
+    // Nor were the ones before it destroyed.
+    if (error.kind !== Status.SERVER)
+      return { left: [...left, ...made.slice(0, i + 1)], lost: true };
+    // Destroyed already, with its key pair or by the check, or refused and
+    // still there. Some servers still answer for the record of what they
+    // destroyed.
+    if (error.resultReason === ResultReason.ITEM_NOT_FOUND) continue;
+    if (await exists(client, identifier)) left.push(identifier);
+  }
+  return { left, lost: false };
+}
+
 export type Body<T> = (s: Session, argument: T) => boolean | Promise<boolean>;
 
 /** A connection in one configuration, and what the checks did with it. */
@@ -665,24 +691,12 @@ export class Session {
       }
     }
     const client = this.#client;
-    const reason = revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
-    for (let i = created.length - 1; i >= 0; i -= 1) {
-      const identifier = created[i]!;
-      // Only an active object needs revoking; the result does not matter.
-      await failure(client.revoke(identifier, reason));
-      const error = await destroy(client, identifier);
-      if (error === null) continue;
-      if (error.kind !== Status.SERVER) {
-        // Nor were the ones before it destroyed.
-        this.leftBehind.push(...created.slice(0, i + 1), ...system);
-        await this.close();
-        return;
-      }
-      // Destroyed already, with its key pair or by the check, or refused and
-      // still there. Some servers still answer for the record of what they
-      // destroyed.
-      if (error.resultReason === ResultReason.ITEM_NOT_FOUND) continue;
-      if (await exists(client, identifier)) this.leftBehind.push(identifier);
+    const { left, lost } = await destroyAll(client, created);
+    this.leftBehind.push(...left);
+    if (lost) {
+      this.leftBehind.push(...system);
+      await this.close();
+      return;
     }
     // The last one made first: a user before its credential.
     for (const identifier of system.reverse()) {

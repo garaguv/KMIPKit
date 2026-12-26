@@ -61,6 +61,7 @@ import * as operations from './checks/operations.ts';
 import * as policies from './checks/policies.ts';
 import * as policyPlaces from './checks/policyPlaces.ts';
 import * as signing from './checks/signing.ts';
+import * as transfer from './checks/transfer.ts';
 import * as versions from './checks/versions.ts';
 import { Claims, ClaimsError } from './claims.ts';
 import type { Config, Record, Transport } from './harness.ts';
@@ -222,6 +223,7 @@ const CHECKS = [
   envelope,
   data,
   signing,
+  transfer,
   client,
 ];
 
@@ -254,6 +256,7 @@ async function run(): Promise<number> {
     throw new Problem(`--vendor ${vendor}: KMIPKit has tables for ${vendorProducts().join(', ')}`);
   }
   const adapted: Profile | null = profile();
+  profile('to-profile');
   const claimsPath = option('claims');
   const documented = claimsPath === null ? null : readClaims(claimsPath);
 

@@ -442,6 +442,16 @@ export function publicKeyFromDer(key: Buffer, type: 'spki' | 'pkcs1' = 'spki'): 
   return attempt(() => createPublicKey({ key, format: 'der', type }));
 }
 
+/** A public key in a file: PEM, or its SubjectPublicKeyInfo in DER. */
+export function publicKeyFrom(file: Buffer): KeyObject | null {
+  return attempt(() => createPublicKey(file)) ?? publicKeyFromDer(file);
+}
+
+/** A private key from its PKCS#8 PrivateKeyInfo in DER, not encrypted. */
+export function privateKeyFromPkcs8(key: Buffer): KeyObject | null {
+  return attempt(() => createPrivateKey({ key, format: 'der', type: 'pkcs8' }));
+}
+
 function spki(key: KeyObject): Buffer {
   return publicOf(key).export({ format: 'der', type: 'spki' });
 }

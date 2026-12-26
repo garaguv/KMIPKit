@@ -357,23 +357,23 @@ export function optionList(name: string): string[] | null {
   return items && items.map((item) => item.trim()).filter((item) => item !== '');
 }
 
-let read: Profile | null | undefined;
+const read = new Map<string, Profile | null>();
 
-/** The profile in the file --profile names, at the newest version it lists; null if the option is not set.
- * Read once. */
-export function profile(): Profile | null {
-  read ??= readProfile();
-  return read;
+/** The profile in the file --profile names (or --to-profile, for the second server), at the newest version
+ * it lists; null if the option is not set. Read once. */
+export function profile(name: 'profile' | 'to-profile' = 'profile'): Profile | null {
+  if (!read.has(name)) read.set(name, readProfile(name));
+  return read.get(name) ?? null;
 }
 
-function readProfile(): Profile | null {
-  const path = option('profile');
+function readProfile(name: string): Profile | null {
+  const path = option(name);
   if (path === null) return null;
   try {
     Profile.load(path);
   } catch (error) {
     if (!(error instanceof InvalidArgument)) throw error;
-    throw new OptionError(`--profile ${path}: ${error.message.replace(/^KMIPKit: /, '')}`);
+    throw new OptionError(`--${name} ${path}: ${error.message.replace(/^KMIPKit: /, '')}`);
   }
   // Profile.load does not say which versions the file lists, but they are now
   // among those the library knows: the newest the file accepts is its newest.
@@ -386,7 +386,7 @@ function readProfile(): Profile | null {
       if (!(error instanceof InvalidArgument)) throw error;
     }
   }
-  throw new OptionError(`--profile ${path}: it lists no version`);
+  throw new OptionError(`--${name} ${path}: it lists no version`);
 }
 
 /** The text of --help. */
