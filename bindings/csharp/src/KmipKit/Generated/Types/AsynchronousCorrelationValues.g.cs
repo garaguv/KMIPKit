@@ -40,7 +40,7 @@ public sealed class AsynchronousCorrelationValues : KmipStructure
     private protected override unsafe void WriteFields(MarshalArena arena, nint pointer)
     {
         var native = (NativeStruct*)pointer;
-        native->Values = arena.WriteBytesList(Values);
+        native->Values = arena.WriteBytesList(Values, "AsynchronousCorrelationValues.Values");
     }
 
     private protected override unsafe void ReadFields(nint pointer)

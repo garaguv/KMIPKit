@@ -134,27 +134,37 @@ public sealed class ItemsStructuresSafetyTest
     [Fact]
     public void ANullInAListIsNotAnEmptyValue()
     {
-        var texts = Assert.Throws<KmipException>(
-            () => new KeyWrappingSpecification { AttributeNames = ["Name", null!] }.ToItem());
+        var texts = Assert.ThrowsAny<KmipException>(
+            () => new KmipKit.Types.KeyWrappingSpecification { AttributeNames = ["Name", null!] }.ToItem());
         Assert.Equal(ErrorKind.InvalidArgument, texts.Kind);
         Assert.Contains("KeyWrappingSpecification.AttributeNames: null in the list", texts.Message);
-        var bytes = Assert.Throws<KmipException>(
-            () => new DerivationParameters { DerivationData = [null!] }.ToItem());
+        var bytes = Assert.ThrowsAny<KmipException>(
+            () => new KmipKit.Types.DerivationParameters { DerivationData = [null!] }.ToItem());
         Assert.Contains("DerivationParameters.DerivationData: null in the list", bytes.Message);
+    }
+
+    /// <summary>An empty text is the server's to refuse; a null is refused here.</summary>
+    [Fact]
+    public void AnEmptyIdentifierIsSentAsItIs()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        var refused = Assert.ThrowsAny<KmipException>(() => client.Destroy("").Send());
+        Assert.NotEqual(0u, refused.ResultReason);
+        Assert.Throws<ArgumentNullException>(() => client.Destroy((Id)null!).Send());
     }
 
     /// <summary>What a trace throws stays on this side, where it is traced, and the call goes on.</summary>
     [Fact]
     public void ATraceThatThrowsIsSaidAndTheCallGoesOn()
     {
-        using var client = Client.Connect(TestServer.Instance.TlsOptions());
+        using var client = Client.Connect(EnvelopeTest.Options());
         using var traced = new System.IO.StringWriter();
         using var listener = new System.Diagnostics.TextWriterTraceListener(System.IO.TextWriter.Synchronized(traced));
         client.SetTrace(_ => throw new InvalidOperationException("the file is gone"));
         System.Diagnostics.Trace.Listeners.Add(listener);
         try
         {
-            client.DiscoverVersions();
+            client.DiscoverVersions(new DiscoverVersionsRequest());
         }
         finally
         {

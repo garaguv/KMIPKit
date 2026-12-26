@@ -1694,7 +1694,7 @@ fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
         Kind::Id => (one("Id", "KmipId", "Id"), true),
         Kind::Ids => (one("Id", "KmipIdList", "Ids"), true),
         Kind::Bytes => (one("byte[]", "KmipBytes", "Bytes"), false),
-        Kind::BytesList => (one("byte[]", "KmipBytesList", "BytesList"), false),
+        Kind::BytesList => (one("byte[]", "KmipBytesList", "BytesList"), true),
         Kind::Text => (one("string", "nint", "Text"), true),
         Kind::Texts => (one("string", "KmipTextList", "Texts"), true),
         Kind::Enumerations => (one("uint", "KmipU32List", "UIntList"), false),
