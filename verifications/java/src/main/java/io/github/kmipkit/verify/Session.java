@@ -2,6 +2,7 @@ package io.github.kmipkit.verify;
 
 import io.github.kmipkit.Call;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.DestroyRequest;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.GetAttributesRequest;
@@ -24,6 +25,9 @@ import io.github.kmipkit.spec.Tag;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 
 /**
  * The machinery of the suite: a connection in one configuration, running one
@@ -606,6 +610,37 @@ public final class Session {
         }
         leftBehind.add("the " + setting.what + " of before, not put back (" + left + ")");
         return left;
+    }
+
+    /** The options of the connection of the check. */
+    public ClientOptions options() {
+        return config.transport().options(config.version(), way, reach);
+    }
+
+    /** A step of the check that does not go through {@link #go}. */
+    public <T> T step(String step, Supplier<T> call) throws Fail {
+        try {
+            return call.get();
+        } catch (KmipException e) {
+            throw settle(step, e);
+        }
+    }
+
+    /** The same, with nothing to return. */
+    public void run(String step, Runnable call) throws Fail {
+        step(step, () -> {
+            call.run();
+            return null;
+        });
+    }
+
+    /** What an asynchronous step ends with. */
+    public <T> T await(String step, CompletableFuture<T> future) throws Fail {
+        try {
+            return future.join();
+        } catch (CompletionException e) {
+            throw settle(step, KmipException.from(e).orElseThrow(() -> e));
+        }
     }
 
     /** Closes the connection. */

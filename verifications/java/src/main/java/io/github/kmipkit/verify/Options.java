@@ -108,8 +108,8 @@ public final class Options {
         new Flag("help", "", "Print this."));
 
     /** What a run may ask of a machine: past it, an option is refused before anything is done. */
-    static final long MAX_FILE_SIZE = 1L << 30;
-    static final long MAX_CONCURRENCY = 256;
+    public static final long MAX_FILE_SIZE = 1L << 30;
+    public static final long MAX_CONCURRENCY = 256;
 
     /** The value each flag was given on the command line. */
     private static final Map<String, String> GIVEN = new HashMap<>();

@@ -15,7 +15,9 @@ import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.verify.checks.Agility;
 import io.github.kmipkit.verify.checks.Algorithms;
 import io.github.kmipkit.verify.checks.Attributes;
+import io.github.kmipkit.verify.checks.Clients;
 import io.github.kmipkit.verify.checks.Connection;
+import io.github.kmipkit.verify.checks.Data;
 import io.github.kmipkit.verify.checks.Envelopes;
 import io.github.kmipkit.verify.checks.Messages;
 import io.github.kmipkit.verify.checks.Objects;
@@ -316,6 +318,8 @@ public final class Main {
             Agility.run(s);
             Policies.run(s);
             Envelopes.run(s);
+            Data.run(s);
+            Clients.run(s);
             for (Catalogue.Suite suite : Report.askedSuites()) {
                 System.out.println(suite.key() + ", " + c.label() + ": " + Report.tallyOf(s.records(), suite, c));
             }

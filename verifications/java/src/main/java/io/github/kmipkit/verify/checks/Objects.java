@@ -293,7 +293,7 @@ public final class Objects {
     }
 
     /** A Secret Data that is a password in a key block of {@code format}, with neither algorithm nor length. */
-    private static Item passwordObject(int format, byte[] secret) {
+    static Item passwordObject(int format, byte[] secret) {
         return Item.structure(Tag.SECRET_DATA, Item.enumeration(Tag.SECRET_DATA_TYPE, SecretDataType.PASSWORD),
             Kit.makeKeyBlock(format, secret, 0, 0));
     }
@@ -552,7 +552,7 @@ public final class Objects {
         if (Options.option("username") == null) {
             s.note("no request of this run has a Credential (no --username)");
         }
-        s.reach(new Reach(null, null, null, true, null));
+        s.reach(new Reach(null, null, null, null, true, null));
         s.go("Query", new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
     }
 

@@ -43,6 +43,15 @@
     <!-- The jar of these classes alone; the one to run is
          target/kmipkit-verify.jar, made by the shade plugin below. -->
     <finalName>kmipkit-verify-classes</finalName>
+    <resources>
+      <!-- The data of the common tests that are rows here. -->
+      <resource>
+        <directory>${project.basedir}/../../tests/common</directory>
+        <includes>
+          <include>cases.txt</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

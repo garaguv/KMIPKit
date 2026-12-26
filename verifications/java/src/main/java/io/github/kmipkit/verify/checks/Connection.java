@@ -38,12 +38,12 @@ public final class Connection {
     public static void run(Session s) {
         s.check(AREA, "TLS 1.2", "nothing newer offered", "Query (Server Information), offering TLS 1.2 at most",
             c -> {
-                c.reach(new Reach(null, TlsVersion.TLS_1_2, null, false, null));
+                c.reach(new Reach(null, TlsVersion.TLS_1_2, null, null, false, null));
                 query(c);
             });
         s.check(AREA, "TLS 1.3", "nothing older accepted", "Query (Server Information), accepting TLS 1.3 only",
             c -> {
-                c.reach(new Reach(TlsVersion.TLS_1_3, null, null, false, null));
+                c.reach(new Reach(TlsVersion.TLS_1_3, null, null, null, false, null));
                 query(c);
             });
         // Where the version cannot be asked the check is tried: an OpenSSL
@@ -52,7 +52,7 @@ public final class Connection {
         if (number == null || number >= 0x30500000L) {
             s.check(AREA, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
                 "Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only", c -> {
-                    c.reach(new Reach(TlsVersion.TLS_1_3, null, null, false, "X25519MLKEM768"));
+                    c.reach(new Reach(TlsVersion.TLS_1_3, null, null, null, false, "X25519MLKEM768"));
                     query(c);
                     Optional<String> group = c.client().tlsDetails().flatMap(details -> details.group());
                     // As the Rust verifier prints an Option: Some("x25519") or None.
@@ -74,7 +74,7 @@ public final class Connection {
         }
         s.check(AREA, "IPv6", "an IPv6 address of the server",
             "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)", c -> {
-                c.reach(new Reach(null, null, address, false, null));
+                c.reach(new Reach(null, null, address, null, false, null));
                 c.note("address: " + address);
                 query(c);
             });
