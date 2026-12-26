@@ -943,40 +943,14 @@ impl Session {
             return;
         }
         let client = self.client.as_mut().expect("connected");
-        for (i, id) in created.iter().enumerate().rev() {
-            let reason = RevocationReason {
-                code: RevocationReasonCode::CessationOfOperation.into(),
-                message: None,
-            };
-            // Only an active object needs revoking; the result does not
-            // matter.
-            let _ = client.revoke(id, reason).send();
-            let mut destroyed = client.destroy(id).send();
-            // An archived object is not destroyed until it is recovered.
-            if matches!(destroyed, Err(Error::Server { .. })) && client.recover(id).send().is_ok() {
-                destroyed = client.destroy(id).send();
-            }
-            match destroyed {
-                Ok(_) => {}
-                // Some servers still answer for the record of what they destroyed.
-                Err(Error::Server {
-                    reason: Some(reason),
-                    ..
-                }) if reason == ResultReason::ItemNotFound => {}
-                // Destroyed already, with its key pair or by the check, or
-                // refused and still there.
-                Err(Error::Server { .. }) => {
-                    if exists(client, id) {
-                        self.left_behind.push(id.to_string());
-                    }
-                }
-                Err(_) => {
-                    // Nor were the ones before it destroyed.
-                    self.left_behind
-                        .extend(created[..=i].iter().chain(&system).map(ToString::to_string));
-                    self.client = None;
-                    return;
-                }
+        match destroy(client, &created) {
+            Ok(left) => self.left_behind.extend(left),
+            Err(left) => {
+                self.left_behind.extend(left);
+                self.left_behind
+                    .extend(system.iter().map(ToString::to_string));
+                self.client = None;
+                return;
             }
         }
         // The last one made first: a user before its credential.
@@ -986,6 +960,47 @@ impl Session {
             }
         }
     }
+}
+
+/// Destroys what a check made in the server of `client`, the last one first
+/// and whatever state it is in, and gives what it still has; an error if the
+/// connection was lost before the end.
+pub fn destroy(client: &mut Client, made: &[Identifier]) -> Result<Vec<String>, Vec<String>> {
+    let mut left = Vec::new();
+    for (i, id) in made.iter().enumerate().rev() {
+        let reason = RevocationReason {
+            code: RevocationReasonCode::CessationOfOperation.into(),
+            message: None,
+        };
+        // Only an active object needs revoking; the result does not matter.
+        let _ = client.revoke(id, reason).send();
+        let mut destroyed = client.destroy(id).send();
+        // An archived object is not destroyed until it is recovered.
+        if matches!(destroyed, Err(Error::Server { .. })) && client.recover(id).send().is_ok() {
+            destroyed = client.destroy(id).send();
+        }
+        match destroyed {
+            Ok(_) => {}
+            // Some servers still answer for the record of what they destroyed.
+            Err(Error::Server {
+                reason: Some(reason),
+                ..
+            }) if reason == ResultReason::ItemNotFound => {}
+            // Destroyed already, with its key pair or by the check, or refused
+            // and still there.
+            Err(Error::Server { .. }) => {
+                if exists(client, id) {
+                    left.push(id.to_string());
+                }
+            }
+            Err(_) => {
+                // Nor were the ones before it destroyed.
+                left.extend(made[..=i].iter().map(ToString::to_string));
+                return Err(left);
+            }
+        }
+    }
+    Ok(left)
 }
 
 /// Whether the server still has an object it did not destroy: it answers
