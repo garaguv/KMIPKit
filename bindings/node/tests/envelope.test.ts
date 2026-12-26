@@ -398,6 +398,16 @@ test('data keys are kept up to their bytes and until they are cleared', async ()
   await assert.rejects(envelope.open(client, second, CONTEXT), ServerError);
 });
 
+test('common_envelope_time_under_a_millisecond', async () => {
+  const envelope = closing(
+    new Envelope(await kmsKey(), { reuseDataKey: { messages: 200, ms: 0.9 } }),
+  );
+  const keys = new Set<string>();
+  for (let each = 0; each < 200; each += 1)
+    keys.add(keyPart(await envelope.seal(client, data(0), data(0))));
+  assert.ok(keys.size < 200, 'no data key was used twice');
+});
+
 test('the data keys are cleared while other calls seal', async () => {
   const envelope = closing(
     new Envelope(await kmsKey(), { reuseDataKey: { messages: 100, ms: 3_600_000 } }),

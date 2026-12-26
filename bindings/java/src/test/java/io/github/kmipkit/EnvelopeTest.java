@@ -18,8 +18,10 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -357,6 +359,18 @@ class EnvelopeTest {
                 assertEquals(ErrorKind.SERVER,
                     assertThrows(KmipException.class, () -> envelope.open(client, second, CONTEXT)).kind());
             }
+        }
+    }
+
+    @Test
+    void commonEnvelopeTimeUnderAMillisecond() {
+        try (Client client = Client.connect(options());
+             Envelope envelope = new Envelope(kmsKey(client)).reuseDataKey(200, Duration.ofNanos(900_000))) {
+            Set<String> keys = new HashSet<>();
+            for (int i = 0; i < 200; i++) {
+                keys.add(Arrays.toString(keyPart(envelope.seal(client, new byte[0], new byte[0]))));
+            }
+            assertTrue(keys.size() < 200, "no data key was used twice");
         }
     }
 
