@@ -1,12 +1,13 @@
 // Keys by name, their rotation, the inventory and the migration, and what
 // runs the steps of those and of the certificates (`certificates.ts`)
 // (docs/agility.md): the library says each request and what the answers mean,
-// and the program's client sends it (decisions 0039 and 0040).
+// and the program's client, or its pool, sends it (decisions 0039 and 0040).
 
-import type { Client, CryptographicAlgorithm, ObjectType, Response, State } from 'kmipkit';
+import type { Call, Client, CryptographicAlgorithm, ObjectType, Response, State } from 'kmipkit';
 import {
   ActivateRequest,
   AddAttributeRequest,
+  AsyncPool,
   Attributes,
   Batch,
   CertifyRequest,
@@ -33,7 +34,15 @@ import {
   Tag,
 } from 'kmipkit';
 import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
-import { number, readSized, readText, reasonOf, withArena, withArenaOff } from 'kmipkit/internal';
+import {
+  checkSignal,
+  number,
+  readSized,
+  readText,
+  reasonOf,
+  withArena,
+  withArenaOff,
+} from 'kmipkit/internal';
 
 import type { CertificateInventory } from './certificates.ts';
 import { serials, word } from './checks.ts';
@@ -221,35 +230,50 @@ export interface Done {
 type Task = Struct<typeof ffi.kmip_agility_task>;
 type Step = Struct<typeof ffi.kmip_agility_step>;
 
+/** The tasks that make a key. */
+const MAKE: readonly number[] = [
+  ffi.KMIP_AGILITY_TASK_ROTATE,
+  ffi.KMIP_AGILITY_TASK_ROTATE_IF_DUE,
+  ffi.KMIP_AGILITY_TASK_MIGRATE,
+];
+
 /** Does a task of a guard with `client`; `fill` sets the fields of the task. */
 export async function run(
   guard: Life,
-  client: Client,
+  client: Client | AsyncPool,
   kind: number,
+  signal: AbortSignal | null | undefined,
   fill: (task: Task, arena: Arena) => void,
 ): Promise<Done> {
   // The guard is not needed once it is begun: a function of the client may dispose of it.
-  return await runSteps(client, (arena, out, error) => {
+  const start = (arena: Arena, out: Pointer, error: Pointer) => {
     const task = arena.struct(ffi.kmip_agility_task).set('kind', kind);
     fill(task, arena);
     const { version } = client;
     return lib().kmip_agility_guard_start(guard.handle, task.address, version, out, error);
-  });
+  };
+  return await runSteps(client, start, signal, MAKE.includes(kind));
 }
 
 /**
  * Does with `client` the task that `start` begins, a request at a time. Every failure of a request is told to the library, which knows whether a new key was made:
- * only then does it not end the task.
+ * only then does it not end the task. `signal` is looked at before each request. The one under way is
+ * cancelled too, if it is of a pool, but not in a task that `makes` an object: its answer may be the
+ * identifier of the new one.
  */
 export async function runSteps(
-  client: Client,
+  client: Client | AsyncPool,
   start: (arena: Arena, out: Pointer, error: Pointer) => number,
+  signal: AbortSignal | null | undefined,
+  makes = false,
 ): Promise<Done> {
+  checkSignal(signal);
   const steps = made(start);
   try {
     let failure: unknown;
     let done: Done | undefined;
     while (done === undefined) {
+      if (!makes) signal?.throwIfAborted();
       // The memory of one step: an inventory has one for each key.
       await withArenaOff(async (arena) => {
         const step = arena.struct(ffi.kmip_agility_step);
@@ -257,12 +281,15 @@ export async function runSteps(
           attempt(arena, (error) => lib().kmip_agility_steps_next(steps, step.address, error));
         } catch (error) {
           const sending = ffi.KMIP_AGILITY_STATUS_SENDING;
-          if (error instanceof AgilityError && error.status === sending) throw failure;
+          // The library may take a task that was stopped for a key it could not read.
+          const stopped = signal?.aborted === true && failure === signal.reason;
+          if (error instanceof AgilityError && (error.status === sending || stopped)) throw failure;
           throw error;
         }
         try {
           if (step.get('operation') === 0) done = doneOf(step);
-          else failure = await exchange(client, steps, step);
+          else if (signal?.aborted) tellSteps(steps, null, (failure = signal.reason));
+          else failure = await exchange(client, steps, step, makes ? null : signal);
         } finally {
           lib().kmip_agility_step_free(step.address);
         }
@@ -298,13 +325,20 @@ function doneOf(step: Step): Done {
 type Secret = Buffer | Item;
 
 /** Sends the request of `step`, or all in one message if there are several, and tells the library
- * their answers, or what was thrown instead: that of the first that failed is returned. */
-export async function exchange(client: Client, steps: Pointer, step: Step): Promise<unknown> {
+ * their answers, or what was thrown instead: that of the first that failed is returned. `signal`
+ * cancels them in a pool; nothing interrupts a request of a client. */
+export async function exchange(
+  client: Client | AsyncPool,
+  steps: Pointer,
+  step: Step,
+  signal?: AbortSignal | null,
+): Promise<unknown> {
+  const during = client instanceof AsyncPool ? { signal } : {};
   const secrets: Secret[] = [];
   let answers: { payload: Buffer | null; failure: unknown }[];
   try {
     if (step.get('next') === null && !step.get('ephemeral')) {
-      const answer = await client.sendRaw(requestOf(step, secrets));
+      const answer = await client.sendRaw(requestOf(step, secrets), during);
       secrets.push(answer);
       answers = [{ payload: answer.encode(), failure: undefined }];
     } else {
@@ -322,7 +356,7 @@ export async function exchange(client: Client, steps: Pointer, step: Step): Prom
         const next: Pointer | null = part.get('next');
         part = next === null ? null : readSized(ffi.kmip_agility_step, next);
       }
-      const results = await client.sendBatch(batch);
+      const results = await client.sendBatch(batch, during);
       for (const raw of [results.rawTtlv, results.rawJson, results.rawXml]) {
         if (raw !== null) secrets.push(raw);
       }
@@ -581,10 +615,16 @@ interface KeyJson {
  * for each key. It fails only if the keys cannot be listed: one that cannot be read has its `error`.
  * From 1.4.0 on, with kmipkit_agility_c 1.3.0.
  */
-export async function inventory(client: Client, pageSize = 500): Promise<Inventory> {
+export async function inventory(
+  client: Client | AsyncPool,
+  pageSize = 500,
+  { signal }: Pick<Call, 'signal'> = {},
+): Promise<Inventory> {
   const size = number(pageSize, 'uint32_t', 'pageSize');
-  const { json } = await runSteps(client, (_, out, error) =>
-    lib().kmip_agility_inventory_start(size, client.version, out, error),
+  const { json } = await runSteps(
+    client,
+    (_, out, error) => lib().kmip_agility_inventory_start(size, client.version, out, error),
+    signal,
   );
   return inventoryOf(json!);
 }

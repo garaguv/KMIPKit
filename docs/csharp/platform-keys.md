@@ -27,8 +27,8 @@ more than 1 MiB is hashed in the program and sent as a digest too. `SignHash` of
 `PrivateKeyId` is the identifier of the private key.
 
 `VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is
-a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512). For
-Ed25519 there is [another type](#ed25519).
+a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512); the mask (MGF1) has the same
+hash, because `RSAEncryptionPadding` of .NET has one for both. For Ed25519 there is [another type](#ed25519).
 
 ## Certificates and requests
 

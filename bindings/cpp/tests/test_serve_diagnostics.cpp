@@ -453,11 +453,15 @@ int main() {
             auto connecting = std::async(std::launch::async, [&] { return Client::connect(options); });
             auto second = listener.incoming();
             KMIP_CHECK(first->peer().rfind("127.0.0.1:", 0) == 0 && first->peer() != second.peer());
+            KMIP_CHECK(second.is_open());
             auto connection = second.handshake();
             auto peer = connecting.get();
+            KMIP_CHECK(!second.is_open() && first->is_open());
             KMIP_CHECK(connection.is_open() && connection.peer() == second.peer());
             (void)error_of<LibraryError>([&] { (void)second.handshake(); }, ErrorKind::InvalidArgument);
             // Its handshake is never made: closing it ends the wait of the one that connected.
+            first->close();
+            KMIP_CHECK(!first->is_open());
             first.reset();
             bool refused = false;
             try {

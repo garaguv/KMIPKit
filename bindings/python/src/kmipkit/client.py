@@ -14,6 +14,7 @@ same time. `aio.AsyncPool` sends without blocking, with `asyncio`.
 
 from __future__ import annotations
 
+import contextvars
 import dataclasses
 import os
 import threading
@@ -880,9 +881,12 @@ def _event_text(text: str) -> str:
     )
 
 
-def _trace_function(trace: Trace | None) -> Any:
+def _trace_function(
+    trace: Trace | None, made_in: Callable[[int], contextvars.Context | None] | None = None
+) -> Any:
     """The C function of a trace, or a null one; to keep alive as long as
-    the client it is given to."""
+    the client it is given to. `made_in` gives the context to run it in for the
+    request of an asynchronous pool with the number it is given."""
     if trace is None:
         return _ffi.kmip_trace_function()
 
@@ -907,28 +911,34 @@ def _trace_function(trace: Trace | None) -> Any:
             failed = Status(error_kind) if error_kind else None
         except ValueError:  # a kind of a newer library
             failed = Status.INTERNAL
+        # A library older than 1.4.0 does not say which request it is of.
+        last = _ffi.kmip_event.call_user
+        request = e.call_user if e.size >= last.offset + last.size else None
+        context = made_in(request) if made_in and request else None
+        told = Event(
+            kind=kind,  # type: ignore[arg-type]
+            text=_event_text(text(e.text) or ""),
+            message=text(e.message),
+            elapsed_us=e.elapsed_us,
+            host=text(e.host),
+            port=e.port,
+            attempt=e.attempt,
+            attempts=e.attempts,
+            error=text(e.error),
+            # The hint is the library's own words, written for C: with
+            # the Python names.
+            hint=None if hint is None else in_python(hint),
+            operation=text(e.operation) if call else None,
+            duration_us=e.duration_us if call else 0,
+            error_kind=failed,
+            result_reason=text(e.result_reason) if call else None,
+        )
         # An exception is reported by ctypes (sys.unraisablehook) and goes
         # no further: the client carries on.
-        trace(
-            Event(
-                kind=kind,  # type: ignore[arg-type]
-                text=_event_text(text(e.text) or ""),
-                message=text(e.message),
-                elapsed_us=e.elapsed_us,
-                host=text(e.host),
-                port=e.port,
-                attempt=e.attempt,
-                attempts=e.attempts,
-                error=text(e.error),
-                # The hint is the library's own words, written for C: with
-                # the Python names.
-                hint=None if hint is None else in_python(hint),
-                operation=text(e.operation) if call else None,
-                duration_us=e.duration_us if call else 0,
-                error_kind=failed,
-                result_reason=text(e.result_reason) if call else None,
-            )
-        )
+        if context is None:
+            trace(told)
+        else:
+            context.run(trace, told)
 
     return _ffi.kmip_trace_function(called)
 
@@ -1059,6 +1069,12 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         if value is not None:
             setattr(c, name, keep.text(value, f"Options.{name}"))
     if options.credentials:
+        if not _library.has_release("1.2.0"):
+            # It passes over what it does not know, and says nothing.
+            raise NotImplementedError(
+                "the kmipkit_c library is older than Options.credentials, and would send "
+                "every request without them: use kmipkit_c 1.4.0 or later"
+            )
         _convert.to_c_field(
             c, "credentials", "items", options.credentials, keep, what="Options.credentials"
         )
@@ -1360,7 +1376,9 @@ class Client(_Changeable, Operations):
     def tls_details(self) -> TlsDetails | None:
         """What TLS agreed on for the connection this client has open: the
         version, the cipher suite and the key exchange group. Over HTTPS,
-        those of the last connection opened. None when no connection is open
+        those of the last connection opened; with a connection for each
+        request, those of the last one closed after its request. None when
+        no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
             return _tls_details(lambda detail: _lib().kmip_client_copy_tls_detail(handle, detail))

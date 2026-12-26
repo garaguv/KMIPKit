@@ -152,6 +152,10 @@ class AgilityTest {
                 made.publicKeyAttributes().first(Tag.CRYPTOGRAPHIC_USAGE_MASK).integerValue());
             assertNull(policy.recipe("other"));
         }
+        // Closed, it does not say it has none.
+        Policy closed = Policy.fromYaml(text);
+        closed.close();
+        assertThrows(IllegalStateException.class, () -> closed.recipe("other"));
     }
 
     /** A policy under another: its rules are applied to what is sent. */
@@ -1000,6 +1004,12 @@ class AgilityTest {
             () -> Native.get(missing, MemorySegment.NULL));
         assertEquals("it is not there", first.getMessage());
         assertFalse(first == second);
+        // An older library that is there is no error of the JVM.
+        java.lang.invoke.MethodHandle older = Native.failing(
+            java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS),
+            UnsupportedOperationException.class, "it is older");
+        assertEquals("it is older", assertThrows(UnsupportedOperationException.class,
+            () -> Native.get(older, MemorySegment.NULL)).getMessage());
     }
 
     @Test
@@ -1273,6 +1283,10 @@ class AgilityTest {
         UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
             () -> Native.requireCentralSettings(name -> Optional.empty()));
         assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
+        Native.requireCentralInMemory();
+        refused = assertThrows(UnsupportedOperationException.class,
+            () -> Native.requireCentralInMemory(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("caPem"), refused.getMessage());
     }
 
     @Test

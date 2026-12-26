@@ -84,6 +84,11 @@ public sealed class LayoutTest
             () => AgilityNative.RequireCertificates(core));
         AgilityNative.RequireInventory();
         Assert.Throws<NotSupportedException>(() => AgilityNative.RequireInventory(core));
+        // What came with 1.3.0 says so, and is no missing entry point.
+        AgilityNative.RequireFrom130("kmip_agility_policy_recipe");
+        NotSupportedException older = Assert.Throws<NotSupportedException>(
+            () => AgilityNative.RequireFrom130(core, "kmip_agility_policy_recipe"));
+        Assert.Contains("kmip_agility_policy_recipe: use 1.3.0 or later", older.Message, StringComparison.Ordinal);
         Assert.Contains("kmipkit_agility_c 1.2.0 or later", refused.Message, StringComparison.Ordinal);
     }
 

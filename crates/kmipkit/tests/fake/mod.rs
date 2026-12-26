@@ -258,6 +258,9 @@ pub struct FakeServer {
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
     pub garbles: Vec<Tag>,
+    /// Whether Get Attributes sends the *Name* when it is not asked for, as a
+    /// server that does not look at what is asked. False by default.
+    pub sends_names: bool,
     /// The most identifiers *Locate* answers with, whatever it is asked.
     pub longest_page: usize,
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
@@ -472,6 +475,7 @@ impl FakeServer {
             keeps_names: false,
             hides: Vec::new(),
             garbles: Vec::new(),
+            sends_names: false,
             longest_page: usize::MAX,
             ignores_offset_items: false,
             says_located_items: true,
@@ -1120,6 +1124,9 @@ impl FakeServer {
                 .iter()
                 .filter(|attribute| refers_to(reference, attribute));
             attributes.extend(asked.cloned());
+        }
+        if self.sends_names && !request.attribute_references.contains(&name) {
+            attributes.extend(all.iter().filter(|one| has_name(one)).cloned());
         }
         attributes.retain(|attribute| !self.hides.iter().any(|tag| attribute.tag() == *tag));
         for attribute in &mut attributes {

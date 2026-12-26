@@ -1,6 +1,6 @@
 // Policies, and the keys that sign them.
 
-import type { Client, Item, Version } from 'kmipkit';
+import type { AsyncPool, Client, Item, Version } from 'kmipkit';
 import {
   Attributes,
   CreateKeyPairRequest,
@@ -276,11 +276,11 @@ export class Policy extends Held {
     );
   }
 
-  /** Whether the server of `client` can make the key of each recipe, as far as can be known without
+  /** Whether the server of `client`, a client or a pool, can make the key of each recipe, as far as can be known without
    * making one: a *Query* is sent and nothing else, and the policy is not applied. The *Query* passes
    * the client's request hook, as any other request. If it fails, that is the client's own error; an
    * answer that cannot be read is an `AgilityError`. */
-  async check(client: Client): Promise<KmsReport> {
+  async check(client: Client | AsyncPool): Promise<KmsReport> {
     // Nothing is sent for a policy that was disposed of; one disposed of
     // meanwhile is checked to the end.
     const { handle } = this.life;

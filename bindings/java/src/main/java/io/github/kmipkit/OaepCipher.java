@@ -136,14 +136,21 @@ final class OaepCipher extends CipherSpi {
         if (whole.length != size) {
             throw new IllegalBlockSizeException("what this key decrypts has " + size + " bytes");
         }
+        byte[] plain;
         try {
-            return key.decrypt(whole, parameters);
+            plain = key.decrypt(whole, parameters);
         } catch (KmipException | IllegalStateException | InvalidAlgorithmParameterException error) {
             // Also of a closed pool: who decrypts what others send expects no other exception.
             BadPaddingException failed = new BadPaddingException(error.getMessage());
             failed.initCause(error);
             throw failed;
         }
+        // The length is the server's word: the output is given room for the size of the key.
+        if (plain.length > size) {
+            Arrays.fill(plain, (byte) 0);
+            throw new BadPaddingException("the KMS answered with more bytes than the key has");
+        }
+        return plain;
     }
 
     @Override
@@ -153,10 +160,12 @@ final class OaepCipher extends CipherSpi {
             throw new ShortBufferException("the output needs " + size + " bytes");
         }
         byte[] plain = engineDoFinal(input, offset, length);
-        System.arraycopy(plain, 0, output, outputOffset, plain.length);
-        int written = plain.length;
-        Arrays.fill(plain, (byte) 0);
-        return written;
+        try {
+            System.arraycopy(plain, 0, output, outputOffset, plain.length);
+            return plain.length;
+        } finally {
+            Arrays.fill(plain, (byte) 0);
+        }
     }
 
     @Override
@@ -189,8 +198,11 @@ final class OaepCipher extends CipherSpi {
     }
 
     @Override
-    protected int engineGetKeySize(Key given) {
-        return ((RSAKey) given).getModulus().bitLength();
+    protected int engineGetKeySize(Key given) throws InvalidKeyException {
+        if (!(given instanceof RSAKey rsa)) {
+            throw new InvalidKeyException("not an RSA key");
+        }
+        return rsa.getModulus().bitLength();
     }
 
     @Override

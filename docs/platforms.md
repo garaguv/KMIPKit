@@ -168,7 +168,11 @@ Listed here so that nobody has to find out the hard way:
   another. The addon of Node.js does not compile for one: it checks the sizes
   of a 64-bit system. The C# and C++ bindings are for 64-bit systems only too, and do not
   check it. Rust, C and Python have no such check either, and none of
-  these has been built or run on a 32-bit system.
+  these has been built or run on a 32-bit system. On one, build the program
+  against the header of the same release as the `kmipkit_c` it runs with,
+  and update both together: where `int64_t` is aligned to 8 bytes (ARM,
+  Windows), `kmip_options` grew inside the padding at its end in 1.4.0, so
+  a program and a library of different releases do not agree on it.
 - **Other TLS libraries.** LibreSSL, BoringSSL and AWS-LC are not tested.
   Neither is OpenSSL 1.1.1 or older, nor OpenSSL's FIPS provider.
 - **OpenSSL built into the library.** The tests of the library and of the

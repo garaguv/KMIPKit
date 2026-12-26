@@ -212,6 +212,8 @@ void what_was_moved_from_is_not_left_out() {
     fails(Status::InvalidArgument, [&] { deprecate(folder.string(), "payments", key); });
     fails(Status::InvalidArgument, [&] { restore(folder.string(), "payments", key); });
     fails(Status::InvalidArgument, [&] { (void)key->sign(kPolicy); });
+    // Nor has it no recipes: it is no policy.
+    fails(Status::InvalidArgument, [&] { (void)options.floor->recipe("dek"); });
 }
 
 void the_guard() {

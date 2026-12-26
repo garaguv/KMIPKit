@@ -97,10 +97,10 @@ export function keepingNow<T>(body: (keep: Keep) => T): T {
 
 /** Fails if the library is older than `release`, which added `what`: it would pass over it without
  * a word. */
-export function needs(release: string, what: string): void {
+export function needs(release: string, what: string, use = release): void {
   if (!library().has(release)) {
     throw new LibraryError(
-      `the library kmipkit_c is older than ${release} and would ignore ${what}: use ${release} or later`,
+      `the library kmipkit_c is older than ${release} and would ignore ${what}: use ${use} or later`,
       'ERR_KMIP_LIBRARY_TOO_OLD',
     );
   }

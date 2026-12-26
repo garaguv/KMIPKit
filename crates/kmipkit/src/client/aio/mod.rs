@@ -6,7 +6,7 @@ pub use pool::{Pool, PooledClient};
 
 use std::fmt;
 use std::mem::take;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use zeroize::Zeroizing;
 
@@ -38,6 +38,9 @@ pub struct Client {
     /// `None` after the connection failed, until the next request opens
     /// another: only for a client that knows how (`connector`).
     transport: Option<Box<dyn AsyncTransport>>,
+    /// What TLS agreed on for the last connection closed after its request
+    /// ([`Connection::PerRequest`]).
+    closed_tls: Option<crate::transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
     /// Everything that is not the connection: the same as the synchronous
@@ -51,6 +54,13 @@ impl Client {
         if let Some(mut transport) = self.transport.take() {
             transport.close().await;
         }
+    }
+
+    /// Closes the connection a request is done with
+    /// ([`Connection::PerRequest`]), keeping what TLS agreed on for it.
+    async fn close_after_request(&mut self) {
+        self.closed_tls = self.tls_details();
+        self.close().await;
     }
 
     /// Speaks `version` from now on, also over a connection opened later.
@@ -93,6 +103,7 @@ impl Client {
         core.encoding = transport.encoding();
         Client {
             transport: Some(Box::new(transport)),
+            closed_tls: None,
             connector: None,
             core,
         }
@@ -228,7 +239,10 @@ impl Client {
     /// [`Client::tls_details`](crate::Client::tls_details) is for the
     /// synchronous client.
     pub fn tls_details(&self) -> Option<crate::transport::tls::TlsDetails> {
-        self.transport.as_ref()?.tls_details()
+        match &self.transport {
+            Some(transport) => transport.tls_details(),
+            None => self.closed_tls.clone(),
+        }
     }
 
     /// Starts a batch: several requests sent in one message and performed
@@ -292,14 +306,11 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let started = Instant::now();
+        let operation = crate::protocol::Enumerated::from(O::OPERATION);
+        let begun = self.core.begun(&operation);
         let result = self.exchange_raw(request, options).await;
-        self.core.traced(
-            result,
-            &options.settings,
-            &crate::protocol::Enumerated::from(O::OPERATION),
-            started,
-        )
+        self.core
+            .traced(result, &options.settings, &operation, begun.ended())
     }
 
     async fn exchange_raw<O: Operation>(
@@ -334,8 +345,8 @@ impl Client {
         payload: Vec<Ttlv>,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let started = Instant::now();
         let operation = crate::protocol::Enumerated::<crate::spec::Operation>::Unknown(number);
+        let begun = self.core.begun(&operation);
         let message = core::vendor_operation(number)
             .and_then(|operation| self.core.message_of(operation, payload, true, options));
         let result = match message {
@@ -343,7 +354,7 @@ impl Client {
             Err(error) => Err(error),
         };
         self.core
-            .traced(result, &options.settings, &operation, started)
+            .traced(result, &options.settings, &operation, begun.ended())
     }
 
     /// Checks a request built by hand without sending it: what
@@ -376,14 +387,11 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
-        let started = Instant::now();
+        let operation = crate::protocol::Enumerated::from(O::OPERATION);
+        let begun = self.core.begun(&operation);
         let result = self.exchange(request, true, options).await;
-        self.core.traced(
-            result,
-            &options.settings,
-            &crate::protocol::Enumerated::from(O::OPERATION),
-            started,
-        )
+        self.core
+            .traced(result, &options.settings, &operation, begun.ended())
     }
 
     async fn exchange<O: Operation>(
@@ -441,9 +449,8 @@ impl Client {
                     // closes.
                     let mut ttlv = Zeroizing::new(ttlv);
                     let mut text = text.map(|(encoding, text)| (encoding, Zeroizing::new(text)));
-                    // Dropping the transport closes the connection.
                     if self.core.connection == Connection::PerRequest && self.connector.is_some() {
-                        self.close().await;
+                        self.close_after_request().await;
                     }
                     return Ok(Received {
                         ttlv: take(&mut ttlv),
@@ -573,8 +580,8 @@ impl Batch<'_, Client> {
     /// answer to each request: what [`Batch::send`](Batch#method.send) of
     /// the synchronous client does.
     pub async fn send(self) -> Result<BatchResults, Error> {
-        let started = Instant::now();
         let (client, mut sealed) = self.seal();
+        let begun = client.core.begun(&"Batch");
         let written = client
             .core
             .write_header(&mut sealed.message, &sealed.header_fields);
@@ -590,7 +597,7 @@ impl Batch<'_, Client> {
         let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
         client
             .core
-            .traced(results, &sealed.settings, &"Batch", started)
+            .traced(results, &sealed.settings, &"Batch", begun.ended())
     }
 }
 
@@ -668,7 +675,7 @@ impl ClientBuilder {
         client.core.configure(&mut self);
         self.log_connected(&client.core);
         if self.connection == Connection::PerRequest {
-            client.close().await;
+            client.close_after_request().await;
         }
         client.connector = Some(Box::new(self));
         Ok(client)

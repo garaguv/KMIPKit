@@ -14,7 +14,8 @@ ROOT = HERE.parent.parent
 
 
 def component(kind: str, name: str, version: str) -> dict[str, str]:
-    ref = f"pkg:{kind}/{name}@{version}"
+    # The purl of a Go module is in lower case.
+    ref = f"pkg:{kind}/{name.lower() if kind == 'golang' else name}@{version}"
     return {"type": "library", "bom-ref": ref, "name": name, "version": version, "purl": ref}
 
 
@@ -25,7 +26,7 @@ def stated(file: str, pattern: str) -> str:
 
 
 modules = subprocess.run(
-    ["go", "list", "-deps", "-tags", "kmipkit_manual", "-f", "{{with .Module}}{{.Path}} {{.Version}}{{end}}", "."],
+    ["go", "list", "-deps", "-tags", "kmipkit_manual,kmipkit_no_async,kmipkit_no_probe", "-f", "{{with .Module}}{{.Path}} {{.Version}}{{end}}", "."],
     cwd=HERE, check=True, capture_output=True, text=True,
 ).stdout.split("\n")
 # The provider's own module has no version there.

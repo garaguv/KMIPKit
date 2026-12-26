@@ -534,10 +534,15 @@ class Incoming(Uncopied):
         `ValueError` if this is closed."""
         error = c_void_p()
         with received(_lib().kmip_connection_free) as connection:
+            # All that can fail comes before the handle is taken: from then on only the
+            # library frees it.
+            lib, out, failure = _lib(), byref(connection), byref(error)
             handle = self._life.take()
             if handle is None:
                 raise ValueError("the incoming connection is closed")
-            check(_lib().kmip_incoming_handshake(handle, byref(connection), byref(error)), error)
+            status = lib.kmip_incoming_handshake(handle, out, failure)
+            self._finalizer.detach()
+            check(status, error)
             return Connection._own(taken(connection), self._listener)
 
     @property
@@ -615,7 +620,10 @@ class Listener(Uncopied):
         listener is still usable: accept again. Raises `ListenerClosed` once
         the listener is closed, before or while this waits: the end of
         accepting."""
-        with self._next(_lib().kmip_listener_accept, _lib().kmip_connection_free) as connection:
+        # Called here, and not only named: `_names.py` is made from the calls.
+        with self._next(
+            lambda *given: _lib().kmip_listener_accept(*given), _lib().kmip_connection_free
+        ) as connection:
             return Connection._own(taken(connection), self)
 
     def incoming(self) -> Incoming:
@@ -624,7 +632,9 @@ class Listener(Uncopied):
         make the handshake (`Incoming.handshake`) in a thread of the
         connection's own, so that a slow one holds no other. From 1.4.0 on."""
         lib = _library.lib_since("1.4.0")
-        with self._next(lib.kmip_listener_incoming, lib.kmip_incoming_free) as incoming:
+        with self._next(
+            lambda *given: _lib().kmip_listener_incoming(*given), lib.kmip_incoming_free
+        ) as incoming:
             return Incoming._own(taken(incoming), self)
 
     @contextlib.contextmanager
@@ -681,4 +691,12 @@ def _closed() -> ListenerClosed:
     )
 
 
-__all__ = ["Connection", "Handler", "Listener", "ListenerOptions", "Refusal", "respond"]
+__all__ = [
+    "Connection",
+    "Handler",
+    "Incoming",
+    "Listener",
+    "ListenerOptions",
+    "Refusal",
+    "respond",
+]

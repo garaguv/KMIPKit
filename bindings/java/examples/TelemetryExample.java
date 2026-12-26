@@ -1,12 +1,20 @@
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
+import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.telemetry.Telemetry;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.context.Scope;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import io.opentelemetry.sdk.metrics.data.MetricData;
 import io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader;
+import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
+import io.opentelemetry.sdk.trace.SdkTracerProvider;
+import io.opentelemetry.sdk.trace.data.SpanData;
+import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 
 /**
  * Metrics and spans of every call through OpenTelemetry: calls per
@@ -15,15 +23,18 @@ import io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader;
  *
  * <p>A program builds its OpenTelemetry with the exporter of its backend
  * (OTLP, Prometheus), or uses the global one of the Java agent; this one
- * keeps the metrics in memory and prints them, so that it needs nothing else.
+ * keeps them in memory and prints them, so that it needs nothing else.
  */
 public final class TelemetryExample {
     private TelemetryExample() {}
 
     public static void main(String[] arguments) {
         InMemoryMetricReader reader = InMemoryMetricReader.create();
+        InMemorySpanExporter spans = InMemorySpanExporter.create();
         try (OpenTelemetrySdk sdk = OpenTelemetrySdk.builder()
                 .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(reader).build())
+                .setTracerProvider(SdkTracerProvider.builder()
+                    .addSpanProcessor(SimpleSpanProcessor.create(spans)).build())
                 .build()) {
             // One Telemetry for the program: the trace of every client of the
             // pool, and the gauges of its connections.
@@ -44,6 +55,19 @@ public final class TelemetryExample {
                 // With the pool open: a closed one has no connections to report.
                 for (MetricData metric : reader.collectAllMetrics()) {
                     System.out.println("metric " + metric.getName());
+                }
+            }
+            // The span of a call is under the span it was made in, also in an
+            // AsyncPool, which tells it in a thread of its own.
+            Span task = sdk.getTracer("example").spanBuilder("task").startSpan();
+            try (AsyncPool pool = AsyncPool.open(Common.options().trace(telemetry), 2);
+                    Scope _ = task.makeCurrent()) {
+                pool.query(new QueryRequest()).join();
+            }
+            task.end();
+            for (SpanData span : spans.getFinishedSpanItems()) {
+                if (span.getParentSpanId().equals(task.getSpanContext().getSpanId())) {
+                    System.out.println("span " + span.getName() + ", under the task");
                 }
             }
         } catch (KmipException error) {

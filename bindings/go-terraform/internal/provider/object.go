@@ -128,8 +128,13 @@ func (o *object) refresh(ctx context.Context, f *facts, diagnostics *diag.Diagno
 		o.CustomAttributes = types.MapValueMust(types.StringType, values)
 	}
 	warnUnread(o.ID.ValueString(), f, diagnostics)
+	warnRevoked(o.ID.ValueString(), f, diagnostics)
+}
+
+// warnRevoked says that the object was revoked outside Terraform.
+func warnRevoked(id string, f *facts, diagnostics *diag.Diagnostics) {
 	if f.state == kmipkit.StateDeactivated || f.state == kmipkit.StateCompromised {
-		diagnostics.AddWarning(fmt.Sprintf("The object %s is %s", o.ID.ValueString(), f.state),
+		diagnostics.AddWarning(fmt.Sprintf("The object %s is %s", id, f.state),
 			"It was revoked outside Terraform, and KMIP has no way back to Active. Terraform does not replace it by itself: "+
 				"what it protects may still have to be opened. To have a new one, terraform apply -replace=ADDRESS.")
 	}

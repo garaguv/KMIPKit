@@ -9,7 +9,6 @@
 package sqlfield
 
 import (
-	"context"
 	"database/sql"
 	"database/sql/driver"
 	"encoding/base64"
@@ -212,7 +211,7 @@ func (f *Field) client() (*kmipkit.Client, error) {
 	if f.column.Envelope == nil || f.column.Pool == nil {
 		return nil, errors.New("the Column needs an Envelope and a Pool")
 	}
-	return f.column.Pool.Acquire(context.Background())
+	return f.column.Pool.Acquire(nil)
 }
 
 func (f *Field) failed(err error) error {

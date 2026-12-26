@@ -1418,6 +1418,10 @@ pub struct Client {
     /// `None` after the connection failed, until the next request opens
     /// another: only for a client that knows how (`connector`).
     transport: Option<Box<dyn Transport>>,
+    /// What TLS agreed on for the last connection closed after its request
+    /// ([`Connection::PerRequest`]): between two requests none is open to
+    /// ask.
+    closed_tls: Option<transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
     /// Everything that is not the connection.
@@ -1516,6 +1520,7 @@ impl Client {
         core.encoding = transport.encoding();
         Client {
             transport: Some(Box::new(transport)),
+            closed_tls: None,
             connector: None,
             core,
         }
@@ -1664,11 +1669,24 @@ impl Client {
     /// What TLS agreed on for the connection this client has open: the
     /// version, the cipher suite and the key exchange group
     /// ([`TlsDetails`](transport::tls::TlsDetails)). Over HTTPS, those of
-    /// the last connection opened. `None` when no connection is open (after
-    /// a failure, until the next request opens another) or the transport
-    /// does not say ([`Transport::tls_details`]).
+    /// the last connection opened; with a connection for each request
+    /// ([`Connection::PerRequest`]), those of the last one closed after its
+    /// request. `None` when no connection is open (after a failure, until
+    /// the next request opens another) or the transport does not say
+    /// ([`Transport::tls_details`]).
     pub fn tls_details(&self) -> Option<transport::tls::TlsDetails> {
-        self.transport.as_ref()?.tls_details()
+        match &self.transport {
+            Some(transport) => transport.tls_details(),
+            None => self.closed_tls.clone(),
+        }
+    }
+
+    /// Closes the connection a request is done with
+    /// ([`Connection::PerRequest`]), keeping what TLS agreed on for it.
+    fn close_after_request(&mut self) {
+        self.closed_tls = self.tls_details();
+        // Dropping the transport closes the connection.
+        self.transport = None;
     }
 
     /// Exchanges roles with the server (*Set Endpoint Role*) and answers the
@@ -1958,9 +1976,8 @@ impl Client {
         loop {
             let (error, sent) = match self.carry_once(request, naming, limit) {
                 Ok(received) => {
-                    // Dropping the transport closes the connection.
                     if self.core.connection == Connection::PerRequest && self.connector.is_some() {
-                        self.transport = None;
+                        self.close_after_request();
                     }
                     return Ok(received);
                 }
@@ -2807,7 +2824,7 @@ impl ClientBuilder {
         client.core.configure(&mut self);
         self.log_connected(&client.core);
         if self.connection == Connection::PerRequest {
-            client.transport = None;
+            client.close_after_request();
         }
         client.connector = Some(Box::new(self));
         Ok(client)

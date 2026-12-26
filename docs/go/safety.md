@@ -54,7 +54,7 @@ start-up check or a log line.
 | `*Client` | a connection | Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead. |
 | `*Pool` | connections, opened as needed | Closes the pool. Clients it lent keep working; the connections go when the last of them is given back. |
 | `*AsyncPool` | connections and a thread | Waits for every request in flight to be answered, then closes the connections and stops the thread. |
-| `*Listener` | a listening socket | Interrupts an `Accept` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |
+| `*Listener` | a listening socket | Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |
 | `*Incoming` | a connection a server opened, before its TLS handshake | Closes the connection, if its handshake was not made. |
 | `*Connection` | a connection a server opened | Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](server-requests.md#stopping)). |
 | `*Envelope` | the settings, and the data keys it reuses or caches | Waits for the calls running, erases those keys and frees the envelope. |
@@ -69,8 +69,9 @@ of kind `StatusInvalidArgument`, and nothing is closed. Closing twice does
 nothing, and `Closed()`, from 1.3.0 on, says whether it is closed (a
 `BlindIndex` has no such method); using an object after `Close` fails with `StatusInvalidArgument`
 (`the client is closed`, `the pool is closed`, `the asynchronous pool is
-closed`...), except `Accept` on a closed listener, which fails with
-`StatusListenerClosed`, the end of accepting.
+closed`...), except `Accept` or `Incoming` on a closed listener, which fails
+with `StatusListenerClosed`, the end of accepting. The `Closed()` of an
+`Incoming`, from 1.4.0 on, is true also once its handshake was made.
 
 **A value that is never closed** is closed when the garbage collector
 finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the

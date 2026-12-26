@@ -133,6 +133,32 @@ returns (`client.get_attributes(...).attributes`) reads the same way:
 first with that tag, or `None`), `get_all(tag)` and `name` (the text of the
 first *Name*). What is read is a copy: changing it does not change the list.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a method that adds it, with the type of its
+value, and a property that reads it, so that no tag is needed:
+
+```python
+from kmipkit import Attributes
+from kmipkit.constants import UsageLimitsUnit
+from kmipkit.structures import UsageLimits
+
+limited = (
+    Attributes()
+    .add_comment("rotated each quarter")
+    .add_activation_date(1767225600)
+    .add_usage_limits(UsageLimits(total=1000, unit=UsageLimitsUnit.OBJECT))
+)
+limits = limited.usage_limits
+print(limited.comment, limited.activation_date, limits.total if limits else None)
+```
+
+The first attribute of that name is read, and `None` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure raises what `from_item` does ([below](#structures-from-named-fields)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items
 
 An `Item` is a tag, a type and a value, or a structure of items: anything

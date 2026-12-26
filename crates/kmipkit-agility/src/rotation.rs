@@ -941,7 +941,10 @@ impl Guard {
     /// not given. [`key`](Guard::key) finds the new key if it is *Active*;
     /// if the server left it *Pre-Active* and it was not activated yet, the
     /// error of `key` has its identifier, and the program activates it. Its
-    /// mark may be the old key's.
+    /// mark may be the old key's. Of a key pair, the private key is
+    /// activated first: the public key that `key` gives with it, or that is
+    /// linked to the one in its error, may still be *Pre-Active*, and the
+    /// program activates it too.
     #[cfg(feature = "tokio")]
     pub async fn rotate_async(
         &self,

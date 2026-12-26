@@ -40,7 +40,10 @@ if (kmip_abi_version() != KMIP_ABI_VERSION) {
 ```
 
 A program of ABI *N* runs with a library of ABI *N* that is the release
-its header came from or newer. An older library of the same ABI may lack
+its header came from or newer. On a 32-bit system, which the library is
+not released for, only with the library of the same release
+([why](../platforms.md#what-is-not-tested)). An older library of the same
+ABI may lack
 a function the program calls (the loader refuses to start it) or not know a
 field it sets ([what it does then](#how-the-interface-grows-without-breaking)).
 

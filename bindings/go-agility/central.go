@@ -107,6 +107,13 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 			Message: "the kmipkit_agility_c library is older than MinimumTLSVersion, CipherList, " +
 				"CipherSuites and MessageTimeout of a central server, and would ignore them: use 1.1.0 or later"}
 	}
+	// It would start without the authorities, or the passphrase, it was given.
+	if (len(options.CertificatePEM) != 0 || len(options.KeyPEM) != 0 || len(options.PKCS12) != 0 ||
+		options.PKCS12Password != "" || options.KeyPassphrase != "" || len(options.CAPEM) != 0) && !from110() {
+		return nil, &Error{Kind: StatusConfiguration,
+			Message: "the kmipkit_agility_c library is older than CertificatePEM, KeyPEM, PKCS12, PKCS12Password, " +
+				"KeyPassphrase and CAPEM of a central server, and would ignore them: use 1.3.0 or later"}
+	}
 	handshakes, err := count("Handshakes", options.Handshakes)
 	if err != nil {
 		return nil, err

@@ -25,6 +25,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use crate::attributes;
 use crate::codegen::Spec;
 use crate::ffi::{self as c_abi, Type};
 use crate::ident;
@@ -675,6 +676,13 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             "structures.py",
             structures_module(&c_abi::load_types(root)?, &declarations)?,
+        ),
+        (
+            "_attributes.py",
+            format!(
+                "{NOTICE}\n\n{}",
+                attributes::python(&attributes::load(root)?, docstring)
+            ),
         ),
         ("_names.py", names_text),
     ];

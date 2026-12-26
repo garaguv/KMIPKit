@@ -7,6 +7,7 @@ package kmipkit
 import "C"
 
 import (
+	"context"
 	"runtime/cgo"
 	"strconv"
 	"strings"
@@ -376,6 +377,10 @@ type Event struct {
 	// ResultReason is the server's Result Reason as KMIP names it ("Item
 	// Not Found"), or empty (EventCall). From 1.2.0 on.
 	ResultReason string
+	// Context is the context of the call the event is of: the one the call
+	// was given, or that of WithContext; nil if it was given none. For a
+	// request of an AsyncPool it needs a kmipkit_c 1.4.0. From 1.4.0 on.
+	Context context.Context
 }
 
 // Options is everything that can be said of a connection. Only Host is
@@ -685,6 +690,15 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.username = a.cTextOrNil(options.Username)
 	c.password = a.cTextOrNil(string(options.Password))
 	if len(options.Credentials) > 0 {
+		// It passes over what it does not know, and says nothing.
+		if C.kmipkit_go_connection_close_present() == 0 {
+			a.fail(&Error{
+				Kind: StatusConfiguration,
+				Message: libraryPrefix + "the C library is older than Options.Credentials, and would send " +
+					"every request without them: use kmipkit_c 1.4.0 or later",
+				NothingWasSent: true,
+			})
+		}
 		c.credentials = a.items(options.Credentials)
 	}
 	if options.Vendors != nil {

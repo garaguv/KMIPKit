@@ -10,6 +10,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- `AddKmipSecrets` erases the bytes of a secret once it has its text.
+- A check of health that ends after its time was given up no longer raises
+  `TaskScheduler.UnobservedTaskException` with what it failed with.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

@@ -29,6 +29,7 @@ from ctypes import c_int32, c_int64, c_uint32
 from typing import Any, NoReturn
 
 from . import _library
+from ._attributes import StandardAttributes
 from ._values import flag, number
 from .constants import Tag
 from .item import Item, _call_with_bytes, _shown, _tag, _take_string, _text
@@ -38,7 +39,7 @@ def _lib() -> Any:
     return _library.lib()
 
 
-class Attributes:
+class Attributes(StandardAttributes):
     """A list of attributes; each method that adds one returns the list."""
 
     __slots__ = ("__weakref__", "_as_they_are", "_finalizer", "_handle", "_lock")
@@ -58,6 +59,9 @@ class Attributes:
         self._as_they_are: list[int] = []
         for item in items:
             self.add_item(item)
+
+    def _list(self) -> Attributes:
+        return self
 
     def __reduce__(self) -> NoReturn:
         """Refuses: a pickled list would be the address of this one's

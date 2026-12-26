@@ -1150,7 +1150,7 @@ fn certificate_components(
                 certificate["subjectPublicKeyRef"] = json!(reference);
                 let mut material = json!({ "type": "public-key" });
                 let algorithm = text("key_algorithm");
-                let length = one["key_length"].as_i64();
+                let length = one["key_length"].as_u64();
                 if let Some(name) = algorithm {
                     material["algorithmRef"] = json!(algorithm_ref(algorithms, name));
                 }

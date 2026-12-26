@@ -393,9 +393,9 @@ func TestKeyLifecycle(t *testing.T) {
 
 	// An attribute of a later version is refused, unless it is raw.
 	later := &kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
-		Attributes: kmipkit.NewAttributes().Add(kmipkit.Text(kmipkit.TagRotateName, "next"))}
+		Attributes: kmipkit.NewAttributes().Add(kmipkit.Text(kmipkit.TagCertificateSubjectDN, "x"))}
 	expect(t, errors.Is(client.ValidateRequest(later, nil), kmipkit.StatusInvalidRequest), "checked attribute")
-	later.Attributes = kmipkit.NewAttributes().AddRaw(kmipkit.Text(kmipkit.TagRotateName, "next"))
+	later.Attributes = kmipkit.NewAttributes().AddRaw(kmipkit.Text(kmipkit.TagCertificateSubjectDN, "x"))
 	expect(t, client.ValidateRequest(later, nil) == nil, "raw attribute")
 
 	// A value of a later version, unless the values are sent as given.
@@ -1019,10 +1019,12 @@ func TestIncoming(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the second: %v", err)
 	}
+	expect(t, !second.Closed(), "before its handshake")
 	connection, err := second.Handshake()
 	if err != nil {
 		t.Fatalf("handshake: %v", err)
 	}
+	expect(t, second.Closed() && !first.Closed(), "after its handshake")
 	defer connection.Close()
 	expect(t, connection.Peer() == second.Peer(), "peer: "+connection.Peer())
 	client := <-connected
@@ -1031,6 +1033,7 @@ func TestIncoming(t *testing.T) {
 	}
 	defer client.server.Close()
 	expect(t, first.Close() == nil && second.Close() == nil, "close")
+	expect(t, first.Closed(), "closed")
 	for _, used := range []*kmipkit.Incoming{first, second} {
 		_, err = used.Handshake()
 		expect(t, err != nil, "a handshake after closing")

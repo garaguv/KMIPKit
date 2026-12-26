@@ -3,6 +3,8 @@
 #include <atomic>
 #include <chrono>
 #include <future>
+#include <memory>
+#include <stdexcept>
 #include <stop_token>
 #include <thread>
 #include <vector>
@@ -156,6 +158,32 @@ int main() {
                 return operations.get_future().get();
             };
             KMIP_CHECK(batched({}) != 0);
+
+            // A batch that its own function destroys, and a function that throws: the thread of
+            // the library goes on, and answers the next.
+            auto owned = std::make_unique<Batch>(pool.batch());
+            (void)owned->add(query_operations());
+            std::promise<void> destroyed;
+            owned->send_async_then(
+                {},
+                [&](BatchResults) {
+                    owned.reset();
+                    destroyed.set_value();
+                    throw std::runtime_error("thrown by a function given for an answer");
+                },
+                [&](std::exception_ptr why) { destroyed.set_exception(std::move(why)); });
+            destroyed.get_future().get();
+            KMIP_CHECK(batched({}) != 0);
+            // Without one of the two functions nothing is sent.
+            (void)error_of<LibraryError>(
+                [&] { pool.send_raw_then(query_operations(), {}, {}, {}, [](std::exception_ptr) {}); },
+                ErrorKind::InvalidArgument);
+            auto unsent = pool.batch();
+            (void)unsent.add(query_operations());
+            (void)error_of<LibraryError>(
+                [&] { unsent.send_async_then({}, [](BatchResults) {}, {}); },
+                ErrorKind::InvalidArgument);
+            KMIP_CHECK_EQ(unsent.send_async().get().count(), std::size_t{1});
 
             std::stop_source stopped;
             stopped.request_stop();

@@ -48,6 +48,21 @@ internal static unsafe partial class AgilityNative
         }
     }
 
+    /// <summary>
+    /// Fails if the library is from before 1.1.0, which passes over what it does not know: a central server would
+    /// start without the authorities, or the passphrase, it was given. A later one refuses them itself.
+    /// </summary>
+    internal static void RequireCentralInMemory()
+    {
+        if (!NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_inventory_export", out _))
+        {
+            throw new NotSupportedException(
+                "the kmipkit_agility_c library is older than the options CertificatePem, KeyPem, Pkcs12, "
+                + "Pkcs12Password, KeyPassphrase and CaPem of a central server, and would ignore them: use "
+                + "kmipkit_agility_c 1.3.0 or later");
+        }
+    }
+
     /// <summary>Fails if the library is from before 1.2.0: it has no certificates.</summary>
     internal static void RequireCertificates() => RequireCertificates(Loaded.Value);
 
@@ -57,6 +72,18 @@ internal static unsafe partial class AgilityNative
         {
             throw new NotSupportedException(
                 "the certificates need kmipkit_agility_c 1.2.0 or later, and the library loaded is older");
+        }
+    }
+
+    /// <summary>Fails if the library does not have <paramref name="function"/>, which came with 1.3.0.</summary>
+    internal static void RequireFrom130(string function) => RequireFrom130(Loaded.Value, function);
+
+    internal static void RequireFrom130(nint library, string function)
+    {
+        if (!NativeLibrary.TryGetExport(library, function, out _))
+        {
+            throw new NotSupportedException(
+                $"the kmipkit_agility_c library is older than 1.3.0 and has no function {function}: use 1.3.0 or later");
         }
     }
 

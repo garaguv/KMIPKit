@@ -620,7 +620,7 @@ _Static_assert(offsetof(kmip_vendor, patch) == 22, "kmip_vendor.patch");
 _Static_assert(sizeof(kmip_vendor_list) == 16, "kmip_vendor_list");
 _Static_assert(offsetof(kmip_vendor_list, items) == 0, "kmip_vendor_list.items");
 _Static_assert(offsetof(kmip_vendor_list, count) == 8, "kmip_vendor_list.count");
-_Static_assert(sizeof(kmip_event) == 112, "kmip_event");
+_Static_assert(sizeof(kmip_event) == 120, "kmip_event");
 _Static_assert(offsetof(kmip_event, size) == 0, "kmip_event.size");
 _Static_assert(offsetof(kmip_event, kind) == 8, "kmip_event.kind");
 _Static_assert(offsetof(kmip_event, text) == 16, "kmip_event.text");
@@ -636,6 +636,7 @@ _Static_assert(offsetof(kmip_event, operation) == 80, "kmip_event.operation");
 _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us");
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
+_Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
 _Static_assert(sizeof(kmip_options) == 448, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
@@ -4249,6 +4250,7 @@ static void back_kmip_batch_completion(void *user, kmip_status a0, const kmip_ba
 }
 static void back_kmip_async_transport_exchange(void *user, const uint8_t *a0, size_t a1, kmip_async_reply *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
+    if (!owe(user, a2)) return;
     notice(user, 7, "dzp", 3, given, NULL);
 }
 static void back_kmip_async_transport_close(void *user) {

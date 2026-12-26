@@ -248,7 +248,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             trace.Release();
             hook.Release();
         }
-        nint user = Upcalls.Register((Upcalls.CompletionHandler)((status, answerPtr, errorPtr) =>
+        nint user = Upcalls.Register(new Upcalls.Pending((status, answerPtr, errorPtr) =>
         {
             lock (answering)
             {
@@ -273,7 +273,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             {
                 LetGo();
             }
-        }));
+        }, trace.User == 0 ? null : ExecutionContext.Capture()));
 
         try
         {
@@ -462,7 +462,9 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// <summary>
     /// Sets the function told what the requests do from now on; null for none. It runs on the library's thread, which
     /// every answer needs: it must not block, and must not close the pool. The requests sent before may still call the
-    /// old function until they are answered; then it is let go.
+    /// old function until they are answered; then it is let go. From 1.4.0 on it runs in the
+    /// <see cref="ExecutionContext"/> of the code that made the request: its <c>Activity.Current</c> and its
+    /// <see cref="AsyncLocal{T}"/> values are those of there. It needs a kmipkit_c 1.4.0.
     /// </summary>
     public void SetTrace(Action<Event>? trace) => Replace(
         trace,

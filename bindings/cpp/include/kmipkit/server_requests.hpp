@@ -114,6 +114,12 @@ public:
     /// `LibraryError`. Throws `TlsError` if the server is not accepted, or not in time.
     [[nodiscard]] Connection handshake();
 
+    /// Closes the connection, if its handshake was not made; nothing otherwise.
+    void close() noexcept { handle_.reset(); }
+
+    /// Whether its handshake can still be made: not once it was made, or this was closed.
+    [[nodiscard]] bool is_open() const noexcept { return static_cast<bool>(handle_); }
+
 private:
     friend class Listener;
     struct Free {
@@ -155,9 +161,9 @@ public:
     /// in a thread of the connection's own, so that a slow one holds no other. From 1.4.0 on.
     [[nodiscard]] Incoming incoming() const;
 
-    /// Interrupts any blocked `accept()`, waits for it to return (it throws
-    /// `ListenerClosedError`) and releases the port. Every `accept()` after it throws the
-    /// same. Closing twice does nothing. Throws `LibraryError` if this thread is accepting.
+    /// Interrupts any blocked `accept()` or `incoming()`, waits for it to return (it throws
+    /// `ListenerClosedError`) and releases the port. Every `accept()` or `incoming()` after it
+    /// throws the same. Closing twice does nothing. Throws `LibraryError` if this thread is accepting.
     void close();
 
 private:

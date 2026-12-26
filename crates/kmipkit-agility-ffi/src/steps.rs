@@ -724,6 +724,10 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
 }
 
 /// `steps` for the caller, to free with `kmip_agility_steps_free`.
+// shortcut: `version` is the connection's and every answer is read in it
+// (`read`, in steps.rs of kmipkit-agility); the version of an answer needs
+// a field in `kmip_agility_steps_answer`, if a real server answers in
+// another.
 fn started(steps: Steps, version: Version) -> *mut kmip_agility_steps {
     Box::into_raw(Box::new(kmip_agility_steps {
         steps,

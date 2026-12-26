@@ -75,6 +75,15 @@ func TestEnvelopeSaysWhetherItIsClosed(t *testing.T) {
 	expect(t, envelope.Close() == nil && envelope.Closed(), "closed")
 }
 
+// A copy of an envelope is the envelope: closing either closes both, once.
+func TestACopyOfAnEnvelopeIsTheOriginal(t *testing.T) {
+	envelope := newEnvelope(t, "a-key")
+	duplicate := copied(envelope)
+	expect(t, duplicate.Close() == nil && envelope.Closed(), "closing the copy closes the original")
+	expect(t, envelope.Close() == nil && duplicate.Closed(), "once")
+	expect(t, kindOf(duplicate.Accept("another")) == kmipkit.StatusInvalidArgument, "a closed one")
+}
+
 func TestEnvelopeEverySizeOpensAndEveryChangeIsRefused(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, acmeOptions(s))

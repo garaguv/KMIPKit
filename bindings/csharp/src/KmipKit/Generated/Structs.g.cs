@@ -241,6 +241,7 @@ internal unsafe struct KmipEvent
     public ulong DurationUs;
     public uint ErrorKind;
     public nint ResultReason;
+    public nint CallUser;
 }
 
 [StructLayout(LayoutKind.Sequential)]

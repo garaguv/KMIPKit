@@ -2681,8 +2681,9 @@ typedef struct kmip_agility_central_options {
     /**
      * The certificate (and its chain), PEM in memory, with key_pem. The
      * library copies what it is given, and erases its copy of a key. This
-     * field and those after it are from 1.3.0 on: an older library refuses
-     * them (KMIP_STATUS_INVALID_ARGUMENT).
+     * field and those after it are from 1.3.0 on: a library from 1.1.0 to
+     * 1.2.x refuses them (KMIP_STATUS_INVALID_ARGUMENT), and 1.0.x ignores
+     * them and says nothing.
      */
     kmip_bytes certificate_pem;
     /** Its key, PEM in memory. If it is encrypted, key_passphrase is required. */

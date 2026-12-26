@@ -351,7 +351,8 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     /**
      * What TLS agreed on for the connection this client has open: the
      * version, the cipher suite and the key exchange group. Over HTTPS,
-     * those of the last connection opened.
+     * those of the last connection opened; with a connection for each
+     * request, those of the last one closed after its request.
      *
      * @return the details; empty when no connection is open (after a
      *     failure, until the next request opens another)

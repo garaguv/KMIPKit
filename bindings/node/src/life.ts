@@ -55,6 +55,11 @@ export class Owned {
     return this.#handle;
   }
 
+  /** Whether it was taken or freed. */
+  get gone(): boolean {
+    return this.#handle === null;
+  }
+
   /** The handle, which is of whoever takes it from now on. */
   take(): Pointer {
     const handle = this.handle;

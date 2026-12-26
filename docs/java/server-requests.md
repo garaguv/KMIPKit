@@ -260,7 +260,8 @@ import io.github.kmipkit.Listener;
 class HandshakeApart {
     static void serveNext(Listener listener, Handler handler) {
         Incoming incoming = listener.incoming();
-        Thread.startVirtualThread(() -> {
+        // A platform thread: the handshake and `serve` wait in native code.
+        Thread.ofPlatform().start(() -> {
             try (incoming; Connection connection = incoming.handshake()) {
                 connection.serve(handler);
             } catch (KmipException e) {
@@ -272,7 +273,8 @@ class HandshakeApart {
 ```
 
 `incoming()` fails as `accept()` does, but for the handshake. Closing an
-`Incoming` whose handshake was not made closes its connection.
+`Incoming` whose handshake was not made closes its connection, and
+`isClosed()` says whether the handshake can no longer be made.
 
 ### Stopping
 

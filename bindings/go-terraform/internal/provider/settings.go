@@ -147,7 +147,10 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		}
 	}
 	if named := text(s.Profile, "KMIP_PROFILE"); named != "" {
-		cut := max(strings.LastIndex(named, " "), 0)
+		cut := strings.LastIndex(named, " ")
+		if cut < 0 {
+			cut = len(named)
+		}
 		profile, err := kmipkit.FindProfile(named[:cut], strings.TrimSpace(named[cut:]))
 		if err != nil {
 			wrong("profile", explain(err))

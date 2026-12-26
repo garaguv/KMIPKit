@@ -158,15 +158,21 @@ impl kmip_async_pool {
         let (flight, mut cancelled) = self.in_flight.one_more(completion.user);
         let completion = completion.armed(flight);
         let connections = self.pool.clone();
+        let user = completion.user.expose_provenance();
         self.runtime.spawn(async move {
-            let result = match until(connections.get(), &mut cancelled).await {
-                Some(Ok(client)) => match until(work(client), &mut cancelled).await {
-                    Some(done) => done.map_err(Failure::from),
-                    None => Err(Failure::Cancelled { sent: true }),
-                },
-                Some(Err(error)) => Err(error.into()),
-                None => Err(Failure::Cancelled { sent: false }),
+            // What the trace is told of this request says whose it is; the
+            // completion function is called after, outside it.
+            let request = async move {
+                match until(connections.get(), &mut cancelled).await {
+                    Some(Ok(client)) => match until(work(client), &mut cancelled).await {
+                        Some(done) => done.map_err(Failure::from),
+                        None => Err(Failure::Cancelled { sent: true }),
+                    },
+                    Some(Err(error)) => Err(error.into()),
+                    None => Err(Failure::Cancelled { sent: false }),
+                }
             };
+            let result = crate::client::of_request(user, request).await;
             finish(completion, result);
         });
     }
@@ -661,7 +667,7 @@ pub unsafe extern "C" fn kmip_async_pool_set_trace(
         let pool = pool(pool_pointer)?;
         match client::tracer(trace, user) {
             Some(trace) => pool.pool.set_trace(trace),
-            None => pool.pool.set_trace(|_| {}),
+            None => pool.pool.clear_trace(),
         }
         Ok(())
     })
@@ -1285,7 +1291,7 @@ pub unsafe extern "C" fn kmip_async_retire(
         let reason = crate::item::required(reason).map_err(|failure| failure.at("reason"))?;
         let context = pool.context;
         let reason = RevocationReason::decode(reason, Tag::RevocationReason, context.version)
-            .map_err(|_| Failure::argument("reason: not a Revocation Reason"))?;
+            .map_err(|error| Failure::detailed(&error).at("reason"))?;
         let id = Identifier::from(id);
         pool.spawn(
             Completion::new(function, user),

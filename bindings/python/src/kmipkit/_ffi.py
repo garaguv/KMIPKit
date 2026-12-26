@@ -320,6 +320,7 @@ class kmip_event(Structure):
         ("duration_us", c_uint64),
         ("error_kind", c_uint32),
         ("result_reason", c_char_p),
+        ("call_user", c_void_p),
     ]
 
 kmip_trace_function = CFUNCTYPE(None, c_void_p, POINTER(kmip_event))

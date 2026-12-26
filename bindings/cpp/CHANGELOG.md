@@ -7,6 +7,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- An `Envelope` destroyed, or assigned to, in a function that one of its calls calls
+  (a stream, the trace of the client) lives until that call ends, as the
+  documentation says. The call went on with an envelope that was freed.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed. With `kmipkit_c` 1.4.0.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+  With `kmipkit_c` 1.4.0.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems. With `kmipkit_c` 1.4.0.
+- `set_trace` with an empty function removes the trace in the library as well: an empty
+  one stayed there, for which the text of every exchange was still made. With `kmipkit_c`
+  1.4.0.
+- `Client::tls_details`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave no value, because no connection is open
+  between requests. With `kmipkit_c` 1.4.0.
 - A setting of an `Envelope`, changed from one of its own streams or from another
   function that its call calls (a trace), throws `LibraryError`, as a `Client` does: it
   waited for ever. And one of them that seals or opens with that envelope no longer
@@ -32,6 +52,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`comment(text)`, `usage_limits(value)`...), and what reads it (`comment()`, `usage_limits()`...), with
+  no tag
+  ([docs/cpp/requests.md](../../docs/cpp/requests.md#every-attribute-by-its-name)).
 - `Item::decode_with`: an item read within limits of the program's own, the most bytes and
   the deepest nesting; `Item::describe(const Naming&)`: the text of an item with what is a
   vendor's by its name; and `ListenerOptions::verifies_clients()`, whether the options ask
@@ -65,6 +89,12 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `kmipkit::Telemetry`, of the new header `<kmipkit/telemetry.hpp>`: metrics and spans of
+  every call through opentelemetry-cpp, each under the span of the program, also in an
+  `AsyncPool`. Only a program that includes it needs opentelemetry-cpp
+  ([docs/cpp/telemetry.md](../../docs/cpp/telemetry.md#opentelemetry)).
+- `set_trace_context`: what the program keeps of where a request of an `AsyncPool` was made
+  and puts back while its trace runs. `Telemetry` sets it.
 
 ### Changed
 

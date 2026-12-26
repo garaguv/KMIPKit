@@ -21,6 +21,19 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- `kmip_listener_accept` does not fail with `KMIP_STATUS_CONNECTION` when the system
+  refuses to set the timeouts of a connection whose other end is already gone (macOS
+  does): the handshake of that connection fails, `KMIP_STATUS_TLS`, as on the other
+  systems.
+- `kmip_client_set_trace` and `kmip_async_pool_set_trace` with no function remove the
+  trace: they left an empty one, for which the text of every exchange was still made.
+- `kmip_client_copy_tls_detail`, with `KMIP_CONNECTION_PER_REQUEST`, gives what TLS
+  agreed on for the last connection, closed after its request: it gave null, because no
+  connection is open between requests.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
 - Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
@@ -41,6 +54,11 @@ says so, and the heading of the release gives the new number.
   ([settings](../../docs/c/options.md#the-fields-of-the-request-header)).
 - `kmip_batch_set_any_order`: lets the server perform the requests of a batch
   in any order (KMIP 2.0 and 2.1).
+- A function for each of the 122 attributes of KMIP, to add it to a list
+  (`kmip_attributes_add_activation_date`...) and to read it
+  (`kmip_attributes_get_activation_date`, `kmip_attributes_copy_comment`...), over those
+  that take a tag. They are in the headers alone
+  ([docs/c/messages.md](../../docs/c/messages.md#every-attribute-by-its-name)).
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type
@@ -82,6 +100,35 @@ says so, and the heading of the release gives the new number.
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+- `call_user`, a new last field of `kmip_event`: the `user` given with the completion
+  function of the request of an asynchronous pool the event is of; null in the events of a
+  client. With it a trace function knows which request each event belongs to, and so
+  where the request was made ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+- `kmipkit_otel.h`, beside `kmipkit.h`: an optional adapter that makes metrics and spans of
+  every call through opentelemetry-cpp, for a program in C. The library does not depend on it
+  ([docs/c/telemetry.md](../../docs/c/telemetry.md#opentelemetry)).
+
+### Changed
+
+- A request of an asynchronous pool that is cancelled while it is under way
+  (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
+  `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
+  still waited for a connection had made no call, and tells none.
+
+### Changed
+
+A program that gave a wrong list sees this:
+
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A list of the caller that counts items and has a null `items` is refused with
+  `KMIP_STATUS_INVALID_ARGUMENT`: `versions`, `vendors` and `credentials` of
+  `kmip_options`, `also` of a `kmip_retry`, `extensions` of a `kmip_call`, `vendors` of a
+  `kmip_naming`, `transports` of the probe and the lists of a request. It was read as
+  an empty list, so what the program meant to give was left out without a word: a
+  connection pinned to no version, a request without its credentials. A null `items`
+  with a count of 0 is still an empty list.
 
 ## [1.3.0] - 2026-12-24
 
