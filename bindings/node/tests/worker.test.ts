@@ -93,3 +93,40 @@ for (const [how, end] of [
     assert.equal(said, 'it goes on');
   });
 }
+
+for (const [what, then] of [
+  ['has', ''],
+  ['was not told of', 'while (true);'],
+] as const) {
+  test(
+    `a message for a pool that a terminated worker ${what} fails at once`,
+    { skip: process.platform !== 'linux' },
+    async () => {
+      // The pool asks for the versions, and its thread ends when it fails.
+      const said = await run(
+        `k.AsyncPool.over({ exchange: () => {
+           parentPort.postMessage('waiting');
+           return new Promise(() => {});
+         } }, 0).catch(() => {});
+         ${then === '' ? '' : `parentPort.postMessage('waiting'); ${then}`}`,
+        `const { readdirSync, readFileSync } = await import('node:fs');
+         const threads = () => readdirSync('/proc/self/task').filter((each) => {
+           try {
+             return readFileSync('/proc/self/task/' + each + '/comm', 'utf8').startsWith('kmipkit-async');
+           } catch {
+             return false; // It has ended.
+           }
+         }).length;
+         const until = async (count) => {
+           for (let turn = 0; turn < 200 && threads() !== count; turn += 1) await sleep(50);
+           return threads();
+         };
+         const worker = await started();
+         const before = await until(1);
+         await worker.terminate();
+         console.log(before, await until(0));`,
+      );
+      assert.equal(said, '1 0');
+    },
+  );
+}

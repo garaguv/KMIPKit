@@ -74,6 +74,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- A worker thread that ends while the transport of an `AsyncPool.over` owes an answer: the
+  request fails at once. It waited for its time limit, 120 seconds by default, or for ever
+  without one, with its threads and its memory.
 
 ## [1.3.0] - 2026-12-24
 

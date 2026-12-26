@@ -219,7 +219,7 @@ language have a type as objects.
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| These tasks without blocking a thread | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| These tasks, the certificates included, over the asynchronous pool, without a thread that waits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -270,6 +270,10 @@ documentation. What changed after was checked in the pull request that changed i
   languages were not run for this.
 - **The rest**: each row was looked for by name in the public source of each
   language, and what was not found was read by hand.
+- **The tasks of crypto-agility over the asynchronous pool, in Node.js**: on
+  2026-12-26, [a test](../bindings/node-agility/tests/pool.test.ts) does each one
+  with a pool and compares it with the client's, and counts that those of a
+  key take no thread of the addon.
 
 It does not say that a server was tried with each: that is in
 [interop](interop.md) and in [`verifications/`](../verifications/README.md).
