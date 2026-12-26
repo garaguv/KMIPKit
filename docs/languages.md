@@ -98,9 +98,9 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of an answer of a batch that could not be read, by its receipt | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, of an answer that was read [(36)](#notes) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| A receipt of another batch is refused [(28)](#notes) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
-| A batch has its requests as they were when they were added [(29)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
-| A batch that was sent cannot be sent again by mistake [(30)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| A receipt of another batch is refused [(28)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A batch has its requests as they were when they were added [(29)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A batch that was sent cannot be sent again by mistake [(30)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(31)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A payload the program writes itself, for an operation of KMIP [(32)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | A message already encoded, sent through the library's own connection [(33)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -112,10 +112,10 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ |
+| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same with a pool for threads, without a connection [(37)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
+| The same with a pool for threads, without a connection [(37)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Tags, attributes and objects
 
@@ -169,10 +169,10 @@ language have a type as objects.
 | An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A pool of size zero is refused [(38)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Closing a pool closes the clients it lent, each after its call [(39)](#notes) | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
-| A longest wait of zero between the attempts of a retry is no wait [(40)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Closing a pool closes the clients it lent, each after its call [(39)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A longest wait of zero between the attempts of a retry is no wait [(40)](#notes) | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | Cancelling a request that is under way [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What was cancelled says whether it had been sent [(34)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ❌ | 🟡 | ✅ |
+| What was cancelled says whether it had been sent [(34)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One client of an asynchronous pool kept for several calls [(35)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -282,20 +282,20 @@ A note keeps its number when another goes, so some are missing.
 - **(24)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
 - **(25)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 - **(26)** Only Rust calls a function of the program each time (`Source::kmip`, `Source::central`, `Store::check_with`). The others take a description of the connection, with every option of a client but the hooks, and open each one as it says. The files of the certificate, the key and the authorities are read again each time, so one renewed on disk is used; a host, a password or a certificate in memory is the one the program gave, until it makes another store, or registers the check again.
-- **(27)** In Python and Go a 0 in these two is one that is not there. A structure that has to have the 0 is made, or read, as an [item](python/requests.md).
-- **(28)** In C and Go a receipt is a public number, the place of the request in its batch, with no room for which batch it is of. One of another batch gives the answer of the request in the same place.
-- **(29)** Go reads a request when the batch is sent, as its guide says since 1.3.0. In Python and Node.js a `bytearray` or a `Buffer` is the program's own, not a copy, for it to be erased.
-- **(30)** In Rust, C, Java, C# and C++ a batch is spent, or empty, once sent. The guides of 1.3.0 of Python, Go and Node.js say that it can be sent again: it repeats every request it has.
+- **(27)** In Python and Go the field itself is 0 for both, as since 1.3.0, and another beside it says that the 0 is there: `cryptographic_length_is_zero`, `CryptographicLengthIsZero`.
+- **(28)** In C, once `kmip_batch_set_own_receipts` asks for it: without it a receipt is the place of the request, which programs of 1.3.0 may count on. In Go, of the batches of `NewBatchOnce`: a receipt of `NewBatch` is the place too.
+- **(29)** In Go, with `NewBatchOnce`: a batch of `NewBatch` reads its requests when it is sent, as its guide says since 1.3.0. In Python, Go and Node.js a `bytearray`, a `[]byte` or a `Buffer` is the program's own, not a copy, for it to be erased.
+- **(30)** In Rust, C, Java, C# and C++ a batch is spent, or empty, once sent. The guides of 1.3.0 of Python, Go and Node.js say that it can be sent again, so there the program asks for one that is sent once: `Batch(once=True)`, `NewBatchOnce()`, `new Batch({ once: true })`.
 - **(31)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
 - **(32)** In the others, `send_raw` gives an answer unread, the fields of a vendor go in any request, and an operation of a vendor takes any payload.
 - **(33)** `Transport::exchange` and that of the asynchronous transport. In the others a transport of the program's own can send any bytes, over a connection of its own.
-- **(34)** Rust: the future is dropped, and only the trace tells of it. Go: `Pending.Cancel` does, and the error of a context does not. Java and Python complete with the platform's own cancellation, which has no place for it. Take what does not say as sent.
+- **(34)** Rust: the program that cancels drops the future, and there is nobody left to tell; the trace tells of it. Java: a `CompletableFuture` is complete the moment `cancel` returns, before the library knows. Take what does not say as sent. In Go `Pending.Cancel` says it, and the error of a context does with `Options.CancelledError`. In Python it is the `__cause__` of the `CancelledError`.
 - **(35)** `aio::Pool::get`. In the others each call takes whichever connection is free; what has to go together goes in one batch, or in a client of the blocking pool.
 - **(36)** Reading each payload twice made a batch up to 17 % slower. In the others, `send_raw` gives the payload of a request sent alone, and the whole message is in the results of the batch.
-- **(37)** In Go the pool takes one of its connections for the check, waiting for it as `Acquire` does, and sends nothing on it. A program without a server cannot check a request with its pool.
-- **(38)** In Rust a pool of size zero has one connection.
-- **(39)** In Rust and Go a client that is lent goes on working after the pool is closed, until it is given back. In C the clients have to be given back before the pool is freed.
-- **(40)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In Java and C# it is one millisecond. No `delay`, the default, is no wait in every language.
+- **(37)** In Go with `ValidateRequestOffline` and `PreviewRequestOffline`: `ValidateRequest` of a pool takes one of its connections, as in 1.3.0.
+- **(38)** In Rust a pool of size zero has one connection: `Pool::new` returns the pool and not a `Result`, and its page says "at least one". The next major version can refuse it.
+- **(39)** In Rust with `Pool::close`, since dropping the pool leaves the clients it lent working; in C with `kmip_pool_close`, and `kmip_pool_free` goes last, once each client was freed; in Go with `CloseAll`, since `Close` leaves them working, as its guide says since 1.3.0. An asynchronous pool lends no clients: closing it waits for the requests in flight, in every language but Rust, where dropping the pool lets the calls under way end.
+- **(40)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In C# it is one millisecond, as its guide says. No `delay`, the default, is no wait in every language, so another way of saying it would add nothing; the next major version can tell a zero from one not given.
 
 ## How it is known
 

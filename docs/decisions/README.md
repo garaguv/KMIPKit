@@ -76,6 +76,7 @@ under the table says so.
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
+| [0080](0080-the-safe-way-beside-the-old-one.md) | The safe way beside the old one, until the next major version | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -206,6 +207,7 @@ and not one.
 | Which span is the parent of the span of a call, and how does it get there? | [0068](0068-the-context-of-a-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
+| Why are there two ways of making a batch, or of closing a pool, and which one is to be used? | [0080](0080-the-safe-way-beside-the-old-one.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
