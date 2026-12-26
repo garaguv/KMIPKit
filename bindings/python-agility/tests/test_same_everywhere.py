@@ -14,7 +14,23 @@ from kmipkit import Client, Id, Item, Send
 from kmipkit.constants import CryptographicAlgorithm, Operation, Tag, Version
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, Guard, KeySignature, Mode, Policy, SignWith
+from kmipkit_agility import (
+    AgilityError,
+    Encrypted,
+    Guard,
+    KeySignature,
+    Mode,
+    Policy,
+    SignWith,
+    renew_certificate,
+)
+from kmipkit_agility.migration import (
+    encrypted_of,
+    encrypted_to_c,
+    keeping,
+    signature_of,
+    signature_to_c,
+)
 from kmipkit_agility.store import _ms
 
 from .conftest import Server
@@ -75,17 +91,33 @@ def test_a_reference_stays_one(server: Server) -> None:
         # A key the program names so arrives so: the server wants no other.
         other = guard.create_key(client, "dek", "others").unique_identifier
 
-        def refused(name: Callable[[str], str | Id]) -> str:
-            both = KeySignature(name(made), b"one"), KeySignature(name(other), b"other")
+        def refused(reference: bool) -> str:
+            both = (
+                KeySignature(made, b"one", reference=reference),
+                KeySignature(other, b"other", reference=reference),
+            )
             with pytest.raises(AgilityError) as why:
                 guard.verify_dual(client, b"contract", both)
             assert why.value.status == agility.NOT_VERIFIED
             return str(why.value)
 
-        assert "given as a reference" in refused(str)
-        assert "of one kind" in refused(Id.reference)
+        assert "given as a reference" in refused(False)
+        assert "of one kind" in refused(True)
         with pytest.raises(ValueError, match="not a NAME"):
-            refused(Id.name)
+            renew_certificate(client, Id.name(made))
+
+
+@pytest.mark.parametrize("reference", [False, True])
+def test_what_a_step_gives_says_if_its_key_is_a_reference(reference: bool) -> None:
+    """The identifier is a text always, and goes back as it came."""
+    signature = KeySignature("a", b"one", reference=reference)
+    encrypted = Encrypted("a", b"data", reference=reference)
+    with keeping() as keep:
+        lent = signature_to_c(signature, keep)
+        assert signature_of(lent) == signature
+        lent.contents.size = type(lent.contents).public_key_kind.offset  # an older library's
+        assert signature_of(lent) == KeySignature("a", b"one")
+        assert encrypted_of(encrypted_to_c(encrypted, keep)) == encrypted
 
 
 def test_a_name_has_no_zero_character() -> None:

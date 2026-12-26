@@ -14,7 +14,7 @@ from kmipkit.constants import IdKind
 from kmipkit.operations import EncryptResponse
 
 from . import _ffi
-from ._owned import c_bytes, c_text, identifier_text, named, read_item, wipe
+from ._owned import c_bytes, c_text, flag, identifier_text, named, read_item, wipe
 
 THROUGH_THE_CLIENT, ONE_IS_ENOUGH, ACCEPT_DENIED, WITHOUT_PRIVATE_KEY = 1, 2, 4, 8
 
@@ -23,16 +23,17 @@ THROUGH_THE_CLIENT, ONE_IS_ENOUGH, ACCEPT_DENIED, WITHOUT_PRIVATE_KEY = 1, 2, 4,
 class Encrypted:
     """Data a key encrypted, and all that *Decrypt* needs: what a program
     keeps, whole. `unique_identifier` is the key's, and not its name, which
-    will lead to another (an `Id.reference` if it is a *Reference* of KMIP
-    3.0, from 1.4.0 on); `cryptographic_parameters`, those it was encrypted
-    with, None for the key's own."""
+    will lead to another; `cryptographic_parameters`, those it was encrypted
+    with, None for the key's own; `reference`, whether the identifier is a
+    *Reference* of KMIP 3.0: keep it with the rest (from 1.4.0 on)."""
 
-    unique_identifier: str | Id
+    unique_identifier: str
     data: bytes = field(repr=False)
     iv_counter_nonce: bytes | None = None
     authenticated_encryption_tag: bytes | None = None
     authenticated_encryption_additional_data: bytes | None = None
     cryptographic_parameters: Item | None = None
+    reference: bool = False
 
     @classmethod
     def of(
@@ -71,14 +72,16 @@ class SignWith:
 @dataclass(frozen=True)
 class KeySignature:
     """A `signature`, and what verifies it: the identifier of the
-    `public_key` of the one that signed (an `Id.reference` if it is a
-    *Reference* of KMIP 3.0, from 1.4.0 on), and the *Cryptographic Parameters* it
+    `public_key` of the one that signed, and the *Cryptographic Parameters* it
     was made with, None for the key's own. If these come with the data, trust
-    them as little as the identifier: somebody else may choose a weak hash."""
+    them as little as the identifier: somebody else may choose a weak hash.
+    `reference` is whether that identifier is a *Reference* of KMIP 3.0 (from
+    1.4.0 on)."""
 
-    public_key: str | Id
+    public_key: str
     signature: bytes
     cryptographic_parameters: Item | None = None
+    reference: bool = False
 
 
 @contextmanager
@@ -107,8 +110,13 @@ def parameters(value: Item | None, keep: list[Any]) -> _ffi.Bytes:
     return lent(None if value is None else value.encode(), keep)
 
 
+def _key(text: str, reference: bool, what: str) -> tuple[bytes | None, int]:
+    """The identifier of a key for the library, and its kind."""
+    return named(Id.reference(text) if flag(reference, "reference") else text, what)
+
+
 def encrypted_to_c(value: Encrypted, keep: list[Any]) -> Any:
-    key, kind = named(value.unique_identifier, "unique_identifier")
+    key, kind = _key(value.unique_identifier, value.reference, "unique_identifier")
     return pointer(
         _ffi.Encrypted(
             sizeof(_ffi.Encrypted),
@@ -131,7 +139,7 @@ def sign_with_to_c(value: SignWith, keep: list[Any]) -> Any:
 
 
 def signature_to_c(value: KeySignature, keep: list[Any]) -> Any:
-    key, kind = named(value.public_key, "public_key")
+    key, kind = _key(value.public_key, value.reference, "public_key")
     return pointer(
         _ffi.Signature(
             sizeof(_ffi.Signature),
@@ -151,12 +159,11 @@ def _item(value: _ffi.Bytes) -> Item | None:
     return read_item(value.data, value.len) if value.data else None
 
 
-def _named(text: bytes, value: Any, kind: str) -> str | Id:
-    """The identifier `text` of the structure `value`, whose field `kind`, if
-    its size reaches it, says if it is a reference."""
-    name = text.decode("utf-8")
+def _is_reference(value: Any, kind: str) -> bool:
+    """Whether the field `kind` of the structure `value` says so, if its size
+    reaches it: an older library's does not."""
     known = value.size > getattr(type(value), kind).offset
-    return Id.reference(name) if known and getattr(value, kind) == IdKind.REFERENCE else name
+    return known and bool(getattr(value, kind) == IdKind.REFERENCE)
 
 
 def encrypted_of(pointer_to: Any) -> Encrypted | None:
@@ -165,12 +172,13 @@ def encrypted_of(pointer_to: Any) -> Encrypted | None:
         return None
     value = pointer_to.contents
     return Encrypted(
-        _named(value.unique_identifier, value, "identifier_kind"),
+        value.unique_identifier.decode("utf-8"),
         _bytes(value.data) or b"",
         _bytes(value.iv_counter_nonce),
         _bytes(value.authenticated_encryption_tag),
         _bytes(value.authenticated_encryption_additional_data),
         _item(value.cryptographic_parameters),
+        _is_reference(value, "identifier_kind"),
     )
 
 
@@ -178,7 +186,8 @@ def signature_of(pointer_to: Any) -> KeySignature:
     """A copy of one of the signatures of a step."""
     value = pointer_to.contents
     return KeySignature(
-        _named(value.public_key, value, "public_key_kind"),
+        value.public_key.decode("utf-8"),
         _bytes(value.signature) or b"",
         _item(value.cryptographic_parameters),
+        _is_reference(value, "public_key_kind"),
     )

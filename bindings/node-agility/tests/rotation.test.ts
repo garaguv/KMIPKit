@@ -23,13 +23,21 @@ import {
   Tag,
   Version,
 } from 'kmipkit';
-import { addon, Arena } from 'kmipkit/internal';
+import { addon, Arena, withArena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
 import { made, ownedText } from '../src/held.ts';
 import type { Rotated } from '../src/index.ts';
-import { AgilityError, AgilityStatus, Guard, Inventory, Policy } from '../src/index.ts';
+import {
+  AgilityError,
+  AgilityStatus,
+  Guard,
+  Inventory,
+  Policy,
+  renewCertificate,
+} from '../src/index.ts';
 import { lib } from '../src/library.ts';
+import { encryptedFromC, encryptedToC, signatureFromC, signatureToC } from '../src/migration.ts';
 import { exchange, inventoryOf, requestOf, rotatedOf } from '../src/rotation.ts';
 import {
   Between,
@@ -467,18 +475,39 @@ test('a reference stays one', async () => {
   assert.equal(await guard.key(client, 'node-referred'), made);
   // A key the program names so arrives so: the server wants no other.
   const other = (await guard.createKey(client, 'dek', 'node-referred-too')).uniqueIdentifier;
-  const refused = async (name: (id: string) => string | Id): Promise<string> => {
+  const refused = async (reference?: boolean): Promise<string> => {
     const both = [
-      { publicKey: name(made), signature: Buffer.from('one') },
-      { publicKey: name(other), signature: Buffer.from('other') },
+      { publicKey: made, signature: Buffer.from('one'), reference },
+      { publicKey: other, signature: Buffer.from('other'), reference },
     ] as const;
     const data = Buffer.from('contract');
     const verifying = () => guard.verifyDual(client, data, both);
     return (await failed(verifying, AgilityStatus.NOT_VERIFIED)).message;
   };
-  assert.match(await refused(String), /given as a reference/);
-  assert.match(await refused(Id.reference), /of one kind/);
-  await assert.rejects(refused(Id.byName), /not another Id/);
+  assert.match(await refused(), /given as a reference/);
+  assert.match(await refused(true), /of one kind/);
+  await assert.rejects(renewCertificate(client, Id.byName(made)), /not another Id/);
+});
+
+test('what a step gives says if its key is a reference', () => {
+  // The identifier is a text always, and goes back as it came.
+  for (const one of [{}, { reference: true }]) {
+    withArena((arena) => {
+      const signature = {
+        publicKey: 'a',
+        signature: Buffer.from('one'),
+        cryptographicParameters: null,
+        ...one,
+      };
+      assert.deepEqual(signatureFromC(signatureToC(signature, arena)), signature);
+      const encrypted = encryptedFromC(
+        encryptedToC({ uniqueIdentifier: 'a', data: Buffer.from('data'), ...one }, arena),
+      );
+      assert.equal(encrypted?.uniqueIdentifier, 'a');
+      assert.equal(encrypted?.reference, one.reference);
+      assert.equal('reference' in encrypted, 'reference' in one);
+    });
+  }
 });
 
 test('a name has no zero character', async () => {

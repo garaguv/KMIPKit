@@ -48,10 +48,10 @@ follow [Semantic Versioning](https://semver.org/) as
   limit for a whole message. They need `kmipkit_agility_c` 1.3.0.
 - `statusHasTrouble` says whether something in the status of a central server needs a person.
   It needs `kmipkit_agility_c` 1.3.0.
-- The key to verify, to decrypt or to renew with, and the certificate to renew, may be an
-  `Id.reference`, a *Reference* of KMIP 3.0 (`KeySignature`, `EncryptedFields`,
-  `renewCertificate`), and what a task gives has one if the server wrote it so: their type is
-  `Identifier`, as in the core. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0: the `reference` of a `KeySignature` and of an `Encrypted` says so,
+  also in what a task gives, and `renewCertificate` takes an `Id.reference`. It needs
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

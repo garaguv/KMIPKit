@@ -16,7 +16,7 @@ from typing import Any, NoReturn
 from kmipkit import Id, Item
 from kmipkit.constants import IdKind
 
-from ._ffi import lib
+from ._ffi import lib, needs_130
 from .errors import INVALID_ARGUMENT, AgilityError
 
 #: Whether this thread is in a listener, of whatever guard or store: `depth`.
@@ -246,6 +246,8 @@ def named(identifier: str | Id | None, what: str) -> tuple[bytes | None, int]:
         return c_text(identifier), IdKind.TEXT
     if identifier.kind not in (IdKind.TEXT, IdKind.REFERENCE):
         raise ValueError(f"{what} is an identifier or a reference, not a {identifier.kind.name}")
+    if identifier.kind == IdKind.REFERENCE:
+        needs_130("kmip_agility_status_has_trouble")  # an older one would take it for a text
     return c_text(identifier.text), identifier.kind
 
 

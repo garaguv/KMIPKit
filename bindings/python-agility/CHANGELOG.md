@@ -49,9 +49,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   bound for a whole message. They need `kmipkit_agility_c` 1.3.0.
 - `status_has_trouble` says whether something in the status of a central server needs a
   person. It needs `kmipkit_agility_c` 1.3.0.
-- The key to verify, to decrypt or to renew with, and the certificate to renew, may be an
-  `Id.reference`, a *Reference* of KMIP 3.0 (`KeySignature`, `Encrypted`, `renew_certificate`),
-  and what a task gives has one if the server wrote it so. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0: `KeySignature.reference` and `Encrypted.reference` say so, also in
+  what a task gives, and `renew_certificate` takes an `Id.reference`. It needs
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
