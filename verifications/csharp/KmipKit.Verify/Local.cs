@@ -2252,7 +2252,7 @@ public static class Local
 
     // ---- Certificates
 
-    private static byte[] SubjectDer(string commonName) => Der.Sequence(
+    internal static byte[] SubjectDer(string commonName) => Der.Sequence(
         Der.Set(Der.Sequence(Der.Oid("2.5.4.6"), Der.Printable("ES"))),
         Der.Set(Der.Sequence(Der.Oid("2.5.4.10"), Der.Utf8("KMIPKit interoperability"))),
         Der.Set(Der.Sequence(Der.Oid("2.5.4.3"), Der.Utf8(commonName))));

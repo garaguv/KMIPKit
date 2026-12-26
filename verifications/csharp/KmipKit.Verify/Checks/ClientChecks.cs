@@ -99,7 +99,7 @@ public static class ClientChecks
     }
 
     /// <summary>A step that is not on the client of the session: a failure is of <paramref name="step"/>.</summary>
-    private static T Named<T>(string step, Func<T> call)
+    internal static T Named<T>(string step, Func<T> call)
     {
         try
         {

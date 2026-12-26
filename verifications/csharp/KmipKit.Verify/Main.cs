@@ -316,6 +316,7 @@ public static class Program
             Policies.Run(s);
             Envelopes.Run(s);
             DataChecks.Run(s);
+            Signing.Run(s);
             ClientChecks.Run(s);
             foreach (Catalogue.Suite suite in Options.AskedSuites())
             {

@@ -118,6 +118,7 @@ In `KmipKit.Verify/`:
 | `Checks/PolicyPlaces.cs` | Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256 | `checks/policy_places.rs` |
 | `Checks/Envelopes.cs` | Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](../README.md#envelope-encryption)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run | `checks/envelope.rs` |
 | `Checks/DataChecks.cs` | The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests | `checks/data.rs` |
+| `Checks/Signing.cs` | A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have | `checks/signing.rs` |
 | `Checks/ClientChecks.cs` | What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile | `checks/client.rs` |
 | `Relay.cs` | The relay of this program that loses connections for `Checks/ClientChecks.cs` | `checks/client.rs` |
 
