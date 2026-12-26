@@ -121,6 +121,7 @@ dotnet test bindings/csharp/KmipKit.sln
 |---|---|
 | `ClientTest.cs` | Core lifecycle, keys, encryption/decryption, attributes, KMIP 3.0 over HTTPS/JSON, batches, `Pool`, retries, custom `ITransport`, errors, and object cleanup. |
 | `AsyncPoolTest.cs` | `AsyncPool` (`Open`, `OpenAsync`, `SendAsync`, `SendRawAsync`, `Batch.SendAsync`, `Retire`, `DetectProfileAsync`, `CancellationToken`, `DisposeAsync`, pool-thread dispose guard). |
+| `AsyncClientTest.cs` | `AsyncClient`: several requests over one connection, one cancelled on its way or lost goes back, closing it on the pool's thread and with its pool. |
 | `AsyncChangesTest.cs` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPool.Over` with a transport that answers at once, later, too late, with null, or fails in every way: closed once, its request erased. |
 | `ShortcutsTest.cs` | All 24 fluent shortcuts and refinements on `Client` and `AsyncPool`, wire parity against the echo server, batches, previews, and `Retire`. |
 | `ServeAndDiagnosticsTest.cs` | `Listener`, `Connection`, `Handler`, `KmipRefusal`, unexpected-exception redaction, `Client.Serve`, `Kmip.Respond`, traces, `ValidateRequest`/`PreviewRequest`, `KeepUnreadAnswer`/`UnreadAnswer`, `IdentifierCheck`, and native logging: its levels, its targets and no secret in a line, over TTLV, JSON and XML. |

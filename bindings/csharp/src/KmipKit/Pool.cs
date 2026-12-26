@@ -1,7 +1,6 @@
 #nullable enable
 
 using System;
-using System.Collections.Generic;
 
 namespace KmipKit;
 
@@ -15,11 +14,8 @@ public sealed class Pool : IDisposable
     private readonly Registration _trace;
     private readonly Registration _hook;
 
-    /// <summary>
-    /// The clients lent, until each is given back, not only being closed: one may still be in a callback. Weakly, so
-    /// that a lost one is collected, and until it really is.
-    /// </summary>
-    private readonly List<WeakReference<Client>> _lent = new();
+    /// <summary>Until each is given back, not only being closed: one may still be in a callback.</summary>
+    private readonly Lent<Client> _lent = new();
 
     private Pool(nint handle, Registration trace, Registration hook)
     {
@@ -67,10 +63,7 @@ public sealed class Pool : IDisposable
 
     internal void ReleaseChild(Client client)
     {
-        lock (_lent)
-        {
-            _lent.RemoveAll(one => !one.TryGetTarget(out var lent) || lent == client);
-        }
+        _lent.Remove(client);
         _lock.Release();
     }
 
@@ -78,10 +71,7 @@ public sealed class Pool : IDisposable
     {
         _lock.Hold();
         var client = Client.Lent(handle, this);
-        lock (_lent)
-        {
-            _lent.Add(new WeakReference<Client>(client, trackResurrection: true));
-        }
+        _lent.Add(client);
         if (IsClosed)
         {
             // Had by a call that waited when the pool began to close: given back, for the next that waits.
@@ -91,25 +81,9 @@ public sealed class Pool : IDisposable
         return client;
     }
 
-    private List<Client> Lent()
-    {
-        var clients = new List<Client>();
-        lock (_lent)
-        {
-            foreach (var one in _lent)
-            {
-                if (one.TryGetTarget(out var client))
-                {
-                    clients.Add(client);
-                }
-            }
-        }
-        return clients;
-    }
-
     private void RefuseInACall(string what)
     {
-        if (Lent().Exists(client => client.IsInCallHere))
+        if (_lent.All().Exists(client => client.IsInCallHere))
         {
             throw new InvalidOperationException(
                 $"a client of the pool is in a call on this thread: a callback cannot {what}");
@@ -183,7 +157,7 @@ public sealed class Pool : IDisposable
     public void Dispose()
     {
         RefuseInACall("close the pool");
-        _lock.Close(() => Lent().ForEach(client => client.Dispose()));
+        _lock.Close(() => _lent.All().ForEach(client => client.Dispose()));
         GC.SuppressFinalize(this);
     }
 

@@ -8,7 +8,8 @@ What is measured, and the names, are on the
 Every client gives its trace function ([diagnostics](diagnostics.md)) an
 event of kind `EventKind.Call` when a call ends, and a pool one of kind
 `EventKind.PoolWaited` when a call waited for a connection. A `Call` has
-`Operation` (`Create`, `Get`, `Batch`), `DurationUs`, `ErrorKind` (null
+`Operation` (`Create`, `Get`; `Batch`; `Message` for one
+already encoded), `DurationUs`, `ErrorKind` (null
 when it succeeded) and `ResultReason` (the server's *Result Reason*, or
 null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse`
 say how many connections are lent, next to `Idle` and `Size`.

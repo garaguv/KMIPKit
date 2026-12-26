@@ -10,8 +10,9 @@ namespace KmipKit;
 /// <summary>
 /// A non-blocking pool of KMIP connections (<c>kmip_async_pool</c> in C) returning <see cref="Task{TResult}"/>.
 /// All requests in flight advance on a single native worker thread; task continuations run asynchronously on the .NET thread pool.
+/// <see cref="GetAsync(CancellationToken)"/> takes one of its connections for several requests.
 /// </summary>
-public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable, IAsyncDisposable
+public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable, IAsyncDisposable
 {
     private readonly HandleLock _lock;
     /// <summary>Guards which functions the pool has: to replace one, and to hold on to them for a request.</summary>
@@ -23,6 +24,14 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     private readonly Upcalls.Carrier? _carrier;
     private readonly Registration? _transport;
 
+    /// <summary>The pool that has the requests in flight: this one, or the one a client was taken from.</summary>
+    private readonly nint _requests;
+    private readonly Lent<AsyncClient> _lent = new();
+
+    /// <summary>Of a client taken from a pool (<see cref="AsyncClient"/>): that pool; else null.</summary>
+    private readonly AsyncPool? _from;
+    private readonly nint _client;
+
     private AsyncPool(
         nint handle, Registered trace, Registered hook, Upcalls.Carrier? carrier = null, Registration? transport = null)
     {
@@ -30,7 +39,19 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         _transport = transport;
         _trace = trace;
         _hook = hook;
+        _requests = handle;
         _lock = new HandleLock(handle, Free, "asynchronous pool", nests: true);
+    }
+
+    /// <summary>The one connection a client taken from <paramref name="pool"/> is.</summary>
+    private protected AsyncPool(AsyncPool pool, nint client, Registered trace, Registered hook)
+    {
+        _trace = trace;
+        _hook = hook;
+        _from = pool;
+        _client = client;
+        _requests = pool._requests;
+        _lock = new HandleLock(Native.kmip_async_client_pool(client), Free, "asynchronous client", nests: true);
     }
 
     /// <summary>
@@ -39,12 +60,20 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// called. So each holds the one that replaced it, and a request the first: a function that was replaced goes
     /// with the last request that could call it, and no list of them grows.
     /// </summary>
-    private sealed class Registered(object? function)
+    internal sealed class Registered
     {
-        private readonly Registration _function = new(function);
+        private readonly Registration? _function;
+        /// <summary>The one of the pool that a client taken from it starts with: what replaces it there is another chain.</summary>
+        private readonly Registered? _shared;
         private int _holders = 1;
 
-        internal nint User => _function.User;
+        internal Registered(object? function) => _function = new(function);
+
+        private Registered(Registered shared) => _shared = shared.Hold();
+
+        internal nint User => _shared?.User ?? _function!.User;
+
+        internal Registered Share() => new(this);
 
         private Registered? Next { get; set; }
 
@@ -61,7 +90,8 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         {
             for (Registered? one = this; one is not null && Interlocked.Decrement(ref one._holders) == 0; one = one.Next)
             {
-                one._function.Release();
+                one._function?.Release();
+                one._shared?.Release();
             }
         }
     }
@@ -70,10 +100,22 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
 
     private void Free(nint handle)
     {
-        Native.kmip_async_pool_free(handle);
+        if (_from is null)
+        {
+            Native.kmip_async_pool_free(handle);
+        }
+        else
+        {
+            Native.kmip_async_client_free(_client);
+        }
         _trace.Release();
         _hook.Release();
         _transport?.Release();
+        if (_from is not null)
+        {
+            _from._lent.Remove((AsyncClient)this);
+            _from._lock.Release();
+        }
     }
 
     /// <summary>
@@ -234,7 +276,13 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// cancelled.
     /// </summary>
     private Task<T> Start<T>(
-        Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send, CancellationToken cancellationToken)
+        Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send, CancellationToken cancellationToken) =>
+        Start((answer, _, _) => read(answer), send, cancellationToken);
+
+    private Task<T> Start<T>(
+        Func<nint, Registered, Registered, T> read,
+        Func<nint, MarshalArena, nint, nint, uint> send,
+        CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
         {
@@ -267,7 +315,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             {
                 if (status == 0)
                 {
-                    tcs.TrySetResult(read(answerPtr));
+                    tcs.TrySetResult(read(answerPtr, trace, hook));
                 }
                 else
                 {
@@ -292,7 +340,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
                 nint errPtr = arena.AllocPointer();
                 // If the call itself fails, the completion is never called.
                 KmipException.Check(send(h, arena, user, errPtr), errPtr);
-                pool = h;
+                pool = _requests;
             });
         }
         catch (Exception ex)
@@ -353,8 +401,9 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     }
 
     /// <summary>
-    /// <see cref="Client.SendOperation"/> without waiting: asks for an operation of a vendor, 0x80000000 to 0x8FFFFFFF,
-    /// and gives the payload of the response as the server sent it. From 1.4.0 on.
+    /// <see cref="Client.SendOperation"/> without waiting: asks for an operation by its number, with a payload the
+    /// program writes, and gives the payload of the response as the server sent it. From 1.4.0 on; the number of an
+    /// operation of KMIP, from 1.5.0 on.
     /// </summary>
     public Task<Item> SendOperationAsync(
         uint operation,
@@ -371,6 +420,66 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             Upcalls.CompletionPtr,
             user,
             errPtr), cancellationToken);
+    }
+
+    /// <summary>
+    /// <see cref="Client.Exchange"/> without waiting: sends a message the program encoded itself, as it is, and gives the
+    /// answer as it is. <b>The credentials of the pool are not added.</b> From 1.5.0 on.
+    /// </summary>
+    /// <param name="message">The request message, in TTLV; it is copied.</param>
+    /// <param name="call">Its time limit and the settings of JSON and XML, or null.</param>
+    /// <param name="cancellationToken">Cancels it, as a request.</param>
+    public Task<byte[]> ExchangeAsync(
+        byte[] message, Call? call = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        Library.Require("kmip_async_exchange", "kmipkit_c 1.5.0");
+        return Start(ReadBytes, (h, arena, user, errPtr) => Native.kmip_async_exchange(
+            h,
+            arena.WriteBytes(message).Data,
+            (nuint)message.Length,
+            arena.WriteCall(call),
+            Upcalls.CompletionPtr,
+            user,
+            errPtr), cancellationToken);
+    }
+
+    private static unsafe byte[] ReadBytes(nint bytes) => NativeRead.Bytes(*(KmipBytes*)bytes) ?? [];
+
+    /// <summary>
+    /// Takes a connection of the pool for several requests that go over the same one, such as those of a session the
+    /// server ties to its connection. If all are in use it waits for one, as long as <see cref="ClientOptions.PoolWait"/>
+    /// says. Dispose of the client to give it back. From 1.5.0 on.
+    /// </summary>
+    /// <param name="cancellationToken">
+    /// Stops the waiting. The task may still give a client that was on its way: it is to be disposed of as any other.
+    /// </param>
+    /// <exception cref="KmipException">
+    /// None could be had (<see cref="ErrorKind.PoolTimeout"/>), or this is a client itself
+    /// (<see cref="ErrorKind.InvalidArgument"/>).
+    /// </exception>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.5.0.</exception>
+    public Task<AsyncClient> GetAsync(CancellationToken cancellationToken = default)
+    {
+        Library.Require("kmip_async_pool_get", "kmipkit_c 1.5.0");
+        return Start(
+            Lend,
+            (h, _, user, errPtr) => Native.kmip_async_pool_get(h, Upcalls.CompletionPtr, user, errPtr),
+            cancellationToken);
+    }
+
+    private AsyncClient Lend(nint pointer, Registered trace, Registered hook)
+    {
+        _lock.Hold();
+        var client = new AsyncClient(this, pointer, trace.Share(), hook.Share());
+        _lent.Add(client);
+        if (IsClosed)
+        {
+            // It waited when the pool began to close.
+            client.Dispose();
+            throw new ObjectDisposedException("asynchronous pool", "the asynchronous pool is closed");
+        }
+        return client;
     }
 
     /// <summary>Revokes the object if Active, then destroys it, asynchronously on a pooled connection.</summary>
@@ -397,8 +506,12 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             Native.kmip_async_detect_profile(h, Upcalls.CompletionPtr, user, errPtr), cancellationToken);
 
     internal Task<BatchResults> SendBatchAsync(
-        nint batchPtr, IReadOnlyList<Receipt> receipts, Action onTaken, CancellationToken cancellationToken) =>
-        Start(results => BatchResults.Read(results, receipts), (h, _, user, errPtr) =>
+        nint batchPtr,
+        IReadOnlyList<Receipt> receipts,
+        bool keepPayloads,
+        Action onTaken,
+        CancellationToken cancellationToken) =>
+        Start(results => BatchResults.Read(results, receipts, keepPayloads), (h, _, user, errPtr) =>
         {
             uint status = Native.kmip_async_batch_send(h, batchPtr, Upcalls.CompletionPtr, user, errPtr);
             if (status == 0)
@@ -622,7 +735,12 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         });
     }
 
-    /// <summary>Waits for all in-flight operations to finish, closes all connections, and stops the worker thread.</summary>
+    /// <summary>
+    /// Gives back the clients taken from the pool, waits for all in-flight operations to finish, closes all connections,
+    /// and stops the worker thread. An <see cref="AsyncClient"/> only goes back to its pool: it does not wait, and may be
+    /// closed anywhere but in the request hook that its own <see cref="ValidateRequest"/> or
+    /// <see cref="PreviewRequest"/> asks.
+    /// </summary>
     /// <exception cref="InvalidOperationException">
     /// In a function an asynchronous pool calls, this or another (its trace, its request hook, its transport), or in a
     /// log sink; or in what its own transport does, after an <c>await</c> too, for an exchange not answered yet: it
@@ -631,13 +749,17 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     public void Dispose()
     {
         RefuseOnAPoolThread();
-        _lock.Close();
+        _lock.Close(() => _lent.All().ForEach(client => client.Dispose()));
         GC.SuppressFinalize(this);
     }
 
     /// <summary>Closing a pool waits for its thread, and for the calls that ask its hook.</summary>
     private void RefuseOnAPoolThread()
     {
+        if (_from is not null)
+        {
+            return;
+        }
         if (Upcalls.MayBeOnAPoolThread || _carrier?.IsExchangingHere == true)
         {
             throw new InvalidOperationException(
@@ -657,19 +779,19 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     {
         if (IsClosed)
         {
-            return "AsyncPool[closed]";
+            return $"{GetType().Name}[closed]";
         }
         try
         {
-            return $"AsyncPool[{Version}, size={Size}, in flight={InFlight}]";
+            return $"{GetType().Name}[{Version}, size={Size}, in flight={InFlight}]";
         }
         catch (ObjectDisposedException)
         {
-            return "AsyncPool[closed]";
+            return $"{GetType().Name}[closed]";
         }
         catch (InvalidOperationException)
         {
-            return "AsyncPool[in a call]";
+            return $"{GetType().Name}[in a call]";
         }
     }
 }

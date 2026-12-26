@@ -224,7 +224,7 @@ public sealed record Event(
     string? Error,
     string? Hint)
 {
-    /// <summary>The operation of the call as KMIP names it, <c>Batch</c> for a batch
+    /// <summary>The operation of the call as KMIP names it, <c>Batch</c> for a batch, <c>Message</c> for one already encoded
     /// (<see cref="EventKind.Call"/>), or null. From 1.2.0 on.</summary>
     public string? Operation { get; init; }
 

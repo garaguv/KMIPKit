@@ -1911,7 +1911,7 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n\n");
     if asynchronous {
-        out.push_str("public sealed partial class AsyncPool\n{\n");
+        out.push_str("public partial class AsyncPool\n{\n");
     } else {
         out.push_str("public sealed partial class Client\n{\n");
     }
