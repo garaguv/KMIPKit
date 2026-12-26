@@ -373,9 +373,17 @@ fn pom_version(text: &str, artifact: &str) -> Option<String> {
 impl Package {
     /// The version the package's own file states.
     pub fn version(&self, root: &Path) -> Result<String, String> {
+        self.version_in(|file| read(root, file))
+    }
+
+    /// The same, of files that `read` gives: those of a tag.
+    pub(crate) fn version_in(
+        &self,
+        read: impl Fn(&str) -> Result<String, String>,
+    ) -> Result<String, String> {
         let (file, found) = match self.source {
             Source::Toml(file, table) => {
-                let text = read(root, file)?;
+                let text = read(file)?;
                 let mut inside = false;
                 let mut found = None;
                 for line in text.lines() {
@@ -389,11 +397,11 @@ impl Package {
                 (file, found)
             }
             Source::Pom(file, artifact) => {
-                let text = read(root, file)?;
+                let text = read(file)?;
                 (file, pom_version(&text, artifact))
             }
             Source::Csproj(file) => {
-                let text = read(root, file)?;
+                let text = read(file)?;
                 let found = text.find("<Version>").and_then(|start| {
                     let open = start + "<Version>".len();
                     let close = text[open..].find("</Version>")?;
@@ -402,7 +410,7 @@ impl Package {
                 (file, found)
             }
             Source::Cmake(file) => {
-                let text = read(root, file)?;
+                let text = read(file)?;
                 let found = text.lines().find_map(|line| {
                     let rest = line.trim().strip_prefix("project(")?;
                     let after = rest.split_once("VERSION ")?.1;
@@ -413,7 +421,7 @@ impl Package {
                 });
                 (file, found)
             }
-            Source::Line(file, prefix) => (file, from_line(&read(root, file)?, prefix)),
+            Source::Line(file, prefix) => (file, from_line(&read(file)?, prefix)),
         };
         let version = found.ok_or_else(|| format!("{file}: no version of the package"))?;
         if !is_version(&version) {

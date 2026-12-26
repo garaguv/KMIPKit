@@ -55,9 +55,10 @@
 //!   (see `docs/branching.md`).
 //! - `common-tests`: writes in `docs/languages.md` which common tests hold each
 //!   row.
-//! - `verify [--languages LIST] [--build-only] OPTIONS`: builds the
-//!   verification programs of every language, runs them one after another
-//!   against a server and compares what they say (`verify.rs`).
+//! - `verify [--languages LIST] [--build-only] [--published [VERSION]] OPTIONS`:
+//!   builds the verification programs of every language, runs them one after
+//!   another against a server and compares what they say (`verify.rs`); with
+//!   `--published`, on the packages of the registries (`published.rs`).
 //! - `server-pages [--check] [--report FILE]...`: the page of each tested
 //!   server in `docs/interop`: the tables and checks of its report, with a
 //!   comment on each row from its analysis (`server_pages.rs`).
@@ -99,6 +100,7 @@ mod node;
 mod one_release;
 mod operation_pages;
 mod profiles;
+mod published;
 mod python;
 mod python_c;
 mod release;
@@ -230,8 +232,9 @@ fn print_help() {
          common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
          site                     build the website of the documentation in target/site/book, checking every link\n  \
-         verify [--languages LIST] [--build-only] OPTIONS\n                           \
-         build the verification programs of every language, run them against a server and compare what they say\n  \
+         verify [--languages LIST] [--build-only] [--published [VERSION] [--wait MINUTES]] OPTIONS\n                           \
+         build the verification programs of every language, run them against a server and compare what they say;\n                           \
+         with --published, on the packages of the registries and not on the sources\n  \
          help                     show this message"
     );
 }
