@@ -21,7 +21,7 @@
 
 #include "checks.h"
 
-#define AREA AREA_AGILITY
+#define AREA AREA_ENVELOPE
 
 /* The data the checks seal. */
 static const char PLAINTEXT[] = "kmipkit envelope";

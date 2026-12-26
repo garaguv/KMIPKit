@@ -536,19 +536,19 @@ static bool process_pending(session *s, const void *argument)
     return ensure(s, pending == 0, "Poll answers Operation Pending after Process");
 }
 
+static bool set_and_ask_defaults(session *s, const void *argument)
+{
+    kmip_query_response *const *answer = argument;
+    static const uint32_t function = KMIP_QUERY_FUNCTION_QUERY_DEFAULTS_INFORMATION;
+    return set_defaults(s, length_defaults(s)) && query(s, "Query", &function, 1, *answer);
+}
+
 static bool defaults_read_back(session *s, const void *argument)
 {
     (void)argument;
-    if (!set_defaults(s, "Set Defaults", length_defaults(s))) {
-        return false;
-    }
-    static const uint32_t function = KMIP_QUERY_FUNCTION_QUERY_DEFAULTS_INFORMATION;
     kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
-    bool answered = query(s, "Query", &function, 1, &answer);
-    /* Whatever happened, the server must not keep the defaults. */
-    bool cleared = set_defaults(s, "Set Defaults (none)", NULL);
-    if (!answered || !cleared) {
-        /* The first of the two failures is the one the session recorded. */
+    kmip_query_response *const filled = &answer;
+    if (!keeping(s, SETTING_DEFAULTS, set_and_ask_defaults, &filled)) {
         return false;
     }
     bool found = false;
@@ -609,10 +609,11 @@ static void since_2_1(session *s)
           "Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of "
           "the Create, and not Operation Pending",
           process_pending, NULL);
-    check(s, AREA_OPERATION, "Set Defaults", "Query Defaults Information returns them",
-          "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query "
-          "Defaults Information); Set Defaults (none)",
-          defaults_read_back, NULL);
+    check_if(s, AREA_OPERATION, "Set Defaults", "Query Defaults Information returns them",
+             "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+             "Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those "
+             "of before, or none); Query (Query Defaults Information)",
+             OF_THE_SERVER, defaults_read_back, NULL);
     check(s, AREA_ATTRIBUTE, "Rotate Latest", "not true on the key that was replaced",
           "Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
           replaced_is_not_latest, NULL);

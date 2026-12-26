@@ -27,8 +27,6 @@
 #include "kmipkit_agility.h"
 #include "local.h"
 
-#define AREA AREA_AGILITY
-
 /* The plaintext the checks encrypt and sign. */
 static const char PLAINTEXT[] = "kmipkit crypto-agility";
 
@@ -1093,11 +1091,11 @@ static bool certificate_issued_again(session *s, const void *argument)
 }
 
 /* A check under the policy that asks for keys of 256 bits. */
-static void check_policy(session *s, const char *row, const char *variant, const char *sent,
-                         guarded_body *body, const void *argument)
+static void check_policy(session *s, area a, const char *row, const char *variant,
+                         const char *sent, guarded_body *body, const void *argument)
 {
     const policy_check of = {body, 256, KMIP_AGILITY_MODE_ENFORCE, argument};
-    check(s, AREA, row, variant, sent, under_policy, &of);
+    check(s, a, row, variant, sent, under_policy, &of);
 }
 
 void checks_policies(session *s)
@@ -1107,57 +1105,57 @@ void checks_policies(session *s)
     static const uint32_t INSIDE = 0;
     static const uint32_t THROUGH = KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT;
 
-    check_policy(s, "Policy: a key by recipe", "AES-256, named by the program",
+    check_policy(s, AREA_POLICIES, "Policy: a key by recipe", "AES-256, named by the program",
                  "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, "
                  "Cryptographic Length); Locate (Name)",
                  key_by_recipe, NULL);
-    check_policy(s, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
+    check_policy(s, AREA_POLICIES, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
                  "Create Key Pair (as the recipe says); Activate both; the key by its name, of "
                  "each",
                  pair_by_recipe, NULL);
-    check_policy(s, "Policy: whether the server can make its keys",
+    check_policy(s, AREA_POLICIES, "Policy: whether the server can make its keys",
                  "what the check says, and what the server does",
                  "Query; Create and Create Key Pair (as each recipe says)", whether_it_can, NULL);
-    check_policy(s, "Policy: what a rule refuses is not sent",
+    check_policy(s, AREA_POLICIES, "Policy: what a rule refuses is not sent",
                  "an AES-128 key, where the policy asks for 256 bits",
                  "Create (AES-128, refused before it is sent); Locate (Name)",
                  refused_before_sent, NULL);
-    check_policy(s, "Policy: a field a rule fills in", "Contact Information",
+    check_policy(s, AREA_POLICIES, "Policy: a field a rule fills in", "Contact Information",
                  "Create (AES-256, the rule adds the attribute); Get Attributes (Contact "
                  "Information)",
                  filled_in, NULL);
-    check(s, AREA, "Policy: warn mode sends and reports", "a field it would fill in",
+    check(s, AREA_POLICIES, "Policy: warn mode sends and reports", "a field it would fill in",
           "Create (AES-256, sent as it is); Get Attributes (Contact Information)", under_policy,
           &WARNED);
-    check_policy(s, "Policy: the mark of the policies in a key",
+    check_policy(s, AREA_POLICIES, "Policy: the mark of the policies in a key",
                  "Application Specific Information",
                  "Create (as the recipe says, marked); Get Attributes (Application Specific "
                  "Information); Locate (by it)",
                  mark, NULL);
-    check(s, AREA, "Policy: the inventory",
+    check(s, AREA_INVENTORY, "Policy: the inventory",
           "a key made under the policy, and one the policy would refuse today; whether each "
           "resists a quantum computer; the inventory as CSV and as a CBOM",
           "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get "
           "Attributes of every key",
           inventory, NULL);
-    check(s, AREA, "Policy: a new version while the program runs", "from a folder",
+    check(s, AREA_STORE, "Policy: a new version while the program runs", "from a folder",
           "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe "
           "says: AES-256); Get Attributes (Cryptographic Length)",
           from_folder, NULL);
-    check_policy(s, "Policy: a key rotated by its name",
+    check_policy(s, AREA_ROTATE, "Policy: a key rotated by its name",
                  "AES-256, with what the old key encrypted",
                  "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; "
                  "Decrypt with the old key; Encrypt and Decrypt with the new one",
                  rotated, NULL);
-    check_policy(s, "Policy: a key pair rotated by its name", "RSA-2048",
+    check_policy(s, AREA_ROTATE, "Policy: a key pair rotated by its name", "RSA-2048",
                  "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key "
                  "by its name",
                  pair_rotated, NULL);
-    check_policy(s, "Policy: a key that is not due is not rotated",
+    check_policy(s, AREA_ROTATE, "Policy: a key that is not due is not rotated",
                  "just made, with rotate_every 90 days",
                  "Create (as the recipe says); Activate; Get Attributes (its dates)", not_due,
                  NULL);
-    check(s, AREA, "Policy: a key migrated to what the recipe says now",
+    check(s, AREA_MIGRATE, "Policy: a key migrated to what the recipe says now",
           "AES-128 to AES-256, with what the old key encrypted",
           "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create "
           "(AES-256); the links, the Name and Activate; the key by its name; Decrypt with the "
@@ -1166,21 +1164,21 @@ void checks_policies(session *s)
     static const char AGAIN[] =
         "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and "
         "Encrypt with the new one; Decrypt";
-    check_policy(s, "Policy: data encrypted again inside the server",
+    check_policy(s, AREA_MIGRATE, "Policy: data encrypted again inside the server",
                  "in one batch, without giving the plaintext", AGAIN, encrypted_again, &INSIDE);
-    check_policy(s, "Policy: data encrypted again through the program",
+    check_policy(s, AREA_MIGRATE, "Policy: data encrypted again through the program",
                  "the plaintext comes and goes back", AGAIN, encrypted_again, &THROUGH);
-    check_policy(s, "Policy: two signatures of a document",
+    check_policy(s, AREA_MIGRATE, "Policy: two signatures of a document",
                  "RSA-2048 and RSA-3072, PSS with SHA-256",
                  "Create Key Pair (as two recipes say); Activate; Sign with both; Signature "
                  "Verify of both; the same with one altered",
                  two_signatures, NULL);
-    check(s, AREA, "Certificates: the one that ends soon",
+    check(s, AREA_CERTIFICATES, "Certificates: the one that ends soon",
           "of 30 days, asked for those that end within 60",
           "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
           "every certificate",
           certificate_ends_soon, NULL);
-    check(s, AREA, "Certificates: one issued again", "a certificate the server issued",
+    check(s, AREA_CERTIFICATES, "Certificates: one issued again", "a certificate the server issued",
           "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "
           "server refuses without one; Get and Get Attributes of both; their links",
           certificate_issued_again, NULL);

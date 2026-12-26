@@ -10,6 +10,32 @@
 #include "kit.h"
 #include "local.h"
 
+/* ---- connection.c ------------------------------------------------------------ */
+
+/* The options of a connection, and what they point to. */
+typedef struct connecting {
+    kmip_options options;
+    uint32_t version;
+    kmip_vendor vendor;
+    uint8_t *archive; /* the file of --pkcs12, for the caller to free() */
+} connecting;
+
+/* How the run connects, as `r` changes it (NULL: nothing), for a check that
+ * wants a pool or says more of the connection. */
+void how_to_connect(connecting *how, transport t, uint32_t version, way w, const reach *r);
+/* What an error says, in its words. */
+const char *error_message(kmip_status status, const kmip_error *error);
+/* The constraints or the defaults of the server, to free; NULL if it has none.
+ * If `whole` is false a part of the answer could not be read (NOT_WHOLE): this
+ * is not all there is. */
+#define NOT_WHOLE "a part of the answer could not be read"
+kmip_status read_setting(void *client, setting what, kmip_item **had, bool *whole,
+                         kmip_error **error);
+/* Gives the server these, or none (NULL). A server may refuse to have no
+ * Constraints as the test cases TC-MD-22 to 24 say it, and is then given an
+ * empty one (2.1 Table 325 has the field REQUIRED). */
+kmip_status write_setting(void *client, setting what, const kmip_item *had, kmip_error **error);
+
 /* ---- checks_operations.c ---------------------------------------------------- */
 
 /* An enumeration value that may be absent (0), as Rust prints an Option:
@@ -35,15 +61,15 @@ bool locate(session *s, const kmip_attributes *attributes, const int32_t *maximu
  * must be another object. */
 bool re_key(session *s, const char *old, const uint32_t *offset,
             const kmip_attributes *attributes, const char **new_id);
-/* Set Constraints; NULL clears them. */
-bool set_constraints(session *s, const char *step, const kmip_item *constraints);
-/* Set Constraints with none, so that the server does not keep those of a
- * check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
- * server refuses that, with an empty Constraints (2.1 Table 325 has the
- * field REQUIRED). A failure the attempt had before is the one that counts. */
-bool clear_constraints(session *s);
-/* Set Defaults; NULL returns the server to its own. */
-bool set_defaults(session *s, const char *step, const kmip_item *defaults);
+/* What a check that changes the settings of the whole server needs: nobody runs
+ * it by accident where there are other clients. */
+extern const char *const OF_THE_SERVER[];
+/* Runs `body`, which changes a setting of the whole server, and leaves the
+ * server with the one it had, whatever happened in between. */
+bool keeping(session *s, setting what, check_body *body, const void *argument);
+/* Set Constraints and Set Defaults, inside keeping(). */
+bool set_constraints(session *s, const kmip_item *constraints);
+bool set_defaults(session *s, const kmip_item *defaults);
 /* Defaults Information with a Cryptographic Length of 256 for symmetric
  * keys. Kept by the session. */
 kmip_item *length_defaults(session *s);

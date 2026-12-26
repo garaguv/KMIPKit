@@ -1262,7 +1262,7 @@ static void signatures(session *s)
         {"JWS: EdDSA (Ed25519)", "EdDSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 256, 0},
     };
     for (size_t i = 0; i < COUNT(JWS); i++) {
-        check(s, AREA_SIGNATURE, JWS[i].row, "a pair the server generates",
+        check(s, AREA_TOKENS, JWS[i].row, "a pair the server generates",
               "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
               "gives); verify with OpenSSL the signature as JWS writes it",
               sign_token, &JWS[i]);

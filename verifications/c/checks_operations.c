@@ -2932,28 +2932,114 @@ static bool delegated_login(session *s, const void *argument)
     return GO(s, "Delegated Login", kmip_delegated_login, &request, &answer);
 }
 
-bool set_constraints(session *s, const char *step, const kmip_item *constraints)
+const char *const OF_THE_SERVER[] = {"--server-settings", NULL};
+
+/* The setting as the server has it now. It is read the standard way, always:
+ * the flexible one reads an answer without what it does not understand, and
+ * that would be put back without it. False, with why and the text of the
+ * error, if it cannot be read. */
+static bool read_now(session *s, setting what, const kmip_item **had, outcome *why,
+                     const char **message)
+{
+    void *client = NULL;
+    char *problem = NULL;
+    const char *step = keep_format(s, "read the %s", SETTING_NAMES[what]);
+    if (!connection_open(s->config.transport, s->config.version, WAY_STANDARD, NULL, &client,
+                         &problem, NULL)) {
+        *message = keep_text(s, problem != NULL ? problem : "no details");
+        free(problem);
+        *why = classify(step, &(failure){.status = KMIP_STATUS_CONNECTION, .message = *message});
+        return false;
+    }
+    kmip_item *read = NULL;
+    kmip_error *error = NULL;
+    bool whole = true;
+    kmip_status status = read_setting(client, what, &read, &whole, &error);
+    connection_close(client);
+    *had = read != NULL ? keep_item(s, read) : NULL;
+    if (status == KMIP_STATUS_OK && whole) {
+        return true;
+    }
+    *message = keep_text(s, whole ? error_message(status, error) : NOT_WHOLE);
+    *why = whole ? classify(step, &(failure){status, *message, kmip_error_detail(error),
+                                             kmip_error_result_reason(error),
+                                             kmip_error_result_message(error),
+                                             kmip_error_is_not_in_version(error)})
+                 : unreadable(step, NOT_WHOLE);
+    kmip_error_free(error);
+    return false;
+}
+
+/* Puts the setting back on a connection of its own, since the one of the check
+ * may be what failed. NULL, or why not. */
+static const char *put_back(session *s, setting what, way w, const kmip_item *had)
+{
+    void *client = NULL;
+    char *problem = NULL;
+    if (!connection_open(s->config.transport, s->config.version, w, NULL, &client, &problem,
+                         NULL)) {
+        const char *why = keep_text(s, problem != NULL ? problem : "no details");
+        free(problem);
+        return why;
+    }
+    kmip_error *error = NULL;
+    kmip_status status = write_setting(client, what, had, &error);
+    connection_close(client);
+    const char *why = status == KMIP_STATUS_OK ? NULL : keep_text(s, error_message(status, error));
+    kmip_error_free(error);
+    return why;
+}
+
+bool keeping(session *s, setting what, check_body *body, const void *argument)
+{
+    const char *name = SETTING_NAMES[what];
+    const kmip_item *had = NULL;
+    outcome unread;
+    const char *message = NULL;
+    /* What cannot be read cannot be put back, and then nothing is changed. */
+    if (!read_now(s, what, &had, &unread, &message)) {
+        if (unread.kind == OUTCOME_NOT_IN_VERSION) {
+            set_failure(s, unread);
+            return false;
+        }
+        const char *why = keep_format(
+            s, "the %s of the server cannot be read, so they could not be put back (%s)", name,
+            unread.text);
+        drop_aside(unread);
+        return fail_not_run(s, why);
+    }
+    bool worked = body(s, argument);
+    bool kept = false;
+    const char *left = NULL;
+    /* The second time, in case the server takes only that. */
+    static const way WAYS[] = {WAY_STANDARD, WAY_FLEXIBLE};
+    for (size_t i = 0; i < 2 && !kept; i++) {
+        left = put_back(s, what, WAYS[i], had);
+        const kmip_item *now = NULL;
+        if (read_now(s, what, &now, &unread, &message)) {
+            kept = item_equal(now, had);
+        } else {
+            drop_aside(unread);
+            left = left != NULL ? left : message;
+        }
+    }
+    if (kept) {
+        return worked;
+    }
+    left = left != NULL ? left : "the server says others";
+    /* Said even if the body failed: somebody has to look at the server. */
+    strings_add(&s->left_behind,
+                keep_format(s, "the %s of before, not put back (%s)", name, left));
+    /* The failure of the body, if there is one, is the one that counts. */
+    return fail_wrong(s, "the %s of before were not put back: %s", name, left);
+}
+
+bool set_constraints(session *s, const kmip_item *constraints)
 {
     kmip_set_constraints_request request = KMIP_SET_CONSTRAINTS_REQUEST_INIT;
     request.constraints = constraints;
     kmip_set_constraints_response answer = KMIP_SET_CONSTRAINTS_RESPONSE_INIT;
-    return GO(s, step, kmip_set_constraints, &request, &answer);
-}
-
-bool clear_constraints(session *s)
-{
-    outcome earlier = set_aside(s);
-    bool cleared = set_constraints(s, "Set Constraints (none)", NULL);
-    if (!cleared) {
-        forgive(s);
-        cleared = set_constraints(s, "Set Constraints (empty)",
-                                  keep_item(s, kmip_item_structure(KMIP_TAG_CONSTRAINTS)));
-    }
-    if (earlier.kind != OUTCOME_PASS) {
-        forgive(s);
-        fail_again(s, earlier);
-    }
-    return cleared;
+    return GO(s, "Set Constraints", kmip_set_constraints, &request, &answer);
 }
 
 /* Get Constraints. */
@@ -2968,13 +3054,19 @@ static bool get_constraints(session *s, const kmip_item **constraints)
     return true;
 }
 
-/* Whether a server with these Constraints has none. */
-static bool no_constraints(const kmip_item *constraints)
+/* A change of the settings of the server, and what it says of it then. */
+typedef struct set_and_get {
+    const kmip_item *given;
+    const kmip_item **got;
+} set_and_get;
+
+static bool set_and_read_constraints(session *s, const void *argument)
 {
-    return constraints == NULL || kmip_item_count(constraints) == 0;
+    const set_and_get *of = argument;
+    return set_constraints(s, of->given) && get_constraints(s, of->got);
 }
 
-static bool set_constraints_and_clear(session *s, const void *argument)
+static bool set_and_get_constraints(session *s, const void *argument)
 {
     (void)argument;
     static const uint32_t object_types[] = {
@@ -2993,27 +3085,11 @@ static bool set_constraints_and_clear(session *s, const void *argument)
     kmip_item *constraints = keep_item(s, kmip_item_structure(KMIP_TAG_CONSTRAINTS));
     kmip_item_add(constraints, constraint);
 
-    if (!set_constraints(s, "Set Constraints", constraints)) {
-        return false;
-    }
     const kmip_item *set = NULL;
-    bool got = get_constraints(s, &set);
-    /* Whatever happened, the server must not keep the constraints. */
-    bool cleared = clear_constraints(s);
-    if (!got || !cleared) {
-        /* The first of the two failures is the one the session recorded. */
-        return false;
-    }
-    if (!ensure(s, item_equal(set, constraints), "Get Constraints returned %s",
-                maybe_line(s, set))) {
-        return false;
-    }
-    const kmip_item *none = NULL;
-    if (!get_constraints(s, &none)) {
-        return false;
-    }
-    return ensure(s, no_constraints(none), "after clearing, Get Constraints returned %s",
-                  maybe_line(s, none));
+    return keeping(s, SETTING_CONSTRAINTS, set_and_read_constraints,
+                   &(set_and_get){constraints, &set}) &&
+           ensure(s, item_equal(set, constraints), "Get Constraints returned %s",
+                  maybe_line(s, set));
 }
 
 static bool get_no_constraints(session *s, const void *argument)
@@ -3031,12 +3107,12 @@ static bool get_no_constraints(session *s, const void *argument)
     return true;
 }
 
-bool set_defaults(session *s, const char *step, const kmip_item *defaults)
+bool set_defaults(session *s, const kmip_item *defaults)
 {
     kmip_set_defaults_request request = KMIP_SET_DEFAULTS_REQUEST_INIT;
     request.defaults_information = defaults;
     kmip_set_defaults_response answer = KMIP_SET_DEFAULTS_RESPONSE_INIT;
-    return GO(s, step, kmip_set_defaults, &request, &answer);
+    return GO(s, "Set Defaults", kmip_set_defaults, &request, &answer);
 }
 
 kmip_item *length_defaults(session *s)
@@ -3052,11 +3128,15 @@ kmip_item *length_defaults(session *s)
     return defaults;
 }
 
-static bool set_default_length(session *s, const void *argument)
+static bool set_the_length(session *s, const void *argument)
 {
     (void)argument;
-    return set_defaults(s, "Set Defaults", length_defaults(s)) &&
-           set_defaults(s, "Set Defaults (none)", NULL);
+    return set_defaults(s, length_defaults(s));
+}
+
+static bool set_default_length(session *s, const void *argument)
+{
+    return keeping(s, SETTING_DEFAULTS, set_the_length, argument);
 }
 
 static void sessions(session *s)
@@ -3073,18 +3153,19 @@ static void sessions(session *s)
     check(s, OP, "Delegated Login", "rights over one operation",
           "Delegated Login (Rights: Operations [Get])", delegated_login, NULL);
 
-    check(s, OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-          "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set "
-          "Constraints (none, or else empty); "
-          "Get Constraints",
-          set_constraints_and_clear, NULL);
+    check_if(s, OP, "Set Constraints",
+             "a constraint every object of this suite satisfies, then those of before",
+             "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get "
+             "Constraints; Set Constraints (those of before, none or else empty); Get Constraints",
+             OF_THE_SERVER, set_and_get_constraints, NULL);
     check(s, OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
           get_no_constraints, NULL);
 
-    check(s, OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-          "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "
-          "(none)",
-          set_default_length, NULL);
+    check_if(s, OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+             "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+             "Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query "
+             "Defaults Information)",
+             OF_THE_SERVER, set_default_length, NULL);
 }
 
 /* ---- Operations the server is expected to refuse -------------------------------------- */
@@ -3279,26 +3360,6 @@ static bool interop_begin(session *s, const void *argument)
     return GO(s, "Interop", kmip_interop, &request, &answer);
 }
 
-static bool re_provision(session *s, const void *argument)
-{
-    (void)argument;
-    kmip_bytes der;
-    if (!local_ok(s, local_certificate_request(s, local_rsa(), "kmipkit-interop-client", &der))) {
-        return false;
-    }
-    kmip_item *certificate_request =
-        keep_item(s, kmip_item_structure(KMIP_TAG_CERTIFICATE_REQUEST));
-    kmip_item_add(certificate_request,
-                  kmip_item_enumeration(KMIP_TAG_CERTIFICATE_REQUEST_TYPE,
-                                        KMIP_CERTIFICATE_REQUEST_TYPE_PKCS_10));
-    kmip_item_add(certificate_request,
-                  kmip_item_bytes(KMIP_TAG_CERTIFICATE_REQUEST_VALUE, der.data, der.len));
-    kmip_re_provision_request request = KMIP_RE_PROVISION_REQUEST_INIT;
-    request.certificate_request = certificate_request;
-    kmip_re_provision_response answer = KMIP_RE_PROVISION_RESPONSE_INIT;
-    return GO(s, "Re-Provision", kmip_re_provision, &request, &answer);
-}
-
 static void unsupported(session *s)
 {
     check(s, OP, "Archive", "a key", "Create; Archive", archive, NULL);
@@ -3332,8 +3393,10 @@ static void unsupported(session *s)
     check(s, OP, "PKCS#11", "C_Initialize", "PKCS#11 (Function 1, C_Initialize)",
           pkcs11_initialize, NULL);
     check(s, OP, "Interop", "Begin", "Interop (Begin, an identifier)", interop_begin, NULL);
-    check(s, OP, "Re-Provision", "with a certificate request",
-          "Re-Provision (Certificate Request: PKCS#10)", re_provision, NULL);
+    /* Never sent, whatever the options: the server that does it makes invalid the
+     * credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same). */
+    not_run(s, OP, "Re-Provision", "never sent", "nothing",
+            "it would make the credential of this run invalid");
 }
 
 void checks_operations(session *s)
