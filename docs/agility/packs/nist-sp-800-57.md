@@ -56,7 +56,7 @@ one of them.
 | `say-the-length` | A new symmetric key names its length | None: as above | - |
 | `say-the-modulus` | A new RSA, DSA or DH pair names its length | None: as above | - |
 | `symmetric-algorithms` | AES and HMAC only; not 3DES | SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9 | Yes |
-| `key-pair-algorithms` | RSA, DSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only | SP 800-57 table 2; FIPS 203 to 205 | Yes |
+| `key-pair-algorithms` | RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA | SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205 | Yes |
 | `symmetric-112` | Refuses under 112 bits | SP 800-57 tables 2 and 4; SP 800-131A table 9 | Yes |
 | `symmetric-112-until-2030` | Reports 112 to 127 | SP 800-57 table 4 | Yes |
 | `modulus-2048` | Refuses under 2048 | SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5 | Yes |
@@ -74,11 +74,15 @@ one of them.
 | `mac-keys-only-mac` | A key that authenticates does nothing else | SP 800-57 section 5.2 | Yes |
 | `signing-keys-only-sign` | A key that signs does nothing else | SP 800-57 section 5.2 | Yes |
 
-**Not checked**, and said in the file: whether FIPS 186-5 (2023) still takes
-DSA for new signatures (Revision 5 of SP 800-57, older, has it); and which
-curves SP 800-186 approves, so a curve that passes for its size may not be a
-NIST one. X25519 and X448 are refused because SP 800-57 does not name them. Take
-DSA out of `key-pair-algorithms` if you do not use it.
+DSA is out although Revision 5 of SP 800-57 has it: [FIPS
+186-5](https://doi.org/10.6028/NIST.FIPS.186-5) (February 2023, section 4) no longer approves it
+to sign, only to verify what was signed before. The rule looks at keys that
+are registered too: to bring in an old DSA public key, put `DSA` back in its
+list.
+
+**Not checked**, and said in the file: which curves SP 800-186 approves, so a
+curve that passes for its size may not be a NIST one. X25519 and X448 are
+refused because SP 800-57 does not name them.
 
 An elliptic curve pair that names neither its length nor its curve passes: no rule
 can ask for one or the other.

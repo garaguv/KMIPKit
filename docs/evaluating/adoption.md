@@ -44,11 +44,9 @@ evidence, not a certificate.
   ([0008](../decisions/0008-tls-with-openssl.md)): the cipher suites the
   KMIP profiles require are not in rustls. A build with another TLS
   library does not exist.
-- **You need a FIPS-validated client stack with papers.** Built from
-  source, the library uses the OpenSSL of the system, and has not been
-  tested with its FIPS provider. The files of a release that carry their own
-  OpenSSL ([which](../releases.md#openssl-in-the-prebuilt-libraries)) have no
-  FIPS provider.
+- **You need a FIPS-validated client stack with papers.** KMIPKit has none: the
+  papers are those of the OpenSSL you run it with, and not every use of it is
+  an approved service. [FIPS 140](../fips.md) says what each package can use.
 - **Your key manager is not a KMIP server.** The key services of the large
   cloud providers have their own protocols and SDKs. KMIP is for servers
   that implement it: many HSMs and on-premises key managers.

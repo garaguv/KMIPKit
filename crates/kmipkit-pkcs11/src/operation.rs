@@ -597,7 +597,9 @@ fn valid_ec(public: &PKey<Public>, hashed: &[u8], signature: &[u8]) -> Result<bo
     let (r, s) = signature.split_at(signature.len() / 2);
     let signature =
         EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)?;
-    signature.verify(hashed, &*public.ec_key()?)
+    let mut context = PkeyCtx::new(public)?;
+    context.verify_init()?;
+    context.verify(hashed, &signature.to_der()?)
 }
 
 /// What goes before a hash in its DigestInfo: SEQUENCE { SEQUENCE { the hash,
@@ -641,5 +643,28 @@ mod tests {
         assert_eq!(both[28..32], [0, 1, 1, 1]);
         assert_eq!(both[60..], [0, 2, 2, 2]);
         assert_eq!(plain(&both, 64), None);
+    }
+
+    /// A hash longer than the curve is cut, and numbers that no signature has
+    /// are no error of the module's.
+    #[test]
+    fn a_signature_of_a_curve_that_is_not_one_is_not_valid() {
+        let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+        let private = openssl::ec::EcKey::generate(&group).unwrap();
+        let private = PKey::from_ec_key(private).unwrap();
+        let public = PKey::public_key_from_der(&private.public_key_to_der().unwrap()).unwrap();
+        for hashed in [[7; 32].to_vec(), [7; 64].to_vec()] {
+            let mut context = PkeyCtx::new(&private).unwrap();
+            context.sign_init().unwrap();
+            let mut signature = Vec::new();
+            context.sign_to_vec(&hashed, &mut signature).unwrap();
+            let good = plain(&signature, 64).unwrap();
+            assert!(valid_ec(&public, &hashed, &good).unwrap());
+            for half in [[0; 32], [0xff; 32]] {
+                for wrong in [[&half, &good[32..]].concat(), [&good[..32], &half].concat()] {
+                    assert!(!valid_ec(&public, &hashed, &wrong).unwrap_or(false));
+                }
+            }
+        }
     }
 }

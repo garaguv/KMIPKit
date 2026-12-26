@@ -161,6 +161,7 @@ error: KMIPKit: a setting cannot be used: the private key cannot be read as PEM
 | `the private key is not the one of the certificate` | The two files of `identity_files` are not a pair. |
 | `the private key is encrypted and no passphrase was given for it` | The PEM key is encrypted: give its passphrase with `TlsConfig::key_passphrase` ([Connecting](connecting.md#client-certificates-mutual-tls)). Nothing is asked on the terminal. |
 | `cannot decrypt the private key with the passphrase` | The passphrase is not the key's, or the key file is not the one meant. |
+| `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...` | With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](../fips.md#keys-and-archives-that-cannot-be-read). |
 
 ## The host is refused
 

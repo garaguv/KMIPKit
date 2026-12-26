@@ -69,8 +69,8 @@ The wheel's OpenSSL is the one built into its library, fixed only by a new
 release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says
 which it is. A wheel cannot carry a library linked to the system's OpenSSL,
 as the jars and the NuGet packages do on Linux: the `manylinux` rules do not
-let it link `libssl`. To use the system's OpenSSL (its updates, its FIPS
-provider), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux
+let it link `libssl`. To use the system's OpenSSL (its updates, its
+configuration, [a FIPS provider](../fips.md)), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux
 archive of a C release or one built from source does: it comes before the
 wheel's ([how the library is found](#how-the-library-is-found)).
 
