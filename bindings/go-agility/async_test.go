@@ -136,6 +136,14 @@ func TestAContextThatEndsOverAPoolDoesNotLoseTheNewKey(t *testing.T) {
 	port := needServer(t).port
 	on := connect(t, port)
 	on.make("dek", "go-async-ctx")
+	t.Run("given", func(t *testing.T) { keepsTheNewKey(t, on, port, "go-async-ctx", false) })
+	on.make("dek", "go-async-view")
+	t.Run("of the pool", func(t *testing.T) { keepsTheNewKey(t, on, port, "go-async-view", true) })
+}
+
+// keepsTheNewKey ends the context of a task while the new key is made: the one
+// given, or that of the pool.
+func keepsTheNewKey(t *testing.T, on *connected, port uint16, name string, view bool) {
 	ctx, cancel := context.WithCancel(on.ctx)
 	defer cancel()
 	during := kmipkit.OperationReKey
@@ -145,19 +153,27 @@ func TestAContextThatEndsOverAPoolDoesNotLoseTheNewKey(t *testing.T) {
 			cancel()
 		}
 	})
-	rotated := must(on.guard.RotateAsync(ctx, pool, "dek", "go-async-ctx", nil))
-	if last != kmipkit.OperationReKey || len(rotated.Problems) == 0 || rotated.Created.UniqueIdentifier != on.key("go-async-ctx") {
+	with := func(ctx context.Context) (context.Context, *kmipkit.AsyncPool) {
+		if view {
+			return nil, pool.WithContext(ctx)
+		}
+		return ctx, pool
+	}
+	given, over := with(ctx)
+	rotated := must(on.guard.RotateAsync(given, over, "dek", name, nil))
+	if last != kmipkit.OperationReKey || len(rotated.Problems) == 0 || rotated.Created.UniqueIdentifier != on.key(name) {
 		t.Fatalf("after %v, rotated %+v", last, rotated)
 	}
 
 	ctx, cancel = context.WithCancel(on.ctx)
 	defer cancel()
 	during = kmipkit.OperationCreate
-	if made := must(on.guard.CreateKeyAsync(ctx, pool, "dek", "go-async-ctx-made")); made.UniqueIdentifier == "" {
+	given, over = with(ctx)
+	if made := must(on.guard.CreateKeyAsync(given, over, "dek", name+"-made")); made.UniqueIdentifier == "" {
 		t.Fatal("a key without an identifier")
 	}
 	// Before the Re-key the error is that of the context.
-	if _, err := on.guard.RotateAsync(ctx, pool, "dek", "go-async-ctx", nil); !errors.Is(err, context.Canceled) {
+	if _, err := on.guard.RotateAsync(given, over, "dek", name, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("with ctx done: %v", err)
 	}
 }

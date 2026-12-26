@@ -4,7 +4,9 @@
 mod common;
 mod keys;
 
-use keys::{Answers, Lost, active, connected, names, over, sent, set, turns};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use keys::{Answers, At, Lost, active, connected, names, over, sent, set, turns};
 use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::attributes::{
     Attribute, CryptographicParameters, Link, Name, RevocationReason,
@@ -55,6 +57,66 @@ recipes:
 {rules}"
     ))
     .unwrap()
+}
+
+/// The policies of `policy`, with the recipes `keep` and no other.
+fn only(keep: &[&str]) -> Policy {
+    let recipe = |name: &&str| {
+        let algorithm = if *name == "rsa" { "RSA" } else { "Ed25519" };
+        let length = if *name == "rsa" { 3072 } else { 256 };
+        format!(
+            "  {name}:
+    object_type: Key Pair
+    attributes: {{Cryptographic Algorithm: {algorithm}, Cryptographic Length: {length}}}
+    private_key_attributes: {{Cryptographic Usage Mask: [Sign]}}
+    public_key_attributes: {{Cryptographic Usage Mask: [Verify]}}
+"
+        )
+    };
+    let recipes: String = keep.iter().map(recipe).collect();
+    Policy::from_yaml(&format!("format: 1\nname: dual\nrecipes:\n{recipes}")).unwrap()
+}
+
+#[test]
+fn two_versions_of_the_policies_do_not_sign_together() {
+    // Each version has one of the two recipes: none of them says to sign so.
+    for turn in 0..4 {
+        let (_, shared, guard, _) = signed(Version::V2_1);
+        guard.set_policy(only(&["rsa"]));
+        let refreshed = guard.clone();
+        let change = move |_: &keys::fake::Shared, at: usize| {
+            if at == turn {
+                refreshed.set_policy(only(&["ed"]));
+            }
+        };
+        let mut client = over(&guard, At(shared.clone(), 0, change), Version::V2_1);
+        let error = guard.sign_dual(&mut client, &both(), DATA).unwrap_err();
+        assert!(error.to_string().contains("\"ed\""), "{turn}: {error}");
+        assert!(!sent(&shared).contains(&Operation::Sign), "{turn}");
+    }
+}
+
+#[test]
+fn two_signatures_end_under_the_policies_they_began_with() {
+    let mut refreshes = 0;
+    for turn in turns() {
+        let (_, shared, guard, _) = signed(Version::V2_1);
+        let (refreshed, done) = (guard.clone(), std::sync::Arc::new(AtomicBool::new(false)));
+        let now = std::sync::Arc::clone(&done);
+        let change = move |_: &keys::fake::Shared, at: usize| {
+            if at == turn {
+                now.store(true, Ordering::Relaxed);
+                refreshed.set_policy(only(&["ed"]));
+            }
+        };
+        let mut client = over(&guard, At(shared.clone(), 0, change), Version::V2_1);
+        guard.sign_dual(&mut client, &both(), DATA).unwrap();
+        if !done.load(Ordering::Relaxed) {
+            break;
+        }
+        refreshes += 1;
+    }
+    assert!(refreshes > 2, "{refreshes}");
 }
 
 /// Two signatures, of the keys `one` (RSA) and `other` (Ed25519).

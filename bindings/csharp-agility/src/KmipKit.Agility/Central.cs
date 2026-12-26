@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace KmipKit.Agility;
@@ -211,6 +212,19 @@ public sealed unsafe class CentralServer : NativeObject
     {
         AgilityException.Check(AgilityNative.kmip_agility_central_refresh(Handle, out nint names, out nint error), error);
         return AgilityNative.Strings(names);
+    }
+
+    /// <summary>
+    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public IReadOnlyList<PublishedPolicy> Policies()
+    {
+        AgilityNative.RequireFrom130("kmip_agility_central_policies");
+        AgilityException.Check(
+            AgilityNative.kmip_agility_central_policies(Handle, out nint names, out nint identifiers, out nint error), error);
+        IReadOnlyList<string> named = AgilityNative.Strings(names);
+        IReadOnlyList<string> versions = AgilityNative.Strings(identifiers);
+        return named.Select((name, index) => new PublishedPolicy(name, versions[index])).ToList();
     }
 
     /// <summary>

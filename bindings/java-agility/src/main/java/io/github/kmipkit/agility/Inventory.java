@@ -88,7 +88,7 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
         int size = (int) Native.count(pageSize, "pageSize");
         int version = sender.version();
         return Steps.start(sender, false, (arena, out) -> Native.check(arena, error ->
-            (int) Native.INVENTORY_START.invokeExact(size, version, out, error))).thenApply(done -> of(done.jsonText()));
+            (int) Native.INVENTORY_START.invokeExact(size, version, out, error))).then(done -> of(done.jsonText()));
     }
 
     /** The inventory the library's JSON says. */

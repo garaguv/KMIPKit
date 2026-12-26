@@ -1187,6 +1187,13 @@ typedef struct kmip_agility_step {
 void kmip_agility_step_free(kmip_agility_step *step);
 
 /**
+ * What the `unique_identifier` of a request is, as the `kind` of a kmip_id:
+ * KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 wrote it so. From
+ * 1.3.0 on.
+ */
+uint32_t kmip_agility_step_identifier_kind(const kmip_agility_step *step);
+
+/**
  * A task under way. The procedure and its checks are this library's; the
  * requests are sent by the caller with its client, which this library
  * cannot use (decision 0039): kmip_agility_run does it. One thread at a
@@ -1340,7 +1347,7 @@ static inline kmip_status kmip_agility_send_(
     size_t known = (parameters != NULL) +
                    (size_t)(bytes.data != NULL || data.kind == KMIP_DATA_OUTPUT_OF);
 
-    kmip_id id = {step->unique_identifier, KMIP_ID_TEXT, 0};
+    kmip_id id = {step->unique_identifier, kmip_agility_step_identifier_kind(step), 0};
     const uint32_t *offset = step->has_offset ? &step->offset : NULL;
     /* How many items the request has, where it is not any number. */
     const size_t listed = kmip_item_count(items);
@@ -2735,6 +2742,18 @@ uint16_t kmip_agility_central_port(const kmip_agility_central *central);
 kmip_status kmip_agility_central_refresh(
     const kmip_agility_central *central,
     kmip_agility_strings **names,
+    kmip_agility_error **error);
+
+/**
+ * The policies it gives, those that say `deprecated: true` too: `names`
+ * receives their names, in order, and `identifiers`, in the same places, the
+ * Unique Identifier of the version of each. Each is for the caller to free with
+ * kmip_agility_strings_free. From 1.3.0 on.
+ */
+kmip_status kmip_agility_central_policies(
+    const kmip_agility_central *central,
+    kmip_agility_strings **names,
+    kmip_agility_strings **identifiers,
     kmip_agility_error **error);
 
 /**

@@ -61,11 +61,14 @@ internal sealed class TestServer
     }
 
     /// <summary>The port of a new one, which issues certificates and has some: "web" ends in 10 days.</summary>
-    internal int Certificates()
+    internal int Certificates() => Another("certificates");
+
+    /// <summary>The port of a new one of <paramref name="kind"/>.</summary>
+    internal int Another(string kind)
     {
-        _process.StandardInput.WriteLine("certificates");
+        _process.StandardInput.WriteLine(kind);
         _process.StandardInput.Flush();
-        return Read("certificates");
+        return Read(kind);
     }
 
     internal int Port { get; }

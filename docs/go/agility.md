@@ -105,8 +105,10 @@ since nothing else will. `Close` may be called
 from any goroutine, and waits for the calls in progress on the same value;
 from inside its own listener it is an `*Error` of `StatusInvalidArgument`,
 and closes nothing. A copy of one of these structs, which `go vet` reports, is
-the same object. A closed guard refuses every request. A guard of a
-store keeps the store alive, so that it keeps following it.
+the same object. A closed guard refuses every request; its `Mode` and its
+`Tag`, and the `Address` and the `Port` of a closed central server, are those
+it had. A guard of a store keeps the store alive, so that it keeps following
+it.
 
 What C cannot be given is an `*Error` of `StatusInvalidArgument`, before
 anything is called: a text with a zero byte (C would cut it short there),
@@ -358,10 +360,12 @@ request.
 | `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualAsync`, `guard.VerifyDualAsync` |
 | `guard.Inventory`, [`agility.ReadInventory`](#what-is-in-the-kms-without-policies) | `guard.InventoryAsync`, `agility.ReadInventoryAsync` |
 | [`agility.Certificates`, `agility.RenewCertificate`](#certificates-that-expire-and-their-renewal) | `agility.CertificatesAsync`, `agility.RenewCertificateAsync` |
+| [`policy.Check`](#whether-a-kms-can-make-the-keys) | `policy.CheckAsync` |
 
-With both, `ctx` is looked at before each request: the one under way is waited
-for, within the [timeouts](settings.md#timeouts-and-retries) of the pool, because its
-answer may be the identifier of a new key.
+With both, `ctx`, or that of `WithContext` if it is `nil`, is looked at before
+each request: the one under way is waited for, within the
+[timeouts](settings.md#timeouts-and-retries) of the pool, because its answer
+may be the identifier of a new key.
 
 ```go
 func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (string, error) {
@@ -481,7 +485,7 @@ What each does, and what to be careful with, in every language:
 |---|---|
 | `guard.Migrate(ctx, client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `*Rotated`, as a rotation, or nil without an error if there was nothing to do. The new key is named with `MigratingSuffix` until it gets the name. |
 | `guard.Reencrypt(ctx, client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `*Encrypted`, or nil without an error if that key had encrypted it already. |
-| `guard.SignDual(ctx, client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). A nil `data` is signed as no bytes; nil `Data` in an `Encrypted` is an error. |
+| `guard.SignDual(ctx, client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). A nil `data` is signed as no bytes, so look first at the error of what gave it; nil `Data` in an `Encrypted` is an error. |
 | `guard.VerifyDual(ctx, client, data, signatures, options)` | No error if the two are what was asked for, and only then, with what each is: two `SignatureCheck`. With an error, both it returns are `SignatureUnknown`. |
 | `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IVCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `*Item`). `EncryptedOf(answer)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
 | `SignWith` | A `Recipe`, a `Name`, and `CryptographicParameters` if needed. |
@@ -1213,7 +1217,9 @@ the certificate and the authorities (below), and `Address`, `Every`,
 `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`; it fails
 if the folder or `clients.yaml` cannot be published. The server has
 `Address()`, `Port()`, `Refresh()` (the names of the policies with a new
-version) and `Status()` (the JSON of its `status.json`). `Validate`,
+version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the
+`UniqueIdentifier` of its version; from 1.3.0 on) and `Status()` (the JSON of its
+`status.json`). `Validate`,
 `Deprecate` and `Restore` are its commands.
 
 `central.Clients()` gives what it knows of each connection, those open and the last
@@ -1490,7 +1496,8 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.Check(ctx, client)` | Checks the server of `client`. Returns a `*KMSReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own error; if its answer cannot be read, an `*Error`. |
-| `policy.CheckAnswer(answer, version)` | The same report from the answer to a *Query* of `agility.CheckAsks()` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `SendRaw` gives it, and `version` the version of KMIP it was asked over. An `*Error` if it cannot be read. From 1.2.0 on. |
+| `policy.CheckAsync(ctx, pool)` | The same over an `AsyncPool`. |
+| `policy.CheckAnswer(answer, version)` | The same report from the answer to a *Query* of `agility.CheckAsks()` that the program sent itself: nothing is sent. `answer` is its payload, as `SendRaw` gives it, and `version` the version of KMIP it was asked over. An `*Error` if it cannot be read. From 1.2.0 on. |
 | `store.CheckWith(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The same name again replaces it. The store connects for each check. A program that registers none answers that it has none. |
 | `central.Check(policy, cn, atMost)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `atMost` (an hour at most; 0 does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `StatusInvalidPolicy` if the text `policy` is not valid. |
 | `CheckWithServer(state, policy, cn, atMost)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do) does. `StatusFailed`, and why, if the policy is not valid or no server answers. |

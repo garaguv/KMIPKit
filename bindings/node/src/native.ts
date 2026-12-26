@@ -45,6 +45,8 @@ interface Addon {
   start(index: number, address: Pointer, given: readonly unknown[], call: number): Promise<unknown>;
   hold(): void;
   drop(): void;
+  slot(free: Pointer): Pointer;
+  unslot(slot: Pointer): void;
   callbacks(): [string, Pointer][];
   callback(id: number, refuse: Pointer | null): Pointer;
   release(user: Pointer): void;

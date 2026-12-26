@@ -191,6 +191,10 @@ impl Guard {
     /// have to be what their recipes say, and of different kinds (algorithm
     /// or length): two signatures of one kind are as weak as one.
     ///
+    /// Both are looked at by the policies in force when it is called: a
+    /// refresh meanwhile changes nothing of it but what the hook of the
+    /// client says of each *Sign*.
+    ///
     /// If either fails, it fails: one signature alone is not given. If the
     /// guard [enforces](Mode::Enforce), nothing is signed when the rules would
     /// not take a signature made so, or cannot tell: with a rule on the hash,
@@ -222,8 +226,9 @@ impl Guard {
         keys: &[SignWith; 2],
         data: &[u8],
     ) -> Result<[KeySignature; 2], KeyError> {
-        let one = self.signer(client, &keys[0]).await?;
-        let other = self.signer(client, &keys[1]).await?;
+        let policies = self.as_it_is();
+        let one = policies.signer(client, &keys[0]).await?;
+        let other = policies.signer(client, &keys[1]).await?;
         if !differ(one.2, other.2) {
             return Err(KeyError::Client(Error::Refused(format!(
                 "{} and {} are keys of one kind, or the same key: two signatures of them are worth one",

@@ -21,6 +21,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `InventoryCertificate` says `signature_algorithm`, `key_algorithm` and `key_length`.
 - `ClientReport::to_json` writes what a central server knows of a connection, as the C
   library gives it.
+- `Policy::check_async` is `Policy::check` with the asynchronous client (feature `tokio`).
+- `Step::reference` says whether the identifier of a step is a *Reference* of KMIP 3.0.
 
 ### Fixed
 
@@ -44,6 +46,16 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `KeyError::NotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate::error`:
   it was taken for one the server does not say.
+- Two signatures of the same data are decided by one version of the policies, that in force when
+  it is asked for. A refresh between the look at one key and at the other could let sign a pair
+  that no version of the policies has. A re-encryption, the same.
+- A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
+  valid. C and the languages over it read another name, U+FFFD in its place, which could be that
+  of another recipe.
+- A listener of findings that panics is logged at `error`, as `a listener of findings failed;
+  the request goes on`, and that is what the request does: the panic went on to the program that
+  sent it. One of changes was logged already, and now is as `a listener of changes failed; the
+  store goes on`.
 
 ## [1.2.0] - 2026-12-24
 

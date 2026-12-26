@@ -310,6 +310,7 @@ same. The hook of the pool sees each request.
 | `guard.signDual`, `guard.verifyDual` | `guard.signDualAsync`, `guard.verifyDualAsync` |
 | `guard.inventory`, [`Inventory.read`](#what-is-in-the-kms-without-policies) | `guard.inventoryAsync`, `Inventory.readAsync` |
 | [`Certificates.list`, `Certificates.renew`](#certificates-that-expire-and-their-renewal) | `Certificates.listAsync`, `Certificates.renewAsync` |
+| [`policy.check`](#whether-a-kms-can-make-the-keys) | `policy.checkAsync` |
 
 ```java
 guard.rotateAsync(pool, "orders-dek", "orders", null).thenAccept(rotated ->
@@ -317,10 +318,12 @@ guard.rotateAsync(pool, "orders-dek", "orders", null).thenAccept(rotated ->
 ```
 
 What follows runs on the thread of the pool, which must not wait there.
-Cancelling the future, or an `orTimeout` on it, does not stop the task: it goes
-on to its end, and what it did is lost to the program, the identifier of the
-new key too. To give up waiting, do it on a `copy()` of the future and keep the
-first.
+To cancel the future stops the task before its next request: the one under way is
+waited for, because its answer may name a new key. The future then fails with a
+`CancellationException`; if there is a new key, it gives the result instead, with
+what was not done in its `problems()`. So `cancel` returns `false` until the task
+has ended. An `orTimeout` does not stop the task and loses its result: to give up
+waiting, do it on a `copy()` of the future and keep the first.
 
 ## Certificates that expire, and their renewal
 
@@ -1020,8 +1023,9 @@ version. `CentralServer.builder(folder, certificate, key, caFile)` sets
 `address`, `every`, `pingEvery`, `signedBy`, `clients`, `state`,
 `handshakes`, `handshakeTimeout` and `maxConnections`; `start()` fails if
 the folder or `clients.yaml` cannot be published. It has `address()`,
-`port()`, `refresh()` (the names of the policies with a new version) and
-`status()` (the JSON of its `status.json`). `Admin.validate`,
+`port()`, `refresh()` (the names of the policies with a new version),
+`policies()` (a `PublishedPolicy` for each it gives, its `name()` and the
+`uniqueIdentifier()` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands, and need no server:
 `Admin.validate(folder, clients, keys, state)` gives a line for each mistake
 of the folder, none if it can be published (`clients` and `state` may be
@@ -1224,7 +1228,8 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.check(client)` | Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own exception; if its answer cannot be read, `AgilityException`. |
-| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityException` if it cannot be read. From 1.3.0 on. |
+| `policy.checkAsync(pool)` | The same over an `AsyncPool`, as a `CompletableFuture`. From 1.4.0 on. |
+| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityException` if it cannot be read. From 1.3.0 on. |
 | `store.checkWith(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The same name again replaces it. The store connects for each check. A program that registers none answers that it has none. |
 | `central.check(policy, cn, wait)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `INVALID_POLICY` if the text `policy` is not valid. |
 | `Admin.checkWithServer(state, policy, cn, wait)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do) does. `FAILED`, and why, if the policy is not valid or no server answers. |

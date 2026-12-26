@@ -15,7 +15,17 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
-from kmipkit import Attributes, Batch, Client, DataSource, Item, KmipError, Request, Response
+from kmipkit import (
+    Attributes,
+    Batch,
+    Client,
+    DataSource,
+    Id,
+    Item,
+    KmipError,
+    Request,
+    Response,
+)
 from kmipkit.aio import AsyncPool
 from kmipkit.batch import BatchResults
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag, Version
@@ -622,7 +632,15 @@ def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:
 def _request(step: _ffi.Step) -> Request[Any]:
     """The request of `step`, typed. A field this package does not know is an
     error: without it the request would ask for something else."""
-    operation, key = step.operation, _text(step.unique_identifier)
+    operation, named = step.operation, _text(step.unique_identifier)
+    key: str | Id | None = named
+    # An older library does not say it. 1 is KMIP_ID_REFERENCE.
+    if (
+        named is not None
+        and hasattr(lib(), "kmip_agility_step_identifier_kind")
+        and lib().kmip_agility_step_identifier_kind(byref(step)) == 1
+    ):
+        key = Id.reference(named)
     offset = step.offset if step.has_offset else None
     items = list(read_item(step.items, step.items_len))
     fields = {field.tag: field for field in read_item(step.fields, step.fields_len)}

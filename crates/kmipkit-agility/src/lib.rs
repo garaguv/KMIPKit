@@ -98,6 +98,7 @@ mod store;
 mod tag;
 mod yaml;
 
+use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, RwLock};
 
 use kmipkit::client::Verdict;
@@ -231,6 +232,7 @@ pub struct Created {
 
 type Listener = Arc<dyn Fn(&Finding) + Send + Sync>;
 
+#[derive(Clone)]
 struct State {
     /// The policies in force, as one ([`policy::combine`]).
     policy: Arc<Policy>,
@@ -323,7 +325,8 @@ impl Guard {
     /// log line ([`LOG_TARGET`]). It is called on the thread that sends the
     /// request, before it is sent: it must be quick. A call's `preview` and
     /// `validate` ask the hook too, so what they would send is reported
-    /// although nothing is sent.
+    /// although nothing is sent. A listener that panics is logged at `error`,
+    /// and the request goes on.
     pub fn on_finding(&self, listener: impl Fn(&Finding) + Send + Sync + 'static) {
         self.write().listener = Some(Arc::new(listener));
     }
@@ -365,6 +368,14 @@ impl Guard {
     /// Refuses every request, for `why`, until a policy is set.
     pub(crate) fn set_unavailable(&self, why: String) {
         self.write().unavailable = Some(why);
+    }
+
+    /// This guard as it is now, which a refresh does not change: what is
+    /// decided in several requests is decided by the same policies.
+    pub(crate) fn as_it_is(&self) -> Guard {
+        Guard {
+            state: Arc::new(RwLock::new(self.read().clone())),
+        }
     }
 
     /// Stops refusing for want of a policy, with the one it has.
@@ -691,11 +702,14 @@ fn attribute(item: &Ttlv, version: Version) -> Result<Attribute, Error> {
         .map_err(Error::InvalidRequest)
 }
 
-/// Logs `finding`, and tells `listener`.
+/// Logs `finding`, and tells `listener`: a panic in it does not decide the
+/// request.
 fn report(finding: &Finding, listener: Option<&Listener>) {
     log_finding(finding);
-    if let Some(listener) = listener {
-        listener(finding);
+    if let Some(listener) = listener
+        && std::panic::catch_unwind(AssertUnwindSafe(|| listener(finding))).is_err()
+    {
+        log::error!(target: LOG_TARGET, "a listener of findings failed; the request goes on");
     }
 }
 

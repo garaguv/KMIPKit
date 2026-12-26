@@ -11,6 +11,7 @@
 #ifdef __ELF__
 // Linked if the library has it, the static one too; null if it does not.
 #pragma weak kmip_agility_inventory_export
+#pragma weak kmip_agility_step_identifier_kind
 #endif
 
 namespace kmipkit::agility::detail {
@@ -46,6 +47,18 @@ inline InventoryExport inventory_export() noexcept {
     }
 #endif
     return reinterpret_cast<InventoryExport>(find("kmip_agility_inventory_export"));
+}
+
+/// Whether the identifier of a step is a reference: in the same way, no if the library is older than
+/// 1.3.0, which does not say it.
+inline bool is_reference(const kmip_agility_step& step) noexcept {
+    using Kind = decltype(&::kmip_agility_step_identifier_kind);
+#ifdef __ELF__
+    static const Kind kind = &::kmip_agility_step_identifier_kind;
+#else
+    static const Kind kind = reinterpret_cast<Kind>(find("kmip_agility_step_identifier_kind"));
+#endif
+    return kind != nullptr && kind(&step) == KMIP_ID_REFERENCE;
 }
 
 /// Whether the library is older than 1.1.0. One linked statically, which cannot be looked into, is
