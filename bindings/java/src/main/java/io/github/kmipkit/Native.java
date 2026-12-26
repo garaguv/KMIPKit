@@ -5246,7 +5246,8 @@ final class Native {
      *
      * The signature is checked here with the public key before it is given. One
      * that is not right fails with {@code KMIP_STATUS_INVALID_RESPONSE}: the private key
-     * is of another pair, or the server signs in another way.
+     * is of another pair, or the server signs in another way. One that OpenSSL
+     * cannot check fails with {@code KMIP_STATUS_CONFIGURATION}.
      */
     static int kmip_signing_key_sign(MemorySegment key, MemorySegment client, int hashingAlgorithm, int paddingMethod, boolean digested, MemorySegment data, long dataLen, MemorySegment signature, MemorySegment error) {
         try {

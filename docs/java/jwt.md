@@ -65,7 +65,7 @@ A `KmipException`, of these [kinds](errors.md) besides those of any request:
 
 | `kind()` | What happened |
 |---|---|
-| `CONFIGURATION` | From `read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `CONFIGURATION` | From `read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `sign`: OpenSSL could not check the signature here, and it is not given |
 | `INVALID_RESPONSE` | From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way |
 
 ## The whole of it

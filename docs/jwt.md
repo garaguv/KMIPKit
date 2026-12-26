@@ -176,7 +176,8 @@ verified.
   public key it has already read. It costs no call. What fails: a private
   key that is not of that public key (a mistake in the settings), or a server
   that hashed twice or used another salt. The program gets an error, and not a
-  token that everybody else refuses.
+  token that everybody else refuses. If OpenSSL cannot check it here, the error
+  says so (`Configuration`), and there is no token either.
 
 > INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA
 > PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm*

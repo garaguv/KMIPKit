@@ -51,6 +51,9 @@ says so, and the heading of the release gives the new number.
   taken for an *Active* one.
 - The hint of a refused connection says that HTTPS may be on another port, not that it
   usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so
+  (`KMIP_STATUS_CONFIGURATION`), and not that the server's signature is wrong. The signature is not
+  given, as before.
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS

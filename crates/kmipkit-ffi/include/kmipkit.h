@@ -5789,7 +5789,8 @@ const uint8_t *kmip_signing_key_public_key(const kmip_signing_key *key, size_t *
  *
  * The signature is checked here with the public key before it is given. One
  * that is not right fails with `KMIP_STATUS_INVALID_RESPONSE`: the private key
- * is of another pair, or the server signs in another way.
+ * is of another pair, or the server signs in another way. One that OpenSSL
+ * cannot check fails with `KMIP_STATUS_CONFIGURATION`.
  */
 kmip_status kmip_signing_key_sign(
     const kmip_signing_key *key,
