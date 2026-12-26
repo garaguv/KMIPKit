@@ -2048,15 +2048,6 @@ public static class Operations
         }
     }
 
-    private static void ReProvision(Session s)
-    {
-        byte[] der = Local.CertificateRequest(Local.Rsa(), "kmipkit-interop-client");
-        Item certificateRequest = Item.Structure(Tag.CertificateRequest,
-            Item.Enumeration(Tag.CertificateRequestType, CertificateRequestType.Pkcs10),
-            Item.Bytes(Tag.CertificateRequestValue, der));
-        s.Go("Re-Provision", new ReProvisionRequest().WithCertificateRequest(certificateRequest));
-    }
-
     private static void UnknownValue(Session s, Action asking)
     {
         try
@@ -2118,7 +2109,8 @@ public static class Operations
             x => x.Go("PKCS#11", new Pkcs11Request().WithFunction(Pkcs11Function.CInitialize).WithInputParameters([1])));
         s.Check(Op, "Interop", "Begin", "Interop (Begin, an identifier)", x => x.Go("Interop",
             new InteropRequest().WithInteropFunction(InteropFunction.Begin).WithInteropIdentifier("kmipkit-interop")));
-        s.Check(Op, "Re-Provision", "with a certificate request", "Re-Provision (Certificate Request: PKCS#10)",
-            ReProvision);
+        // Never sent, whatever the options: the server that does it makes invalid the
+        // credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+        s.NotRun(Op, "Re-Provision", "never sent", "nothing", "it would make the credential of this run invalid");
     }
 }

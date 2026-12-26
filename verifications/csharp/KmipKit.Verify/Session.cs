@@ -32,7 +32,10 @@ public sealed class Session : IDisposable
     private List<string> _system = new();
     private List<string> _notes = new();
     private int _counter;
+    /// <summary>Whether the last check ran (--suite and --only skip some).</summary>
     private bool _ran;
+    /// <summary>The operations the server lists in Query, once asked; empty if it does not say.</summary>
+    private List<string>? _operations;
     private readonly List<string> _leftBehind = new();
 
     public Session(Config config)
@@ -53,6 +56,19 @@ public sealed class Session : IDisposable
 
     /// <summary>The objects that could not be destroyed.</summary>
     public IReadOnlyList<string> LeftBehind => _leftBehind;
+
+    /// <summary>Says that something was left on the server, or other than it was.</summary>
+    public void Leave(string what) => _leftBehind.Add(what);
+
+    /// <summary>Another connection, that no check inherits.</summary>
+    public Client AnotherClient(Way way) => _config.Connect(way, Reach.Run);
+
+    /// <summary>
+    /// How this check connects, for one that wants a pool or says more of the connection;
+    /// changed as <paramref name="reach"/> says.
+    /// </summary>
+    public ClientOptions ConnectOptions(Reach? reach = null) =>
+        _config.Transport.ConnectOptions(_config.Version, _way, reach ?? Reach.Run);
 
     /// <summary>
     /// Whether --vendor says the server is this product ("cosmian"): the
@@ -427,17 +443,33 @@ public sealed class Session : IDisposable
     /// Runs one check and records its outcome; whatever it created is
     /// destroyed afterwards.
     /// </summary>
-    public void Check(Area area, string row, string variant, string sent, Body body)
+    public void Check(Area area, string row, string variant, string sent, Body body) =>
+        CheckIf(area, row, variant, sent, [], body);
+
+    /// <summary>
+    /// A check that cannot be done without some <paramref name="needs"/>, each an option of
+    /// the run (--to-host) or an operation of the server (Re-key). If one is not there it
+    /// is not run, and the record says which.
+    /// </summary>
+    public void CheckIf(Area area, string row, string variant, string sent, IReadOnlyList<string> needs, Body body)
     {
-        string? only = Options.Option("only");
-        _ran = only is null || row.Contains(only, StringComparison.Ordinal);
+        _ran = Options.Asks(area, row);
         if (!_ran)
         {
             return;
         }
+        if (Lacks(needs) is string why)
+        {
+            NotRun(area, row, variant, sent, why);
+            return;
+        }
         _notes = new List<string>();
+        int left = _leftBehind.Count;
         Outcome result = Attempt(body);
-        if (!result.IsPass && result.Kind != Outcome.OutcomeKind.NotInVersion)
+        // What the standard does not have in this version, no option adds; nor what the
+        // server lacks. Nor what was left other than it was: a second time would take it
+        // for what there was.
+        if (!result.IsPass && result.Counts && _leftBehind.Count == left)
         {
             CleanUp();
             _notes = new List<string>();
@@ -470,13 +502,71 @@ public sealed class Session : IDisposable
         CleanUp();
     }
 
+    /// <summary>Records that a check was not run, and why.</summary>
+    public void NotRun(Area area, string row, string variant, string sent, string why)
+    {
+        _ran = Options.Asks(area, row);
+        if (!_ran)
+        {
+            return;
+        }
+        Outcome result = Outcome.NotRun(why);
+        Console.WriteLine($"[{_config.Label()}] {row} / {variant}: {result.Text}");
+        _records.Add(new Record(area, row, variant, sent, _config, result, []));
+    }
+
+    /// <summary>
+    /// What is not there of what a check needs, as a sentence; null if nothing is. The
+    /// options first, since whoever runs this can give them.
+    /// </summary>
+    private string? Lacks(IReadOnlyList<string> needs)
+    {
+        List<string> options = needs.Where(need => need.StartsWith("--", StringComparison.Ordinal)
+            && Options.Option(need[2..]) is null).ToList();
+        if (options.Count > 0)
+        {
+            return $"needs {string.Join(" and ", options)}";
+        }
+        List<string> operations = needs.Where(need => !need.StartsWith("--", StringComparison.Ordinal)).ToList();
+        if (operations.Count == 0 || ListedOperations() is not { Count: > 0 } listed)
+        {
+            return null;
+        }
+        List<string> missing = operations.Except(listed).ToList();
+        return missing.Count == 0 ? null : $"the server has no {string.Join(", no ", missing)}, as Query says";
+    }
+
+    /// <summary>
+    /// The operations of Query, by their names in KMIP; none if the server does not say,
+    /// and then everything is tried.
+    /// </summary>
+    private List<string> ListedOperations()
+    {
+        if (_operations is null)
+        {
+            _operations = new List<string>();
+            try
+            {
+                using Client client = AnotherClient(Way.Flexible);
+                QueryResponse answer = client.Query(
+                    new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
+                _operations.AddRange((answer.Operations ?? []).Select(one => Kit.EnumName(Tag.Operation, one)));
+            }
+            catch (KmipException)
+            {
+                // The server does not say.
+            }
+        }
+        return _operations;
+    }
+
     /// <summary>
     /// Records, for another row, the outcome the last check had: one exchange
     /// can be the evidence for two tables.
     /// </summary>
     public void Also(Area area, string row)
     {
-        if (!_ran || _records.Count == 0)
+        if (!_ran || _records.Count == 0 || !Options.AsksRow(area, row))
         {
             return;
         }

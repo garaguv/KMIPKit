@@ -21,7 +21,7 @@ namespace KmipKit.Verify.Checks;
 /// </summary>
 public static class Envelopes
 {
-    private const Area TableArea = Area.Agility;
+    private const Area TableArea = Area.Envelope;
 
     /// <summary>The data the checks seal.</summary>
     private static readonly byte[] Plaintext = Kit.Text("kmipkit envelope");

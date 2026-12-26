@@ -50,6 +50,7 @@ public static class Report
         No,
         Partial,
         NotApplicable,
+        /// <summary>No check ran, or none could: the report says why.</summary>
         Nothing,
     }
 
@@ -234,10 +235,39 @@ public static class Report
         return found;
     }
 
-    private readonly record struct Tally(int Run, int Applicable, int Passed, int Standard);
+    /// <summary>What a suite came to: never added to that of another.</summary>
+    public readonly record struct SuiteTally(int Pass, int Flexible, int Fail, int NotRun)
+    {
+        /// <summary>Of the records of a suite, in one configuration or in all (null).</summary>
+        public static SuiteTally Of(IReadOnlyList<Record> records, Catalogue.Suite suite, Config? config)
+        {
+            List<Outcome> outcomes = OfSuite(records, suite, config).Select(r => r.Outcome).ToList();
+            return new SuiteTally(outcomes.Count(o => o.IsPass), outcomes.Count(o => o.IsPass && !o.IsStandardPass),
+                outcomes.Count(o => o.Counts && !o.IsPass), outcomes.Count(o => !o.Counts));
+        }
+
+        /// <summary>How many were tried.</summary>
+        public int Tried => Pass + Fail;
+
+        /// <summary>The result in a line.</summary>
+        public override string ToString() =>
+            $"{Pass} of {Tried} checks pass, {Flexible} of them only the flexible way; {NotRun} not run";
+    }
+
+    /// <summary>The records that count in a suite: post-quantum has those of others.</summary>
+    private static IEnumerable<Record> OfSuite(IReadOnlyList<Record> records, Catalogue.Suite suite, Config? config) =>
+        records.Where(r => (config is null || r.Config.Equals(config))
+            && Options.AsksIn(suite.Key, Catalogue.TableOf(r.Area), r.Row));
+
+    /// <summary>The rows of a table that count in a suite the run was asked for.</summary>
+    private static List<string> AskedRows(Catalogue.Table table) =>
+        table.Entries.Where(row => Options.AsksRow(table.Area, row)).ToList();
+
+    private readonly record struct Tally(int NotRun, int Run, int Applicable, int Passed, int Standard);
 
     private static Tally Count(List<(string Variant, List<Record> Records)> found, KmipVersion version, Transport? transport)
     {
+        int notRun = 0;
         int run = 0;
         int applicable = 0;
         int passed = 0;
@@ -251,7 +281,8 @@ public static class Report
                     continue;
                 }
                 run++;
-                if (r.Outcome.Kind == Outcome.OutcomeKind.NotInVersion)
+                notRun += r.Outcome.Kind == Outcome.OutcomeKind.NotRun ? 1 : 0;
+                if (!r.Outcome.Counts)
                 {
                     continue;
                 }
@@ -266,18 +297,14 @@ public static class Report
                 }
             }
         }
-        return new Tally(run, applicable, passed, standard);
+        return new Tally(notRun, run, applicable, passed, standard);
     }
 
     private static Mark MarkOf(Tally tally)
     {
-        if (tally.Run == 0)
-        {
-            return Mark.Nothing;
-        }
         if (tally.Applicable == 0)
         {
-            return Mark.NotApplicable;
+            return tally.Run == 0 || tally.NotRun > 0 ? Mark.Nothing : Mark.NotApplicable;
         }
         if (tally.Standard == tally.Applicable)
         {
@@ -415,43 +442,13 @@ public static class Report
     {
         foreach (Record r in all)
         {
-            if (r.Area == area && r.Row == row && !r.Outcome.IsStandardPass)
+            if (r.Area == area && r.Row == row && r.Outcome.Kind != Outcome.OutcomeKind.NotRun
+                && !r.Outcome.IsStandardPass)
             {
                 return true;
             }
         }
         return false;
-    }
-
-    private static void SummaryLine(StringBuilder w, IReadOnlyList<Record> all, Config? only)
-    {
-        string[] kinds = [
-            "",
-            "pass",
-            "pass, flexible only",
-            "server refuses",
-            "library error",
-            "wrong result",
-            "not in this version",
-            "transport error",
-        ];
-        for (int k = 0; k < kinds.Length; k++)
-        {
-            int count = 0;
-            foreach (Record r in all)
-            {
-                if (only is not null && !r.Config.Equals(only))
-                {
-                    continue;
-                }
-                if (kinds[k].Length == 0 || Outcome.KindLabel(r.Outcome.Kind) == kinds[k])
-                {
-                    count++;
-                }
-            }
-            w.Append(k > 0 ? " | " : string.Empty).Append(count);
-        }
-        w.Append(" |\n");
     }
 
     private static string FlexibleWay(Run r)
@@ -483,6 +480,13 @@ public static class Report
             w.Append(' ').Append(name).Append(' ').Append(v.Label()).Append(" |");
         }
     }
+
+    /// <summary>The kinds of outcome, in the order of the columns of the summary.</summary>
+    private static readonly Outcome.OutcomeKind[] Kinds = [
+        Outcome.OutcomeKind.Pass, Outcome.OutcomeKind.Flexible, Outcome.OutcomeKind.Refused,
+        Outcome.OutcomeKind.Library, Outcome.OutcomeKind.Wrong, Outcome.OutcomeKind.Transport,
+        Outcome.OutcomeKind.NotInVersion, Outcome.OutcomeKind.NotRun,
+    ];
 
     private readonly record struct Mismatch(int Table, string Row);
 
@@ -562,24 +566,40 @@ public static class Report
             + "**server refuses** (a *Result Status* other than *Success*); **library error** (KMIPKit "
             + "could not write the request or read the response); **wrong result** (everything was "
             + "exchanged, and the result is not what it must be); **not in this version** (KMIPKit says "
-            + "the request does not exist in that KMIP version, so nothing was sent); **transport error**.\n\n");
+            + "the request does not exist in that KMIP version, so nothing was sent); **transport error**; "
+            + "**not run** (it needs an option of the run or an operation of the server that is not "
+            + "there, and the report says which).\n\n"
+            + "Each suite has its own result, of the checks that were tried: what was not run, or is "
+            + "not in a version of KMIP, is no failure and is in no total. The results of the suites "
+            + "are not added: each says something else.\n\n");
         w.Append("Every check is tried **the standard way** first. If it does not pass, it is tried again, "
             + "from the start, **the flexible way**: ").Append(FlexibleWay(r)).Append(". Passing either way counts as "
             + "compatible, and the outcome says which; a check fails only if both ways fail, and then "
             + "the outcome shown is that of the flexible way, the furthest the check got, with the "
             + "standard way's failure as a note (\"the standard way: ...\") when it was another.\n\n");
-        w.Append("| Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library "
-            + "error | Wrong result | Not in this version | Transport error |\n"
-            + "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
-        foreach (Config c in r.Configs)
+        w.Append("| Suite | Result | Pass | Flexible only | Fail | Not run |\n|---|---:|---:|---:|---:|---:|\n");
+        foreach (Catalogue.Suite suite in Options.AskedSuites())
         {
-            w.Append("| ").Append(c.Label()).Append(" | ");
-            SummaryLine(w, all, c);
+            SuiteTally tally = SuiteTally.Of(all, suite, null);
+            w.Append($"| `{suite.Key}` | {tally.Pass} of {tally.Tried} | ")
+                .Append($"{tally.Pass - tally.Flexible} | {tally.Flexible} | {tally.Fail} | {tally.NotRun} |\n");
         }
-        w.Append("| **Total** | ");
-        SummaryLine(w, all, null);
+        foreach (Catalogue.Suite suite in Options.AskedSuites())
+        {
+            w.Append($"\n### `{suite.Key}` in each configuration\n\n{suite.Tries}\n\n"
+                + "| Configuration | Pass | Pass, flexible only | Server refuses | Library error | Wrong result "
+                + "| Transport error | Not in this version | Not run |\n"
+                + "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+            foreach (Config c in r.Configs)
+            {
+                List<Record> records = OfSuite(all, suite, c).ToList();
+                w.Append($"| {c.Label()} | ").AppendJoin(" | ", Kinds.Select(
+                    kind => records.Count(x => x.Outcome.Kind == kind))).Append(" |\n");
+            }
+        }
         w.Append("\nA check that is the evidence for two tables (for example, *Query Server Information* "
-            + "for the operation *Query* and for the base object *Server Information*) is counted in both.\n\n");
+            + "for the operation *Query* and for the base object *Server Information*) is counted in both, "
+            + "and one of `post-quantum` also in the suite it is of.\n\n");
         if (r.LeftBehind.Count > 0)
         {
             w.Append("**Objects the verification could not destroy:** ").Append(string.Join(", ", r.LeftBehind))
@@ -599,7 +619,7 @@ public static class Report
             + " every check passed, some of them only the flexible way; " + SymNo + " none passed either way; "
             + SymPartial + " some passed and some did not; N/A KMIPKit does not send it in that version because "
             + "the standard does not define it there; " + SymNothing
-            + " nothing was tried. When the transports disagree the cell lists them.\n"
+            + " nothing was tried, or it was not run and the list at the end says why. When the transports disagree the cell lists them.\n"
             + "- **Passed**: checks passed / checks run for that version, over every transport; in "
             + "brackets, how many of them only the flexible way.\n");
         if (claims is not null)
@@ -621,6 +641,11 @@ public static class Report
         for (int t = 0; t < Catalogue.Tables.Count; t++)
         {
             Catalogue.Table tb = Catalogue.Tables[t];
+            List<string> rows = AskedRows(tb);
+            if (rows.Count == 0)
+            {
+                continue;
+            }
             number++;
             w.Append("## ").Append(number).Append(". ").Append(tb.Title).Append("\n\n");
             string? source = claims?.SourceOf(tb.Area);
@@ -643,7 +668,7 @@ public static class Report
             }
             w.Append('\n');
             bool anyRemark = false;
-            foreach (string row in tb.Entries)
+            foreach (string row in rows)
             {
                 var found = Collect(all, tb.Area, row);
                 bool differs = false;
@@ -703,7 +728,7 @@ public static class Report
             if (anyRemark && claims is not null)
             {
                 w.Append('\n');
-                foreach (string row in tb.Entries)
+                foreach (string row in rows)
                 {
                     string remark = claims.Remark(tb.Area, row);
                     if (remark.Length > 0)
@@ -782,14 +807,28 @@ public static class Report
         }
 
         number++;
+        w.Append("## ").Append(number).Append(". Other checks: those not run, and why\n\n");
+        List<Record> notRun = all.Where(x => x.Outcome.Kind == Outcome.OutcomeKind.NotRun).ToList();
+        foreach (IGrouping<string, Record> why in notRun.GroupBy(x => x.Outcome.Text["not run: ".Length..]))
+        {
+            w.Append($"- {Cell(why.Key)}: {string.Join("; ", why.Select(x => x.Row).Distinct())}.\n");
+        }
+        w.Append(notRun.Count == 0 ? "None.\n\n" : "\n");
+
+        number++;
         w.Append("## ").Append(number).Append(". Every check\n\n"
             + "One line per check: what was sent and, when the check noted something, what the "
             + "server answered. \"pass\" without more means every configuration passed the "
             + "standard way.\n\n");
         foreach (Catalogue.Table tb in Catalogue.Tables)
         {
+            List<string> rows = AskedRows(tb);
+            if (rows.Count == 0)
+            {
+                continue;
+            }
             w.Append("### ").Append(tb.Title).Append("\n\n");
-            foreach (string row in tb.Entries)
+            foreach (string row in rows)
             {
                 Detail(w, r, tb.Area, row, true);
             }

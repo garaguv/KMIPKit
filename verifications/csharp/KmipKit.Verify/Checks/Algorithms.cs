@@ -1088,7 +1088,7 @@ public static class Algorithms
         foreach (JwsSigner signer in jws)
         {
             JwsSigner sg = signer;
-            s.Check(Area.Signature, sg.Row, "a pair the server generates",
+            s.Check(Area.Tokens, sg.Row, "a pair the server generates",
                 "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
                     + "verify with OpenSSL the signature as JWS writes it",
                 x => SignToken(x, sg));

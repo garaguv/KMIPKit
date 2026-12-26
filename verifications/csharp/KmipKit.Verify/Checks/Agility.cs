@@ -24,7 +24,7 @@ namespace KmipKit.Verify.Checks;
 /// </summary>
 public static class Agility
 {
-    private const Area TableArea = Area.Agility;
+    private const Area TableArea = Area.Rotation;
 
     /// <summary>The plaintext the checks encrypt.</summary>
     private static readonly byte[] Plaintext = Kit.Text("kmipkit crypto-agility");
