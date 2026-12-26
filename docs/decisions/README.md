@@ -278,3 +278,4 @@ Not changes of a decision, but things an old record could not know:
 Copy the structure of an existing one, take the next number, and add it to
 the first table. A record that replaces another says so in its status, and
 the old one gets "Superseded by" with a link; neither is deleted.
+The numbers 0066, 0067 and 0069 were never used.
