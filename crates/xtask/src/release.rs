@@ -1,23 +1,14 @@
 //! What the release workflow (`.github/workflows/release.yml`) asks of the
 //! repository, so that it is written once and tested: the version of each
 //! published package, the tag it is released under, and the section of its
-//! changelog that becomes the notes of the release. `docs/releases.md` is
+//! changelog that goes in the text of the release. `docs/releases.md` is
 //! the process; `docs/decisions/0021-versions-and-releases.md` the reasons.
 //!
 //! - `release versions`: one line per package, `<package> <version> <tag>
 //!   <ready|unreleased>`: `ready` once the changelog has the dated section of
 //!   the version, without which the workflow releases nothing.
-//! - `release notes <package> [--or-unreleased]`: the section of the
-//!   package's changelog for its version (with `--or-unreleased`, the
-//!   *Unreleased* one if there is none: for a run that publishes nothing).
-//! - `release head <package> --repo <owner/name> [--releasing <p,...>]`: what
-//!   the notes start with: how to install the package, and the list of the
-//!   releases of every package (those of `--releasing`, made in the same
-//!   run, at their version; the others at their last tag).
-//! - `release sbom <package> <version> --repo <owner/name> <file>...`: the
-//!   section *SBOM* of the notes, from the files attached to the release.
-//!   It fails if an SBOM is missing, if it knows nothing of one, or if one
-//!   does not hold what the section says of it.
+//! - `release files ...` and `release plan ...`: the release of GitHub, its
+//!   files, its steps and its text (`crate::one_release`).
 //! - `release branch <name>`: what a branch releases by its name under the
 //!   branch model (`docs/branching.md`; decisions 0026 and 0027), checked
 //!   against the versions of the tree: on `release/<package>-X.Y.Z` and
@@ -359,7 +350,7 @@ fn quoted(text: &str) -> Option<String> {
 }
 
 /// What follows `prefix` at the start of a line, with or without quotes.
-fn from_line(text: &str, prefix: &str) -> Option<String> {
+pub(crate) fn from_line(text: &str, prefix: &str) -> Option<String> {
     let rest = text
         .lines()
         .find_map(|line| line.trim().strip_prefix(prefix))?;
@@ -598,29 +589,39 @@ fn versions(root: &Path) -> Result<String, String> {
     Ok(out)
 }
 
-/// The notes of the release of `package` at its version.
-fn notes(root: &Path, package: &Package, or_unreleased: bool) -> Result<String, String> {
-    let version = package.version(root)?;
-    let text = read(root, package.changelog)?;
-    let all = sections(&text);
-    if let Some((_, body)) = all.iter().find(|(name, _)| *name == version) {
-        return Ok(format!("{body}\n"));
+/// The section of a version in the text of a changelog; with
+/// `or_unreleased`, what is under *Unreleased* if there is none (for a run
+/// that publishes nothing).
+pub(crate) fn section(text: &str, version: &str, or_unreleased: bool) -> Option<String> {
+    let all = sections(text);
+    let find = |wanted: &str| all.iter().find(|(name, _)| name == wanted);
+    if let Some((_, body)) = find(version) {
+        return Some(format!("{body}\n"));
     }
-    if or_unreleased && let Some((_, body)) = all.iter().find(|(name, _)| name == "Unreleased") {
-        return Ok(format!(
-            "(No section for {version} in {}: what is under Unreleased.)\n\n{body}\n",
-            package.changelog
-        ));
-    }
-    Err(format!(
-        "{}: no section `## [{version}] - <date>`; the version of a release is moved \
-         there from Unreleased (docs/releases.md)",
-        package.changelog
+    let (_, body) = find("Unreleased").filter(|_| or_unreleased)?;
+    Some(format!(
+        "(No section for {version}: what is under Unreleased.)\n\n{body}\n"
     ))
 }
 
-/// The list of packages in the notes, in order: the libraries, by language.
-const LIBRARIES: [(&str, &[&str]); 8] = [
+/// The last version of a package that has a release of its own: later ones
+/// are in the release of KMIPKit (decision 0078).
+pub(crate) fn last_alone(package: &str) -> &'static str {
+    match package {
+        "rust-agility" | "c-agility" | "go-agility" | "vscode" | "jetbrains" => "1.2.0",
+        "probe" => "1.1.0",
+        _ => "1.3.0",
+    }
+}
+
+/// The checksums of a package's files, in a release. It is uploaded after
+/// them: that it is there says that they all are.
+pub(crate) fn sums_file(package: &str, version: &str) -> String {
+    format!("SHA256SUMS-{package}-{version}")
+}
+
+/// The list of packages in a release, in order: the libraries, by language.
+pub(crate) const LIBRARIES: [(&str, &[&str]); 8] = [
     ("Rust", &["rust", "rust-agility"]),
     ("C", &["c", "c-agility"]),
     ("Java", &["java", "java-agility", "java-spring-boot"]),
@@ -631,24 +632,24 @@ const LIBRARIES: [(&str, &[&str]); 8] = [
     ("Node.js", &["node", "node-agility"]),
 ];
 /// And then what is not a library.
-const OTHERS: [(&str, &[&str]); 3] = [
+pub(crate) const OTHERS: [(&str, &[&str]); 3] = [
     ("CLI", &["cli", "probe"]),
     ("IDE plugins", &["vscode", "jetbrains"]),
     ("Integrations", &["pkcs11", "kubernetes", "terraform"]),
 ];
 
 /// Where a package's version is published, and how to install it, for the
-/// head of release notes. `repo` is `owner/name` on GitHub.
-struct Install {
+/// text of a release. `repo` is `owner/name` on GitHub.
+pub(crate) struct Install {
     /// Its name in the list of packages.
-    name: &'static str,
+    pub(crate) name: &'static str,
     /// The registry's page of the version, or none (C: the GitHub release).
-    registry: Option<(&'static str, String)>,
+    pub(crate) registry: Option<(&'static str, String)>,
     /// The guide that says how to install it, from the root.
-    guide: &'static str,
+    pub(crate) guide: &'static str,
 }
 
-fn install(package: &str, version: &str, repo: &str) -> Install {
+pub(crate) fn install(package: &str, version: &str, repo: &str) -> Install {
     match package {
         "rust" => Install {
             name: "Library",
@@ -838,303 +839,17 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
     }
 }
 
-/// The release of each package to link from the notes of `package`'s:
-/// the one made with it (named in `releasing`, or its version already
-/// tagged), else the last one tagged, or none; of `package` itself, the one
-/// the notes are of. `known` has each package with its version and its tags,
-/// oldest first. Gives the packages,
-/// and the C library's release that Java and Go load, linked alike (whoever
-/// asks leaves that one out if its interface is another, `same_interface`).
-fn linked_releases(
-    package: &str,
-    known: &[(&'static str, String, Vec<String>)],
-    releasing: &[String],
-) -> (Vec<(&'static str, Option<String>)>, Option<String>) {
-    let mut packages = Vec::new();
-    let mut c = None;
-    for (name, current, tags) in known {
-        let made = releasing.iter().any(|r| r == name) || tags.contains(current);
-        let linked = if made || *name == package {
-            Some(current.clone())
-        } else {
-            tags.last().cloned()
-        };
-        if *name == "c" {
-            c.clone_from(&linked);
-        }
-        packages.push((*name, linked));
-    }
-    (packages, c)
-}
-
-/// Whether the C library released under `tag` has the interface of this
-/// tree, which `file` says: an older one of another ABI does not load, and
-/// one of the same ABI may lack a function the binding calls.
-fn same_interface(root: &Path, tag: &str, file: &str) -> bool {
-    let output = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["show", &format!("{tag}:{file}")])
-        .output();
-    match (output, fs::read(root.join(file))) {
-        (Ok(output), Ok(here)) => output.status.success() && output.stdout == here,
-        _ => false,
-    }
-}
-
-/// The head of the notes of the release of `package` at `version`: how to
-/// install it, and where the release of every package is. `packages` has each
-/// with the version of its release to link (the one made with this one, or the
-/// last), or none if it has none; `c` is the C
-/// library's release that Java and Go load (and the sdist of Python
-/// builds against); `c_agility` is that of the C library of crypto-agility,
-/// which its bindings load too; and then the binary interface of each.
-fn head(
-    package: &str,
-    version: &str,
-    packages: &[(&str, Option<String>)],
-    c: Option<&str>,
-    c_agility: Option<&str>,
-    [abi, agility_abi]: [&str; 2],
-    repo: &str,
-) -> String {
-    let releases = format!("https://github.com/{repo}/releases");
-    let tag = PACKAGES
-        .iter()
-        .find(|p| p.name == package)
-        .expect("a package of PACKAGES")
-        .tag(version);
-    let blob = |path: &str| format!("https://github.com/{repo}/blob/{tag}/{path}");
-    let this = install(package, version, repo);
-    let archives = |prefix: &str, library: &str, version: Option<&str>, guide: &str| {
-        let Some(version) = version else {
-            return format!("a build of it from the source ({guide})");
-        };
-        let tag = format!("{prefix}{version}");
-        let link = |label: &str, platform: &str, ext: &str| {
-            format!("[{label}]({releases}/download/{tag}/{library}-{version}-{platform}.{ext})")
-        };
-        format!(
-            "the archive of your platform from the release [{tag}]({releases}/tag/{tag}): \
-             {}, {}, {}, {}, {}",
-            link("Linux x86_64", "linux-x86_64", "tar.gz"),
-            link("Linux aarch64", "linux-aarch64", "tar.gz"),
-            link("macOS arm64", "macos-arm64", "tar.gz"),
-            link("macOS x86_64", "macos-x86_64", "tar.gz"),
-            link("Windows x86_64", "windows-x86_64", "zip"),
-        )
-    };
-    let c_archives = archives("c-v", "kmipkit_c", c, "docs/c/building.md");
-    // What the bindings of crypto-agility load: the two libraries.
-    let both_libraries = format!(
-        "`kmipkit_c` of ABI {abi}, {c_archives}; and `kmipkit_agility_c` of ABI {agility_abi}, {}",
-        archives(
-            "c-agility-v",
-            "kmipkit_agility_c",
-            c_agility,
-            "docs/c/agility.md"
-        )
-    );
-    let mut out = String::from("## Install\n\n");
-    match package {
-        "rust" => out.push_str(&format!(
-            "```bash\ncargo add kmipkit@{version}\n```\n\nNeeds Rust 1.94 or later and OpenSSL 3 \
-             with its headers.\n"
-        )),
-        "c" => out.push_str(&format!(
-            "Download the archive of your platform below, `kmipkit_c-{version}-<platform>.tar.gz` \
-             (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) or \
-             `kmipkit_c-{version}-windows-x86_64.zip`, and unpack it anywhere: it holds the \
-             headers, the shared and static library and a pkg-config file. ABI {abi}.\n"
-        )),
-        "java" => out.push_str(&format!(
-            "```xml\n<dependency>\n  <groupId>io.github.kmipkit</groupId>\n  \
-             <artifactId>kmipkit</artifactId>\n  <version>{version}</version>\n</dependency>\n```\n\n\
-             The jar carries the C library for Linux, macOS and Windows: nothing else to install. \
-             Start Java with `--enable-native-access=ALL-UNNAMED`.\n"
-        )),
-        "csharp" => out.push_str(&format!(
-            "```bash\ndotnet add package KmipKit --version {version}\n```\n\n\
-             The package carries the C library for Linux, macOS and Windows: nothing else to \
-             install.\n"
-        )),
-        "cpp" => out.push_str(&format!(
-            "Download `kmipkit-cpp-{version}.tar.gz` below (CMake 3.21+ source package with \
-             `find_package(kmipkit-cpp)` and `pkg-config` support), build and install it with \
-             CMake against `kmipkit_c` of ABI {abi}, {c_archives}.\n"
-        )),
-        "python" => out.push_str(&format!(
-            "```bash\npip install kmipkit=={version}\n```\n\nThe wheels (Linux, macOS, Windows) \
-             carry the C library: nothing else to install.\n"
-        )),
-        "node" => out.push_str(&format!(
-            "```bash\nnpm install kmipkit@{version}\n```\n\nThe package carries the C library for \
-             Linux, macOS and Windows: nothing else to install, and nothing is compiled. Needs \
-             Node.js 22.13 or later.\n"
-        )),
-        "probe" => out.push_str(&format!(
-            "Download the program of your platform below, \
-             `kmipkit-probe-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
-             `macos-arm64`, `macos-x86_64`) or `kmipkit-probe-{version}-windows-x86_64.zip`, \
-             and run it from anywhere. Or, with Rust 1.94 or later and OpenSSL 3 with its \
-             headers:\n\n```bash\ncargo install --locked kmipkit-probe@{version}\n```\n\n\
-             The same command comes with KMIPKit in Python, Java, Go and Node.js.\n"
-        )),
-        "vscode" => out.push_str(&format!(
-            "Download `kmipkit-{version}.vsix` below and install it: `code --install-extension \
-             kmipkit-{version}.vsix` (or *Extensions: Install from VSIX...*). Also on the \
-             Visual Studio Marketplace and Open VSX as `kmipkit.kmipkit`, when published there.\n"
-        )),
-        "jetbrains" => out.push_str(&format!(
-            "Download `kmipkit-jetbrains-{version}.zip` below and install it: *Settings | Plugins | \
-             Install Plugin from Disk...*. For IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and \
-             RustRover 2025.3 and later. Also on the JetBrains Marketplace, when published there.\n"
-        )),
-        "terraform" => out.push_str(&format!(
-            "```terraform\nterraform {{\n  required_providers {{\n    kmip = {{\n      \
-             source  = \"kmipkit/kmip\"\n      version = \"{version}\"\n    }}\n  }}\n}}\n```\n\n\
-             For Terraform and OpenTofu 1.11.1 and later. `terraform init` downloads it from the \
-             registry, when published there; without it, put the zip of your platform below, \
-             `terraform-provider-kmip_{version}_<platform>.zip` (`linux_amd64`, `linux_arm64`, \
-             `darwin_arm64`, `darwin_amd64`, `windows_amd64`), in a filesystem mirror. The \
-             program carries the C library and OpenSSL: nothing else to install.\n"
-        )),
-        "kubernetes" => {
-            let files = format!("https://github.com/{repo}/releases/download/kubernetes-v{version}");
-            out.push_str(&format!(
-                "```sh\nkubectl apply -f {files}/crds.yaml\n\
-                 kubectl apply -f {files}/operator.yaml      # keys and Secrets, declared\n\
-                 kubectl apply -f {files}/csi-provider.yaml  # files in a pod\n```\n\n\
-                 The image is `ghcr.io/garaguv/kmipkit-kubernetes:{version}`, for amd64 and \
-                 arm64, and these files name it by its digest. For a cluster without Internet it \
-                 is below too, `kmipkit-kubernetes-{version}-image.tar`. The operator reads no \
-                 Secret until it is let into a namespace.\n"
-            ));
-        }
-        "pkcs11" => out.push_str(&format!(
-            "Download the module of your platform below, \
-             `kmipkit-pkcs11-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
-             `macos-arm64`, `macos-x86_64`; `windows-x86_64` is a `.zip`), and give its path to \
-             the program that is to use it: `pkcs11-tool --module \
-             ./libkmipkit_pkcs11.so --list-objects`. The KMS is that of the configuration file \
-             of `kmipkit`, or of the one `KMIP_CONFIG` names. It carries OpenSSL: nothing else \
-             to install, but on Windows the Visual C++ runtime.\n"
-        )),
-        "cli" => out.push_str(&format!(
-            "Download the program `kmipkit` of your platform below, \
-             `kmipkit-cli-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
-             `macos-arm64`, `macos-x86_64`) or `kmipkit-cli-{version}-windows-x86_64.zip`, \
-             and run it from anywhere. Or, with Rust 1.94 or later and OpenSSL 3 with its \
-             headers:\n\n```bash\ncargo install --locked kmipkit-cli@{version}\n```\n"
-        )),
-        "rust-agility" => out.push_str(&format!(
-            "```bash\ncargo add kmipkit-agility@{version}\n```\n\nIt brings `kmipkit`. Needs \
-             Rust 1.94 or later and OpenSSL 3 with its headers. The central server of policies \
-             is a program of the same crate:\n\n```bash\ncargo install --locked \
-             kmipkit-agility@{version}\n```\n"
-        )),
-        "c-agility" => out.push_str(&format!(
-            "Download the archive of your platform below, \
-             `kmipkit_agility_c-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
-             `macos-arm64`, `macos-x86_64`) or `kmipkit_agility_c-{version}-windows-x86_64.zip`, \
-             and unpack it anywhere: it holds the header, the shared and static library and a \
-             pkg-config file. ABI {agility_abi}. A program links `kmipkit_c` of ABI {abi} too, {c_archives}.\n"
-        )),
-        "java-agility" => out.push_str(&format!(
-            "```xml\n<dependency>\n  <groupId>io.github.kmipkit</groupId>\n  \
-             <artifactId>kmipkit-agility</artifactId>\n  <version>{version}</version>\n\
-             </dependency>\n```\n\nIt brings the jar `kmipkit`. Both carry their C \
-             library for Linux, macOS and Windows: nothing else to install. Start Java with \
-             `--enable-native-access=ALL-UNNAMED`.\n"
-        )),
-        "java-spring-boot" => out.push_str(&format!(
-            "```xml\n<dependency>\n  <groupId>io.github.kmipkit</groupId>\n  \
-             <artifactId>kmipkit-spring-boot-starter</artifactId>\n  <version>{version}</version>\n\
-             </dependency>\n```\n\nFor Spring Boot 4.0 and later. It brings the jar `kmipkit`, \
-             and uses `kmipkit-agility` when the program has it.\n"
-        )),
-        "csharp-aspnetcore" => out.push_str(&format!(
-            "```bash\ndotnet add package KmipKit.AspNetCore --version {version}\n```\n\n\
-             For ASP.NET Core 8.0 and later. It brings `KmipKit`.\n"
-        )),
-        "csharp-agility" => out.push_str(&format!(
-            "```bash\ndotnet add package KmipKit.Agility --version {version}\n```\n\n\
-             It brings `KmipKit`, at exactly the version it was built with. Both carry their C \
-             library for Linux, macOS and Windows: nothing else to install.\n"
-        )),
-        "cpp-agility" => out.push_str(&format!(
-            "Download `kmipkit-agility-cpp-{version}.tar.gz` below (CMake 3.21+ source package \
-             with `find_package(kmipkit-agility-cpp)` and `pkg-config` support), build and \
-             install it with CMake after `kmipkit-cpp`, against {both_libraries}.\n"
-        )),
-        "python-agility" => out.push_str(&format!(
-            "```bash\npip install kmipkit-agility=={version}\n```\n\nIt brings `kmipkit`. The \
-             wheels of both (Linux, macOS, Windows) carry their C library: nothing else to \
-             install.\n"
-        )),
-        "go-agility" => out.push_str(&format!(
-            "```bash\ngo get github.com/{repo}/bindings/go-agility@v{version}\n```\n\n`go get` \
-             fetches the Go code only, with the core's module: they also need {both_libraries}, \
-             found through pkg-config.\n"
-        )),
-        "node-agility" => out.push_str(&format!(
-            "```bash\nnpm install kmipkit kmipkit-agility@{version}\n```\n\nIt needs `kmipkit` of \
-             the same minor version. Both packages carry their C library for Linux, macOS and \
-             Windows: nothing else to install.\n"
-        )),
-        _ => out.push_str(&format!(
-            "```bash\ngo get github.com/{repo}/bindings/go@v{version}\n```\n\n`go get` fetches \
-             the Go code only: it also needs `kmipkit_c` of ABI {abi}, {c_archives}, found \
-             through pkg-config.\n"
-        )),
-    }
-    out.push_str(&format!(
-        "\nThe whole of it: [{}]({}).\n\n## Libraries\n",
-        this.guide.split('#').next().unwrap_or(this.guide),
-        blob(this.guide)
-    ));
-    let libraries = LIBRARIES.iter().map(|part| ("###", part));
-    for (level, (title, names)) in libraries.chain(OTHERS.iter().map(|part| ("##", part))) {
-        out.push_str(&format!(
-            "\n{level} {title}\n\n| Package | Release | Registry |\n|---|---|---|\n"
-        ));
-        for name in *names {
-            let Some((_, released)) = packages.iter().find(|(its, _)| its == name) else {
-                continue;
-            };
-            let its = install(name, released.as_deref().unwrap_or(""), repo);
-            out.push_str(&match released {
-                Some(version) => {
-                    let package = PACKAGES.iter().find(|p| p.name == *name);
-                    let tag = package.expect("a package of PACKAGES").tag(version);
-                    let registry = its.registry.map_or_else(
-                        || "none: the GitHub release".to_string(),
-                        |(registry, url)| format!("[{registry}]({url})"),
-                    );
-                    format!(
-                        "| {} | [{tag}]({releases}/tag/{tag}) | {registry} |\n",
-                        its.name
-                    )
-                }
-                None => format!("| {} | not released yet | |\n", its.name),
-            });
-        }
-    }
-    out.push_str("\n## What changed\n\n");
-    out
-}
-
-/// What the section *SBOM* says of an SBOM that has OpenSSL among what is
+/// What `sboms` says of an SBOM that has OpenSSL among what is
 /// built in, of one that has not, and of one with no components: `holds`
 /// looks for these words.
 const BUILT_IN: &str = "with OpenSSL built in";
 const SYSTEM: &str = "the system's OpenSSL, which is not inside";
 const NOTHING: &str = "nothing of others is inside";
 
-/// The SBOMs of a package's release, in the order of its notes: the name
+/// The SBOMs of a package's release: the name
 /// before the version, what follows the version, and what it covers. A
 /// package with none here cannot be released.
-fn sboms(package: &str) -> Vec<(&'static str, &'static str, String)> {
+pub(crate) fn sboms(package: &str) -> Vec<(&'static str, &'static str, String)> {
     const OWN: &str = "What the package itself needs or can use";
     const CRATES: &str = "the crates it is built from";
     let own = |name| (name, "", OWN.to_string());
@@ -1227,15 +942,13 @@ fn sboms(package: &str) -> Vec<(&'static str, &'static str, String)> {
 /// does not have.
 const GO_OTEL: &str = "kmipkit-go-otel";
 
-/// The section *SBOM* of the notes of a release, from the names of the files
-/// attached to it, and each SBOM with what the section says of it. An error
-/// if one is missing, or is not known here.
-fn sbom_section(
+/// The SBOMs among the names of a package's files, each with what it covers.
+/// An error if one is missing, or is not known here.
+pub(crate) fn check_sboms(
     package: &Package,
     version: &str,
     names: &[&str],
-    repo: &str,
-) -> Result<(String, Vec<(String, String)>), String> {
+) -> Result<Vec<(String, String)>, String> {
     let mut left: Vec<&str> = names.to_vec();
     left.retain(|name| name.ends_with(".cdx.json"));
     let mut found = Vec::new();
@@ -1268,61 +981,25 @@ fn sbom_section(
             package.name
         ));
     }
-    let mut out = String::from(
-        "## SBOM\n\nThe software bills of materials of this release, attached below (CycloneDX, JSON):\n\n\
-         | File | What it covers |\n|---|---|\n",
-    );
-    for (name, covers) in &found {
-        out.push_str(&format!("| `{name}` | {covers}. |\n"));
-    }
-    out.push_str(&format!(
-        "\nHow to check them, as every file of the release: \
-         [checking a download](https://github.com/{repo}/blob/{}/docs/releases.md#checking-a-download).\n\n",
-        package.tag(version)
-    ));
-    Ok((out, found))
+    Ok(found)
 }
 
-/// Whether the SBOM `text` holds what the section says of it.
-fn holds(name: &str, text: &str, covers: &str) -> Result<(), String> {
+/// Whether the SBOM `text` holds what `sboms` says of it.
+pub(crate) fn holds(name: &str, text: &str, covers: &str) -> Result<(), String> {
     let text: String = text.split_whitespace().collect();
     let openssl = text.contains(r#""name":"openssl-src""#);
     let wrong = if !text.contains(r#""bomFormat":"CycloneDX""#) {
         "it is not CycloneDX in JSON"
     } else if covers.contains(BUILT_IN) && !openssl {
-        "it has no openssl-src, and the notes say that OpenSSL is built in"
+        "it has no openssl-src, and OpenSSL should be built in"
     } else if covers.contains(SYSTEM) && openssl {
-        "it has openssl-src, and the notes say that OpenSSL is the system's"
+        "it has openssl-src, and OpenSSL should be the system's"
     } else if covers.contains(NOTHING) != text.contains(r#""components":[]"#) {
-        "it has no components and the notes do not say so, or the reverse"
+        "it has no components and should, or the reverse"
     } else {
         return Ok(());
     };
     Err(format!("{name}: {wrong}"))
-}
-
-/// The versions of a package that are tagged, highest last.
-fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
-    let output = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["tag", "--list", &format!("{}*", package.tag_prefix)])
-        .output()
-        .map_err(|e| format!("git tag: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "git tag: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        ));
-    }
-    let mut found: Vec<String> = String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter_map(|line| line.strip_prefix(package.tag_prefix))
-        .filter(|version| is_version(version))
-        .map(String::from)
-        .collect();
-    found.sort_by_key(|version| numbers(version));
-    Ok(found)
 }
 
 /// The copies of the repository's LICENSE that go in what is published: a
@@ -1432,9 +1109,7 @@ pub fn problems(root: &Path) -> Vec<String> {
 
 /// `cargo xtask release ...`.
 pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
-    let usage = "usage: cargo xtask release versions | notes <package> [--or-unreleased] | head <package> \
-         --repo <owner/name> [--releasing <package,...>] | sbom <package> <version> --repo \
-         <owner/name> <file>... | branch <name>";
+    let usage = "usage: cargo xtask release versions | branch <name> | files ... | plan ...";
     match args.first().map(String::as_str) {
         Some("versions") => {
             let found = problems(root);
@@ -1444,107 +1119,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
             print!("{}", versions(root)?);
             Ok(())
         }
-        Some("notes") => {
-            let name = args.get(1).ok_or(usage)?;
-            let package = PACKAGES
-                .iter()
-                .find(|package| package.name == name)
-                .ok_or_else(|| format!("no package `{name}`; {usage}"))?;
-            let or_unreleased = args.get(2).map(String::as_str) == Some("--or-unreleased");
-            print!("{}", notes(root, package, or_unreleased)?);
-            Ok(())
-        }
-        Some("head") => {
-            let name = args.get(1).ok_or(usage)?;
-            let package = PACKAGES
-                .iter()
-                .find(|package| package.name == name)
-                .ok_or_else(|| format!("no package `{name}`; {usage}"))?;
-            let mut repo = None;
-            let mut releasing: Vec<String> = Vec::new();
-            let mut rest = args[2..].iter();
-            while let Some(arg) = rest.next() {
-                match arg.as_str() {
-                    "--repo" => repo = rest.next().cloned(),
-                    "--releasing" => {
-                        releasing = rest
-                            .next()
-                            .map(|list| {
-                                list.split(',')
-                                    .filter(|s| !s.is_empty())
-                                    .map(String::from)
-                                    .collect()
-                            })
-                            .unwrap_or_default();
-                    }
-                    other => return Err(format!("unknown argument `{other}`; {usage}")),
-                }
-            }
-            let repo = repo.ok_or_else(|| format!("--repo owner/name is needed; {usage}"))?;
-            let number = |file: &str| {
-                read(root, file)?
-                    .lines()
-                    .find_map(|line| line.strip_prefix("abi ").map(|n| n.trim().to_string()))
-                    .ok_or_else(|| format!("{file}: no line `abi N`"))
-            };
-            let abi = number("crates/kmipkit-ffi/abi.txt")?;
-            let agility_abi = number("crates/kmipkit-agility-ffi/abi.txt")?;
-            let mut known = Vec::new();
-            for other in &PACKAGES {
-                known.push((other.name, other.version(root)?, tagged(root, other)?));
-            }
-            let (packages, c) = linked_releases(package.name, &known, &releasing);
-            let usable = |name: &str, version: Option<String>, file: &str| {
-                let package = PACKAGES.iter().find(|p| p.name == name)?;
-                version.filter(|version| {
-                    releasing.iter().any(|r| r == name)
-                        || same_interface(root, &package.tag(version), file)
-                })
-            };
-            let c = usable("c", c, "crates/kmipkit-ffi/abi.txt");
-            let c_agility = packages.iter().find(|(name, _)| *name == "c-agility");
-            let c_agility = usable(
-                "c-agility",
-                c_agility.and_then(|(_, version)| version.clone()),
-                "crates/kmipkit-agility-ffi/abi.txt",
-            );
-            let version = package.version(root)?;
-            print!(
-                "{}",
-                head(
-                    package.name,
-                    &version,
-                    &packages,
-                    c.as_deref(),
-                    c_agility.as_deref(),
-                    [&abi, &agility_abi],
-                    &repo
-                )
-            );
-            Ok(())
-        }
-        Some("sbom") => {
-            let [_, name, version, flag, repo, files @ ..] = args else {
-                return Err(usage.to_string());
-            };
-            let package = PACKAGES.iter().find(|package| package.name == name);
-            let package = package.ok_or_else(|| format!("no package `{name}`; {usage}"))?;
-            if flag != "--repo" || !is_version(version) {
-                return Err(usage.to_string());
-            }
-            let name_of = |file: &str| file.rsplit('/').next().unwrap_or(file).to_string();
-            let names: Vec<String> = files.iter().map(|file| name_of(file)).collect();
-            let names: Vec<&str> = names.iter().map(String::as_str).collect();
-            let (section, found) = sbom_section(package, version, &names, repo)?;
-            for (name, covers) in &found {
-                let file = files.iter().find(|file| name_of(file) == *name);
-                let file = file.expect("a name of the files");
-                let text = fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
-                holds(name, &text, covers)?;
-            }
-            print!("{section}");
-            Ok(())
-        }
+        Some("files" | "plan") => crate::one_release::run(root, args),
         Some("branch") => {
             let name = args.get(1).ok_or(usage)?;
             println!("{}", check_branch(root, name)?);
@@ -1591,175 +1166,11 @@ mod tests {
         for package in &PACKAGES {
             let version = package.version(&root()).unwrap();
             assert!(package.tag(&version).ends_with(&version));
-            notes(&root(), package, true).unwrap();
+            let text = read(&root(), package.changelog).unwrap();
+            section(&text, &version, true).unwrap();
         }
         assert_eq!(PACKAGES[4].tag("1.2.3"), "cpp-v1.2.3");
         assert_eq!(PACKAGES[6].tag("1.2.3"), "bindings/go/v1.2.3");
-    }
-
-    #[test]
-    fn the_head_of_notes_says_how_to_install_and_lists_every_package() {
-        let packages = [
-            ("rust", Some("0.2.0".to_string())),
-            ("c", Some("0.1.1".to_string())),
-            ("java", Some("0.1.0".to_string())),
-            ("python", None),
-            ("java-agility", Some("0.3.0".to_string())),
-            ("cli", Some("0.4.0".to_string())),
-        ];
-        let go = head(
-            "go",
-            "0.1.2",
-            &packages,
-            Some("0.1.1"),
-            None,
-            ["1", "7"],
-            "o/r",
-        );
-        assert!(go.starts_with("## Install\n"));
-        assert!(go.contains("go get github.com/o/r/bindings/go@v0.1.2"));
-        assert!(go.contains("[c-v0.1.1](https://github.com/o/r/releases/tag/c-v0.1.1)"));
-        assert!(go.contains(
-            "[Windows x86_64](https://github.com/o/r/releases/download/c-v0.1.1/\
-             kmipkit_c-0.1.1-windows-x86_64.zip)"
-        ));
-        assert!(go.contains("https://github.com/o/r/blob/bindings/go/v0.1.2/docs/go/install.md"));
-        assert!(go.contains(
-            "## Libraries\n\n### Rust\n\n| Package | Release | Registry |\n|---|---|---|\n\
-             | Library | [rust-v0.2.0](https://github.com/o/r/releases/tag/rust-v0.2.0) | \
-             [crates.io](https://crates.io/crates/kmipkit/0.2.0) |"
-        ));
-        assert!(go.contains(
-            "| Library | [c-v0.1.1](https://github.com/o/r/releases/tag/c-v0.1.1) | none"
-        ));
-        assert!(go.contains("### Python\n\n| Package | Release | Registry |\n|---|---|---|\n| Library | not released yet | |\n"));
-        // A language's packages are together, and what is no library is apart.
-        let java = &go[go.find("\n### Java\n").unwrap()..go.find("\n### C#\n").unwrap()];
-        assert!(java.contains("| Library | [java-v0.1.0]"));
-        assert!(java.contains("| Crypto-agility | [java-agility-v0.3.0]"));
-        let cli = &go[go.find("\n## CLI\n").unwrap()..go.find("\n## IDE plugins\n").unwrap()];
-        assert!(cli.contains("| Command line | [cli-v0.4.0]"));
-        assert!(go.ends_with("\n## What changed\n\n"));
-        let java = head("java", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
-        assert!(java.contains("<version>0.1.0</version>"));
-        assert!(java.contains("The jar carries the C library"));
-        assert!(!java.contains("kmipkit_c"));
-        let go = head("go", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
-        assert!(go.contains("a build of it from the source"));
-        let csharp = head("csharp", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
-        assert!(csharp.contains("dotnet add package KmipKit --version 0.1.0"));
-        let python = head("python", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
-        assert!(python.contains("pip install kmipkit==0.1.0"));
-        let c = head(
-            "c",
-            "0.1.1",
-            &packages,
-            Some("0.1.1"),
-            None,
-            ["1", "7"],
-            "o/r",
-        );
-        assert!(c.contains("kmipkit_c-0.1.1-windows-x86_64.zip"));
-        assert!(c.contains("ABI 1"));
-        let rust = head("rust", "0.2.0", &packages, None, None, ["1", "7"], "o/r");
-        assert!(rust.contains("cargo add kmipkit@0.2.0"));
-        let cpp = head(
-            "cpp",
-            "0.1.0",
-            &packages,
-            Some("0.1.1"),
-            None,
-            ["1", "7"],
-            "o/r",
-        );
-        assert!(cpp.contains("kmipkit-cpp-0.1.0.tar.gz"));
-        assert!(cpp.contains("ABI 1"));
-        let go = |c_agility| {
-            head(
-                "go-agility",
-                "1.0.0",
-                &packages,
-                Some("0.1.1"),
-                c_agility,
-                ["1", "7"],
-                "o/r",
-            )
-        };
-        let released = go(Some("1.0.1"));
-        assert!(released.contains("`kmipkit_c` of ABI 1, "));
-        assert!(released.contains("`kmipkit_agility_c` of ABI 7, "));
-        assert!(released.contains("/bindings/go-agility@v1.0.0"));
-        assert!(released.contains("/download/c-v0.1.1/kmipkit_c-0.1.1-linux-x86_64.tar.gz"));
-        assert!(
-            released
-                .contains("/download/c-agility-v1.0.1/kmipkit_agility_c-1.0.1-linux-x86_64.tar.gz")
-        );
-        assert!(go(None).contains("a build of it from the source (docs/c/agility.md)"));
-        // Each package says how to install itself, and not how Go is; and is
-        // in the list once.
-        for package in &PACKAGES {
-            let listed = LIBRARIES
-                .iter()
-                .chain(&OTHERS)
-                .flat_map(|(_, names)| *names);
-            let times = listed.filter(|name| **name == package.name).count();
-            assert_eq!(times, 1, "{}", package.name);
-            let own = head(
-                package.name,
-                "1.0.0",
-                &packages,
-                None,
-                None,
-                ["1", "7"],
-                "o/r",
-            );
-            let go = own.contains("/bindings/go@v1.0.0\n```");
-            assert_eq!(go, package.name == "go", "{}", package.name);
-        }
-    }
-
-    /// The C library linked from a release of Java or Go alone is its last
-    /// release when its version is bumped but not released yet: the same as
-    /// the list of packages says.
-    #[test]
-    fn a_release_alone_links_the_last_release_of_the_c_library() {
-        let known = |c: &str| {
-            vec![
-                (
-                    "rust",
-                    "0.2.0".to_string(),
-                    vec!["0.1.0".into(), "0.2.0".into()],
-                ),
-                ("c", c.to_string(), vec!["0.1.0".into(), "0.2.0".into()]),
-                (
-                    "java",
-                    "0.2.1".to_string(),
-                    vec!["0.1.0".into(), "0.2.0".into()],
-                ),
-                ("python", "0.1.0".to_string(), vec![]),
-            ]
-        };
-        let java = vec!["java".to_string()];
-        let (packages, c) = linked_releases("java", &known("0.2.1"), &java);
-        assert_eq!(c.as_deref(), Some("0.2.0"));
-        assert!(packages.contains(&("c", Some("0.2.0".into()))));
-        assert!(packages.contains(&("python", None)));
-        // The package itself is in the list too, at the version of the notes.
-        assert!(packages.contains(&("java", Some("0.2.1".into()))));
-        // Released together, or already released: that version.
-        let both = vec!["java".to_string(), "c".to_string()];
-        assert_eq!(
-            linked_releases("java", &known("0.2.1"), &both).1.as_deref(),
-            Some("0.2.1")
-        );
-        assert_eq!(
-            linked_releases("java", &known("0.2.0"), &java).1.as_deref(),
-            Some("0.2.0")
-        );
-        // Never released: none.
-        let mut none = known("0.1.0");
-        none[1].2.clear();
-        assert_eq!(linked_releases("java", &none, &java).1, None);
     }
 
     #[test]
@@ -1811,7 +1222,11 @@ mod tests {
     fn decide(lines: &str, tags: &[&str], set: &[(&str, &str)]) -> Result<String, String> {
         use std::os::unix::fs::PermissionsExt;
         use std::process::Command;
-        let script = script("plan", "Decide");
+        // The commit is made here: a test names it as the shell does.
+        let script = format!(
+            "SHA=$(eval echo \"$SHA\")\nprintf '%s' \"${{LISTED:-}}\" > listed.txt\n{}",
+            script("plan", "Decide")
+        );
         let dir = tree("0.0.0", "");
         let run = |program: &mut Command| {
             let output = program.current_dir(&dir).output().unwrap();
@@ -1951,6 +1366,24 @@ mod tests {
             found.contains("\nrelease=[\"rust\",\"probe\"]\npublish=true\n"),
             "{found}"
         );
+    }
+
+    /// A run that was cut after a tag of its commit, before the release says
+    /// that it has the package, does it again; and no other run does.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_workflow_ends_what_a_cut_run_tagged() {
+        let lines = "c 0.2.1 c-v0.2.1 ready\n";
+        let tags = ["c-v0.2.0", "c-v0.2.1"];
+        let here = "$(git rev-parse HEAD)";
+        let by_itself = |sha, listed| {
+            let set = [("SHA", sha), ("LISTED", listed)];
+            decide(lines, &tags, &set).unwrap()
+        };
+        assert!(by_itself(here, "").contains("\nrelease=[\"c\"]\n"));
+        let listed = "[SHA256SUMS](https://x/v0.2.1/SHA256SUMS-c-0.2.1)";
+        assert!(by_itself(here, listed).contains("\nrelease=[]\n"));
+        assert!(by_itself("0000", "").contains("\nrelease=[]\n"));
     }
 
     /// `package=crates` publishes each crate from its own tag, whatever
@@ -2114,14 +1547,10 @@ mod tests {
                 assert_eq!(line.trim(), listed);
             })
             .count();
-        assert_eq!(loops, 3);
-        for package in &PACKAGES {
-            let tag = format!("[{}]={}", package.name, package.tag_prefix);
-            assert!(workflow.contains(&tag), "{tag}");
-        }
+        assert_eq!(loops, 1);
     }
 
-    /// An SBOM that holds what the notes say of it.
+    /// An SBOM that holds what `sboms` says of it.
     fn an_sbom(covers: &str) -> &'static str {
         if covers.contains(NOTHING) {
             r#"{ "bomFormat" : "CycloneDX", "components": [ ] }"#
@@ -2132,10 +1561,10 @@ mod tests {
         }
     }
 
-    /// The notes of every package name its SBOMs, and there are none without
-    /// them, with one too many, or with one that is not what they say.
+    /// Every package has its SBOMs, and none is released without them, with
+    /// one too many, or with one that is not what `sboms` says.
     #[test]
-    fn the_notes_of_every_package_say_its_sboms() {
+    fn every_package_has_its_sboms() {
         for package in &PACKAGES {
             let all = sboms(package.name);
             let names: Vec<String> = all
@@ -2144,14 +1573,9 @@ mod tests {
                 .collect();
             let mut files: Vec<&str> = names.iter().map(String::as_str).collect();
             files.push("SHA256SUMS");
-            let (section, found) = sbom_section(package, "1.2.3", &files, "o/r").unwrap();
-            assert!(section.starts_with("## SBOM\n\n"), "{section}");
-            let tag = package.tag("1.2.3");
-            let link = format!("https://github.com/o/r/blob/{tag}/docs/releases.md#checking-a-");
-            assert!(section.contains(&link), "{section}");
+            let found = check_sboms(package, "1.2.3", &files).unwrap();
             assert_eq!(found.len(), all.len(), "{}", package.name);
             for (name, covers) in &found {
-                assert!(section.contains(&format!("| `{name}` | {covers}. |\n")));
                 holds(name, an_sbom(covers), covers).unwrap();
                 assert!(holds(name, "{}", covers).is_err());
             }
@@ -2159,12 +1583,12 @@ mod tests {
             for (at, name) in names.iter().enumerate() {
                 let mut fewer = files.clone();
                 fewer.remove(at);
-                let without = sbom_section(package, "1.2.3", &fewer, "o/r");
+                let without = check_sboms(package, "1.2.3", &fewer);
                 assert_eq!(without.is_ok(), name.starts_with(GO_OTEL), "{name}");
             }
             let more = [&files[..], &["other-1.2.3.cdx.json"]].concat();
-            assert!(sbom_section(package, "1.2.3", &more, "o/r").is_err());
-            assert!(sbom_section(package, "1.2.3", &["SHA256SUMS"], "o/r").is_err());
+            assert!(check_sboms(package, "1.2.3", &more).is_err());
+            assert!(check_sboms(package, "1.2.3", &["SHA256SUMS"]).is_err());
         }
         // The C library inside has its own version; the package has not.
         let [c, java] = ["c", "java"].map(|name| PACKAGES.iter().find(|p| p.name == name).unwrap());
@@ -2172,15 +1596,15 @@ mod tests {
             "kmipkit_c-1.0.0-system-openssl.cdx.json",
             "kmipkit_c-1.0.0-vendored-openssl.cdx.json",
         ];
-        assert!(sbom_section(c, "1.2.3", &library, "o/r").is_err());
+        assert!(check_sboms(c, "1.2.3", &library).is_err());
         for (own, right) in [
             ("kmipkit-1.2.3.cdx.json", true),
             ("kmipkit-1.0.0.cdx.json", false),
         ] {
             let files = [&library[..], &[own]].concat();
-            assert_eq!(sbom_section(java, "1.2.3", &files, "o/r").is_ok(), right);
+            assert_eq!(check_sboms(java, "1.2.3", &files).is_ok(), right);
         }
-        // The words of the notes against what the SBOM has.
+        // The words of `sboms` against what the SBOM has.
         let [system, built_in, nothing] = [SYSTEM, BUILT_IN, NOTHING];
         assert!(holds("x", an_sbom(built_in), system).is_err());
         assert!(holds("x", an_sbom(system), built_in).is_err());
@@ -2189,11 +1613,11 @@ mod tests {
     }
 
     /// The scripts of the release workflow that write the SBOMs of the
-    /// packages, gather the files and put the section in the notes, run for
-    /// every package: what a release would have.
+    /// packages and gather the files, run for every package, and then the
+    /// steps of the release, with a `gh` that only writes what it is asked.
     #[cfg(target_os = "linux")]
     #[test]
-    fn the_workflow_puts_the_sboms_of_every_package_in_its_notes() {
+    fn the_workflow_gathers_the_files_of_every_package_and_releases_them() {
         use std::os::unix::fs::PermissionsExt;
         use std::process::Command;
         let dir = tree("0.0.0", "");
@@ -2213,7 +1637,7 @@ mod tests {
         // `jq -r --arg p <package> '.[$p]'`, which not every machine has.
         let jq = "#!/bin/sh\nexec python3 -c 'import json, sys; \
                   print(json.load(sys.stdin)[sys.argv[1]])' \"$4\"\n";
-        for (name, text) in [("cargo", "#!/bin/sh\necho '## SBOM'; echo\n"), ("jq", jq)] {
+        for (name, text) in [("cargo", "#!/bin/sh\n"), ("jq", jq)] {
             fs::write(bin.join(name), text).unwrap();
             fs::set_permissions(bin.join(name), fs::Permissions::from_mode(0o755)).unwrap();
         }
@@ -2245,11 +1669,9 @@ mod tests {
         let (done, said) = run(&script("package-sbom", "SBOM"));
         assert!(done, "{said}");
         let artifacts = dir.join("artifacts");
-        fs::create_dir_all(artifacts.join("notes")).unwrap();
+        fs::create_dir_all(&artifacts).unwrap();
         fs::rename(dir.join("out"), artifacts.join("release-package-sbom")).unwrap();
         for package in &PACKAGES {
-            let notes = "## What changed\n\n---\n\n- a\n\n---\n\nBuilt from 0.\n";
-            fs::write(artifacts.join(format!("notes/{}.md", package.name)), notes).unwrap();
             // The files of the other jobs: cargo's and Maven's SBOMs.
             let job = match package.name {
                 "c" | "c-agility" => "release-c-sbom",
@@ -2282,20 +1704,68 @@ mod tests {
                 .map(|file| file.unwrap().file_name().into_string().unwrap())
                 .collect();
             let names: Vec<&str> = names.iter().map(String::as_str).collect();
-            let (_, found) = sbom_section(package, version(package.name), &names, "o/r").unwrap();
+            let found = check_sboms(package, version(package.name), &names).unwrap();
             assert_eq!(found.len(), sboms(package.name).len(), "{}", package.name);
-            let sums = fs::read_to_string(files.join("SHA256SUMS")).unwrap();
             for (name, covers) in &found {
                 holds(name, &fs::read_to_string(files.join(name)).unwrap(), covers).unwrap();
-                assert!(sums.contains(name), "{name}");
             }
-            let notes = dir.join(format!("notes/{}.md", package.name));
-            assert_eq!(
-                fs::read_to_string(notes).unwrap(),
-                "## What changed\n\n---\n\n- a\n\n## SBOM\n\n---\n\nBuilt from 0.\n"
-            );
+            // As `cargo xtask release files` leaves them.
+            let its = version(package.name);
+            let to = files.display().to_string();
+            let arguments = ["files", package.name, its, &to].map(String::from);
+            crate::one_release::run(&dir, &arguments).unwrap();
+            let sums = format!("SHA256SUMS-{}-{its}", package.name);
+            let sums = fs::read_to_string(files.join(sums)).unwrap();
+            let listed =
+                |file: &str| sums.contains(&format!("  sbom-{}-{its}-{file}\n", package.name));
+            assert!(found.iter().all(|(name, _)| listed(name)), "{sums}");
+            assert!(sums.contains(&format!("  kmipkit-{}-{its}-package.zip\n", package.name)));
         }
-        // An SBOM that `release sbom` does not find stops the run.
+
+        // The steps of a plan, by the job `publish`; and one that fails
+        // stops what is after it.
+        let steps = "create\tv1.4.0\tKMIPKit 1.4.0\n\
+                     upload\tv1.4.0\tfiles/c/a#c 1.4.0: a\tfiles/c/b#c 1.4.0: b\n\
+                     replace\tv1.4.0\tfiles/c/sums#c 1.4.0: sums\n\
+                     tag\tbindings/go/v1.4.0\npublish\tv1.4.0\ttrue\nedit\tv1.4.0\n";
+        fs::create_dir_all(dir.join("plan")).unwrap();
+        fs::write(dir.join("plan/steps.tsv"), steps).unwrap();
+        fs::write(dir.join("plan/summary.md"), "").unwrap();
+        fs::write(dir.join("plan/outputs"), "released=[\"c\"]\n").unwrap();
+        for (fails, lines) in [("nothing", 6), ("upload", 2), ("api", 4)] {
+            let gh = format!(
+                "#!/bin/bash\nprintf '%s|' \"$@\" >> asked\necho >> asked\n\
+                 [ \"$1\" != {fails} ] && [ \"$2\" != {fails} ]\n"
+            );
+            fs::write(bin.join("gh"), gh).unwrap();
+            fs::set_permissions(bin.join("gh"), fs::Permissions::from_mode(0o755)).unwrap();
+            for file in ["asked", "output", "summary"] {
+                fs::write(dir.join(file), "").unwrap();
+            }
+            let job = "export GH_REPO=o/r SHA=0000 RELEASE='[]' VERSIONS='{}' TAGGED= \
+                       GITHUB_OUTPUT=output GITHUB_STEP_SUMMARY=summary\n";
+            let (done, said) = run(&format!("{job}{}", script("publish", "Tag and release")));
+            assert_eq!(done, fails == "nothing", "{said}");
+            let asked = fs::read_to_string(dir.join("asked")).unwrap();
+            assert_eq!(asked.lines().count(), lines, "{asked}");
+            assert!(
+                asked
+                    .contains("release|upload|v1.4.0|files/c/a#c 1.4.0: a|files/c/b#c 1.4.0: b|\n")
+            );
+            if done {
+                assert!(asked.contains(
+                    "api|repos/o/r/git/refs|-f|ref=refs/tags/bindings/go/v1.4.0|-f|sha=0000|\n"
+                ));
+                assert!(
+                    asked.contains("release|upload|v1.4.0|--clobber|files/c/sums#c 1.4.0: sums|\n")
+                );
+                assert!(asked.contains("|--draft=false|--latest=true|"), "{asked}");
+            }
+            // No registry gets anything of a release that is not whole.
+            let written = fs::read_to_string(dir.join("output")).unwrap();
+            assert_eq!(written.is_empty(), !done);
+        }
+        // An SBOM that `release files` does not find stops the run.
         fs::write(bin.join("cargo"), "#!/bin/sh\nexit 1\n").unwrap();
         assert!(!run(&gather).0);
         fs::remove_dir_all(dir).unwrap();

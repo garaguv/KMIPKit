@@ -40,9 +40,7 @@ install, and the program is started with `--enable-native-access=ALL-UNNAMED`.
 The library of crypto-agility is taken with the OpenSSL the core's took
 ([the library inside the jar](install.md#the-library-inside-the-jar)). Up to
 1.0.0 neither jar held one: they came as archives, one per platform,
-`kmipkit_c` from the release `c-vX.Y.Z` and `kmipkit_agility_c` from the
-release `c-agility-vX.Y.Z`, whose notes name the versions that go together,
-and the program names the two files as below (as it still can, to use
+`kmipkit_c` and `kmipkit_agility_c`, and the program names the two files as below (as it still can, to use
 libraries of its own).
 
 ## Building and running

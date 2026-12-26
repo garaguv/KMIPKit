@@ -13,8 +13,8 @@ kmipkit key create --name payments --activate
 kmipkit encrypt report.pdf --key-id <ID> --out report.pdf.sealed
 ```
 
-Programs for Linux, macOS and Windows are in each GitHub release
-(`cli-vX.Y.Z`). The guide, with every command, the configuration file, the
+Programs for Linux, macOS and Windows are in the
+[GitHub release](https://github.com/garaguv/KMIPKit/releases/latest). The guide, with every command, the configuration file, the
 JSON shapes and the exit status:
 [docs/cli.md](https://github.com/garaguv/KMIPKit/blob/main/docs/cli.md).
 

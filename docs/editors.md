@@ -52,9 +52,8 @@ The extension `kmipkit.kmipkit`, in [`ides/vscode`](../ides/vscode/README.md).
 It also works in the editors that take VS Code extensions (VSCodium,
 Cursor, Gitpod, Eclipse Theia).
 
-**Install it** from the file `kmipkit-X.Y.Z.vsix` of its
-[GitHub release](https://github.com/garaguv/KMIPKit/releases) (tag
-`vscode-vX.Y.Z`):
+**Install it** from the file `kmipkit-X.Y.Z.vsix` of the
+[GitHub release](https://github.com/garaguv/KMIPKit/releases/latest):
 
 ```bash
 code --install-extension kmipkit-1.2.0.vsix
@@ -106,9 +105,8 @@ One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand,
 Rider, CLion and RustRover, 2025.3 and later, in
 [`ides/jetbrains`](../ides/jetbrains/README.md).
 
-**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of its
-[GitHub release](https://github.com/garaguv/KMIPKit/releases) (tag
-`jetbrains-vX.Y.Z`): *Settings | Plugins | (the gear) | Install Plugin from
+**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the
+[GitHub release](https://github.com/garaguv/KMIPKit/releases/latest): *Settings | Plugins | (the gear) | Install Plugin from
 Disk...*. When it is on the JetBrains Marketplace, it is found there as
 `KMIPKit`.
 

@@ -25,11 +25,11 @@ calendar, rotates nothing by itself, destroys no key):
 
 ## From a release archive
 
-Every release from 1.0.0 on, tagged `cpp-agility-vX.Y.Z`, has the source
+Every version from 1.0.0 on, tagged `cpp-agility-vX.Y.Z`, has the source
 archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`. Install the core's binding first
 ([how](install.md#from-a-release-archive)), then this one, against the
-archives of the two C libraries (`c-vA.B.C` and `c-agility-vD.E.F`, which the
-notes of the release name):
+archives of the two C libraries, `A.B.C` and `D.E.F` below, which are in
+[the same release](../releases.md#one-release-for-every-package):
 
 ```bash
 core=$PWD/kmipkit_c-A.B.C-linux-x86_64

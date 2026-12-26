@@ -40,10 +40,10 @@
 //! - `ffi [--check | --since <abi.txt> [c-agility]]`: generates the C ABI; with
 //!   `--since`, fails if it breaks the ABI of an earlier `abi.txt` without
 //!   a new `KMIP_ABI_VERSION` (see `docs/releases.md`).
-//! - `release versions | notes <package> [--or-unreleased] | head <package>
-//!   --repo <owner/name> [--releasing <package,...>]`: the versions, tags
-//!   and release notes of the published packages, and what the notes start
-//!   with, for `.github/workflows/release.yml` (see `crates/xtask/src/release.rs`).
+//! - `release versions | files ... | plan ...`: the versions and tags of the
+//!   published packages, and the release of GitHub with its files, steps and
+//!   text, for `.github/workflows/release.yml` (see `crates/xtask/src/release.rs`
+//!   and `crates/xtask/src/one_release.rs`).
 //! - `release branch <name>`: what a `release/` or `hotfix/` branch
 //!   releases, checked against the versions (see `docs/branching.md`).
 //! - `branches check --head <branch> --base <branch> | rules`: whether a
@@ -88,6 +88,7 @@ mod ident;
 mod java;
 mod measured;
 mod node;
+mod one_release;
 mod operation_pages;
 mod profiles;
 mod python;
@@ -206,10 +207,9 @@ fn print_help() {
          operation-pages [--check]\n                           \
          write what is the same in the pages of every operation, and their index and sidebar (--check: fail if out of date or an example is missing)\n  \
          release versions         the version and tag of each published package\n  \
-         release notes <package> [--or-unreleased]\n                           \
-         the section of the package's changelog for its version (or the Unreleased one if there is none)\n  \
-         release head <package> --repo <owner/name> [--releasing <package,...>]\n                           \
-         what the release notes start with: how to install the package, and the other languages' releases\n  \
+         release files <package> <version> <directory>\n                           \
+         check the SBOMs of a package, name its files as the release of GitHub has them, and write their checksums\n  \
+         release plan ...         which release of GitHub a run makes or updates, its steps and its text\n  \
          release branch <name>    what a release/ or hotfix/ branch releases, checked against the versions and changelogs\n  \
          branches check --head <branch> --base <branch>\n                           \
          whether a pull request from <head> into <base> is allowed by the branch model\n  \
@@ -320,6 +320,7 @@ fn check() -> ExitCode {
         "the catalogues of the verifications",
         verifications::problems(&root),
     );
+    rule("the links to releases", one_release::problems(&root));
     rule("the supply chain page", supply_chain::problems(&root));
     rule("texts that are not ASCII", ascii::problems(&root));
     if failed.is_empty() {

@@ -128,9 +128,9 @@ It is what the archive of a release holds.
 The archive of a release is that tree, with `LICENSE`, the
 `CHANGELOG.md` and a `README.txt` beside it
 ([what it holds](../releases.md#what-a-release-contains)). They are the
-files of the GitHub release of the C library,
-`https://github.com/garaguv/KMIPKit/releases/tag/c-vX.Y.Z`, one per
-platform:
+files of [the GitHub release](../releases.md#one-release-for-every-package),
+`https://github.com/garaguv/KMIPKit/releases/latest` (up to 1.3.0,
+`releases/tag/c-vX.Y.Z`), one per platform:
 
 | Platform | Archive | OpenSSL |
 |---|---|---|

@@ -48,7 +48,7 @@ error if the library cannot say it (one linked statically, or older than 1.1.0).
 
 From 1.1.0 on, `kmipkit-library`, a command of the module, downloads the
 archive of the C library's release for this platform from GitHub over
-HTTPS, checks it against the release's `SHA256SUMS`, unpacks it (an entry
+HTTPS, checks it against the checksums of the release, unpacks it (an entry
 out of the archive's directory, or a link out of it, stops it) under the
 user's cache directory (`~/.cache/kmipkit` on Linux,
 `~/Library/Caches/kmipkit` on macOS, `%LocalAppData%\kmipkit` on Windows),
@@ -72,8 +72,9 @@ After changing where the library comes from, build once with `go build -a`
 |---|---|
 | `-agility` | Also `kmipkit_agility_c`, for [the module of crypto-agility](agility.md). |
 | `-dir <directory>` | Unpack there instead of the cache. |
-| `-version X.Y.Z` | Another release of `kmipkit_c` (by default the one the module was released with), of the same ABI. |
+| `-version X.Y.Z` | Another version of `kmipkit_c` (by default the one the module was released with), of the same ABI. |
 | `-agility-version X.Y.Z` | The same for `kmipkit_agility_c`. |
+| `-release X.Y.Z` | From 1.4.0 on: [the release of KMIPKit](../releases.md#one-release-for-every-package) that has those versions, when its number is not theirs. |
 
 It is written with the standard library only, and builds without cgo and
 without the C library. What it does by hand is the next section.

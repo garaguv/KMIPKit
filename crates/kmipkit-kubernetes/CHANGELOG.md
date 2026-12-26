@@ -19,6 +19,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - When a server denies the destruction of an object over KMIP 3.0, the condition says to try
   `kmipVersion: "2.1"` in the connection: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
 
+### Changed
+
+- The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
+  `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is
+  [one release for every package](../../docs/releases.md#one-release-for-every-package).
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

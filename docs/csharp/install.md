@@ -88,15 +88,15 @@ dotnet add package KmipKit --source ./local-packages
 
 ## From a release's files
 
-A release is two GitHub releases of the repository: the NuGet package's, tagged
-`csharp-vX.Y.Z`, and the native library's, tagged `c-vA.B.C`, each with its own
-version ([what a release contains](../releases.md#what-a-release-contains)).
-Check what you download against the release's `SHA256SUMS` and its attestations
+[The release of KMIPKit](../releases.md#one-release-for-every-package) has the NuGet package and the native library, each with its own
+version ([what a release contains](../releases.md#what-a-release-contains)); up to 1.3.0 each had a
+release of its own, `csharp-vX.Y.Z` and `c-vA.B.C`.
+Check what you download against its checksums and its attestations
 first ([checking a download](../releases.md#checking-a-download)).
 
 **The native library.** From 1.1.0 on the package has it, and this is
 needed only for [a library of your own](#a-library-of-your-own) (and for
-1.0.0). It is the release the package's notes name, or a newer
+1.0.0). It is the one in the same release, or a newer
 one of its ABI: with an older library, a request hook, the TLS groups and any
 function that came later fail with `NotSupportedException` when they are used, and so do the TLS and the message timeout of a listener; any other option it does not know is ignored. For
 `KmipKit` 1.3.0 it is `c-v1.3.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
@@ -110,7 +110,7 @@ Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or
 | Windows | `bin/kmipkit_c.dll` | OpenSSL inside. |
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-vA.B.C/kmipkit_c-A.B.C-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/vX.Y.Z/kmipkit_c-A.B.C-linux-x86_64.tar.gz
 tar -xzf kmipkit_c-A.B.C-linux-x86_64.tar.gz
 export KMIPKIT_LIBRARY=$PWD/kmipkit_c-A.B.C-linux-x86_64/lib/libkmipkit_c.so
 dotnet run
@@ -119,7 +119,7 @@ dotnet run
 The headers, the static library and `kmipkit.pc` of the archive are for C
 programs: C# needs none of them.
 
-**The `.nupkg`, without NuGet.org.** The `csharp-vX.Y.Z` GitHub release carries
+**The `.nupkg`, without NuGet.org.** The release carries
 `KmipKit.X.Y.Z.nupkg`, which you can install from a local folder or push to an
 internal NuGet feed.
 

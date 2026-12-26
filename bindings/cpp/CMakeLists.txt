@@ -15,6 +15,8 @@ set(KMIPKIT_C_LIBRARY "" CACHE FILEPATH "Path to libkmipkit_c (.so/.dylib/.dll.l
 # From 1.1.0 on: when kmipkit_c is not found, the archive of its release is
 # downloaded, checked against the release's SHA256SUMS (cmake/KmipkitFetch.cmake).
 option(KMIPKIT_CPP_FETCH_C "Download the release archive of kmipkit_c when it is not found" OFF)
+# The tag of the release it downloads from.
+set(KMIPKIT_C_RELEASE_TAG c-v1.3.0)
 # The release it downloads: the one this binding was released with (`cargo xtask check` holds it).
 set(KMIPKIT_C_RELEASE 1.3.0)
 
@@ -56,7 +58,7 @@ if(NOT KMIPKIT_C_LIBRARY)
 endif()
 if(NOT KMIPKIT_C_LIBRARY AND KMIPKIT_CPP_FETCH_C)
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KmipkitFetch.cmake")
-    kmipkit_fetch_c(kmipkit_c c-v ${KMIPKIT_C_RELEASE} _kmipkit_c_fetched)
+    kmipkit_fetch_c(kmipkit_c c-v ${KMIPKIT_C_RELEASE} _kmipkit_c_fetched ${KMIPKIT_C_RELEASE_TAG})
     # Its header with it: the one of the library.
     set(KMIPKIT_C_INCLUDE_DIR "${_kmipkit_c_fetched}/include" CACHE PATH "Path to kmipkit.h" FORCE)
     if(WIN32)

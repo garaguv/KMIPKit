@@ -3,8 +3,9 @@
 What a version of KMIPKit means, what a release contains and how to check
 a download, how releases are made, what is published to which registry,
 and what is supported. The reasons are in
-[decision 0021](decisions/0021-versions-and-releases.md) and, for the
-registries, [decision 0025](decisions/0025-publishing-to-registries.md). (How the
+[decision 0021](decisions/0021-versions-and-releases.md), for the
+registries, [decision 0025](decisions/0025-publishing-to-registries.md) and, for the
+one release that has every package, [decision 0078](decisions/0078-one-release-for-every-package.md). (How the
 library handles the versions *of KMIP* is another page:
 [versioning.md](versioning.md).)
 
@@ -17,6 +18,7 @@ library handles the versions *of KMIP* is another page:
 | Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
 | ABI of the C libraries | `1` (`KMIP_ABI_VERSION`), the same since 0.1.0; that of crypto-agility, `1` (`KMIP_AGILITY_ABI_VERSION`). |
+| On GitHub | Up to 1.3.0, a release for each version of each package (`java-v1.3.0`). From KMIPKit 1.4.0 on, [one for all of them](#one-release-for-every-package) (`v1.4.0`). |
 
 ## Each package has its own version
 
@@ -64,8 +66,9 @@ then. From 1.0.0 on it is `github.com/garaguv/KMIPKit/bindings/go`
 has the dated section of the version and `unreleased` when it has not: the
 release workflow releases nothing that is not `ready`. `cargo xtask check`
 fails if the two versions of a Python package or of the C++ binding differ, if a
-released package's version has no dated section in its changelog, or if what depends on a package does not
-ask for the version next to it.
+released package's version has no dated section in its changelog, if what depends on a package does not
+ask for the version next to it, or if a link leads to a release of one package alone
+that does not exist.
 
 ### What asks for the version of another
 
@@ -84,8 +87,8 @@ ask for the version next to it.
 | `terraform` | `.../bindings/go vX.Y.Z` | Its `go.mod`, as `go-agility`. It is built from this repository, with the Go package and the C library of its commit, and waits for the release of neither |
 | `kubernetes` | No version | It is built with the `kmipkit` of its commit, by its path, and waits for no release |
 | `pkcs11` | No version | As `kubernetes` |
-| `go` | The releases of `c` and `c-agility` that its command [`kmipkit-library`](go/install.md) downloads | `cVersion` and `agilityVersion` in `bindings/go/cmd/kmipkit-library/main.go` |
-| `cpp`, `cpp-agility` | The release of `c`, and of `c-agility`, that the [option of CMake](cpp/install.md) downloads | `KMIPKIT_C_RELEASE` in `bindings/cpp/CMakeLists.txt`, `KMIPKIT_AGILITY_C_RELEASE` in `bindings/cpp-agility/CMakeLists.txt` |
+| `go` | The `c` and the `c-agility` that its command [`kmipkit-library`](go/install.md) downloads | `cVersion` and `agilityVersion` in `bindings/go/cmd/kmipkit-library/main.go`; and `cTag` and `agilityTag`, the tag of the release of KMIPKit that has each (`v1.4.0`) |
+| `cpp`, `cpp-agility` | The `c`, and the `c-agility`, that the [option of CMake](cpp/install.md) downloads | `KMIPKIT_C_RELEASE` in `bindings/cpp/CMakeLists.txt`, `KMIPKIT_AGILITY_C_RELEASE` in `bindings/cpp-agility/CMakeLists.txt`; and the tag of the release that has each, in `KMIPKIT_C_RELEASE_TAG` and `KMIPKIT_AGILITY_C_RELEASE_TAG` |
 | `c-agility` | `kmipkit_c`, that version or a newer one of its ABI | Nothing to write: `make dist` puts it in `kmipkit_agility.pc`, from the `Cargo.toml` of `kmipkit-ffi` |
 
 `cargo xtask check` holds each of them to the version in this repository, and
@@ -283,21 +286,63 @@ binding is a PATCH of Java alone. Three cases need a second package:
 The C++ sources and the Go modules do not carry the library: a fix of the
 library alone reaches their users through the C release.
 
+## One release for every package
+
+From KMIPKit 1.4.0 on, GitHub has one release for each version of the libraries:
+`KMIPKit X.Y.Z`, with the tag `vX.Y.Z`. It has the files of every package, and its
+number is the highest version of the libraries it was made with: the eight languages and
+their packages of crypto-agility. The others are tools and integrations: the probe, the command
+line, the plugins of the editors, Terraform, Kubernetes, PKCS#11, Spring Boot and
+ASP.NET Core.
+
+| What is released | What it does to the releases |
+|---|---|
+| A library, with a version above the number of the latest release | It makes a release with that number, and it is the latest |
+| A library whose version is not above it (Go 1.4.1, when Java made KMIPKit 1.4.2) | It updates the latest |
+| A tool or an integration, whatever its version | It updates the latest |
+| A fix of an older line of a library (Java 1.3.2, when there is a Java 1.4.0) | It makes `KMIPKit 1.3.2`, which is not the latest; or updates it, if there is one |
+| Several packages in one run | One release for all of them, by the highest version of its libraries |
+
+To update a release is to add the new files, to change the row of the package in its
+table, and to add an entry to its *Updates*. A file that is in a public release is never replaced nor
+removed: that of the version before stays beside the new one.
+
+The text of a release has, in this order:
+
+1. **Install**: a line for each language.
+2. **Packages**: every package, first by language and then the tools, with its version,
+   its registry and a link to each file. One that was not released this time has its last version, and
+   a link to the release that has it.
+3. **Updates**: what was added after the release was made, the newest first, with its date and
+   what changed.
+4. **What changed**: for each package the release was made with, the section of its changelog.
+   GitHub takes 125 000 characters: when it is too long, the longest lists
+   are links to their changelogs.
+
+Each package has its tag as before (`java-v1.4.0`, `bindings/go/v1.4.0`): Go needs it, and it
+says which commit the package was built from. These tags have no release of their own. The
+releases made up to 1.3.0 (`java-v1.3.0`) stay as they are, with their files.
+
+A link to a file has the number of the release, and not that of the package:
+`https://github.com/garaguv/KMIPKit/releases/download/v1.4.0/<file>`. Some files are called by their
+package, because the release has those of all of them:
+
+| File | Name in a release |
+|---|---|
+| The checksums | `SHA256SUMS-<package>-X.Y.Z` |
+| An SBOM | `sbom-<package>-X.Y.Z-<its name>`: `sbom-java-1.4.0-kmipkit-1.4.0.cdx.json` |
+| A file with no version in its name | `kmipkit-<package>-X.Y.Z-<its name>`: `kmipkit-kubernetes-1.4.0-operator.yaml` |
+
+`<package>` is the name of the package in [the table above](#each-package-has-its-own-version).
+
 ## What a release contains
 
-Every release has notes, `SHA256SUMS` over its files, and a [build provenance
-attestation](#checking-a-download) of each file. The notes start with
-how to install that release (the registry's command, and for C++, Go and the C
-library of crypto-agility a link to each archive of the C library they need, of
-the release the list names) and the list of the releases of every package, the ones made
-with it or else the last of each: the libraries first, a table for each language, then the
-command line, the editor plugins and the integrations (`cargo xtask release head`); then comes the section of its
-changelog, under *What changed*, and a section *SBOM*: the name of each SBOM
-attached, what it covers and how to check it. `cargo xtask release sbom` writes that
-section from the files that are going to be attached: a package without its SBOM, with
-one the command does not know, or with one that is not what the notes say of its
-OpenSSL, stops the run before any tag. The release is called `KMIPKit X.Y.Z: ` and the package
-(`KMIPKit 1.3.0: Java, crypto-agility`), with the version of that package. Built by the release
+A release has the files of every package, [below](#one-release-for-every-package).
+Each package has its checksums, `SHA256SUMS-<package>-X.Y.Z`, its
+[SBOMs](#what-an-sbom-covers) and a [build provenance
+attestation](#checking-a-download) of each file. A package without its SBOM, with
+one that `cargo xtask` does not know, or with one that is not what it says of its
+OpenSSL, stops the run before any tag. Built by the release
 workflow from the tagged commit, after the tests of that commit passed,
 with build tools of fixed versions, not the newest of the day: the Rust
 toolchain named by `RUST_TOOLCHAIN` in `release.yml` (in the Linux
@@ -307,6 +352,9 @@ against its SHA-256), the uv named there too, and hatchling and what it needs fr
 SHA-256, as are `wheel` and `auditwheel`
 (in `release.yml`).
 
+Each row has the names the files are built with; those of the SBOMs and of the manifests of
+Kubernetes are, in a release, [longer](#one-release-for-every-package).
+
 | Package | Files |
 |---|---|
 | `rust` | `kmipkit-X.Y.Z.crate` (what `cargo package` makes, and what crates.io serves: [crates.io](#cratesio)); `kmipkit-X.Y.Z.cdx.json`, the SBOM (CycloneDX). |
@@ -315,14 +363,14 @@ SHA-256, as are `wheel` and `auditwheel`
 | `csharp` | `KmipKit.X.Y.Z.nupkg`: the NuGet package published to [NuGet](#nuget), containing `KmipKit.dll`, `KmipKit.xml`, README and licence; from 1.1.0 on also `kmipkit_c` for the five platforms in `runtimes/<rid>/native/`, as the jar, with `LICENSE-OpenSSL.txt` and the two SBOMs of `c`. Up to 1.0.0 it had none. |
 | `cpp` | `kmipkit-cpp-X.Y.Z.tar.gz`: the sources, the headers and the CMake files. No native library inside: it needs the C library. |
 | `python` | The sdist (no native library) and a wheel per platform carrying `kmipkit_c` in `kmipkit/_lib/` (from 1.1.0 on with `LICENSE-OpenSSL.txt`), the files published to [PyPI](#pypi); the SBOM of that library. |
-| `go` | The tag and the notes: `go get` and the C release, and ABI, it needs, with a link to each archive. Go fetches the module by its tag ([Go](#go)). From 1.2.0 on, also the SBOM of the module and that of `bindings/go/otel`, which has its tag and no release of its own. |
+| `go` | The tag: Go fetches the module by its tag ([Go](#go)). From 1.2.0 on, also the SBOM of the module and that of `bindings/go/otel`, which has a tag too. |
 | `node` | `kmipkit-X.Y.Z.tgz`: the npm package published to [npm](#npm), with the JavaScript, its declarations and, in `prebuilt/<platform>-<arch>/`, the addon `kmipkit.node` and `kmipkit_c` for the five platforms below (on Linux two: `-system` and `-bundled`), with `LICENSE-OpenSSL.txt`; the two SBOMs of `c`. |
 | `probe` | One archive per platform with the program, `kmipkit-probe-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`; `kmipkit-probe-X.Y.Z.crate`, what [crates.io](#cratesio) serves; two SBOMs, `-system-openssl.cdx.json` (Linux) and `-vendored-openssl.cdx.json` (macOS, Windows). |
 | `rust-agility` | `kmipkit-agility-X.Y.Z.crate` and its SBOM, as `rust`. The program of the central server, `kmipkit-agility-server`, comes with the crate (`cargo install`): there is no archive of it. |
 | `c-agility` | One archive per platform, `kmipkit_agility_c-X.Y.Z-<platform>`, and two SBOMs, as `c`: the header `kmipkit_agility.h`, the libraries (the shared one named for its [ABI](#the-abi-of-the-c-library-of-crypto-agility)), `kmipkit_agility.pc`. It needs the archive of `c`. |
 | `java-agility`, `csharp-agility`, `cpp-agility` | As `java`, `csharp` and `cpp`: `kmipkit-agility-X.Y.Z.jar` and the rest, `KmipKit.Agility.X.Y.Z.nupkg`, `kmipkit-agility-cpp-X.Y.Z.tar.gz`. From 1.1.0 on the jar and the nupkg carry `kmipkit_agility_c` as those of the core carry `kmipkit_c`, with the SBOMs of `c-agility`; the C++ sources need both C libraries. |
 | `python-agility` | The sdist and the five wheels, `kmipkit_agility-X.Y.Z...`, each with `kmipkit_agility_c` in `kmipkit_agility/_lib/`; the SBOM of that library. The `kmipkit` it brings has the other. |
-| `go-agility` | The tag and the notes, and the SBOM, as `go`. |
+| `go-agility` | The tag and the SBOM, as `go`. |
 | `node-agility` | `kmipkit-agility-X.Y.Z.tgz`, as `node`, with `kmipkit_agility_c`; the addon is that of `kmipkit`. The two SBOMs of `c-agility`. |
 | `java-spring-boot` | `kmipkit-spring-boot-starter-X.Y.Z.jar`, `-sources.jar`, `-javadoc.jar` and the pom, as `java`, without a C library: the jar of the core it brings has it. |
 | `csharp-aspnetcore` | `KmipKit.AspNetCore.X.Y.Z.nupkg`, without a C library: the package `KmipKit` it brings has it. |
@@ -346,6 +394,20 @@ it; and so has each plugin of the editors, after 1.2.0:
 | `node`, `node-agility` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-agility-X.Y.Z.cdx.json` | the same |
 | `go`, `go-agility` | `kmipkit-go-X.Y.Z.cdx.json` and `kmipkit-go-otel-X.Y.Z.cdx.json`, `kmipkit-agility-go-X.Y.Z.cdx.json` | the same |
 | `vscode`, `jetbrains` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-jetbrains-X.Y.Z.cdx.json`: no component, declared as the complete list | the same |
+
+### What an SBOM covers
+
+| In its name | What it covers |
+|---|---|
+| The package (`sbom-java-1.4.0-kmipkit-1.4.0.cdx.json`) | What the package itself needs or can use; of a crate, every crate it can bring, with all its features, on any platform |
+| `kmipkit_c` or `kmipkit_agility_c`, and `system-openssl` | The C library, alone or inside the package, for a Linux with OpenSSL 3: the crates it is built from. It uses the system's OpenSSL, which is not inside |
+| `kmipkit_c` or `kmipkit_agility_c`, and `vendored-openssl` | The C library for macOS, for Windows, for a Linux without OpenSSL 3 and in every wheel: the crates it is built from, with OpenSSL built in |
+| `kmipkit-probe` or `kmipkit-cli`, and one of those two | The program of the Linux archives, or that of the macOS and Windows ones |
+| `kmipkit-kubernetes`, `kmipkit-pkcs11` | The program in the image, and the module: the crates they are built from, with OpenSSL built in |
+| `terraform-provider-kmip` | The Go modules of the provider; with `kmipkit_c` at the end, the C library inside it, with OpenSSL built in |
+
+The C++ sources and the Go modules have no C library inside, and neither have the packages of
+Spring Boot and ASP.NET Core: its SBOMs are those of the package that brings it.
 
 The SBOMs of the job `package-sbom` are written from a list in
 `release.yml`: the package, the packages of this repository it needs and the
@@ -460,32 +522,32 @@ KMIPKit).
 
 ## Checking a download
 
-Every file of a release is listed in its `SHA256SUMS`, and has an
+Every file of a release is listed in the checksums of its package,
+`SHA256SUMS-<package>-X.Y.Z` (`SHA256SUMS` in the releases up to 1.3.0), and has an
 attestation, signed by GitHub, that says which workflow run of this
 repository built it:
 
 ```sh
-# The checksum (on macOS: shasum -a 256 -c --ignore-missing SHA256SUMS)
-sha256sum --check --ignore-missing SHA256SUMS
+# The checksum (on macOS: shasum -a 256 -c --ignore-missing <the same file>)
+sha256sum --check --ignore-missing SHA256SUMS-c-1.4.0
 
 # Where it was built, with the GitHub CLI
-gh attestation verify kmipkit_c-0.2.0-linux-x86_64.tar.gz \
-  --repo NeverWe1come/KMIPKit
+gh attestation verify kmipkit_c-1.4.0-linux-x86_64.tar.gz \
+  --repo garaguv/KMIPKit
 ```
 
 The account that has this repository was `NeverWe1come` until December 2026
 and is `garaguv` now. An attestation keeps the name the repository had:
-for a release up to 0.4.0 (0.2.0 of the probe) give the old one, as above,
-and for a later one `--repo garaguv/KMIPKit`.
+for a release up to 0.4.0 (0.2.0 of the probe) give the old one,
+`--repo NeverWe1come/KMIPKit`.
 
 `gh attestation verify` succeeds only for a file built by a workflow of
 this repository, and prints the workflow and the commit the *workflow* was
 taken from. For a release that started by itself, that is the last commit of
 `main` then, which may be a later one than the release's: what the files
-were built from is the commit of the release's tag, which its notes say too
-(*Built from*). The SBOMs are among those files, and the notes
-of the release say what each one covers (those of releases before 2026-12-24
-do not). The SBOM of a crate, a C library or a program lists
+were built from is the commit of the package's tag (`java-v1.4.0`), which may be
+a later one than that of the release's, `v1.4.0`, for a package added in an update. The SBOMs are among
+those files ([what each covers](#what-an-sbom-covers)). The SBOM of a crate, a C library or a program lists
 every crate compiled into the file, with its version and licence; that of
 another package, what it needs ([above](#what-a-release-contains)).
 
@@ -494,7 +556,7 @@ its own:
 
 | Registry | The same file as the release | Its own check |
 |---|---|---|
-| crates.io | The `.crate` is the one in `SHA256SUMS`: the field `cksum` of the version in crates.io's [index](https://index.crates.io/km/ip/kmipkit) is its SHA-256. | cargo checks `cksum` on every download. |
+| crates.io | The `.crate` is the one in `SHA256SUMS-rust-X.Y.Z`: the field `cksum` of the version in crates.io's [index](https://index.crates.io/km/ip/kmipkit) is its SHA-256. | cargo checks `cksum` on every download. |
 | PyPI | The sdist and the wheels are the files of the release, uploaded as they are. | An attestation of each file (PEP 740), made by this workflow; pypi.org shows it on the file's page. |
 | npm | The `.tgz` is the file of the release, uploaded as it is. | npm checks `dist.integrity` (SHA-512) on every download; from the second version of each package on, a provenance attestation made by this workflow, which `npm audit signatures` checks. |
 | Maven Central | The jars and the pom, built again from the tagged commit, are checked to be the release's byte for byte before they are signed. | A GPG signature (`.asc`) of each file, by the project's key ([below](#a-signature-from-maven-central)). |
@@ -559,7 +621,10 @@ depends on its name:
    the image for Kubernetes do not build; what depends on the
    package asks for that version
    ([where](#what-asks-for-the-version-of-another); `cargo xtask check` names them). For a C release, the ABI number if the
-   interface broke. For the crate and the Python package, the tag in the
+   interface broke, and the release of KMIPKit that is going to have it, which Go and CMake
+   look for ([where](#what-asks-for-the-version-of-another)). A link to a file
+   of a release from 1.4.0 on is `releases/download/vX.Y.Z/<file>`, and
+   the link of a version in a changelog `releases/tag/vX.Y.Z`, of the release that has it. For the crate and the Python package, the tag in the
    links of the page their registry shows: `rust-vX.Y.Z` in
    `crates/kmipkit/README.md`; `python-vX.Y.Z` in
    `bindings/python/README.md` and in the `[project.urls]` of
@@ -569,13 +634,12 @@ depends on its name:
    ([CONTRIBUTING](../CONTRIBUTING.md#local-checks)); push.
 3. When CI, Java, C#, C++, Python, Go, Node and Dependencies have all succeeded on that
    commit, the release workflow tags each package whose version has no tag
-   yet and has been released before, builds its files and makes its
-   GitHub release. On `main` and on a `release/` branch of several
+   yet and has been released before, builds its files and makes or updates
+   [the release of GitHub](#one-release-for-every-package). On `main` and on a `release/` branch of several
    packages, a version must be above the package's last release; on a `release/<package>-X.Y.Z` or `hotfix/` branch it may be
    below it if it is above the last release of its own MAJOR.MINOR, which a
-   `hotfix/` branch must have. A run by hand asks the same. Only the
-   Rust crate's release is ever marked as the repository's latest, and not
-   when it is such a release of an older line. A package whose version did not change, or is already
+   `hotfix/` branch must have. A run by hand asks the same. The release is
+   marked as the repository's latest, but when it is of an older line. A package whose version did not change, or is already
    tagged, is left alone; a run that finds its tags made does nothing.
 4. Then it publishes each package released to its registry
    ([Registries](#registries)). The jobs of crates.io, PyPI, npm, NuGet and Maven
@@ -599,12 +663,15 @@ steps more: [below](#the-first-release-of-the-probe)):
 # A dry run: builds everything and keeps the files as artifacts of the run.
 gh workflow run release.yml -f package=all -f publish=false
 
-# The release: the same, the tags and the GitHub releases, then the registry.
+# The release: the same, the tags and the GitHub release, then the registry.
 gh workflow run release.yml --ref main -f package=c -f publish=true
 ```
 
-A dry run also gathers the files of each package and writes its notes, as a
-release does: the artifact `files` of the run. It can be started on any branch, and checks nothing about the other
+A dry run also gathers the files of each package, and says in its summary what a release
+would do: which one it makes or updates, each step in its order, and the whole text of the release, to
+be read before the real one. The files and the text are in the artifact `files` of the run. (The dry run of
+one package has in its plan also the C library that is built for it, if that version is not
+released.) It can be started on any branch, and checks nothing about the other
 workflows; a run with `publish` must be on `main`, a `release/` or a
 `hotfix/` branch, and every required workflow must have succeeded on its
 commit. Its summary says, for each
@@ -612,6 +679,26 @@ package, its version, its last release and what the run did. A dry run
 publishes nothing to any registry; a run with `publish` publishes what it
 releases, so the package's registry is set up first
 ([Registries](#registries)).
+
+### When a run is cut
+
+`cargo xtask release plan` compares what GitHub has with what the run has, and gives the steps that
+are missing; the job `publish` carries them out, one run at a time. So a run
+that failed is finished with *Re-run failed jobs*, which has the same files, and nothing is done twice:
+
+| It stopped | What there is | *Re-run failed jobs* |
+|---|---|---|
+| While it uploaded the files of a new release | A draft, which only the maintainer sees, and no tag | Uploads the rest |
+| While it made the tags | The same draft, whole, and some tags | Makes the other tags, and then the release is public |
+| While it updated a release | The tag of the package, and maybe some of its files; the text does not name them | Uploads the rest and writes the text |
+| Before it wrote the text | The files and the tags | Writes the text |
+| In a registry | The release, whole | Publishes what the registry does not have |
+
+The checksums of a package are uploaded after its other files: they say that all of them are there. The
+text is written whole each time, from the files that the releases have, so no entry of *Updates* is lost.
+A run that starts from nothing builds other files. A draft gets them, if no tag was made; in a
+public release it stops with an error rather than replace a file, and says to start again the failed jobs of the
+run that was cut. A draft that has some of its tags stops every other release until its own run is finished.
 
 ### The first release of the probe
 
@@ -742,7 +829,7 @@ have the job `marketplaces` publish them too, the maintainer creates once:
    versions are uploaded by the job (plugin `io.github.kmipkit`).
 
 Once a plugin is there, give its page as the `registry` of the package in
-`crates/xtask/src/release.rs`: the notes of the releases link it from then on.
+`crates/xtask/src/release.rs`: the releases link it from then on.
 
 ### The first release of the integrations with frameworks
 
@@ -854,7 +941,7 @@ maintainer does this once, before that release or after it:
    for the namespace `kmipkit`; then *Publish > Provider*, the organisation and
    the repository. It adds a webhook, and reads later releases by itself.
    Give its page as the `registry` of `terraform` in
-   `crates/xtask/src/release.rs`: the notes of the releases link it from then on.
+   `crates/xtask/src/release.rs`: the releases link it from then on.
 7. **The OpenTofu registry**, which does not copy the other: two issues in
    <https://github.com/opentofu/registry/issues/new/choose>, *Submit new
    Provider* (`KMIPKit/terraform-provider-kmip`) and *Submit new Provider
@@ -935,7 +1022,7 @@ anywhere (cargo takes no `.crate` file from a URL).
 
 ```mermaid
 flowchart LR
-  build["build: rust, c, java, csharp, cpp, python, node, each with its -agility, probe, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes and pkcs11"] --> files["files: checksums, notes and their SBOM section"] --> publish["publish: tags, GitHub releases"]
+  build["build: rust, c, java, csharp, cpp, python, node, each with its -agility, probe, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes and pkcs11"] --> files["files: checksums, SBOMs and the plan"] --> publish["publish: tags, the GitHub release"]
   publish -->|rust, probe, rust-agility or cli released| crates["crates-io"]
   publish -->|python released| pypi["pypi"]
   publish -->|node released| npm["npm"]
@@ -952,7 +1039,7 @@ for its `-agility`, the core's first when both are released; those of Maven
 Central and NuGet, also for `java-spring-boot` and `csharp-aspnetcore`.)
 
 - **After the GitHub release, and only then.** The job `publish` says
-  which packages have their release (output `released`); a registry job
+  which packages a release has (output `released`), and which release (`where`); a registry job
   runs for its package only if it is there. A dry run (`publish=false`)
   makes no release, so no registry job runs.
 - **With an approval.** Each job runs in a GitHub environment of its name,
@@ -1056,7 +1143,7 @@ gh workflow run release.yml --ref main -f package=crates -f publish=true
 
 That run takes `kmipkit`, `kmipkit-probe`, `kmipkit-agility` and `kmipkit-cli` as they are tagged, each from
 the commit of its tag, whatever `main` has since. It builds nothing else, makes
-no tag or GitHub release (a tag without its release is an error), and publishes
+no tag or GitHub release (a crate that no release has is an error), and publishes
 what crates.io has not got, after the same approval.
 (Found with 0.4.0, the first release with trusted publishing.)
 

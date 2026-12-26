@@ -15,8 +15,7 @@ the C library of crypto-agility, `kmipkit_agility_c`
 as `KmipKit` runs on `kmipkit_c`; the environment variable
 `KMIPKIT_AGILITY_LIBRARY` names its file. From 1.1.0 on each package
 carries its library for the five platforms of a release; up to 1.0.0 both
-came as archives, one per platform, of the releases `c-vX.Y.Z` and
-`c-agility-vX.Y.Z`.
+came as archives, one per platform, of the releases of the two C libraries.
 
 ```sh
 dotnet add package KmipKit.Agility

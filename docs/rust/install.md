@@ -99,7 +99,7 @@ kmipkit = { path = "../KMIPKit/crates/kmipkit" }
 
 ## From a release's files
 
-A GitHub release of the crate (tag `rust-vX.Y.Z`) has
+[The GitHub release](../releases.md#one-release-for-every-package) has
 `kmipkit-X.Y.Z.crate` among its files ([releases](../releases.md#what-a-release-contains)),
 the file crates.io serves for that version: `cargo add kmipkit` is the
 normal way and takes the same file. Without crates.io (a machine with no
@@ -116,7 +116,7 @@ tar -xzf kmipkit-1.3.0.crate -C vendor      # vendor/kmipkit-1.3.0/
 kmipkit = { path = "vendor/kmipkit-1.3.0" }
 ```
 
-Check the file against the release's `SHA256SUMS` first
+Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first
 ([checking a download](../releases.md#checking-a-download)). cargo
 takes no `.crate` from a URL or a file directly. The crate's own
 dependencies still come from crates.io, or from a mirror or a `cargo

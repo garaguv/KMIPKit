@@ -172,8 +172,8 @@ The changelog says what each release changed or removed, and how to move.
 2. Change the version of the dependency. The compiler finds what was
    renamed. What it cannot find is a change of behaviour, and those are the
    entries to read: a default, what is retried, what is validated.
-3. A new jar may need a newer `kmipkit_c`: the release notes of the
-   `java-vX.Y.Z` release name the C release and the ABI it needs. A newer
+3. A new jar may need a newer `kmipkit_c`: the release that has the jar has
+   that library too, and says its ABI. A newer
    release of `kmipkit_c` of the same ABI can replace the library alone:
    that is how a fix of the library reaches a program
    ([releases](../releases.md#which-packages-a-change-releases)).

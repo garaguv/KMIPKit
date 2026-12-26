@@ -545,7 +545,7 @@ program built against it and run, or on Windows the DLL loaded; on macOS
 x86-64 the program is only built when the runner has no Rosetta; the
 Python wheels, each Linux one failing the release unless `auditwheel`
 finds it consistent with its `manylinux_2_34` tag, and the Linux x86-64
-one installed and imported), and makes the tags, the GitHub releases, the
+one installed and imported), and makes the tags, the GitHub release, the
 checksums and the attestations
 ([releases](releases.md#making-a-release)).
 

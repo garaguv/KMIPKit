@@ -32,6 +32,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   configuration file.
 - The text of `kmipkit policy inventory` writes a line break in the name of a key as `\n`:
   a name could look like the line of another key.
+- The `serial` of the policies for NIST SP 800-57 and PCI DSS is 2. What they refuse has changed
+  since 1.3.0, and a store that asks for signed policies takes a new version only with a higher
+  serial.
 - `kmipkit key create` and `kmipkit key import` with an algorithm of key pairs that they do
   not make (`Ed25519`, `ML-DSA-65`) are wrong usage (exit status 2). They asked the server
   for a symmetric key of it.

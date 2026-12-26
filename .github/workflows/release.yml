@@ -1,6 +1,7 @@
 name: Release
 
-# The tags and GitHub releases of the twenty-five packages: the Rust crate, the
+# The tags of the twenty-five packages, and the release of GitHub that has the
+# files of all of them: the Rust crate, the
 # C library, Java, C#, C++, Python, Go, Node.js, the profile probe and the command line
 # `kmipkit` (package cli), the plugins of the editors (vscode, jetbrains),
 # the Terraform provider, the image for Kubernetes, the PKCS#11 module, the integrations with
@@ -14,7 +15,10 @@ name: Release
 # release/ or to a hotfix/ branch, and all of them (CI, Java, C#, Cpp, Python, Go,
 # Node, Dependencies) have succeeded on that commit, each package whose version
 # has no tag yet, and which has been released before, is built, tagged and
-# released. From main, and from a release/ branch of any other name than
+# released. There is one release of GitHub for each version of the libraries,
+# KMIPKit X.Y.Z: a library with a higher version makes one, and anything else
+# adds its files to the latest (docs/releases.md; decision 0078). `cargo xtask
+# release plan` decides it, and writes its text and the steps. From main, and from a release/ branch of any other name than
 # release/<package>-X.Y.Z (a release of several packages, release/kmip-3.1),
 # every such package; from release/<package>-X.Y.Z or
 # hotfix/<package>-X.Y.Z, only the package of its name, at the version of
@@ -26,12 +30,13 @@ name: Release
 #
 # By hand (Actions > Release > Run workflow, or `gh workflow run
 # release.yml -f package=c -f publish=false`): builds the chosen packages
-# and keeps the files as artifacts of the run. With publish on, from main
+# and keeps the files as artifacts of the run, and its summary has the plan and
+# the text of the release. With publish on, from main
 # or a release/ or hotfix/ branch, it also tags and releases them: how a
 # first release is made.
 #
 # The registries (docs/releases.md, "Registries"; decision 0025): after the
-# GitHub release of a package is made, and only then (never in a dry run),
+# GitHub release has the files of a package, and only then (never in a dry run),
 # one job per registry publishes the files this run built for it:
 #
 #   crates-io      the crates kmipkit, kmipkit-probe,
@@ -53,8 +58,8 @@ name: Release
 #   ghcr           the image for Kubernetes, the one of the GitHub release, to
 #                  GitHub's registry of containers            environment ghcr
 #
-# The C libraries and the C++ sources are published only as their GitHub
-# releases. Each registry job
+# The C libraries and the C++ sources are published only in the GitHub
+# release. Each registry job
 # waits for the approval its environment asks for, does not depend on the
 # others (one failing stops none of the rest), does nothing for a version
 # the registry has already, and says in its summary what it published
@@ -81,7 +86,7 @@ on:
         options: [all, rust, c, java, csharp, cpp, python, go, node, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, node-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes, pkcs11, crates]
         default: all
       publish:
-        description: Make the tags and the GitHub releases (off, a dry run that only builds)
+        description: Make the tags and the GitHub release (off, a dry run that only builds)
         type: boolean
         default: false
 
@@ -173,6 +178,15 @@ jobs:
             if [ "$status" != completed ] || [ "$conclusion" != success ]; then ready=false; fi
           done
           echo "ready=$ready" >> "$GITHUB_OUTPUT"
+      # The texts of the public releases: a package that is tagged at this
+      # commit and is in none of them is of a run that was cut.
+      - name: What the releases have
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api --paginate "repos/$REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | .body // ""' > listed.txt
       - name: Decide
         id: plan
         env:
@@ -246,7 +260,14 @@ jobs:
             versions+=("\"$package\":\"$version\"")
             tags["$package"]="$tag"
             prefix="${tag%"$version"}"
+            # Tagged, but by a run of this commit that was cut before its
+            # release had it: it is released again, which ends that one.
+            tagged=false
+            if commit="$(git rev-parse -q --verify "refs/tags/$tag^{commit}")"; then
+              if [ "$commit" != "$SHA" ] || grep -qF "/SHA256SUMS-$package-$version)" listed.txt; then tagged=true; fi
+            fi
             released="$(git tag --list "${prefix}*" | sed "s|^${prefix}||" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V || true)"
+            if [ "$tagged" = false ]; then released="$(printf '%s\n' "$released" | grep -vxF "$version" || true)"; fi
             last="$(printf '%s\n' "$released" | tail -n 1)"
             # The last release of the same MAJOR.MINOR: what a hotfix of an
             # older line follows.
@@ -293,8 +314,8 @@ jobs:
                 # another workflow (workflow_run), as releases from main
                 # are: their crates are published by this run, started by
                 # hand. Nothing is built: the job `crates-io` takes each
-                # from its own tag and its own release.
-                if ! git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+                # from its own tag and the release that has its file.
+                if [ "$tagged" = false ]; then
                   what="not tagged yet: nothing to publish to crates.io"
                 elif [ "$PUBLISH" = true ]; then
                   release+=("$package")
@@ -305,7 +326,7 @@ jobs:
                 fi
               elif [ "$CHOSEN" != all ] && [ "$CHOSEN" != "$package" ]; then
                 what="not chosen"
-              elif git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+              elif [ "$tagged" = true ]; then
                 what="built; already tagged"
                 build+=("$package")
               elif [ "$PUBLISH" = true ] && [ "$state" != ready ]; then
@@ -324,7 +345,7 @@ jobs:
                 build+=("$package")
                 if [ "$PUBLISH" = true ]; then release+=("$package"); what="released"; else what="built (dry run)"; fi
               fi
-            elif git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            elif [ "$tagged" = true ]; then
               what="already tagged"
             elif [ "$state" != ready ]; then
               what="not released: no section with a date for $version in its changelog"
@@ -403,81 +424,6 @@ jobs:
               done
             fi
           done
-      # The notes of each release: how to install it and where the other
-      # languages' releases are, the section of its changelog, and what it
-      # needs of the others.
-      - name: Release notes
-        if: steps.plan.outputs.build != '[]'
-        env:
-          BUILD: ${{ steps.plan.outputs.build }}
-          RELEASE: ${{ steps.plan.outputs.release }}
-          SHA: ${{ steps.commit.outputs.sha }}
-        run: |
-          set -euo pipefail
-          mkdir -p notes
-          abi="$(sed -n 's/^abi //p' crates/kmipkit-ffi/abi.txt)"
-          version_of() { awk -v package="$1" '$1 == package { print $2 }' versions.txt; }
-          # The release of a C library at its version here, if it has one.
-          release_of() {
-            local tag
-            tag="$1-v$(version_of "$1")"
-            if git rev-parse -q --verify "refs/tags/$tag" > /dev/null || printf '%s' "$RELEASE" | grep -q "\"$1\""; then
-              echo "[$tag](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)"
-            else
-              echo "not released yet: build it from this commit ($2)"
-            fi
-          }
-          c_version="$(version_of c)"
-          c_release="$(release_of c docs/c/building.md)"
-          agility_version="$(version_of c-agility)"
-          # A hotfix of a line from before crypto-agility has no such file.
-          agility_abi="$(sed -n 's/^abi //p' crates/kmipkit-agility-ffi/abi.txt 2> /dev/null || true)"
-          agility_release="$(release_of c-agility docs/c/agility.md)"
-          # The packages released in this run, as `rust,c,...`.
-          releasing="$(printf '%s' "$RELEASE" | tr -d '[]" ')"
-          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
-            printf '%s' "$BUILD" | grep -q "\"$package\"" || continue
-            # First how to install it and where the other languages are,
-            # then its changelog section.
-            cargo xtask release head "$package" --repo "$GITHUB_REPOSITORY" --releasing "$releasing" > "notes/$package.md"
-            if printf '%s' "$RELEASE" | grep -q "\"$package\""; then
-              cargo xtask release notes "$package" >> "notes/$package.md"
-            else
-              cargo xtask release notes "$package" --or-unreleased >> "notes/$package.md"
-            fi
-            {
-              echo
-              echo "---"
-              echo
-              echo "KMIP 2.0, 2.1 and 3.0 (3.0 as in the OASIS draft). Built from $SHA."
-              case "$package" in
-                c) echo "Binary interface: ABI $abi (\`KMIP_ABI_VERSION\`). OpenSSL: the system's on Linux; built in (vendored) on macOS and Windows. How to check a download: docs/releases.md." ;;
-                java|csharp) echo "Carries \`kmipkit_c\` $c_version (ABI $abi), built from this commit, for linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64 and windows-x86_64 (on Linux two: linked to the system's OpenSSL 3, and with OpenSSL built in); a \`kmipkit_c\` of ABI $abi installed on the system is used before it (docs/releases.md)." ;;
-                cpp|go) echo "Needs \`kmipkit_c\` of ABI $abi, this release or a newer one of that ABI; at this commit the C library is $c_version: $c_release." ;;
-                python) echo "The wheels carry \`kmipkit_c\` $c_version (ABI $abi), built from this commit; the sdist needs a \`kmipkit_c\` of ABI $abi: $c_release." ;;
-                rust|rust-agility) echo "The C library and the bindings are released apart (docs/releases.md)." ;;
-                c-agility) echo "Binary interface: ABI $agility_abi (\`KMIP_AGILITY_ABI_VERSION\`). Needs \`kmipkit_c\` of ABI $abi, $c_version ($c_release) or newer. OpenSSL: the system's on Linux; built in (vendored) on macOS and Windows. How to check a download: docs/releases.md." ;;
-                java-agility|csharp-agility) echo "Carries \`kmipkit_agility_c\` $agility_version (ABI $agility_abi), built from this commit, for the platforms the core's package has; it runs with the core's package of ABI $abi." ;;
-                cpp-agility|go-agility) echo "Needs \`kmipkit_agility_c\` of ABI $agility_abi, $agility_version ($agility_release) or newer, and \`kmipkit_c\` of ABI $abi, $c_version ($c_release) or newer." ;;
-                node) echo "Carries \`kmipkit_c\` $c_version (ABI $abi), built from this commit, for linux-x64, linux-arm64, darwin-arm64, darwin-x64 and win32-x64 (on Linux two: linked to the system's OpenSSL 3, and with OpenSSL built in), and the addon that reaches it (docs/node/install.md)." ;;
-                node-agility) echo "Carries \`kmipkit_agility_c\` $agility_version (ABI $agility_abi), built from this commit, for the platforms the core's package has; it runs with \`kmipkit\` of the same minor version." ;;
-                python-agility) echo "The wheels carry \`kmipkit_agility_c\` $agility_version (ABI $agility_abi), built from this commit; the sdist needs one of that ABI: $agility_release." ;;
-                vscode|jetbrains) echo "Its commands run the command line \`kmipkit\` (docs/cli.md#install); its schemas and snippets work without it." ;;
-                java-spring-boot|csharp-aspnetcore) echo "No C library of its own: it runs on the core's package, which carries \`kmipkit_c\`." ;;
-                terraform) echo "One file per platform, with \`kmipkit_c\` built from this commit and OpenSSL inside (docs/releases.md#openssl-in-the-prebuilt-libraries); terraform-provider-kmip-*.cdx.json say which versions." ;;
-                kubernetes) echo "OpenSSL is inside the image (docs/releases.md#openssl-in-the-prebuilt-libraries); kmipkit-kubernetes-*.cdx.json says which. How to check the image: docs/kubernetes.md#check-the-image." ;;
-                pkcs11) echo "OpenSSL is inside each file, also on Linux (docs/releases.md#openssl-in-the-prebuilt-libraries); kmipkit-pkcs11-*.cdx.json says which. How to check a download: docs/releases.md." ;;
-                probe|cli) echo "OpenSSL: the system's on Linux; built in (vendored) on macOS and Windows. How to check a download: docs/releases.md." ;;
-              esac
-            } >> "notes/$package.md"
-          done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.plan.outputs.build != '[]'
-        with:
-          name: notes
-          path: notes/
-          if-no-files-found: error
-
   rust:
     name: Rust crates
     needs: plan
@@ -1932,11 +1878,12 @@ jobs:
       contents: read
     uses: $/.github/workflows/pkcs11-build.yml
 
-  # The files of each release, with their checksums, and its notes with the
-  # section SBOM, written from those files: a package without its SBOM
-  # stops the run here, before any tag. In a dry run too.
+  # The files of each package, with the names they have in the release and
+  # their checksums (a package without its SBOM stops the run here, before any
+  # tag), and what is going to be done: the release that is made or updated,
+  # its steps and its text, in the summary. In a dry run too.
   files:
-    name: Files and notes
+    name: Files and plan
     needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
@@ -1947,17 +1894,18 @@ jobs:
       contents: read
     steps:
       # The xtask of this workflow's commit, not the release's: a hotfix of
-      # an older line has one that knows nothing of SBOMs.
+      # an older line has one that knows nothing of this. Every tag and
+      # branch: what is released, and the changelogs at each tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Install Rust
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
-      # Every artifact of the run, each in a directory of its name; the
-      # notes are always there.
+      # Every artifact of the run, each in a directory of its name.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
@@ -1967,7 +1915,6 @@ jobs:
           VERSIONS: ${{ needs.plan.outputs.versions }}
         run: |
           set -euo pipefail
-          mkdir -p notes
           for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$PACKAGES" | grep -q "\"$package\"" || continue
             mkdir -p "files/$package"
@@ -1981,21 +1928,30 @@ jobs:
               java | csharp | node) cp artifacts/release-c-sbom/c/*.cdx.json "files/$package/" ;;
               java-agility | csharp-agility | node-agility) cp artifacts/release-c-sbom/c-agility/*.cdx.json "files/$package/" ;;
             esac
-            (cd "files/$package" && sha256sum -- * > SHA256SUMS)
-            # The section goes after the changelog, before the last line `---`.
             version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
-            cargo xtask release sbom "$package" "$version" --repo "$GITHUB_REPOSITORY" "files/$package"/* > sbom.md
-            end="$(grep -n '^---$' "artifacts/notes/$package.md" | tail -n 1 | cut -d : -f 1)"
-            { head -n "$((end - 1))" "artifacts/notes/$package.md"; cat sbom.md; tail -n "+$end" "artifacts/notes/$package.md"; } > "notes/$package.md"
+            cargo xtask release files "$package" "$version" "files/$package"
           done
           find files -type f | sort
-          tail -n 25 notes/*
+      # As the job `publish` is going to do it. Drafts are not seen from here:
+      # only who can write sees them.
+      - name: What is going to be done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGES: ${{ needs.plan.outputs.publish == 'true' && needs.plan.outputs.release || needs.plan.outputs.build }}
+          VERSIONS: ${{ needs.plan.outputs.versions }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          DRY_RUN: ${{ needs.plan.outputs.publish != 'true' && '--dry-run' || '' }}
+        run: |
+          set -euo pipefail
+          cargo xtask release plan --repo "$GITHUB_REPOSITORY" --sha "$SHA" --packages "$PACKAGES" \
+            --versions "$VERSIONS" --files files --out plan ${DRY_RUN:+"$DRY_RUN"}
+          cat plan/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: files
           path: |
             files/
-            notes/
+            plan/
           if-no-files-found: error
 
   publish:
@@ -2005,20 +1961,39 @@ jobs:
       !cancelled() && needs.plan.outputs.publish == 'true' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
+    # One run at a time, and none is dropped: each reads what the release has
+    # and writes its text again.
+    concurrency:
+      group: github-release
+      cancel-in-progress: false
+      queue: max
     outputs:
-      # The packages that have their GitHub release now (made by this run,
-      # or by an earlier one for the same commit): the registries publish
-      # these and no others.
+      # The packages that a GitHub release has now (by this run, or by an
+      # earlier one for the same commit): the registries publish these and
+      # no others.
       released: ${{ steps.release.outputs.released }}
+      # The tag of the release that has each: {"java":"v1.4.0"}.
+      where: ${{ steps.release.outputs.where }}
     permissions:
-      # The tags and the releases.
+      # The tags and the release.
       contents: write
       # The attestations of provenance.
       id-token: write
       attestations: write
     steps:
-      # The files of each release and its notes, from the job `files`.
-      # `crates` releases nothing and has none.
+      # As in the job `files`.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+          cargo build --locked --package xtask
+      # The files of each package, from the job `files`. `crates` releases
+      # nothing and has none.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: inputs.package != 'crates'
         with:
@@ -2027,9 +2002,10 @@ jobs:
         if: hashFiles('files/**') != ''
         with:
           subject-path: files/**
-      # Each package on its own: one that fails does not keep the next from
-      # its release, and the step fails at the end. What has its release is
-      # the output `released`.
+      # The steps of `cargo xtask release plan`, one by one: the first that
+      # fails stops the rest, and no registry gets anything. A new release is
+      # a draft until it has every file and every tag. "Re-run failed jobs"
+      # plans again from what GitHub has, and does what is missing.
       - name: Tag and release
         id: release
         env:
@@ -2038,89 +2014,31 @@ jobs:
           RELEASE: ${{ needs.plan.outputs.release }}
           VERSIONS: ${{ needs.plan.outputs.versions }}
           SHA: ${{ needs.plan.outputs.sha }}
-          CHOSEN: ${{ inputs.package }}
+          TAGGED: ${{ inputs.package == 'crates' && '--tagged' || '' }}
         run: |
           set -euo pipefail
-          declare -A prefix=([rust]=rust-v [c]=c-v [java]=java-v [csharp]=csharp-v [cpp]=cpp-v [python]=python-v [go]=bindings/go/v [node]=node-v [probe]=probe-v
-            [rust-agility]=rust-agility-v [c-agility]=c-agility-v [java-agility]=java-agility-v [csharp-agility]=csharp-agility-v [cpp-agility]=cpp-agility-v [python-agility]=python-agility-v [go-agility]=bindings/go-agility/v [node-agility]=node-agility-v [cli]=cli-v
-            [java-spring-boot]=java-spring-boot-v [csharp-aspnetcore]=csharp-aspnetcore-v
-            [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v [kubernetes]=kubernetes-v [pkcs11]=pkcs11-v)
-          # A release is called `KMIPKit <version>: <this>`.
-          declare -A title=([rust]="Rust" [c]="C" [java]="Java" [csharp]="C#" [cpp]="C++" [python]="Python" [go]="Go" [node]="Node.js" [probe]="Profile probe"
-            [rust-agility]="Rust, crypto-agility" [c-agility]="C, crypto-agility" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++, crypto-agility" [python-agility]="Python, crypto-agility" [go-agility]="Go, crypto-agility" [node-agility]="Node.js, crypto-agility" [cli]="Command line"
-            [java-spring-boot]="Java, Spring Boot" [csharp-aspnetcore]="C#, ASP.NET Core"
-            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider" [pkcs11]="PKCS#11 module")
-          # The Go module bindings/go/otel has no release of its own: its tag
-          # is made with the release of `go`, at the same version and commit.
-          otel_tag() {
-            if [ "$package" != go ] || ! jq -e 'has("go/otel")' <<< "$VERSIONS" > /dev/null; then return 0; fi
-            local otel="bindings/go/otel/v$version"
-            if gh api "repos/$GH_REPO/git/ref/tags/$otel" > /dev/null 2>&1; then return 0; fi
-            if gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$otel" -f sha="$SHA" > /dev/null; then
-              echo "$otel: tagged" | tee -a "$GITHUB_STEP_SUMMARY"
-            else
-              echo "::error::$otel: the tag could not be made; run this again"
-              failed+=("$otel")
-            fi
-          }
-          released=() failed=()
-          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
-            printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
-            version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
-            tag="${prefix[$package]}$version"
-            # Made already: by an earlier run for the same commit, or by the
-            # run of another commit at the same version, which planned it at
-            # the same time. The files of this run are not those of that one.
-            if gh release view "$tag" > /dev/null 2>&1; then
-              commit="$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha || true)"
-              if [ "$CHOSEN" != crates ] && [ "$commit" != "$SHA" ]; then
-                echo "::warning::$tag is the release of the commit ${commit:-(not known)}, not of $SHA; no registry gets $package from this run"
-                echo "$tag: released from another commit, nothing done" >> "$GITHUB_STEP_SUMMARY"
-                continue
-              fi
-              echo "$tag: released already" | tee -a "$GITHUB_STEP_SUMMARY"
-              released+=("$package")
-              if [ "$CHOSEN" != crates ]; then otel_tag; fi
-              continue
-            fi
-            if [ "$CHOSEN" = crates ]; then
-              echo "::error::$tag has no GitHub release: its crate has nothing to be compared with, and is not published"
-              failed+=("$package")
-              continue
-            fi
-            files=()
-            # An empty directory gives no arguments, not the pattern itself.
-            if [ -d "files/$package" ]; then
-              shopt -s nullglob
-              files=("files/$package"/*)
-              shopt -u nullglob
-            fi
-            # The repository's latest release is always the Rust crate's
-            # highest version: not a hotfix of an older line, nor a slow
-            # run that ends after that of a newer version.
-            latest=(--latest=false)
-            if [ "$package" = rust ] \
-              && tags="$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/rust-v" --jq '.[].ref')" \
-              && [ "$(printf '%s\n' "${tags//refs\/tags\/rust-v/}" "$version" | sort -V | tail -n 1)" = "$version" ]; then
-              latest=(--latest)
-            fi
-            if gh release create "$tag" --target "$SHA" --title "KMIPKit $version: ${title[$package]}" \
-              "${latest[@]}" --notes-file "notes/$package.md" "${files[@]}"; then
-              echo "$tag: released" | tee -a "$GITHUB_STEP_SUMMARY"
-              released+=("$package")
-              otel_tag
-            else
-              echo "::error::$tag: the release could not be made; no registry gets $package"
-              echo "$tag: **not released**" >> "$GITHUB_STEP_SUMMARY"
-              failed+=("$package")
-            fi
-          done
-          json() { if [ "$#" -eq 0 ]; then echo '[]'; else printf '"%s"\n' "$@" | paste -sd, - | sed 's/^/[/;s/$/]/'; fi; }
-          echo "released=$(json "${released[@]}")" >> "$GITHUB_OUTPUT"
-          [ "${#failed[@]}" -eq 0 ]
+          cargo xtask release plan --repo "$GH_REPO" --sha "$SHA" --packages "$RELEASE" \
+            --versions "$VERSIONS" --files files --out plan ${TAGGED:+"$TAGGED"}
+          cat plan/summary.md >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r -a step; do
+            tag="${step[1]}"
+            each=("${step[@]:2}")
+            echo "${step[0]} $tag (${#each[@]})"
+            case "${step[0]}" in
+              create) gh release create "$tag" --draft --target "$SHA" --title "${each[0]}" --notes-file plan/body.md ;;
+              upload) gh release upload "$tag" "${each[@]}" ;;
+              replace) gh release upload "$tag" --clobber "${each[@]}" ;;
+              tag) gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$SHA" > /dev/null ;;
+              publish) gh release edit "$tag" --draft=false --latest="${each[0]}" --target "$SHA" --notes-file plan/body.md ;;
+              edit) gh release edit "$tag" --notes-file plan/body.md ;;
+              *) echo "::error::no step ${step[0]}"; exit 1 ;;
+            esac < /dev/null
+          done < plan/steps.tsv
+          echo "Done: every step above." >> "$GITHUB_STEP_SUMMARY"
+          cat plan/outputs >> "$GITHUB_OUTPUT"
 
-  # The registries. Each runs after `publish` for a package that has its
-  # GitHub release, waits for the approval of its environment, and needs
+  # The registries. Each runs after `publish` for a package that a GitHub
+  # release has, waits for the approval of its environment, and needs
   # nothing of the other registries. None runs in a dry run: `publish`
   # does not run then, and `released` is empty.
 
@@ -2236,6 +2154,7 @@ jobs:
         env:
           TRUSTED: ${{ steps.trusted.outputs.token }}
           TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          WHERE: ${{ needs.publish.outputs.where }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
@@ -2243,17 +2162,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/released" "$RUNNER_TEMP/here" "$RUNNER_TEMP/there"
           while read -r crate version how; do
             case "$crate" in
-              kmipkit) tag="rust-v$version" ;;
-              kmipkit-probe) tag="probe-v$version" ;;
-              kmipkit-agility) tag="rust-agility-v$version" ;;
-              kmipkit-cli) tag="cli-v$version" ;;
+              kmipkit) package=rust ;;
+              kmipkit-probe) package=probe ;;
+              kmipkit-agility) package=rust-agility ;;
+              kmipkit-cli) package=cli ;;
             esac
+            release="$(jq -r --arg p "$package" '.[$p]' <<< "$WHERE")"
             file="$crate-$version.crate"
-            git -c advice.detachedHead=false checkout --quiet "refs/tags/$tag"
-            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/released" < /dev/null
+            git -c advice.detachedHead=false checkout --quiet "refs/tags/$package-v$version"
+            gh release download "$release" --pattern "$file" --dir "$RUNNER_TEMP/released" < /dev/null
             cargo package -p "$crate" --locked --no-verify < /dev/null
             if cmp -s "target/package/$file" "$RUNNER_TEMP/released/$file"; then
-              echo "target/package/$file is the file of the release $tag, byte for byte."
+              echo "target/package/$file is the file of the release $release, byte for byte."
             else
               # Another cargo may write the same files into another archive:
               # the files are what must agree.
@@ -2731,8 +2651,8 @@ jobs:
   # read the GitHub releases of a repository named terraform-provider-<name>:
   # KMIPKit/terraform-provider-kmip, which holds no source of its own. This
   # job puts there the pages of the registry and the examples of this commit
-  # and makes the release vX.Y.Z with the zips of the GitHub release of this
-  # repository, as they are, and their checksums signed. Only with the key
+  # and makes the release vX.Y.Z (the version of the provider) with its zips of
+  # the GitHub release of this repository, as they are, and their checksums signed. Only with the key
   # and the token of the environment terraform-registry (docs/releases.md,
   # "The first release of the Terraform provider"); without them, the summary
   # says so and nothing is published.
@@ -2751,6 +2671,8 @@ jobs:
     env:
       VERSION: ${{ fromJSON(needs.plan.outputs.versions).terraform }}
       TO: KMIPKit/terraform-provider-kmip
+      # The release of this repository that has the files.
+      RELEASE: ${{ fromJSON(needs.publish.outputs.where || '{}').terraform }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2764,8 +2686,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir assets
-          gh release download "terraform-v$VERSION" --repo "$GITHUB_REPOSITORY" --dir assets --pattern '*.zip'
           prefix="terraform-provider-kmip_$VERSION"
+          gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --dir assets --pattern "${prefix}_*.zip"
           cp bindings/go-terraform/terraform-registry-manifest.json "assets/${prefix}_manifest.json"
           (cd assets && sha256sum -- * > "${prefix}_SHA256SUMS" && cat "${prefix}_SHA256SUMS")
       - name: Publish
@@ -2806,7 +2728,7 @@ jobs:
           git -C to push --quiet origin HEAD:refs/heads/main
           commit="$(git -C to rev-parse HEAD)"
           gh release create "v$VERSION" --repo "$TO" --target "$commit" --title "v$VERSION" \
-            --notes "The changes: https://github.com/$GITHUB_REPOSITORY/releases/tag/terraform-v$VERSION" assets/*
+            --notes "The changes: https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE" assets/*
           summary "Terraform Registry: released [v$VERSION](https://github.com/$TO/releases/tag/v$VERSION); the registry reads it by itself."
 
   # The image for Kubernetes to GitHub's registry of containers: the file of
@@ -2832,6 +2754,7 @@ jobs:
       attestations: write
     env:
       VERSION: ${{ fromJSON(needs.plan.outputs.versions).kubernetes }}
+      RELEASE: ${{ fromJSON(needs.publish.outputs.where || '{}').kubernetes }}
       IMAGE: ghcr.io/garaguv/kmipkit-kubernetes
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -2841,9 +2764,10 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
-          gh release download "kubernetes-v$VERSION" --repo "$GITHUB_REPOSITORY" \
-            --pattern "kmipkit-kubernetes-$VERSION-image.tar" --pattern operator.yaml
-          digest="$(sed -n "s|^ *image: $IMAGE:$VERSION@||p" operator.yaml)"
+          operator="kmipkit-kubernetes-$VERSION-operator.yaml"
+          gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" \
+            --pattern "kmipkit-kubernetes-$VERSION-image.tar" --pattern "$operator"
+          digest="$(sed -n "s|^ *image: $IMAGE:$VERSION@||p" "$operator")"
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           from="oci-archive:kmipkit-kubernetes-$VERSION-image.tar"
           digest_of() { skopeo inspect --raw "$1" | sha256sum | sed 's/^\([0-9a-f]*\).*/sha256:\1/'; }

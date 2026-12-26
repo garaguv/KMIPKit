@@ -25,7 +25,7 @@ rotates nothing by itself, destroys no key):
 
 ## From a release archive
 
-Every release from 1.0.0 on, tagged `c-agility-vX.Y.Z`, has an archive for
+Every version from 1.0.0 on, tagged `c-agility-vX.Y.Z`, has an archive for
 each platform of the core's ([the list](../releases.md#what-a-release-contains)):
 the header, the shared and the static library and, on Linux and macOS, a
 `kmipkit_agility.pc`. It needs the core's archive, of the version its

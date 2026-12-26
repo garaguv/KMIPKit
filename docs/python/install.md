@@ -62,8 +62,8 @@ Each wheel is `py3-none-<tag>`: one for every Python from 3.10 on. It
 carries `kmipkit_c` in `kmipkit/_lib/`, with OpenSSL built in: nothing else
 is installed, no cargo, no OpenSSL, no `KMIPKIT_LIBRARY`
 ([wheels](#wheels)). The library inside is `kmipkit_c` built from the
-same commit as the package; the notes of the GitHub release
-`python-vX.Y.Z` give its version and ABI.
+same commit as the package; `kmipkit.library_version()` and
+`kmipkit.abi_version()` give its version and ABI.
 
 The wheel's OpenSSL is the one built into its library, fixed only by a new
 release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says
@@ -240,7 +240,7 @@ built in, as Python's packaging expects of a wheel
 ([OpenSSL in the prebuilt libraries](../releases.md#openssl-in-the-prebuilt-libraries)).
 The sdist and the wheels are published to PyPI, where `pip install kmipkit`
 chooses the wheel of the platform ([from PyPI](#from-pypi)); the same files
-are on the GitHub release `python-vX.Y.Z`, and a wheel can be installed from
+are in [the GitHub release](../releases.md#one-release-for-every-package), and a wheel can be installed from
 there with `pip install <url of the wheel>` ([releases](../releases.md#pypi)).
 
 A wheel built by hand from the clone works the same way: the library is

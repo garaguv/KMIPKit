@@ -73,6 +73,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 
+### Changed
+
+- The option of CMake that downloads the C library looks for it in the release of KMIPKit that
+  has it, `KMIPKIT_AGILITY_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
+  [one release for every package](../../docs/releases.md#one-release-for-every-package).
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

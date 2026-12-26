@@ -139,15 +139,15 @@ step); from 1.1.0 on the C library goes with them, inside the jar.
 
 ## From a release's files
 
-A release is two GitHub releases of the repository: the jar's, tagged
-`java-vX.Y.Z`, and the native library's, tagged `c-vA.B.C`, each with its
-own version ([what a release contains](../releases.md#what-a-release-contains)).
-Check what you download against the release's `SHA256SUMS` and its
+[The release of KMIPKit](../releases.md#one-release-for-every-package) has the jar and the native library, each with its
+own version ([what a release contains](../releases.md#what-a-release-contains)); up to 1.3.0 each
+had a release of its own, `java-vX.Y.Z` and `c-vA.B.C`.
+Check what you download against its checksums and its
 attestations first ([checking a download](../releases.md#checking-a-download)).
 
 **The native library.** From 1.1.0 on the jar has it, and this is needed
 only for [a library of your own](#a-library-of-your-own) (and for 1.0.0):
-the archive of a `c-vA.B.C` release for the platform the program runs on,
+the archive of `kmipkit_c` A.B.C for the platform the program runs on,
 `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows), of the ABI the jar
 was generated for, the release it was generated against or a newer one
 ([the library and the jar](#the-library-and-the-jar)). The platforms are
@@ -176,7 +176,7 @@ the static library and `kmipkit.pc` of the archive are for C programs:
 Java needs none of them. [What to ship](#what-to-ship) is the same as for
 a build.
 
-**The jar, without Maven Central.** The `java-vX.Y.Z` release has
+**The jar, without Maven Central.** The release has
 `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`,
 `kmipkit-X.Y.Z-javadoc.jar` and `kmipkit-X.Y.Z.pom`: the files Maven
 Central serves, without their signatures. A program run by hand needs only

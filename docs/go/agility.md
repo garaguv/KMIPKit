@@ -30,10 +30,9 @@ go get github.com/garaguv/KMIPKit/bindings/go-agility@latest
 
 The module has releases from 1.0.0 on, and brings the core's; its version is
 `ModuleVersion`. `go get` fetches Go code only. The two C libraries come as
-archives, one per platform: `kmipkit_c` from the release `c-vX.Y.Z`
-([installation](install.md)) and `kmipkit_agility_c` from the release
-`c-agility-vX.Y.Z`. From 1.1.0 on the core's module fetches both, checked
-against their releases' `SHA256SUMS`, and prints what to set
+archives, one per platform, of [the GitHub release](../releases.md#one-release-for-every-package):
+`kmipkit_c` ([installation](install.md)) and `kmipkit_agility_c`. From 1.1.0 on the core's module
+fetches both, checked against their checksums, and prints what to set
 ([the command kmipkit-library](install.md#with-the-command-kmipkit-library)):
 
 ```sh

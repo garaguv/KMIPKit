@@ -154,6 +154,10 @@ its shared library: the notes of each release say which release of
   `ctx` (an `Envelope`, `Transfer`). `Record` of the module `otel` makes the span of each call under
   that of its context. It had no parent
   ([docs/go/telemetry.md](../../docs/go/telemetry.md#the-parent-of-a-span)).
+- `kmipkit-library -release X.Y.Z`: the release of KMIPKit that has the versions given with
+  `-version` and `-agility-version`, when its number is not theirs. From 1.4.0 on, GitHub has
+  [one release for every package](../../docs/releases.md#one-release-for-every-package), and the
+  command looks there for the C libraries.
 
 ### Changed
 
