@@ -10,6 +10,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -447,6 +448,28 @@ public final class CentralServer extends Owned {
             MemorySegment out = arena.allocate(ADDRESS);
             Native.check(arena, error -> (int) Native.CENTRAL_REFRESH.invokeExact(pointer(), out, error), this);
             return Native.strings(out.get(ADDRESS, 0));
+        }
+    }
+
+    /**
+     * The policies it gives, by name, the deprecated ones too. From 1.4.0 on,
+     * with kmipkit_agility_c 1.3.0 or later.
+     *
+     * @return one for each policy
+     */
+    public List<PublishedPolicy> policies() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment names = arena.allocate(ADDRESS);
+            MemorySegment identifiers = arena.allocate(ADDRESS);
+            Native.check(arena, error -> (int) Native.CENTRAL_POLICIES.invokeExact(
+                pointer(), names, identifiers, error), this);
+            List<String> named = Native.strings(names.get(ADDRESS, 0));
+            List<String> versions = Native.strings(identifiers.get(ADDRESS, 0));
+            List<PublishedPolicy> policies = new ArrayList<>();
+            for (int index = 0; index < named.size(); index++) {
+                policies.add(new PublishedPolicy(named.get(index), versions.get(index)));
+            }
+            return List.copyOf(policies);
         }
     }
 

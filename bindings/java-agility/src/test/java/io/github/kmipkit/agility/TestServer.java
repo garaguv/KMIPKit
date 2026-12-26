@@ -51,10 +51,15 @@ final class TestServer {
     }
 
     /** The port of a new one, which issues certificates and has some: "web" ends in 10 days. */
-    synchronized int certificates() throws IOException {
-        in.write("certificates\n");
+    int certificates() throws IOException {
+        return another("certificates");
+    }
+
+    /** The port of a new one of {@code kind}. */
+    synchronized int another(String kind) throws IOException {
+        in.write(kind + "\n");
         in.flush();
-        return Integer.parseInt(out.readLine().substring("certificates ".length()));
+        return Integer.parseInt(out.readLine().substring(kind.length() + 1));
     }
 
     static synchronized TestServer get() {

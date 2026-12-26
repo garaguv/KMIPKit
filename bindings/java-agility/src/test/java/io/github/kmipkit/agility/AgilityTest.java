@@ -526,6 +526,7 @@ class AgilityTest {
                 .anyMatch(sent -> central.status().contains(sent.object()))).deliveries().get(0);
             assertEquals("payments", delivery.policy());
             assertEquals(Delivery.Answer.APPLIED, delivery.answer(), delivery.why());
+            assertEquals(List.of(new PublishedPolicy("payments", delivery.object())), central.policies());
 
             assertEquals(AgilityException.FAILED, assertThrows(AgilityException.class,
                 () -> Admin.deprecate(folder, "nothing", null)).status());
