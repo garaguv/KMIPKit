@@ -5,7 +5,16 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
 import type { Item, Options, Verdict } from 'kmipkit';
-import { AsyncPool, Client, Refused, State, StateError, Tag, Version } from 'kmipkit';
+import {
+  AsyncPool,
+  CancelledError,
+  Client,
+  Refused,
+  State,
+  StateError,
+  Tag,
+  Version,
+} from 'kmipkit';
 import { addon } from 'kmipkit/internal';
 
 import type { Rotated } from '../src/index.ts';
@@ -179,6 +188,14 @@ test('a rotation that fails at each request ends as with a client', async () => 
   assert.deepEqual([...kinds], ['string', 'object']);
 });
 
+/** Whether an error is the one of a task that a signal stopped, for the reason `why`. */
+const cancelled = (why: unknown, nothingWasSent: boolean) => (error: unknown) => {
+  assert.ok(error instanceof CancelledError, String(error));
+  assert.equal(error.cause, why);
+  assert.equal(error.nothingWasSent, nothingWasSent);
+  return true;
+};
+
 for (const over of ['client', 'pool'] as const) {
   test(`what a signal stops, with a ${over}`, async () => {
     const { guard, client: other } = await connected(server, POLICY);
@@ -216,7 +233,7 @@ for (const over of ['client', 'pool'] as const) {
     // Before it there is none to tell.
     await assert.rejects(
       stopped(Operation.LOCATE, (more) => guard.rotate(client, 'dek', name, null, more)),
-      why,
+      cancelled(why, false),
     );
     assert.deepEqual([...sent], [Operation.LOCATE]);
     // Nor is it taken for a key that is not there: the second Locate, which fails too, says more.
@@ -235,13 +252,13 @@ for (const over of ['client', 'pool'] as const) {
     );
     await assert.rejects(
       guard.rotate(failing, 'dek', 'node-nobody', null, { signal: halfway.signal }),
-      why,
+      cancelled(why, false),
     );
     assert.equal(locates, 2);
     // Nor is what was left to read taken for something that cannot be read.
     await assert.rejects(
       stopped(Operation.GET_ATTRIBUTES, (more) => guard.inventory(client, 500, more)),
-      why,
+      cancelled(why, false),
     );
     assert.equal(sent.at(-1), Operation.GET_ATTRIBUTES);
     assert.equal(sent.filter((each) => each === Operation.GET_ATTRIBUTES).length, 1);
@@ -286,7 +303,7 @@ for (const over of ['client', 'pool'] as const) {
       () => certificates(client, 0, { signal }),
       () => renewCertificate(client, 'a', { signal }),
     ]) {
-      await assert.rejects(task, why);
+      await assert.rejects(task, cancelled(why, true));
     }
     assert.deepEqual(sent, []);
     await assert.rejects(guard.key(client, name, { signal: 'no' as never }), TypeError);
@@ -314,6 +331,6 @@ test('a signal does not wait for the answer of what only reads', async () => {
         Version.V2_1,
       ),
     );
-    await assert.rejects(task(pool, stop.signal), why);
+    await assert.rejects(task(pool, stop.signal), cancelled(why, false));
   }
 });

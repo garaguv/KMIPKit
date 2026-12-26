@@ -261,8 +261,10 @@ async function rotateOver(pool: AsyncPool, guard: Guard): Promise<string> {
 }
 ```
 
-Once it is aborted nothing more is sent, and the task fails with the `reason` of
-the signal. What only reads, encrypts, signs or verifies does not wait for the
+Once it is aborted nothing more is sent, and the task fails with the
+[`CancelledError`](concurrency.md#cancelling-a-request) of the core, whose `cause`
+is the `reason` of the signal. Its `nothingWasSent` is true if the task had sent
+none of its requests. What only reads, encrypts, signs or verifies does not wait for the
 request under way in an `AsyncPool`; with a `Client`, which nothing interrupts, it
 does. `createKey`, `rotate`, `rotateIfDue`, `migrate` and `renewCertificate` wait
 for it with both, within its [time limit](settings.md): its answer may be the identifier of a new

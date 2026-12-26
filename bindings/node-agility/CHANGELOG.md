@@ -14,7 +14,7 @@ follow [Semantic Versioning](https://semver.org/) as
   `createKey`, `key`, `rotate`, `rotateIfDue`, `migrate`, `reencrypt`, `signDual`, `verifyDual`
   and `inventory` of a `Guard`, `inventory`, `certificates`, `renewCertificate` and `Policy.check`.
 - All of them take an `AbortSignal` that stops them: nothing more is sent, and
-  they fail with its `reason`. If the server had made the new key, or the certificate, they give
+  they fail with the `CancelledError` of `kmipkit`, whose `cause` is its `reason`. If the server had made the new key, or the certificate, they give
   it, with what was left to do in its `problems`.
 - `Inventory.cbom` takes the `CertificateInventory` of `certificates`, and then the CBOM
   has the certificates too, each with its subject, issuer, dates, the algorithm of its

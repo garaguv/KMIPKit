@@ -229,7 +229,7 @@ test('a request that is cancelled is a span with its error', { timeout: 30_000 }
       const query = pool.query({ call: { signal: stop.signal } });
       await sent.promise;
       stop.abort();
-      await assert.rejects(query, { name: 'AbortError' });
+      await assert.rejects(query, { name: 'CancelledError' });
     }),
   );
   assert.deepEqual(under(id), ['Query CANCELLED']);

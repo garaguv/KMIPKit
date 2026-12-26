@@ -32,7 +32,15 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, attemptOff, errorFrom, PoolTimeout, StateError, waitedValues } from './errors.ts';
+import {
+  attempt,
+  attemptOff,
+  errorFrom,
+  PoolTimeout,
+  StateError,
+  throwIfCancelled,
+  waitedValues,
+} from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell, TRACE } from './life.ts';
@@ -353,7 +361,7 @@ const waited = (ms: number): Event => ({
 function heed(signal: AbortSignal | null | undefined): void {
   checkSignal(signal);
   if (signal) needs('1.4.0', 'signal');
-  signal?.throwIfAborted();
+  throwIfCancelled(signal);
 }
 
 /**
@@ -700,8 +708,8 @@ export class AsyncPool extends Operations<'client'> {
           try {
             if (status === 0) resolve(read(answer!));
             // One that failed before it was cancelled says why it failed.
-            else if (signal && status === Status.CANCELLED) reject(signal.reason);
-            else reject(errorFrom(status, error));
+            else if (status !== Status.CANCELLED) reject(errorFrom(status, error));
+            else reject(errorFrom(status, error, signal?.reason));
           } catch (failed) {
             reject(failed);
           }
@@ -721,7 +729,7 @@ export class AsyncPool extends Operations<'client'> {
             lib().kmip_async_pool_cancel(pool, completion.user);
           });
           // Again: `prepare` read what is the program's, which may have aborted it.
-          signal?.throwIfAborted();
+          throwIfCancelled(signal);
           attempt(keep, (error) => give(pool, completion.function, completion.user, error));
         });
         return await promise;

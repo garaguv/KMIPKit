@@ -399,6 +399,12 @@ export class Integrity extends KmipLibraryError {
   protected static override readonly KIND: Status = Status.INTEGRITY;
 }
 
+/** The program cancelled the request, with the `signal` of its call: `cause` is the `reason` of the
+ * signal. The server may have done it, unless `nothingWasSent`. */
+export class CancelledError extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.CANCELLED;
+}
+
 /** The library was given something it cannot use. */
 export class InvalidArgument extends KmipLibraryError {}
 
@@ -424,6 +430,7 @@ const CLASSES: ReadonlyMap<number, new (message: string, fields?: KmipErrorField
     [Status.LISTENER_CLOSED, ListenerClosed],
     [Status.REFUSED, Refused],
     [Status.INTEGRITY, Integrity],
+    [Status.CANCELLED, CancelledError],
     [Status.INVALID_ARGUMENT, InvalidArgument],
     [Status.INTERNAL, InternalError],
   ]);
@@ -522,6 +529,15 @@ export function errorFrom(status: number, handle: Pointer | null, cause?: unknow
   } finally {
     Error.stackTraceLimit = limit;
   }
+}
+
+/** Ends here what `signal` cancelled before any of it was sent. */
+export function throwIfCancelled(signal: AbortSignal | null | undefined): void {
+  if (signal?.aborted !== true) return;
+  throw new CancelledError(`${LIBRARY_PREFIX}the request was cancelled before it was sent`, {
+    cause: signal.reason,
+    nothingWasSent: true,
+  });
 }
 
 /** `values`, which `JSON.stringify` can write: it has no BigInt. */
