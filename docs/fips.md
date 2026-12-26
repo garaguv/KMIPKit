@@ -169,20 +169,9 @@ Where a program uses FIPS, take the libraries that link the system's OpenSSL.
 With the provider on, everything KMIPKit asks of OpenSSL goes through it. That
 an algorithm works there does not make each use of it *approved*.
 
-- **Sealing an [envelope](envelope.md).** It works, and it is not an approved
-  service. The data is encrypted with AES-256-GCM, and
-  [NIST SP 800-38D](https://doi.org/10.6028/NIST.SP.800-38D) (section 8.2) has the module itself make the
-  nonce; the envelope makes it outside, from the data key and the number of
-  the segment. It never repeats
-  ([the arithmetic](decisions/0054-limits-of-a-reused-data-key.md)): what is missing
-  is the approval, not the safety. OpenSSL
-  [counts it as not approved](https://docs.openssl.org/3.5/man7/EVP_CIPHER-AES/). Opening one is a decryption,
-  which that rule does not reach. The [encrypted columns](field-encryption.md) and the
-  files of the [command line](cli.md) use the envelope too.
-
-  **Instead**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module
-  makes the nonce. The data travels to the server, and the KMS has to have the
-  certificate.
+- **Sealing an [envelope](envelope.md) with suite 1**, which is the default. It
+  works, and the nonces are made outside the module. From 1.5.0 on there is
+  [suite 2](#sealing-an-envelope), which makes them inside.
 - **Checking an ECDSA signature, in 1.3.0 and before.** It used a function of
   OpenSSL that computes outside the provider. From 1.4.0 on it does not.
 - **A policy signed with SM2 or SM3** ([crypto-agility](agility.md)): the
@@ -192,6 +181,50 @@ an algorithm works there does not make each use of it *approved*.
   need a module of their own.
 
 What the KMS does with its keys is the module of the KMS, and its certificate.
+
+## Sealing an envelope
+
+An envelope encrypts the data with AES-256-GCM, and
+[NIST SP 800-38D](https://doi.org/10.6028/NIST.SP.800-38D) (section 8.2) has the module itself make
+the nonce. The [two suites](envelope.md#the-two-suites) differ in that:
+
+- **Suite 1** makes it outside, from the data key and the number of the segment. It
+  never repeats ([the arithmetic](decisions/0054-limits-of-a-reused-data-key.md)): what is missing
+  is the approval, not the safety. OpenSSL
+  [counts it as not approved](https://docs.openssl.org/3.5/man7/EVP_CIPHER-AES/).
+- **Suite 2** (from 1.5.0 on) gives no nonce: OpenSSL makes it at random inside the provider, and
+  KMIPKit reads which one it was. It derives its keys with KBKDF
+  ([NIST SP 800-108](https://doi.org/10.6028/NIST.SP.800-108r1-upd1)), the function for deriving keys from a key.
+  It is chosen with one setting, or with `kmipkit encrypt --suite 2`.
+
+`fips_state()` says whether [the module is in use](#asking-the-library), not which suite an
+envelope writes. What the FIPS provider of OpenSSL 3.6.3 answers, asked on 2026-12-26 from OpenSSL 3.5.5, with the
+provider as `openssl fipsinstall` configures it and with `-pedantic`:
+
+| What was asked | What it said |
+|---|---|
+| AES-256-GCM without giving a nonce, as suite 2 does: was the nonce made inside? (`iv-generated`) | Yes, 1 |
+| The same giving the nonce, as suite 1 does | No, 0 |
+| KBKDF, counter mode, HMAC-SHA-256, a key of 32 bytes: approved? (`fips-indicator`) | Yes, 1 |
+| AES-256-GCM: approved? (`fips-indicator`) | It has no such answer for GCM: `iv-generated` is all it says |
+
+The tests of the envelope in Rust, both suites and the test vectors of suite 2 among them, passed
+with that provider, in both configurations; those of C, with the first. That is all that was measured. The provider
+of 3.6.3 is not a validated module, and whether a system with suite 2 is
+approved is for its laboratory to say.
+
+What suite 2 does not change:
+
+- **The nonce that encrypts the data key.** The client makes it, with OpenSSL's random
+  generator, and sends it to the KMS, in both suites: some servers refuse the request without one. That
+  encryption is made by the module of the KMS.
+- **Opening** either suite is a decryption, which the rule of the nonce does not reach.
+- **The [encrypted columns](field-encryption.md)** and the files of the
+  [command line](cli.md) use the envelope, with the suite it is told.
+- **What is already sealed** stays in its suite. To change it, open it and seal it again.
+
+**Without an envelope**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module
+can make the nonce. The data travels to the server, and the KMS has to have the certificate.
 
 ## Keys and archives that cannot be read
 

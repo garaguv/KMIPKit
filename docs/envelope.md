@@ -126,7 +126,7 @@ each call; one envelope serves many threads at once.
 Seal each value with a context that names where it lives, and store the
 sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of
 up to 64 KiB takes one segment: the sealed bytes are the value plus 16
-bytes of tag, plus a header of 179 bytes when the key's identifier is a UUID
+bytes of tag (28 bytes with [suite 2](#the-two-suites)), plus a header of 179 bytes when the key's identifier is a UUID
 (76, and the key's identifier, IV, tag and data key encrypted by the KMS).
 
 - **The context**: the table, the column and the row's own key
@@ -330,7 +330,7 @@ What it costs in safety, and what stays as it was:
   random salt, and its context is checked every time: values that share a data
   key do not open in each other's place.
 - The format does not change: what is sealed with these settings opens
-  without them, and with 1.1.0 and 1.2.0.
+  without them, and, in suite 1, with 1.1.0 and 1.2.0.
 
 Details that matter sometimes:
 
@@ -358,6 +358,73 @@ How much it saves is in [performance.md](performance.md#envelope-encryption);
 how many calls a program makes, in the [metrics](telemetry.md) of *Encrypt*
 and *Decrypt*.
 
+## The two suites
+
+From 1.5.0 on, sealed data can be written in two ways. Both encrypt with
+AES-256-GCM, and both are read by every language with no setting: which one it is,
+the data says.
+
+| | Suite 1, the default | Suite 2 |
+|---|---|---|
+| The nonce of each segment | Made by KMIPKit: a prefix derived from the data key, and the number of the segment | Made inside the cryptographic module of OpenSSL, at random, and written with the segment |
+| Two equal nonces in one message | Cannot happen | Can happen, by chance: less than 2^-49 for a message of 1 TiB |
+| Read by | 1.1.0 and later | 1.5.0 and later |
+| Each segment adds | 16 bytes | 28 bytes |
+
+**When to choose suite 2.** When you have to work with a validated module (FIPS
+140), whose rules want the module to make the nonce of AES-GCM:
+[what was measured](fips.md#sealing-an-envelope). For anything else, stay with suite 1.
+Suite 2 is not safer: it is for who needs that approval.
+
+**How to choose it.** One setting of the envelope, which decides what it seals from
+then on:
+
+| Language | Setting |
+|---|---|
+| Rust | `Envelope::new(key).suite(2)` |
+| C | `kmip_envelope_set_suite(envelope, 2, &error)` |
+| Java | `new Envelope(key).suite(2)` |
+| C# | `new Envelope(key).WithSuite(2)` |
+| C++ | `envelope.suite(2)` |
+| Python | `Envelope(key).suite(2)` |
+| Go | `envelope.SetSuite(2)` |
+| Node.js | `new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)` |
+| The command line | `kmipkit encrypt FILE --suite 2` |
+
+Another number is refused when something is sealed, with the kind `Configuration`. The
+integrations with Spring Boot and ASP.NET Core have no property for it: to use it with them,
+the program makes the envelope itself.
+
+**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2.
+It fails before asking the KMS, with the kind `Integrity` and this message:
+
+```text
+this is not sealed data KMIPKit can open: its suite, 2, is not known
+```
+
+So update every program that reads, then set the suite in those that write.
+
+**To move data from one suite to the other**, open it and seal it again. A
+[rewrap](#rotating-the-kms-key) changes the KMS key and leaves the data in the suite it has,
+whatever the setting says.
+
+**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key
+derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them.
+If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and
+`the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1
+goes on working.
+
+**The limits.** Three keys take part, and each has its own:
+
+| Key | What it encrypts | Limit |
+|---|---|---|
+| The key of the message | Its segments. Each message has another. | 2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged. |
+| The data key | Nothing: the others are derived from it | Those of [reuse](#reusing-a-data-key-and-caching-opened-ones), as in suite 1. |
+| The KMS key | The data keys, one for each message without reuse and one for each rewrap | 2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before. |
+
+Byte by byte: [the format](envelope/format.md#suite-2). Why it is so:
+[decision 0071](decisions/0071-envelope-suite-2.md).
+
 ## Errors
 
 | What | Kind | Message |
@@ -365,7 +432,8 @@ and *Decrypt*.
 | The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts | `Integrity` | One text for all, which does not say which: "the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with". |
 | The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed | `Integrity`, or `Server` | `Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call. |
 | It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short | `Integrity` | "this is not sealed data KMIPKit can open: ..." with what. |
-| A KMS key the envelope does not accept; a segment size out of bounds; a file or stream that cannot be read or written | `Configuration` | What, and which. |
+| A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written | `Configuration` | What, and which. |
+| The OpenSSL in use lacks what suite 2 needs | `Configuration` | "the OpenSSL in use cannot do the envelope's suite 2: ..." with its reason. |
 | The KMS refused (a key that is not *Active*, not allowed to *Encrypt*) | `Server` | The server's reason, as for any call. |
 | The request hook or a policy refused the *Encrypt* or *Decrypt* | `Refused` | The reason. |
 
@@ -389,8 +457,8 @@ them. What a policy must allow for an envelope to work:
 
 A policy that refuses AES-GCM refuses envelopes; one that only reports
 (Warn) lets them through and says so. The data's own encryption, here in
-the program, is AES-256-GCM whatever the policy says: the suite is in the
-format, and a policy cannot change it.
+the program, is AES-256-GCM whatever the policy says: [the
+suite](#the-two-suites) is the envelope's setting, and a policy neither sees it nor changes it.
 
 ## Servers
 
@@ -408,8 +476,8 @@ was tried on the three.
 
 ## Limits
 
-- The format is version 1, suite 1 (AES-256-GCM, HKDF-SHA-256). Another
-  suite would be a new number; data sealed today keeps opening.
+- The format is version 1, with [two suites](#the-two-suites): 1 (AES-256-GCM,
+  HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening.
 - A message has at most 2^32 segments: 256 TiB with 64 KiB segments.
 - One KMS key should protect at most 2^32 data keys (one for each message,
   without reuse): its IVs are random, and that is the limit NIST SP 800-38D

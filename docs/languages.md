@@ -222,6 +222,7 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Envelope encryption: values, files, streams, changing the key, data keys reused and kept | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its limits as constants, and the key it seals with | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Envelope encryption with nonces made inside the cryptographic module (`suite` 2, from 1.5.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Blind index | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Signing JWT and JWS, and the public keys as a JWK Set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Wrapping a key for AWS, Azure or Google (BYOK) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

@@ -62,7 +62,7 @@ It is not a KMIP server or a proxy, and it has no cryptographic algorithm
 of its own: the server makes and uses its keys, and what is computed in the
 program (TLS, envelope encryption, blind indexes, the check of a signature) is
 OpenSSL's.
-Its only `unsafe` code is one file of a few calls to OpenSSL, `src/fips.rs`; the
+Its only `unsafe` code is one file of a few calls to OpenSSL, `src/module.rs`; the
 compiler refuses it anywhere else.
 
 ## Usage

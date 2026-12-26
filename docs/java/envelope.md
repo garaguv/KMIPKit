@@ -69,6 +69,7 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `acceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `segmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
+| `suite(number)` | How it encrypts what it seals, 1 or 2 ([the two suites](../envelope.md#the-two-suites)). It reads both. From 1.5.0 on, in the C library too. | 1. |
 | `reuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
 | `reuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `cacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off; less than a millisecond counts as one. | Off. |

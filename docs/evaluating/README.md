@@ -84,8 +84,9 @@ reading; nothing is a plan.
   night ([`fuzz.yml`](../../.github/workflows/fuzz.yml),
   [how](security.md#how-it-is-fuzzed)); the files of crypto-agility, a
   package apart, are not fuzzed.
-- **`unsafe`.** Refused by the compiler in the library but in one file, which asks OpenSSL
-  for the state of its FIPS module; otherwise confined to the
+- **`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few
+  calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the
+  module makes, and a key derivation. Confined, besides, to the
   two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs
   under sanitizers, and to the PKCS#11 module ([the boundary](security.md#unsafe-and-the-boundary-with-other-languages)).
 - **Secrets.** Erased from memory when freed, where the library controls
@@ -193,7 +194,7 @@ for a line above:
 |---|---|
 | What the library links | `cargo tree -p kmipkit -e normal --locked` |
 | The licence of each crate | `cargo tree -p kmipkit-ffi -e normal --locked --prefix none --format "{p} {l}"` |
-| That the library has `unsafe` in one file only | `grep -rln "allow(unsafe_code)" crates/kmipkit/src` gives `fips.rs`, and `unsafe_code = "deny"` in `crates/kmipkit/Cargo.toml` |
+| That the library has `unsafe` in one file only | `grep -rnw "unsafe" crates/kmipkit/src` (`module.rs`, and comments), `unsafe_code = "deny"` in `crates/kmipkit/Cargo.toml`, and `cargo xtask check`, which refuses a second file |
 | Every use of cryptographic code | `grep -rn "openssl::" crates/*/src`; Java and .NET hash the long messages they sign ([licensing](licensing.md#cryptography-for-an-export-or-compliance-review)) |
 | That nothing is typed by hand that should be generated | `cargo xtask check`, `cargo xtask codegen --check`, `cargo xtask ffi --check` |
 | That it works on your system | `cargo test --workspace --locked` |

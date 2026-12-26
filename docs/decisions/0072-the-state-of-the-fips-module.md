@@ -27,7 +27,9 @@ and installed as its security policy says, on the platforms it was tested on.
 5. **It never fails.** A configuration that OpenSSL could not read is a module that is not in use. A
    program that must not start without the module writes that condition itself: there is no
    setting for it.
-6. **One file of the Rust crate has `unsafe` code**, `src/fips.rs`. The `openssl` crate has no function for
+6. **One file of the Rust crate has `unsafe` code**, `src/module.rs`, which has these calls and
+   those of the [suite 2 of the envelope](0071-envelope-suite-2.md#unsafe-in-the-library-in-one-file). The
+   `openssl` crate has no function for
    the name and version of a provider, nor `openssl-sys` a declaration. The lint of
    the crate goes from `forbid` to `deny`, and only that file lifts it.
 
@@ -47,4 +49,4 @@ and installed as its security policy says, on the platforms it was tested on.
 - "The library has no `unsafe` code" is no longer true, and the pages that said it say which file has it.
 - A provider of another name (SymCrypt's, for example) is not reported, even if it has a certificate: only
   `fips_by_default` speaks of it.
-- When the `openssl` crate has these functions, the file goes away and `forbid` comes back.
+- When the `openssl` crate has these functions and those of suite 2, the file goes away and `forbid` comes back.

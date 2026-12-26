@@ -3,11 +3,12 @@
 What [envelope encryption](../envelope.md) writes, byte by byte, version 1.
 Every number is big-endian. The code is
 [`crates/kmipkit/src/envelope.rs`](../../crates/kmipkit/src/envelope.rs);
-why it is so, [decision 0043](../decisions/0043-envelope-encryption.md).
+why it is so, [decision 0043](../decisions/0043-envelope-encryption.md). There are two
+suites: this page describes suite 1, and [suite 2](#suite-2) by what it changes.
 
 ```text
 +------------------- fixed part, 76 bytes --------------------+
-| magic "KKEV" (4) | version 1 (1) | suite 1 (1) | flags 0 (2) |
+| magic "KKEV" (4) | version 1 (1) | suite (1)   | flags 0 (2) |
 | segment size (4) | salt (32) | key commitment (32)          |
 +------------------- key part, replaced by a rewrap ----------+
 | method 1 (1) | identifier length (2) | identifier (UTF-8)    |
@@ -24,7 +25,7 @@ why it is so, [decision 0043](../decisions/0043-envelope-encryption.md).
 |---|---|---|
 | 0-3 | Magic | `KKEV` (`4b 4b 45 56`). |
 | 4 | Version | 1. Another is refused. |
-| 5 | Suite | 1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. Another is refused. |
+| 5 | Suite | 1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](#suite-2)). Another is refused. |
 | 6-7 | Flags | 0. Any bit set is refused. |
 | 8-11 | Segment size | Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default. |
 | 12-43 | Salt | 32 random bytes from OpenSSL, new for every message. |
@@ -57,7 +58,7 @@ to message. What ties the key part to its message is the commitment.
 
 ## Keys
 
-The data key is 32 random bytes from OpenSSL. Three values are derived
+In suite 1. The data key is 32 random bytes from OpenSSL. Three values are derived
 from it with HKDF-SHA-256 (RFC 5869), the salt of the fixed part as salt,
 and as *info* the ASCII text
 
@@ -79,7 +80,7 @@ one data key only, which AES-GCM alone does not promise.
 
 ## The payload: STREAM
 
-The data is cut in segments of the segment size; the last has from 1 byte
+In suite 1. The data is cut in segments of the segment size; the last has from 1 byte
 to the segment size, or is empty if the data is. Each segment is
 encrypted with AES-256-GCM:
 
@@ -107,6 +108,83 @@ from 16 to that. What this refuses, and how:
 
 A message has at most 2^32 segments.
 
+## Suite 2
+
+From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of
+the suite. The keys and the payload are others.
+
+**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP
+800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the
+length at the end. One block is enough, so each is
+
+```text
+HMAC-SHA-256(data key, 00000001 || label || 00 || context || 00000100)
+```
+
+- **label**: the ASCII text `KMIPKit envelope payload key`, for the AES-256-GCM key of the
+  segments, or `KMIPKit envelope key commitment`, for the commitment of the fixed part;
+- **context**: the first 44 bytes of the fixed part, from the magic to the salt.
+
+The commitment is compared in constant time before any segment is decrypted. There is no
+nonce prefix.
+
+**Payload.** Each segment is written as
+
+```text
+nonce (12) | ciphertext (as long as its data) | tag (16)
+```
+
+- **key**: the payload key;
+- **nonce**: 96 random bits that OpenSSL makes inside its provider when it encrypts, and
+  that the writer reads back. The writer never gives one;
+- **additional data**, 113 bytes:
+
+| Bytes | What |
+|---|---|
+| 0-75 | The fixed part |
+| 76-107 | SHA-256 of the context |
+| 108-111 | The number of the segment, from 0 |
+| 112 | 1 for the last segment, 0 for any other |
+
+**How the data is cut**, with S the segment size. There is one way only:
+
+- no data is one segment of 0 bytes;
+- otherwise every segment but the last has exactly S bytes, and the last has 1 to S. Data
+  that is a multiple of S ends in a full segment, not in an empty one;
+- at most 2^32 segments.
+
+| Bytes of data, S = 16 | Segments | Bytes of the payload |
+|---|---|---|
+| 0 | 0 | 28 |
+| 1 | 1 | 29 |
+| 15 | 15 | 43 |
+| 16 | 16 | 44 |
+| 17 | 16, 1 | 73 |
+| 31 | 16, 15 | 87 |
+| 32 | 16, 16 | 88 |
+| 33 | 16, 16, 1 | 117 |
+
+**Reading.** The end mark and the number are not written: the reader counts, and finds which
+segment is the last.
+
+- It gathers S + 28 bytes, or less if the data ends there. A short read is not the
+  end; an error of reading is an error, not the end.
+- It reads the next one before it decrypts this one. If there is none, this is the last.
+- The end of what it is given is the end of the sealed data.
+- A segment of less than 28 bytes, and an empty last segment that is not the only one, are
+  refused, the second even if its tag is right.
+- A failure at any point means that all that was given out before has to be thrown away.
+
+| Change | Why it fails |
+|---|---|
+| A segment moved, repeated or lost | The number the reader expects is not the one in its additional data. |
+| Data cut at a segment's edge | The segment that is now last was sealed with the mark 0, and is read with 1. |
+| Data cut inside a segment | Its tag, or it is shorter than 28 bytes. |
+| Bytes added after the end | The segment sealed as last is read as not last, or its tag fails. |
+| A nonce changed, or two exchanged | The tag. A nonce is not a secret. |
+| A segment of other sealed data, also with the same data key and context | Another salt: another key, and another fixed part. |
+| The suite byte changed | The KMS's tag, and the commitment. |
+
 ## Test vectors
 
 [`vectors/`](vectors/vectors.txt) holds sealed data with its data key, salt,
@@ -124,7 +202,23 @@ are the same each time:
   tag length that are refused, a header cut short, and a header with no
   payload.
 
-The Rust tests seal each valid vector again from its data key and salt and
+The vectors of suite 2 are in [`vectors/suite-2/`](vectors/suite-2/vectors.txt), written by
+the same test with fixed keys, salts and nonces. Their key part is real: the data key is
+encrypted with the KMS key of the first line, so a server that has it opens them.
+
+- `kms-key <identifier> <key>`: that KMS key, AES of 256 bits. It is not a secret;
+- `valid <file> <segment size> <data key> <salt> <context> <plaintext>`: as above. Data of
+  the lengths of the table, in segments of 16, and more in segments of another size;
+- `changed <file> <context> <what>`: sealed data with a change that only opening finds: a
+  segment moved, lost, repeated, cut, or of other data, a changed nonce, end mark, tag, suite or salt;
+- `invalid <file> <what>`: a payload that cannot be cut as the format says, which `info`
+  refuses too.
+
+The tests of every language open them against a test server that has that KMS key: the valid ones
+give their data, and the others fail with the kind `Integrity`. OpenSSL makes the nonces of suite 2,
+so sealing does not give the same bytes twice.
+
+In suite 1, the Rust tests seal each valid vector again from its data key and salt and
 get the same bytes, and open it; the tests of every language read each
 file's `info` and check what it says, and that the invalid ones are
 refused with the kind `Integrity`.

@@ -11,7 +11,7 @@ below, a version this page names or its count of the packages of
 
 | Question | Answer |
 |---|---|
-| How many crates does the Rust library bring? | 20 on Linux: 5 chosen, 15 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
+| How many crates does the Rust library bring? | 20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
 | And the native library every other language loads? | Those 26, the 5 of [profile files](#with-profile-files) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else. |
 | What does each binding add? | Nothing beyond its language's standard library. |
 | What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |
@@ -28,12 +28,13 @@ cargo tree -p kmipkit -e normal --locked
 
 ```text
 kmipkit v1.3.0
+├── foreign-types v0.3.2
+│   └── foreign-types-shared v0.1.1
 ├── log v0.4.35
 ├── openssl v0.10.82
 │   ├── bitflags v2.13.2
 │   ├── cfg-if v1.0.5
-│   ├── foreign-types v0.3.2
-│   │   └── foreign-types-shared v0.1.1
+│   ├── foreign-types v0.3.2 (*)
 │   ├── libc v0.2.191
 │   ├── openssl-macros v0.1.1 (proc-macro)
 │   │   ├── proc-macro2 v1.0.107
@@ -46,6 +47,7 @@ kmipkit v1.3.0
 │   │       └── unicode-ident v1.0.27
 │   └── openssl-sys v0.9.118
 │       └── libc v0.2.191
+├── openssl-sys v0.9.118 (*)
 ├── roxmltree v0.21.3
 │   └── memchr v2.8.4
 ├── serde_json v1.0.157
@@ -56,12 +58,13 @@ kmipkit v1.3.0
 └── zeroize v1.9.2
 ```
 
-### The five that were chosen
+### The seven that were chosen
 
 | Crate | What KMIPKit uses it for | Why this one | What it pulls in |
 |---|---|---|---|
 | [`log`](https://crates.io/crates/log) | The library's own logs ([diagnostics](../diagnostics.md#the-librarys-logs)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). | The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own. | Nothing. |
 | [`openssl`](https://crates.io/crates/openssl) | TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](licensing.md#cryptography-for-an-export-or-compliance-review)). | The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](../decisions/0008-tls-with-openssl.md)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](#native-code)). | `openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`. |
+| [`openssl-sys`](https://crates.io/crates/openssl-sys) and [`foreign-types`](https://crates.io/crates/foreign-types) (named from 1.5.0 on) | The two functions of OpenSSL that the crate `openssl` does not offer and [suite 2](../envelope.md#the-two-suites) of the envelope needs, in one file ([security](security.md#unsafe-and-the-boundary-with-other-languages)). | `openssl` is made on both and already brought them: no crate is added. | Nothing more than `openssl`. |
 | [`roxmltree`](https://crates.io/crates/roxmltree) | Reading the XML encoding. | Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code. | `memchr` |
 | [`serde_json`](https://crates.io/crates/serde_json) | Reading the JSON encoding. | The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code. | `itoa`, `memchr`, `serde_core`, `zmij` |
 | [`zeroize`](https://crates.io/crates/zeroize) | Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](../secrets.md)). | Small, and what RustCrypto and rustls use ([decision 0011](../decisions/0011-erase-secrets-with-zeroize.md)). | Nothing. |
@@ -176,12 +179,13 @@ cargo tree -p kmipkit-ffi -e normal --locked --target x86_64-unknown-linux-gnu
 ```text
 kmipkit-ffi v1.3.0
 ├── kmipkit v1.3.0
+│   ├── foreign-types v0.3.2
+│   │   └── foreign-types-shared v0.1.1
 │   ├── log v0.4.35
 │   ├── openssl v0.10.82
 │   │   ├── bitflags v2.13.2
 │   │   ├── cfg-if v1.0.5
-│   │   ├── foreign-types v0.3.2
-│   │   │   └── foreign-types-shared v0.1.1
+│   │   ├── foreign-types v0.3.2 (*)
 │   │   ├── libc v0.2.191
 │   │   ├── openssl-macros v0.1.1 (proc-macro)
 │   │   │   ├── proc-macro2 v1.0.107
@@ -194,6 +198,7 @@ kmipkit-ffi v1.3.0
 │   │   │       └── unicode-ident v1.0.27
 │   │   └── openssl-sys v0.9.118
 │   │       └── libc v0.2.191
+│   ├── openssl-sys v0.9.118 (*)
 │   ├── roxmltree v0.21.3
 │   │   └── memchr v2.8.4
 │   ├── saphyr-parser v0.4.1

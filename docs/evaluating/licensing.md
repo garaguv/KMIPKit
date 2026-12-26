@@ -181,8 +181,8 @@ The facts, checked in the code:
     optional listener), and reading X.509 certificates, private keys and
     PKCS#12 archives for them (`transport/`);
   - [envelope encryption](../envelope.md), which encrypts and decrypts data
-    in the program: AES-256-GCM, HKDF-SHA-256, SHA-256 and random keys
-    (`envelope.rs`);
+    in the program: AES-256-GCM, HKDF-SHA-256, KBKDF with HMAC-SHA-256, SHA-256
+    and random keys (`envelope.rs`, and `module.rs` for its suite 2);
   - [blind indexes](../blind-index.md): HMAC-SHA-256 and a random key
     (`blind_index.rs`);
   - [signing tokens](../jwt.md) and [signing with a key of the

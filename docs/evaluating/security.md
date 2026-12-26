@@ -13,7 +13,7 @@ every change. To report a vulnerability, see
 | Has it been audited? | No. No external security audit, no penetration test, no bug bounty. |
 | What does it parse from the network? | KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's. |
 | Is that fuzzed? | Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night. |
-| `unsafe` code | Refused by the compiler in the Rust library, but in one file that asks OpenSSL for the state of its FIPS module. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature. |
+| `unsafe` code | Refused by the compiler in the Rust library, but in one file with the few calls to OpenSSL that the crate `openssl` does not have. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature. |
 | Secrets in memory | Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed. |
 | Secrets in logs | The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](../diagnostics.md#the-librarys-logs)). |
 | TLS defaults | TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name. |
@@ -129,7 +129,7 @@ Its threat model:
 
 | Threat | What it does | What it does not do |
 |---|---|---|
-| **Someone who can read or change the stored data** (a database, a bucket, a backup) | The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated (STREAM). A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which. | It does not hide the size of the data (to a segment and 16 bytes per segment), nor which KMS key protects it: the header says it. It does not stop data from being deleted or replaced by an older copy sealed with the same context. |
+| **Someone who can read or change the stored data** (a database, a bucket, a backup) | The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated. A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which. | It does not hide the size of the data (it is known from the size of what is sealed), nor which KMS key protects it: the header says it. It does not stop data from being deleted or replaced by an older copy sealed with the same context. |
 | **Someone who can write sealed data and names a KMS key of their choice** | The identifier in the data is not trusted: an envelope opens only with its own key and those it accepts. A key commitment, checked in constant time before anything is decrypted, ties the data to one data key. | `accept_any_key` gives that choice back, for a program that asks for it. |
 | **Someone who gets one message's keys** | Each message derives its payload key from a fresh 32-byte salt; with no reuse, its data key opens only it. | With `reuse_data_key`, one leaked data key opens every message it sealed; with `cache_data_keys`, opened data keys stay in memory until they expire. Both off by default, both bounded by a count and a time, and the first by bytes too ([the limits](../decisions/0054-limits-of-a-reused-data-key.md)). |
 | **A KMS key that must be rotated or revoked** | `rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it. | With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's. |
@@ -137,22 +137,37 @@ Its threat model:
 | **Someone who reads a column with a [blind index](../blind-index.md)** (from 1.3.0 on) | The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed. | It shows which rows have equal values and how often: a column of few or uneven values can be read from that alone. Who may also write through the program can confirm a guess, and who has its key can try them all. |
 | **The KMS** | It sees 32 random bytes per message and the bound part of the header, never the data or the context. | A KMS that is hostile can keep the data keys it was asked to wrap: the data's confidentiality rests on it, as KMIP's always does. |
 
-The cryptography is OpenSSL's AES-GCM, HKDF and random generator, written
+The cryptography is OpenSSL's AES-GCM, HKDF or KBKDF ([the two
+suites](../envelope.md#the-two-suites)) and random generator, written
 once in Rust; every language reaches it through the C ABI. The format and
 its test vectors are in [format.md](../envelope/format.md), and its parser
 is fuzzed (`envelope`, [above](#how-it-is-fuzzed)).
 
 ## `unsafe` and the boundary with other languages
 
-**The Rust library has one file with `unsafe` code**, `crates/kmipkit/src/fips.rs`, from 1.5.0
-on. It asks OpenSSL which FIPS module is loaded, for which the `openssl` crate has no
-function: five calls, which take nothing from the network nor from the program
-([decision 0072](../decisions/0072-the-state-of-the-fips-module.md)). Everywhere else it is a
-compile error: `unsafe_code = "deny"` in `kmipkit`, which only that file lifts, and `"forbid"` in
-the probe, in `kmipkit-agility`, in the tools and in the verification program.
-Its memory safety is the compiler's, plus that of its dependencies.
+**The Rust library has one file with `unsafe` code**, from 1.5.0 on:
+[`crates/kmipkit/src/module.rs`](../../crates/kmipkit/src/module.rs). It calls what OpenSSL has
+and the crate `openssl` does not offer, for three things:
 
-**Two crates allow it: `crates/kmipkit-ffi`, the C ABI, and
+- **the state of the FIPS module**: which one is loaded, and whether it is used by default
+  ([decision 0072](../decisions/0072-the-state-of-the-fips-module.md));
+- **the nonce made inside the module**: an encryption with AES-GCM whose nonce OpenSSL makes, and
+  the reading of it;
+- **the key derivation KBKDF**. This and the nonce are what
+  [suite 2](../envelope.md#the-two-suites) of the envelope needs
+  ([decision 0071](../decisions/0071-envelope-suite-2.md#unsafe-in-the-library-in-one-file)).
+
+Its functions take nothing or slices, and give values of Rust: no pointer leaves the file, and each
+block says why it is sound (a lint fails without it). The test program of the C ABI calls them
+under the sanitizers.
+
+It cannot spread by accident: `unsafe_code = "deny"` in the crate makes it a compile error
+in every other file, and `cargo xtask check` fails if a second one allows it to itself. In the
+probe, in `kmipkit-agility`, in the tools and in the verification program, the workspace's
+`unsafe_code = "forbid"` allows none. Up to 1.4.0 the library had none either.
+The rest of its memory safety is the compiler's, plus that of its dependencies.
+
+**Two crates are made of it: `crates/kmipkit-ffi`, the C ABI, and
 `crates/kmipkit-agility-ffi`, that of crypto-agility, made in the same
 way.** A C interface is pointers, so it cannot be otherwise. What bounds the
 risk, with the figures of the first:
@@ -333,7 +348,8 @@ request into `main` must pass the check of the branch model
   [supply chain](supply-chain.md#known-gaps)).
 - FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that
   can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on
-  Linux; sealing an envelope is not an approved service ([FIPS 140](../fips.md)). The
+  Linux; sealing an envelope with suite 1, the default, is not an approved service
+  ([FIPS 140](../fips.md#sealing-an-envelope)). The
   OpenSSL [built into files of a
   release](../releases.md#openssl-in-the-prebuilt-libraries) brings no FIPS
   provider.

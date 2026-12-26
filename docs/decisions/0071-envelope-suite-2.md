@@ -252,7 +252,8 @@ is ever made another way. Before 3.0, and in the libraries that come from OpenSS
 
 The crate `openssl` can start an encryption without a nonce, but has no function to read the
 one OpenSSL made, and none for KBKDF. Both need `unsafe`, which the library did
-not have. They are in one file, `crates/kmipkit/src/module.rs`, with two functions; the rest of the
+not have. They are in one file, `crates/kmipkit/src/module.rs`, with two functions, beside those that
+ask for [the state of the FIPS module](0072-the-state-of-the-fips-module.md); the rest of the
 crate stays without: the compiler refuses it, and `cargo xtask check` refuses a file that
 allows it to itself. They know nothing of envelopes, and the C test program calls them under the sanitizers. What
 else there was:
