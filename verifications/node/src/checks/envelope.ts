@@ -360,10 +360,10 @@ const cleared = checked(async (s, envelopeWith) => {
 // ---- Files -------------------------------------------------------------------
 
 /** Runs `body` with a folder of its own, which is removed at the end. */
-async function inFolder(body: (folder: string) => Promise<void>): Promise<void> {
+export async function inFolder<T>(body: (folder: string) => Promise<T>): Promise<T> {
   const folder = await mkdtemp(join(tmpdir(), 'kmipkit-verify-'));
   try {
-    await body(folder);
+    return await body(folder);
   } finally {
     await rm(folder, { recursive: true });
   }

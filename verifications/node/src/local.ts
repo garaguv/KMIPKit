@@ -621,8 +621,21 @@ function signedBy(key: KeyObject, make: (algorithm: Buffer) => Buffer): Buffer {
   return sequence(content, algorithm, bits(signWith(digest, content, key)));
 }
 
-/** A self-signed X.509 certificate for `key`, valid for 30 days from now, DER encoded. */
-export function certificate(key: KeyObject, commonName: string): Buffer | null {
+const DAY = 86_400_000;
+
+interface Certified {
+  /** Whose certificate it is. */
+  readonly key: KeyObject;
+  readonly signer: KeyObject;
+  readonly serial: Buffer;
+  readonly subject: Buffer;
+  readonly issuer: Buffer;
+  readonly days: number;
+  readonly extensions?: readonly Buffer[];
+}
+
+/** An X.509 certificate, valid from now, DER encoded. */
+function x509(of: Certified): Buffer {
   const time = (at: number) =>
     der(
       0x17,
@@ -634,26 +647,83 @@ export function certificate(key: KeyObject, commonName: string): Buffer | null {
       ),
     );
   const now = Date.now();
-  return attempt(() =>
-    signedBy(key, (algorithm) =>
-      sequence(
-        tagged(0, integer(2)),
-        integer(Buffer.from('12345678', 'hex')),
-        algorithm,
-        subject(commonName),
-        sequence(time(now), time(now + 30 * 86_400_000)),
-        subject(commonName),
-        spki(key),
-      ),
+  return signedBy(of.signer, (algorithm) =>
+    sequence(
+      tagged(0, integer(2)),
+      integer(of.serial),
+      algorithm,
+      of.issuer,
+      sequence(time(now), time(now + of.days * DAY)),
+      of.subject,
+      spki(of.key),
+      ...(of.extensions === undefined ? [] : [tagged(3, sequence(...of.extensions))]),
     ),
   );
 }
 
+/** A self-signed X.509 certificate for `key`, valid for 30 days from now, DER encoded. */
+export function certificate(key: KeyObject, commonName: string): Buffer | null {
+  const serial = Buffer.from('12345678', 'hex');
+  const name = subject(commonName);
+  return attempt(() => x509({ key, signer: key, serial, subject: name, issuer: name, days: 30 }));
+}
+
+function pem(encoded: Buffer, label: string): string {
+  const lines = encoded.toString('base64').match(/.{1,64}/g) ?? [];
+  return [`-----BEGIN ${label}-----`, ...lines, `-----END ${label}-----`, ''].join('\n');
+}
+
+/** An extension that has to be understood. */
+const critical = (type: string, value: Buffer) =>
+  sequence(oid(type), der(0x01, Buffer.from([0xff])), octets(value));
+/** The *Subject Alternative Name* with one name: its tag, and its bytes. */
+const alternative = (tag: number, name: Buffer) => critical('2.5.29.17', sequence(der(tag, name)));
+
+/** A certificate of this machine alone (`127.0.0.1`) and its key, in PEM: its own authority, for a server
+ * and a client that this program starts. */
+export function ofThisMachine(): { certificate: Buffer; key: Buffer } {
+  const { privateKey: key } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const name = subject('127.0.0.1');
+  const authority = critical('2.5.29.19', sequence(der(0x01, Buffer.from([0xff]))));
+  const extensions = [authority, alternative(0x87, Buffer.from([127, 0, 0, 1]))];
+  const serial = Buffer.from([1]);
+  const made = x509({ key, signer: key, serial, subject: name, issuer: name, days: 1, extensions });
+  return {
+    certificate: Buffer.from(pem(made, 'CERTIFICATE')),
+    key: Buffer.from(key.export({ format: 'pem', type: 'pkcs8' })),
+  };
+}
+
+/** A certificate for `key`, whose private key is not here, in PEM: its authority is a key of this run. */
+export function certificateFor(key: KeyObject, host: string): string {
+  const made = x509({
+    key,
+    signer: ecKey(Curve.P256),
+    serial: Buffer.from([1]),
+    subject: sequence(),
+    issuer: subject('kmipkit-interop authority'),
+    days: 1,
+    extensions: [alternative(0x82, Buffer.from(host))],
+  });
+  return pem(made, 'CERTIFICATE');
+}
+
+/** What a PKCS#10 certificate request for `key` signs. */
+export function requestToSign(key: KeyObject, commonName: string): Buffer {
+  return sequence(integer(0), subject(commonName), spki(key), tagged(0));
+}
+
 /** A PKCS#10 certificate request for `key`, DER encoded. */
 export function certificateRequest(key: KeyObject, commonName: string): Buffer | null {
-  return attempt(() =>
-    signedBy(key, () => sequence(integer(0), subject(commonName), spki(key), tagged(0))),
-  );
+  return attempt(() => signedBy(key, () => requestToSign(key, commonName)));
+}
+
+/** The PEM file that has the address of the private key `identifier` of the KMS in place of the key
+ * (docs/pkcs11.md). */
+export function addressOf(identifier: string): string {
+  const address = `pkcs11:token=default;id=${encodeURIComponent(identifier)};type=private`;
+  const kind = der(0x1a, Buffer.from('PKCS#11 Provider URI v1.0'));
+  return pem(sequence(kind, utf8(address)), 'PKCS#11 PROVIDER URI');
 }
 
 /** The key of the MAC of a PKCS#12 archive, from its password (RFC 7292, appendix B, for SHA-256). */

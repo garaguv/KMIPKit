@@ -568,6 +568,11 @@ export class Session {
     return this.#refusal() !== null;
   }
 
+  /** Whether it failed because its KMIP version does not have what it asks. */
+  wasNotInVersion(): boolean {
+    return this.#failure?.kind === Kind.NOT_IN_VERSION;
+  }
+
   /** The step of that refusal. */
   refusalStep(): string {
     return this.#refusal()?.step ?? '';

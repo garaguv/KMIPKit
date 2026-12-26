@@ -59,6 +59,8 @@ import * as messages from './checks/messages.ts';
 import * as objects from './checks/objects.ts';
 import * as operations from './checks/operations.ts';
 import * as policies from './checks/policies.ts';
+import * as policyPlaces from './checks/policyPlaces.ts';
+import * as signing from './checks/signing.ts';
 import * as versions from './checks/versions.ts';
 import { Claims, ClaimsError } from './claims.ts';
 import type { Config, Record, Transport } from './harness.ts';
@@ -216,8 +218,10 @@ const CHECKS = [
   versions,
   agility,
   policies,
+  policyPlaces,
   envelope,
   data,
+  signing,
   client,
 ];
 

@@ -222,6 +222,9 @@ def _configuration(s: Session, write: Callable[[str, str], str]) -> str:
         "transport": s.config.transport.name.lower().replace("_", "-"),
         "kmip-version": version_label(s.version),
     }
+    if options.username is not None:
+        settings["username"] = options.username
+        settings["password-file"] = write("password", options.password or "")
     if s.way is Way.FLEXIBLE:
         chosen = profile()
         if chosen is None:
@@ -248,6 +251,7 @@ def _tls(s: Session) -> None:
 
         def write(name: str, text: str) -> str:
             path = Path(folder, name)
+            path.touch(0o600)
             path.write_text(text, encoding="utf-8")
             return str(path)
 

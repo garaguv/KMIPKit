@@ -5,29 +5,34 @@
 // package does the work, and a check that does not pass says what a program
 // with policies cannot do on this server.
 //
-// The central server is not here: it needs a certificate of a server, which a
-// verification is not given (verifications/cosmian/agility-examples.sh runs it).
+// Where policies are kept, and the central server, are in policyPlaces.ts.
 //
 // The counterpart of verifications/rust/src/checks/policies.rs: the same
 // checks, in the same order, with the same rows, variants and texts.
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { statSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Client } from 'kmipkit';
 import {
+  AsyncPool,
   Attributes,
+  CertificateRequestType,
+  CreateKeyPairRequest,
   CreateRequest,
   CryptographicAlgorithm,
+  cryptographicParameters,
   DecryptRequest,
   EncryptRequest,
   HashingAlgorithm,
   Item,
   KmipError,
+  LinkType,
   ObjectType,
   PaddingMethod,
   Refused,
   Tag,
+  Version,
 } from 'kmipkit';
 import type {
   Created,
@@ -35,6 +40,7 @@ import type {
   Finding,
   InventoryKey,
   KeySignature,
+  Recipe,
   Renewed,
   Rotated,
 } from 'kmipkit-agility';
@@ -46,6 +52,7 @@ import {
   encryptedOf,
   FindingKind,
   Guard,
+  inventory as inventoryOf,
   Mode,
   Policy,
   PUBLIC_SUFFIX,
@@ -61,9 +68,13 @@ import { isTransportFailure } from '../harness.ts';
 import * as kit from '../kit.ts';
 import { CIPHER_USAGE } from '../kit.ts';
 import * as local from '../local.ts';
+import { option } from '../options.ts';
+import { ensure, inFolder, need, Stop } from './envelope.ts';
 import {
+  certify,
   createAes,
   gcmRandomIv,
+  getCertificate,
   idsLine,
   issued,
   locate,
@@ -71,6 +82,7 @@ import {
   onlyId,
   x509Object,
 } from './operations.ts';
+import { since } from './versions.ts';
 
 // The plaintext the checks encrypt and sign.
 const PLAINTEXT = Buffer.from('kmipkit crypto-agility');
@@ -81,7 +93,7 @@ const CONTACT = 'kmipkit-interop@example.com';
  * The policy of the checks, with the length of its data keys. Its rules
  * are of *Create* only, so that what a check cleans up is never refused.
  */
-function policyText(length: number): string {
+export function policyText(length: number): string {
   return (
     'format: 1\nname: interop\nrecipes:\n  dek:\n    object_type: Symmetric Key\n  ' +
     '  rotate_every: 90 days\n    attributes:\n      Cryptographic Algorithm: ' +
@@ -100,24 +112,7 @@ function policyText(length: number): string {
   );
 }
 
-/** The check ends here: its failure is recorded in the session. */
-class Stop extends Error {}
-
-/** What a step of `kit` gave; the check ends if it failed. */
-function need<T>(value: T | null): T {
-  if (value === null) {
-    throw new Stop();
-  }
-  return value;
-}
-
-function ensure(s: Session, condition: boolean, what: string): void {
-  if (!s.ensure(condition, what)) {
-    throw new Stop();
-  }
-}
-
-function wrong(s: Session, what: string): Stop {
+export function wrong(s: Session, what: string): Stop {
   s.failWrong(what);
   return new Stop();
 }
@@ -126,7 +121,11 @@ function wrong(s: Session, what: string): Stop {
  * What a step of the package gave. What it says by itself, and is no
  * failure of a request, is a wrong result.
  */
-async function step<T>(s: Session, step: string, call: (client: Client) => Promise<T>): Promise<T> {
+export async function step<T>(
+  s: Session,
+  step: string,
+  call: (client: Client) => Promise<T>,
+): Promise<T> {
   try {
     return await call(need(await s.client()));
   } catch (error) {
@@ -146,7 +145,11 @@ async function step<T>(s: Session, step: string, call: (client: Client) => Promi
  * Runs `body` with every request of the connection under `guard`. The
  * connection is dropped afterwards, so that no other check has the guard.
  */
-async function guarded(s: Session, guard: Guard, body: () => Promise<void>): Promise<boolean> {
+export async function guarded(
+  s: Session,
+  guard: Guard,
+  body: () => Promise<void>,
+): Promise<boolean> {
   try {
     await need(await s.client()).setRequestHook(guard.hook);
     await body();
@@ -180,7 +183,12 @@ async function underPolicy(
 }
 
 /** A key made by a recipe. */
-async function make(s: Session, guard: Guard, recipe: string, name: string): Promise<Created> {
+export async function make(
+  s: Session,
+  guard: Guard,
+  recipe: string,
+  name: string,
+): Promise<Created> {
   const made = await step(s, 'Create by recipe', (c) => guard.createKey(c, recipe, name));
   s.track(made.uniqueIdentifier);
   if (made.publicKey !== null) s.track(made.publicKey);
@@ -292,8 +300,12 @@ async function pairByRecipe(s: Session, guard: Guard): Promise<void> {
 }
 
 async function whetherItCan(s: Session, guard: Guard): Promise<void> {
-  const [policy] = guard.policies();
-  const report = await step(s, 'Query', (c) => policy!.check(c));
+  for (const policy of guard.policies()) await foreseen(s, guard, policy);
+}
+
+/** Whether the server makes the keys of `policy` that its check says. */
+async function foreseen(s: Session, guard: Guard, policy: Policy): Promise<void> {
+  const report = await step(s, 'Query', (c) => policy.check(c));
   for (const recipe of report.recipes) {
     s.note(`${recipe.recipe}: ${recipe.can} (${recipe.why})`);
     let made = true;
@@ -301,7 +313,7 @@ async function whetherItCan(s: Session, guard: Guard): Promise<void> {
       await make(s, guard, recipe.recipe, s.newName());
     } catch (error) {
       if (!(error instanceof Stop)) throw error;
-      if (!s.wasRefused()) {
+      if (!s.wasRefused() && !s.wasNotInVersion()) {
         throw error;
       }
       s.forgive();
@@ -454,9 +466,8 @@ async function inventory(s: Session): Promise<boolean> {
 }
 
 // ---- A new version ------------------------------------------------------------
-async function fromFolder(s: Session): Promise<boolean> {
-  const folder = await mkdtemp(join(tmpdir(), 'kmipkit-verify-'));
-  try {
+function fromFolder(s: Session): Promise<boolean> {
+  return inFolder(async (folder) => {
     const file = join(folder, 'interop.yaml');
     await writeFile(file, policyText(128));
     // Without `everyMs` it is read again when the check says.
@@ -486,9 +497,7 @@ async function fromFolder(s: Session): Promise<boolean> {
     } finally {
       await store.close();
     }
-  } finally {
-    await rm(folder, { recursive: true, force: true });
-  }
+  });
 }
 
 // ---- Rotation, migration, encrypting again --------------------------------------
@@ -519,6 +528,20 @@ async function notDue(s: Session, guard: Guard): Promise<void> {
     s.track(due.created.uniqueIdentifier);
     throw wrong(s, 'a key just made was rotated');
   }
+}
+
+async function rotatedOverThePool(s: Session, guard: Guard): Promise<void> {
+  const name = s.newName();
+  await makeActive(s, guard, 'dek', name);
+  const done = await step(s, 'Re-key by policy', async () => {
+    const pool = await AsyncPool.connect({ ...s.options(), requestHook: guard.hook }, 2);
+    try {
+      return await guard.rotate(pool, 'dek', name);
+    } finally {
+      await pool.close();
+    }
+  });
+  await replaced(s, guard, name, done);
 }
 
 async function migrated(s: Session, guard: Guard): Promise<void> {
@@ -628,6 +651,39 @@ function unlessStopped(check: (s: Session) => Promise<boolean>): (s: Session) =>
 }
 
 /** The certificates that end soon (docs/certificates.md): no policy is needed. */
+// The recipe of a post-quantum key pair, which only KMIP 3.0 has.
+const POST_QUANTUM =
+  '  signing-pq:\n    object_type: Key Pair\n    attributes: {Cryptographic Algorithm: ' +
+  'ML-DSA-65}\n    private_key_attributes: {Cryptographic Usage Mask: [Sign]}\n    ' +
+  'public_key_attributes: {Cryptographic Usage Mask: [Verify]}\n';
+
+/** The same with a signature that a quantum computer does not forge. */
+async function hybridSignatures(s: Session): Promise<boolean> {
+  if (!since(s, Version.V3_0, 'ML-DSA-65')) return false;
+  return await underPolicy(s, 256, async (s, guard) => {
+    const text = policyText(256).replace('rules:', `${POST_QUANTUM}rules:`);
+    guard.setPolicy(Policy.fromYaml(text));
+    const [today, tomorrow] = [s.newName(), s.newName()];
+    await makeActive(s, guard, 'signing', today);
+    await makeActive(s, guard, 'signing-pq', tomorrow);
+    const { RSA, ML_DSA_65: cryptographicAlgorithm } = CryptographicAlgorithm;
+    const keys = [
+      {
+        recipe: 'signing',
+        name: today,
+        cryptographicParameters: kit.padded(RSA, PaddingMethod.PSS, HashingAlgorithm.SHA_256),
+      },
+      {
+        recipe: 'signing-pq',
+        name: tomorrow,
+        cryptographicParameters: cryptographicParameters({ cryptographicAlgorithm }),
+      },
+    ] as const;
+    const signed = await step(s, 'two signatures', (c) => guard.signDual(c, keys, PLAINTEXT));
+    await step(s, 'verifying the two', (c) => guard.verifyDual(c, PLAINTEXT, signed));
+  });
+}
+
 async function certificateEndsSoon(s: Session): Promise<boolean> {
   const der = need(local.ok(s, local.certificate(local.rsaKey(), s.newName())));
   const identifier = need(await kit.register(s, x509Object(der)));
@@ -693,7 +749,180 @@ async function certificateIssuedAgain(s: Session): Promise<boolean> {
   );
 }
 
+/** What is in the server, for a program without policies. */
+async function withoutPolicies(s: Session): Promise<boolean> {
+  const key = need(await kit.createAes(s, 256, CIPHER_USAGE));
+  const der = need(local.ok(s, local.certificate(local.rsaKey(), s.newName())));
+  const certificate = need(await kit.register(s, x509Object(der)));
+  const keys = await step(s, 'the inventory', (c) => inventoryOf(c));
+  const within = 60 * 24 * 60 * 60 * 1000;
+  const others = await step(s, 'the certificates', (c) => certificates(c, within));
+  ensure(s, keys.complete && others.complete, 'the inventory is not complete');
+  const one = keys.keys.find((each) => each.uniqueIdentifier === key);
+  if (one === undefined) return s.failWrong(`${key} is not in the inventory`);
+  ensure(s, one.quantumSafe === true && one.length === 256, `the key is ${JSON.stringify(one)}`);
+  const cbom = keys.cbom(others);
+  return s.ensure(
+    cbom.includes(`"bom-ref": "key:${key}"`) &&
+      cbom.includes(`"bom-ref": "certificate:${certificate}"`),
+    'the CBOM has not the key and the certificate',
+  );
+}
+
+/** A certificate of the authority the user says. KMIP has no field to choose one: it is asked for as the
+ * parent of the new certificate, a *Certificate Link* (KMIP 2.1, *Link*). */
+async function ofTheIssuer(s: Session): Promise<boolean> {
+  const issuer = need(option('issuer'));
+  const request = need(local.ok(s, local.certificateRequest(local.rsaKey(), s.newName())));
+  const parent = kit.makeLinkAttribute(s, LinkType.CERTIFICATE_LINK, issuer);
+  const attributes = new Attributes().addItem(parent);
+  const made = need(
+    await certify(s, 'Certify', null, CertificateRequestType.PKCS_10, request, attributes),
+  );
+  // Read, and nothing else: it is the user's.
+  const authority = need(await getCertificate(s, issuer));
+  const certificate = need(await getCertificate(s, made));
+  return s.ensure(
+    need(local.ok(s, local.signedByKeyOf(certificate, authority))),
+    'the certificate is not signed by the authority of --issuer',
+  );
+}
+
+// ---- The policies of --policy ----------------------------------------------------
+
+const CAN = 'Policy: whether the server can make its keys';
+// The rows that --policy runs with its own recipes (`theirs`).
+const OF_THEIR_RECIPES: ReadonlyMap<string, Area> = new Map([
+  ['Policy: a key by recipe', Area.POLICIES],
+  ['Policy: a key pair by recipe', Area.POLICIES],
+  [CAN, Area.POLICIES],
+  ['Policy: a key rotated by its name', Area.ROTATE],
+  ['Policy: a key pair rotated by its name', Area.ROTATE],
+]);
+
+/** A check that needs the rules of this program: with policies of the user it is not run, since theirs may
+ * say anything else. */
+export async function ours(
+  s: Session,
+  area: Area,
+  row: string,
+  variant: string,
+  sent: string,
+  body: (s: Session) => Promise<boolean>,
+): Promise<void> {
+  if (option('policy') === null) {
+    await s.check(area, row, variant, sent, body);
+  } else if (!OF_THEIR_RECIPES.has(row)) {
+    const why = 'needs the policy of this program, and --policy gives another';
+    s.notRun(area, row, variant, sent, why);
+  }
+}
+
+/** Keys as the recipes of the user say, under the user's rules. */
+async function theirs(s: Session, path: string): Promise<void> {
+  let store: Store | undefined;
+  let guard: Guard;
+  try {
+    if (statSync(path, { throwIfNoEntry: false })?.isDirectory() === true) {
+      // Read when the guard is made, and not by itself.
+      store = new Store(Source.folder(path));
+      guard = await store.guard();
+    } else guard = new Guard(Policy.fromFile(path));
+  } catch (error) {
+    if (!(error instanceof AgilityError)) throw error;
+    await store?.close();
+    const why = `the policies of --policy: ${error.message}`;
+    await s.check(Area.POLICIES, CAN, 'of --policy', 'nothing', (s) =>
+      Promise.resolve(s.failWrong(why)),
+    );
+    for (const [row, area] of OF_THEIR_RECIPES) {
+      if (row === CAN) continue;
+      s.notRun(area, row, 'of --policy', 'nothing', 'the policies of --policy cannot be read');
+    }
+    return;
+  }
+  try {
+    await theirRecipes(s, guard);
+  } finally {
+    await store?.close();
+  }
+}
+
+async function theirRecipes(s: Session, guard: Guard): Promise<void> {
+  await s.check(
+    Area.POLICIES,
+    CAN,
+    'of --policy: what the check says, and what the server does',
+    'Query; Create and Create Key Pair (as each recipe says)',
+    (s) => guarded(s, guard, () => whetherItCan(s, guard)),
+  );
+  const recipes = guard
+    .policies()
+    .flatMap((policy) => policy.recipes.map((name) => policy.recipe(name)))
+    .filter((recipe) => recipe !== null);
+  for (const [pairs, made, rotated, what] of [
+    [false, 'Policy: a key by recipe', 'Policy: a key rotated by its name', 'a key'],
+    [true, 'Policy: a key pair by recipe', 'Policy: a key pair rotated by its name', 'a key pair'],
+  ] as const) {
+    const some = recipes.filter(({ makes }) => makes instanceof CreateKeyPairRequest === pairs);
+    if (some.length === 0) {
+      const why = `no recipe of --policy makes ${what}`;
+      s.notRun(Area.POLICIES, made, 'of --policy', 'nothing', why);
+      s.notRun(Area.ROTATE, rotated, 'of --policy', 'nothing', why);
+    }
+    for (const recipe of some) {
+      const variant = `the recipe ${recipe.name} of --policy`;
+      await s.check(
+        Area.POLICIES,
+        made,
+        variant,
+        'Create or Create Key Pair (as the recipe says); Get Attributes',
+        (s) => guarded(s, guard, () => asTheRecipeSays(s, guard, recipe)),
+      );
+      await s.check(
+        Area.ROTATE,
+        rotated,
+        variant,
+        'Create or Create Key Pair (as the recipe says); Activate; Re-key or Re-key Key Pair; ' +
+          'the key by its name',
+        (s) => guarded(s, guard, () => theirKeyRotated(s, guard, recipe)),
+      );
+    }
+  }
+}
+
+/** The key has the algorithm and the length its recipe says. */
+async function asTheRecipeSays(s: Session, guard: Guard, { name, makes }: Recipe): Promise<void> {
+  const key = (await make(s, guard, name, s.newName())).uniqueIdentifier;
+  const said = makes instanceof CreateKeyPairRequest ? makes.commonAttributes : makes.attributes;
+  const compared: readonly number[] = [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH];
+  for (const item of said ?? []) {
+    if (!compared.includes(item.tag)) continue;
+    const has = await kit.attribute(s, key, item.tag);
+    if (has instanceof kit.Failed) throw new Stop();
+    ensure(
+      s,
+      kit.itemEqual(has, item),
+      `the key has ${kit.itemLine(has)}, and the recipe says ${kit.itemLine(item)}`,
+    );
+  }
+}
+
+async function theirKeyRotated(s: Session, guard: Guard, recipe: Recipe): Promise<void> {
+  const name = s.newName();
+  const made = await make(s, guard, recipe.name, name);
+  for (const key of [made.uniqueIdentifier, made.publicKey]) {
+    // The recipe may activate it.
+    if (key !== null && !(await kit.activate(s, key))) s.forgive();
+  }
+  const done = await step(s, 'Re-key by policy', (c) => guard.rotate(c, recipe.name, name));
+  await replaced(s, guard, name, done);
+}
+
 export async function run(s: Session): Promise<void> {
+  const path = option('policy');
+  if (path !== null) await theirs(s, path);
+
   async function check(
     area: Area,
     row: string,
@@ -702,7 +931,7 @@ export async function run(s: Session): Promise<void> {
     body: (s: Session, guard: Guard) => Promise<void>,
     { length = 256, mode = Mode.ENFORCE }: { length?: number; mode?: Mode } = {},
   ): Promise<void> {
-    await s.check(area, row, variant, sent, (s) => underPolicy(s, length, body, mode));
+    await ours(s, area, row, variant, sent, (s) => underPolicy(s, length, body, mode));
   }
 
   await check(
@@ -757,7 +986,8 @@ export async function run(s: Session): Promise<void> {
       'Information); Locate (by it)',
     mark,
   );
-  await s.check(
+  await ours(
+    s,
     Area.INVENTORY,
     'Policy: the inventory',
     'a key made under the policy, and one the policy would refuse today; whether ' +
@@ -766,7 +996,8 @@ export async function run(s: Session): Promise<void> {
       'Get Attributes of every key',
     inventory,
   );
-  await s.check(
+  await ours(
+    s,
     Area.STORE,
     'Policy: a new version while the program runs',
     'from a folder',
@@ -796,6 +1027,14 @@ export async function run(s: Session): Promise<void> {
     'just made, with rotate_every 90 days',
     'Create (as the recipe says); Activate; Get Attributes (its dates)',
     notDue,
+  );
+  await check(
+    Area.ROTATE,
+    'Policy: a key rotated over the asynchronous pool',
+    'AES-256',
+    'Create (as the recipe says); Activate; Re-key, by a client of the asynchronous pool; the ' +
+      'key by its name',
+    rotatedOverThePool,
   );
   await check(
     Area.MIGRATE,
@@ -832,6 +1071,14 @@ export async function run(s: Session): Promise<void> {
       'Verify of both; the same with one altered',
     twoSignatures,
   );
+  await ours(
+    s,
+    Area.MIGRATE,
+    'Policy: two signatures, one of them post-quantum',
+    'RSA-2048 (PSS with SHA-256) and ML-DSA-65',
+    'Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both',
+    hybridSignatures,
+  );
   await s.check(
     Area.CERTIFICATES,
     'Certificates: the one that ends soon',
@@ -847,5 +1094,25 @@ export async function run(s: Session): Promise<void> {
     'Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the ' +
       'server refuses without one; Get and Get Attributes of both; their links',
     unlessStopped(certificateIssuedAgain),
+  );
+  await s.check(
+    Area.INVENTORY,
+    'Inventory: without policies, with the certificates',
+    'a key and a certificate, in one CBOM',
+    'Create (AES-256); Register (a self-signed certificate made here); Locate, Get ' +
+      'Attributes and Get of every key and certificate',
+    unlessStopped(withoutPolicies),
+    undefined,
+    ['Create', 'Register', 'Locate', 'Get Attributes', 'Get'],
+  );
+  await s.check(
+    Area.CERTIFICATES,
+    'Certificates: one of the authority of --issuer',
+    'of a PKCS#10 request made here',
+    'Get (the certificate of --issuer); Certify, with a Certificate Link to it; Get (the new ' +
+      'certificate)',
+    unlessStopped(ofTheIssuer),
+    undefined,
+    ['--issuer', 'Certify', 'Get'],
   );
 }

@@ -108,7 +108,8 @@ const FLAGS: readonly (readonly [name: string, value: string, help: string])[] =
   [
     'issuer',
     'ID',
-    'agility: the certificate of the authority in the server that issues certificates.',
+    'agility: the certificate of the authority in the server that issues certificates. The private ' +
+      'key of that authority has to be Active.',
   ],
   ['file-size', 'BYTES', 'data: the size of the large file. Default: 5242881, up to 1073741824.'],
   [

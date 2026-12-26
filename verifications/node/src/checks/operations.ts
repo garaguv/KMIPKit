@@ -2569,7 +2569,7 @@ function certifying(s: Session): void {
  * Certify the public key `publicId` (null: the request says which) with
  * these attributes.
  */
-async function certify(
+export async function certify(
   s: Session,
   step: string,
   publicId: string | null,
