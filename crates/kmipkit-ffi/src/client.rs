@@ -490,6 +490,11 @@ pub const KMIP_VERSION_2_1: u32 = 0x0201;
 /// KMIP 3.0.
 pub const KMIP_VERSION_3_0: u32 = 0x0300;
 
+/// Do not wait: for a wait in milliseconds where 0 is one not given and any
+/// other negative number is for as long as it takes. Only the settings whose
+/// documentation names it take it so. From 1.5.0 on.
+pub const KMIP_NO_WAIT: i64 = i64::MIN;
+
 /// TLS 1.2.
 pub const KMIP_TLS_1_2: u32 = 12;
 /// TLS 1.3.

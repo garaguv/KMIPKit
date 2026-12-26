@@ -11,8 +11,9 @@ Four rules hold for every structure on this page:
 - **Zero or null is the default.** A program sets only what it wants
   different.
 - Times are in milliseconds. In the fields that are an `int64_t`, 0 is
-  the default and a negative number means "forever". The exception is
-  `keep_unread_answer`, a number of bytes, where a negative number keeps
+  the default and a negative number means "forever", but for one:
+  `KMIP_NO_WAIT` (from 1.5.0 on) is not to wait at all, in the fields whose
+  row says so. The other exception is `keep_unread_answer`, a number of bytes, where a negative number keeps
   nothing ([below](#keeping-an-answer-that-cannot-be-read)).
 - The library copies what it needs during the call
   ([memory](memory.md#what-you-give)). The exceptions are `trace` and

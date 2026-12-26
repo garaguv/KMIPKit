@@ -8,12 +8,18 @@ import "C"
 
 import (
 	"context"
+	"math"
 	"runtime/cgo"
 	"strconv"
 	"strings"
 	"time"
 	"unsafe"
 )
+
+// NoWait is not to wait at all, for a wait where 0 is one not given and any
+// other negative duration is for as long as it takes. Only the fields whose
+// documentation names it take it so. From 1.5.0 on.
+const NoWait time.Duration = math.MinInt64
 
 // Version is a version of KMIP.
 type Version uint32
@@ -603,9 +609,12 @@ func (h optionHandles) delete() {
 }
 
 // milliseconds is a duration as the library takes it: 0 the default,
-// negative for ever, and anything else at least one millisecond.
+// NoWait not to wait, another negative for ever, and anything else at least one
+// millisecond.
 func milliseconds(d time.Duration) C.int64_t {
 	switch {
+	case d == NoWait:
+		return C.KMIP_NO_WAIT
 	case d < 0:
 		return -1
 	case d == 0:

@@ -2820,6 +2820,13 @@ typedef struct kmip_options {
 #define KMIP_VERSION_3_0 0x0300u
 
 /**
+ * Do not wait: for a wait in milliseconds where 0 is one not given and any
+ * other negative number is for as long as it takes. Only the settings whose
+ * documentation names it take it so. From 1.5.0 on.
+ */
+#define KMIP_NO_WAIT INT64_MIN
+
+/**
  * TLS 1.2.
  */
 #define KMIP_TLS_1_2 12u
