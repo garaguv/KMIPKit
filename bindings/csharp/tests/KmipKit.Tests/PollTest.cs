@@ -12,7 +12,7 @@ public class PollTest
         const uint vendor = 0x540001;
         byte[] message = [1, 2];
         var polled = new PollResponse(
-            [Item.Text(Tag.UniqueIdentifier, "made-1")],
+            [Item.Text(Tag.UniqueIdentifier, "made-1"), Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey)],
             rawTtlv: message,
             extensions: [Item.Integer(vendor, 7)],
             unreadAttributes: [Item.Integer(Tag.State, 1)]);
@@ -23,7 +23,7 @@ public class PollTest
         Assert.Equal(message, created.RawTtlv);
         Assert.Null(created.RawJson);
 
-        var other = Assert.ThrowsAny<KmipException>(() => GetResponse.FromPoll(polled));
+        var other = Assert.ThrowsAny<KmipException>(() => DestroyResponse.FromPoll(polled));
         Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
         Assert.Contains("Object Type", other.Message);
     }

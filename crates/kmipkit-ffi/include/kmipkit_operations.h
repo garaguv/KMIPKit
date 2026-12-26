@@ -7231,14 +7231,6 @@ static inline kmip_status kmip_batch_get_activate(const kmip_batch_results *resu
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ACTIVATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Activate* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_activate_from_poll(const kmip_poll_response *polled,
-    kmip_activate_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_ACTIVATE, response, error);
-}
 /* ---- AddAttribute ---------------------------------------------------------- */
 
 /**
@@ -7336,14 +7328,6 @@ static inline kmip_status kmip_batch_get_add_attribute(const kmip_batch_results 
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ADD_ATTRIBUTE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *AddAttribute* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_add_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_add_attribute_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_ADD_ATTRIBUTE, response, error);
-}
 /* ---- AdjustAttribute ------------------------------------------------------- */
 
 /**
@@ -7451,14 +7435,6 @@ static inline kmip_status kmip_batch_get_adjust_attribute(const kmip_batch_resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ADJUST_ATTRIBUTE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *AdjustAttribute* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_adjust_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_adjust_attribute_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_ADJUST_ATTRIBUTE, response, error);
-}
 /* ---- Archive --------------------------------------------------------------- */
 
 /**
@@ -7551,14 +7527,6 @@ static inline kmip_status kmip_batch_get_archive(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ARCHIVE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Archive* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_archive_from_poll(const kmip_poll_response *polled,
-    kmip_archive_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_ARCHIVE, response, error);
-}
 /* ---- Cancel ---------------------------------------------------------------- */
 
 /**
@@ -7654,14 +7622,6 @@ static inline kmip_status kmip_batch_get_cancel(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CANCEL, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Cancel* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_cancel_from_poll(const kmip_poll_response *polled,
-    kmip_cancel_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CANCEL, response, error);
-}
 /* ---- Certify --------------------------------------------------------------- */
 
 /**
@@ -7776,14 +7736,6 @@ static inline kmip_status kmip_batch_get_certify(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CERTIFY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Certify* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_certify_from_poll(const kmip_poll_response *polled,
-    kmip_certify_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CERTIFY, response, error);
-}
 /* ---- Check ----------------------------------------------------------------- */
 
 /**
@@ -7910,14 +7862,6 @@ static inline kmip_status kmip_batch_get_check(const kmip_batch_results *results
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CHECK, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Check* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_check_from_poll(const kmip_poll_response *polled,
-    kmip_check_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CHECK, response, error);
-}
 /* ---- Create ---------------------------------------------------------------- */
 
 /**
@@ -8024,14 +7968,6 @@ static inline kmip_status kmip_batch_get_create(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Create* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_create_from_poll(const kmip_poll_response *polled,
-    kmip_create_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE, response, error);
-}
 /* ---- CreateCredential ------------------------------------------------------ */
 
 /**
@@ -8133,14 +8069,6 @@ static inline kmip_status kmip_batch_get_create_credential(const kmip_batch_resu
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE_CREDENTIAL, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *CreateCredential* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_create_credential_from_poll(const kmip_poll_response *polled,
-    kmip_create_credential_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_CREDENTIAL, response, error);
-}
 /* ---- CreateGroup ----------------------------------------------------------- */
 
 /**
@@ -8231,14 +8159,6 @@ static inline kmip_status kmip_batch_get_create_group(const kmip_batch_results *
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE_GROUP, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *CreateGroup* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_create_group_from_poll(const kmip_poll_response *polled,
-    kmip_create_group_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_GROUP, response, error);
-}
 /* ---- CreateKeyPair --------------------------------------------------------- */
 
 /**
@@ -8366,14 +8286,6 @@ static inline kmip_status kmip_batch_get_create_key_pair(const kmip_batch_result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE_KEY_PAIR, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *CreateKeyPair* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_create_key_pair_from_poll(const kmip_poll_response *polled,
-    kmip_create_key_pair_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_KEY_PAIR, response, error);
-}
 /* ---- CreateSplitKey -------------------------------------------------------- */
 
 /**
@@ -8499,14 +8411,6 @@ static inline kmip_status kmip_batch_get_create_split_key(const kmip_batch_resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE_SPLIT_KEY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *CreateSplitKey* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_create_split_key_from_poll(const kmip_poll_response *polled,
-    kmip_create_split_key_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_SPLIT_KEY, response, error);
-}
 /* ---- CreateUser ------------------------------------------------------------ */
 
 /**
@@ -8597,14 +8501,6 @@ static inline kmip_status kmip_batch_get_create_user(const kmip_batch_results *r
     return kmip_batch_get(results, receipt, KMIP_OPERATION_CREATE_USER, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *CreateUser* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_create_user_from_poll(const kmip_poll_response *polled,
-    kmip_create_user_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_USER, response, error);
-}
 /* ---- Deactivate ------------------------------------------------------------ */
 
 /**
@@ -8706,14 +8602,6 @@ static inline kmip_status kmip_batch_get_deactivate(const kmip_batch_results *re
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DEACTIVATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Deactivate* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_deactivate_from_poll(const kmip_poll_response *polled,
-    kmip_deactivate_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DEACTIVATE, response, error);
-}
 /* ---- Decapsulate ----------------------------------------------------------- */
 
 /**
@@ -8819,14 +8707,6 @@ static inline kmip_status kmip_batch_get_decapsulate(const kmip_batch_results *r
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DECAPSULATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Decapsulate* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_decapsulate_from_poll(const kmip_poll_response *polled,
-    kmip_decapsulate_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DECAPSULATE, response, error);
-}
 /* ---- Decrypt --------------------------------------------------------------- */
 
 /**
@@ -8978,14 +8858,6 @@ static inline kmip_status kmip_batch_get_decrypt(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DECRYPT, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Decrypt* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_decrypt_from_poll(const kmip_poll_response *polled,
-    kmip_decrypt_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DECRYPT, response, error);
-}
 /* ---- DelegatedLogin -------------------------------------------------------- */
 
 /**
@@ -9093,14 +8965,6 @@ static inline kmip_status kmip_batch_get_delegated_login(const kmip_batch_result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DELEGATED_LOGIN, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *DelegatedLogin* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_delegated_login_from_poll(const kmip_poll_response *polled,
-    kmip_delegated_login_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DELEGATED_LOGIN, response, error);
-}
 /* ---- DeleteAttribute ------------------------------------------------------- */
 
 /**
@@ -9204,14 +9068,6 @@ static inline kmip_status kmip_batch_get_delete_attribute(const kmip_batch_resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DELETE_ATTRIBUTE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *DeleteAttribute* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_delete_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_delete_attribute_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DELETE_ATTRIBUTE, response, error);
-}
 /* ---- DeriveKey ------------------------------------------------------------- */
 
 /**
@@ -9321,14 +9177,6 @@ static inline kmip_status kmip_batch_get_derive_key(const kmip_batch_results *re
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DERIVE_KEY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *DeriveKey* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_derive_key_from_poll(const kmip_poll_response *polled,
-    kmip_derive_key_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DERIVE_KEY, response, error);
-}
 /* ---- Destroy --------------------------------------------------------------- */
 
 /**
@@ -9421,14 +9269,6 @@ static inline kmip_status kmip_batch_get_destroy(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DESTROY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Destroy* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_destroy_from_poll(const kmip_poll_response *polled,
-    kmip_destroy_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DESTROY, response, error);
-}
 /* ---- DiscoverVersions ------------------------------------------------------ */
 
 /**
@@ -9524,14 +9364,6 @@ static inline kmip_status kmip_batch_get_discover_versions(const kmip_batch_resu
     return kmip_batch_get(results, receipt, KMIP_OPERATION_DISCOVER_VERSIONS, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *DiscoverVersions* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_discover_versions_from_poll(const kmip_poll_response *polled,
-    kmip_discover_versions_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_DISCOVER_VERSIONS, response, error);
-}
 /* ---- Encapsulate ----------------------------------------------------------- */
 
 /**
@@ -9637,14 +9469,6 @@ static inline kmip_status kmip_batch_get_encapsulate(const kmip_batch_results *r
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ENCAPSULATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Encapsulate* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_encapsulate_from_poll(const kmip_poll_response *polled,
-    kmip_encapsulate_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_ENCAPSULATE, response, error);
-}
 /* ---- Encrypt --------------------------------------------------------------- */
 
 /**
@@ -9801,14 +9625,6 @@ static inline kmip_status kmip_batch_get_encrypt(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_ENCRYPT, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Encrypt* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_encrypt_from_poll(const kmip_poll_response *polled,
-    kmip_encrypt_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_ENCRYPT, response, error);
-}
 /* ---- Export ---------------------------------------------------------------- */
 
 /**
@@ -9936,14 +9752,6 @@ static inline kmip_status kmip_batch_get_export(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_EXPORT, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Export* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_export_from_poll(const kmip_poll_response *polled,
-    kmip_export_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_EXPORT, response, error);
-}
 /* ---- Get ------------------------------------------------------------------- */
 
 /**
@@ -10067,14 +9875,6 @@ static inline kmip_status kmip_batch_get_get(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_GET, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Get* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_get_from_poll(const kmip_poll_response *polled,
-    kmip_get_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_GET, response, error);
-}
 /* ---- GetAttributeList ------------------------------------------------------ */
 
 /**
@@ -10172,14 +9972,6 @@ static inline kmip_status kmip_batch_get_get_attribute_list(const kmip_batch_res
     return kmip_batch_get(results, receipt, KMIP_OPERATION_GET_ATTRIBUTE_LIST, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *GetAttributeList* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_get_attribute_list_from_poll(const kmip_poll_response *polled,
-    kmip_get_attribute_list_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTE_LIST, response, error);
-}
 /* ---- GetAttributes --------------------------------------------------------- */
 
 /**
@@ -10283,14 +10075,6 @@ static inline kmip_status kmip_batch_get_get_attributes(const kmip_batch_results
     return kmip_batch_get(results, receipt, KMIP_OPERATION_GET_ATTRIBUTES, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *GetAttributes* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_get_attributes_from_poll(const kmip_poll_response *polled,
-    kmip_get_attributes_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTES, response, error);
-}
 /* ---- GetConstraints -------------------------------------------------------- */
 
 /**
@@ -10378,14 +10162,6 @@ static inline kmip_status kmip_batch_get_get_constraints(const kmip_batch_result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_GET_CONSTRAINTS, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *GetConstraints* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_get_constraints_from_poll(const kmip_poll_response *polled,
-    kmip_get_constraints_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_CONSTRAINTS, response, error);
-}
 /* ---- GetUsageAllocation ---------------------------------------------------- */
 
 /**
@@ -10483,14 +10259,6 @@ static inline kmip_status kmip_batch_get_get_usage_allocation(const kmip_batch_r
     return kmip_batch_get(results, receipt, KMIP_OPERATION_GET_USAGE_ALLOCATION, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *GetUsageAllocation* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_get_usage_allocation_from_poll(const kmip_poll_response *polled,
-    kmip_get_usage_allocation_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_USAGE_ALLOCATION, response, error);
-}
 /* ---- Hash ------------------------------------------------------------------ */
 
 /**
@@ -10612,14 +10380,6 @@ static inline kmip_status kmip_batch_get_hash(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_HASH, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Hash* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_hash_from_poll(const kmip_poll_response *polled,
-    kmip_hash_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_HASH, response, error);
-}
 /* ---- Import ---------------------------------------------------------------- */
 
 /**
@@ -10736,14 +10496,6 @@ static inline kmip_status kmip_batch_get_import(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_IMPORT, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Import* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_import_from_poll(const kmip_poll_response *polled,
-    kmip_import_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_IMPORT, response, error);
-}
 /* ---- Interop --------------------------------------------------------------- */
 
 /**
@@ -10835,14 +10587,6 @@ static inline kmip_status kmip_batch_get_interop(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_INTEROP, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Interop* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_interop_from_poll(const kmip_poll_response *polled,
-    kmip_interop_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_INTEROP, response, error);
-}
 /* ---- JoinSplitKey ---------------------------------------------------------- */
 
 /**
@@ -10954,14 +10698,6 @@ static inline kmip_status kmip_batch_get_join_split_key(const kmip_batch_results
     return kmip_batch_get(results, receipt, KMIP_OPERATION_JOIN_SPLIT_KEY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *JoinSplitKey* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_join_split_key_from_poll(const kmip_poll_response *polled,
-    kmip_join_split_key_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_JOIN_SPLIT_KEY, response, error);
-}
 /* ---- Locate ---------------------------------------------------------------- */
 
 /**
@@ -11087,14 +10823,6 @@ static inline kmip_status kmip_batch_get_locate(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_LOCATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Locate* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_locate_from_poll(const kmip_poll_response *polled,
-    kmip_locate_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_LOCATE, response, error);
-}
 /* ---- Log ------------------------------------------------------------------- */
 
 /**
@@ -11181,14 +10909,6 @@ static inline kmip_status kmip_batch_get_log(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_LOG, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Log* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_log_from_poll(const kmip_poll_response *polled,
-    kmip_log_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_LOG, response, error);
-}
 /* ---- Login ----------------------------------------------------------------- */
 
 /**
@@ -11291,14 +11011,6 @@ static inline kmip_status kmip_batch_get_login(const kmip_batch_results *results
     return kmip_batch_get(results, receipt, KMIP_OPERATION_LOGIN, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Login* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_login_from_poll(const kmip_poll_response *polled,
-    kmip_login_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_LOGIN, response, error);
-}
 /* ---- Logout ---------------------------------------------------------------- */
 
 /**
@@ -11386,14 +11098,6 @@ static inline kmip_status kmip_batch_get_logout(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_LOGOUT, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Logout* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_logout_from_poll(const kmip_poll_response *polled,
-    kmip_logout_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_LOGOUT, response, error);
-}
 /* ---- Mac ------------------------------------------------------------------- */
 
 /**
@@ -11528,14 +11232,6 @@ static inline kmip_status kmip_batch_get_mac(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_MAC, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Mac* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_mac_from_poll(const kmip_poll_response *polled,
-    kmip_mac_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_MAC, response, error);
-}
 /* ---- MacVerify ------------------------------------------------------------- */
 
 /**
@@ -11675,14 +11371,6 @@ static inline kmip_status kmip_batch_get_mac_verify(const kmip_batch_results *re
     return kmip_batch_get(results, receipt, KMIP_OPERATION_MAC_VERIFY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *MacVerify* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_mac_verify_from_poll(const kmip_poll_response *polled,
-    kmip_mac_verify_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_MAC_VERIFY, response, error);
-}
 /* ---- ModifyAttribute ------------------------------------------------------- */
 
 /**
@@ -11786,14 +11474,6 @@ static inline kmip_status kmip_batch_get_modify_attribute(const kmip_batch_resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_MODIFY_ATTRIBUTE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *ModifyAttribute* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_modify_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_modify_attribute_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_MODIFY_ATTRIBUTE, response, error);
-}
 /* ---- Notify ---------------------------------------------------------------- */
 
 /**
@@ -11891,14 +11571,6 @@ static inline kmip_status kmip_batch_get_notify(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_NOTIFY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Notify* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_notify_from_poll(const kmip_poll_response *polled,
-    kmip_notify_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_NOTIFY, response, error);
-}
 /* ---- Obliterate ------------------------------------------------------------ */
 
 /**
@@ -11985,14 +11657,6 @@ static inline kmip_status kmip_batch_get_obliterate(const kmip_batch_results *re
     return kmip_batch_get(results, receipt, KMIP_OPERATION_OBLITERATE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Obliterate* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_obliterate_from_poll(const kmip_poll_response *polled,
-    kmip_obliterate_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_OBLITERATE, response, error);
-}
 /* ---- ObtainLease ----------------------------------------------------------- */
 
 /**
@@ -12095,14 +11759,6 @@ static inline kmip_status kmip_batch_get_obtain_lease(const kmip_batch_results *
     return kmip_batch_get(results, receipt, KMIP_OPERATION_OBTAIN_LEASE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *ObtainLease* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_obtain_lease_from_poll(const kmip_poll_response *polled,
-    kmip_obtain_lease_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_OBTAIN_LEASE, response, error);
-}
 /* ---- Ping ------------------------------------------------------------------ */
 
 /**
@@ -12185,14 +11841,6 @@ static inline kmip_status kmip_batch_get_ping(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_PING, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Ping* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_ping_from_poll(const kmip_poll_response *polled,
-    kmip_ping_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_PING, response, error);
-}
 /* ---- Pkcs11 ---------------------------------------------------------------- */
 
 /**
@@ -12323,14 +11971,6 @@ static inline kmip_status kmip_batch_get_pkcs11(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_PKCS_11, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Pkcs11* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_pkcs11_from_poll(const kmip_poll_response *polled,
-    kmip_pkcs11_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_PKCS_11, response, error);
-}
 /* ---- Poll ------------------------------------------------------------------ */
 
 /**
@@ -12513,14 +12153,6 @@ static inline kmip_status kmip_batch_get_process(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_PROCESS, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Process* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_process_from_poll(const kmip_poll_response *polled,
-    kmip_process_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_PROCESS, response, error);
-}
 /* ---- Put ------------------------------------------------------------------- */
 
 /**
@@ -12628,14 +12260,6 @@ static inline kmip_status kmip_batch_get_put(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_PUT, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Put* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_put_from_poll(const kmip_poll_response *polled,
-    kmip_put_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_PUT, response, error);
-}
 /* ---- Query ----------------------------------------------------------------- */
 
 /**
@@ -12804,14 +12428,6 @@ static inline kmip_status kmip_batch_get_query(const kmip_batch_results *results
     return kmip_batch_get(results, receipt, KMIP_OPERATION_QUERY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Query* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_query_from_poll(const kmip_poll_response *polled,
-    kmip_query_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_QUERY, response, error);
-}
 /* ---- QueryAsynchronousRequests --------------------------------------------- */
 
 /**
@@ -12909,14 +12525,6 @@ static inline kmip_status kmip_batch_get_query_asynchronous_requests(const kmip_
     return kmip_batch_get(results, receipt, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *QueryAsynchronousRequests* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_query_asynchronous_requests_from_poll(const kmip_poll_response *polled,
-    kmip_query_asynchronous_requests_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, response, error);
-}
 /* ---- ReCertify ------------------------------------------------------------- */
 
 /**
@@ -13043,14 +12651,6 @@ static inline kmip_status kmip_batch_get_re_certify(const kmip_batch_results *re
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RE_CERTIFY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *ReCertify* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_re_certify_from_poll(const kmip_poll_response *polled,
-    kmip_re_certify_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_CERTIFY, response, error);
-}
 /* ---- ReKey ----------------------------------------------------------------- */
 
 /**
@@ -13160,14 +12760,6 @@ static inline kmip_status kmip_batch_get_re_key(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RE_KEY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *ReKey* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_re_key_from_poll(const kmip_poll_response *polled,
-    kmip_re_key_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY, response, error);
-}
 /* ---- ReKeyKeyPair ---------------------------------------------------------- */
 
 /**
@@ -13301,14 +12893,6 @@ static inline kmip_status kmip_batch_get_re_key_key_pair(const kmip_batch_result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RE_KEY_KEY_PAIR, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *ReKeyKeyPair* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_re_key_key_pair_from_poll(const kmip_poll_response *polled,
-    kmip_re_key_key_pair_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY_KEY_PAIR, response, error);
-}
 /* ---- ReProvision ----------------------------------------------------------- */
 
 /**
@@ -13406,14 +12990,6 @@ static inline kmip_status kmip_batch_get_re_provision(const kmip_batch_results *
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RE_PROVISION, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *ReProvision* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_re_provision_from_poll(const kmip_poll_response *polled,
-    kmip_re_provision_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_PROVISION, response, error);
-}
 /* ---- Recover --------------------------------------------------------------- */
 
 /**
@@ -13506,14 +13082,6 @@ static inline kmip_status kmip_batch_get_recover(const kmip_batch_results *resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RECOVER, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Recover* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_recover_from_poll(const kmip_poll_response *polled,
-    kmip_recover_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RECOVER, response, error);
-}
 /* ---- Register -------------------------------------------------------------- */
 
 /**
@@ -13620,14 +13188,6 @@ static inline kmip_status kmip_batch_get_register(const kmip_batch_results *resu
     return kmip_batch_get(results, receipt, KMIP_OPERATION_REGISTER, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Register* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_register_from_poll(const kmip_poll_response *polled,
-    kmip_register_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_REGISTER, response, error);
-}
 /* ---- Revoke ---------------------------------------------------------------- */
 
 /**
@@ -13732,14 +13292,6 @@ static inline kmip_status kmip_batch_get_revoke(const kmip_batch_results *result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_REVOKE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Revoke* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_revoke_from_poll(const kmip_poll_response *polled,
-    kmip_revoke_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_REVOKE, response, error);
-}
 /* ---- RngRetrieve ----------------------------------------------------------- */
 
 /**
@@ -13830,14 +13382,6 @@ static inline kmip_status kmip_batch_get_rng_retrieve(const kmip_batch_results *
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RNG_RETRIEVE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *RngRetrieve* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_rng_retrieve_from_poll(const kmip_poll_response *polled,
-    kmip_rng_retrieve_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RNG_RETRIEVE, response, error);
-}
 /* ---- RngSeed --------------------------------------------------------------- */
 
 /**
@@ -13928,14 +13472,6 @@ static inline kmip_status kmip_batch_get_rng_seed(const kmip_batch_results *resu
     return kmip_batch_get(results, receipt, KMIP_OPERATION_RNG_SEED, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *RngSeed* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_rng_seed_from_poll(const kmip_poll_response *polled,
-    kmip_rng_seed_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_RNG_SEED, response, error);
-}
 /* ---- SetAttribute ---------------------------------------------------------- */
 
 /**
@@ -14033,14 +13569,6 @@ static inline kmip_status kmip_batch_get_set_attribute(const kmip_batch_results 
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SET_ATTRIBUTE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *SetAttribute* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_set_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_set_attribute_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_ATTRIBUTE, response, error);
-}
 /* ---- SetConstraints -------------------------------------------------------- */
 
 /**
@@ -14128,14 +13656,6 @@ static inline kmip_status kmip_batch_get_set_constraints(const kmip_batch_result
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SET_CONSTRAINTS, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *SetConstraints* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_set_constraints_from_poll(const kmip_poll_response *polled,
-    kmip_set_constraints_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_CONSTRAINTS, response, error);
-}
 /* ---- SetDefaults ----------------------------------------------------------- */
 
 /**
@@ -14224,14 +13744,6 @@ static inline kmip_status kmip_batch_get_set_defaults(const kmip_batch_results *
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SET_DEFAULTS, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *SetDefaults* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_set_defaults_from_poll(const kmip_poll_response *polled,
-    kmip_set_defaults_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_DEFAULTS, response, error);
-}
 /* ---- SetEndpointRole ------------------------------------------------------- */
 
 /**
@@ -14324,14 +13836,6 @@ static inline kmip_status kmip_batch_get_set_endpoint_role(const kmip_batch_resu
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SET_ENDPOINT_ROLE, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *SetEndpointRole* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_set_endpoint_role_from_poll(const kmip_poll_response *polled,
-    kmip_set_endpoint_role_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_ENDPOINT_ROLE, response, error);
-}
 /* ---- Sign ------------------------------------------------------------------ */
 
 /**
@@ -14471,14 +13975,6 @@ static inline kmip_status kmip_batch_get_sign(const kmip_batch_results *results,
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SIGN, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *Sign* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_sign_from_poll(const kmip_poll_response *polled,
-    kmip_sign_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_SIGN, response, error);
-}
 /* ---- SignatureVerify ------------------------------------------------------- */
 
 /**
@@ -14629,14 +14125,6 @@ static inline kmip_status kmip_batch_get_signature_verify(const kmip_batch_resul
     return kmip_batch_get(results, receipt, KMIP_OPERATION_SIGNATURE_VERIFY, response, error);
 }
 
-
-/** The answer of a *Poll*, read as the response of the *SignatureVerify* polled
- * (`kmip_from_poll`). */
-static inline kmip_status kmip_signature_verify_from_poll(const kmip_poll_response *polled,
-    kmip_signature_verify_response *response, kmip_error **error)
-{
-    return kmip_from_poll(polled, KMIP_OPERATION_SIGNATURE_VERIFY, response, error);
-}
 /* ---- Validate -------------------------------------------------------------- */
 
 /**
@@ -14740,6 +14228,520 @@ static inline kmip_status kmip_batch_get_validate(const kmip_batch_results *resu
 }
 
 
+/* ---- The answer of Poll, as that of the operation polled ---- */
+
+/** The answer of a *Poll*, read as the response of the *Activate* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_activate_from_poll(const kmip_poll_response *polled,
+    kmip_activate_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_ACTIVATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *AddAttribute* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_add_attribute_from_poll(const kmip_poll_response *polled,
+    kmip_add_attribute_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_ADD_ATTRIBUTE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *AdjustAttribute* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_adjust_attribute_from_poll(const kmip_poll_response *polled,
+    kmip_adjust_attribute_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_ADJUST_ATTRIBUTE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Archive* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_archive_from_poll(const kmip_poll_response *polled,
+    kmip_archive_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_ARCHIVE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Cancel* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_cancel_from_poll(const kmip_poll_response *polled,
+    kmip_cancel_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CANCEL, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Certify* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_certify_from_poll(const kmip_poll_response *polled,
+    kmip_certify_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CERTIFY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Check* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_check_from_poll(const kmip_poll_response *polled,
+    kmip_check_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CHECK, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Create* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_create_from_poll(const kmip_poll_response *polled,
+    kmip_create_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *CreateCredential* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_create_credential_from_poll(const kmip_poll_response *polled,
+    kmip_create_credential_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_CREDENTIAL, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *CreateGroup* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_create_group_from_poll(const kmip_poll_response *polled,
+    kmip_create_group_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_GROUP, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *CreateKeyPair* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_create_key_pair_from_poll(const kmip_poll_response *polled,
+    kmip_create_key_pair_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_KEY_PAIR, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *CreateSplitKey* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_create_split_key_from_poll(const kmip_poll_response *polled,
+    kmip_create_split_key_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_SPLIT_KEY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *CreateUser* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_create_user_from_poll(const kmip_poll_response *polled,
+    kmip_create_user_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_USER, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Deactivate* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_deactivate_from_poll(const kmip_poll_response *polled,
+    kmip_deactivate_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DEACTIVATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Decapsulate* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_decapsulate_from_poll(const kmip_poll_response *polled,
+    kmip_decapsulate_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DECAPSULATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Decrypt* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_decrypt_from_poll(const kmip_poll_response *polled,
+    kmip_decrypt_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DECRYPT, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *DelegatedLogin* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_delegated_login_from_poll(const kmip_poll_response *polled,
+    kmip_delegated_login_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DELEGATED_LOGIN, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *DeleteAttribute* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_delete_attribute_from_poll(const kmip_poll_response *polled,
+    kmip_delete_attribute_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DELETE_ATTRIBUTE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *DeriveKey* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_derive_key_from_poll(const kmip_poll_response *polled,
+    kmip_derive_key_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DERIVE_KEY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Destroy* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_destroy_from_poll(const kmip_poll_response *polled,
+    kmip_destroy_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DESTROY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *DiscoverVersions* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_discover_versions_from_poll(const kmip_poll_response *polled,
+    kmip_discover_versions_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_DISCOVER_VERSIONS, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Encapsulate* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_encapsulate_from_poll(const kmip_poll_response *polled,
+    kmip_encapsulate_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_ENCAPSULATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Encrypt* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_encrypt_from_poll(const kmip_poll_response *polled,
+    kmip_encrypt_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_ENCRYPT, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Export* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_export_from_poll(const kmip_poll_response *polled,
+    kmip_export_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_EXPORT, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Get* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_get_from_poll(const kmip_poll_response *polled,
+    kmip_get_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_GET, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *GetAttributeList* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_get_attribute_list_from_poll(const kmip_poll_response *polled,
+    kmip_get_attribute_list_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTE_LIST, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *GetAttributes* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_get_attributes_from_poll(const kmip_poll_response *polled,
+    kmip_get_attributes_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTES, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *GetConstraints* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_get_constraints_from_poll(const kmip_poll_response *polled,
+    kmip_get_constraints_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_CONSTRAINTS, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *GetUsageAllocation* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_get_usage_allocation_from_poll(const kmip_poll_response *polled,
+    kmip_get_usage_allocation_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_USAGE_ALLOCATION, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Hash* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_hash_from_poll(const kmip_poll_response *polled,
+    kmip_hash_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_HASH, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Import* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_import_from_poll(const kmip_poll_response *polled,
+    kmip_import_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_IMPORT, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Interop* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_interop_from_poll(const kmip_poll_response *polled,
+    kmip_interop_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_INTEROP, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *JoinSplitKey* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_join_split_key_from_poll(const kmip_poll_response *polled,
+    kmip_join_split_key_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_JOIN_SPLIT_KEY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Locate* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_locate_from_poll(const kmip_poll_response *polled,
+    kmip_locate_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_LOCATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Log* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_log_from_poll(const kmip_poll_response *polled,
+    kmip_log_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_LOG, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Login* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_login_from_poll(const kmip_poll_response *polled,
+    kmip_login_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_LOGIN, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Logout* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_logout_from_poll(const kmip_poll_response *polled,
+    kmip_logout_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_LOGOUT, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Mac* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_mac_from_poll(const kmip_poll_response *polled,
+    kmip_mac_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_MAC, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *MacVerify* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_mac_verify_from_poll(const kmip_poll_response *polled,
+    kmip_mac_verify_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_MAC_VERIFY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *ModifyAttribute* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_modify_attribute_from_poll(const kmip_poll_response *polled,
+    kmip_modify_attribute_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_MODIFY_ATTRIBUTE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Notify* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_notify_from_poll(const kmip_poll_response *polled,
+    kmip_notify_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_NOTIFY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Obliterate* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_obliterate_from_poll(const kmip_poll_response *polled,
+    kmip_obliterate_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_OBLITERATE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *ObtainLease* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_obtain_lease_from_poll(const kmip_poll_response *polled,
+    kmip_obtain_lease_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_OBTAIN_LEASE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Ping* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_ping_from_poll(const kmip_poll_response *polled,
+    kmip_ping_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_PING, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Pkcs11* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_pkcs11_from_poll(const kmip_poll_response *polled,
+    kmip_pkcs11_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_PKCS_11, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Process* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_process_from_poll(const kmip_poll_response *polled,
+    kmip_process_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_PROCESS, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Put* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_put_from_poll(const kmip_poll_response *polled,
+    kmip_put_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_PUT, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Query* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_query_from_poll(const kmip_poll_response *polled,
+    kmip_query_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_QUERY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *QueryAsynchronousRequests* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_query_asynchronous_requests_from_poll(const kmip_poll_response *polled,
+    kmip_query_asynchronous_requests_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *ReCertify* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_re_certify_from_poll(const kmip_poll_response *polled,
+    kmip_re_certify_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_CERTIFY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *ReKey* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_re_key_from_poll(const kmip_poll_response *polled,
+    kmip_re_key_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *ReKeyKeyPair* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_re_key_key_pair_from_poll(const kmip_poll_response *polled,
+    kmip_re_key_key_pair_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY_KEY_PAIR, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *ReProvision* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_re_provision_from_poll(const kmip_poll_response *polled,
+    kmip_re_provision_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_PROVISION, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Recover* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_recover_from_poll(const kmip_poll_response *polled,
+    kmip_recover_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RECOVER, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Register* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_register_from_poll(const kmip_poll_response *polled,
+    kmip_register_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_REGISTER, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Revoke* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_revoke_from_poll(const kmip_poll_response *polled,
+    kmip_revoke_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_REVOKE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *RngRetrieve* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_rng_retrieve_from_poll(const kmip_poll_response *polled,
+    kmip_rng_retrieve_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RNG_RETRIEVE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *RngSeed* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_rng_seed_from_poll(const kmip_poll_response *polled,
+    kmip_rng_seed_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_RNG_SEED, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *SetAttribute* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_set_attribute_from_poll(const kmip_poll_response *polled,
+    kmip_set_attribute_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_ATTRIBUTE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *SetConstraints* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_set_constraints_from_poll(const kmip_poll_response *polled,
+    kmip_set_constraints_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_CONSTRAINTS, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *SetDefaults* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_set_defaults_from_poll(const kmip_poll_response *polled,
+    kmip_set_defaults_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_DEFAULTS, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *SetEndpointRole* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_set_endpoint_role_from_poll(const kmip_poll_response *polled,
+    kmip_set_endpoint_role_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_ENDPOINT_ROLE, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *Sign* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_sign_from_poll(const kmip_poll_response *polled,
+    kmip_sign_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_SIGN, response, error);
+}
+
+/** The answer of a *Poll*, read as the response of the *SignatureVerify* polled
+ * (`kmip_from_poll`). */
+static inline kmip_status kmip_signature_verify_from_poll(const kmip_poll_response *polled,
+    kmip_signature_verify_response *response, kmip_error **error)
+{
+    return kmip_from_poll(polled, KMIP_OPERATION_SIGNATURE_VERIFY, response, error);
+}
+
 /** The answer of a *Poll*, read as the response of the *Validate* polled
  * (`kmip_from_poll`). */
 static inline kmip_status kmip_validate_from_poll(const kmip_poll_response *polled,
@@ -14747,6 +14749,7 @@ static inline kmip_status kmip_validate_from_poll(const kmip_poll_response *poll
 {
     return kmip_from_poll(polled, KMIP_OPERATION_VALIDATE, response, error);
 }
+
 #ifdef __cplusplus
 }
 #endif

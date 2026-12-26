@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,9 @@ class PollTest {
         int vendor = 0x540001;
         byte[] message = {1, 2};
         PollResponse polled = new PollResponse(
-            List.of(Item.text(Tag.UNIQUE_IDENTIFIER, "made-1")), message, null, null,
+            List.of(Item.text(Tag.UNIQUE_IDENTIFIER, "made-1"),
+                Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)),
+            message, null, null,
             List.of(Item.integer(vendor, 7)), List.of(Item.integer(Tag.STATE, 1)));
         CreateResponse created = CreateResponse.fromPoll(polled);
         assertEquals("made-1", created.uniqueIdentifier().text());
@@ -27,7 +30,7 @@ class PollTest {
         assertArrayEquals(message, created.rawTtlv());
         assertNull(created.rawJson());
 
-        KmipException other = assertThrows(KmipException.class, () -> GetResponse.fromPoll(polled));
+        KmipException other = assertThrows(KmipException.class, () -> DestroyResponse.fromPoll(polled));
         assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
         assertTrue(other.getMessage().contains("Object Type"), other.getMessage());
     }

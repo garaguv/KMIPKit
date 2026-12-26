@@ -1609,11 +1609,12 @@ static void test_from_poll(void)
     kmip_item *id = kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, "made-1");
     kmip_item *of_a_vendor = kmip_item_integer(0x540001, 7);
     kmip_item *unread = kmip_item_integer(KMIP_TAG_STATE, 1);
-    const kmip_item *fields[] = {id}, *extensions[] = {of_a_vendor}, *kept[] = {unread};
+    kmip_item *of = kmip_item_enumeration(KMIP_TAG_OBJECT_TYPE, KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+    const kmip_item *fields[] = {id, of}, *extensions[] = {of_a_vendor}, *kept[] = {unread};
     static const uint8_t message[] = {1, 2, 3};
     kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
     polled.fields.items = fields;
-    polled.fields.count = 1;
+    polled.fields.count = 2;
     polled.extensions.items = extensions;
     polled.extensions.count = 1;
     polled.unread_attributes.items = kept;
@@ -1632,14 +1633,15 @@ static void test_from_poll(void)
     kmip_response_free(&created);
 
     /* The answer of another operation, no operation, and no structures. */
-    kmip_get_response got = KMIP_GET_RESPONSE_INIT;
-    CHECK(kmip_get_from_poll(&polled, &got, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_destroy_response got = KMIP_DESTROY_RESPONSE_INIT;
+    CHECK(kmip_destroy_from_poll(&polled, &got, &error) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(strstr(kmip_error_message(error), "Object Type") != NULL);
     kmip_error_free(error);
     CHECK(kmip_from_poll(&polled, 0x7777, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_from_poll(NULL, KMIP_OPERATION_GET, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_from_poll(NULL, KMIP_OPERATION_DESTROY, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_from_poll(&polled, KMIP_OPERATION_GET, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_item_free(id);
+    kmip_item_free(of);
     kmip_item_free(of_a_vendor);
     kmip_item_free(unread);
 }

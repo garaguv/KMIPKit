@@ -12,7 +12,10 @@ import (
 func TestTheAnswerOfPoll(t *testing.T) {
 	const vendor = kmipkit.Tag(0x540001)
 	polled := &kmipkit.PollResponse{
-		Fields: []*kmipkit.Item{kmipkit.Text(kmipkit.TagUniqueIdentifier, "made-1")},
+		Fields: []*kmipkit.Item{
+			kmipkit.Text(kmipkit.TagUniqueIdentifier, "made-1"),
+			kmipkit.Enumeration(kmipkit.TagObjectType, uint32(kmipkit.ObjectTypeSymmetricKey)),
+		},
 		ResponseInfo: kmipkit.ResponseInfo{
 			RawTTLV:          kmipkit.Secret{1, 2},
 			Extensions:       []*kmipkit.Item{kmipkit.Integer(vendor, 7)},
@@ -33,12 +36,12 @@ func TestTheAnswerOfPoll(t *testing.T) {
 		t.Errorf("the attributes not read: %v", created.UnreadAttributes)
 	}
 
-	var got kmipkit.GetResponse
-	err := polled.Into(&got)
+	var destroyed kmipkit.DestroyResponse
+	err := polled.Into(&destroyed)
 	if !errors.Is(err, kmipkit.StatusInvalidArgument) || !strings.Contains(err.Error(), "Object Type") {
-		t.Errorf("read as the answer of a Get: %v", err)
+		t.Errorf("read as the answer of a Destroy: %v", err)
 	}
-	if polled.Into(nil) == nil || polled.Into((*kmipkit.GetResponse)(nil)) == nil {
+	if polled.Into(nil) == nil || polled.Into((*kmipkit.DestroyResponse)(nil)) == nil {
 		t.Error("read into nothing")
 	}
 }
