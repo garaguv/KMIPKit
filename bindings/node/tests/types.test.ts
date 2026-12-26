@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { inspect } from 'node:util';
 
+import './server.ts';
 import {
   Attributes,
   BlockCipherMode,

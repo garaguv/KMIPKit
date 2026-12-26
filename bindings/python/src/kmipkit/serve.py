@@ -100,12 +100,13 @@ class Handler:
         """A *Message Extension*, what a vendor adds to a request: called
         for each one, before any request of the message is performed.
         `operation` is that of the request (`Operation`). Return the
-        *Message Extension* to put in the response, or None. For one it does not understand, raise `Refusal`
-        with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is
+        *Message Extension* to put in the response, or None. For one it
+        does not understand, raise `Refusal` with
+        `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is
         ignored, or the whole message refused if it is critical, as KMIP
-        asks. Any other refusal refuses the whole message, of which nothing
-        is performed. From 1.4.0 on: with an older kmipkit_c, serving raises
-        `NotImplementedError`."""
+        asks. Any other refusal refuses the whole message, of which
+        nothing is performed. From 1.4.0 on: with an older kmipkit_c,
+        serving raises `NotImplementedError`."""
         raise NotImplementedError
 
 
