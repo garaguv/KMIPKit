@@ -684,6 +684,7 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
             Declaration::Number { name, value, .. }
                 if name.ends_with("_ABI_VERSION")
                     || name == "KMIP_UNREAD_ANSWER_MAX"
+                    || name.starts_with("KMIP_ENVELOPE_")
                     || agility =>
             {
                 let _ = writeln!(numbers, "export const {name} = {value};");

@@ -116,8 +116,10 @@ def test_ed25519_signs(pool: Pool) -> None:
 
 def test_rsa_decrypts_with_oaep_only(pool: Pool) -> None:
     key = rsa_key(pool)
-    for algorithm in (hashes.SHA1(), hashes.SHA256()):
-        oaep = padding.OAEP(padding.MGF1(algorithm), algorithm, None)
+    sha1, sha256 = hashes.SHA1(), hashes.SHA256()
+    # The last one, with another hash in the mask.
+    for algorithm, mask in ((sha1, sha1), (sha256, sha256), (sha256, sha1)):
+        oaep = padding.OAEP(padding.MGF1(mask), algorithm, None)
         assert key.decrypt(key.public_key().encrypt(b"a data key", oaep), oaep) == b"a data key"
     labelled = padding.OAEP(padding.MGF1(hashes.SHA256()), hashes.SHA256(), b"label")
     for refused in (padding.PKCS1v15(), labelled):

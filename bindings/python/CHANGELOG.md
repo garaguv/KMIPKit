@@ -27,6 +27,22 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- `Envelope.seal_stream` and `open_stream` lost data, with no error, if the `write` of
+  the program took only a part of what it was given and said so, as that of an
+  unbuffered file, a pipe or a socket can: it is called again with the rest until it has
+  taken all. One that takes none is an `OSError`, and `None` from an `io.RawIOBase` a
+  `BlockingIOError` ([docs/python/envelope.md](../../docs/python/envelope.md#streams)).
+- `Envelope.clear_data_keys` may be called by a function that a call of the envelope
+  calls (a stream, a trace, a request hook), as in the other languages: it was a
+  `RuntimeError`.
+- `Envelope.reuse_data_key` and `cache_data_keys`: a time above zero and below a
+  millisecond is one millisecond. It was zero, which turns the setting off.
+- `Envelope.rewrap_files`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was there with its last error only. With
+  `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data (`Integrity`),
+  and no envelope seals with such a key: C text cannot hold it, so what named the key
+  was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -82,6 +98,9 @@ of the package (docs/releases.md).
 
 ### Added
 
+- The limits of an envelope as constants (`Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`,
+  `MAX_SEGMENT_SIZE`, `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`), and
+  `Envelope.key`, the identifier of the KMS key it seals with.
 - `CreateResponse.from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/python/operations/poll.md](../../docs/python/operations/poll.md#basic-example)).

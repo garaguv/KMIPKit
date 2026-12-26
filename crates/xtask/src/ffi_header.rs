@@ -257,7 +257,8 @@ fn items(source: &str) -> Result<Vec<Documented>, String> {
         let item = if let Some(rest) = line.strip_prefix("pub const KMIP_") {
             let (name, value) = rest
                 .split_once(": u32 = ")
-                .ok_or_else(|| format!("`{line}`: a constant of the ABI is a u32"))?;
+                .or_else(|| rest.split_once(": u64 = "))
+                .ok_or_else(|| format!("`{line}`: a constant of the ABI is a u32 or a u64"))?;
             Some(Item::Constant {
                 name: format!("KMIP_{name}"),
                 value: value.trim_end_matches(';').to_string(),

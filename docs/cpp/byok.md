@@ -26,6 +26,6 @@ std::vector<std::uint8_t> for_aws(kmipkit::Client& client, std::string_view key,
 | `Server` | The KMS refused a step, which the message names. `hint()` says what it lacks |
 | `InvalidResponse` | The KMS did not wrap the key as it was asked. It is not given |
 
-A `Client` is for one call at a time; in a program with a [pool](concurrency.md), use one
+An empty `kek_id` is none given. A `Client` is for one call at a time; in a program with a [pool](concurrency.md), use one
 of it. [The example](../../bindings/cpp/examples/byok.cpp) makes a key in the KMS and
 writes the file for AWS: `WRAPPING_KEY` names the file with the public key.

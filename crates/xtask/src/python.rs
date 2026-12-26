@@ -1042,6 +1042,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_batch_get_payload"
         | "kmip_batch_set_any_order"
         | "kmip_batch_set_extensions"
+        | "kmip_envelope_key"
         | "kmip_error_get_values"
         | "kmip_item_decode_with"
         | "kmip_item_describe_naming"
@@ -1098,9 +1099,13 @@ fn constants(spec: &Spec, declarations: &[Declaration]) -> Result<String, String
             continue;
         };
         // Numbers of their own, not of a family: `_ffi.KMIP_ABI_VERSION`,
-        // which `_library.py` compares with the library's, and
-        // `_ffi.KMIP_UNREAD_ANSWER_MAX`, which is `UnreadAnswer.MAX`.
-        if name == "KMIP_ABI_VERSION" || name == "KMIP_UNREAD_ANSWER_MAX" {
+        // which `_library.py` compares with the library's,
+        // `_ffi.KMIP_UNREAD_ANSWER_MAX`, which is `UnreadAnswer.MAX`, and
+        // those of `Envelope`.
+        if name == "KMIP_ABI_VERSION"
+            || name == "KMIP_UNREAD_ANSWER_MAX"
+            || name.starts_with("KMIP_ENVELOPE_")
+        {
             continue;
         }
         // The numbers of the structures, each in its class (`structures.py`).

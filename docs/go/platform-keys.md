@@ -47,7 +47,8 @@ the longest salt there is, and is refused.
 `key.Decrypter()` returns the `crypto.Decrypter` of an RSA key, and an error of kind
 `StatusConfiguration` for any other key. It takes `*rsa.OAEPOptions` only, with SHA-1,
 SHA-256, SHA-384 or SHA-512 and no `Label`, and the private key needs *Decrypt* in its
-*Cryptographic Usage Mask*. The key itself is not a `crypto.Decrypter`: `crypto/tls` would
+*Cryptographic Usage Mask*. `MGFHash` says the hash of the mask, if it is not the same.
+The key itself is not a `crypto.Decrypter`: `crypto/tls` would
 take it as good for the key exchange of TLS 1.2 with RSA, which needs PKCS#1 v1.5.
 
 ## Time

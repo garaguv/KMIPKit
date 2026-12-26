@@ -35,6 +35,27 @@ type SealedInfo struct {
 	PlaintextSize uint64
 }
 
+const (
+	// EnvelopeSegmentSize is the size of the segments an Envelope seals
+	// unless SetSegmentSize says another: 64 KiB.
+	EnvelopeSegmentSize = C.KMIP_ENVELOPE_SEGMENT_SIZE
+	// EnvelopeMinSegmentSize is the smallest size SetSegmentSize takes: 16
+	// bytes.
+	EnvelopeMinSegmentSize = C.KMIP_ENVELOPE_MIN_SEGMENT_SIZE
+	// EnvelopeMaxSegmentSize is the largest size SetSegmentSize takes: 16
+	// MiB.
+	EnvelopeMaxSegmentSize = C.KMIP_ENVELOPE_MAX_SEGMENT_SIZE
+	// EnvelopeReuseBytes is how many bytes a reused data key seals unless
+	// ReuseDataKeyBytes says another number: 1 GiB.
+	EnvelopeReuseBytes = C.KMIP_ENVELOPE_REUSE_BYTES
+	// EnvelopeMaxReuseMessages is the most messages one data key seals,
+	// whatever ReuseDataKey is told: 2^32.
+	EnvelopeMaxReuseMessages = C.KMIP_ENVELOPE_MAX_REUSE_MESSAGES
+	// EnvelopeMaxReuseBytes is the most bytes one reused data key seals,
+	// whatever ReuseDataKeyBytes is told: 1 TiB.
+	EnvelopeMaxReuseBytes = C.KMIP_ENVELOPE_MAX_REUSE_BYTES
+)
+
 // Envelope seals and opens data with a KMS key (kmip_envelope in C). The
 // KMS sees 32 bytes per message, never the data, and its key never leaves
 // it.
@@ -50,6 +71,7 @@ type SealedInfo struct {
 type Envelope struct {
 	// self is the envelope NewEnvelope made: a copy of the struct is the same one.
 	self    *Envelope
+	key     string
 	mu      sync.RWMutex
 	handle  *C.kmip_envelope
 	cleanup runtime.Cleanup
@@ -117,11 +139,15 @@ func NewEnvelope(key string) (*Envelope, error) {
 	if status := C.kmipkit_go_envelope_new(text, &handle, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
-	e := &Envelope{handle: handle}
+	e := &Envelope{handle: handle, key: key}
 	e.self = e
 	e.cleanup = runtime.AddCleanup(e, func(handle *C.kmip_envelope) { C.kmipkit_go_envelope_free(handle) }, handle)
 	return e, nil
 }
+
+// Key is the Unique Identifier of the KMS key it seals with, as NewEnvelope
+// was given it. From 1.4.0 on.
+func (e *Envelope) Key() string { return original(e.self, e).key }
 
 // Close frees the envelope and the data keys it kept, after the calls
 // running. Closing again does nothing. It fails, and closes nothing, in a
@@ -205,12 +231,17 @@ func (e *Envelope) SetSegmentSize(bytes uint32) error {
 
 // ReuseDataKey seals up to messages messages with one data key, within
 // time and up to the bytes of ReuseDataKeyBytes. Off by default; zero for
-// either turns it off, and more than 2^32 messages count as 2^32. A KMS key
+// either turns it off, and more than 2^32 messages count as 2^32. A time
+// under a millisecond counts as one, and a negative one is refused. A KMS key
 // revoked still seals until the time passes, or ClearDataKeys.
 func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 	e = original(e.self, e)
+	ms, err := wholeMilliseconds("time", time)
+	if err != nil {
+		return err
+	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_reuse_data_key(handle, C.uint64_t(messages), envelopeMilliseconds(time), failure)
+		return C.kmipkit_go_envelope_set_reuse_data_key(handle, C.uint64_t(messages), C.uint64_t(ms), failure)
 	})
 }
 
@@ -230,7 +261,8 @@ func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
 }
 
 // CacheDataKeys keeps up to entries data keys the KMS opened, each for at
-// most time. Off by default; zero for either turns it off. A KMS key
+// most time. Off by default; zero for either turns it off. A time under a
+// millisecond counts as one, and a negative one is refused. A KMS key
 // revoked, or a permission withdrawn, still opens until the time passes, or
 // ClearDataKeys; and the keys kept open for every client the envelope is
 // used with.
@@ -239,8 +271,12 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 	if entries < 0 {
 		return argumentError("entries is negative: %d", entries)
 	}
+	ms, err := wholeMilliseconds("time", time)
+	if err != nil {
+		return err
+	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_cache_data_keys(handle, C.size_t(entries), envelopeMilliseconds(time), failure)
+		return C.kmipkit_go_envelope_set_cache_data_keys(handle, C.size_t(entries), C.uint64_t(ms), failure)
 	})
 }
 
@@ -270,13 +306,6 @@ func dataKeysMissing(what string) error {
 		Message:        libraryPrefix + "the C library has no " + what + ": it is older than kmipkit_c 1.3.0",
 		NothingWasSent: true,
 	}
-}
-
-func envelopeMilliseconds(time time.Duration) C.uint64_t {
-	if time < 0 {
-		return 0
-	}
-	return C.uint64_t(time.Milliseconds())
 }
 
 // call runs f with the envelope shared and the client held.
@@ -410,7 +439,9 @@ func (e *Envelope) stream(seal bool, client *Client, reader io.Reader, writer io
 
 // SealStream seals what reader gives until its end to writer, a segment at
 // a time. What a stream fails with, this fails with; what it panics with,
-// this panics with.
+// this panics with. A writer that takes fewer bytes than it was given, with no
+// error, fails with io.ErrShortWrite; a reader ends with io.EOF and nothing
+// else.
 func (e *Envelope) SealStream(client *Client, reader io.Reader, writer io.Writer, context []byte) error {
 	e = original(e.self, e)
 	return e.stream(true, client, reader, writer, context)
@@ -491,7 +522,8 @@ type RewrapFailure struct {
 // any other is rewrapped, so its key must be one the envelope accepts.
 // The header of each file is read, every time, so a run that was stopped goes
 // on where it was when it is run again. A file that fails is in the report
-// with its error, and the others go on; the error returned is for the call
+// with its error, and the others go on. A path given twice is done, and
+// counted, once (with a kmipkit_c of 1.4.0). The error returned is for the call
 // itself: a closed client or envelope, a path no C text can hold.
 // Needs kmipkit_c 1.2.0 or later.
 func (e *Envelope) RewrapFiles(client *Client, files []string) (RewrapReport, error) {

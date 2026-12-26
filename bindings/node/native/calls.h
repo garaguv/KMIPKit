@@ -2863,6 +2863,10 @@ static void call_kmip_envelope_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_envelope *))f)(a[0].p);
 }
+static void call_kmip_envelope_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((const char * (*)(const kmip_envelope *))f)(a[0].p);
+}
 static void call_kmip_envelope_accept(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4072,6 +4076,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_detected_free", call_kmip_detected_free, "p", 'v'},
     {"kmip_envelope_new", call_kmip_envelope_new, "ppp", 'u'},
     {"kmip_envelope_free", call_kmip_envelope_free, "p", 'v'},
+    {"kmip_envelope_key", call_kmip_envelope_key, "p", 'p'},
     {"kmip_envelope_accept", call_kmip_envelope_accept, "ppp", 'u'},
     {"kmip_envelope_accept_any_key", call_kmip_envelope_accept_any_key, "pp", 'u'},
     {"kmip_envelope_set_segment_size", call_kmip_envelope_set_segment_size, "pup", 'u'},

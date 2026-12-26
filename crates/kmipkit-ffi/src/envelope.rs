@@ -18,9 +18,36 @@ use crate::client::{hand_over, kmip_client, place_for};
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, owned_text, required_text};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
+/// The size of the segments an envelope seals unless
+/// `kmip_envelope_set_segment_size` says another: 64 KiB.
+pub const KMIP_ENVELOPE_SEGMENT_SIZE: u32 = 65536;
+/// The smallest size `kmip_envelope_set_segment_size` takes: 16 bytes.
+pub const KMIP_ENVELOPE_MIN_SEGMENT_SIZE: u32 = 16;
+/// The largest size `kmip_envelope_set_segment_size` takes: 16 MiB.
+pub const KMIP_ENVELOPE_MAX_SEGMENT_SIZE: u32 = 16777216;
+/// How many bytes one reused data key seals unless
+/// `kmip_envelope_set_reuse_data_key_bytes` says another number: 1 GiB.
+pub const KMIP_ENVELOPE_REUSE_BYTES: u64 = 1073741824;
+/// The most messages one data key seals, whatever
+/// `kmip_envelope_set_reuse_data_key` is told: 2^32.
+pub const KMIP_ENVELOPE_MAX_REUSE_MESSAGES: u64 = 4294967296;
+/// The most bytes one reused data key seals, whatever
+/// `kmip_envelope_set_reuse_data_key_bytes` is told: 2^40 (1 TiB).
+pub const KMIP_ENVELOPE_MAX_REUSE_BYTES: u64 = 1099511627776;
+
+// Those of the library: the header needs each as a number.
+const _: () = assert!(
+    KMIP_ENVELOPE_SEGMENT_SIZE == envelope::SEGMENT_SIZE
+        && KMIP_ENVELOPE_MIN_SEGMENT_SIZE == envelope::MIN_SEGMENT_SIZE
+        && KMIP_ENVELOPE_MAX_SEGMENT_SIZE == envelope::MAX_SEGMENT_SIZE
+        && KMIP_ENVELOPE_REUSE_BYTES == envelope::REUSE_BYTES
+        && KMIP_ENVELOPE_MAX_REUSE_MESSAGES == envelope::MAX_REUSE_MESSAGES
+        && KMIP_ENVELOPE_MAX_REUSE_BYTES == envelope::MAX_REUSE_BYTES
+);
+
 /// An envelope: the KMS key it seals with and its settings. Freed with
 /// `kmip_envelope_free`.
-pub struct kmip_envelope(pub(crate) Envelope);
+pub struct kmip_envelope(pub(crate) Envelope, CString);
 
 /// The function a stream of the caller is read with: it fills `buffer`
 /// with up to `capacity` bytes, says how many in `*read` (0 at the end) and
@@ -50,7 +77,8 @@ pub unsafe extern "C" fn kmip_envelope_new(
         place_for(envelope)?;
         // SAFETY: the caller's promise.
         let key = unsafe { required_text(key) }.map_err(|failure| failure.at("key"))?;
-        hand_over(envelope, kmip_envelope(Envelope::new(key)))
+        let text = memory::c_string(&key);
+        hand_over(envelope, kmip_envelope(Envelope::new(key), text))
     })
 }
 
@@ -65,6 +93,20 @@ pub unsafe extern "C" fn kmip_envelope_free(envelope: *mut kmip_envelope) {
             // SAFETY: the caller's promise.
             drop(unsafe { Box::from_raw(envelope) });
         }
+    })
+}
+
+/// The *Unique Identifier* of the KMS key the envelope seals with, as
+/// `kmip_envelope_new` was given it: lent, valid until the envelope is freed.
+/// Null for null.
+///
+/// # Safety
+/// `envelope` is null or an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_key(envelope: *const kmip_envelope) -> *const c_char {
+    guard_value(ptr::null(), || {
+        // SAFETY: the caller's promise.
+        unsafe { envelope.as_ref() }.map_or(ptr::null(), |held| held.1.as_ptr())
     })
 }
 
@@ -556,7 +598,8 @@ pub struct kmip_rewrap_report {
 /// accepts. The header of each file is read, every time, so a run that was
 /// stopped goes on where it was when it is run again. A file that fails is
 /// in the report with its error and the others go on; the call itself fails
-/// only for its arguments. `report` receives the report.
+/// only for its arguments. A path given twice is done, and counted, once.
+/// `report` receives the report.
 ///
 /// # Safety
 /// `envelope` and `client` are of this library; `files` holds `count` C

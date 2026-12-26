@@ -27,6 +27,19 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- `Envelope.SealStream` and `OpenStream` fail with `io.ErrShortWrite` if a writer takes
+  fewer bytes than it was given and says no error. What it did not take was lost.
+- `Envelope.SealStream` and `OpenStream` fail with the `io.ErrUnexpectedEOF` of a
+  reader, that of the body of an HTTP answer cut short. It was taken for the end, and a
+  part of the data was sealed as if it were whole.
+- `Envelope.ReuseDataKey` and `CacheDataKeys`: a time above zero and below a millisecond
+  is one millisecond. It was zero, which turns the setting off. A negative one is an
+  error of kind `StatusInvalidArgument`: it was zero too.
+- `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was in its list twice. With `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`StatusIntegrity`), and no envelope seals with such a key: C text cannot hold it, so
+  what named the key was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -89,6 +102,10 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- The limits of an envelope as constants (`EnvelopeSegmentSize`,
+  `EnvelopeMinSegmentSize`, `EnvelopeMaxSegmentSize`, `EnvelopeReuseBytes`,
+  `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`), and `Envelope.Key`, the
+  identifier of the KMS key it seals with.
 - `PollResponse.Into(&response)`: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/go/operations/poll.md](../../docs/go/operations/poll.md#basic-example)).

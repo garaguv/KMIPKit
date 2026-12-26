@@ -1457,6 +1457,7 @@ fn generate_c_names_cpp(
         ("kmip_envelope", "Envelope"),
         ("kmip_envelope_new", "Envelope::Envelope"),
         ("kmip_envelope_free", "~Envelope"),
+        ("kmip_envelope_key", "Envelope::key"),
         ("kmip_envelope_accept", "Envelope::accept"),
         ("kmip_envelope_accept_any_key", "Envelope::accept_any_key"),
         ("kmip_envelope_set_segment_size", "Envelope::segment_size"),

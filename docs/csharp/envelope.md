@@ -65,9 +65,14 @@ Each returns the envelope, and waits for the calls running.
 | `Accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `WithSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `WithReuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off. | Off. |
+| `WithReuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
 | `WithReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
-| `WithCacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `TimeSpan`. Zero for either turns it off. | Off. |
+| `WithCacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
+
+A negative number or time is an `ArgumentOutOfRangeException`.
+The numbers of the table are constants: `Envelope.DefaultSegmentSize`, `MinSegmentSize` and `MaxSegmentSize` (the default size
+of a segment and its two ends), `DefaultReuseBytes`, `MaxReuseMessages` and `MaxReuseBytes`.
+`envelope.Key` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)

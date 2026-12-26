@@ -59,6 +59,20 @@ struct RewrapReport {
 /// kmipkit_c of 1.1.0 or later: with an older one, every call throws `LibraryError`.
 class Envelope {
 public:
+    /// The size of the segments unless `segment_size` says another: 64 KiB.
+    static constexpr std::uint32_t default_segment_size = 65'536;
+    /// The smallest size `segment_size` takes: 16 bytes.
+    static constexpr std::uint32_t min_segment_size = 16;
+    /// The largest size `segment_size` takes: 16 MiB.
+    static constexpr std::uint32_t max_segment_size = 16'777'216;
+    /// How many bytes a reused data key seals unless `reuse_data_key_bytes` says another number:
+    /// 1 GiB.
+    static constexpr std::uint64_t default_reuse_bytes = 1'073'741'824;
+    /// The most messages one data key seals, whatever `reuse_data_key` is told: 2^32.
+    static constexpr std::uint64_t max_reuse_messages = 4'294'967'296;
+    /// The most bytes one reused data key seals, whatever `reuse_data_key_bytes` is told: 1 TiB.
+    static constexpr std::uint64_t max_reuse_bytes = 1'099'511'627'776;
+
     /// An envelope that seals with the KMS key `key` (an AES key, *Active*, that may *Encrypt*
     /// and *Decrypt*) and opens only what it sealed.
     explicit Envelope(std::string_view key);
@@ -69,6 +83,9 @@ public:
     /// Frees the envelope and the data keys it kept.
     ~Envelope() noexcept;
 
+    /// The *Unique Identifier* of the KMS key it seals with, as the constructor was given it.
+    /// From 1.4.0 on.
+    [[nodiscard]] std::string key() const;
     /// Also opens (and rewraps) data sealed with the KMS key `key`: an older one.
     Envelope& accept(std::string_view key);
     /// Opens data sealed with any KMS key the client may use. Off by default: whoever can write
@@ -134,7 +151,8 @@ public:
     /// needs. A file already under it is left alone; any other is rewrapped, so its key must be
     /// one the envelope accepts. The header of each file is read, every time, so a run that was
     /// stopped goes on where it was when it is run again. A file that fails is in the report
-    /// with its error, and the others go on. Needs a kmipkit_c of 1.2.0 or later.
+    /// with its error, and the others go on. A path given twice is done, and counted, once
+    /// (with a kmipkit_c of 1.4.0). Needs a kmipkit_c of 1.2.0 or later.
     [[nodiscard]] RewrapReport rewrap_files(
         Client& client, const std::vector<std::string>& files) const;
 

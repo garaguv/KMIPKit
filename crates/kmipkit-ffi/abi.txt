@@ -17,6 +17,12 @@ number KMIP_ENCODING_TTLV 0
 number KMIP_ENCODING_XML 2
 number KMIP_ENUMERATION_NAMES_BY_NAME 1
 number KMIP_ENUMERATION_NAMES_HEXADECIMAL 2
+number KMIP_ENVELOPE_MAX_REUSE_BYTES 1099511627776
+number KMIP_ENVELOPE_MAX_REUSE_MESSAGES 4294967296
+number KMIP_ENVELOPE_MAX_SEGMENT_SIZE 16777216
+number KMIP_ENVELOPE_MIN_SEGMENT_SIZE 16
+number KMIP_ENVELOPE_REUSE_BYTES 1073741824
+number KMIP_ENVELOPE_SEGMENT_SIZE 65536
 number KMIP_EVENT_CALL 6
 number KMIP_EVENT_FAILED 5
 number KMIP_EVENT_POOL_WAITED 7
@@ -930,6 +936,7 @@ function kmip_envelope_clear_data_keys(kmip_envelope *, kmip_error **) -> kmip_s
 function kmip_envelope_free(kmip_envelope *) -> void
 function kmip_envelope_info(const uint8_t *, size_t, kmip_sealed_info **, kmip_error **) -> kmip_status
 function kmip_envelope_info_file(const char *, kmip_sealed_info **, kmip_error **) -> kmip_status
+function kmip_envelope_key(const kmip_envelope *) -> const char *
 function kmip_envelope_new(const char *, kmip_envelope **, kmip_error **) -> kmip_status
 function kmip_envelope_open(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_envelope_open_file(kmip_envelope *, kmip_client *, const char *, const char *, const uint8_t *, size_t, kmip_error **) -> kmip_status

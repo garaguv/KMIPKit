@@ -448,6 +448,40 @@ public static class Abi
     public const uint ServeEndRolesRestored = 2u;
 
     /// <summary>
+    /// The size of the segments an envelope seals unless
+    /// <c>kmip_envelope_set_segment_size</c> says another: 64 KiB.
+    /// </summary>
+    public const uint EnvelopeSegmentSize = 65536u;
+
+    /// <summary>
+    /// The smallest size <c>kmip_envelope_set_segment_size</c> takes: 16 bytes.
+    /// </summary>
+    public const uint EnvelopeMinSegmentSize = 16u;
+
+    /// <summary>
+    /// The largest size <c>kmip_envelope_set_segment_size</c> takes: 16 MiB.
+    /// </summary>
+    public const uint EnvelopeMaxSegmentSize = 16777216u;
+
+    /// <summary>
+    /// How many bytes one reused data key seals unless
+    /// <c>kmip_envelope_set_reuse_data_key_bytes</c> says another number: 1 GiB.
+    /// </summary>
+    public const uint EnvelopeReuseBytes = 1073741824u;
+
+    /// <summary>
+    /// The most messages one data key seals, whatever
+    /// <c>kmip_envelope_set_reuse_data_key</c> is told: 2^32.
+    /// </summary>
+    public const ulong EnvelopeMaxReuseMessages = 4294967296u;
+
+    /// <summary>
+    /// The most bytes one reused data key seals, whatever
+    /// <c>kmip_envelope_set_reuse_data_key_bytes</c> is told: 2^40 (1 TiB).
+    /// </summary>
+    public const ulong EnvelopeMaxReuseBytes = 1099511627776u;
+
+    /// <summary>
     /// AWS KMS: the encrypted key material of <c>aws kms import-key-material</c>.
     /// </summary>
     public const uint CloudAws = 1u;

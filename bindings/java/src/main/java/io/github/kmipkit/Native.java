@@ -4611,6 +4611,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ENVELOPE_KEY =
+        Library.function("kmip_envelope_key", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The <em>Unique Identifier</em> of the KMS key the envelope seals with, as
+     * {@code kmip_envelope_new} was given it: lent, valid until the envelope is freed.
+     * Null for null.
+     */
+    static MemorySegment kmip_envelope_key(MemorySegment envelope) {
+        try {
+            return (MemorySegment) KMIP_ENVELOPE_KEY.invokeExact(envelope);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ENVELOPE_ACCEPT =
         Library.function("kmip_envelope_accept", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -4868,7 +4884,8 @@ final class Native {
      * accepts. The header of each file is read, every time, so a run that was
      * stopped goes on where it was when it is run again. A file that fails is
      * in the report with its error and the others go on; the call itself fails
-     * only for its arguments. {@code report} receives the report.
+     * only for its arguments. A path given twice is done, and counted, once.
+     * {@code report} receives the report.
      */
     static int kmip_envelope_rewrap_files(MemorySegment envelopePointer, MemorySegment client, MemorySegment files, long count, MemorySegment report, MemorySegment error) {
         try {
@@ -6556,6 +6573,7 @@ final class Native {
         "kmip_detected_free",
         "kmip_envelope_new",
         "kmip_envelope_free",
+        "kmip_envelope_key",
         "kmip_envelope_accept",
         "kmip_envelope_accept_any_key",
         "kmip_envelope_set_segment_size",

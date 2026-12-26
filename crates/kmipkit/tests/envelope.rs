@@ -515,6 +515,17 @@ fn a_segment_size_out_of_bounds_is_refused() {
 }
 
 #[test]
+fn a_key_with_a_zero_byte_seals_nothing() {
+    // `info` and `open` refuse such a header: nobody could read the data.
+    let (mut client, shared) = connected();
+    let error = Envelope::new("a\0b")
+        .seal(&mut client, b"data", b"")
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Configuration);
+    assert_eq!(count(&shared, Operation::Encrypt), 0);
+}
+
+#[test]
 fn threads_share_an_envelope_and_a_pool() {
     let certificates = Certificates::new();
     let server = servers::serve(&certificates, 0);
@@ -603,6 +614,11 @@ fn a_folder_moves_to_the_new_key_and_a_stopped_run_goes_on() {
             .unwrap();
         assert_eq!(&opened[..], &[n as u8; 100]);
     }
+
+    // A path given twice is done, and reported, once.
+    let report = envelope.rewrap_files(&mut client, [&broken, &files[0], &broken, &files[0]]);
+    assert_eq!((report.rewrapped, report.already), (0, 1));
+    assert_eq!(report.failed.len(), 1);
 
     // A file put back from a backup, under the old key again, is found.
     let restored = sealer.seal(&mut client, &[2; 100], CONTEXT).unwrap();

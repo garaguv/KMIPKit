@@ -77,6 +77,7 @@ var noWrapper = map[string]string{
 	"kmip_signing_key_free":        "called by shim.c through a reference that may be null",
 	"kmip_signing_key_decrypt":     "the Decrypter of a SigningKey sends its Decrypt itself",
 	"kmip_signing_key_private_key": "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
+	"kmip_envelope_key":            "Envelope.Key gives what NewEnvelope was given",
 	// And these with 1.2.0.
 	// And the structures of KMIP, with 1.4.0.
 	"kmip_type_to_item":                      "called by shim.c through a reference that may be null",

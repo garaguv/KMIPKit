@@ -1948,6 +1948,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_async_revoke", "AsyncPool::revoke"},
     {"kmip_client_serve", "Client::serve"},
     {"kmip_create_group", "Client::create_group"},
+    {"kmip_envelope_key", "Envelope::key"},
     {"kmip_envelope_new", "Envelope::Envelope"},
     {"kmip_get_response", "GetResponse"},
     {"kmip_hash_request", "HashRequest"},

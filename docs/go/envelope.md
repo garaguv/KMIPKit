@@ -79,7 +79,9 @@ func fingerprintOf(envelope *kmipkit.Envelope, client *kmipkit.Client, iban stri
 ```
 
 It is of one column, serves many goroutines at once, and asks the KMS only when it is
-opened. `Close` erases its key.
+opened. `Close` erases its key. The fingerprint of `nil` is that of an empty value: for a
+column that can be `NULL`, use [`sqlfield`](field-encryption.md), whose `NullString` and
+`Bytes` keep `NULL` in both columns, or do not ask for one.
 
 ## Settings
 
@@ -95,8 +97,13 @@ Each waits for the calls running.
 | `CacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `time.Duration`. | Off. |
 
 Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it
-off. So does a time that is negative or under a millisecond: here it does not
-mean what it does in [`Options`](settings.md#timeouts-and-retries).
+off. A time above zero and under a millisecond counts as one, and a negative one is an
+error of kind `StatusInvalidArgument`: here it is not "for ever", as in
+[`Options`](settings.md#timeouts-and-retries). Up to 1.3.0 both turned it off.
+
+The numbers of the table are constants: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` and `EnvelopeMaxSegmentSize` (the default size
+of a segment and its two ends), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`.
+`envelope.Key()` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
 
 `Seal` seals `nil` as empty data, as any empty slice: look at the error of what
 read the data before sealing it.
@@ -133,6 +140,11 @@ can use neither the client of the call nor `Close` and the settings of the
 envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the
 envelope waited for the call for ever). So it is in a trace or a request hook of
 that client.
+
+A writer that takes fewer bytes than it was given and says no error breaks the rule of
+`io.Writer`: the call fails with `io.ErrShortWrite`. A reader ends with `io.EOF` only: its
+`io.ErrUnexpectedEOF`, that of the body of an HTTP answer cut short, is a failure
+(up to 1.3.0 what had come was sealed as if it were whole).
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

@@ -588,20 +588,21 @@ func milliseconds(d time.Duration) C.int64_t {
 	return C.int64_t(d.Milliseconds())
 }
 
-// delay is a wait of a Retry in milliseconds (retryMilliseconds).
+// delay is a wait of a Retry in milliseconds (wholeMilliseconds).
 func (a *arena) delay(name string, d time.Duration) C.uint64_t {
-	ms, err := retryMilliseconds(name, d)
+	ms, err := wholeMilliseconds(name, d)
 	if err != nil {
 		a.fail(err)
 	}
 	return C.uint64_t(ms)
 }
 
-// retryMilliseconds is a wait of a Retry in milliseconds: 0 is 0 (for
-// MaxDelay: the default, 30 s), under a millisecond is rounded up to one,
+// wholeMilliseconds is a wait of a Retry, or a time of an Envelope, in
+// milliseconds: 0 is 0 (for MaxDelay: the default, 30 s; for an Envelope:
+// off), under a millisecond is rounded up to one,
 // as for the timeouts, so that a short wait is not read as none (or as the
 // default), and a negative one is refused.
-func retryMilliseconds(name string, d time.Duration) (uint64, error) {
+func wholeMilliseconds(name string, d time.Duration) (uint64, error) {
 	switch {
 	case d < 0:
 		return 0, argumentError("%s is negative (%v)", name, d)
