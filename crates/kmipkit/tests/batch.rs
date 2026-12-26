@@ -234,12 +234,33 @@ fn an_answer_without_its_identifier_is_not_taken_for_one_of_several() {
     refused.result_status = ResultStatus::OperationFailed.into();
     refused.result_reason = Some(ResultReason::InvalidMessage.into());
     refused.payload = None;
-    let mut client = Client::over(answers(vec![refused]), Version::V2_1);
-    let mut batch = client.batch();
-    let first = batch.add(&create).unwrap();
-    batch.add(&create).unwrap();
-    let error = batch.send().unwrap().get(&first).unwrap_err();
-    assert!(matches!(error, Error::Server { .. }), "{error:?}");
+    for any_order in [false, true] {
+        let mut client = Client::over(answers(vec![refused.clone()]), Version::V2_1);
+        let mut batch = client.batch();
+        if any_order {
+            batch = batch.any_order();
+        }
+        let first = batch.add(&create).unwrap();
+        batch.add(&create).unwrap();
+        let error = batch.send().unwrap().get(&first).unwrap_err();
+        assert!(matches!(error, Error::Server { .. }), "{error:?}");
+    }
+
+    // Where the server chose the order, the position of an answer says
+    // nothing, whatever the setting, and not even of a failure.
+    let created = created_in(Version::V2_1, "b");
+    for items in [
+        vec![created.clone(), created.clone()],
+        vec![refused, created.clone()],
+        vec![created],
+    ] {
+        let mut client = Client::over(answers(items), Version::V2_1);
+        client.set_settings(Settings::new().identifier_check(IdentifierCheck::Off));
+        let mut batch = client.batch().any_order();
+        batch.add(&create).unwrap();
+        batch.add(&create).unwrap();
+        assert!(matches!(batch.send(), Err(Error::UnexpectedResponse(_))));
+    }
 }
 
 #[test]

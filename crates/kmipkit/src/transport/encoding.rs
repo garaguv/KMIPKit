@@ -167,6 +167,23 @@ impl Encoding {
         })
     }
 
+    /// The error of a message of `len` bytes that was not even read, for
+    /// `limits` allow fewer.
+    #[doc(hidden)]
+    pub fn over_limit(self, len: usize, limits: &Limits) -> Error {
+        Error::DecodeText {
+            encoding: self,
+            error: codec::Error {
+                path: String::new(),
+                message: format!(
+                    "a message of {len} bytes is larger than {} bytes",
+                    limits.max_message_size
+                ),
+            },
+            answer: None,
+        }
+    }
+
     /// Reads one message in this encoding, and nothing after it, from a
     /// stream that has nothing else to say where the message ends (TLS
     /// without HTTP).

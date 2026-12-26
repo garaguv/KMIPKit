@@ -33,6 +33,9 @@ says so, and the heading of the release gives the new number.
   (any but Username and Password, Device, Attestation, One Time Password, Hashed
   Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
   as it came: one that was not a structure was refused, and the whole message with it.
+- The answer that a transport of the program gives with `kmip_reply_set` or
+  `kmip_async_reply_set` is refused by its size (over 16 MiB) before it is copied, not
+  after; and `kmip_async_reply_set` copies nothing for a call that is over.
 - `kmip_listener_accept` does not fail with `KMIP_STATUS_CONNECTION` when the system
   refuses to set the timeouts of a connection whose other end is already gone (macOS
   does): the handshake of that connection fails, `KMIP_STATUS_TLS`, as on the other

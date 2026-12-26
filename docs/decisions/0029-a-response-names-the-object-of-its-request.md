@@ -73,7 +73,10 @@ KMIP gives two ways to tell:
   A batch with an answer without it fails, because nobody can tell whose it
   is; a failure without it keeps its position, since it is often the one
   answer to a message the server could not read. `Off` takes the answers in
-  the order of the requests, as KMIP 3.0 does (added 2026-12-16).
+  the order of the requests, as KMIP 3.0 does (added 2026-12-16), unless the
+  batch let the server choose the order: then the position of an answer says
+  nothing, and one without its identifier fails the batch, a failure too when
+  it is not the only answer (added 2026-12-26).
 - **It is a setting, on by default** ([decision 0017](0017-client-decisions-are-settings.md)):
   `identifier_check(IdentifierCheck::Match | Off)`, in `Settings`, on the
   builder, a call, a batch and `CallOptions`, the most specific first

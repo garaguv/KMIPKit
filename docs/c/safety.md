@@ -101,7 +101,9 @@ from another thread interrupts it within a few milliseconds
 `message_timeout_ms` for the whole of one; `kmip_connection_close` from
 another thread ends it at once.
 
-A request that is in flight cannot be cancelled, with either pool.
+A request in flight of a `kmip_async_pool` can be cancelled
+([how](pools.md#cancelling-a-request)); one of a `kmip_client`, lent by a
+`kmip_pool` or not, cannot.
 
 ## Closing
 

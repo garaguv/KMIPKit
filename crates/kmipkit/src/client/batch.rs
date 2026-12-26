@@ -310,7 +310,9 @@ impl<'c, C> Batch<'c, C> {
     /// requests that do not depend on one another. None of them may name
     /// the object of another by the *ID Placeholder*. KMIP 2.0 and 2.1
     /// only: in 3.0, where the field does not exist, sending the batch
-    /// fails before anything is sent.
+    /// fails before anything is sent. The server has to say which request
+    /// each of several answers is of (the *Unique Batch Item ID*), with
+    /// [`IdentifierCheck::Off`] too.
     pub fn any_order(mut self) -> Self {
         self.any_order = true;
         self
@@ -391,8 +393,12 @@ impl Sealed {
         // the server must return it, so the answer without one to several
         // requests is nobody's; unless it is a failure, often the one answer
         // to a message the server could not read, or nothing is compared.
-        let by_position =
-            !identified || requests == 1 || reading.identifier_check == IdentifierCheck::Off;
+        // Where the server chose the order, a position says nothing.
+        let any_order = self.message.header.batch_order_option == Some(false);
+        let by_position = !identified
+            || requests == 1
+            || (reading.identifier_check == IdentifierCheck::Off && !any_order);
+        let only_answer = response.batch_items.len() == 1;
         let mut items: Vec<Option<ResponseBatchItem>> = vec![None; requests];
         for (position, item) in response.batch_items.into_iter().enumerate() {
             let index = match &item.unique_batch_item_id {
@@ -401,7 +407,10 @@ impl Sealed {
                     .ok_or_else(|| {
                         Error::UnexpectedResponse("an answer to no request of the batch".into())
                     })?,
-                None if !by_position && item.result_status != ResultStatus::OperationFailed => {
+                None if !by_position
+                    && (item.result_status != ResultStatus::OperationFailed
+                        || (any_order && !only_answer)) =>
+                {
                     return Err(Error::UnexpectedResponse(
                         "an answer to one of several requests without the Unique Batch Item ID \
                          of its request"

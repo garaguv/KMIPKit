@@ -25,7 +25,6 @@ use kmipkit::ttlv::Ttlv;
 use kmipkit::{Error, Version};
 use tokio::runtime::{Builder, Handle};
 use tokio::sync::oneshot;
-use zeroize::Zeroizing;
 
 use crate::batch::{self, kmip_batch, kmip_batch_results};
 use crate::client::{
@@ -33,7 +32,7 @@ use crate::client::{
 };
 use crate::convert::Context;
 use crate::item::kmip_item;
-use crate::memory::{self, kmip_bytes, kmip_owner};
+use crate::memory::{self, kmip_owner};
 use crate::operations::{self, Asked, Structure, Visitor, kmip_call};
 use crate::status::{
     Failure, KMIP_STATUS_OK, guard, guard_value, guard_void, kmip_error, kmip_status,
@@ -130,14 +129,12 @@ async fn until<T>(
     work: impl Future<Output = T>,
     cancelled: &mut oneshot::Receiver<()>,
 ) -> Option<T> {
-    // Before it begins, for it may send something at once.
-    if cancelled.try_recv().is_ok() {
-        return None;
-    }
     let mut work = pin!(work);
-    poll_fn(|context| match work.as_mut().poll(context) {
-        Poll::Ready(done) => Poll::Ready(Some(done)),
-        Poll::Pending => Pin::new(&mut *cancelled).poll(context).map(|_| None),
+    // Looked at first, for `work` sends what it has to send when it is
+    // polled; before each message it lets this look again.
+    poll_fn(|context| match Pin::new(&mut *cancelled).poll(context) {
+        Poll::Ready(_) => Poll::Ready(None),
+        Poll::Pending => work.as_mut().poll(context).map(Some),
     })
     .await
 }
@@ -769,7 +766,7 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
 pub struct kmip_async_reply(oneshot::Sender<Answer>);
 
 /// The response message, or why there is none.
-type Answer = Result<Zeroizing<Vec<u8>>, Option<String>>;
+type Answer = Result<client::Answered, Option<String>>;
 
 /// Gives the answer, one whole response message in TTLV, and frees `reply`.
 /// The bytes are copied before this returns. Without bytes (`data` null) the
@@ -782,10 +779,8 @@ pub unsafe extern "C" fn kmip_async_reply_set(
     len: usize,
 ) {
     guard_void(|| {
-        // SAFETY: bytes of the caller (kmipkit.h).
-        let message = unsafe { (kmip_bytes { data, len }).secret() };
-        // SAFETY: as the header asks of `reply`.
-        unsafe { answer(reply, message.ok_or(None)) };
+        // SAFETY: as the header asks of `reply`, and bytes of the caller.
+        unsafe { answer(reply, || client::answered(data, len).ok_or(None)) };
     })
 }
 
@@ -802,18 +797,20 @@ pub unsafe extern "C" fn kmip_async_reply_fail(
         // SAFETY: null or C text (kmipkit.h).
         let message = unsafe { memory::reason(message) };
         // SAFETY: as the header asks of `reply`.
-        unsafe { answer(reply, Err(message)) };
+        unsafe { answer(reply, || Err(message)) };
     })
 }
 
 /// # Safety
 /// `reply` is null or the one given to `exchange`, not given back yet.
-unsafe fn answer(reply: *mut kmip_async_reply, answer: Answer) {
+unsafe fn answer(reply: *mut kmip_async_reply, answer: impl FnOnce() -> Answer) {
     if !reply.is_null() {
         // SAFETY: the caller's promise.
         let reply = unsafe { Box::from_raw(reply) };
-        // If nobody waits for it any more it comes back, and is erased.
-        let _ = reply.0.send(answer);
+        if !reply.0.is_closed() {
+            // If nobody waits for it any more it comes back, and is erased.
+            let _ = reply.0.send(answer());
+        }
     }
 }
 

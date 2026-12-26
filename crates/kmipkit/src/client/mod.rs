@@ -1366,6 +1366,19 @@ impl Error {
     /// call says ([`Error::keeping`]).
     pub(crate) fn lifted(error: transport::Error) -> Error {
         match error {
+            // In TTLV the client reads the answer, not the transport: what a
+            // transport refuses of one is its size.
+            transport::Error::DecodeText {
+                encoding: Encoding::Ttlv,
+                answer,
+                ..
+            } => Error::Decode {
+                error: ttlv::DecodeError {
+                    offset: 0,
+                    kind: ttlv::DecodeErrorKind::TooLarge,
+                },
+                answer,
+            },
             transport::Error::DecodeText {
                 encoding,
                 error,

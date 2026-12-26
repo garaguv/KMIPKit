@@ -1336,6 +1336,45 @@ static void loop_back(void *user, const uint8_t *request, size_t len, kmip_reply
     }
 }
 
+/* An answer over the limit of a message is not read: it says it has far more
+ * bytes than there are. */
+static const uint8_t one_byte[1] = {0x42};
+#define TOO_MANY ((size_t)1 << 30)
+
+static void answer_too_much(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    (void)request;
+    (void)len;
+    (*(int *)user)++;
+    kmip_reply_set(reply, one_byte, TOO_MANY);
+}
+
+/* It is refused as one that cannot be read, and the transport goes on. */
+static void test_answer_too_large(void)
+{
+    const uint32_t encodings[] = {KMIP_ENCODING_TTLV, KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
+    for (size_t i = 0; i < 3; i++) {
+        int asked = 0;
+        kmip_transport transport = KMIP_TRANSPORT_INIT;
+        transport.user = &asked;
+        transport.exchange = answer_too_much;
+        transport.encoding = encodings[i];
+        kmip_client *client = NULL;
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        for (int call = 1; call <= 2; call++) {
+            kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+            kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+            kmip_error *why = NULL;
+            CHECK(kmip_query(client, &query, &answer, &why) == KMIP_STATUS_INVALID_RESPONSE);
+            CHECK(encodings[i] != KMIP_ENCODING_TTLV ||
+                  kmip_error_get_values(why)->ttlv_problem == KMIP_TTLV_PROBLEM_TOO_LARGE);
+            kmip_error_free(why);
+            CHECK(asked == call);
+        }
+        kmip_client_free(client);
+    }
+}
+
 static int closed = 0;
 
 static void count_close(void *user)
@@ -3657,6 +3696,126 @@ static void test_async_cancel(void)
     outcomes_end(&under_way);
 }
 
+/* One item of a response of KMIP 2.1 that went well, with no identifier. It
+ * takes the payload. */
+static kmip_item *went_well(uint32_t operation, kmip_item *payload)
+{
+    kmip_item *one = kmip_item_structure(KMIP_TAG_BATCH_ITEM);
+    kmip_item_add(one, kmip_item_enumeration(KMIP_TAG_OPERATION, operation));
+    kmip_item_add(one, kmip_item_enumeration(KMIP_TAG_RESULT_STATUS, KMIP_RESULT_STATUS_SUCCESS));
+    kmip_item_add(one, payload);
+    return one;
+}
+
+/* The message of a response of KMIP 2.1 with these items, which it takes. */
+static kmip_buffer response_of(kmip_item *const *items, int count)
+{
+    kmip_item *version = kmip_item_structure(KMIP_TAG_PROTOCOL_VERSION);
+    kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MAJOR, 2));
+    kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MINOR, 1));
+    kmip_item *header = kmip_item_structure(KMIP_TAG_RESPONSE_HEADER);
+    kmip_item_add(header, version);
+    kmip_item_add(header, kmip_item_date_time(KMIP_TAG_TIME_STAMP, 1000000000));
+    kmip_item_add(header, kmip_item_integer(KMIP_TAG_BATCH_COUNT, count));
+    kmip_item *message = kmip_item_structure(KMIP_TAG_RESPONSE_MESSAGE);
+    kmip_item_add(message, header);
+    for (int i = 0; i < count; i++) {
+        kmip_item_add(message, items[i]);
+    }
+    kmip_buffer response = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(message, 0, &response, &error));
+    kmip_item_free(message);
+    return response;
+}
+
+/* A program that cancels its request while a transport carries it, or while
+ * its hook is asked, and what the transport was given. */
+struct canceller {
+    kmip_async_pool *pool;
+    struct outcomes *of;
+    int asked;
+};
+
+static void cancel_and_answer(void *user, const uint8_t *request, size_t len,
+                              kmip_async_reply *reply)
+{
+    struct canceller *canceller = user;
+    (void)request;
+    (void)len;
+    canceller->asked++;
+    CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+    kmip_item *payload = kmip_item_structure(KMIP_TAG_RESPONSE_PAYLOAD);
+    kmip_item_add(payload, kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, "k"));
+    kmip_item *revoked = went_well(KMIP_OPERATION_REVOKE, payload);
+    kmip_buffer response = response_of(&revoked, 1);
+    kmip_async_reply_set(reply, response.data, response.len);
+    kmip_buffer_free(&response);
+}
+
+static void cancel_when_asked(void *user, const uint8_t *message, size_t len,
+                              kmip_verdict *verdict)
+{
+    struct canceller *canceller = user;
+    (void)message;
+    (void)len;
+    (void)verdict;
+    CHECK(kmip_async_pool_cancel(canceller->pool, canceller->of) == 1);
+}
+
+/* Once it is cancelled, no other request of a retirement leaves, though the
+ * answer to the first is there at once; nor one its hook cancelled. */
+static void test_async_cancel_between_requests(void)
+{
+    for (int hooked = 0; hooked < 2; hooked++) {
+        struct outcomes outcomes;
+        outcomes_start(&outcomes);
+        struct canceller canceller = {.of = &outcomes};
+        kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
+        transport.user = &canceller;
+        transport.exchange = cancel_and_answer;
+        OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &canceller.pool, &error));
+        if (hooked) {
+            OK(kmip_async_pool_set_request_hook(canceller.pool, cancel_when_asked, &canceller,
+                                                &error));
+        }
+        kmip_item *reason = kmip_item_revocation_reason(
+            KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
+        OK(kmip_async_retire(canceller.pool, "k", reason, KMIP_STATE_ACTIVE, on_outcome,
+                             &outcomes, &error));
+        kmip_item_free(reason);
+        CHECK(outcome(&outcomes, 1) == KMIP_STATUS_CANCELLED);
+        kmip_async_pool_free(canceller.pool);
+        CHECK(canceller.asked == (hooked ? 0 : 1));
+        outcomes_end(&outcomes);
+    }
+}
+
+/* `test_answer_too_large`, without waiting. */
+static void answer_too_much_async(void *user, const uint8_t *request, size_t len,
+                                  kmip_async_reply *reply)
+{
+    (void)user;
+    (void)request;
+    (void)len;
+    kmip_async_reply_set(reply, one_byte, TOO_MANY);
+}
+
+static void test_async_answer_too_large(void)
+{
+    struct outcomes outcomes;
+    outcomes_start(&outcomes);
+    kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
+    transport.exchange = answer_too_much_async;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    for (int call = 1; call <= 2; call++) {
+        ask_versions(pool, NULL, &outcomes);
+        CHECK(outcome(&outcomes, call) == KMIP_STATUS_INVALID_RESPONSE);
+    }
+    kmip_async_pool_free(pool);
+    outcomes_end(&outcomes);
+}
+
 /* What the trace of an asynchronous pool was told, and of which request. */
 struct whose {
     pthread_mutex_t lock;
@@ -5530,6 +5689,7 @@ int main(void)
     test_connection_errors();
     test_transport_and_handler();
     test_transport_in_text();
+    test_answer_too_large();
     test_message_length();
     test_message_extensions();
     test_identifier_with_a_zero_byte();
@@ -5561,6 +5721,8 @@ int main(void)
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
     test_async_cancel();
+    test_async_cancel_between_requests();
+    test_async_answer_too_large();
     test_async_events_say_their_request();
     test_async_transport();
     test_async_pool_changes_in_flight();

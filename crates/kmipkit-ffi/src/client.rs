@@ -2447,8 +2447,24 @@ const NO_RESPONSE: &str = "the transport gave no response";
 /// after a failure, is erased.
 #[derive(Debug, Default)]
 pub struct kmip_reply {
-    message: Option<Zeroizing<Vec<u8>>>,
+    message: Option<Answered>,
     failure: Option<String>,
+}
+
+/// A message the caller's transport gives: a copy, or, if it is over the
+/// limit, how many bytes it says it has.
+pub(crate) type Answered = Result<Zeroizing<Vec<u8>>, usize>;
+
+/// `None` if `data` is null. Over the limit, nothing is read nor copied.
+///
+/// # Safety
+/// `data` is null or points to `len` readable bytes.
+pub(crate) unsafe fn answered(data: *const u8, len: usize) -> Option<Answered> {
+    if !data.is_null() && len > Limits::default().max_message_size {
+        return Some(Err(len));
+    }
+    // SAFETY: the caller's promise.
+    unsafe { (kmip_bytes { data, len }).secret() }.map(Ok)
 }
 
 /// Gives the answer: one whole message, in TTLV or in the encoding the
@@ -2463,7 +2479,7 @@ pub unsafe extern "C" fn kmip_reply_set(reply: *mut kmip_reply, data: *const u8,
         if let Some(reply) = unsafe { reply.as_mut() } {
             // An answer given before is erased as it is replaced.
             // SAFETY: as above.
-            reply.message = unsafe { (kmip_bytes { data, len }).secret() };
+            reply.message = unsafe { answered(data, len) };
         }
     })
 }
@@ -2581,11 +2597,17 @@ impl Carried {
     /// The answer of the caller's transport, in TTLV and as it was written.
     pub(crate) fn read(
         &self,
-        answer: Zeroizing<Vec<u8>>,
+        answer: Answered,
         naming: &Naming,
     ) -> Result<Received, transport::Error> {
         self.encoding
-            .read_keeping_text(answer, &Limits::default(), naming)
+            .read_keeping_text(self.whole(answer)?, &Limits::default(), naming)
+    }
+
+    /// The message, unless it was over the limit. The transport goes on, as
+    /// with any other message that cannot be read.
+    fn whole(&self, message: Answered) -> Result<Zeroizing<Vec<u8>>, transport::Error> {
+        message.map_err(|len| self.encoding.over_limit(len, &Limits::default()))
     }
 }
 
@@ -2616,9 +2638,7 @@ impl Foreign {
 }
 
 /// What a function of the caller's transport leaves in its reply.
-fn asked(
-    call: impl FnOnce(*mut kmip_reply),
-) -> Result<Option<Zeroizing<Vec<u8>>>, transport::Error> {
+fn asked(call: impl FnOnce(*mut kmip_reply)) -> Result<Option<Answered>, transport::Error> {
     let mut reply = kmip_reply::default();
     call(&mut reply);
     match reply.failure {
@@ -2688,6 +2708,7 @@ impl Responder for Foreign {
         })?;
         request
             .map(|request| {
+                let request = self.carried.whole(request)?;
                 let encoding = self.carried.encoding;
                 encoding.read(request, &Limits::default(), &self.serving)
             })
