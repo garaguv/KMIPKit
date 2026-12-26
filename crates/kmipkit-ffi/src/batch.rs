@@ -137,19 +137,19 @@ where
     }
 }
 
-/// A request of an operation of a vendor.
-struct VendorRequest {
+/// A request of an operation by its number, with a payload of the program.
+struct NumberedRequest {
     operation: u32,
     payload: Vec<Ttlv>,
 }
 
 /// How to read its result: only as an item.
-struct VendorResult {
+struct NumberedResult {
     operation: u32,
     receipt: Receipt<Ttlv>,
 }
 
-impl VendorRequest {
+impl NumberedRequest {
     fn add_to<C>(
         &self,
         batch: &mut Batch<'_, C>,
@@ -161,14 +161,14 @@ impl VendorRequest {
             batch.ephemeral(&receipt)?;
         }
         batch.extensions(&receipt, extensions)?;
-        Ok(Box::new(VendorResult {
+        Ok(Box::new(NumberedResult {
             operation: self.operation,
             receipt,
         }))
     }
 }
 
-impl Waiting for VendorRequest {
+impl Waiting for NumberedRequest {
     fn add(
         &self,
         batch: &mut Batch<'_>,
@@ -189,15 +189,15 @@ impl Waiting for VendorRequest {
     }
 }
 
-impl Outcome for VendorResult {
+impl Outcome for NumberedResult {
     fn operation(&self) -> u32 {
         self.operation
     }
 
     fn give(&self, _: &BatchResults, _: *mut c_void, _: Context) -> Result<(), Failure> {
         Err(Failure::argument(
-            "the result of an operation of a vendor has no structure: read it with \
-             kmip_batch_get_payload",
+            "the result of a request added with kmip_batch_add_operation has no structure: read \
+             it with kmip_batch_get_payload",
         ))
     }
 
@@ -452,10 +452,12 @@ pub unsafe extern "C" fn kmip_batch_add(
     })
 }
 
-/// Adds a request of an operation of a vendor, as `kmip_send_operation`
-/// takes it: `operation` from 0x80000000 to 0x8FFFFFFF, and `payload` a
-/// *Request Payload* item, which is copied, or null. `receipt` receives what
-/// to give to `kmip_batch_get_payload`.
+/// Adds a request of an operation by its number, as `kmip_send_operation`
+/// takes it: `operation` one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
+/// 1.5.0 on, of KMIP, and `payload` a *Request Payload* item, which is copied,
+/// or null. `receipt` receives what to give to `kmip_batch_get_payload`. An
+/// operation that the version of the connection does not have fails when the
+/// batch is sent, before anything is.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_add_operation(
     batch_pointer: *mut kmip_batch,
@@ -467,10 +469,10 @@ pub unsafe extern "C" fn kmip_batch_add_operation(
     guard(error, || {
         let batch = batch(batch_pointer)?;
         let index = batch.waiting.len();
-        kmipkit::client::vendor_operation(operation)?;
-        batch.waiting.push(Box::new(VendorRequest {
+        kmipkit::client::operation_numbered(operation)?;
+        batch.waiting.push(Box::new(NumberedRequest {
             operation,
-            payload: operations::vendor_payload(payload)?,
+            payload: operations::given_payload(payload)?,
         }));
         if !receipt.is_null() {
             // SAFETY: the caller gave a place for one number.
@@ -625,8 +627,8 @@ pub unsafe extern "C" fn kmip_batch_get(
 /// The payload of the response to the request with receipt `receipt`, as the
 /// server sent it, or why there is none, as `kmip_batch_get` says it: a
 /// *Response Payload* item for the caller to free with `kmip_item_free`. It
-/// is how the answer to an operation of a vendor is read
-/// (`kmip_batch_add_operation`); for any other request it is what
+/// is how the answer to a request of `kmip_batch_add_operation` is read; for
+/// any other request it is what
 /// `kmip_send_raw` is for one alone.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_get_payload(

@@ -13,7 +13,7 @@ use crate::client::{SettingNumbers, kmip_client, kmip_header_fields};
 use crate::convert::{Context, in_any_version};
 use crate::generated::{self, poll::kmip_poll_response};
 use crate::item::{self, kmip_item};
-use crate::memory::{self, kmip_bytes, kmip_list, kmip_owner};
+use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_void, kmip_error, kmip_status};
 
 /// A C structure that mirrors a payload.
@@ -544,9 +544,9 @@ pub unsafe extern "C" fn kmip_from_poll(
     })
 }
 
-/// The fields of the payload of an operation of a vendor: those of a
-/// *Request Payload* item, none if it is null.
-pub(crate) fn vendor_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Failure> {
+/// The fields of a payload of the program: those of a *Request Payload* item,
+/// none if it is null.
+pub(crate) fn given_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Failure> {
     let Some(item) = item::given(payload)? else {
         return Ok(Vec::new());
     };
@@ -558,36 +558,38 @@ pub(crate) fn vendor_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Fai
     }
 }
 
-/// Reads the payload of an operation of a vendor and what it is sent with.
+/// Reads a payload of the program and what it is sent with.
 ///
 /// # Safety
 /// `payload` is null or an item of this library; `call` is null or points
 /// to a `kmip_call` the caller initialised.
-pub(crate) unsafe fn vendor_request(
+pub(crate) unsafe fn numbered_request(
     payload: *const kmip_item,
     call: *const kmip_call,
     context: Context,
 ) -> Result<(Vec<Ttlv>, CallOptions), Failure> {
-    let payload = vendor_payload(payload)?;
+    let payload = given_payload(payload)?;
     // SAFETY: the caller's promise.
     let call = unsafe { Call::read(call, context) }?;
     Ok((payload, call.options))
 }
 
-/// Asks for an operation of a vendor, one KMIP does not define: `operation`
-/// is its number, 0x80000000 to 0x8FFFFFFF, and `payload` a *Request
-/// Payload* item with its fields (`kmip_item_structure`), or null if it
-/// has none. `response_payload` receives the payload of the response as the
-/// server sent it, a *Response Payload* item for the caller to free with
-/// `kmip_item_free`.
+/// Asks for an operation by its number, with a payload the program writes
+/// itself: `operation` is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP
+/// does not define, or, from 1.5.0 on, one of KMIP (`KMIP_OPERATION_*`), and
+/// `payload` a *Request Payload* item with its fields (`kmip_item_structure`),
+/// or null if it has none. `response_payload` receives the payload of the
+/// response as the server sent it, a *Response Payload* item for the caller to
+/// free with `kmip_item_free`.
 ///
 /// It is a call as any other: the version, the credentials and the header
 /// of the connection, with what `call` says (it may be null), its errors,
-/// its trace. The payload is sent as given. The library cannot know what
-/// the operation does, so the request is only sent again
-/// (`kmip_options.retry`) if nothing of it had been sent. An operation of
-/// KMIP is not asked for here but with its own function or
-/// `kmip_send_raw`: another number fails with
+/// its trace. **The payload is sent as given**, and none of its fields is
+/// checked. An operation of KMIP is sent again (`kmip_options.retry`), and its
+/// answer compared with the object it named (`identifier_check`), as with its own
+/// function. The library cannot know what one of a vendor does, so that request
+/// is only sent again if nothing of it had been sent. A number of neither, or an
+/// operation the version of the connection does not have, fails with
 /// `KMIP_STATUS_INVALID_REQUEST` and nothing is sent.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_send_operation(
@@ -606,9 +608,78 @@ pub unsafe extern "C" fn kmip_send_operation(
             version: client.version(),
         };
         // SAFETY: the caller's promises, passed on.
-        let (payload, options) = unsafe { vendor_request(payload, call, context) }?;
+        let (payload, options) = unsafe { numbered_request(payload, call, context) }?;
         let answer = client.send_operation(operation, payload, &options)?;
         crate::client::hand_over(response_payload, answer)
+    })
+}
+
+/// Reads a message the program encoded itself and what it is sent with.
+///
+/// # Safety
+/// `message` points to `len` bytes; `call` is null or points to a `kmip_call`
+/// the caller initialised.
+pub(crate) unsafe fn encoded<'a>(
+    message: *const u8,
+    len: usize,
+    call: *const kmip_call,
+    context: Context,
+) -> Result<(&'a [u8], CallOptions), Failure> {
+    // SAFETY: the caller's promise.
+    let message = unsafe { (kmip_bytes { data: message, len }).lent() }
+        .ok_or_else(|| Failure::argument("message is required"))?;
+    // SAFETY: the caller's promise.
+    let call = unsafe { Call::read(call, context) }?;
+    if call.values_as_given {
+        return Err(Failure::argument(
+            "values_as_given: a message already encoded is sent as it is",
+        ));
+    }
+    Ok((message, call.options))
+}
+
+/// Sends a message the program encoded itself, the `message_len` bytes of
+/// `message`, in TTLV, through the connection of the client, and gives the answer
+/// in TTLV, whatever it says: `answer`, from `KMIP_BUFFER_INIT`, is for the caller
+/// to free with `kmip_buffer_free`. From 1.5.0 on.
+///
+/// **The message is sent as it is.** The credentials of the client are not added,
+/// nor anything of its header; the library does not check it, and it need not be
+/// valid KMIP. A refusal of the server is an answer as any other. On a connection
+/// in JSON or XML the message and its answer are translated, so there the message
+/// has to be TTLV.
+///
+/// The connection is the client's: its limits of time and size hold, a lost one is
+/// opened again, and the trace is told. The message is never sent again once it may
+/// have reached the server, since the library does not know what it does. A request
+/// hook is shown it, and may only let it go or refuse it: one it would add fields
+/// to, or that is not a request it can be shown, is not sent
+/// (`KMIP_STATUS_REFUSED`). Of `call`, which may be null, only
+/// `exchange_timeout_ms` and the settings of JSON and XML are for such a message:
+/// anything else that is given is refused, and nothing is sent.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_exchange(
+    client: *mut kmip_client,
+    message: *const u8,
+    message_len: usize,
+    call: *const kmip_call,
+    answer: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: null or a client of the caller (kmipkit.h).
+        let client = unsafe { kmip_client::of(client) }?;
+        // Before anything is sent.
+        // SAFETY: a buffer of the caller, which starts with its size.
+        unsafe { kmip_buffer::check(answer) }?;
+        let context = Context {
+            version: client.version(),
+        };
+        // SAFETY: the caller's promises, passed on.
+        let (message, options) = unsafe { encoded(message, message_len, call, context) }?;
+        let received = client.exchange_message(message, &options)?;
+        // SAFETY: checked above.
+        unsafe { kmip_buffer::give(answer, received.to_vec()) }
     })
 }
 

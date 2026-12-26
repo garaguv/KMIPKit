@@ -198,7 +198,7 @@ static void on_answer(void *user, kmip_status status, const void *response,
 |---|---|
 | `user` | The pointer given with the request. It must stay valid until the function has been called. |
 | `status` | How it went: what the blocking function would have returned. |
-| `response` | If it went well, the response structure of the operation: cast it to `const kmip_<operation>_response *` (its `size`, set by the library, says which fields it has). For `kmip_async_send_raw`, the payload: a `const kmip_item *`; for `kmip_async_detect_profile`, a `const kmip_detected *`. Otherwise null. |
+| `response` | If it went well, the response structure of the operation: cast it to `const kmip_<operation>_response *` (its `size`, set by the library, says which fields it has). For `kmip_async_send_raw` and `kmip_async_send_operation`, the payload: a `const kmip_item *`; for `kmip_async_exchange`, the answer: a `const kmip_bytes *`; for `kmip_async_detect_profile`, a `const kmip_detected *`. Otherwise null. |
 | `error` | If it did not, the details. Otherwise null. |
 
 The rules a completion function lives by:
@@ -222,6 +222,8 @@ The rules a completion function lives by:
 | `kmip_async_pool_size`, `kmip_async_pool_idle`, `kmip_async_pool_in_use`, `kmip_async_pool_in_flight` | How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives. |
 | `kmip_async_send`, `kmip_async_send_with` | What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](messages.md#more-than-the-fields-of-a-request)). |
 | `kmip_async_send_raw` | `kmip_send_raw` through the pool: the completion's `response` is the payload as the server sent it, a `const kmip_item *` lent for the call ([diagnostics](diagnostics.md#the-payload-as-the-server-wrote-it)). |
+| `kmip_async_send_operation`, `kmip_async_exchange` | A payload the program writes, and a message it encoded itself ([messages](messages.md#a-payload-you-write-yourself)). |
+| `kmip_async_pool_get` | A client of the pool to keep for several calls ([below](#keeping-one-connection)). From 1.5.0 on. |
 | `kmip_async_request_validate`, `kmip_async_request_preview` | Check and describe a request as the pool would send it, in the version of KMIP the pool speaks ([diagnostics](diagnostics.md#checking-and-previewing-a-request)). They need no connection: they neither open one nor wait for one, send nothing, and may be called from any thread, a completion function included. |
 | `kmip_async_batch_new`, `kmip_async_batch_send` | A batch through the pool ([batches](batches.md#without-waiting)). |
 | `kmip_async_retire` | `kmip_retire` through the pool: its requests are sent one after the other on one of its connections, and the completion receives the `kmip_destroy_response` ([retiring an object](shortcuts.md#retiring-an-object-kmip_retire)). |
@@ -262,6 +264,62 @@ one alone. It returns 0 if they had all been answered.
 
 A `kmip_client` and a `kmip_pool` have no way to: the request is bounded by
 `exchange_timeout_ms`.
+
+### Keeping one connection
+
+Each request takes whichever connection is free. For several that have to go
+over the same one, such as a session that the server ties to its connection,
+take a client from the pool and give it back at the end. From 1.5.0 on.
+
+```c
+static void on_queried(void *user, kmip_status status, const void *response,
+                       const kmip_error *error)
+{
+    const kmip_query_response *queried = response;
+    (void)user;
+    if (status == KMIP_STATUS_OK) {
+        printf("%zu operations\n", queried->operations.count);
+    } else {
+        fprintf(stderr, "%s\n", kmip_error_message(error));
+    }
+}
+
+static void on_client(void *user, kmip_status status, kmip_async_client *client,
+                      const kmip_error *error)
+{
+    if (status != KMIP_STATUS_OK) {
+        fprintf(stderr, "%s\n", kmip_error_message(error));
+        return;
+    }
+    /* What every kmip_async_* function takes in the place of the pool. */
+    const kmip_async_pool *kept = kmip_async_client_pool(client);
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    kmip_async_query(kept, &query, on_queried, user, NULL);
+    kmip_async_query(kept, &query, on_queried, user, NULL);
+    /* No call is left to give: the pool has it back after the second. */
+    kmip_async_client_free(client);
+}
+```
+
+`kmip_async_pool_get(pool, on_client, user, &error)` asks for it. The function
+it takes is a `kmip_async_client_completion`: as any completion, but **the
+client is yours**, to free with `kmip_async_client_free`, also if you had
+stopped waiting for it.
+
+- **Its calls go one after the other**, however many you give at once.
+- **It is one connection less for the others** until it is freed. If all are in
+  use, `kmip_async_pool_get` waits for one, as long as `pool_wait_ms` says; it
+  is a request in flight, which `kmip_async_pool_cancel` ends. A cancel that
+  comes too late does not lose the client: the function is called with it.
+- **What you change through it is its own** (a credential, the settings, the
+  trace, the request hook) and ends when it goes back.
+- **If its connection is lost**, or a call of it is cancelled half way, its next
+  call opens another, as in a pool. What the server kept of the first is gone.
+- `kmip_async_client_free` never waits, and may be called in a completion
+  function: the calls in flight end first.
+- `kmip_async_pool_free` does not wait for the clients. One that is still kept
+  goes on working, and its connection and the thread of the pool end when it is
+  freed. Free them before the pool, unless you want that.
 
 ### Changing the pool
 

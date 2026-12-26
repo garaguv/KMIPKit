@@ -304,6 +304,12 @@ typedef struct kmip_batch_results kmip_batch_results;
 typedef struct kmip_async_pool kmip_async_pool;
 
 /**
+ * One connection of an asynchronous pool, kept by the program for several
+ * calls: what `kmip_pool_get` gives of a pool that blocks. From 1.5.0 on.
+ */
+typedef struct kmip_async_client kmip_async_client;
+
+/**
  * Where a `kmip_async_transport` gives the answer to one request, at any
  * time and from any thread. The function `exchange` owns it, and gives it
  * back exactly once, with `kmip_async_reply_set` or
@@ -2379,8 +2385,9 @@ typedef struct kmip_event {
      */
     const char *hint;
     /**
-     * The operation of the call, as KMIP names it, `Batch` for a batch
-     * (`KMIP_EVENT_CALL`). From 1.2.0 on.
+     * The operation of the call, as KMIP names it, `Batch` for a batch,
+     * `Message` for a message already encoded (`KMIP_EVENT_CALL`). From 1.2.0
+     * on.
      */
     const char *operation;
     /**
@@ -3941,20 +3948,22 @@ kmip_status kmip_from_poll(
     kmip_error **error);
 
 /**
- * Asks for an operation of a vendor, one KMIP does not define: `operation`
- * is its number, 0x80000000 to 0x8FFFFFFF, and `payload` a *Request
- * Payload* item with its fields (`kmip_item_structure`), or null if it
- * has none. `response_payload` receives the payload of the response as the
- * server sent it, a *Response Payload* item for the caller to free with
- * `kmip_item_free`.
+ * Asks for an operation by its number, with a payload the program writes
+ * itself: `operation` is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP
+ * does not define, or, from 1.5.0 on, one of KMIP (`KMIP_OPERATION_*`), and
+ * `payload` a *Request Payload* item with its fields (`kmip_item_structure`),
+ * or null if it has none. `response_payload` receives the payload of the
+ * response as the server sent it, a *Response Payload* item for the caller to
+ * free with `kmip_item_free`.
  *
  * It is a call as any other: the version, the credentials and the header
  * of the connection, with what `call` says (it may be null), its errors,
- * its trace. The payload is sent as given. The library cannot know what
- * the operation does, so the request is only sent again
- * (`kmip_options.retry`) if nothing of it had been sent. An operation of
- * KMIP is not asked for here but with its own function or
- * `kmip_send_raw`: another number fails with
+ * its trace. **The payload is sent as given**, and none of its fields is
+ * checked. An operation of KMIP is sent again (`kmip_options.retry`), and its
+ * answer compared with the object it named (`identifier_check`), as with its own
+ * function. The library cannot know what one of a vendor does, so that request
+ * is only sent again if nothing of it had been sent. A number of neither, or an
+ * operation the version of the connection does not have, fails with
  * `KMIP_STATUS_INVALID_REQUEST` and nothing is sent.
  */
 kmip_status kmip_send_operation(
@@ -3963,6 +3972,35 @@ kmip_status kmip_send_operation(
     const kmip_item *payload,
     const kmip_call *call,
     kmip_item **response_payload,
+    kmip_error **error);
+
+/**
+ * Sends a message the program encoded itself, the `message_len` bytes of
+ * `message`, in TTLV, through the connection of the client, and gives the answer
+ * in TTLV, whatever it says: `answer`, from `KMIP_BUFFER_INIT`, is for the caller
+ * to free with `kmip_buffer_free`. From 1.5.0 on.
+ *
+ * **The message is sent as it is.** The credentials of the client are not added,
+ * nor anything of its header; the library does not check it, and it need not be
+ * valid KMIP. A refusal of the server is an answer as any other. On a connection
+ * in JSON or XML the message and its answer are translated, so there the message
+ * has to be TTLV.
+ *
+ * The connection is the client's: its limits of time and size hold, a lost one is
+ * opened again, and the trace is told. The message is never sent again once it may
+ * have reached the server, since the library does not know what it does. A request
+ * hook is shown it, and may only let it go or refuse it: one it would add fields
+ * to, or that is not a request it can be shown, is not sent
+ * (`KMIP_STATUS_REFUSED`). Of `call`, which may be null, only
+ * `exchange_timeout_ms` and the settings of JSON and XML are for such a message:
+ * anything else that is given is refused, and nothing is sent.
+ */
+kmip_status kmip_client_exchange(
+    kmip_client *client,
+    const uint8_t *message,
+    size_t message_len,
+    const kmip_call *call,
+    kmip_buffer *answer,
     kmip_error **error);
 
 /**
@@ -4072,10 +4110,12 @@ kmip_status kmip_batch_add(
     kmip_error **error);
 
 /**
- * Adds a request of an operation of a vendor, as `kmip_send_operation`
- * takes it: `operation` from 0x80000000 to 0x8FFFFFFF, and `payload` a
- * *Request Payload* item, which is copied, or null. `receipt` receives what
- * to give to `kmip_batch_get_payload`.
+ * Adds a request of an operation by its number, as `kmip_send_operation`
+ * takes it: `operation` one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
+ * 1.5.0 on, of KMIP, and `payload` a *Request Payload* item, which is copied,
+ * or null. `receipt` receives what to give to `kmip_batch_get_payload`. An
+ * operation that the version of the connection does not have fails when the
+ * batch is sent, before anything is.
  */
 kmip_status kmip_batch_add_operation(
     kmip_batch *batch_pointer,
@@ -4142,8 +4182,8 @@ kmip_status kmip_batch_get(
  * The payload of the response to the request with receipt `receipt`, as the
  * server sent it, or why there is none, as `kmip_batch_get` says it: a
  * *Response Payload* item for the caller to free with `kmip_item_free`. It
- * is how the answer to an operation of a vendor is read
- * (`kmip_batch_add_operation`); for any other request it is what
+ * is how the answer to a request of `kmip_batch_add_operation` is read; for
+ * any other request it is what
  * `kmip_send_raw` is for one alone.
  */
 kmip_status kmip_batch_get_payload(
@@ -4180,7 +4220,8 @@ void kmip_batch_results_free(kmip_batch_results *results);
  * `user` given with the request: `status` says how it went; if it went
  * well `response` points to the response structure of the operation (a
  * `const kmip_item *`, the payload, for `kmip_async_send_raw` and
- * `kmip_async_send_operation`; a
+ * `kmip_async_send_operation`; a `const kmip_bytes *`, the answer, for
+ * `kmip_async_exchange`; a
  * `const kmip_detected *` for `kmip_async_detect_profile`), and if not
  * `error` has the details. Both live only during the call: what is
  * to be kept is copied (`kmip_item_clone` for a payload,
@@ -4196,6 +4237,14 @@ typedef void (*kmip_completion)(void *, kmip_status, const void *, const kmip_er
  * `kmip_batch_get` are freed as always.
  */
 typedef void (*kmip_batch_completion)(void *, kmip_status, const kmip_batch_results *, const kmip_error *);
+
+/**
+ * Called when there is a client for a `kmip_async_pool_get`, on the thread of
+ * the pool. Unlike what other completion functions are given, `client` is
+ * **the caller's from then on**, to free with `kmip_async_client_free`, also
+ * if nobody waits for it any more; null if there is none, and `error` says why.
+ */
+typedef void (*kmip_async_client_completion)(void *, kmip_status, kmip_async_client *, const kmip_error *);
 
 /**
  * An asynchronous pool of at most `size` connections, with its thread.
@@ -4353,7 +4402,8 @@ kmip_status kmip_async_pool_settings(
  * Sets the function told what the requests that take a connection from now
  * on do, instead of the one the pool had (`kmip_options.trace`, or an
  * earlier call of this). Null: nobody is told. It is called on the thread
- * of the pool.
+ * of the pool. A client taken from the pool (`kmip_async_pool_get`) keeps the
+ * one it had until it is given back.
  *
  * This returns without waiting, so the requests sent before it returned
  * may still call the old function. Each of them calls it for the last time
@@ -4362,7 +4412,8 @@ kmip_status kmip_async_pool_settings(
  * freed as soon as every request sent before this returned has called its
  * completion function: for one, once `kmip_async_pool_in_flight`, asked
  * after this returned, has said 0. With requests always in flight, keep
- * them until `kmip_async_pool_free` returns, which is always enough. If
+ * them until `kmip_async_pool_free` returns, which is always enough once
+ * every client taken from the pool was given back. If
  * this fails, the pool goes on with the old function.
  */
 kmip_status kmip_async_pool_set_trace(
@@ -4400,11 +4451,72 @@ kmip_status kmip_async_pool_set_request_hook(
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
  *
+ * It does not wait for the clients taken from the pool
+ * (`kmip_async_pool_get`), which go on working: the connection of each, and the
+ * thread, end when the last of them is freed. Give them back before, for
+ * nothing of the pool to be left when this returns.
+ *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
  * wait for ever for it, unless the call was given no limit.
  */
 void kmip_async_pool_free(kmip_async_pool *pool);
+
+/**
+ * Takes a connection of the pool, for several calls that go over the same one:
+ * the session of a server that keeps one for each connection, or several
+ * requests with nothing of the program's own between them. It returns at once;
+ * `completion` is called on the thread of the pool with the client, or with why
+ * there is none. If all are in use it waits for one, as long as `pool_wait_ms`
+ * says. From 1.5.0 on.
+ *
+ * While it waits it is a request in flight as any other:
+ * `kmip_async_pool_cancel` with this `user` ends it, and
+ * `kmip_async_pool_free` waits for it. A cancel that comes when the client is on
+ * its way does not stop it: `completion` is called once, with the client, which
+ * is to be freed.
+ *
+ * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and `completion` is never called,
+ * if `pool` or `completion` is null, or if `pool` is the one of a client
+ * (`kmip_async_client_pool`), whose only connection is taken.
+ */
+kmip_status kmip_async_pool_get(
+    const kmip_async_pool *pool_pointer,
+    kmip_async_client_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * The pool of one connection that a client is: what every `kmip_async_*`
+ * function that takes a pool is given to go through this client. It is the
+ * client's, and is not used once the client is freed. Null if `client` is null.
+ * From 1.5.0 on.
+ *
+ * - **Its calls go one after the other**, however many are given at once: each
+ *   waits for the one before, for as long as it takes.
+ * - **What is changed on it is its own** (a credential, the settings, the trace,
+ *   the request hook), and ends when the client is given back. A change made on
+ *   the pool it was taken from does not reach it.
+ * - If its connection is lost, or a call of it is cancelled half way, the next
+ *   call opens another, as in a pool: what the server kept of the first, such as
+ *   a session, is gone.
+ * - `kmip_async_pool_size` says 1; `kmip_async_pool_idle` 1 and
+ *   `kmip_async_pool_in_use` 0 while no call of it runs, and the opposite while
+ *   one does. `kmip_async_pool_in_flight` and `kmip_async_pool_cancel` are of the
+ *   whole pool, its clients included.
+ * - `kmip_async_pool_get` refuses it, and `kmip_async_pool_free` does nothing
+ *   with it: the client is given back with `kmip_async_client_free`.
+ */
+const kmip_async_pool *kmip_async_client_pool(const kmip_async_client *client);
+
+/**
+ * Gives a client back to its pool. It does not wait, and may be called from any
+ * thread, a completion function included: the calls of the client that are in
+ * flight end as they would, and the connection is the pool's again when the last
+ * one has. If the pool was freed, the connection is closed then. Null is
+ * accepted. From 1.5.0 on.
+ */
+void kmip_async_client_free(kmip_async_client *client);
 
 /**
  * Gives the answer, one whole response message in TTLV, and frees `reply`.
@@ -4567,9 +4679,9 @@ kmip_status kmip_async_send_raw(
     kmip_error **error);
 
 /**
- * `kmip_send_operation` without waiting: asks for an operation of a vendor,
- * 0x80000000 to 0x8FFFFFFF, with the fields of `payload` (a *Request
- * Payload* item, which is copied, or null), and `completion` receives the
+ * `kmip_send_operation` without waiting: asks for an operation by its number,
+ * of a vendor or, from 1.5.0 on, of KMIP, with the fields of `payload` (a
+ * *Request Payload* item, which is copied, or null), and `completion` receives the
  * payload of the response as its `response`: a `const kmip_item *` (a
  * *Response Payload* item) that lives only during the call;
  * `kmip_item_clone` keeps it. `call` may be null.
@@ -4578,6 +4690,23 @@ kmip_status kmip_async_send_operation(
     const kmip_async_pool *pool_pointer,
     uint32_t operation,
     const kmip_item *payload,
+    const kmip_call *call,
+    kmip_completion completion,
+    void *user,
+    kmip_error **error);
+
+/**
+ * `kmip_client_exchange` without waiting: sends a message the program encoded
+ * itself, the `message_len` bytes of `message`, which are copied, and
+ * `completion` receives the answer in TTLV as its `response`: a
+ * `const kmip_bytes *` that lives only during the call. The credentials of the
+ * pool are not added, and a refusal of the server is an answer as any other.
+ * `call` may be null. From 1.5.0 on.
+ */
+kmip_status kmip_async_exchange(
+    const kmip_async_pool *pool_pointer,
+    const uint8_t *message,
+    size_t message_len,
     const kmip_call *call,
     kmip_completion completion,
     void *user,

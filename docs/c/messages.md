@@ -690,3 +690,65 @@ function when there is no `kmip_call` to give. `kmip_request_validate`,
 `kmip_async_send_raw`, `kmip_async_request_validate` and
 `kmip_async_request_preview` take a `kmip_call` too; null is the same as
 `KMIP_CALL_INIT`.
+
+## A payload you write yourself
+
+`kmip_send_operation` takes the number of an operation of KMIP, from 1.5.0 on,
+and its *Request Payload* as an item with the fields you write: for a field that
+its own structure does not have. The payload of the answer comes back as an item,
+unread:
+
+```c
+kmip_item *payload = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
+kmip_item_add(payload, kmip_item_text(KMIP_TAG_UNIQUE_IDENTIFIER, id));
+kmip_item *answer = NULL;
+if (kmip_send_operation(client, KMIP_OPERATION_GET, payload, NULL, &answer, &error) ==
+    KMIP_STATUS_OK) {
+    const kmip_item *key = kmip_item_child(answer, KMIP_TAG_SYMMETRIC_KEY);
+    printf("%s\n", key != NULL ? "a symmetric key" : "another object");
+}
+kmip_item_free(answer);
+kmip_item_free(payload);
+```
+
+The fields are sent as given: the library checks none of them, and the server
+says what is wrong with them. The rest is as in the operation's own function: the
+credentials, the request hook, whether it is sent again, and that the answer is
+about the object the payload names. An operation the KMIP version of the
+connection does not have, and a number that is of no operation, are a
+`KMIP_STATUS_INVALID_REQUEST`, and nothing is sent. `kmip_async_send_operation`
+does it without waiting, and `kmip_batch_add_operation` in a batch, whose answer
+`kmip_batch_get_payload` gives.
+
+## A message already encoded
+
+`kmip_client_exchange` sends a whole request message that the program encoded, in
+TTLV, through the connection of the client, and gives the answer in TTLV: to send
+again a message that was kept, or to see what a server does with one that is not
+valid. From 1.5.0 on.
+
+```c
+static kmip_status send_kept(kmip_client *client, const kmip_buffer *message,
+                             kmip_error **error)
+{
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    kmip_status status =
+        kmip_client_exchange(client, message->data, message->len, NULL, &answer, error);
+    if (status == KMIP_STATUS_OK) {
+        printf("%zu bytes\n", answer.len);
+    }
+    kmip_buffer_free(&answer);
+    return status;
+}
+```
+
+**The credentials of the client are not added**: the message has to have its own,
+or the server has to know the client by its certificate. The message is sent as
+it is, and the answer is not judged: a refusal of the server is an answer as any
+other, not an error. What is of the connection holds: its limits of size, its
+time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a
+connection in JSON or XML translates the two), opening it again when it was lost,
+and the trace. A message that may have reached the server is never sent again. The
+[request hook](request-hook.md) is shown it, and lets it go or refuses it.
+`kmip_async_exchange` does it without waiting: the `response` of its completion
+function is a `const kmip_bytes *`, lent for the call.
