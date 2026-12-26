@@ -1,7 +1,7 @@
 package io.github.kmipkit.verify.checks;
 
-import io.github.kmipkit.AdjustAttributeRequest;
 import io.github.kmipkit.AddAttributeRequest;
+import io.github.kmipkit.AdjustAttributeRequest;
 import io.github.kmipkit.ArchiveRequest;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.CancelRequest;
@@ -1450,7 +1450,7 @@ public final class Operations {
     }
 
     /** Certify the public key {@code publicId} (null: the request says which) with these attributes. */
-    private static String certify(Session s, String step, String publicId, int certificateRequestType,
+    static String certify(Session s, String step, String publicId, int certificateRequestType,
             byte[] certificateRequest, Attributes attributes) throws Fail {
         CertifyRequest request = new CertifyRequest().certificateRequestType(certificateRequestType)
             .certificateRequestValue(certificateRequest).attributes(attributes);

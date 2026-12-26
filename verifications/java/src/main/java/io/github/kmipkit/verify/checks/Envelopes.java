@@ -163,11 +163,11 @@ public final class Envelopes {
 
     /** A check with a folder for its files, removed when it ends. */
     @FunctionalInterface
-    private interface WithFolder {
+    interface WithFolder {
         void run(Session s, Path folder) throws Fail, IOException;
     }
 
-    private static void inAFolder(Session s, WithFolder check) throws Fail {
+    static void inAFolder(Session s, WithFolder check) throws Fail {
         Path folder = null;
         try {
             folder = Files.createTempDirectory("kmipkit-interop-");
@@ -182,7 +182,7 @@ public final class Envelopes {
     }
 
     /** A failure of the disk of this side. */
-    private static Fail ofTheDisk(IOException e) {
+    static Fail ofTheDisk(IOException e) {
         return Fail.wrong("a file of this program: " + e.getMessage());
     }
 

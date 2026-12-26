@@ -8,6 +8,7 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.security.GeneralSecurityException;
+import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyPair;
@@ -18,6 +19,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.Signature;
+import java.security.SignatureException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.interfaces.DSAParams;
@@ -38,6 +40,7 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -1201,13 +1204,42 @@ public final class Local {
      * certificates.
      */
     public static byte[] certificate(KeyPair key, String commonName) throws Fail {
+        return certificate(key.getPrivate(), key.getPublic(), commonName);
+    }
+
+    /** The same for a public key that {@code signer} need not be of, with these extensions. */
+    private static byte[] certificate(PrivateKey signer, PublicKey key, String commonName, byte[]... extensions)
+            throws Fail {
         ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
         byte[] name = subject(commonName);
-        byte[][] probe = signSha256(key.getPrivate(), new byte[0]);
+        byte[][] probe = signSha256(signer, new byte[0]);
         byte[] tbs = Der.sequence(Der.explicit(0, Der.integer(2)), Der.integer(0x12345678), probe[0], name,
-            Der.sequence(Der.utcTime(now), Der.utcTime(now.plusDays(30))), name, key.getPublic().getEncoded());
-        byte[][] signed = signSha256(key.getPrivate(), tbs);
+            Der.sequence(Der.utcTime(now), Der.utcTime(now.plusDays(30))), name, key.getEncoded(),
+            extensions.length == 0 ? new byte[0] : Der.explicit(3, Der.sequence(extensions)));
+        byte[][] signed = signSha256(signer, tbs);
         return Der.sequence(tbs, signed[0], Der.bitString(signed[1]));
+    }
+
+    /** The extension Subject Alternative Name with one name: {@code tag} says of what kind. */
+    private static byte[] alternativeName(int tag, byte[] name) {
+        return Der.sequence(Der.oid("2.5.29.17"), Der.octetString(Der.sequence(Der.tlv(tag, name))));
+    }
+
+    /**
+     * A certificate of this machine alone (127.0.0.1), DER encoded: its own
+     * authority, for a server and a client that this program starts.
+     */
+    public static byte[] ofThisMachine(KeyPair key) throws Fail {
+        byte[] yes = Der.tlv(0x01, new byte[] {(byte) 0xFF});
+        byte[] authority = Der.sequence(Der.oid("2.5.29.19"), yes, Der.octetString(Der.sequence(yes)));
+        return certificate(key.getPrivate(), key.getPublic(), "127.0.0.1", authority,
+            alternativeName(0x87, new byte[] {127, 0, 0, 1}));
+    }
+
+    /** Something in PEM. */
+    public static byte[] pem(String kind, byte[] der) {
+        return Kit.text("-----BEGIN " + kind + "-----\n" + Base64.getMimeEncoder(64, new byte[] {'\n'}).encodeToString(der)
+            + "\n-----END " + kind + "-----\n");
     }
 
     /** A PKCS#10 certificate request for {@code key}, DER encoded. By hand: the JDK cannot make them. */
@@ -1278,6 +1310,20 @@ public final class Local {
             return new X509(der.clone(), entriesOf(tbs.get(at + 4)), entriesOf(tbs.get(at + 2)),
                 publicKeyFromDer(tbs.get(at + 5).encoded()));
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+            throw failed(e);
+        }
+    }
+
+    /** Whether the certificate {@code der} is signed with the key of the certificate {@code authority}. */
+    public static boolean isIssuedBy(byte[] der, byte[] authority) throws Fail {
+        try {
+            CertificateFactory factory = CertificateFactory.getInstance("X.509");
+            Certificate by = factory.generateCertificate(new ByteArrayInputStream(authority));
+            factory.generateCertificate(new ByteArrayInputStream(der)).verify(by.getPublicKey());
+            return true;
+        } catch (SignatureException | InvalidKeyException e) {
+            return false;
+        } catch (GeneralSecurityException e) {
             throw failed(e);
         }
     }
