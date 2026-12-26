@@ -147,6 +147,27 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   A request the connection's KMIP version does not have is refused before
   anything is sent: `SendBatch` returns the error.
 
+### A batch sent again, a request used again
+
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And since a request is read when the batch is
+sent, not when it is added, each `Add` needs a request of its own:
+
+```go
+func threeKeys(batch *kmipkit.Batch) {
+	// Wrong: one request, added three times. The three keys get the three names.
+	//
+	//	request := kmipkit.NewAESKeyRequest(256)
+	//	for _, name := range []string{"a", "b", "c"} {
+	//		request.Attributes.AddName(name)
+	//		batch.Add(request, nil)
+	//	}
+	for _, name := range []string{"a", "b", "c"} {
+		batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName(name)), nil)
+	}
+}
+```
+
 ### Each request has its own outcome
 
 `SendBatch` returns an error only if the message could not be exchanged or

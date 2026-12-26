@@ -85,7 +85,7 @@ from kmipkit.constants import (
     Tag,
     Version,
 )
-from kmipkit.operations import PutRequest
+from kmipkit.operations import DestroyRequest, PutRequest
 
 PARTS: list[tuple[str, Callable[[], None]]] = []
 
@@ -1078,6 +1078,26 @@ def _batch_placeholder() -> None:
         print(results.get(created).unique_identifier, results.get(destroyed).unique_identifier)
         print(len(results), "results;", len(results.raw_ttlv or b""), "bytes of TTLV")
         # [/batch]
+
+
+@part
+def _batch_loop() -> None:
+    # [batch-loop]
+    batch = Batch()
+    # Wrong: one object, added three times. key-3 is destroyed three times, the others never.
+    #
+    #   request = DestroyRequest()
+    #   for key in ["key-1", "key-2", "key-3"]:
+    #       request.unique_identifier = key
+    #       batch.add(request)
+    for key in ["key-1", "key-2", "key-3"]:
+        batch.add(DestroyRequest(unique_identifier=key))  # or batch.destroy(key)
+    # [/batch-loop]
+    assert [getattr(each, "unique_identifier", None) for each in batch.requests] == [
+        "key-1",
+        "key-2",
+        "key-3",
+    ]
 
 
 def main() -> None:
