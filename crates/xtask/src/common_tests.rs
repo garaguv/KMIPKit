@@ -20,35 +20,39 @@ const TITLE: &str = "## The tests of each row\n";
 const NOTES: &str = "## Notes\n";
 
 /// Each language, by the name the list gives it, and the folders of its tests.
-const LANGUAGES: [(&str, [&str; 2]); 8] = [
+const LANGUAGES: [(&str, &[&str]); 8] = [
     (
         "rust",
-        ["crates/kmipkit/tests", "crates/kmipkit-agility/tests"],
+        &[
+            "crates/kmipkit/tests",
+            "crates/kmipkit-agility/tests",
+            "crates/kmipkit-probe/tests",
+        ],
     ),
     (
         "c",
-        [
+        &[
             "crates/kmipkit-ffi/tests",
             "crates/kmipkit-agility-ffi/tests",
         ],
     ),
     (
         "java",
-        ["bindings/java/src/test", "bindings/java-agility/src/test"],
+        &["bindings/java/src/test", "bindings/java-agility/src/test"],
     ),
     (
         "csharp",
-        ["bindings/csharp/tests", "bindings/csharp-agility/tests"],
+        &["bindings/csharp/tests", "bindings/csharp-agility/tests"],
     ),
-    ("cpp", ["bindings/cpp/tests", "bindings/cpp-agility/tests"]),
+    ("cpp", &["bindings/cpp/tests", "bindings/cpp-agility/tests"]),
     (
         "python",
-        ["bindings/python/tests", "bindings/python-agility/tests"],
+        &["bindings/python/tests", "bindings/python-agility/tests"],
     ),
-    ("go", ["bindings/go", "bindings/go-agility"]),
+    ("go", &["bindings/go", "bindings/go-agility"]),
     (
         "node",
-        ["bindings/node/tests", "bindings/node-agility/tests"],
+        &["bindings/node/tests", "bindings/node-agility/tests"],
     ),
 ];
 

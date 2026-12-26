@@ -5620,9 +5620,11 @@ void kmip_detected_free(kmip_detected *detected);
 typedef int32_t (*kmip_read_function)(void *, uint8_t *, size_t, size_t *);
 
 /**
- * The function a stream of the caller is written with: it takes the
+ * The function a stream of the caller is written with: it takes all of the
  * `length` bytes of `bytes`, lent for the call, and returns 0; any other
  * number is a failure, and the call fails with `KMIP_STATUS_CONFIGURATION`.
+ * It cannot say that it took a part: one that writes to a socket or a pipe
+ * goes round until it has written them all.
  */
 typedef int32_t (*kmip_write_function)(void *, const uint8_t *, size_t);
 
