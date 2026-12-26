@@ -210,6 +210,13 @@ impl Pool {
         }
     }
 
+    /// The version of KMIP [`validate_request`](Pool::validate_request)
+    /// checks for: for the C library, which reads the request in it first.
+    #[doc(hidden)]
+    pub fn checked_version(&self) -> Version {
+        self.core().version
+    }
+
     /// Checks a request built by hand without sending it, as
     /// [`Client::validate_request`] does on a client of the pool, without
     /// taking one: no connection is opened or waited for.
