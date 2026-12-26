@@ -23,6 +23,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
 - `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
   reported no more, while it lives and the others go on, as in the other languages.
+- The example `config_secret`: a function to copy that reads a password of the program's
+  settings from the KMS when it starts
+  ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
 - `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
   other languages.
 
