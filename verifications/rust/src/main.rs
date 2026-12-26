@@ -35,7 +35,8 @@
 //!
 //! The process ends with 0 when the verification was done, whatever the
 //! server supports; with 1 when it could not be done (the server cannot be
-//! reached, an option is wrong) or left objects on the server.
+//! reached, an option is wrong), left objects on the server, or the
+//! constraints or the defaults of the server are not those of before.
 
 mod catalogue;
 mod checks;
@@ -48,6 +49,7 @@ mod local;
 mod logs;
 mod options;
 mod report;
+mod settings;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -224,6 +226,16 @@ fn run() -> Result<bool, String> {
     };
     let configs = Config::all(&versions, &transports);
 
+    // Before anything else is asked, whatever the suites.
+    let had = settings::Settings::look(&configs);
+    let mut told = had.before();
+    for note in &told.notes {
+        println!("{note}");
+    }
+    for warning in &told.warnings {
+        println!("WARNING: {warning}");
+    }
+
     let mut records = Vec::new();
     let mut left_behind = Vec::new();
     for config in &configs {
@@ -247,10 +259,23 @@ fn run() -> Result<bool, String> {
         left_behind.append(&mut session.left_behind);
     }
 
+    let changed = had.changed(&settings::Settings::look(&configs));
+    let kept = changed.is_empty();
+    told.warnings.extend(changed.iter().cloned());
+    let doubt = !told.warnings.is_empty();
     println!("--- result of each suite ---");
     for suite in report::asked_suites() {
         let tally = report::Tally::of(&records, suite, None);
-        println!("{}: {}", suite.key, sentence(&tally));
+        let theirs = doubt && tally.fail > 0;
+        println!(
+            "{}: {}{}",
+            suite.key,
+            sentence(&tally),
+            if theirs { report::MAY_BE_THEIRS } else { "" }
+        );
+    }
+    for warning in &changed {
+        println!("WARNING: {warning}");
     }
 
     let command = command();
@@ -259,6 +284,8 @@ fn run() -> Result<bool, String> {
         configs: &configs,
         server: &server,
         left_behind: &left_behind,
+        settings: &told,
+        doubt,
         claims: claims.as_ref(),
         vendor: vendor.map(|vendor| vendor.product),
         profile,
@@ -275,7 +302,7 @@ fn run() -> Result<bool, String> {
         println!("report written to {}", path.display());
     }
 
-    let mut done = true;
+    let mut done = kept;
     if !left_behind.is_empty() {
         eprintln!("objects left on the server: {left_behind:?}");
         done = false;

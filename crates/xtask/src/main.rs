@@ -332,6 +332,10 @@ fn check() -> ExitCode {
         "the catalogues of the verifications",
         verifications::problems(&root),
     );
+    rule(
+        "the warning of the pages that explain a verification",
+        verifications::without_warning(&root),
+    );
     rule("the common tests", common_tests::problems(&root));
     rule("the links to releases", one_release::problems(&root));
     rule("the supply chain page", supply_chain::problems(&root));

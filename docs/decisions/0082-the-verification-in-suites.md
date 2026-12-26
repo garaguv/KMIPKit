@@ -59,6 +59,33 @@ invalid the credential of whoever asks for it (KMIP 2.1, *Re-Provision*).
   cuts a *Create* before the server has it, so that none is left without an owner.
 - `kubernetes` runs only with `--kube-context`: never in the context that happens to be active.
 
+### The settings of the server are looked at, always
+
+The *Constraints* and the defaults of a server are applied to what a check asks too: a failure
+may be theirs, and whoever reads the report would look for it in the server. So, whatever the suites:
+
+- **Before the first check** the program asks for them (*Get Constraints*, and *Query* with *Query
+  Defaults Information*), in the newest version of the run that has them. Four answers are told
+  apart: there are none; there are, and which; there is no such function; they could not be read, and
+  why.
+- **If there are any, or nobody knows, it is a `WARNING`** on the screen, in a block at the top of
+  the report, and beside the result of each suite with failures. If there are none, the report says
+  that it was asked.
+- It says the types of object and the names of the attributes. It shows a value only of
+  *Cryptographic Algorithm*, *Cryptographic Length*, *Sensitive* and *Extractable*: the others may say
+  something of somebody.
+- A refusal with the reason *Constraint Violation* (KMIP 2.1 and 3.0) says by itself, in its line,
+  that it is of a constraint. A server may give another reason.
+- **At the end it asks again.** If they are not those of before, it is another `WARNING`, with those
+  there were, and the program ends with 1.
+- `--server-settings` puts them back after each check that changes them, also if it failed, on
+  another connection, and compares them. A run that is stopped does not, and the help says it.
+- An answer of which something could not be read is not taken for the whole: what is not read cannot
+  be put back.
+
+`verifications/check-settings.sh` tries all of it with each program, against `kmipkit-test-server`; and
+`cargo xtask check` fails if a page that explains a run does not warn of it.
+
 What still happens by reading: *Get* of a certificate makes its *Fresh* attribute false, as KMIP
 says. The list of certificates reads every one the client sees.
 

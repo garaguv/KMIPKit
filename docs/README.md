@@ -105,6 +105,7 @@ guide says how its language spells it.
 | [editors.md](editors.md) | Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save). |
 | [cli.md](cli.md) | The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety. |
 | [probe.md](probe.md) | `kmipkit-probe`: measuring what a server needs, setting by setting, and writing its profile; what it leaves on the server; where it is in each language. |
+| [verifying-your-server.md](verifying-your-server.md) | For the maker of a KMS: which suite to run against it, how to read the result and what to do with a failure. |
 | [adding-a-server.md](adding-a-server.md) | From a server nobody has tried to its profile, its report and its analysis, step by step, and what usually goes wrong. |
 | [interop.md](interop.md) | Servers that are not strict: the options that adapt the library, and the servers tested. |
 

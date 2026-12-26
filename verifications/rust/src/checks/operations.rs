@@ -32,6 +32,7 @@ use super::objects::public_of;
 use crate::harness::{Area, Checked, Fail, Outcome, Reach, Session, Way, ensure};
 use crate::kit::{self, cipher_usage, mac_usage};
 use crate::local;
+use crate::settings;
 
 const OP: Area = Area::Operation;
 
@@ -2372,10 +2373,7 @@ pub(super) fn keeping_constraints<T>(
     keeping(
         s,
         "constraints",
-        |c| {
-            let had = c.get_constraints().send()?.constraints;
-            Ok(had.filter(|had| !had.constraints.is_empty()))
-        },
+        settings::constraints,
         |c, had| {
             let set = c.set_constraints(had.clone()).send();
             let set = match had {
@@ -2396,11 +2394,7 @@ pub(super) fn keeping_defaults<T>(
     keeping(
         s,
         "defaults",
-        |c| {
-            let asked = c.query([QueryFunction::QueryDefaultsInformation]).send()?;
-            let had = asked.defaults_information;
-            Ok(had.filter(|had| !had.object_defaults.is_empty()))
-        },
+        settings::defaults,
         |c, had| c.set_defaults(had.clone()).send().map(|_| ()),
         body,
     )

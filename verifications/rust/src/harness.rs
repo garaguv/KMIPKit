@@ -388,7 +388,14 @@ impl fmt::Display for Outcome {
                 step,
                 reason,
                 message,
-            } => write!(f, "server refuses {step}: {reason}: {message}"),
+            } => {
+                write!(f, "server refuses {step}: {reason}: {message}")?;
+                // The one reason that says whose it is (KMIP 2.1, 11.48.2).
+                if reason == "Constraint Violation" {
+                    f.write_str(" (a constraint set in the server, and not a fault of it)")?;
+                }
+                Ok(())
+            }
             Outcome::Library { step, error } => write!(f, "library error at {step}: {error}"),
             Outcome::Wrong(what) => write!(f, "wrong result: {what}"),
             Outcome::NotInVersion(what) => write!(f, "not in this version: {what}"),
@@ -766,6 +773,7 @@ impl Session {
             return;
         }
         self.notes.clear();
+        let left = self.left_behind.len();
         let mut outcome = match body(self) {
             Ok(()) => Outcome::Pass,
             Err(Fail(outcome)) => outcome,
@@ -773,7 +781,9 @@ impl Session {
         self.reach_as_the_run();
         // What the standard does not have in this version, no option adds; nor
         // what the server lacks.
-        if !outcome.is_pass() && outcome.counts() {
+        // Nor what was left other than it was: a second time would take it for
+        // what there was.
+        if !outcome.is_pass() && outcome.counts() && self.left_behind.len() == left {
             self.clean_up();
             self.notes.clear();
             self.way = Way::Flexible;
@@ -1147,5 +1157,26 @@ mod tests {
         assert_eq!(classify("Get", lost, false).kind(), "transport error");
         let status = Error::Transport(transport::Error::Http("404".into()));
         assert_eq!(classify("Get", status, false).kind(), "transport error");
+    }
+
+    #[test]
+    fn a_refusal_for_a_constraint_says_whose_it_is() {
+        let refused = |reason: &str| {
+            let outcome = Outcome::Refused {
+                step: "Create".into(),
+                reason: reason.into(),
+                message: "no".into(),
+            };
+            outcome.to_string()
+        };
+        let violation = reason_name(Some(ResultReason::ConstraintViolation.into()));
+        assert!(
+            refused(&violation)
+                .ends_with("(a constraint set in the server, and not a fault of it)")
+        );
+        assert_eq!(
+            refused("Invalid Field"),
+            "server refuses Create: Invalid Field: no"
+        );
     }
 }

@@ -9,8 +9,22 @@ types, algorithms and attributes it really has, in which KMIP versions and
 encodings, and where it departs from the standard. A report looks like
 [the one of Cosmian KMS 5.30.0](../docs/interop/cosmian-kms-5.30.0.md).
 
-**Run it against a test server.** The checks create, revoke and destroy
-objects, and try operations such as *Archive* and *Re-key*.
+> [!WARNING]
+> Run it against a test server, never against the one with your keys. It creates,
+> revokes and destroys objects.
+>
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
+> - The program of a language that does not know `--list-suites` yet **leaves the server
+>   with none**, also if it had its own, and may lose its credential with *Re-Provision*. Its
+>   README says so.
 
 | | |
 |---|---|

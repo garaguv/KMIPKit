@@ -144,9 +144,11 @@
 //!
 //! The line `settings <what>` starts a new server each time, like the first,
 //! that has *Set Constraints*, *Get Constraints* and *Set Defaults*. `<what>` is
-//! `some`, if it has constraints and defaults from the start, `none`, or `fails`: as
-//! `some`, but it answers that a change failed after making it, unless it is to
-//! what there was. It is answered with `settings <port>`. `settings-of <port>` is
+//! `some`, if it has constraints and defaults from the start, `constraints` or
+//! `defaults`, if it has only those, or `none`. `fails` is as `some`, but it answers
+//! that a change failed after making it, unless it is to what there was; `refuses`
+//! does not let anybody read them; and `drifts` loses its constraints once they were
+//! read, as if somebody else took them away. It is answered with `settings <port>`. `settings-of <port>` is
 //! answered with `settings-of <changes> kept`, or `changed`: how many times
 //! they were changed, and whether they are now those of the start. It is what
 //! `verifications/check-settings.sh` runs every verification program against.
@@ -376,10 +378,14 @@ fn main() {
             Some(("settings", what)) => {
                 let mut settings = match what {
                     "none" => fake::Settings::default(),
-                    "some" | "fails" => fake::Settings::some(),
-                    _ => panic!("settings none, some or fails, not {what}"),
+                    "constraints" => fake::Settings::some().without(Operation::SetDefaults),
+                    "defaults" => fake::Settings::some().without(Operation::SetConstraints),
+                    "some" | "fails" | "refuses" | "drifts" => fake::Settings::some(),
+                    _ => panic!("not something settings can be: {what}"),
                 };
                 settings.fails = what == "fails";
+                settings.refuses = what == "refuses";
+                settings.drifts = what == "drifts";
                 let server = servers::serve(&certificates, 0);
                 server.state.lock().unwrap().settings = Some(settings);
                 let answer = format!("settings {}", server.port);

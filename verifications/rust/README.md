@@ -42,8 +42,19 @@ KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=verify.log \
     cargo run -p kmipkit-verify -- --host kms.example.com ...
 ```
 
-**Run it against a test server**: it creates, revokes and destroys
-objects.
+> [!WARNING]
+> Run it against a test server, never against the one with your keys. It creates,
+> revokes and destroys objects.
+>
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ## With a profile
 

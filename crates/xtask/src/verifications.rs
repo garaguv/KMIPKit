@@ -158,6 +158,38 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
+/// The pages that explain a run, besides the README of each program.
+const PAGES: [&str; 4] = [
+    "verifications/README.md",
+    "docs/interop.md",
+    "docs/adding-a-server.md",
+    "docs/verifying-your-server.md",
+];
+
+/// The pages that explain a run without the warning of what the constraints
+/// and the defaults of a server do to it, and it to them: always there.
+pub fn without_warning(root: &Path) -> Result<Vec<String>, String> {
+    let readmes = LANGUAGES.map(|(folder, _)| format!("{folder}/README.md"));
+    let mut found = Vec::new();
+    for page in PAGES.map(String::from).iter().chain(&readmes) {
+        let text = fs::read_to_string(root.join(page)).map_err(|e| format!("{page}: {e}"))?;
+        if !warns(&text) {
+            found.push(format!(
+                "{page}: no `> [!WARNING]` block that speaks of constraints and defaults"
+            ));
+        }
+    }
+    Ok(found)
+}
+
+fn warns(text: &str) -> bool {
+    text.split("> [!WARNING]\n").skip(1).any(|rest| {
+        let block: Vec<&str> = rest.lines().take_while(|l| l.starts_with('>')).collect();
+        let block = block.join("\n").to_lowercase();
+        block.contains("constraints") && block.contains("defaults")
+    })
+}
+
 /// What `other` has that `reference` does not, and the other way round.
 fn compare(reference: &[Table], other: &[Table]) -> Vec<String> {
     let mut found = Vec::new();
@@ -476,6 +508,16 @@ mod tests {
         );
         let lone = "OPERATION_ROWS = (\"a\",)\n";
         assert!(tables(&tokens(lone, true).unwrap()).is_err());
+    }
+
+    #[test]
+    fn a_page_warns_only_in_a_block() {
+        let block = "> [!WARNING]\n> Its Constraints\n>\n> - and defaults.\n";
+        assert!(warns(block));
+        assert!(!warns(
+            "> [!WARNING]\n> Its constraints.\n\nAnd defaults.\n"
+        ));
+        assert!(!warns("Its constraints and defaults.\n"));
     }
 
     #[test]

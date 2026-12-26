@@ -12,6 +12,7 @@ use crate::catalogue::{self, SUITES, Suite, TABLES};
 use crate::claims::{Claim, Claims};
 use crate::harness::{Area, Config, Outcome, Record, Transport};
 use crate::options;
+use crate::settings::Told;
 
 /// What the server said about itself, for the header.
 #[derive(Debug, Default)]
@@ -30,6 +31,10 @@ pub struct Run<'a> {
     pub server: &'a Server,
     /// Objects the suite could not destroy.
     pub left_behind: &'a [String],
+    /// What was found of the constraints and the defaults of the server.
+    pub settings: &'a Told,
+    /// Whether a failure may be of them.
+    pub doubt: bool,
     /// What the server's documentation says, if `--claims` gave it.
     pub claims: Option<&'a Claims>,
     /// The product `--vendor` named.
@@ -348,6 +353,10 @@ fn grouped(list: &[&Record], all: &[Config]) -> Vec<(String, String)> {
         .collect()
 }
 
+/// What goes next to the result of a suite with failures, if the server has
+/// constraints or defaults of its own, or nobody knows.
+pub const MAY_BE_THEIRS: &str = " (see the WARNING: a failure may be of the server's settings)";
+
 /// What a suite came to: never added to that of another.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Tally {
@@ -437,6 +446,14 @@ pub fn render(run: &Run<'_>) -> String {
         now()
     )
     .unwrap();
+    if !run.settings.warnings.is_empty() {
+        let warnings = run.settings.warnings.iter().map(|text| cell(text));
+        let warnings: Vec<String> = warnings.collect();
+        writeln!(w, "> [!WARNING]\n> {}\n", warnings.join("\n>\n> ")).unwrap();
+    }
+    for note in &run.settings.notes {
+        writeln!(w, "{}\n", cell(note)).unwrap();
+    }
     writeln!(w, "| | |\n|---|---|").unwrap();
     writeln!(
         w,
@@ -560,10 +577,15 @@ pub fn render(run: &Run<'_>) -> String {
         let tally = Tally::of(records, suite, None);
         writeln!(
             w,
-            "| `{}` | {} of {} | {} | {} | {} | {} |",
+            "| `{}` | {} of {}{} | {} | {} | {} | {} |",
             suite.key,
             tally.pass,
             tally.tried(),
+            if run.doubt && tally.fail > 0 {
+                MAY_BE_THEIRS
+            } else {
+                ""
+            },
             tally.pass - tally.flexible,
             tally.flexible,
             tally.fail,
@@ -982,6 +1004,8 @@ mod tests {
             configs: &configs,
             server: &server,
             left_behind: &[],
+            settings: &Told::default(),
+            doubt: false,
             claims,
             vendor: None,
             profile: None,

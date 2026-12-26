@@ -1704,6 +1704,13 @@ impl FakeServer {
     fn settings(&mut self, operation: Operation, fields: &[Ttlv]) -> Result<Vec<Ttlv>, Failure> {
         let settings = self.settings.as_mut().expect("asked before");
         match operation {
+            Operation::GetConstraints if settings.refuses => {
+                let why = "the constraints are not for you";
+                return Err((ResultReason::PermissionDenied, why.into()));
+            }
+            Operation::GetConstraints if settings.drifts => {
+                return Ok(std::mem::take(&mut settings.constraints));
+            }
             Operation::GetConstraints => return Ok(settings.constraints.clone()),
             Operation::SetConstraints => settings.constraints = fields.to_vec(),
             _ => settings.defaults = fields.to_vec(),
@@ -1781,6 +1788,10 @@ impl FakeServer {
         if let Some(settings) = &self.settings
             && asked(QueryFunction::QueryDefaultsInformation)
         {
+            if settings.refuses {
+                let why = "the defaults are not for you";
+                return Err((ResultReason::PermissionDenied, why.into()));
+            }
             payload.extend(settings.defaults.iter().cloned());
         }
         Ok(payload)
@@ -1823,19 +1834,27 @@ pub struct Settings {
     /// Whether it says that a change failed, and has made it, unless it is to
     /// what there was at the start: a client whose work ends halfway.
     pub fails: bool,
+    /// Whether it does not let a client read them.
+    pub refuses: bool,
+    /// Whether they are taken away as soon as they are read: what somebody else
+    /// does during a run.
+    pub drifts: bool,
 }
 
 impl Settings {
-    /// Some of each: symmetric keys only, and of 192 bits if nothing is said.
+    /// Some of each: symmetric keys only, and of 192 bits if nothing is said,
+    /// with an attribute whose value nobody has to show.
     pub fn some() -> Settings {
         let symmetric = Ttlv::new(
             Tag::ObjectType,
-            Value::Enumeration(ObjectType::SymmetricKey as u32),
+            Value::Enumeration(spec::Enumeration::value(ObjectType::SymmetricKey)),
         );
         let types = Ttlv::structure(Tag::ObjectTypes, vec![symmetric.clone()]);
         let constraint = Ttlv::structure(Tag::Constraint, vec![types]);
         let length = Ttlv::new(Tag::CryptographicLength, Value::Integer(192));
-        let attributes = Ttlv::structure(Tag::Attributes, vec![length]);
+        let contact = Value::TextString("hunter2".into());
+        let contact = Ttlv::new(Tag::ContactInformation, contact);
+        let attributes = Ttlv::structure(Tag::Attributes, vec![length, contact]);
         let defaults = Ttlv::structure(Tag::ObjectDefaults, vec![symmetric, attributes]);
         let constraints = vec![Ttlv::structure(Tag::Constraints, vec![constraint])];
         let defaults = vec![Ttlv::structure(Tag::DefaultsInformation, vec![defaults])];
@@ -1845,6 +1864,16 @@ impl Settings {
             defaults,
             ..Settings::default()
         }
+    }
+
+    /// With no constraints, or no defaults, from the start.
+    pub fn without(mut self, operation: Operation) -> Settings {
+        match operation {
+            Operation::SetConstraints => self.constraints.clear(),
+            _ => self.defaults.clear(),
+        }
+        self.first = [self.constraints.clone(), self.defaults.clone()];
+        self
     }
 
     /// Whether they are those of the start.
