@@ -1,0 +1,383 @@
+# The common tests: what the library does by itself, the same in every
+# language. Each language has one test for each case here, whose name is
+# "common" and the name of the case, written as its functions are
+# (docs/testing.md#the-common-tests). `cargo xtask check` fails if one is
+# missing, is there twice, is skipped, or is in no case.
+#
+# case <name>
+#   row <text>      The row of docs/languages.md it holds: how its first cell
+#                   starts. As many as it holds.
+#   server <which>  none: it needs none. any: it runs against any KMIP server,
+#                   the one of KMIP_HOST and the variables of the examples, or
+#                   the test server without them. test: only against the test
+#                   server, which cuts, delays or answers what no KMS does.
+#   except <languages> <note>   The languages that cannot have it, and the note
+#                   of docs/languages.md that says why.
+#   do <text>       What the test does.
+#   then <text>     What has to happen.
+#   file <path>     The file its data are in, if it is not this one.
+#   data <fields>   One input and what comes out of it. Every language reads
+#                   them from here. Bytes and texts are in hexadecimal; - is empty.
+
+# Items, structures and requests.
+
+case item_written_and_read
+row An item whose text has a zero character
+row A number KMIP does not define
+server none
+do Makes an item of the tag Comment, of the type and the value of each line, and writes it in TTLV; reads those bytes, and writes what was read. The values of `big` are its bytes; `date` is in seconds and `date-micros` in microseconds since 1970.
+then The bytes are those of the line, both times, and the value that was read is the one of the line.
+data integer 0 4200fd02000000040000000000000000
+data integer -1 4200fd0200000004ffffffff00000000
+data integer 2147483647 4200fd02000000047fffffff00000000
+data integer -2147483648 4200fd02000000048000000000000000
+data long 0 4200fd03000000080000000000000000
+data long -1 4200fd0300000008ffffffffffffffff
+data long 9223372036854775807 4200fd03000000087fffffffffffffff
+data long -9223372036854775808 4200fd03000000088000000000000000
+data big 0000000000000000 4200fd04000000080000000000000000
+data big ffffffffffffffff 4200fd0400000008ffffffffffffffff
+data big 00000000000000010000000000000000 4200fd040000001000000000000000010000000000000000
+data big 80000000000000000000000000000000 4200fd040000001080000000000000000000000000000000
+data enumeration 1 4200fd05000000040000000100000000
+data enumeration 4294967295 4200fd0500000004ffffffff00000000
+data boolean true 4200fd06000000080000000000000001
+data boolean false 4200fd06000000080000000000000000
+data text - 4200fd0700000000
+data text 61 4200fd07000000016100000000000000
+data text 3132333435363738 4200fd07000000083132333435363738
+data text 610062 4200fd07000000036100620000000000
+data text 00 4200fd07000000010000000000000000
+data text c3b1 4200fd0700000002c3b1000000000000
+data text f0909191 4200fd0700000004f090919100000000
+data text 610a62 4200fd0700000003610a620000000000
+data bytes - 4200fd0800000000
+data bytes 00 4200fd08000000010000000000000000
+data bytes ff00fe 4200fd0800000003ff00fe0000000000
+data bytes 0001020304050607 4200fd08000000080001020304050607
+data date 0 4200fd09000000080000000000000000
+data date -1 4200fd0900000008ffffffffffffffff
+data date 4294967296 4200fd09000000080000000100000000
+data date 253402300799 4200fd09000000080000003afff4417f
+data interval 0 4200fd0a000000040000000000000000
+data interval 4294967295 4200fd0a00000004ffffffff00000000
+data date-micros 0 4200fd0b000000080000000000000000
+data date-micros -1 4200fd0b00000008ffffffffffffffff
+data date-micros 1700000000123456 4200fd0b0000000800060a2418202240
+data identifier 612d6b6579 4200fd0c00000005612d6b6579000000
+data identifier 610062 4200fd0c000000036100620000000000
+data reference 612d6b6579 4200fd0d00000005612d6b6579000000
+data reference 610062 4200fd0d000000036100620000000000
+data name-reference 612d6b6579 4200fd0e00000005612d6b6579000000
+data name-reference 610062 4200fd0e000000036100620000000000
+
+case item_read_within_limits
+row An item read from TTLV, JSON or XML within limits
+row The same with no limit given
+server none
+do Reads the item of each line with its two limits: the most bytes, and the deepest nesting.
+then It is read where the line says `read`. Elsewhere it is an error, whose text has the words of the line, with _ for a space.
+data 4200fd01000000104200fd07000000016100000000000000 24 2 read
+data 4200fd01000000104200fd07000000016100000000000000 23 2 size_limit
+data 4200fd01000000104200fd07000000016100000000000000 24 1 nested_too_deeply
+data 4200fd01000000104200fd07000000016100000000000000 0 0 read
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 3 read
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 2 nested_too_deeply
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 31 0 size_limit
+
+case item_text_that_is_no_text
+row Any object or structure, as items
+server none
+except rust 41
+do Makes an item, and an identifier of a request, of a text that cannot be written in UTF-8: a byte ff, or a surrogate alone where a text is made of UTF-16.
+then Each is refused, at the latest when it is written. Another text is never written in its place.
+
+case structure_missing_or_unexpected
+row Whether a field of a structure is missing or not expected
+server none
+do Reads the item of each line as a Name.
+then It is an error whose values are the tag of the line, and `missing` or `unexpected` as the line says, and not the other.
+data 420053010000001042005405000000040000000100000000 420055 missing
+data 420053010000001042005507000000016100000000000000 420054 missing
+data 420053010000003042005507000000016100000000000000420054050000000400000001000000004200fd07000000016200000000000000 4200fd unexpected
+
+case request_with_an_empty_identifier
+row An identifier that is an empty text is sent
+server none
+do Sends, over a transport of the program, a batch of KMIP 2.1 with a Destroy whose identifier is an empty text, and another made without an identifier, written field by field.
+then In the message that was sent, the first has a Unique Identifier that is an empty text, and the second has none.
+
+case request_with_a_zero_in_a_text
+row An item whose text has a zero character
+server none
+do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`.
+then Nothing is sent, and it is an error of the program; or, where a text holds a zero, the whole text is sent. The object `a` is never named.
+
+case secrets_are_not_shown
+row Checking and showing a request without sending it
+server none
+do Shows (`preview`) a Register of a Secret Data whose bytes are `hunter2`, with a connection whose password is `hunter2`; and prints what the language prints by itself of the options, of the credential and of the request.
+then None of the texts has `hunter2`, nor its bytes in hexadecimal, nor in Base64.
+
+# Functions of the program.
+
+case hook_refuses
+row A hook that sees, fills or refuses each request
+server any
+do Makes a key; sets a hook that refuses every Destroy with the words `not on a friday`; destroys the key; takes the hook away; destroys the key again.
+then The first Destroy is an error of the kind Refused, with those words, which says that nothing was sent. The second one destroys the key.
+
+case hook_that_throws
+row A hook that sees, fills or refuses each request
+server none
+except c 42
+do Sends a request over a transport of the program that counts what it is given, with a hook that throws.
+then The request fails, and nothing was sent.
+
+case trace_that_throws
+row A log, and an event for each call and each wait
+server none
+except c 42
+do Sends a request over a transport of the program, with a trace that throws.
+then The request has its answer: the call goes on.
+
+case transport_that_throws
+row A transport of the program's own
+server none
+except c 42
+do Sends a request over a transport of the program that throws, or fails, with the words `the tunnel is gone`.
+then The request fails with the kind Connection, and the words are in its error or in the cause of it.
+
+case nobody_listens
+row The kind of error, whose it is
+server none
+do Connects to port 1 of 127.0.0.1, where nobody listens.
+then It is an error of the kind Connection that says that nothing was sent.
+
+case error_of_the_server
+row The kind of error, whose it is
+row Every detail as a field
+server any
+do Asks for an object that is not there (Get).
+then It is an error of the kind Server, with the status Operation Failed, and the reason and the message that the server gave. It does not say that nothing was sent.
+
+# Batches.
+
+case batch_each_request_has_its_answer
+row Several requests in one message
+server any
+do Sends in one batch, told to continue on an error: a Create of an AES key of 256 bits, a Get of an object that is not there, and a Create of an AES key of 128 bits.
+then The two keys are other, and the lengths that the server says of each are 256 and 128, in this order. The one between them is an error of the kind Server.
+
+case batch_answer_that_cannot_be_read
+row The payload of an answer of a batch that could not be read
+server none
+do Sends in one batch a Query of the operations and a Discover Versions, over a transport of the program that writes each Operation of the answer of Query as an Integer.
+then The answer of Query is an error of the kind InvalidResponse, and its payload is given, with an Operation in it. That of Discover Versions is read.
+
+case batch_with_the_request_as_it_was_added
+row A batch has its requests as they were when they were added
+server none
+except go 29
+do Adds a Destroy of `first` to a batch, changes the identifier of that request to `second`, adds it again, and sends the batch over a transport of the program.
+then The message has a Destroy of `first` and one of `second`, in this order.
+
+case batch_with_the_receipt_of_another
+row A receipt of another batch is refused
+server none
+except c,go 28
+do Sends two batches of one request over a transport of the program, and asks the results of the second for the answer of the receipt of the first.
+then It is an error.
+
+case batch_is_sent_once
+row A batch that was sent cannot be sent again by mistake
+server none
+except python,go,node 30
+do Sends a batch over a transport of the program that counts, and sends the same batch again.
+then The second time is an error, or cannot be written in the language, and nothing more was sent.
+
+case batch_that_is_empty
+row Several requests in one message
+server none
+do Sends a batch without requests over a transport of the program that counts.
+then It is an error, and nothing was sent.
+
+# Pools.
+
+case pool_of_size_zero
+row A pool of size zero is refused
+server none
+except rust 38
+do Makes a pool of size zero, and an asynchronous one.
+then Each is an error when it is made.
+
+case pool_checks_without_a_connection
+row The same with a pool for threads, without a connection
+server none
+except go 37
+do Makes a pool for port 1 of 127.0.0.1, where nobody listens, with KMIP 2.1; checks a Get of `a-key` with it (`validate`), and shows it (`preview`).
+then Both work, the text has `a-key`, and the pool has no connection in use and none idle.
+
+case pool_shared_by_threads
+row A pool of connections
+server any
+do With a pool of 2 connections, 8 threads each make an AES key, ask for it and destroy it, 3 times.
+then Every key asked for is the one of its thread, 24 other keys in all; then no connection is in use, and at most 2 are idle.
+
+case pool_closed_with_a_client_lent
+row Closing a pool closes the clients it lent
+server any
+except rust,c,go 39
+do Takes a client of a pool, and closes the pool.
+then The client is closed: a request with it is the error of what is closed. So is taking another one.
+
+case async_pool_with_many_at_once
+row An asynchronous pool
+row One call for each operation, with the client and with the asynchronous pool
+server any
+do With an asynchronous pool of 2 connections, starts 8 Creates of an AES key at once and waits for them; does the same with a Get of each, and with a Destroy of each.
+then There are 8 other keys, each Get gives the key it asked for, and then no connection is in use and at most 2 are idle.
+
+case async_pool_after_a_cancel
+row Cancelling a request that is under way
+row A cancelled call told from one that ran out of time
+server any
+do With an asynchronous pool of 1 connection, starts 6 Discover Versions, cancels 3 of them, one yes and one no, and waits for all. Then sends another.
+then Each that was cancelled ended as the language ends what is cancelled, and never as out of time, or has its answer if that came first. The others and the last one have their answers. Then no connection is in use.
+
+case async_pool_says_its_version
+row The version an asynchronous pool speaks
+server none
+do Makes an asynchronous pool of KMIP 2.0 over a transport of the program.
+then It says 2.0, and the transport was asked nothing.
+
+case closed_says_so
+row The kind of error, whose it is
+server any
+except rust,c 43
+do Closes, twice each, a client, a pool, an asynchronous pool and an envelope, and uses each of them once more.
+then Closing again does nothing. Each use is the error the language has for what is closed.
+
+# Envelope encryption, and what is made with it.
+
+case envelope_vectors
+row Envelope encryption
+server none
+file docs/envelope/vectors/vectors.txt
+do Reads what each file says of itself (`info`).
+then It is what its line says, and each invalid one is an error of the kind Integrity.
+
+case envelope_streams_in_pieces
+row Envelope encryption
+server any
+do For each line, the size of the segment, that of the data, the most bytes each read gives, and the context: seals a stream of the bytes 0, 1, 2... 255, 0... and opens the stream that comes out, read in the same pieces.
+then What is opened is what was sealed, and `info` says the sizes of the line. With the context and one byte more, it is an error of the kind Integrity.
+data 16 0 1 -
+data 16 1 1 00
+data 16 15 1 -
+data 16 16 5 ff00fe
+data 16 17 16 -
+data 16 32 17 c3b1
+data 16 100 7 610062
+data 65536 65535 4096 -
+data 65536 65536 1000 -
+data 65536 65537 65537 -
+data 65536 200000 999 7461626c653d75736572733b636f6c756d6e3d6962616e
+
+case envelope_written_in_parts
+row Envelope encryption
+server any
+except c,java,csharp,node 44
+do Seals 100000 bytes, and opens them, to a writer that takes at most 1000 bytes of what it is given each time, and says how many as the language has it.
+then Everything arrives, in its order; or the call is an error. It never ends well with less.
+
+case envelope_writer_that_fails
+row Envelope encryption
+server any
+do Seals 100000 bytes to a writer that takes 1000 bytes and then fails with the words `the disk is full`.
+then It is an error, with those words in it or in its cause.
+
+case envelope_reader_that_fails
+row Envelope encryption
+server any
+do Seals a stream that gives 1000 bytes and then fails with the words `the line was cut`.
+then It is an error, with those words in it or in its cause: what was read is not taken for the whole.
+
+case envelope_of_a_large_file
+row Envelope encryption
+server any
+do Seals a file of 5 MiB and 1 byte into another, and opens it into a third one; opens it with another context into a fourth one.
+then The third file is the first one. The last is an error of the kind Integrity, and leaves no file.
+
+case envelope_same_file_twice
+row Envelope encryption
+server any
+do Seals a file with one key; with an envelope of a second key that accepts the first one, changes the key of a list with that file twice and a file that is no sealed data twice.
+then The report says 1 changed, 0 that already had the key, and 1 failure.
+
+case envelope_cleared_from_a_stream
+row Envelope encryption
+server any
+do Seals to a writer that forgets the data keys of the same envelope (`clear_data_keys`) each time it is called.
+then It works, and what it wrote opens.
+
+case envelope_time_under_a_millisecond
+row Envelope encryption
+server any
+except rust,c,cpp,node 45
+do Seals 200 messages with an envelope told to reuse a data key for 200 messages and a microsecond.
+then It asks the server to encrypt less than 200 data keys: a short time is not none.
+
+case envelope_time_that_is_negative
+row Envelope encryption
+server none
+except rust,c 45
+do Tells an envelope to reuse a data key, and to keep the opened ones, for minus a second.
+then Each is refused as a wrong argument.
+
+case envelope_limits
+row Its limits as constants
+server none
+do Reads the constants of the envelope and the key of one made for `a-key`.
+then They are those of the lines, and `a-key`.
+data segment_size 65536
+data min_segment_size 16
+data max_segment_size 16777216
+data reuse_bytes 1073741824
+data max_reuse_messages 4294967296
+data max_reuse_bytes 1099511627776
+
+case blind_index_vectors
+row Blind index
+server test
+file docs/blind-index/vectors.txt
+do Opens the key of the file, and asks for the fingerprint of each value.
+then It is the one of the line.
+
+case blind_index_with_a_new_key
+row Blind index
+server any
+do Makes a new key of an index, sealed; opens it twice; asks each for the fingerprint of the bytes 61 00 ff, and one of them for that of 61.
+then The two of the same value are the same, of 64 characters, and the other is another.
+
+case transfer_of_a_key
+row Moving keys from a server to another
+server any
+do Makes an AES key, and moves only that one to another server, in clear, with Register. A KMS that is given is the source and the target.
+then The report is complete and has that object only; the new one has the same bytes.
+
+case probe_scenarios
+row Measuring what a server needs
+server test
+file crates/kmipkit-probe/tests/scenarios/README.md
+do Probes the server of each scenario.
+then The result is the one of the scenario, and the server is left as it was.
+
+# Crypto-agility.
+
+case agility_inventory_as_it_is_now
+row The CSV and the CBOM of an inventory that the program filtered
+server none
+do Makes an inventory of one key whose name is that of the line, and writes its CSV.
+then It has two lines, and the second one has the text of the line.
+data 616e20226f746865722220c3a9 2c22616e2022226f7468657222222022c3a9
