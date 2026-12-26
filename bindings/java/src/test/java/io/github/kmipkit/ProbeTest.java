@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -125,15 +126,14 @@ class ProbeTest {
         return out.toString().replaceAll("kmipkit-probe \\d+\\.\\d+\\.\\d+", "kmipkit-probe X.Y.Z");
     }
 
-    @TestFactory
-    Stream<DynamicTest> everyScenario() throws IOException {
+    @Test
+    void commonProbeScenarios() throws IOException {
         List<Path> scenarios;
         try (Stream<Path> files = Files.list(TESTS.resolve("scenarios"))) {
             scenarios = files.filter(file -> file.toString().endsWith(".txt")).sorted().toList();
         }
         assertTrue(scenarios.size() >= 6, scenarios::toString);
-        return scenarios.stream().map(file ->
-            DynamicTest.dynamicTest(file.getFileName().toString(), () -> scenario(file)));
+        assertAll(scenarios.stream().map(file -> () -> scenario(file)));
     }
 
     private static void scenario(Path file) throws IOException {

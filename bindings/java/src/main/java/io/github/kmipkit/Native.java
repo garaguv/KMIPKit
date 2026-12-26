@@ -6473,9 +6473,11 @@ final class Native {
         FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
 
     /**
-     * The function a stream of the caller is written with: it takes the
+     * The function a stream of the caller is written with: it takes all of the
      * {@code length} bytes of {@code bytes}, lent for the call, and returns 0; any other
      * number is a failure, and the call fails with {@code KMIP_STATUS_CONFIGURATION}.
+     * It cannot say that it took a part: one that writes to a socket or a pipe
+     * goes round until it has written them all.
      */
     static final FunctionDescriptor KMIP_WRITE_FUNCTION =
         FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG);

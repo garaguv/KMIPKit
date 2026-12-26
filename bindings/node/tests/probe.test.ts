@@ -81,40 +81,41 @@ function canonical(result: ProbeResult, state: string): string {
   return out.replace(/kmipkit-probe \d+\.\d+\.\d+/g, 'kmipkit-probe X.Y.Z');
 }
 
-test('there are scenarios', () => assert.ok(SCENARIOS.length > 5));
-
-for (const name of SCENARIOS) {
-  test(`the scenario ${basename(name, '.txt')} gives what its file says`, async () => {
-    const text = readFileSync(join(TESTS, 'scenarios', name), 'utf8');
-    const at = text.indexOf('\nexpect\n');
-    const [first, ...lines] = text.slice(0, at).split('\n');
-    const { options, tls } = await probed(first!.replace(/^server /, ''));
-    Object.assign(options, { run: 'ab12cd34', date: '2026-12-10' });
-    const stop = new AbortController();
-    options.signal = stop.signal;
-    let work = run;
-    for (const each of lines) {
-      const [key, value] = [each.split(' ', 1)[0]!, each.slice(each.indexOf(' ') + 1)];
-      if (key === 'vendor') options.vendor = value;
-      else if (key === 'product') options.product = value;
-      else if (key === 'product-version') options.productVersion = value;
-      else if (key === 'product-vendor') options.productVendor = value;
-      else if (key === 'read-only') options.readOnly = true;
-      else if (key === 'transports') options.transports = value.split(',').map(Number);
-      else if (key === 'cleanup') work = cleanup;
-      else if (key === 'stop') {
-        options.progress = (_, what) => {
-          if (what.startsWith(value)) stop.abort();
-        };
-      } else assert.fail(`not a line of a scenario: ${each}`);
-    }
-    const result = await work(options);
-    const state = await server.say(`state ${String(tls)}`, 'state');
-    assert.equal(canonical(result, state), text.slice(at + '\nexpect\n'.length));
-    assert.ok(result.report.startsWith('# '));
-    assert.deepEqual([result.transcript, result.replayMismatch], [null, null]);
-  });
+async function scenario(name: string): Promise<void> {
+  const text = readFileSync(join(TESTS, 'scenarios', name), 'utf8');
+  const at = text.indexOf('\nexpect\n');
+  const [first, ...lines] = text.slice(0, at).split('\n');
+  const { options, tls } = await probed(first!.replace(/^server /, ''));
+  Object.assign(options, { run: 'ab12cd34', date: '2026-12-10' });
+  const stop = new AbortController();
+  options.signal = stop.signal;
+  let work = run;
+  for (const each of lines) {
+    const [key, value] = [each.split(' ', 1)[0]!, each.slice(each.indexOf(' ') + 1)];
+    if (key === 'vendor') options.vendor = value;
+    else if (key === 'product') options.product = value;
+    else if (key === 'product-version') options.productVersion = value;
+    else if (key === 'product-vendor') options.productVendor = value;
+    else if (key === 'read-only') options.readOnly = true;
+    else if (key === 'transports') options.transports = value.split(',').map(Number);
+    else if (key === 'cleanup') work = cleanup;
+    else if (key === 'stop') {
+      options.progress = (_, what) => {
+        if (what.startsWith(value)) stop.abort();
+      };
+    } else assert.fail(`not a line of a scenario: ${each}`);
+  }
+  const result = await work(options);
+  const state = await server.say(`state ${String(tls)}`, 'state');
+  assert.equal(canonical(result, state), text.slice(at + '\nexpect\n'.length));
+  assert.ok(result.report.startsWith('# '));
+  assert.deepEqual([result.transcript, result.replayMismatch], [null, null]);
 }
+
+test('common_probe_scenarios', async (t) => {
+  assert.ok(SCENARIOS.length > 5);
+  for (const name of SCENARIOS) await t.test(basename(name, '.txt'), () => scenario(name));
+});
 
 test('a run says what it asks, and its profile is one', async () => {
   const { options } = await probed('cosmian');

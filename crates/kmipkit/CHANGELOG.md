@@ -28,6 +28,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A trace function that panics does not end the call: the panic is logged at
+  `error`, and the call gives its answer. The answer was lost before, and with it the
+  identifier of a key that the server had just made
+  ([docs/rust/diagnostics.md](../../docs/rust/diagnostics.md)).
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
 - A header whose KMS key identifier has a zero byte is not sealed data
@@ -113,6 +117,13 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `TlsDetails::new`: a transport of the program can say what TLS agreed on
   (`Transport::tls_details`), with the fields it knows set after.
+
+### Changed
+
+- A request hook that panics refuses the request, with `Error::Refused`, as one that throws
+  does in the other languages: the panic went through the call before. In a task of
+  crypto-agility it lost what the task had done, such as the identifier of a new key
+  ([docs/request-hook.md](../../docs/request-hook.md)).
 
 ## [1.3.0] - 2026-12-24
 

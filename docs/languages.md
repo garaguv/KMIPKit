@@ -130,7 +130,7 @@ language have a type as objects.
 | A number KMIP does not define, sent and read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any attribute, of KMIP or of a vendor, by its tag | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A method of its own for each attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Any object or structure, as items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Any object or structure, as items [(41)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: *Opaque Object* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -209,9 +209,9 @@ language have a type as objects.
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A cancelled call told from one that ran out of time [(11)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A hook that sees, fills or refuses each request [(42)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether OpenSSL's [FIPS module is in use](fips.md#asking-the-library), and which | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A log, and an event for each call and each wait [(42)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An adapter for OpenTelemetry | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The connections of a pool in it, and the reports of one pool stopped | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its span for a call of a client, under the span of the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -221,7 +221,7 @@ language have a type as objects.
 
 | Helpers | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Envelope encryption: values, files, streams, changing the key, data keys reused and kept | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Envelope encryption: values, files, streams, changing the key, data keys reused and kept [(45)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its limits as constants, and the key it seals with | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Envelope encryption with nonces made inside the cryptographic module (`suite` 2, from 1.5.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Blind index | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -243,7 +243,7 @@ language have a type as objects.
 | Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading them from a KMS over any connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Refusing or reporting what the policy does not allow; tagging what is made | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Refusing or reporting what the policy does not allow; tagging what is made [(42)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The CSV and the CBOM of an inventory that the program filtered or changed [(16)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -272,6 +272,56 @@ What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 [secrets of a configuration](config-secrets.md).
 
+## The tests of each row
+
+<!-- Written by `cargo xtask common-tests` from tests/common/cases.txt. -->
+
+The [common tests](testing.md#the-common-tests) are the same in the eight languages, under the same name.
+These hold these rows; what the others say, each language tests in its own way.
+
+- One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`.
+- Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`.
+- The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
+- A receipt of another batch is refused: `batch_with_the_receipt_of_another`.
+- A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`.
+- A batch that was sent cannot be sent again by mistake: `batch_is_sent_once`.
+- An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
+- An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.
+- The same with no limit given: `item_read_within_limits`.
+- An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
+- Checking and showing a request without sending it: `secrets_are_not_shown`.
+- The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
+- A number KMIP does not define: `item_written_and_read`.
+- Any object or structure, as items: `item_text_that_is_no_text`.
+- A pool of connections: `pool_shared_by_threads`.
+- An asynchronous pool: `async_pool_with_many_at_once`.
+- The version an asynchronous pool speaks: `async_pool_says_its_version`.
+- A pool of size zero is refused: `pool_of_size_zero`.
+- Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
+- Cancelling a request that is under way: `async_pool_after_a_cancel`.
+- A transport of the program's own: `transport_that_throws`.
+- Measuring what a server needs: `probe_scenarios`.
+- The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
+- Every detail as a field: `error_of_the_server`.
+- Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
+- A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
+- A hook that sees, fills or refuses each request: `hook_refuses`, `hook_that_throws`.
+- A log, and an event for each call and each wait: `trace_that_throws`.
+- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`.
+- Its limits as constants: `envelope_limits`.
+- Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`.
+- Signing JWT and JWS: `jwt_vectors`.
+- Moving keys from a server to another: `transfer_of_a_key`.
+- Policies in YAML: `agility_name_with_a_zero`.
+- Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
+- Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
+- The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
+- A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.
+- The key to verify, decrypt or renew with: `agility_reference_stays_one`.
+- Its status, field by field: `agility_status_that_needs_a_person`.
+- A time, a number or a size of zero is the default: `agility_page_of_size_zero`.
+- What is inside a recipe: `agility_interval_of_a_recipe`.
+
 ## Notes
 
 - **(1)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which made a batch up to 17 % slower.
@@ -293,8 +343,11 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 - **(17)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
 - **(18)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
 - **(19)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
+- **(41)** A text that is not Unicode is refused in every language, and never changed for another. In Rust it cannot be made: a `String` is always UTF-8.
+- **(42)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call.
 - **(43)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C there is nothing to say it, but for the pool: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program.
 - **(44)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract.
+- **(45)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds; in the others one under a millisecond is rounded up, and never down to zero, which is off.
 
 ## How it is known
 
@@ -309,6 +362,8 @@ documentation. What changed after was checked in the pull request that changed i
   sent through the C library, which the seven languages share, to a transport
   that kept the bytes. Each had the number of its operation. The other
   languages were not run for this.
+- **The behaviour of the rows [above](#the-tests-of-each-row)**: tests of the same
+  name in the eight languages ([the common tests](testing.md#the-common-tests)).
 - **The rest**: each row was looked for by name in the public source of each
   language, and what was not found was read by hand.
 - **The tasks of crypto-agility over the asynchronous pool, in Node.js**: on

@@ -77,6 +77,13 @@ export function long(value: unknown, type: 'int64_t' | 'uint64_t', what: string)
   return inRange(value, type, what);
 }
 
+/** `value`, a time in milliseconds, as an integer of C of 64 bits. A fraction goes away from zero: a
+ * short time is not none, and a negative one goes on being so. */
+export function milliseconds(value: unknown, type: 'int64_t' | 'uint64_t', what: string): bigint {
+  const given = typeof value === 'number' && Number.isFinite(value);
+  return inRange(given ? Math.sign(value) * Math.ceil(Math.abs(value)) : value, type, what);
+}
+
 /** `value` as a `bool` of C: only `true` or `false`. */
 export function flag(value: unknown, what: string): boolean {
   if (typeof value !== 'boolean') {

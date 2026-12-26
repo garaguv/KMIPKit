@@ -28,7 +28,7 @@ import {
   flag,
   kindOf,
   list,
-  long,
+  milliseconds,
   number,
   present,
   snake,
@@ -324,8 +324,9 @@ export function scalarsToC(
     each([name], (field, value, what) => {
       c.set(
         field,
+        // Those of 64 bits are times.
         type === 'int64_t' || type === 'uint64_t'
-          ? long(value, type, what)
+          ? milliseconds(value, type, what)
           : number(value, type as 'uint32_t', what),
       );
     });

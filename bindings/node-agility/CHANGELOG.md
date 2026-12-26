@@ -85,6 +85,11 @@ follow [Semantic Versioning](https://semver.org/) as
 - A central server ends with the worker (`node:worker_threads`) that started it, if it did not
   close it: it went on listening, with nobody to stop it, until the end of the process.
 
+### Changed
+
+- A time in milliseconds may have a fraction, which is rounded up: 0.9 is 1 ms. It was an
+  error before.
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

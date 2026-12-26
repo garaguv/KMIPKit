@@ -225,7 +225,7 @@ void a_moved_policy_asks_nothing() {
 }
 
 /// Two recipes whose names C would cut into one.
-void a_name_has_no_zero_character() {
+void common_agility_name_with_a_zero() {
     const auto refused = fails(Status::InvalidPolicy, [] {
         (void)Policy::from_yaml("format: 1\nname: \"a\\0b\"\n");
     });
@@ -233,7 +233,7 @@ void a_name_has_no_zero_character() {
 }
 
 /// A server of KMIP 3.0 that names what it finds by reference wants it back so.
-void a_reference_stays_one() {
+void common_agility_reference_stays_one() {
     ClientOptions references = options(another_port("references"), {});
     references.versions = {Version::V3_0};
     auto client = Client::connect(references);
@@ -347,6 +347,6 @@ int main() {
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},
-         {"a_name_has_no_zero_character", a_name_has_no_zero_character},
-         {"a_reference_stays_one", a_reference_stays_one}});
+         {"common_agility_name_with_a_zero", common_agility_name_with_a_zero},
+         {"common_agility_reference_stays_one", common_agility_reference_stays_one}});
 }

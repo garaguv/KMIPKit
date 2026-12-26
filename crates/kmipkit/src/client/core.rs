@@ -1009,8 +1009,7 @@ mod tests {
         assert!(panicked.is_err());
         assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 0);
         // Dropped by the program, the trace is told, once; ended, it is not.
-        let dropped = begun();
-        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(dropped)));
+        drop(begun());
         assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);
         begun().ended();
         assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);

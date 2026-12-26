@@ -377,7 +377,7 @@ test('what names no key is refused', () => {
   assert.throws(() => encryptedOf(answer('k', null)), /has no data/);
 });
 
-test('two versions of the policies do not sign together', async () => {
+test('common_agility_two_policies_do_not_sign_together', async () => {
   // Each version has one of the two recipes, and none says to sign with both: a change between the
   // two keys does not mix them.
   const { guard, client } = await pairs();
