@@ -5164,6 +5164,46 @@ static void test_types(void)
     kmip_key_wrapping_specification_free(&read);
     kmip_key_wrapping_specification_free(&read);
 
+    /* One whose item may have two tags keeps the one it was read with: alone,
+     * and from inside another. The field it is given in decides, not its tag. */
+    const uint32_t tags[] = {KMIP_TAG_ENCRYPTION_KEY_INFORMATION,
+                             KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION};
+    wrapping.mac_signature_key_information = &with;
+    OK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &error));
+    OK(kmip_key_wrapping_specification_from_item(item, &read, &error));
+    const kmip_key_information *both[] = {read.encryption_key_information,
+                                          read.mac_signature_key_information};
+    for (size_t i = 0; i < 2; i++) {
+        kmip_item *one = NULL;
+        OK(kmip_key_information_to_item(both[i], &one, &error));
+        CHECK(kmip_item_tag(one) == tags[i]);
+        kmip_key_information alone = KMIP_KEY_INFORMATION_INIT;
+        OK(kmip_key_information_from_item(one, &alone, &error));
+        kmip_item_free(one);
+        one = NULL;
+        OK(kmip_key_information_to_item(&alone, &one, &error));
+        CHECK(kmip_item_tag(one) == tags[i]);
+        kmip_item_free(one);
+        kmip_key_information_free(&alone);
+    }
+    kmip_item_free(item);
+    item = NULL;
+    wrapping.encryption_key_information = read.mac_signature_key_information;
+    wrapping.mac_signature_key_information = NULL;
+    OK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &error));
+    CHECK(kmip_item_find(item, KMIP_TAG_ENCRYPTION_KEY_INFORMATION) != NULL);
+    CHECK(kmip_item_find(item, KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION) == NULL);
+    kmip_item_free(item);
+    item = NULL;
+    kmip_key_wrapping_specification_free(&read);
+    /* A tag that neither is. */
+    with.tag = KMIP_TAG_KEY_BLOCK;
+    CHECK(kmip_key_information_to_item(&with, &item, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(item == NULL && why != NULL &&
+          strstr(kmip_error_message(why), "tag: is not one its item may have") != NULL);
+    kmip_error_free(why);
+    why = NULL;
+
     /* A value nobody defines yet is its number, there and back. */
     kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
     limits.total = 1000;

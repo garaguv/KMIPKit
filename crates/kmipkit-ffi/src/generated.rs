@@ -8107,6 +8107,7 @@ pub mod types {
         pub recommended_curve: u32,
         pub fips186_variation: u32,
         pub prediction_resistance: *const bool,
+        pub tag: u32,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -8167,6 +8168,10 @@ pub mod types {
             kmipkit::spec::Tag::RandomNumberGenerator,
         ];
         const OWNER: usize = std::mem::offset_of!(kmip_rng_parameters, owner);
+
+        fn tag(&mut self) -> Option<&mut u32> {
+            Some(&mut self.tag)
+        }
     }
 
     /// *Revocation Reason*: why an object was revoked.
@@ -8492,6 +8497,7 @@ pub mod types {
         pub owner: *mut kmip_owner,
         pub unique_identifier: kmip_id,
         pub cryptographic_parameters: *const kmip_cryptographic_parameters,
+        pub tag: u32,
     }
 
     // SAFETY: integers, booleans and pointers: all valid when zero.
@@ -8530,6 +8536,10 @@ pub mod types {
             kmipkit::spec::Tag::MacSignatureKeyInformation,
         ];
         const OWNER: usize = std::mem::offset_of!(kmip_key_information, owner);
+
+        fn tag(&mut self) -> Option<&mut u32> {
+            Some(&mut self.tag)
+        }
     }
 
     /// *Key Wrapping Data*: how a wrapped key value was wrapped.
@@ -8582,8 +8592,12 @@ pub mod types {
             self.wrapping_method = put::enumeration(&rust.wrapping_method, owner, context)?;
             self.encryption_key_information =
                 put::optional_nested(&rust.encryption_key_information, owner, context)?;
-            self.mac_signature_key_information =
-                put::optional_nested(&rust.mac_signature_key_information, owner, context)?;
+            self.mac_signature_key_information = put::optional_nested_as(
+                &rust.mac_signature_key_information,
+                kmipkit::spec::Tag::MacSignatureKeyInformation,
+                owner,
+                context,
+            )?;
             self.mac_signature = put::optional_bytes(&rust.mac_signature, owner, context)?;
             self.iv_counter_nonce = put::optional_bytes(&rust.iv_counter_nonce, owner, context)?;
             self.encoding_option =
@@ -8649,8 +8663,12 @@ pub mod types {
             self.wrapping_method = put::enumeration(&rust.wrapping_method, owner, context)?;
             self.encryption_key_information =
                 put::optional_nested(&rust.encryption_key_information, owner, context)?;
-            self.mac_signature_key_information =
-                put::optional_nested(&rust.mac_signature_key_information, owner, context)?;
+            self.mac_signature_key_information = put::optional_nested_as(
+                &rust.mac_signature_key_information,
+                kmipkit::spec::Tag::MacSignatureKeyInformation,
+                owner,
+                context,
+            )?;
             self.attribute_names = put::whole_texts(&rust.attribute_names, owner, context)?;
             self.encoding_option =
                 put::optional_enumeration(&rust.encoding_option, owner, context)?;

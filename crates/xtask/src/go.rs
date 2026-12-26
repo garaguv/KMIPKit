@@ -303,6 +303,8 @@ impl Names {
             let go = go_camel(&entry.name)?;
             names.tags.insert(go.to_ascii_lowercase(), go);
         }
+        // Of the field that says which tag the item of a structure has.
+        names.enumerations.insert("Tag".into(), "Tag".into());
         for name in spec.enumerations.keys() {
             let go = go_camel(name)?;
             names

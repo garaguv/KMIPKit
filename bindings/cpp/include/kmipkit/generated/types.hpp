@@ -205,6 +205,10 @@ struct RngParameters {
     /// *Prediction Resistance*.
     /// `std::nullopt` if absent.
     std::optional<bool> prediction_resistance{};
+    /// The tag of its item: `RngParameters` if absent, or `RandomNumberGenerator`.
+    /// Inside another structure the field decides it, not this.
+    /// `std::nullopt` if absent.
+    std::optional<spec::Tag> tag{};
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -359,6 +363,10 @@ struct KeyInformation {
     /// *Cryptographic Parameters*.
     /// `std::nullopt` if absent.
     std::optional<CryptographicParameters> cryptographic_parameters{};
+    /// The tag of its item: `EncryptionKeyInformation` if absent, or `MacSignatureKeyInformation`.
+    /// Inside another structure the field decides it, not this.
+    /// `std::nullopt` if absent.
+    std::optional<spec::Tag> tag{};
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.

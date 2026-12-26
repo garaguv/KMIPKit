@@ -20,7 +20,8 @@ public final class RngParameters extends KmipStructure {
         new Field("drbgAlgorithm", Kind.ENUMERATION),
         new Field("recommendedCurve", Kind.ENUMERATION),
         new Field("fips186Variation", Kind.ENUMERATION),
-        new Field("predictionResistance", Kind.OPTIONAL_BOOL));
+        new Field("predictionResistance", Kind.OPTIONAL_BOOL),
+        new Field("tag", Kind.ENUMERATION));
 
     /** With every field unset. */
     public RngParameters() {
@@ -224,6 +225,32 @@ public final class RngParameters extends KmipStructure {
      */
     public RngParameters predictionResistance(Boolean value) {
         set(7, value);
+        return this;
+    }
+
+    /**
+     * The tag of its item: {@code RngParameters} if absent, or {@code RandomNumberGenerator}.
+     * Inside another structure the field decides it, not this.
+     * Values of {@link io.github.kmipkit.spec.Tag}.
+     * 0 if absent.
+     *
+     * @return the value, as set or read
+     */
+    public int tag() {
+        return get(8);
+    }
+
+    /**
+     * The tag of its item: {@code RngParameters} if absent, or {@code RandomNumberGenerator}.
+     * Inside another structure the field decides it, not this.
+     * Values of {@link io.github.kmipkit.spec.Tag}.
+     * 0 if absent.
+     *
+     * @param value the value
+     * @return this object
+     */
+    public RngParameters tag(int value) {
+        set(8, value);
         return this;
     }
 }

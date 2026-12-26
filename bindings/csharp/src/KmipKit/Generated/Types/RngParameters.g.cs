@@ -28,6 +28,7 @@ public sealed class RngParameters : KmipStructure
         public uint RecommendedCurve;
         public uint Fips186Variation;
         public nint PredictionResistance;
+        public uint Tag;
     }
 
     /// <summary>
@@ -84,6 +85,14 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public bool? PredictionResistance { get; set; }
 
+    /// <summary>
+    /// The tag of its item: <c>RngParameters</c> if absent, or <c>RandomNumberGenerator</c>.
+    /// Inside another structure the field decides it, not this.
+    /// Values of <c>KmipKit.Spec.Tag</c>.
+    /// 0 if absent.
+    /// </summary>
+    public uint Tag { get; set; }
+
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field
     /// or has one this class has no place for: the message names it.</exception>
@@ -104,6 +113,7 @@ public sealed class RngParameters : KmipStructure
         native->RecommendedCurve = RecommendedCurve;
         native->Fips186Variation = Fips186Variation;
         native->PredictionResistance = arena.WriteOptionalBool(PredictionResistance);
+        native->Tag = Tag;
     }
 
     private protected override unsafe void ReadFields(nint pointer)
@@ -117,6 +127,7 @@ public sealed class RngParameters : KmipStructure
         RecommendedCurve = native->RecommendedCurve;
         Fips186Variation = native->Fips186Variation;
         PredictionResistance = NativeRead.OptionalBool(native->PredictionResistance);
+        Tag = native->Tag;
     }
 
     private protected override (string Name, object? Value, object? Shown)[] Fields =>
@@ -129,5 +140,6 @@ public sealed class RngParameters : KmipStructure
         (nameof(RecommendedCurve), RecommendedCurve, Number(RecommendedCurve)),
         (nameof(Fips186Variation), Fips186Variation, Number(Fips186Variation)),
         (nameof(PredictionResistance), PredictionResistance, PredictionResistance),
+        (nameof(Tag), Tag, Number(Tag)),
     ];
 }

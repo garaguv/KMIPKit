@@ -97,6 +97,7 @@ void each_field(types::RngParameters& value, Visit&& visit) {
     visit("recommended_curve", value.recommended_curve);
     visit("fips186_variation", value.fips186_variation);
     visit("prediction_resistance", value.prediction_resistance);
+    visit("tag", value.tag);
 }
 
 template <typename Visit>
@@ -147,6 +148,7 @@ template <typename Visit>
 void each_field(types::KeyInformation& value, Visit&& visit) {
     visit("unique_identifier", value.unique_identifier);
     visit("cryptographic_parameters", value.cryptographic_parameters);
+    visit("tag", value.tag);
 }
 
 template <typename Visit>

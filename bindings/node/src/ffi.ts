@@ -535,7 +535,7 @@ export const kmip_link = {
 } as const;
 
 export const kmip_rng_parameters = {
-  size: 56,
+  size: 64,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
@@ -547,6 +547,7 @@ export const kmip_rng_parameters = {
     recommended_curve: [40, 'u'],
     fips186_variation: [44, 'u'],
     prediction_resistance: [48, 'p'],
+    tag: [56, 'u'],
   },
 } as const;
 
@@ -623,12 +624,13 @@ export const kmip_vendor_attribute = {
 } as const;
 
 export const kmip_key_information = {
-  size: 40,
+  size: 48,
   fields: {
     size: [0, 'z'],
     owner: [8, 'p'],
     unique_identifier: [16, kmip_id],
     cryptographic_parameters: [32, 'p'],
+    tag: [40, 'u'],
   },
 } as const;
 

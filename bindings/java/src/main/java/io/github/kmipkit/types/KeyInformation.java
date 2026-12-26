@@ -16,7 +16,8 @@ import io.github.kmipkit.KmipStructure;
 public final class KeyInformation extends KmipStructure {
     private static final Shape SHAPE = new Shape(19, "kmip_key_information",
         new Field("uniqueIdentifier", Kind.ID),
-        new Field("cryptographicParameters", Kind.NESTED, CryptographicParameters::new));
+        new Field("cryptographicParameters", Kind.NESTED, CryptographicParameters::new),
+        new Field("tag", Kind.ENUMERATION));
 
     /** With every field unset. */
     public KeyInformation() {
@@ -87,6 +88,32 @@ public final class KeyInformation extends KmipStructure {
      */
     public KeyInformation cryptographicParameters(CryptographicParameters value) {
         set(1, value);
+        return this;
+    }
+
+    /**
+     * The tag of its item: {@code EncryptionKeyInformation} if absent, or {@code MacSignatureKeyInformation}.
+     * Inside another structure the field decides it, not this.
+     * Values of {@link io.github.kmipkit.spec.Tag}.
+     * 0 if absent.
+     *
+     * @return the value, as set or read
+     */
+    public int tag() {
+        return get(2);
+    }
+
+    /**
+     * The tag of its item: {@code EncryptionKeyInformation} if absent, or {@code MacSignatureKeyInformation}.
+     * Inside another structure the field decides it, not this.
+     * Values of {@link io.github.kmipkit.spec.Tag}.
+     * 0 if absent.
+     *
+     * @param value the value
+     * @return this object
+     */
+    public KeyInformation tag(int value) {
+        set(2, value);
         return this;
     }
 }

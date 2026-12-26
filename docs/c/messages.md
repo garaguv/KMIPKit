@@ -631,6 +631,13 @@ What to know of them
   `kmip_transparent_rsa_private_key` and the other transparent formats make
   and read (and `kmip_seed_private_key`); or `wrapped_key_value`, with
   `key_wrapping_data`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `kmip_key_information` is an *Encryption Key Information* or, with
+  `KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key
+  Information*; `kmip_rng_parameters` is *RNG Parameters* or, with
+  `KMIP_TAG_RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the
+  first. Reading an item fills it, so what is read is written with the same
+  tag; inside another structure the field decides it.
 - **A credential for a request's header** is `kmip_credential_device`,
   `kmip_credential_attestation`, `kmip_credential_one_time_password`,
   `kmip_credential_hashed_password`, `kmip_credential_ticket` or

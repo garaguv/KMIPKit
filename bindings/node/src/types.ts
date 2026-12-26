@@ -48,6 +48,7 @@ import type {
   SecretDataType,
   ShreddingAlgorithm,
   SplitKeyMethod,
+  Tag,
   TicketType,
   UnwrapMode,
   UsageLimitsUnit,
@@ -316,6 +317,11 @@ export interface RngParameters {
   fips186Variation: Fips186Variation | null;
   /** *Prediction Resistance*. */
   predictionResistance: boolean | null;
+  /**
+   * The tag of its item: `RngParameters` if absent, or `RandomNumberGenerator`.
+   * Inside another structure the field decides it, not this.
+   */
+  tag: Tag | null;
 }
 
 /** How a `RngParameters` becomes an item and is read from one. */
@@ -328,6 +334,7 @@ export const rngParameters = structure<RngParameters>('rngParameters', 11, ffi.k
   ['recommendedCurve', 'recommended_curve', 'optional_enumeration'],
   ['fips186Variation', 'fips186_variation', 'optional_enumeration'],
   ['predictionResistance', 'prediction_resistance', 'optional:bool'],
+  ['tag', 'tag', 'optional_enumeration'],
 ]);
 
 /** *Revocation Reason*: why an object was revoked. */
@@ -459,12 +466,18 @@ export interface KeyInformation {
   uniqueIdentifier: Identifier;
   /** *Cryptographic Parameters*. */
   cryptographicParameters: CryptographicParameters | null;
+  /**
+   * The tag of its item: `EncryptionKeyInformation` if absent, or `MacSignatureKeyInformation`.
+   * Inside another structure the field decides it, not this.
+   */
+  tag: Tag | null;
 }
 
 /** How a `KeyInformation` becomes an item and is read from one. */
 export const keyInformation = structure<KeyInformation>('keyInformation', 19, ffi.kmip_key_information, [
   ['uniqueIdentifier', 'unique_identifier', 'id'],
   ['cryptographicParameters', 'cryptographic_parameters', 'nested', false, cryptographicParameters],
+  ['tag', 'tag', 'optional_enumeration'],
 ]);
 
 /** *Key Wrapping Data*: how a wrapped key value was wrapped. */

@@ -240,6 +240,13 @@ What to know of them
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
   (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`.
+- **Two of them have a `tag`**, because their item may have one of two.
+  `KeyInformation` is an *Encryption Key Information* or, with
+  `Tag::MACSignatureKeyInformation`, a *MAC/Signature Key Information*;
+  `RngParameters` is *RNG Parameters* or, with `Tag::RandomNumberGenerator`,
+  a *Random Number Generator*. Absent is the first. Reading an item fills
+  it, so what is read is written with the same tag; inside another structure
+  the field decides it.
 - **A credential for a request's header** is `CredentialDevice`,
   `CredentialAttestation`, `CredentialOneTimePassword`,
   `CredentialHashedPassword`, `CredentialTicket` or

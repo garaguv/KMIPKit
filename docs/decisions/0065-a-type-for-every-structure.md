@@ -74,6 +74,7 @@ writes it.
 | What the item has | What happens |
 |---|---|
 | A value of an enumeration the library does not know, or of a vendor | It is its number, and is written back as it was |
+| One of the two tags that *Key Information* and *RNG Parameters* may have | The field `tag` says which, and the item is written back with it |
 | A field the structure has no place for: a later version's, a vendor's | An error that names it. The item is still there, whole, to be read by tag |
 | A required field that is absent | An error that names it; the same when a program leaves one out |
 | A field that may be repeated | A list, in the order received |

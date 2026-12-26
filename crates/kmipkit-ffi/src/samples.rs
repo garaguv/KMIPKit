@@ -351,7 +351,7 @@ fn key_wrapping_data_full() -> kmipkit::protocol::objects::KeyWrappingData {
     kmipkit::protocol::objects::KeyWrappingData {
         wrapping_method: Enumerated::from_value(1),
         encryption_key_information: Some(key_information_full().try_into().unwrap()),
-        mac_signature_key_information: Some(key_information_full().try_into().unwrap()),
+        mac_signature_key_information: Some(key_information_minimal()),
         mac_signature: Some(vec![65, 66, 67, 68, 69, 70, 71, 72]),
         iv_counter_nonce: Some(vec![81, 82, 83, 84, 85, 86, 87, 88]),
         encoding_option: Some(Enumerated::from_value(1)),
@@ -373,7 +373,7 @@ fn key_wrapping_specification_full() -> kmipkit::protocol::operations::KeyWrappi
     kmipkit::protocol::operations::KeyWrappingSpecification {
         wrapping_method: Enumerated::from_value(1),
         encryption_key_information: Some(key_information_full().try_into().unwrap()),
-        mac_signature_key_information: Some(key_information_full().try_into().unwrap()),
+        mac_signature_key_information: Some(key_information_minimal()),
         attribute_names: vec![
             "attribute_names é 4".to_string(),
             "attribute_names é 5".to_string(),
@@ -1482,6 +1482,11 @@ pub(crate) fn all() -> Vec<Sample> {
             "rng_algorithm number 1\n",
             &rng_parameters_minimal(),
         ),
+        sample::<types::kmip_rng_parameters>(
+            "RngParameters RandomNumberGenerator",
+            "rng_algorithm number 1\ntag number 4325598\n",
+            &rng_parameters_minimal(),
+        ),
         sample::<types::kmip_revocation_reason>(
             "RevocationReason full",
             "code number 1\nmessage text message é 2\n",
@@ -1562,9 +1567,14 @@ pub(crate) fn all() -> Vec<Sample> {
             "unique_identifier id id-1\n",
             &key_information_minimal(),
         ),
+        sample::<types::kmip_key_information>(
+            "KeyInformation MacSignatureKeyInformation",
+            "unique_identifier id id-1\ntag number 4325454\n",
+            &key_information_minimal(),
+        ),
         sample::<types::kmip_key_wrapping_data>(
             "KeyWrappingData full",
-            "wrapping_method number 1\nencryption_key_information nested KeyInformation full\nmac_signature_key_information nested KeyInformation full\nmac_signature bytes 4142434445464748\niv_counter_nonce bytes 5152535455565758\nencoding_option number 1\n",
+            "wrapping_method number 1\nencryption_key_information nested KeyInformation full\nmac_signature_key_information nested KeyInformation MacSignatureKeyInformation\nmac_signature bytes 4142434445464748\niv_counter_nonce bytes 5152535455565758\nencoding_option number 1\n",
             &key_wrapping_data_full(),
         ),
         sample::<types::kmip_key_wrapping_data>(
@@ -1574,7 +1584,7 @@ pub(crate) fn all() -> Vec<Sample> {
         ),
         sample::<types::kmip_key_wrapping_specification>(
             "KeyWrappingSpecification full",
-            "wrapping_method number 1\nencryption_key_information nested KeyInformation full\nmac_signature_key_information nested KeyInformation full\nattribute_names texts attribute_names é 4|attribute_names é 5\nencoding_option number 1\n",
+            "wrapping_method number 1\nencryption_key_information nested KeyInformation full\nmac_signature_key_information nested KeyInformation MacSignatureKeyInformation\nattribute_names texts attribute_names é 4|attribute_names é 5\nencoding_option number 1\n",
             &key_wrapping_specification_full(),
         ),
         sample::<types::kmip_key_wrapping_specification>(

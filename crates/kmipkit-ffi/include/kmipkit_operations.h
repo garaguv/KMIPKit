@@ -635,6 +635,12 @@ typedef struct kmip_rng_parameters {
      * Null if absent.
      */
     const bool *prediction_resistance;
+    /**
+     * The tag of its item: `RngParameters` if absent, or `RandomNumberGenerator`.
+     * Inside another structure the field decides it, not this.
+     * Values of `Tag`; 0 if absent.
+     */
+    uint32_t tag;
 } kmip_rng_parameters;
 
 /** A `kmip_rng_parameters` with nothing set. */
@@ -1092,6 +1098,12 @@ typedef struct kmip_key_information {
      * Null if absent.
      */
     const kmip_cryptographic_parameters *cryptographic_parameters;
+    /**
+     * The tag of its item: `EncryptionKeyInformation` if absent, or `MacSignatureKeyInformation`.
+     * Inside another structure the field decides it, not this.
+     * Values of `Tag`; 0 if absent.
+     */
+    uint32_t tag;
 } kmip_key_information;
 
 /** A `kmip_key_information` with nothing set. */

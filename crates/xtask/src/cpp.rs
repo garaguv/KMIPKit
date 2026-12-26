@@ -221,6 +221,8 @@ impl Names {
                 .tags
                 .insert(ident::camel("Tag", name)?, cpp_pascal(name)?);
         }
+        // Of the field that says which tag the item of a structure has.
+        names.enumerations.insert("Tag".into(), "Tag".into());
         for name in spec.enumerations.keys() {
             let cpp = cpp_pascal(name)?;
             names

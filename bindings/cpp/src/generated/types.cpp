@@ -405,6 +405,7 @@ kmip_rng_parameters* to_c(const types::RngParameters& value, Arena& arena) {
     c->recommended_curve = (value.recommended_curve.has_value() ? static_cast<std::uint32_t>(*value.recommended_curve) : 0u);
     c->fips186_variation = (value.fips186_variation.has_value() ? static_cast<std::uint32_t>(*value.fips186_variation) : 0u);
     c->prediction_resistance = arena.optional_bool(value.prediction_resistance);
+    c->tag = (value.tag.has_value() ? static_cast<std::uint32_t>(*value.tag) : 0u);
     return c;
 }
 
@@ -418,6 +419,7 @@ types::RngParameters from_c(const kmip_rng_parameters& c) {
     value.recommended_curve = detail::get_optional_enum<spec::RecommendedCurve>(c.recommended_curve);
     value.fips186_variation = detail::get_optional_enum<spec::FIPS186Variation>(c.fips186_variation);
     value.prediction_resistance = detail::get_optional_bool(c.prediction_resistance);
+    value.tag = detail::get_optional_enum<spec::Tag>(c.tag);
     return value;
 }
 
@@ -535,6 +537,7 @@ kmip_key_information* to_c(const types::KeyInformation& value, Arena& arena) {
     c->size = sizeof(*c);
     c->unique_identifier = arena.id(value.unique_identifier);
     c->cryptographic_parameters = value.cryptographic_parameters.has_value() ? detail::to_c(*value.cryptographic_parameters, arena) : nullptr;
+    c->tag = (value.tag.has_value() ? static_cast<std::uint32_t>(*value.tag) : 0u);
     return c;
 }
 
@@ -542,6 +545,7 @@ types::KeyInformation from_c(const kmip_key_information& c) {
     types::KeyInformation value{};
     value.unique_identifier = detail::get_id(c.unique_identifier);
     value.cryptographic_parameters = c.cryptographic_parameters != nullptr ? std::optional(detail::from_c(*c.cryptographic_parameters)) : std::nullopt;
+    value.tag = detail::get_optional_enum<spec::Tag>(c.tag);
     return value;
 }
 
