@@ -13,8 +13,10 @@
 #include "kmipkit/item.hpp"
 #include "kmipkit/options.hpp"
 #include "kmipkit/secret.hpp"
+#include "kmipkit/transport.hpp"
 #include "kmipkit/types.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 
 #include "kmipkit.h"
 
@@ -338,5 +340,24 @@ public:
 private:
     void* response_{nullptr};
 };
+
+/// What a transport of the program says of itself, in `out`, its C structure. An older kmipkit_c
+/// would give it TTLV whatever its encoding, without a word.
+template <typename CTransport, typename Carrier>
+void say_carried(CTransport& out, const Carrier& transport, Arena& arena) {
+    if (const Encoding encoding = transport.encoding(); encoding != Encoding::Ttlv) {
+        if (older_than_1_4()) {
+            throw LibraryError(ErrorKind::Internal,
+                "the kmipkit_c library is older than 1.4.0 and would give the transport TTLV, not its "
+                "encoding(): use kmipkit_c 1.4.0 or later");
+        }
+        out.encoding = static_cast<std::uint32_t>(encoding);
+    }
+    if (const std::optional<TlsDetails> tls = transport.tls_details()) {
+        out.tls_version = arena.text(tls->version);
+        out.tls_cipher_suite = arena.optional_text(tls->cipher_suite);
+        out.tls_group = arena.optional_text(tls->group);
+    }
+}
 
 } // namespace kmipkit::detail

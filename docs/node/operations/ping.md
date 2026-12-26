@@ -53,8 +53,9 @@ console.log(await health(client));
 
 The limit covers sending the request and reading the answer. Opening a lost
 connection again has the limits of the connection (`connectTimeoutMs`). A
-client over a transport of the program's own (`Client.over`) cannot limit
-one exchange: the call fails before anything is sent.
+client over a transport of the program's own (`Client.over`) limits one
+exchange only if it has `limitNextExchange`: without it the call fails before
+anything is sent.
 
 <!-- generated: reference -->
 

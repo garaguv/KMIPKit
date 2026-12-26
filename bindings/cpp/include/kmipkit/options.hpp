@@ -29,12 +29,18 @@ struct ClientOptions {
     std::uint16_t port{5696};
 
     std::optional<std::string> ca_file{};
+    /// Empty is not set, and the authorities of the system are used: after reading
+    /// a file into it, look at `ca_pem.empty()`, or give `ca_file`, which fails.
     std::vector<std::uint8_t> ca_pem{};
     std::optional<std::string> certificate_file{};
     std::optional<std::string> key_file{};
+    /// Empty is not set, as `key_pem` and `pkcs12`: after reading a file into one,
+    /// look at its `empty()`.
     std::vector<std::uint8_t> certificate_pem{};
+    /// Empty is not set.
     Secret key_pem{};
     std::optional<Secret> key_passphrase{};
+    /// Empty is not set.
     Secret pkcs12{};
     std::optional<Secret> pkcs12_password{};
 
@@ -138,12 +144,17 @@ struct ListenerOptions {
     std::string address{"127.0.0.1:0"};
     std::optional<std::string> certificate_file{};
     std::optional<std::string> key_file{};
+    /// Empty is not set, as `key_pem` and `pkcs12`: after reading a file into one,
+    /// look at its `empty()`.
     std::vector<std::uint8_t> certificate_pem{};
+    /// Empty is not set.
     Secret key_pem{};
     std::optional<Secret> key_passphrase{};
+    /// Empty is not set.
     Secret pkcs12{};
     std::optional<Secret> pkcs12_password{};
     std::optional<std::string> ca_file{};
+    /// Empty is not set: with no `ca_file` either, the listener does not start.
     std::vector<std::uint8_t> ca_pem{};
     bool insecure_accept_anyone{false};
     /// Whether a listener with these options asks whoever connects for a certificate that its

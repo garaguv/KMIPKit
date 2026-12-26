@@ -248,7 +248,7 @@ Options(host='kms.example.com', port=0, ca_file=None, ca_pem=None, certificate_f
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | `0`: never | How many times more, at most. |
+| `attempts` | `0`: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given. |
 | `delay_ms` | `0`: at once | How long to wait before the first, in milliseconds. |
 | `backoff` | `0`: 2 | By how much the wait is multiplied each time. |
 | `max_delay_ms` | `0`: 30 seconds | The longest wait. |
@@ -329,7 +329,7 @@ profile sets `keep_unread_answer` or `identifier_check`, so
 | `extensions` | empty | Items with a vendor's tag, sent after the request's fields. |
 | `values_as_given` | `False` | Send enumeration values as given, without checking that the version has them. |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: what the connection says | This request's own settings, before those of `Options` and its profile: the [fields of `Options`](#server-compatibility) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection. |
-| `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent: such a transport cannot limit one exchange. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
+| `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 
 <!-- python-example: bindings/python/tests/guide.py#call-settings -->

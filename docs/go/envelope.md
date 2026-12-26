@@ -98,6 +98,9 @@ Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it
 off. So does a time that is negative or under a millisecond: here it does not
 mean what it does in [`Options`](settings.md#timeouts-and-retries).
 
+`Seal` seals `nil` as empty data, as any empty slice: look at the error of what
+read the data before sealing it.
+
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)
 erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does

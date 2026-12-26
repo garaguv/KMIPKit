@@ -109,8 +109,8 @@ or `Retry.of(attempts, delay)` for the usual case.
 
 | Component | Default | What it decides |
 |---|---|---|
-| `attempts` | | How many more times, at most. 0 is never. |
-| `delay` | | The wait before the first repetition. `Duration.ZERO` for none; null is refused. |
+| `attempts` | | How many more times, at most. 0 is never, whatever the others say: the [log](diagnostics.md) warns if one is given. |
+| `delay` | | The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused. |
 | `backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
 | `maxDelay` | null, which means 30 seconds | The longest wait, however much it has grown. |
 | `also` | an empty list | Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read. |
@@ -357,7 +357,7 @@ table; they do not wait, and change it for every thread
 | `unreadableAttributes(UnreadableAttributes)` | null: the connection's | The same, for the response to this request. |
 | `keepUnreadAnswer(Integer)` | null: the connection's | How many bytes of an answer to this request that cannot be read the exception keeps; 0 keeps nothing, over the connection ([above](#an-answer-that-cannot-be-read)). It can hold secrets. |
 | `identifierCheck(IdentifierCheck)` | null: the connection's | The same, for the response to this request. |
-| `exchangeTimeout(Duration)` | null: the connection's | The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent: such a transport cannot limit one exchange. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
+| `exchangeTimeout(Duration)` | null: the connection's | The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `clientCorrelationValue(String)` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older native library ignores it. |
 | `settings(Settings)` | | Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](#settings-as-one-value): what it says over what the call said. |
 

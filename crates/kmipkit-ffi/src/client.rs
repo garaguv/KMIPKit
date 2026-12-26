@@ -14,12 +14,13 @@ use kmipkit::client::{
     JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Pool, PooledClient, Retry, Settings,
     StructureTypes, TagNames, TextReading, UnreadableAttributes, Verdict, XmlNamespace,
 };
+use kmipkit::codec::Naming;
 use kmipkit::profiles;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
 use kmipkit::spec::{self, Enumeration, Tag};
 use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsVersion};
-use kmipkit::transport::{self, Encoding, Transport};
+use kmipkit::transport::{self, Encoding, Received, Responder, Transport};
 use kmipkit::ttlv::{self, Limits};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
 use kmipkit::{Client, Secret, Version};
@@ -62,7 +63,8 @@ pub struct kmip_retry {
     /// `sizeof` this structure, from its `_INIT` macro: the library reads
     /// no more of it than that, and takes the rest as not given.
     pub size: usize,
-    /// How many times more, at most. 0: never.
+    /// How many times more, at most. 0: never, whatever the other fields say:
+    /// if one is given, the log warns of it.
     pub attempts: u32,
     /// How long to wait before the first, in milliseconds.
     pub delay_ms: u64,
@@ -778,6 +780,13 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
             Failure::argument(format!("{field}.also: not one of KMIP_OPERATION_*"))
         })?;
         retry = retry.also([operation]);
+    }
+    // Refused, a program that connects today would not connect.
+    if given.attempts == 0 && retry != Retry::never() {
+        log::warn!(
+            target: "kmipkit::client",
+            "conn=- call=- {field}: attempts is 0, so nothing is tried again and the other fields do nothing"
+        );
     }
     Ok(Some(retry))
 }
@@ -2344,7 +2353,8 @@ pub struct kmip_reply {
     failure: Option<String>,
 }
 
-/// Gives the answer: one whole response message, in TTLV. Without bytes
+/// Gives the answer: one whole message, in TTLV or in the encoding the
+/// transport says (`kmip_transport.encoding`). Without bytes
 /// (`data` null) there is no answer, also if one was given before, and the
 /// exchange fails.
 #[unsafe(no_mangle)]
@@ -2383,7 +2393,8 @@ pub struct kmip_transport {
     pub size: usize,
     /// Given to the functions as their first argument.
     pub user: *mut c_void,
-    /// Sends one request message (TTLV) and leaves the response in `reply`
+    /// Sends one request message (in TTLV, or in `encoding`) and leaves the
+    /// response, written in the same, in `reply`
     /// with `kmip_reply_set`, or the reason there is none with
     /// `kmip_reply_fail`.
     pub exchange: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_reply)>,
@@ -2396,41 +2407,223 @@ pub struct kmip_transport {
     /// when this structure is refused (a `size` not set, no `exchange`).
     /// May be null.
     pub close: Option<unsafe extern "C" fn(*mut c_void)>,
+    /// `KMIP_ENCODING_*`: what the messages are written in. 0: TTLV. With
+    /// JSON or XML, `exchange` and `reply` are given the message as that
+    /// text, and what `exchange` and `receive` give is read as it: the
+    /// library translates, with the names and settings of the client. From
+    /// 1.4.0 on, as every field that follows: an earlier library does not
+    /// look at them, and gives TTLV.
+    pub encoding: u32,
+    /// The version of TLS of the connection the messages travel on, for
+    /// `kmip_client_copy_tls_detail` (`KMIP_TLS_DETAIL_VERSION`), if the
+    /// program opened one: `"TLSv1.3"`. Copied, as the two that follow.
+    /// Null: not TLS, or not said, and those two mean nothing.
+    pub tls_version: *const c_char,
+    /// Its cipher suite (`KMIP_TLS_DETAIL_CIPHER_SUITE`). May be null.
+    pub tls_cipher_suite: *const c_char,
+    /// Its key exchange group (`KMIP_TLS_DETAIL_GROUP`). May be null.
+    pub tls_group: *const c_char,
+    /// Called before `exchange` for a call with a time limit of its own
+    /// (`kmip_call.exchange_timeout_ms`): the milliseconds the next
+    /// exchange, and only that one, may take; negative is no limit. The
+    /// transport keeps it: the library cannot interrupt `exchange`. False:
+    /// it cannot, and the call fails with `KMIP_STATUS_CONFIGURATION`,
+    /// nothing sent. Null: the same as false.
+    pub limit_next_exchange: Option<unsafe extern "C" fn(*mut c_void, i64) -> bool>,
+    /// Waits for the next request message of the server, once the two ends
+    /// exchanged roles, and leaves it in `reply` with `kmip_reply_set`; or
+    /// why it cannot with `kmip_reply_fail`. Neither: the server closed the
+    /// connection. With this and `reply`, `kmip_client_serve` works over
+    /// the transport; without either it fails with
+    /// `KMIP_STATUS_CONFIGURATION`, nothing sent.
+    pub receive: Option<unsafe extern "C" fn(*mut c_void, *mut kmip_reply)>,
+    /// Sends the response message to the request just received. If it
+    /// cannot, it says why with `kmip_reply_fail`; nothing else is read of
+    /// `failure`.
+    pub reply: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_reply)>,
 }
 
-struct Foreign(kmip_transport);
+/// How the messages of a transport of the caller are written, and what it
+/// says of its TLS.
+pub(crate) struct Carried {
+    pub(crate) encoding: Encoding,
+    pub(crate) tls: Option<TlsDetails>,
+}
+
+impl Carried {
+    /// From the fields of a `kmip_transport` or `kmip_async_transport`.
+    ///
+    /// # Safety
+    /// The texts are null or C text of the caller.
+    pub(crate) unsafe fn of(
+        encoding: u32,
+        version: *const c_char,
+        cipher_suite: *const c_char,
+        group: *const c_char,
+    ) -> Result<Carried, Failure> {
+        // SAFETY: the caller's promise.
+        let (version, cipher_suite, group) = unsafe {
+            (
+                memory::text(version)?,
+                memory::text(cipher_suite)?,
+                memory::text(group)?,
+            )
+        };
+        Ok(Carried {
+            encoding: item::encoding(encoding).map_err(|failure| failure.at("encoding"))?,
+            tls: version.map(|version| {
+                let mut details = TlsDetails::new(version);
+                details.cipher_suite = cipher_suite;
+                details.group = group;
+                details
+            }),
+        })
+    }
+
+    /// The answer of the caller's transport, in TTLV and as it was written.
+    pub(crate) fn read(
+        &self,
+        answer: Zeroizing<Vec<u8>>,
+        naming: &Naming,
+    ) -> Result<Received, transport::Error> {
+        self.encoding
+            .read_keeping_text(answer, &Limits::default(), naming)
+    }
+}
+
+struct Foreign {
+    transport: kmip_transport,
+    carried: Carried,
+    /// How the requests of the server are read, and answered.
+    serving: Naming,
+}
+
+impl Foreign {
+    /// One exchange, writing and reading JSON and XML as `naming` says.
+    fn exchange_as(
+        &mut self,
+        request: &[u8],
+        naming: &Naming,
+    ) -> Result<Received, transport::Error> {
+        let request = self.carried.encoding.write(request, naming)?;
+        let answer = asked(|reply| {
+            if let Some(exchange) = self.transport.exchange {
+                // SAFETY: the function the caller gave, with the user it gave.
+                unsafe { exchange(self.transport.user, request.as_ptr(), request.len(), reply) };
+            }
+        })?;
+        self.carried
+            .read(answer.ok_or_else(|| failed(NO_RESPONSE.into()))?, naming)
+    }
+}
+
+/// What a function of the caller's transport leaves in its reply.
+fn asked(
+    call: impl FnOnce(*mut kmip_reply),
+) -> Result<Option<Zeroizing<Vec<u8>>>, transport::Error> {
+    let mut reply = kmip_reply::default();
+    call(&mut reply);
+    match reply.failure {
+        Some(why) => Err(failed(why)),
+        None => Ok(reply.message),
+    }
+}
+
+fn failed(why: String) -> transport::Error {
+    transport::Error::Io(io::Error::other(why))
+}
 
 // SAFETY: the header asks for functions, and a `user`, that can be used
 // from whichever thread uses the client.
 unsafe impl Send for Foreign {}
 
 impl Transport for Foreign {
-    /// The functions of the caller exchange TTLV.
     fn encoding(&self) -> Option<Encoding> {
-        Some(Encoding::Ttlv)
+        Some(self.carried.encoding)
+    }
+
+    fn tls_details(&self) -> Option<TlsDetails> {
+        self.carried.tls.clone()
     }
 
     fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
-        let mut reply = kmip_reply::default();
-        if let Some(exchange) = self.0.exchange {
+        let received = self.exchange_keeping_text(request)?;
+        drop(received.text.map(|(_, text)| Zeroizing::new(text)));
+        Ok(received.ttlv)
+    }
+
+    fn exchange_keeping_text(&mut self, request: &[u8]) -> Result<Received, transport::Error> {
+        self.exchange_as(request, &Naming::default())
+    }
+
+    fn exchange_naming(
+        &mut self,
+        request: &[u8],
+        naming: &Naming,
+    ) -> Result<Received, transport::Error> {
+        self.exchange_as(request, naming)
+    }
+
+    fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
+        let milliseconds = limit.map_or(-1, |limit| {
+            i64::try_from(limit.as_millis()).unwrap_or(i64::MAX)
+        });
+        self.transport.limit_next_exchange.is_some_and(|limit| {
             // SAFETY: the function the caller gave, with the user it gave.
-            unsafe { exchange(self.0.user, request.as_ptr(), request.len(), &mut reply) };
-        }
-        match (reply.message, reply.failure) {
-            // Moved out without a copy; the client erases it once read.
-            (Some(mut message), None) => Ok(std::mem::take(&mut *message)),
-            (_, failure) => Err(transport::Error::Io(io::Error::other(
-                failure.unwrap_or_else(|| NO_RESPONSE.to_string()),
-            ))),
-        }
+            unsafe { limit(self.transport.user, milliseconds) }
+        })
+    }
+
+    fn responder(&mut self) -> Option<&mut dyn Responder> {
+        (self.transport.receive.is_some() && self.transport.reply.is_some())
+            .then_some(self as &mut dyn Responder)
+    }
+}
+
+impl Responder for Foreign {
+    fn receive(&mut self) -> Result<Option<Vec<u8>>, transport::Error> {
+        let request = asked(|reply| {
+            if let Some(receive) = self.transport.receive {
+                // SAFETY: the function the caller gave, with the user it gave.
+                unsafe { receive(self.transport.user, reply) };
+            }
+        })?;
+        request
+            .map(|request| {
+                let encoding = self.carried.encoding;
+                encoding.read(request, &Limits::default(), &self.serving)
+            })
+            .transpose()
+    }
+
+    fn reply(&mut self, response: &[u8]) -> Result<(), transport::Error> {
+        let response = self.carried.encoding.write(response, &self.serving)?;
+        asked(|failure| {
+            if let Some(reply) = self.transport.reply {
+                // SAFETY: the function the caller gave, with the user it gave.
+                unsafe {
+                    reply(
+                        self.transport.user,
+                        response.as_ptr(),
+                        response.len(),
+                        failure,
+                    )
+                };
+            }
+        })
+        .map(drop)
+    }
+
+    fn set_naming(&mut self, naming: Option<Naming>) {
+        self.serving = naming.unwrap_or_default();
     }
 }
 
 impl Drop for Foreign {
     fn drop(&mut self) {
-        if let Some(close) = self.0.close {
+        if let Some(close) = self.transport.close {
             // SAFETY: the function the caller gave, called once.
-            unsafe { close(self.0.user) };
+            unsafe { close(self.transport.user) };
         }
     }
 }
@@ -2464,7 +2657,20 @@ pub unsafe extern "C" fn kmip_client_over(
                 "a transport with an exchange function is required",
             ));
         }
-        let transport = Foreign(transport);
+        // SAFETY: C text of the caller (kmipkit.h).
+        let carried = unsafe {
+            Carried::of(
+                transport.encoding,
+                transport.tls_version,
+                transport.tls_cipher_suite,
+                transport.tls_group,
+            )
+        }?;
+        let transport = Foreign {
+            transport,
+            carried,
+            serving: Naming::default(),
+        };
         let connected = match version_number {
             0 => Client::negotiate(transport)?,
             number => Client::over(transport, version(number)?),
@@ -2740,12 +2946,21 @@ mod tests {
             ),
         ];
         for (mut then, why) in cases {
-            let mut transport = Foreign(kmip_transport {
-                size: size_of::<kmip_transport>(),
-                user: ptr::from_mut(&mut then).cast(),
-                exchange: Some(exchange),
-                close: None,
-            });
+            // SAFETY: valid when all its bytes are zero, as every structure
+            // of the ABI.
+            let given: kmip_transport = unsafe { std::mem::zeroed() };
+            let mut transport = Foreign {
+                transport: kmip_transport {
+                    user: ptr::from_mut(&mut then).cast(),
+                    exchange: Some(exchange),
+                    ..given
+                },
+                carried: Carried {
+                    encoding: Encoding::Ttlv,
+                    tls: None,
+                },
+                serving: Naming::default(),
+            };
             let failure = transport.exchange(b"request").unwrap_err().to_string();
             assert!(failure.contains(why), "{failure}");
         }

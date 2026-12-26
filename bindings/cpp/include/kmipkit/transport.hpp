@@ -1,24 +1,85 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
+#include "kmipkit/enums.hpp"
+
 namespace kmipkit {
+
+/// What TLS agreed on for a connection (`Client::tls_details`, `AsyncPool::tls_details`): a program checks with it that a
+/// server accepted what was asked of it, such as a post-quantum group (`ClientOptions::groups`).
+struct TlsDetails {
+    /// The version, as OpenSSL names it: `"TLSv1.3"`, `"TLSv1.2"`.
+    std::string version{};
+    /// The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
+    std::optional<std::string> cipher_suite{};
+    /// The key exchange group, by its name in the IANA registry of TLS Supported Groups
+    /// (`"X25519MLKEM768"`, `"x25519"`, `"secp256r1"`), the name `ClientOptions::groups` takes;
+    /// a group without a name there is its number (`"0x11ee"`). None when the key exchange used
+    /// no group (TLS 1.2 with RSA key transport or finite-field Diffie-Hellman).
+    std::optional<std::string> group{};
+};
+
+/// A connection on which the server sends the requests, once the two ends have exchanged roles:
+/// what `Client::serve` asks of a transport of the program (`CustomTransport::responder`). The
+/// messages are in the `encoding` of the transport. What either function throws ends `serve` with
+/// a `ConnectionError` that says its `what()`. From 1.4.0 on; with an older kmipkit_c `serve` fails
+/// as over a transport that has none.
+class Responder {
+public:
+    virtual ~Responder() = default;
+
+    /// Waits for the next request message of the server; none if it closed the connection.
+    virtual std::optional<std::vector<std::uint8_t>> receive() = 0;
+
+    /// Sends the response to the request just received. The bytes live only during this call.
+    virtual void reply(std::span<const std::uint8_t> response) = 0;
+};
 
 /// Custom transport for `Client::over`, replacing KMIPKit's built-in TLS/HTTPS transport.
 class CustomTransport {
 public:
     virtual ~CustomTransport() = default;
 
-    /// Sends one encoded KMIP request message and returns the encoded KMIP response bytes.
+    /// Sends one request message, in TTLV or in `encoding`, and returns the response message, in
+    /// the same.
     /// Throwing any exception aborts the exchange with an error.
     virtual std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) = 0;
 
     /// Called when the client closes the transport.
     virtual void close() noexcept {}
+
+    /// What the messages are written in: TTLV by default. With JSON or XML, `exchange` is given
+    /// that text, and the answer is read as it: the library translates. Asked once, by
+    /// `Client::over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`.
+    [[nodiscard]] virtual Encoding encoding() const { return Encoding::Ttlv; }
+
+    /// What TLS agreed on for the connection the messages travel on, for
+    /// `Client::tls_details`, if this transport opened one. Asked once, by
+    /// `Client::over`. None by default: not TLS, or not said. From 1.4.0 on; an older kmipkit_c
+    /// does not keep it.
+    [[nodiscard]] virtual std::optional<TlsDetails> tls_details() const { return std::nullopt; }
+
+    /// Called before `exchange` for a call with a time limit of its own
+    /// (`CallOptions::exchange_timeout`): what the next exchange, and only that one, may take;
+    /// negative is no limit. The transport keeps it: the library cannot interrupt `exchange`.
+    /// Returns whether it can. False, the default: the call fails with a `ConfigurationError` and
+    /// nothing is sent. From 1.4.0 on.
+    virtual bool limit_next_exchange(std::chrono::milliseconds timeout) {
+        static_cast<void>(timeout);
+        return false;
+    }
+
+    /// This connection as a `Responder`, if the server can send requests on it; null, the default,
+    /// if not. Asked once, by `Client::over`; it lives as long as the transport.
+    virtual Responder* responder() { return nullptr; }
 };
 
 namespace detail {
@@ -32,8 +93,8 @@ struct AsyncReplyState;
 /// is destroyed without one, the exchange fails.
 class AsyncReply {
 public:
-    /// Gives the whole response message, in TTLV. The bytes are copied. An empty one is an
-    /// invalid response.
+    /// Gives the whole response message, in TTLV or in the `encoding` of the transport. The bytes
+    /// are copied. An empty one is an invalid response.
     void set(std::span<const std::uint8_t> response) const noexcept;
 
     /// Says why there is no answer: the request fails with a `ConnectionError` that says it, and
@@ -55,8 +116,9 @@ class AsyncTransport {
 public:
     virtual ~AsyncTransport() = default;
 
-    /// Starts sending one request message, in TTLV, and returns without waiting: it is called on
-    /// the pool's thread, one request at a time. The answer is given to `reply`, here or later.
+    /// Starts sending one request message, in TTLV or in `encoding`, and returns without waiting:
+    /// it is called on the pool's thread, one request at a time. The answer is given to `reply`,
+    /// here or later.
     ///
     /// `request` holds the whole message, key material included, and lives only during this
     /// call: copy what is needed later (a `Secret` erases its bytes). Throwing fails the
@@ -67,6 +129,17 @@ public:
     /// Called once: when an exchange has failed or run out of time, or else when the pool is
     /// closed. It must not block, nor close the pool. The object is destroyed with the pool.
     virtual void close() noexcept {}
+
+    /// What the messages are written in: TTLV by default. With JSON or XML, `exchange` is given
+    /// that text, and the answer is read as it: the library translates. Asked once, by
+    /// `AsyncPool::over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`.
+    [[nodiscard]] virtual Encoding encoding() const { return Encoding::Ttlv; }
+
+    /// What TLS agreed on for the connection the messages travel on, for
+    /// `AsyncPool::tls_details`, if this transport opened one. Asked once, by
+    /// `AsyncPool::over`. None by default: not TLS, or not said. From 1.4.0 on; an older kmipkit_c
+    /// does not keep it.
+    [[nodiscard]] virtual std::optional<TlsDetails> tls_details() const { return std::nullopt; }
 };
 
 } // namespace kmipkit

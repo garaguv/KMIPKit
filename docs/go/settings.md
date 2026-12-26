@@ -105,7 +105,7 @@ waits, in Rust and C: [connections.md](../connections.md#timeouts).
 
 | `Retry` | Default | What it decides |
 |---|---|---|
-| `Attempts` | 0: never | How many more times, at most. |
+| `Attempts` | 0: never | How many more times, at most. Left at 0, the other fields do nothing: the log warns of it ([logs](diagnostics.md#the-librarys-logs)). |
 | `Delay` | 0: none | The wait before the first repetition. |
 | `Backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
 | `MaxDelay` | 0, which means 30 seconds | The longest wait, however much it has grown. |
@@ -394,7 +394,7 @@ this table; they do not wait, and change it for every goroutine
 | `UnreadableAttributes` | 0: the connection's | As the field of `Options`, for the response to this request. |
 | `KeepUnreadAnswer` | 0: the connection's | As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](#an-answer-that-cannot-be-read)). |
 | `IdentifierCheck` | 0: the connection's | As the field of `Options`, for the response to this request ([above](#a-response-about-another-object)). |
-| `ExchangeTimeout` | 0: the connection's | As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent: such a transport cannot limit one exchange. An `AsyncPool` over one (`AsyncPoolOver`) does limit it. |
+| `ExchangeTimeout` | 0: the connection's | As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it. |
 | `ClientCorrelationValue` | "": none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 
 A setting of a call comes before the connection's, which comes before its

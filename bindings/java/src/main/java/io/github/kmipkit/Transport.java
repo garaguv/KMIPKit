@@ -1,5 +1,8 @@
 package io.github.kmipkit;
 
+import java.time.Duration;
+import java.util.Optional;
+
 /**
  * What carries the messages of a {@link Client#over client} instead of TLS:
  * a tunnel, another protocol, a test double ({@code kmip_transport} in C).
@@ -8,11 +11,14 @@ package io.github.kmipkit;
  * at a time. A client cannot open its transport again: once an exchange
  * fails, the transport is closed and the client fails every later call with
  * {@link ErrorKind#CONNECTION}, without sending anything.
+ *
+ * <p>One that is also a {@link Responder} carries the requests of the server
+ * too, for {@link Client#serve}.
  */
 public interface Transport {
     /**
-     * Sends one request message, in TTLV, and returns the whole response
-     * message, in TTLV.
+     * Sends one request message, in TTLV or in {@link #encoding}, and returns
+     * the whole response message, in the same.
      *
      * <p>{@code request} holds the whole message, key material included, and
      * is filled with zeros as soon as this returns or throws: copy what is to
@@ -34,4 +40,43 @@ public interface Transport {
      * By default nothing.
      */
     default void close() {}
+
+    /**
+     * What the messages are written in: {@link Encoding#TTLV} by default. With
+     * JSON or XML, the bytes given to this transport are that text, and what
+     * it returns is read as it: the library translates. Asked once, by
+     * {@link Client#over}. From 1.4.0 on: with an older kmipkit_c it is an
+     * {@link UnsupportedOperationException} to say another than TTLV.
+     *
+     * @return the encoding
+     */
+    default Encoding encoding() {
+        return Encoding.TTLV;
+    }
+
+    /**
+     * What TLS agreed on for the connection the messages travel on, for
+     * {@link Client#tlsDetails()}, if this transport opened one. Asked once,
+     * by {@link Client#over}. Empty by default: not TLS, or not said.
+     * From 1.4.0 on; an older kmipkit_c does not keep it.
+     *
+     * @return the details, or empty
+     */
+    default Optional<TlsDetails> tlsDetails() {
+        return Optional.empty();
+    }
+
+    /**
+     * Called before {@link #exchange} for a call with a time limit of its own
+     * ({@link Call#exchangeTimeout}): what the next exchange, and only that
+     * one, may take. The transport keeps it: the library cannot interrupt
+     * {@code exchange}. From 1.4.0 on.
+     *
+     * @param timeout the time; negative is no limit
+     * @return whether it can. False, the default: the call fails with
+     *     {@link ErrorKind#CONFIGURATION} and nothing is sent
+     */
+    default boolean limitNextExchange(Duration timeout) {
+        return false;
+    }
 }

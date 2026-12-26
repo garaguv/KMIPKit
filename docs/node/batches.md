@@ -53,6 +53,25 @@ console.log(results.get(created).uniqueIdentifier, results.length);
 A receipt of another batch, or of a request added after the batch was sent, is
 a `RangeError`.
 
+Sending a batch again repeats every request it has, also those that worked: for
+more requests, make another batch. And a request object is read when the batch
+is sent, not when it is added, so each `add` needs one of its own:
+
+```ts
+import { Batch, DestroyRequest } from 'kmipkit';
+
+const old = ['key-1', 'key-2', 'key-3'];
+const all = new Batch();
+// Wrong: one object, added three times. key-3 is destroyed three times, the others never.
+//
+//   const request = new DestroyRequest();
+//   for (const id of old) {
+//     request.uniqueIdentifier = id;
+//     all.add(request);
+//   }
+for (const id of old) all.add(new DestroyRequest({ uniqueIdentifier: id })); // or all.destroy(id)
+```
+
 ## Each request has its own outcome
 
 `sendBatch` rejects only if the message could not be exchanged. A request

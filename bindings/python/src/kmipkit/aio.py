@@ -46,6 +46,7 @@ from .client import (
     _trace_function,
     options_to_c,
     reason_of,
+    say_carried,
 )
 from .constants import Version
 from .errors import KmipError, check, error_from
@@ -348,15 +349,24 @@ class AsyncTransport(Protocol):
     must not be read as the answer to the next request. Bytes that come back
     keep the transport, even bytes that cannot be read as a response.
 
-    Both run on the event loop `AsyncPool.over` was awaited on. If that loop
+    It may also have these, from 1.4.0 on:
+
+    - `encoding`, an `Encoding`: what the messages are written in, TTLV
+      without it. With JSON or XML, `exchange` is given that text, and what
+      it returns is read as it: the library translates. With an older
+      kmipkit_c, another than TTLV is a `NotImplementedError`.
+    - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
+      the messages travel on, for `AsyncPool.tls_details`.
+
+    `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
     finds it closed."""
 
     async def exchange(self, request: bytes) -> bytes:
-        """Sends one request message (TTLV) and returns the response message.
-        An exception says there is none; its text is the reason. One runs at
-        a time. One that runs out of time (120 seconds, or the
-        `exchange_timeout_ms` of its `Call`) is cancelled.
+        """Sends one request message (TTLV, or `encoding`) and returns the
+        response message, in the same. An exception says there is none; its
+        text is the reason. One runs at a time. One that runs out of time (120
+        seconds, or the `exchange_timeout_ms` of its `Call`) is cancelled.
 
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase
@@ -406,7 +416,7 @@ class _Carrier:
     """A transport, the loop it runs on, and the exchange it is in."""
 
     def __init__(self, transport: AsyncTransport, loop: asyncio.AbstractEventLoop) -> None:
-        self._transport = transport
+        self.transport = transport
         self.loop = loop
         self._exchange: asyncio.Task[None] | None = None
         self._ended = False
@@ -423,7 +433,7 @@ class _Carrier:
     async def _carry(self, request: bytes, reply: _Reply) -> None:
         _exchanging.set((self, reply))
         try:
-            reply.give(await self._transport.exchange(request))
+            reply.give(await self.transport.exchange(request))
         except Exception as error:  # noqa: BLE001
             reply.fail(reason_of(error))
         except BaseException as error:
@@ -453,7 +463,7 @@ class _Carrier:
             exchange, self._exchange = self._exchange, None
             if exchange is not None and not self.loop.is_closed():
                 exchange.cancel()
-            closer = getattr(self._transport, "close", None)
+            closer = getattr(self.transport, "close", None)
             if callable(closer):
                 closer()
         finally:
@@ -472,6 +482,7 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     refers to its pool must not keep the pool for ever. The pool, and so each
     of its requests, holds the carrier."""
     reference = weakref.ref(carrier)
+    transport = carrier.transport
     del carrier
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_async_transport._fields_}
 
@@ -498,6 +509,7 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     c.size = sizeof(_ffi.kmip_async_transport)
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
+    say_carried(c, transport)
     return c
 
 

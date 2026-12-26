@@ -126,6 +126,24 @@ Which KMIP versions a release speaks is not in its number. It is here:
 |---|---|
 | Every package, every release up to 1.3.0 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
 
+### What waits for a major version
+
+What the interface has that is a trap, and that cannot be changed while a
+documented program may rely on it. The last column is what to write from today:
+it is right before and after the change.
+
+| Today | In the next MAJOR | Languages | Write |
+|---|---|---|---|
+| `TransferOptions.Only` of `nil` moves everything the client can see | `nil` and an empty list are the same: nothing | Go | `OnlyThese: true` whenever there is a list |
+| An empty `ca_pem`, `certificate_pem`, `key_pem` or `pkcs12` is one not set | An empty one is an error | C++ | The path of the file, or a check that what was read is not empty |
+| A receipt of another batch gives the result in the same place | It is an error | Go | Each receipt with the results of its own batch |
+| `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
+| `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
+| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | A new batch for each sending |
+| A request is read when the batch is sent | It is read when it is added | Python, Go, Node.js | A request object of its own for each `add` |
+| `clientCorrelationValue` is ignored by a `kmipkit_c` older than 1.2.0 | It is an error | Java, C#, C++, Python, Go | Use the library that comes with the package, or look at its version |
+| A negative time turns the reuse of data keys, or their cache, off | It is an error, as in the others | Go | Zero |
+
 ## The ABI of the C library
 
 The C library has, besides its version, the number of its **binary

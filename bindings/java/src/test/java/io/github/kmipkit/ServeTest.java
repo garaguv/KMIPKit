@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.PutFunction;
 import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
@@ -480,5 +481,63 @@ class ServeTest {
                 assertTrue(System.nanoTime() - started >= 90_000_000L);
             }
         }
+    }
+
+    /** A Discover Versions of a server with two extensions: one of "acme" and one of {@code vendor}. */
+    private static byte[] extended(String vendor, boolean critical) {
+        return Item.structure(Tag.REQUEST_MESSAGE,
+            Item.structure(Tag.REQUEST_HEADER,
+                Item.structure(Tag.PROTOCOL_VERSION,
+                    Item.integer(Tag.PROTOCOL_VERSION_MAJOR, 2), Item.integer(Tag.PROTOCOL_VERSION_MINOR, 1)),
+                Item.integer(Tag.BATCH_COUNT, 1)),
+            Item.structure(Tag.BATCH_ITEM,
+                Item.enumeration(Tag.OPERATION, Operation.DISCOVER_VERSIONS),
+                Item.structure(Tag.REQUEST_PAYLOAD),
+                extension("acme", true),
+                extension(vendor, critical))).encode(Encoding.TTLV);
+    }
+
+    private static Item extension(String vendor, boolean critical) {
+        return Item.structure(Tag.MESSAGE_EXTENSION,
+            Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+            Item.bool(Tag.CRITICALITY_INDICATOR, critical),
+            Item.structure(Tag.VENDOR_EXTENSION, Item.text(Tag.COMMENT, "ticket")));
+    }
+
+    private static Item answered(Handler handler, String vendor, boolean critical) {
+        byte[] reply = Kmip.respond(handler, extended(vendor, critical)).reply();
+        return Item.decode(Encoding.TTLV, reply).child(Tag.BATCH_ITEM);
+    }
+
+    private static void assertRefused(int reason, Item answer) {
+        assertEquals(reason, answer.child(Tag.RESULT_REASON).enumerationValue());
+        assertEquals(List.of(), answer.childrenWith(Tag.MESSAGE_EXTENSION));
+    }
+
+    @Test
+    void messageExtensionsOfTheServer() {
+        AtomicInteger asked = new AtomicInteger();
+        Handler acme = new Handler().onMessageExtension((operation, extension, version) -> {
+            assertEquals(Operation.DISCOVER_VERSIONS, operation);
+            assertEquals(KmipVersion.V2_1, version);
+            asked.incrementAndGet();
+            String vendor = extension.vendorIdentification();
+            if ("broken".equals(vendor)) {
+                throw new IllegalStateException("a secret of the program");
+            }
+            if (!"acme".equals(vendor)) {
+                throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
+            }
+            return extension;
+        });
+        Item answer = answered(acme, "other", false);
+        assertEquals(2, asked.get());
+        assertEquals(null, answer.child(Tag.RESULT_REASON));
+        assertEquals(List.of(extension("acme", true)), answer.childrenWith(Tag.MESSAGE_EXTENSION));
+        // One it does not understand and is critical refuses the message; so does a failure.
+        assertRefused(ResultReason.UNKNOWN_MESSAGE_EXTENSION, answered(acme, "other", true));
+        assertRefused(ResultReason.GENERAL_FAILURE, answered(acme, "broken", false));
+        // Without the function none is understood, and that of "acme" is critical.
+        assertRefused(ResultReason.UNKNOWN_MESSAGE_EXTENSION, answered(new Handler(), "other", false));
     }
 }

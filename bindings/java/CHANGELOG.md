@@ -21,6 +21,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- A `Retry` whose delay is above zero and below a millisecond waits one, not none.
+- What a trace throws is logged on `io.github.kmipkit` as `a trace failed; the call
+  goes on`. It was dropped.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed.
@@ -87,6 +90,14 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   ([docs/java/server-requests.md](../../docs/java/server-requests.md)).
 - An RSA `KmipKey` decrypts with OAEP: with a `Cipher` of the `KmipProvider`, and with
   `KmipKey.decrypt` ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- A `Transport` may carry JSON or XML (`encoding()`), say its TLS details
+  (`tlsDetails()`) and limit one exchange (`limitNextExchange`), and one that is also a `Responder`
+  carries the requests of the server for `Client.serve`. `AsyncTransport` has the first two.
+  They need kmipkit_c 1.4.0.
+- `Kmip.messageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.onMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - The trace of an `AsyncPool` runs where the request was made: with `Telemetry`, the
   OpenTelemetry context of the thread that made it is current, also while its future
   completes, so the span of the call is under that of the program. It had no parent. A

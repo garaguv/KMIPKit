@@ -3,7 +3,7 @@
 A `Life` counts the calls in progress on the handle, by thread, so that:
 
 - closing waits until no call is in progress, and a call that starts after
-  it raises `ValueError`: the handle is never freed under a call;
+  it raises `ClosedError`: the handle is never freed under a call;
 - a call made again on a thread already inside one (from a callback the
   library is running for it: a trace, a transport, a handler) raises
   `RuntimeError`, and so does closing from there, which would free the
@@ -27,6 +27,8 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from ctypes import c_void_p
 from typing import NoReturn
+
+from .errors import ClosedError
 
 # How long a finalizer waits for the lock of a handle: it is only held for
 # moments, but a finalizer must never block the exit.
@@ -114,7 +116,7 @@ class Life:
             while self._one_at_a_time and self._calls and not self._closing:
                 self._state.wait()
             if self._closing or self.handle is None:
-                raise ValueError(f"the {self._what} is closed")
+                raise ClosedError(f"the {self._what} is closed")
             self._calls += 1
             self._threads.add(me)
             handle = self.handle

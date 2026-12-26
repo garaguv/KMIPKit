@@ -2,6 +2,7 @@ package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
@@ -249,6 +250,9 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "exchange"),
                 Upcalls.Carrier.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
+            structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
+                Library.encodingOfTransport(transport.encoding()));
+            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_ASYNC_TRANSPORT);
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);

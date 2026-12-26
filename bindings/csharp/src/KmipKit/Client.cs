@@ -84,6 +84,15 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.TransportExchangePtr;
             cTransport->Close = Upcalls.TransportClosePtr;
+            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
+            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
+                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
+            cTransport->LimitNextExchange = Upcalls.TransportLimitPtr;
+            if (transport is IResponder)
+            {
+                cTransport->Receive = Upcalls.TransportReceivePtr;
+                cTransport->Reply = Upcalls.TransportReplyPtr;
+            }
 
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();

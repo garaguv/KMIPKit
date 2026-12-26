@@ -22,6 +22,9 @@ namespace kmipkit {
 
 namespace detail {
 
+/// A line of the logs, at `Error`, for what a function of the program threw: `message: what`.
+void log_failure(const char* message, const char* what) noexcept;
+
 /// What a `Client` or an `AsyncPool` is open on, for a later call: the object itself may be
 /// destroyed by then, which is then closed, or open on another server. Copies are the same.
 template <typename Owner>

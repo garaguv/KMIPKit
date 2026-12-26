@@ -4033,7 +4033,7 @@ export function activateRequest(
 ): ActivateRequest {
   return new ActivateRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4050,7 +4050,7 @@ export function addAttributeRequest(
 ): AddAttributeRequest {
   return new AddAttributeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     newAttribute,
   });
 }
@@ -4071,7 +4071,7 @@ export function certifyRequest(
   return new CertifyRequest({
     ...fields,
     attributes: shortcuts.attributes(attributes, { name }),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier, options.certificateRequestValue),
   });
 }
 
@@ -4187,8 +4187,8 @@ export function decryptRequest(
 ): DecryptRequest {
   return new DecryptRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -4208,7 +4208,7 @@ export function deleteAttributeRequest(
   return new DeleteAttributeRequest({
     ...options,
     attributeReference: shortcuts.reference(attributeReference),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4225,7 +4225,7 @@ export function destroyRequest(
 ): DestroyRequest {
   return new DestroyRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4242,8 +4242,8 @@ export function encryptRequest(
 ): EncryptRequest {
   return new EncryptRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -4260,7 +4260,7 @@ export function getRequest(
 ): GetRequest {
   return new GetRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4281,7 +4281,7 @@ export function getAttributesRequest(
   return new GetAttributesRequest({
     ...fields,
     attributeReferences: shortcuts.references(attributeReferences),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4317,8 +4317,8 @@ export function macRequest(
 ): MacRequest {
   return new MacRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -4335,8 +4335,8 @@ export function macVerifyRequest(
 ): MacVerifyRequest {
   return new MacVerifyRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.correlationValue, options.initIndicator, options.finalIndicator),
     macData,
   });
 }
@@ -4354,7 +4354,7 @@ export function modifyAttributeRequest(
 ): ModifyAttributeRequest {
   return new ModifyAttributeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     newAttribute,
   });
 }
@@ -4375,7 +4375,7 @@ export function reKeyRequest(
   return new ReKeyRequest({
     ...fields,
     attributes: shortcuts.attributes(attributes, { name }),
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
   });
 }
 
@@ -4392,7 +4392,7 @@ export function reKeyKeyPairRequest(
 ): ReKeyKeyPairRequest {
   return new ReKeyKeyPairRequest({
     ...options,
-    privateKeyUniqueIdentifier,
+    privateKeyUniqueIdentifier: shortcuts.given(privateKeyUniqueIdentifier),
   });
 }
 
@@ -4433,7 +4433,7 @@ export function revokeRequest(
 ): RevokeRequest {
   return new RevokeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     revocationReason,
   });
 }
@@ -4451,7 +4451,7 @@ export function setAttributeRequest(
 ): SetAttributeRequest {
   return new SetAttributeRequest({
     ...options,
-    uniqueIdentifier,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
     newAttribute,
   });
 }
@@ -4469,8 +4469,8 @@ export function signRequest(
 ): SignRequest {
   return new SignRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.digestedData, options.correlationValue, options.initIndicator, options.finalIndicator),
   });
 }
 
@@ -4487,8 +4487,8 @@ export function signatureVerifyRequest(
 ): SignatureVerifyRequest {
   return new SignatureVerifyRequest({
     ...options,
-    uniqueIdentifier,
-    data,
+    uniqueIdentifier: shortcuts.given(uniqueIdentifier),
+    data: shortcuts.givenData(data, options.digestedData, options.correlationValue, options.initIndicator, options.finalIndicator),
     signatureData,
   });
 }

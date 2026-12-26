@@ -410,7 +410,8 @@ fn results<'a>(results: *const kmip_batch_results) -> Result<&'a kmip_batch_resu
 /// The result of the request with receipt `receipt`, which was the
 /// operation `operation`: fills its response structure, or fails as the
 /// operation alone would have. The typed `kmip_batch_get_<operation>`
-/// functions of the header call this.
+/// functions of the header call this. A receipt is the place of the request in
+/// its batch: one of another batch is not detected.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_get(
     results_pointer: *const kmip_batch_results,

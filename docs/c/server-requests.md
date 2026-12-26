@@ -20,9 +20,39 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `on_message_extension` of `kmip_handler`. It
+is called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (an item, which
+`kmip_message_extension_from_item` reads and `kmip_message_extension_to_item`
+makes) and the KMIP version. If it
+understands it, it returns 0, and may leave in `answer` the extension to put
+in the response, which the library frees. If not, it returns
+`KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`: that extension is ignored, or
+the message refused if it is critical. Any other refusal refuses the whole
+message.
+
+```c
+static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *extension,
+                             uint32_t version, kmip_item **answer, kmip_refusal *refusal)
+{
+    (void)user, (void)operation, (void)version;
+    (void)answer, (void)refusal; /* no extension in the response, no message */
+    kmip_message_extension said = KMIP_MESSAGE_EXTENSION_INIT;
+    if (kmip_message_extension_from_item(extension, &said, NULL) != KMIP_STATUS_OK) {
+        return KMIP_RESULT_REASON_GENERAL_FAILURE;
+    }
+    const bool known = strcmp(said.vendor_identification, "acme") == 0;
+    if (known) {
+        printf("acme says %zu things\n", said.vendor_extension.count);
+    }
+    kmip_message_extension_free(&said);
+    return known ? 0 : KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
+}
+```
 
 ## Running a listener
 

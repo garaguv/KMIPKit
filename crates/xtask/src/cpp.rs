@@ -1302,7 +1302,7 @@ fn generate_operations_cpp(
              \x20           }}\n\
              \x20           return std::any(detail::from_c(c_res));\n\
              \x20       }});\n\
-             \x20   return Receipt<{res_name}>{{index}};\n\
+             \x20   return Receipt<{res_name}>{{index, number_}};\n\
              }}\n\n\
              template <>\n\
              Receipt<{res_name}> Batch::add(const {req_name}& request) {{\n\
@@ -1544,6 +1544,7 @@ fn generate_c_names_cpp(
         ("kmip_connection_close", "Connection::close"),
         ("kmip_connection_free", "~Connection"),
         ("kmip_respond", "respond"),
+        ("kmip_message_length", "message_length"),
         ("kmip_profile_find", "Profile::find"),
         ("kmip_profile_detect", "Client::detect_profile"),
         ("kmip_profile_identify", "Profile::identify"),

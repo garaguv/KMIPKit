@@ -1391,6 +1391,21 @@ kmip_status kmip_item_encode_naming(
     kmip_error **error);
 
 /**
+ * The size in bytes, header included, of the TTLV message that starts with
+ * the `len` bytes of `header`, 8 or more: for a transport of the program
+ * that reads its messages from a stream. It fails if they are not the
+ * start of a KMIP message, or if the message is larger than
+ * `max_message_size` (0: 16 MiB, as a connection of the library). Since
+ * 1.4.0.
+ */
+kmip_status kmip_message_length(
+    const uint8_t *header,
+    size_t len,
+    size_t max_message_size,
+    size_t *out,
+    kmip_error **error);
+
+/**
  * `kmip_item_decode` with the names said by `names` (null: those of the
  * specification only), which TTLV does not use.
  */
@@ -2138,7 +2153,8 @@ typedef struct kmip_retry {
      */
     size_t size;
     /**
-     * How many times more, at most. 0: never.
+     * How many times more, at most. 0: never, whatever the other fields say:
+     * if one is given, the log warns of it.
      */
     uint32_t attempts;
     /**
@@ -3401,7 +3417,8 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
 void kmip_pool_free(kmip_pool *pool);
 
 /**
- * Gives the answer: one whole response message, in TTLV. Without bytes
+ * Gives the answer: one whole message, in TTLV or in the encoding the
+ * transport says (`kmip_transport.encoding`). Without bytes
  * (`data` null) there is no answer, also if one was given before, and the
  * exchange fails.
  */
@@ -3427,7 +3444,8 @@ typedef struct kmip_transport {
      */
     void *user;
     /**
-     * Sends one request message (TTLV) and leaves the response in `reply`
+     * Sends one request message (in TTLV, or in `encoding`) and leaves the
+     * response, written in the same, in `reply`
      * with `kmip_reply_set`, or the reason there is none with
      * `kmip_reply_fail`.
      */
@@ -3443,6 +3461,54 @@ typedef struct kmip_transport {
      * May be null.
      */
     void (*close)(void *);
+    /**
+     * `KMIP_ENCODING_*`: what the messages are written in. 0: TTLV. With
+     * JSON or XML, `exchange` and `reply` are given the message as that
+     * text, and what `exchange` and `receive` give is read as it: the
+     * library translates, with the names and settings of the client. From
+     * 1.4.0 on, as every field that follows: an earlier library does not
+     * look at them, and gives TTLV.
+     */
+    uint32_t encoding;
+    /**
+     * The version of TLS of the connection the messages travel on, for
+     * `kmip_client_copy_tls_detail` (`KMIP_TLS_DETAIL_VERSION`), if the
+     * program opened one: `"TLSv1.3"`. Copied, as the two that follow.
+     * Null: not TLS, or not said, and those two mean nothing.
+     */
+    const char *tls_version;
+    /**
+     * Its cipher suite (`KMIP_TLS_DETAIL_CIPHER_SUITE`). May be null.
+     */
+    const char *tls_cipher_suite;
+    /**
+     * Its key exchange group (`KMIP_TLS_DETAIL_GROUP`). May be null.
+     */
+    const char *tls_group;
+    /**
+     * Called before `exchange` for a call with a time limit of its own
+     * (`kmip_call.exchange_timeout_ms`): the milliseconds the next
+     * exchange, and only that one, may take; negative is no limit. The
+     * transport keeps it: the library cannot interrupt `exchange`. False:
+     * it cannot, and the call fails with `KMIP_STATUS_CONFIGURATION`,
+     * nothing sent. Null: the same as false.
+     */
+    bool (*limit_next_exchange)(void *, int64_t);
+    /**
+     * Waits for the next request message of the server, once the two ends
+     * exchanged roles, and leaves it in `reply` with `kmip_reply_set`; or
+     * why it cannot with `kmip_reply_fail`. Neither: the server closed the
+     * connection. With this and `reply`, `kmip_client_serve` works over
+     * the transport; without either it fails with
+     * `KMIP_STATUS_CONFIGURATION`, nothing sent.
+     */
+    void (*receive)(void *, kmip_reply *);
+    /**
+     * Sends the response message to the request just received. If it
+     * cannot, it says why with `kmip_reply_fail`; nothing else is read of
+     * `failure`.
+     */
+    void (*reply)(void *, const uint8_t *, size_t, kmip_reply *);
 } kmip_transport;
 
 /** A `kmip_transport` with nothing set. */
@@ -3892,7 +3958,8 @@ kmip_status kmip_batch_send(
  * The result of the request with receipt `receipt`, which was the
  * operation `operation`: fills its response structure, or fails as the
  * operation alone would have. The typed `kmip_batch_get_<operation>`
- * functions of the header call this.
+ * functions of the header call this. A receipt is the place of the request in
+ * its batch: one of another batch is not detected.
  */
 kmip_status kmip_batch_get(
     const kmip_batch_results *results_pointer,
@@ -4174,8 +4241,8 @@ typedef struct kmip_async_transport {
      */
     void *user;
     /**
-     * Starts sending one request message (TTLV) and returns without waiting
-     * for the answer: it is called on the thread of the pool, where every
+     * Starts sending one request message (in TTLV, or in `encoding`) and
+     * returns without waiting for the answer: it is called on the thread of the pool, where every
      * request of the pool advances. The answer is given with
      * `kmip_async_reply_set`, or the reason there is none with
      * `kmip_async_reply_fail`: inside this function or later, from any
@@ -4202,6 +4269,26 @@ typedef struct kmip_async_transport {
      * still to be given after it. May be null.
      */
     void (*close)(void *);
+    /**
+     * As the `encoding` of `kmip_transport`: 0 is TTLV; with JSON or XML
+     * the library translates each message. From 1.4.0 on, as every field
+     * that follows: an earlier library does not look at them, and gives
+     * TTLV.
+     */
+    uint32_t encoding;
+    /**
+     * As the `tls_version` of `kmip_transport`, for
+     * `kmip_async_pool_copy_tls_detail`. Null: not TLS, or not said.
+     */
+    const char *tls_version;
+    /**
+     * As the `tls_cipher_suite` of `kmip_transport`. May be null.
+     */
+    const char *tls_cipher_suite;
+    /**
+     * As the `tls_group` of `kmip_transport`. May be null.
+     */
+    const char *tls_group;
 } kmip_async_transport;
 
 /** A `kmip_async_transport` with nothing set. */
@@ -4438,6 +4525,22 @@ typedef struct kmip_handler {
      * told.
      */
     void (*on_message)(void *, uint32_t);
+    /**
+     * A *Message Extension*, what a vendor adds to a request: called for
+     * each one, before any request of the message is performed. It is
+     * given the operation of the request (`KMIP_OPERATION_*`), the
+     * extension (the item of a `kmip_message_extension`, which
+     * `kmip_message_extension_from_item` reads) and the version of KMIP of the
+     * message. It returns 0 if it understood it, and may leave in the item
+     * pointer, null when it is called, the *Message Extension* to put in
+     * the response: the library frees it. It returns
+     * `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it does not
+     * understand it, which ignores it, or refuses the whole message if it
+     * is critical, as KMIP asks. Any other reason refuses the whole
+     * message: nothing of it is performed. Null: none is understood. Since
+     * 1.4.0: an older library does not call it.
+     */
+    uint32_t (*on_message_extension)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item **, kmip_refusal *);
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */

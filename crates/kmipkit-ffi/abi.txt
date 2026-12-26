@@ -308,6 +308,10 @@ struct-sized kmip_async_transport
     void * user
     void (*exchange)(void *, const uint8_t *, size_t, kmip_async_reply *)
     void (*close)(void *)
+    uint32_t encoding
+    const char * tls_version
+    const char * tls_cipher_suite
+    const char * tls_group
 struct-sized kmip_asynchronous_correlation_values
     size_t size
     kmip_owner * owner
@@ -1101,6 +1105,7 @@ struct-sized kmip_handler
     uint32_t (*on_notify)(void *, const kmip_notify_request *, kmip_refusal *)
     uint32_t (*on_query)(void *, const kmip_query_request *, uint32_t, kmip_query_response *, kmip_refusal *)
     void (*on_message)(void *, uint32_t)
+    uint32_t (*on_message_extension)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item **, kmip_refusal *)
 struct-sized kmip_hash_request
     size_t size
     const kmip_item * cryptographic_parameters
@@ -1437,6 +1442,7 @@ struct-sized kmip_message_extension
     const char * vendor_identification
     bool criticality_indicator
     kmip_item_list vendor_extension
+function kmip_message_length(const uint8_t *, size_t, size_t, size_t *, kmip_error **) -> kmip_status
 struct-sized kmip_modify_attribute_request
     size_t size
     kmip_id unique_identifier
@@ -2347,6 +2353,13 @@ struct-sized kmip_transport
     void * user
     void (*exchange)(void *, const uint8_t *, size_t, kmip_reply *)
     void (*close)(void *)
+    uint32_t encoding
+    const char * tls_version
+    const char * tls_cipher_suite
+    const char * tls_group
+    bool (*limit_next_exchange)(void *, int64_t)
+    void (*receive)(void *, kmip_reply *)
+    void (*reply)(void *, const uint8_t *, size_t, kmip_reply *)
 function kmip_type_free(uint32_t, void *) -> void
 function kmip_type_from_item(uint32_t, const kmip_item *, void *, kmip_error **) -> kmip_status
 function kmip_type_to_item(uint32_t, const void *, kmip_item **, kmip_error **) -> kmip_status

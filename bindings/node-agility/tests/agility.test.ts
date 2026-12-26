@@ -377,7 +377,11 @@ test('a listener may use what it listens to, change itself, and throw', async (t
   await client.send(aes(128));
   await client.send(aes(128));
   assert.deepEqual(said, [['payments']]);
-  await until(() => warned.some((each) => /the listener of a guard failed: of the pr/.test(each)));
+  await until(() =>
+    warned.some((each) =>
+      /a listener of findings failed; the request goes on: of the pr/.test(each),
+    ),
+  );
 
   const where = folder();
   await write(where, version(1, 'DES'));

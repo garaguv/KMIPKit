@@ -1,6 +1,7 @@
 package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
@@ -123,6 +124,17 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "exchange"),
                 Upcalls.Transports.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "close"), Upcalls.Transports.CLOSE);
+            structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_TRANSPORT, "encoding"),
+                Library.encodingOfTransport(transport.encoding()));
+            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_TRANSPORT);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "limit_next_exchange"),
+                Upcalls.Transports.LIMIT);
+            if (transport instanceof Responder) {
+                structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "receive"),
+                    Upcalls.Transports.RECEIVE);
+                structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "reply"),
+                    Upcalls.Transports.REPLY);
+            }
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_client_over(structure, version == null ? 0 : version.number(), out, error);

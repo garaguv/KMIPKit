@@ -274,7 +274,8 @@ report, not a different error.
 - *Locate* that finds nothing: `uniqueIdentifiers()` is empty.
 - A request of a batch that failed: `batch.send()` succeeds, and
   `results.get(receipt)` throws that request's exception.
-- An exception thrown by a trace function: it is dropped, and the request
+- An exception thrown by a trace function: it is logged on the logger
+  `io.github.kmipkit` as `a trace failed; the call goes on`, and the request
   goes on.
 
 ## In a log

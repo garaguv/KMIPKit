@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `BatchResults::get` and `Batch::ephemeral` refuse a receipt of another batch. They
+  took the request in the same place.
+- `Envelope::seal_stream` and `open_stream` throw if the stream they read has failed,
+  as that of a file that did not open. It was sealed as an empty document.
+- `Envelope::reuse_data_key` and `cache_data_keys` refuse a negative time. It was
+  taken for zero.
+- What a trace throws is given to the logger as `a trace failed; the call goes on`. It
+  was dropped.
 - An `Envelope` destroyed, or assigned to, in a function that one of its calls calls
   (a stream, the trace of the client) lives until that call ends, as the
   documentation says. The call went on with an envelope that was freed.
@@ -40,6 +48,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `ClosedError`, an `InvalidArgumentError`: an object used after its `close()`, or a
+  batch after it was sent.
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
@@ -83,6 +93,14 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- A `CustomTransport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tls_details`), limit one exchange (`limit_next_exchange`) and carry the requests of the server for
+  `Client::serve` (`responder`, a `Responder`). `AsyncTransport` has the first two. They need
+  kmipkit_c 1.4.0.
+- `message_length`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler::on_message_extension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 - `kmipkit::Telemetry`, of the new header `<kmipkit/telemetry.hpp>`: metrics and spans of
   every call through opentelemetry-cpp, each under the span of the program, also in an
   `AsyncPool`. Only a program that includes it needs opentelemetry-cpp
@@ -92,6 +110,9 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 ### Changed
 
+- `InvalidArgumentError` derives from `LibraryError`, and is what every mistake of a
+  program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
+  that of `InvalidArgumentError` first, as the compiler warns.
 - The `std::stop_token` of a call of an `AsyncPool` cancels it while it is under way, not only
   before it is sent. The error is a `CancelledError`, which derives from the `TimeoutError` it was.
 

@@ -101,7 +101,7 @@ can have a limit of its own: `exchange_timeout_ms` of its `kmip_call`
 | Field | Default | In [configuration.md](../configuration.md#retries) |
 |---|---|---|
 | `retry` of `kmip_options` | Null: once, for the operations that only read | `.retry`. A pointer to a `kmip_retry`, read during the call. |
-| `attempts` | 0: never | `Retry::times` |
+| `attempts` | 0: never. The other fields then do nothing, and the [log](diagnostics.md) warns if one is given (from 1.4.0 on) | `Retry::times` |
 | `delay_ms` | 0: no wait | `Retry::delay` |
 | `backoff` | 0: the default, 2 | `Retry::backoff` |
 | `max_delay_ms` | 0: the default, 30 seconds | `Retry::max_delay` |
@@ -390,7 +390,7 @@ Given to `kmip_send_with` and the functions like it; null is the same as
 | `extensions` | None | Fields of a vendor after those of the request ([vendors](vendors.md#sending)). |
 | `values_as_given` | `false` | Enumeration values sent as given, unchecked ([vendors](vendors.md#what-a-server-accepts-and-kmip-does-not-say)). |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | 0: what the connection says | The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's. |
-| `exchange_timeout_ms` | 0: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) cannot limit one exchange: the call fails before anything is sent. |
+| `exchange_timeout_ms` | 0: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) limits it only with `limit_next_exchange`: without it the call fails before anything is sent. |
 | `client_correlation_value` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older library ignores it. |
 
 ```c

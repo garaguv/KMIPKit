@@ -534,6 +534,31 @@ class AgilityTest {
         }
     }
 
+    /** What a listener throws is logged, and the request goes on. */
+    @Test
+    void whatAListenerThrowsIsLogged() throws Exception {
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger("io.github.kmipkit.agility");
+        List<java.util.logging.LogRecord> records = Collections.synchronizedList(new ArrayList<>());
+        java.util.logging.Filter before = log.getFilter();
+        log.setFilter(record -> {
+            records.add(record);
+            throw new IllegalStateException("of the logger, which would end the JVM");
+        });
+        try (Policy policy = Policy.fromYaml(POLICY);
+            Guard guard = Guard.of(policy, Mode.WARN);
+            Client client = Client.connect(TestServer.get().options().requestHook(guard.hook()))) {
+            guard.onFinding(finding -> {
+                throw new IllegalStateException("of the listener");
+            });
+            client.send(aes(128));
+        } finally {
+            log.setFilter(before);
+        }
+        assertEquals(1, records.size());
+        assertEquals("a listener of findings failed; the request goes on", records.get(0).getMessage());
+        assertEquals("of the listener", records.get(0).getThrown().getMessage());
+    }
+
     @Test
     void listenersAreReplacedAndAClosedGuardRefuses() {
         TestServer server = TestServer.get();

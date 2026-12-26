@@ -47,12 +47,19 @@ public sealed unsafe class BlindIndex : IDisposable
         }
     }
 
+    /// <inheritdoc cref="BlindIndex(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedKey"/> is null: what is missing is not empty.</exception>
+    public BlindIndex(Envelope envelope, Client client, byte[] sealedKey, ReadOnlySpan<byte> context)
+        : this(envelope, client, (sealedKey ?? throw new ArgumentNullException(nameof(sealedKey))).AsSpan(), context)
+    {
+    }
+
     ~BlindIndex() => _lock?.FreeFromFinalizer(this);
 
     /// <summary>
     /// A new random key for the fingerprints, sealed by <paramref name="envelope"/> with one <em>Encrypt</em>. The
     /// program keeps it, and every program that uses the column needs the same: if it is lost, every fingerprint must
-    /// be computed again. <see cref="Envelope.Rewrap"/> moves it to another KMS key, and the fingerprints do not change.
+    /// be computed again. <see cref="Envelope.Rewrap(Client, ReadOnlySpan{byte}, string)"/> moves it to another KMS key, and the fingerprints do not change.
     /// </summary>
     public static byte[] NewKey(Envelope envelope, Client client)
     {

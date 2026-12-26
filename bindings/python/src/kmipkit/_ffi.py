@@ -426,6 +426,13 @@ class kmip_transport(Structure):
         ("user", c_void_p),
         ("exchange", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, c_void_p)),
         ("close", CFUNCTYPE(None, c_void_p)),
+        ("encoding", c_uint32),
+        ("tls_version", c_char_p),
+        ("tls_cipher_suite", c_char_p),
+        ("tls_group", c_char_p),
+        ("limit_next_exchange", CFUNCTYPE(c_bool, c_void_p, c_int64)),
+        ("receive", CFUNCTYPE(None, c_void_p, c_void_p)),
+        ("reply", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, c_void_p)),
     ]
 
 
@@ -477,6 +484,10 @@ class kmip_async_transport(Structure):
         ("user", c_void_p),
         ("exchange", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, c_void_p)),
         ("close", CFUNCTYPE(None, c_void_p)),
+        ("encoding", c_uint32),
+        ("tls_version", c_char_p),
+        ("tls_cipher_suite", c_char_p),
+        ("tls_group", c_char_p),
     ]
 
 
@@ -2793,6 +2804,7 @@ class kmip_handler(Structure):
         ("on_notify", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_notify_request), c_void_p)),
         ("on_query", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_query_request), c_uint32, POINTER(kmip_query_response), c_void_p)),
         ("on_message", CFUNCTYPE(None, c_void_p, c_uint32)),
+        ("on_message_extension", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, POINTER(c_void_p), c_void_p)),
     ]
 
 
@@ -3007,6 +3019,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_encode": (c_uint32, (c_void_p, c_uint32, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_item_decode": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_encode_naming": (c_uint32, (c_void_p, c_uint32, POINTER(kmip_naming), POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_message_length": (c_uint32, (c_void_p, c_size_t, c_size_t, c_void_p, POINTER(c_void_p))),
     "kmip_item_decode_naming": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_decode_with": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_describe_naming": (c_void_p, (c_void_p, POINTER(kmip_naming))),
@@ -3288,6 +3301,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # feature.
 OPTIONAL: dict[str, str] = {
     "kmip_error_get_values": "1.4.0",
+    "kmip_message_length": "1.4.0",
     "kmip_item_decode_with": "1.4.0",
     "kmip_item_describe_naming": "1.4.0",
     "kmip_openssl_version": "1.1.0",

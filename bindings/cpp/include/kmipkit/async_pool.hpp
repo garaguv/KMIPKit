@@ -108,7 +108,8 @@ public:
     /// Queries the server asynchronously and identifies its compatibility profile.
     [[nodiscard]] std::future<DetectedProfile> detect_profile(std::stop_token stop = {}) const;
 
-    /// Retires an object asynchronously (revokes if active, then destroys).
+    /// Retires an object asynchronously (revokes if active, then destroys). Without a
+    /// `revocation_reason` it says *Cessation of Operation*: a key that was exposed needs its own.
     [[nodiscard]] std::future<DestroyResponse> retire(
         std::string_view unique_identifier,
         std::optional<Item> revocation_reason = std::nullopt,

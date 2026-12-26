@@ -109,6 +109,7 @@ var noWrapper = map[string]string{
 	"kmip_rewrap_report_failed_path":         "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_failed_error":        "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_free":                "called by shim.c through a reference that may be null",
+	"kmip_message_length":                    "called by shim.c through a reference that may be null",
 
 	// An Item is a Go value, read from the library's tree whole: there is
 	// no tree of the library to change in place.

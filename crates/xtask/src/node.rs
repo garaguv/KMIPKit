@@ -50,6 +50,9 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_completion", "0"),
     ("kmip_batch_completion", "0"),
     ("kmip_transport.exchange", "0"),
+    ("kmip_transport.limit_next_exchange", "0"),
+    ("kmip_transport.receive", "0"),
+    ("kmip_transport.reply", "0"),
     ("kmip_handler.on_put", "KMIP_RESULT_REASON_GENERAL_FAILURE"),
     (
         "kmip_handler.on_notify",
@@ -57,6 +60,10 @@ const ASKED: &[(&str, &str)] = &[
     ),
     (
         "kmip_handler.on_query",
+        "KMIP_RESULT_REASON_GENERAL_FAILURE",
+    ),
+    (
+        "kmip_handler.on_message_extension",
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     ("kmip_read_function", "1"),
@@ -1439,7 +1446,17 @@ fn shortcut_code(
     );
     let filled = |name: &str| shortcut.fills.iter().any(|(fill, _)| *fill == name);
     for name in shortcut.positional.iter().filter(|name| !filled(name)) {
-        let _ = writeln!(fills, "    {},", camel(name));
+        let _ = match python::refused_if_missing(name, fields) {
+            None => writeln!(fills, "    {},", camel(name)),
+            Some((function, instead)) => {
+                let mut given = camel(name);
+                for other in instead {
+                    let _ = write!(given, ", options.{}", camel(other));
+                }
+                let (name, function) = (camel(name), camel(function));
+                writeln!(fills, "    {name}: shortcuts.{function}({given}),")
+            }
+        };
     }
     let parameters: Vec<String> = given
         .iter()

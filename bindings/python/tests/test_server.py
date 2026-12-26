@@ -41,6 +41,7 @@ from kmipkit.constants import (
     ItemType,
     KeyFormatType,
     ObjectType,
+    Operation,
     PutFunction,
     QueryFunction,
     ResultReason,
@@ -59,6 +60,7 @@ from kmipkit.operations import (
     QueryRequest,
     QueryResponse,
 )
+from kmipkit.structures import MessageExtension
 
 from .conftest import Servers
 from .test_exchange import TRICKLE, Relay
@@ -465,6 +467,99 @@ class LoopBack:
 
     def close(self) -> None:
         self.closed += 1
+
+
+class Written(LoopBack):
+    """The same in an encoding, with what it says of itself."""
+
+    tls_details = kmipkit.TlsDetails("TLSv1.3", None, "X25519MLKEM768")
+
+    def __init__(self, encoding: Encoding) -> None:
+        super().__init__(Handler())
+        self.encoding = encoding
+        self.last = b""
+
+    def to_ttlv(self, message: bytes) -> bytes:
+        return Item.decode(message, self.encoding).encode()
+
+    def exchange(self, request: bytes) -> bytes:
+        self.last = request
+        return Item.decode(super().exchange(self.to_ttlv(request))).encode(self.encoding)
+
+
+class Whole(Written):
+    """The same, which can do the rest too."""
+
+    def __init__(self, encoding: Encoding, to_come: int, broken: str = "") -> None:
+        super().__init__(encoding)
+        self.to_come = to_come
+        self.broken = broken
+        self.limits: list[int] = []
+        self.replies: list[bytes] = []
+
+    def limit_next_exchange(self, timeout_ms: int) -> bool:
+        self.limits.append(timeout_ms)
+        return True
+
+    def receive(self) -> bytes | None:
+        # What the client sent last, as if the server sent it; then, the end.
+        self.to_come -= 1
+        return self.last if self.to_come >= 0 else None
+
+    def reply(self, response: bytes) -> None:
+        if self.broken:
+            raise OSError(self.broken)
+        self.replies.append(self.to_ttlv(response))
+
+
+@pytest.mark.parametrize(
+    ("encoding", "first"),
+    [(Encoding.TTLV, b"B"), (Encoding.JSON, b"{"), (Encoding.XML, b"<")],
+)
+def test_a_transport_in_each_encoding(encoding: Encoding, first: bytes) -> None:
+    written = Written(encoding)
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    with Client.over(written, Version.V2_1) as client:
+        client.send(query)
+        assert written.last.startswith(first)
+        assert client.tls_details == Written.tls_details
+        # One that says no more can do neither.
+        with pytest.raises(kmipkit.ConfigurationError):
+            client.send(query, Call(exchange_timeout_ms=1000))
+        with pytest.raises(kmipkit.ConfigurationError):
+            client.serve(Handler())
+    whole = Whole(encoding, 2)
+    with Client.over(whole, Version.V2_1) as client:
+        client.send(query, Call(exchange_timeout_ms=1500))
+        client.send(query, Call(exchange_timeout_ms=-1))
+        assert whole.limits == [1500, -1]
+        assert client.serve(Handler()) == ServeEnd.CLOSED
+        assert len(whole.replies) == 2
+    broken = Whole(encoding, 1, "the tunnel is down")
+    with (
+        Client.over(broken, Version.V2_1) as client,
+        pytest.raises(kmipkit.ConnectionFailure, match="the tunnel is down"),
+    ):
+        client.serve(Handler())
+
+
+def test_an_asynchronous_transport_in_json() -> None:
+    written = Written(Encoding.JSON)
+
+    class Carried:
+        encoding = written.encoding
+        tls_details = written.tls_details
+
+        async def exchange(self, request: bytes) -> bytes:
+            return written.exchange(request)
+
+    async def ask() -> None:
+        async with await kmipkit.AsyncPool.over(Carried(), Version.V2_1) as pool:
+            await pool.send(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
+            assert pool.tls_details == Written.tls_details
+
+    asyncio.run(ask())
+    assert written.last.startswith(b"{")
 
 
 class Broken:
@@ -1072,3 +1167,77 @@ def test_a_credential_of_any_type_in_the_options(servers: Servers) -> None:
         Client(wrong)
     with pytest.raises(TypeError, match=r"Options\.credentials"):
         Client(options(servers, credentials=["alice"]))
+
+
+def test_message_length() -> None:
+    header = bytes.fromhex("42007b0100000010") + b"B"
+    assert kmipkit.message_length(header) == kmipkit.message_length(header, 24) == 24
+    for wrong, limit in ((header, 23), (header[:7], 0), (bytes.fromhex("42007b0200000004"), 0)):
+        with pytest.raises(kmipkit.KmipError):
+            kmipkit.message_length(wrong, limit)
+
+
+def extended(vendor: str, critical: bool) -> bytes:
+    """A *Discover Versions* of a server with two extensions: one of "acme"
+    and one of `vendor`."""
+
+    def extension(name: str, critical: bool) -> Item:
+        return Item.structure(
+            Tag.MESSAGE_EXTENSION,
+            Item.text(Tag.VENDOR_IDENTIFICATION, name),
+            Item.boolean(Tag.CRITICALITY_INDICATOR, critical),
+            Item.structure(Tag.VENDOR_EXTENSION, Item.text(Tag.COMMENT, "ticket")),
+        )
+
+    return Item.structure(
+        Tag.REQUEST_MESSAGE,
+        Item.structure(
+            Tag.REQUEST_HEADER,
+            Item.protocol_version(Version.V2_1),
+            Item.integer(Tag.BATCH_COUNT, 1),
+        ),
+        Item.structure(
+            Tag.BATCH_ITEM,
+            Item.enumeration(Tag.OPERATION, Operation.DISCOVER_VERSIONS),
+            Item.structure(Tag.REQUEST_PAYLOAD),
+            extension("acme", True),
+            extension(vendor, critical),
+        ),
+    ).encode()
+
+
+def test_message_extensions_of_the_server() -> None:
+    class Acme(Handler):
+        def __init__(self) -> None:
+            self.asked: list[tuple[int, Version]] = []
+
+        def on_message_extension(
+            self, operation: int, extension: MessageExtension, version: Version
+        ) -> MessageExtension | None:
+            self.asked.append((operation, version))
+            if extension.vendor_identification == "broken":
+                raise RuntimeError("a secret of the program")
+            if extension.vendor_identification != "acme":
+                raise Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
+            return extension
+
+    def answered(handler: Handler, vendor: str, critical: bool) -> tuple[int | None, list[Item]]:
+        response, _role = kmipkit.respond(handler, extended(vendor, critical))
+        item = Item.decode(response).child(Tag.BATCH_ITEM)
+        assert item is not None
+        reason = item.child(Tag.RESULT_REASON)
+        extensions = item.children(Tag.MESSAGE_EXTENSION)
+        return (None if reason is None else reason.get_enumeration()), extensions
+
+    acme = Acme()
+    reason, extensions = answered(acme, "other", False)
+    assert reason is None
+    assert acme.asked == [(Operation.DISCOVER_VERSIONS, Version.V2_1)] * 2
+    assert [text and text.get_text() for text in (e.find(Tag.COMMENT) for e in extensions)] == [
+        "ticket"
+    ]
+    # One it does not understand and is critical refuses the message; so does a failure.
+    assert answered(acme, "other", True) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])
+    assert answered(acme, "broken", False) == (ResultReason.GENERAL_FAILURE, [])
+    # Without the method none is understood, and that of "acme" is critical.
+    assert answered(Handler(), "other", False) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])

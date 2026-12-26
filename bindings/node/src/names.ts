@@ -675,6 +675,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_message_extension.criticality_indicator': 'types.MessageExtension.criticalityIndicator',
   'kmip_message_extension.vendor_extension': 'types.MessageExtension.vendorExtension',
   'kmip_message_extension.vendor_identification': 'types.MessageExtension.vendorIdentification',
+  'kmip_message_length': 'messageLength',
   'kmip_modify_attribute': 'Client.modifyAttribute',
   'kmip_name': 'name',
   'kmip_name.name_type': 'name.nameType',

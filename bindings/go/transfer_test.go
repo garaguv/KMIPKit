@@ -109,6 +109,10 @@ func TestTheObjectsAreMoved(t *testing.T) {
 		if none := run(kmipkit.TransferOptions{Only: []string{}}); len(none.Objects) != 0 {
 			t.Errorf("%s: an empty list moved %d", how, len(none.Objects))
 		}
+		var found []string // Nothing was appended: nil, and the whole list.
+		if none := run(kmipkit.TransferOptions{Only: found, OnlyThese: true}); len(none.Objects) != 0 {
+			t.Errorf("%s: a list that is nil moved %d", how, len(none.Objects))
+		}
 	}
 }
 

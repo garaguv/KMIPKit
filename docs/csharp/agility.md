@@ -649,7 +649,8 @@ guard.Mode = Mode.Warn;
 
 It is called on the thread that sends the request, maybe several at once:
 it must be quick, must not block, and must be safe to call from several
-threads. What it throws is ignored. `OnFinding(null)` stops it: once that
+threads. What it throws is traced (`System.Diagnostics.Trace`), and the request
+goes on. `OnFinding(null)` stops it: once that
 returns, or once the guard is freed, it is called no more. It may use its
 guard (a request of its own is decided, and its findings told, on the same
 thread), but not change any listener (`AgilityException` of status

@@ -401,7 +401,7 @@ public sealed unsafe class Store : NativeObject
     /// the program's (<see cref="Refresh"/>, the first <see cref="Guard"/>), or the connection to a central server, maybe
     /// two at once. Null stops it; once this returns, or once the store is freed, the old listener is called no more. It
     /// may use its store (a refresh tells its changes on the same thread), but not change any listener, its own or another's
-    /// (<see cref="AgilityStatus.InvalidArgument"/>) nor dispose the store; what it throws is ignored.
+    /// (<see cref="AgilityStatus.InvalidArgument"/>) nor dispose the store; what it throws is traced.
     /// </summary>
     public void OnChange(Action<Change>? listener)
     {

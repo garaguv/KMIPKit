@@ -358,12 +358,19 @@ export const kmip_profile_identity = {
 } as const;
 
 export const kmip_transport = {
-  size: 32,
+  size: 88,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
     exchange: [16, 'p'],
     close: [24, 'p'],
+    encoding: [32, 'u'],
+    tls_version: [40, 'p'],
+    tls_cipher_suite: [48, 'p'],
+    tls_group: [56, 'p'],
+    limit_next_exchange: [64, 'p'],
+    receive: [72, 'p'],
+    reply: [80, 'p'],
   },
 } as const;
 
@@ -408,12 +415,16 @@ export const kmip_call = {
 } as const;
 
 export const kmip_async_transport = {
-  size: 32,
+  size: 64,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
     exchange: [16, 'p'],
     close: [24, 'p'],
+    encoding: [32, 'u'],
+    tls_version: [40, 'p'],
+    tls_cipher_suite: [48, 'p'],
+    tls_group: [56, 'p'],
   },
 } as const;
 
@@ -2933,7 +2944,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 48,
+  size: 56,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -2941,6 +2952,7 @@ export const kmip_handler = {
     on_notify: [24, 'p'],
     on_query: [32, 'p'],
     on_message: [40, 'p'],
+    on_message_extension: [48, 'p'],
   },
 } as const;
 
@@ -3158,6 +3170,7 @@ export interface Functions {
   kmip_item_encode(item: Memory, encodingNumber: number, out: Memory, error: Memory): number;
   kmip_item_decode(encodingNumber: number, data: Memory, len: number, out: Memory, error: Memory): number;
   kmip_item_encode_naming(item: Memory, encodingNumber: number, names: Memory, out: Memory, error: Memory): number;
+  kmip_message_length(header: Memory, len: number, maxMessageSize: number, out: Memory, error: Memory): number;
   kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number, names: Memory, out: Memory, error: Memory): number;
   kmip_item_decode_with(encodingNumber: number, data: Memory, len: number, names: Memory, maxMessageSize: number, maxDepth: number, out: Memory, error: Memory): number;
   kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
@@ -3439,6 +3452,7 @@ export interface Functions {
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_error_get_values: '1.4.0',
+  kmip_message_length: '1.4.0',
   kmip_item_decode_with: '1.4.0',
   kmip_item_describe_naming: '1.4.0',
   kmip_openssl_version: '1.1.0',

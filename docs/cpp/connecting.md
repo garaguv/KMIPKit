@@ -136,10 +136,26 @@ which erases it when destroyed.
 
 `Client::over(transport, version)` speaks KMIP over a
 `kmipkit::CustomTransport` instead of TLS. `version` is 2.1 if not given; with
-`std::nullopt` the client asks the server.
+`std::nullopt` the client asks the server. The messages are in TTLV unless the
+transport says another encoding.
+
+Besides `exchange` and `close`, a transport may override these. From 1.4.0 on.
+
+| Function | What it says | Without it |
+|---|---|---|
+| `encoding()` | `Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `LibraryError`. | TTLV |
+| `tls_details()` | What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked once, by `over`. | None |
+| `limit_next_exchange(timeout)` | Called before `exchange` for a call with `CallOptions::exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call throws a `ConfigurationError`, nothing sent |
+| `responder()` | A `kmipkit::Responder` (often the transport itself, which derives from both): `receive()` gives the next request of the server, or none if it closed the connection, and `reply(response)` sends the response to it, for [`client.serve`](server-requests.md). | `serve` throws a `ConfigurationError`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
 
 For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a
-thread: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
+thread, with the same `encoding()` and `tls_details()`; the pool keeps the time of
+each call itself: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
 
 ## KMIP version negotiation
 
