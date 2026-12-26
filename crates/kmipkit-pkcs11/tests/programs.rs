@@ -536,7 +536,7 @@ fn agent_with_keys(kms: &Kms, agent: &Path, add: &Path, pin: &str) -> (Running, 
         .stdout(Stdio::null())
         .spawn()
         .unwrap();
-    let running = Running(child);
+    let running = Running(child, kms.directory.join("server.log"));
     let started = Instant::now();
     while !socket.exists() {
         assert!(started.elapsed() < Duration::from_secs(10), "no agent");
