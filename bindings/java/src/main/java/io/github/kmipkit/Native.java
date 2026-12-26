@@ -3022,7 +3022,8 @@ final class Native {
      * The result of the request with receipt {@code receipt}, which was the
      * operation {@code operation}: fills its response structure, or fails as the
      * operation alone would have. The typed {@code kmip_batch_get_&lt;operation&gt;}
-     * functions of the header call this.
+     * functions of the header call this. A receipt is the place of the request in
+     * its batch: one of another batch is not detected.
      */
     static int kmip_batch_get(MemorySegment resultsPointer, long receipt, int operation, MemorySegment response, MemorySegment error) {
         try {

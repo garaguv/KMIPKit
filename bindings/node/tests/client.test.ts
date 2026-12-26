@@ -738,7 +738,7 @@ test('an identifier or data left out is not the placeholder, nor empty data', as
   // An empty text is sent as it is, and the server answers.
   const told = closing(await Client.connect(echo()));
   assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
-  await assert.rejects(client.activate(none), TypeError);
+  await assert.rejects(async () => client.activate(none), TypeError);
 });
 
 test('a trace that throws is told in the words of every language', async () => {

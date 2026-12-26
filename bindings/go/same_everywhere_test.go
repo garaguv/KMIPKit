@@ -69,6 +69,41 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 	expect(t, preview(certify) == nil, fmt.Sprint("a certificate request: ", preview(certify)))
 }
 
+// A view of a client (WithContext) is the client: the same mistakes, said alike,
+// and a context that ended is said first.
+func TestAViewMakesTheSameMistakes(t *testing.T) {
+	before := slog.Default()
+	lines := &lineHandler{level: slog.LevelDebug}
+	slog.SetDefault(slog.New(lines))
+	defer slog.SetDefault(before)
+	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := client.SetTrace(func(kmipkit.Event) { panic("the file is gone") }); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	view := client.WithContext(ctx)
+	exchanges := transport.exchanges
+	_, err = view.Destroy(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "PlaceholderID"), fmt.Sprint(err))
+	expect(t, transport.exchanges == exchanges, "it was sent")
+	_, _ = view.Get(nil, kmipkit.NewGetRequest(kmipkit.TextID("a-key")))
+	_, text := lines.take()
+	expect(t, strings.Contains(text, "a trace failed; the call goes on"), text)
+	exchanges = transport.exchanges
+	cancel()
+	_, err = view.Destroy(nil, kmipkit.NewDestroyRequest(kmipkit.ID{}))
+	expect(t, errors.Is(err, context.Canceled) && transport.exchanges == exchanges, fmt.Sprint(err))
+	// Closing one closes the other.
+	view = client.WithContext(context.Background())
+	client.Close()
+	_, err = view.Get(nil, kmipkit.NewGetRequest(kmipkit.TextID("a-key")))
+	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+}
+
 // ErrClosed tells an object used after its Close from any other mistake.
 func TestAClosedObjectSaysSo(t *testing.T) {
 	client, err := kmipkit.ClientOver(&loopBack{handler: &kmipkit.Handler{}}, kmipkit.Version21)
