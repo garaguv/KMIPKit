@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
@@ -58,6 +59,10 @@ import java.util.Objects;
  * @param profileLine the line, from 1; 0 when it is about the whole profile
  * @param profileColumn the column, from 1; 0 with no line
  * @param profileKey the key the problem is in: {@code "settings[2].value"}
+ * @param missing whether the item {@code tag} is missing in the structure
+ *     {@code parentTag}
+ * @param unexpected whether the item {@code tag} does not belong in the
+ *     structure {@code parentTag}, or is in it more times than KMIP allows
  */
 public record ErrorValues(
         String requestedIdentifier,
@@ -84,7 +89,9 @@ public record ErrorValues(
         String profileFile,
         int profileLine,
         int profileColumn,
-        String profileKey) implements Serializable {
+        String profileKey,
+        boolean missing,
+        boolean unexpected) implements Serializable {
     private static final long REQUESTED_IDENTIFIER = Layouts.offset(Structs.KMIP_ERROR_VALUES, "requested_identifier");
     private static final long ANSWERED_IDENTIFIER = Layouts.offset(Structs.KMIP_ERROR_VALUES, "answered_identifier");
     private static final long UNREADABLE_ATTRIBUTES = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unreadable_attributes");
@@ -110,6 +117,8 @@ public record ErrorValues(
     private static final long PROFILE_LINE = Layouts.offset(Structs.KMIP_ERROR_VALUES, "profile_line");
     private static final long PROFILE_COLUMN = Layouts.offset(Structs.KMIP_ERROR_VALUES, "profile_column");
     private static final long PROFILE_KEY = Layouts.offset(Structs.KMIP_ERROR_VALUES, "profile_key");
+    private static final long MISSING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "missing");
+    private static final long UNEXPECTED = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unexpected");
 
     /** A copy of the values the error has, or null if it has none or the library is older than 1.4.0. */
     @SuppressWarnings("restricted") // a structure of the error, read while it is there
@@ -145,6 +154,7 @@ public record ErrorValues(
             Read.text(values, STEP),
             Read.text(values, PROFILE_FILE),
             (int) values.get(JAVA_LONG, PROFILE_LINE), (int) values.get(JAVA_LONG, PROFILE_COLUMN),
-            Read.text(values, PROFILE_KEY));
+            Read.text(values, PROFILE_KEY),
+            values.get(JAVA_BOOLEAN, MISSING), values.get(JAVA_BOOLEAN, UNEXPECTED));
     }
 }

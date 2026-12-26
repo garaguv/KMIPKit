@@ -227,9 +227,12 @@ void what_has_no_place_is_an_error_that_names_it() {
     item.add(Item::integer(static_cast<Tag>(0x540001), 7));
     const auto more = error_of<InvalidArgumentError>([&] { (void)types::UsageLimits::from_item(item); });
     KMIP_CHECK(std::string(more.what()).find("540001") != std::string::npos);
+    KMIP_CHECK(more.values().value().unexpected && !more.values().value().missing);
     const auto less = error_of<InvalidArgumentError>(
         [] { (void)types::UsageLimits::from_item(Item::structure(Tag::UsageLimits)); });
     KMIP_CHECK(std::string(less.what()).find("Usage Limits Total") != std::string::npos);
+    KMIP_CHECK(less.values().value().missing && !less.values().value().unexpected);
+    KMIP_CHECK(less.values().value().tag == Tag::UsageLimitsTotal);
     (void)error_of<InvalidArgumentError>([] { (void)types::UsageLimits::from_item(Item::structure(Tag::Name)); });
     (void)error_of<InvalidArgumentError>([] { (void)types::KeyInformation{}.to_item(); });
 }

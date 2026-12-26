@@ -176,9 +176,12 @@ public sealed class TypesTest
         Item limits = new UsageLimits { Total = 100, Unit = UsageLimitsUnit.Byte }.ToItem();
         Assert.Equal(100, UsageLimits.Of(limits).Total);
         Item more = Item.Structure(Tag.UsageLimits, [.. limits.Children, Item.Integer(0x540001, 7)]);
-        Assert.Contains("540001", Assert.ThrowsAny<KmipException>(() => UsageLimits.Of(more)).Message);
+        var extra = Assert.ThrowsAny<KmipException>(() => UsageLimits.Of(more));
+        Assert.Contains("540001", extra.Message);
+        Assert.Equal((false, true), (extra.Values!.Missing, extra.Values.Unexpected));
         var less = Assert.ThrowsAny<KmipException>(() => UsageLimits.Of(Item.Structure(Tag.UsageLimits)));
         Assert.Contains("Usage Limits Total", less.Message);
+        Assert.Equal((true, false, Tag.UsageLimitsTotal), (less.Values!.Missing, less.Values.Unexpected, less.Values.Tag));
         var other = Assert.ThrowsAny<KmipException>(() => UsageLimits.Of(Item.Structure(Tag.Name)));
         Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
         // A value no version defines is its number.

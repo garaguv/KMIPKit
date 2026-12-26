@@ -401,6 +401,11 @@ type ErrorValues struct {
 	ProfileColumn int
 	// ProfileKey is the key the problem is in: "settings[2].value".
 	ProfileKey string
+	// Missing is whether the item Tag is missing in the structure ParentTag.
+	Missing bool
+	// Unexpected is whether the item Tag does not belong in the structure
+	// ParentTag, or is in it more times than KMIP allows.
+	Unexpected bool
 }
 
 // TTLVProblem is what is wrong with the TTLV of a message
@@ -463,6 +468,8 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		ProfileLine:         int(v.profile_line),
 		ProfileColumn:       int(v.profile_column),
 		ProfileKey:          goText(v.profile_key),
+		Missing:             bool(v.missing),
+		Unexpected:          bool(v.unexpected),
 	}
 	if v.waited_ms > 0 {
 		values.Waited = time.Duration(v.waited_ms) * time.Millisecond

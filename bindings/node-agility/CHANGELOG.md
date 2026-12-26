@@ -13,7 +13,7 @@ follow [Semantic Versioning](https://semver.org/) as
 - Every task takes an `AsyncPool` where it took a `Client`, and keeps no thread while it waits:
   `createKey`, `key`, `rotate`, `rotateIfDue`, `migrate`, `reencrypt`, `signDual`, `verifyDual`
   and `inventory` of a `Guard`, `inventory`, `certificates`, `renewCertificate` and `Policy.check`.
-- All of them but `Policy.check` take an `AbortSignal` that stops them: nothing more is sent, and
+- All of them take an `AbortSignal` that stops them: nothing more is sent, and
   they fail with its `reason`. If the server had made the new key, or the certificate, they give
   it, with what was left to do in its `problems`.
 - `Inventory.cbom` takes the `CertificateInventory` of `certificates`, and then the CBOM
@@ -42,9 +42,22 @@ follow [Semantic Versioning](https://semver.org/) as
   `kmipkit_agility_c` 1.3.0.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
   of each: `CentralServer.policies`. It needs `kmipkit_agility_c` 1.3.0.
+- `Policy.check` takes what a request is sent with, a `Call` of the core.
+- A central server takes the other settings of a listener (`CentralOptions`: `timeoutMs`,
+  `acceptTimeoutMs`, `maxMessageSize` and `maxDepth`), and a negative `messageTimeoutMs` is no
+  limit for a whole message. They need `kmipkit_agility_c` 1.3.0.
+- `statusHasTrouble` says whether something in the status of a central server needs a person.
+  It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0: the `reference` of a `KeySignature` and of an `Encrypted` says so,
+  also in what a task gives, and `renewCertificate` takes an `Id.reference`. It needs
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
+- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `json` was a `TypeError`.
 - What a listener of findings or of changes throws is a warning of the process, as `a
   listener of findings failed; the request goes on` or `a listener of changes failed;
   the store goes on`. It had other words.

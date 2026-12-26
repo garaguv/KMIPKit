@@ -475,6 +475,7 @@ public sealed class AgilityTest
         string policies = Directory.CreateDirectory(folder.At("policies")).FullName;
         Write(policies, Version(1, "DES"));
         File.WriteAllText(folder.At("who.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        CentralServer closed;
         using (CentralServer central = CentralServer.Start(
             new CentralOptions(policies, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
             {
@@ -487,11 +488,45 @@ public sealed class AgilityTest
                 HandshakesPerAddress = 2,
                 HandshakeTimeout = TimeSpan.FromSeconds(2),
                 MaxConnections = 8,
+                MessageTimeout = TimeSpan.FromSeconds(-1),
+                Timeout = TimeSpan.FromSeconds(-1),
+                AcceptTimeout = TimeSpan.FromSeconds(-1),
+                MaxMessageSize = 1 << 20,
+                MaxDepth = 32,
             }))
         {
-            Assert.NotEmpty(central.Status());
+            using Client client = Client.Connect(server.Options().WithPort(central.Port));
+            CentralStatus status = CentralStatus.Of(central.Status());
+            Assert.False(status.HasTrouble);
+            Assert.Empty(status.Problems);
+            PolicyStatus policy = Assert.Single(status.Policies);
+            Assert.Equal(("payments", 1ul, false), (policy.Name, policy.Serial, policy.Deprecated));
+            closed = central;
         }
-        Assert.True(File.Exists(Path.Combine(folder.At("state"), "status.json")));
+        // Of a server that is closed, those it had.
+        Assert.Equal($"127.0.0.1:{closed.Port}", closed.Address);
+        Assert.False(CentralStatus.Of(File.ReadAllText(Path.Combine(folder.At("state"), "status.json"))).HasTrouble);
+        CentralStatus refused = CentralStatus.Of("""
+            {"policies": [], "problems": [], "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": 3,
+             "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}
+            """);
+        Assert.True(refused.HasTrouble);
+        ClientStatus program = Assert.Single(refused.Clients);
+        Assert.Equal(
+            (1ul, "CN=a", "a", 3, true, DateTimeOffset.FromUnixTimeSeconds(10)),
+            (program.Number, program.Identity, program.Cn, program.Line, program.Connected, program.Since));
+        Assert.Equal([new PolicyStanding("p", PolicyStandingState.Refused, "old")], program.Policies);
+        Assert.Equal(
+            AgilityStatus.InvalidArgument, Assert.Throws<AgilityException>(() => CentralStatus.Of("{}")).Status);
+        // A message too large for it: the limits are the listener's.
+        using CentralServer small = CentralServer.Start(
+            new CentralOptions(policies, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+            {
+                Address = "127.0.0.1:0",
+                Clients = folder.At("who.yaml"),
+                MaxMessageSize = 32,
+            });
+        Assert.ThrowsAny<KmipException>(() => Client.Connect(server.Options().WithPort(small.Port)));
     }
 
     /// <summary>

@@ -80,7 +80,8 @@ struct CertificateInventory {
     std::vector<InventoryCertificate> certificates{};
     /// False if the server did not give every certificate it says it has.
     bool complete{false};
-    /// The library's JSON of it, for `Inventory::cbom` (from 1.4.0 on).
+    /// The library's JSON of it, as it was read (from 1.4.0 on). `Inventory::cbom` does not look at
+    /// it: it writes the `certificates` there are.
     std::string json{};
 
     /// `json` says the same as the other two again, and is not compared.
@@ -116,6 +117,9 @@ struct RenewOptions {
     /// *Activation Date*. If there are none, a *Certify* of a `public_key` has the subject of the
     /// old certificate.
     Attributes attributes{};
+    /// Whether `public_key` is a *Reference* of KMIP 3.0. From 1.4.0 on, with kmipkit_agility_c
+    /// 1.3.0 or later.
+    bool public_key_reference{false};
 };
 
 /// The certificates `client` sees, and which end within `within` or have ended
@@ -144,11 +148,20 @@ struct RenewOptions {
 Renewed renew_certificate(
     Client& client, std::string_view certificate, const RenewOptions& options = {});
 
+/// `renew_certificate` of a certificate that may be an `Id::reference`, a *Reference* of KMIP 3.0.
+/// From 1.4.0 on, a reference with kmipkit_agility_c 1.3.0 or later.
+Renewed renew_certificate(Client& client, const Id& certificate, const RenewOptions& options = {});
+
 /// `renew_certificate` over the connections of `pool`, without blocking a thread. It stops, once
 /// `stop` asks, before its next request: once the new certificate is made it gives what was done,
 /// with the rest in `Renewed::problems`. From 1.4.0 on.
 [[nodiscard]] std::future<Renewed> renew_certificate_async(
     AsyncPool& pool, std::string_view certificate, const RenewOptions& options = {},
+    std::stop_token stop = {});
+
+/// The same, of a certificate that may be an `Id::reference`. From 1.4.0 on.
+[[nodiscard]] std::future<Renewed> renew_certificate_async(
+    AsyncPool& pool, const Id& certificate, const RenewOptions& options = {},
     std::stop_token stop = {});
 
 } // namespace kmipkit::agility

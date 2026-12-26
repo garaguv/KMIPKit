@@ -187,7 +187,8 @@ func TestEnvelopeFilesMoveToTheNewKeyAndAStoppedRunGoesOn(t *testing.T) {
 	if report, err := envelope.RewrapFiles(client, files[:1]); err != nil || report.Rewrapped != 1 {
 		t.Fatal(report, err)
 	}
-	all := []string{files[0], broken, files[1], files[2]}
+	// One given twice is done, and reported, once.
+	all := []string{files[0], broken, files[1], files[2], broken, files[0]}
 	report, err := envelope.RewrapFiles(client, all)
 	if err != nil || report.Rewrapped != 2 || report.Already != 1 || len(report.Failed) != 1 {
 		t.Fatal(report, err)
@@ -215,6 +216,46 @@ type brokenWriter struct{}
 var errDiskFull = errors.New("disk full")
 
 func (brokenWriter) Write([]byte) (int, error) { return 0, errDiskFull }
+
+// shortWriter breaks the rule of io.Writer: it takes less and says no error.
+type shortWriter struct{}
+
+func (shortWriter) Write(p []byte) (int, error) { return len(p) - 1, nil }
+
+// cutReader is data that was cut short, as the body of an HTTP answer.
+type cutReader struct{}
+
+func (cutReader) Read(p []byte) (int, error) { return copy(p, "half"), io.ErrUnexpectedEOF }
+
+func TestEnvelopeStreamsThatLoseDataFail(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	envelope := newEnvelope(t, kmsKey(t, client))
+	source := bytes.NewReader(envelopeData(100))
+	if err := envelope.SealStream(client, source, shortWriter{}, nil); !errors.Is(err, io.ErrShortWrite) {
+		t.Errorf("a short write: %v", err)
+	}
+	if err := envelope.SealStream(client, cutReader{}, io.Discard, nil); !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Errorf("data cut short: %v", err)
+	}
+}
+
+func TestEnvelopeSettingsLimitsAndKey(t *testing.T) {
+	envelope := newEnvelope(t, "a-key")
+	expect(t, envelope.Key() == "a-key", "the key")
+	for _, err := range []error{envelope.ReuseDataKey(1, -1), envelope.CacheDataKeys(1, -time.Second)} {
+		if !errors.Is(err, kmipkit.StatusInvalidArgument) {
+			t.Errorf("a negative time: %v", err)
+		}
+	}
+	if err := errors.Join(envelope.ReuseDataKey(1, 0), envelope.CacheDataKeys(1, time.Microsecond)); err != nil {
+		t.Error(err)
+	}
+	expect(t, kmipkit.EnvelopeSegmentSize == 64<<10 && kmipkit.EnvelopeMinSegmentSize == 16 &&
+		kmipkit.EnvelopeMaxSegmentSize == 16<<20, "the sizes of a segment")
+	expect(t, kmipkit.EnvelopeReuseBytes == 1<<30 && uint64(kmipkit.EnvelopeMaxReuseBytes) == 1<<40 &&
+		uint64(kmipkit.EnvelopeMaxReuseMessages) == 1<<32, "the limits of a reused data key")
+}
 
 // readerOf is a reader that calls a function, once, and is at its end.
 type readerOf func()

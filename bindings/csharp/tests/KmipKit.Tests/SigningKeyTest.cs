@@ -10,8 +10,12 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 using KmipKit.Spec;
+using Org.BouncyCastle.Crypto.Digests;
+using Org.BouncyCastle.Crypto.Encodings;
+using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
+using Org.BouncyCastle.Math;
 using Xunit;
 
 namespace KmipKit.Tests;
@@ -254,6 +258,22 @@ public sealed class SigningKeyTest : IDisposable
         }
         byte[] old = key.Encrypt(secret, RSAEncryptionPadding.Pkcs1);
         Assert.Equal(ErrorKind.Configuration, Kind(() => key.Decrypt(old, RSAEncryptionPadding.Pkcs1)));
+    }
+
+    [Fact]
+    public void RsaDecryptsWithAnotherHashInTheMask()
+    {
+        using KmipRsa key = Rsa();
+        byte[] secret = "a data key"u8.ToArray();
+        HashAlgorithmName sha1 = HashAlgorithmName.SHA1, sha256 = HashAlgorithmName.SHA256;
+        // .NET does not encrypt with two hashes.
+        RSAParameters of = key.ExportParameters(false);
+        var oaep = new OaepEncoding(new RsaEngine(), new Sha256Digest(), new Sha1Digest(), null);
+        oaep.Init(true, new RsaKeyParameters(false, new BigInteger(1, of.Modulus), new BigInteger(1, of.Exponent)));
+        byte[] mixed = oaep.ProcessBlock(secret, 0, secret.Length);
+        Assert.Equal(secret, key.DecryptOaep(mixed, sha256, sha1));
+        Assert.ThrowsAny<KmipException>(() => key.DecryptOaep(mixed, sha256, sha256));
+        Assert.Equal(ErrorKind.Configuration, Kind(() => key.DecryptOaep(mixed, sha256, HashAlgorithmName.MD5)));
     }
 
     [Fact]

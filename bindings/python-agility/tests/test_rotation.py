@@ -4,10 +4,13 @@ core's package: what is asked, what fails, and that no failure after the
 
 from __future__ import annotations
 
+import json
 import signal
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from ctypes import byref, c_void_p
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -25,6 +28,8 @@ from kmipkit_agility import (
     RotationProblemKind,
     Rules,
 )
+from kmipkit_agility._ffi import lib
+from kmipkit_agility._owned import owned_text
 from kmipkit_agility.rotation import inventory_of, rotated_of
 
 from .conftest import Server
@@ -402,8 +407,22 @@ def test_the_inventory(server: Server) -> None:
         assert ",python-inventory,Active,AES,256,yes," in whole.csv()
         assert '"specVersion": "1.6"' in whole.cbom()
         assert f'"bom-ref": "key:{mine}"' in whole.cbom()
-        with pytest.raises(ValueError):
-            Inventory([], True).csv()
+        # What is written is the keys there are now: those of a server as it said
+        # them, and what a program left out or changed.
+        left, right = c_void_p(), c_void_p()
+        for form, out in ((1, left), (2, right)):
+            assert whole.json is not None
+            text = whole.json.encode()
+            assert lib().kmip_agility_inventory_export(text, form, byref(out), None) == 0
+        assert (whole.csv(), whole.cbom()) == (owned_text(left), owned_text(right))
+        renamed = replace(whole, keys=[replace(key, names=["another"], state=State.COMPROMISED)])
+        assert renamed.csv().splitlines()[1:] == [
+            line.replace("python-inventory,Active", "another,Compromised")
+            for line in whole.csv().splitlines()
+            if "python-inventory" in line
+        ]
+        assert len(json.loads(renamed.cbom())["components"]) == 2  # and its algorithm
+        assert len(Inventory([], True).csv().splitlines()) == 1
         # The JSON it came with is not one more thing to compare.
         assert Inventory(whole.keys, True) == whole
         paged: Any = Between(client)

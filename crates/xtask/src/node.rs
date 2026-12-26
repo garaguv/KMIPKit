@@ -670,6 +670,7 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                         | "kmip_agility_policy_recipe"
                         | "kmip_agility_policy_under"
                         | "kmip_agility_signing_key_sign_with"
+                        | "kmip_agility_status_has_trouble"
                         | "kmip_agility_step_identifier_kind" => Some("1.3.0"),
                         _ => None,
                     }
@@ -684,6 +685,7 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
             Declaration::Number { name, value, .. }
                 if name.ends_with("_ABI_VERSION")
                     || name == "KMIP_UNREAD_ANSWER_MAX"
+                    || name.starts_with("KMIP_ENVELOPE_")
                     || agility =>
             {
                 let _ = writeln!(numbers, "export const {name} = {value};");

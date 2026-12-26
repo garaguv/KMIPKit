@@ -56,7 +56,7 @@ export const kmip_buffer = {
 } as const;
 
 export const kmip_error_values = {
-  size: 208,
+  size: 216,
   fields: {
     size: [0, 'z'],
     requested_identifier: [8, 'p'],
@@ -84,6 +84,8 @@ export const kmip_error_values = {
     profile_line: [184, 'z'],
     profile_column: [192, 'z'],
     profile_key: [200, 'p'],
+    missing: [208, 'b'],
+    unexpected: [209, 'b'],
   },
 } as const;
 
@@ -3163,6 +3165,7 @@ export interface Functions {
   kmip_item_mask(tag: number, bits: number): Pointer | null;
   kmip_item_reference(tag: number, text: Memory): Pointer | null;
   kmip_item_name_reference(tag: number, text: Memory): Pointer | null;
+  kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number): Pointer | null;
   kmip_item_add(parent: Memory, child: Memory): boolean;
   kmip_item_clone(item: Memory): Pointer | null;
   kmip_item_free(item: Memory): undefined;
@@ -3385,6 +3388,7 @@ export interface Functions {
   kmip_detected_free(detected: Memory): undefined;
   kmip_envelope_new(key: Memory, envelope: Memory, error: Memory): number;
   kmip_envelope_free(envelope: Memory): undefined;
+  kmip_envelope_key(envelope: Memory): Pointer | null;
   kmip_envelope_accept(envelope: Memory, key: Memory, error: Memory): number;
   kmip_envelope_accept_any_key(envelope: Memory, error: Memory): number;
   kmip_envelope_set_segment_size(envelope: Memory, size: number, error: Memory): number;
@@ -3475,6 +3479,7 @@ export interface Functions {
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_error_get_values: '1.4.0',
+  kmip_item_text_of: '1.4.0',
   kmip_message_length: '1.4.0',
   kmip_item_decode_with: '1.4.0',
   kmip_item_describe_naming: '1.4.0',
@@ -3533,6 +3538,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_connection_close: '1.2.0',
   kmip_envelope_new: '1.1.0',
   kmip_envelope_free: '1.1.0',
+  kmip_envelope_key: '1.4.0',
   kmip_envelope_accept: '1.1.0',
   kmip_envelope_accept_any_key: '1.1.0',
   kmip_envelope_set_segment_size: '1.1.0',
@@ -3621,3 +3627,9 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
 
 export const KMIP_ABI_VERSION = 1;
 export const KMIP_UNREAD_ANSWER_MAX = 1048576;
+export const KMIP_ENVELOPE_SEGMENT_SIZE = 65536;
+export const KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 16;
+export const KMIP_ENVELOPE_MAX_SEGMENT_SIZE = 16777216;
+export const KMIP_ENVELOPE_REUSE_BYTES = 1073741824;
+export const KMIP_ENVELOPE_MAX_REUSE_MESSAGES = 4294967296;
+export const KMIP_ENVELOPE_MAX_REUSE_BYTES = 1099511627776;

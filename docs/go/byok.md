@@ -33,7 +33,7 @@ func forAWS(client *kmipkit.Client, key string) error {
 | `StatusServer` | The KMS refused a step, which the message names. `Hint` says what it lacks |
 | `StatusInvalidResponse` | The KMS did not wrap the key as it was asked. It is not given |
 
-`kekID` is empty for AWS and Google. A `Client` is for one call at a time; in a program with
+`kekID` is empty for AWS and Google: here an empty one is none given. A `Client` is for one call at a time; in a program with
 a [pool](concurrency.md), use one of it. [The example](../../bindings/go/examples/byok/main.go) makes a key
 in the KMS and writes the file for AWS:
 

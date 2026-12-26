@@ -98,8 +98,9 @@ def test_the_cbom_has_them_and_needs_no_policy(server: Server) -> None:
         assert its["subjectName"] == "CN=web.example.com, O=Example"
         assert its["subjectPublicKeyRef"] == f"key:{web.public_key}"
         assert '"certificate"' not in keys.cbom()
-        with pytest.raises(ValueError, match="without its JSON"):
-            keys.cbom(CertificateInventory(found.certificates, True))
+        # Those there are now, and not those that were read.
+        assert keys.cbom(CertificateInventory(found.certificates, True)) == keys.cbom(found)
+        assert keys.cbom(CertificateInventory([], True)) == keys.cbom()
 
 
 def test_the_same_key_and_a_new_one(server: Server) -> None:

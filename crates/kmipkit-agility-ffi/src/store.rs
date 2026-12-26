@@ -17,9 +17,7 @@ use kmipkit::protocol::operations::{Payload, QueryResponse};
 use kmipkit::spec::Tag;
 use kmipkit::transport::tls::{DEFAULT_TIMEOUT, TlsConfig};
 use kmipkit::ttlv::{self, Value};
-use kmipkit_agility::{
-    Change, ChangeKind, Policy, RECONNECT_BETWEEN, Source, Store, StoreError, WhenUnavailable,
-};
+use kmipkit_agility::{Change, ChangeKind, Policy, Source, Store, StoreError, WhenUnavailable};
 
 use crate::options::{self, kmip_options};
 use crate::steps::{kmip_bytes, version_of};
@@ -384,9 +382,12 @@ pub unsafe extern "C" fn kmip_agility_store_new(
         let mut builder = Store::builder(source);
         // SAFETY: null or the caller's structure.
         if let Some(options) = unsafe { sized(options, "options") }? {
-            if options.every_ms != 0 {
-                builder = builder.every(Duration::from_millis(options.every_ms));
-            }
+            builder = builder
+                .every(Duration::from_millis(options.every_ms))
+                .reconnect_between(
+                    Duration::from_millis(options.reconnect_shortest_ms),
+                    Duration::from_millis(options.reconnect_longest_ms),
+                );
             if !options.floor.is_null() {
                 // SAFETY: a policy of this library.
                 let floor = unsafe { policy_at(options.floor) }?;
@@ -395,19 +396,6 @@ pub unsafe extern "C" fn kmip_agility_store_new(
             // SAFETY: the header's contract for `signed_by`.
             for key in unsafe { trusted(options.signed_by, options.signed_by_count) }? {
                 builder = builder.signed_by(key);
-            }
-            if options.reconnect_shortest_ms != 0 || options.reconnect_longest_ms != 0 {
-                let or = |millis: u64, default: Duration| {
-                    if millis == 0 {
-                        default
-                    } else {
-                        Duration::from_millis(millis)
-                    }
-                };
-                builder = builder.reconnect_between(
-                    or(options.reconnect_shortest_ms, RECONNECT_BETWEEN.0),
-                    or(options.reconnect_longest_ms, RECONNECT_BETWEEN.1),
-                );
             }
             // SAFETY: the header's contract.
             if let Some(path) = unsafe { optional(options.remember_serials, "remember_serials") }? {

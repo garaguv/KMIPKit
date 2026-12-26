@@ -285,6 +285,19 @@ int main() {
             KMIP_CHECK(
                 Structures::unique_identifier("id", Version::V3_0) == id);
         }},
+        {"a_text_with_a_nul_is_written_again", [&] {
+            const std::string zero("a\0b", 3);
+            for (const Item& text : {Item::text(Tag::Comment, zero), Item::identifier(Tag::Comment, zero),
+                     Item::reference(Tag::Comment, zero), Item::name_reference(Tag::Comment, zero)}) {
+                const Item item = Item::structure(Tag::Attributes, {text});
+                for (const Encoding encoding : {Encoding::Ttlv, Encoding::Json}) {
+                    const auto bytes = item.encode(encoding);
+                    const Item read = Item::decode(encoding, bytes);
+                    KMIP_CHECK(read == item);
+                    KMIP_CHECK(read.encode(encoding) == bytes);
+                }
+            }
+        }},
         {"what_cannot_be_written_is_refused", [&] {
             const auto refused = [](const std::function<void()>& body) {
                 const auto error =
@@ -297,7 +310,6 @@ int main() {
             };
             refused([&] { encode(Item{}); });
             refused([&] { encode(Item::integer(static_cast<Tag>(1u), 1)); });
-            refused([&] { encode(Item::text(Tag::ObjectGroup, std::string("a\0b", 3))); });
             refused([&] { encode(Item::text(Tag::ObjectGroup, "\xFF")); });
             refused([] { (void)Structures::name(std::string_view("a\0b", 3)); });
             refused([] { (void)Structures::symmetric_key(Item{}); });

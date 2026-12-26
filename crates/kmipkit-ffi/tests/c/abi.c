@@ -293,6 +293,31 @@ static void test_items(void)
         CHECK(encoded.data == NULL);
     }
 
+    /* A text with a zero byte is written again, of the four types that are text. */
+    static const uint32_t texts[] = {KMIP_ITEM_TYPE_TEXT_STRING, KMIP_ITEM_TYPE_IDENTIFIER,
+                                     KMIP_ITEM_TYPE_REFERENCE, KMIP_ITEM_TYPE_NAME_REFERENCE};
+    for (size_t i = 0; i < 4; i++) {
+        kmip_item *zero = kmip_item_text_of(KMIP_TAG_COMMENT, texts[i], "a\0b", 3);
+        CHECK(kmip_item_type(zero) == texts[i]);
+        kmip_buffer once = KMIP_BUFFER_INIT, twice = KMIP_BUFFER_INIT;
+        OK(kmip_item_encode(zero, KMIP_ENCODING_TTLV, &once, &error));
+        kmip_item_free(zero);
+        OK(kmip_item_decode(KMIP_ENCODING_TTLV, once.data, once.len, &zero, &error));
+        kmip_bytes read = kmip_item_get_text(zero);
+        CHECK(read.len == 3 && memcmp(read.data, "a\0b", 3) == 0);
+        kmip_item *again = kmip_item_text_of(KMIP_TAG_COMMENT, kmip_item_type(zero),
+                                             (const char *)read.data, read.len);
+        OK(kmip_item_encode(again, KMIP_ENCODING_TTLV, &twice, &error));
+        CHECK(twice.len == once.len && memcmp(twice.data, once.data, once.len) == 0);
+        kmip_item_free(zero);
+        kmip_item_free(again);
+        kmip_buffer_free(&once);
+        kmip_buffer_free(&twice);
+    }
+    CHECK(kmip_item_text_of(KMIP_TAG_COMMENT, KMIP_ITEM_TYPE_INTEGER, "a", 1) == NULL);
+    CHECK(kmip_item_text_of(KMIP_TAG_COMMENT, KMIP_ITEM_TYPE_TEXT_STRING, "\xff", 1) == NULL);
+    CHECK(kmip_item_text_of(KMIP_TAG_COMMENT, KMIP_ITEM_TYPE_TEXT_STRING, NULL, 0) == NULL);
+
     char *described = kmip_item_describe(parameters);
     CHECK(described != NULL && strstr(described, "GCM") != NULL);
     kmip_string_free(described);
@@ -5466,6 +5491,26 @@ static void test_types(void)
     CHECK(kmip_usage_limits_from_item(item, &back, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_item_free(item);
     item = NULL;
+
+    /* A field that is missing is told from one that is not expected. */
+    for (int extra = 0; extra < 2; extra++) {
+        item = kmip_item_structure(KMIP_TAG_NAME);
+        if (extra) {
+            kmip_item_add(item, kmip_item_text(KMIP_TAG_NAME_VALUE, "a"));
+            kmip_item_add(item, kmip_item_enumeration(KMIP_TAG_NAME_TYPE, 1));
+            kmip_item_add(item, kmip_item_text(KMIP_TAG_COMMENT, "b"));
+        }
+        kmip_name of = KMIP_NAME_INIT;
+        CHECK(kmip_name_from_item(item, &of, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+        const kmip_error_values *values = kmip_error_get_values(why);
+        CHECK(values != NULL && values->parent_tag == KMIP_TAG_NAME);
+        CHECK(values->tag == (extra ? KMIP_TAG_COMMENT : KMIP_TAG_NAME_VALUE));
+        CHECK(values->missing == !extra && values->unexpected == extra);
+        kmip_error_free(why);
+        why = NULL;
+        kmip_item_free(item);
+        item = NULL;
+    }
 
     /* A text with a zero byte does not become a shorter one. */
     const char *zero = "{\"tag\":\"Name\",\"value\":["

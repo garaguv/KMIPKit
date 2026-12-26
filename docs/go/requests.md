@@ -351,7 +351,9 @@ func typedStructures(ctx context.Context, client *kmipkit.Client) error {
 `Item` gives nil when a field the structure needs is left out (a
 `RevocationReason` without its code, a `KeyBlock` without its format or
 its material) or a text cannot be carried (a zero byte); a request whose
-required field is then nil is refused before anything is sent.
+required field is then nil is refused before anything is sent. The text of an
+`Item` can have a zero byte, from 1.4.0 on, so an item that was read is written
+again as it was, but in XML, which has no such character.
 
 `ItemType` names every type: `ItemTypeStructure`, `ItemTypeInteger`,
 `ItemTypeLongInteger`, `ItemTypeBigInteger`, `ItemTypeEnumeration`,
@@ -527,7 +529,10 @@ What to know of them
   cannot overwrite.
 - An optional field is a pointer, with a method that gives its value or zero
   (`GetCount`...), except those of the structures the package had before 1.4.0
-  whose zero is absent (`KeyBlock.CryptographicLength`).
+  whose zero is absent (`KeyBlock.CryptographicLength`,
+  `CryptographicDomainParameters.QLength`): a 0 is left out, and one that was
+  read cannot be told from none. A structure that has to have that 0 is made, or
+  read, as an item.
 - They need `kmipkit_c` 1.4.0 or later: with an older one, `ToItem` and
   `FromItem` return an error, and the `Item` of those the package had before
   works as it did.

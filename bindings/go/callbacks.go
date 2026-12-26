@@ -359,10 +359,18 @@ func goEnvelopeRead(user C.uintptr_t, buffer *C.uint8_t, capacity C.size_t, read
 	streams = cgo.Handle(user).Value().(*envelopeStreams)
 	into := unsafe.Slice((*byte)(unsafe.Pointer(buffer)), int(capacity))
 	// io.Reader may give fewer bytes than asked and no error: read until
-	// the buffer is full or the end, as the library reads until 0.
-	n, err := io.ReadFull(streams.reader, into)
+	// the buffer is full or the end, as the library reads until 0. Not with
+	// io.ReadFull: its io.ErrUnexpectedEOF is also that of a reader whose
+	// data was cut short (the body of an HTTP answer), which is no end.
+	n := 0
+	var err error
+	for n < len(into) && err == nil {
+		var got int
+		got, err = streams.reader.Read(into[n:])
+		n += got
+	}
 	*read = C.size_t(n)
-	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
+	if err != nil && err != io.EOF {
 		streams.failure = err
 		return 1
 	}
@@ -381,7 +389,11 @@ func goEnvelopeWrite(user C.uintptr_t, bytes *C.uint8_t, length C.size_t) (statu
 		}
 	}()
 	streams = cgo.Handle(user).Value().(*envelopeStreams)
-	if _, err := streams.writer.Write(unsafe.Slice((*byte)(unsafe.Pointer(bytes)), int(length))); err != nil {
+	n, err := streams.writer.Write(unsafe.Slice((*byte)(unsafe.Pointer(bytes)), int(length)))
+	if err == nil && n < int(length) {
+		err = io.ErrShortWrite
+	}
+	if err != nil {
 		streams.failure = err
 		return 1
 	}

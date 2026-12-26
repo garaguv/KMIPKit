@@ -50,8 +50,6 @@ class SafetyTest {
         assertTrue(password.getMessage().contains("ClientOptions.password"), password.getMessage());
         assertFalse(password.getMessage().contains("pass\0word"), "the message shows the password");
 
-        KmipException text = invalid(() -> Item.text(Tag.NAME_VALUE, "abc\0def").encode(Encoding.TTLV));
-        assertTrue(text.getMessage().contains("Name Value"), text.getMessage());
         invalid(() -> new Attributes().addText(Tag.OBJECT_GROUP, "group\0").items());
         invalid(() -> new Attributes().addName("name\0").items());
         invalid(() -> Item.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, "id\0", KmipVersion.V2_1));

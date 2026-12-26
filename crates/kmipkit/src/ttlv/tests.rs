@@ -422,6 +422,49 @@ fn enforces_limits() {
 }
 
 #[test]
+fn a_limit_of_0_is_its_default() {
+    let limits = Limits {
+        max_message_size: 0,
+        max_depth: 0,
+    };
+    assert_eq!(limits.size(), Limits::default().max_message_size);
+    let mut item = Ttlv::structure(Tag::Attributes, vec![]);
+    for _ in 1..Limits::default().max_depth {
+        item = Ttlv::structure(Tag::Attributes, vec![item]);
+    }
+    let deepest = encode(&item).unwrap();
+    assert_eq!(decode_with(&deepest, &limits).unwrap(), item);
+    let deeper = bytes(&[
+        &header(Tag::Attributes, ItemType::Structure, deepest.len() as u32),
+        &deepest,
+    ]);
+    assert_eq!(
+        decode_with(&deeper, &limits).unwrap_err().kind,
+        DecodeErrorKind::TooDeep
+    );
+    let header = deepest.first_chunk().unwrap();
+    assert_eq!(message_length(header, &limits), Ok(deepest.len()));
+}
+
+#[test]
+fn what_is_in_memory_is_read_whatever_its_size() {
+    let more = Limits::default().max_message_size + 1;
+    let item = Ttlv::new(Tag::Data, Value::ByteString(vec![7; more]));
+    let encoded = encode(&item).unwrap();
+    assert!(decode(&encoded).unwrap() == item);
+    for limits in [
+        Limits::default(),
+        Limits {
+            max_message_size: 0,
+            ..Limits::default()
+        },
+    ] {
+        let error = decode_with(&encoded, &limits).unwrap_err();
+        assert_eq!(error.kind, DecodeErrorKind::TooLarge);
+    }
+}
+
+#[test]
 fn message_length_reads_the_header() {
     let message = encode(&Ttlv::structure(
         Tag::RequestMessage,

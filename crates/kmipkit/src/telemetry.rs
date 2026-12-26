@@ -174,7 +174,8 @@ impl Telemetry {
     /// `kmip.client.connection.state` `used` or `idle`) and
     /// `kmip.client.connection.max`, each with `kmip.pool.name` `name`.
     /// The gauges do not keep the pool open. A pool is reported once:
-    /// observed again, under its last name.
+    /// observed again, under its last name. To end before it does:
+    /// [`stop_observing_pool`](Telemetry::stop_observing_pool).
     pub fn observe_pool(&self, name: &str, pool: &crate::client::Pool) {
         self.observe(name, pool.address(), pool.usage());
     }
@@ -183,6 +184,24 @@ impl Telemetry {
     #[cfg(feature = "tokio")]
     pub fn observe_async_pool(&self, name: &str, pool: &crate::aio::Pool) {
         self.observe(name, pool.address(), pool.usage());
+    }
+
+    /// Reports `pool` no more, and goes on with the others: what
+    /// [`observe_pool`](Telemetry::observe_pool) began. Nothing if it is not
+    /// observed. From 1.4.0 on.
+    pub fn stop_observing_pool(&self, pool: &crate::client::Pool) {
+        self.stop_observing(pool.address());
+    }
+
+    /// [`stop_observing_pool`](Telemetry::stop_observing_pool) for an
+    /// asynchronous pool.
+    #[cfg(feature = "tokio")]
+    pub fn stop_observing_async_pool(&self, pool: &crate::aio::Pool) {
+        self.stop_observing(pool.address());
+    }
+
+    fn stop_observing(&self, address: usize) {
+        lock(&self.pools).retain(|(_, other, _)| *other != address);
     }
 
     fn observe(

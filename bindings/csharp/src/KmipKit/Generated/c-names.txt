@@ -1997,6 +1997,7 @@ kmip_envelope_accept_any_key	Envelope.AcceptAnyKey()
 kmip_envelope_clear_data_keys	Envelope.ClearDataKeys()
 kmip_envelope_info	Envelope.Info()
 kmip_envelope_info_file	Envelope.InfoFile()
+kmip_envelope_key	Envelope.Key
 kmip_envelope_open	Envelope.Open()
 kmip_envelope_open_file	Envelope.OpenFile()
 kmip_envelope_open_stream	Envelope.OpenStream()
@@ -2027,6 +2028,7 @@ kmip_error_values.found_type	ErrorValues.FoundType
 kmip_error_values.item_name	ErrorValues.ItemName
 kmip_error_values.item_path	ErrorValues.ItemPath
 kmip_error_values.kmip_version	ErrorValues.KmipVersion
+kmip_error_values.missing	ErrorValues.Missing
 kmip_error_values.parent_tag	ErrorValues.ParentTag
 kmip_error_values.problem	ErrorValues.Problem
 kmip_error_values.product	ErrorValues.Product
@@ -2043,6 +2045,7 @@ kmip_error_values.tag	ErrorValues.Tag
 kmip_error_values.ttlv_offset	ErrorValues.TtlvOffset
 kmip_error_values.ttlv_problem	ErrorValues.TtlvProblem
 kmip_error_values.ttlv_value	ErrorValues.TtlvValue
+kmip_error_values.unexpected	ErrorValues.Unexpected
 kmip_error_values.unreadable_attributes	ErrorValues.UnreadableAttributes
 kmip_error_values.waited_ms	ErrorValues.Waited
 kmip_event	Event

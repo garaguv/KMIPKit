@@ -22,7 +22,7 @@ use kmipkit::spec::{CryptographicAlgorithm, Enumeration, ObjectType, Operation, 
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version};
 use kmipkit_agility::{
-    ChangeKind, FindingKind, Guard, Mode, Policy, Source, Store, WhenUnavailable,
+    ChangeKind, FindingKind, Guard, Mode, Policy, SHORTEST_INTERVAL, Source, Store, WhenUnavailable,
 };
 
 fn policy(deny: &str) -> String {
@@ -236,6 +236,27 @@ fn a_store_with_an_interval_refreshes_on_its_own_thread_until_dropped() {
     drop(store);
     // The guard keeps the policy it has.
     assert!(refused(&guard, CryptographicAlgorithm::TripleDes));
+}
+
+#[test]
+fn an_option_at_zero_is_one_not_given() {
+    let made = |builder: kmipkit_agility::StoreBuilder| format!("{builder:?}");
+    let builder = || Store::builder(Source::folder("policies"));
+    let (zero, short) = (Duration::ZERO, Duration::from_micros(1));
+    assert_eq!(made(builder().every(zero)), made(builder()));
+    assert_eq!(
+        made(builder().reconnect_between(zero, zero)),
+        made(builder())
+    );
+    // Too short, and not zero: the shortest there is.
+    assert_eq!(
+        made(builder().every(short).reconnect_between(short, short)),
+        made(
+            builder()
+                .every(SHORTEST_INTERVAL)
+                .reconnect_between(SHORTEST_INTERVAL, SHORTEST_INTERVAL)
+        )
+    );
 }
 
 fn opaque(text: &str) -> ManagedObject {

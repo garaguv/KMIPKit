@@ -62,6 +62,13 @@ platform. Then the setting is missing, or has its default, when the KMS does not
 answer or has no such object. The rest stays an error: a wrong certificate of the
 connection, two objects with the name, a revoked one, one that is not text.
 
+The two frameworks do not ask in the same way:
+
+| | Spring Boot | ASP.NET Core |
+|---|---|---|
+| When the KMS is asked | For each secret, when its setting is first read | For all of them, when the configuration is built |
+| What is optional | Each secret by itself, with its default in the setting | All those of a call of `AddKmipSecrets`; call it twice for two groups |
+
 ## A new value
 
 KMIP lets nobody change the value of an object. A new password is a new object,

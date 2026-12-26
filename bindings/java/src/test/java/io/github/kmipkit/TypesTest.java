@@ -219,9 +219,14 @@ class TypesTest {
         KmipException more = assertThrows(KmipException.class,
             () -> UsageLimits.of(Item.structure(Tag.USAGE_LIMITS, children.toArray(Item[]::new))));
         assertTrue(more.getMessage().contains("540001"), more.getMessage());
+        ErrorValues extra = more.values().orElseThrow();
+        assertTrue(extra.unexpected() && !extra.missing(), extra.toString());
         KmipException less = assertThrows(KmipException.class,
             () -> UsageLimits.of(Item.structure(Tag.USAGE_LIMITS)));
         assertTrue(less.getMessage().contains("Usage Limits Total"), less.getMessage());
+        ErrorValues lacks = less.values().orElseThrow();
+        assertTrue(lacks.missing() && !lacks.unexpected(), lacks.toString());
+        assertEquals(Tag.USAGE_LIMITS_TOTAL, lacks.tag());
         KmipException other = assertThrows(KmipException.class, () -> UsageLimits.of(Item.structure(Tag.NAME)));
         assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
         // A value no version defines is its number.

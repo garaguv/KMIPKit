@@ -14,7 +14,8 @@ It is synchronous only. The example is
 `new Envelope(key)` makes an envelope for the KMS key (its *Unique
 Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
 `seal` seals bytes with one *Encrypt* of the client, bound to a
-*context*: bytes of yours, not stored, that must be the same to open.
+*context*: bytes of yours, not stored, that must be the same to open; null is none, as
+an empty array.
 `open` opens them with one *Decrypt*; the array it returns is yours to
 erase. `close` frees the envelope and the data keys it kept.
 
@@ -68,9 +69,14 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `acceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `segmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `reuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off. | Off. |
+| `reuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
 | `reuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
-| `cacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off. | Off. |
+| `cacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off; less than a millisecond counts as one. | Off. |
+
+A negative number or time is an `IllegalArgumentException`.
+The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size
+of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
+`envelope.key()` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on)

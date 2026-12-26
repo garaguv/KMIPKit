@@ -15,6 +15,7 @@
 #include <kmipkit/generated/constants.hpp>
 #include <kmipkit/generated/operations.hpp>
 #include <kmipkit/item.hpp>
+#include <kmipkit/types.hpp>
 
 namespace kmipkit::agility {
 
@@ -197,13 +198,13 @@ struct Inventory {
     std::vector<InventoryKey> keys{};
     /// False if the server did not give every key it says it has.
     bool complete{false};
-    /// The library's JSON of it, which `csv` and `cbom` write out (from 1.2.0 on).
+    /// The library's JSON of it, as it was read (from 1.2.0 on). `csv` and `cbom` do not look at it:
+    /// they write the `keys` there are.
     std::string json{};
 
-    /// The inventory as CSV: a header, then a row for each key. No request is sent. From 1.2.0
-    /// on. Throws `AgilityError` if `json` is not the library's JSON.
+    /// The `keys` as CSV: a header, then a row for each. No request is sent. From 1.2.0 on.
     [[nodiscard]] std::string csv() const;
-    /// The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.
+    /// The `keys` as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.
     [[nodiscard]] std::string cbom() const;
     /// `cbom()` with the certificates of the same server, that `certificates` gave
     /// (docs/agility.md, "The certificates in the CBOM"). From 1.4.0 on, with kmipkit_agility_c
@@ -239,6 +240,14 @@ struct Encrypted {
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_additional_data{};
     /// The *Cryptographic Parameters* it was encrypted with; none for the key's own.
     std::optional<Item> cryptographic_parameters{};
+    /// Whether `unique_identifier` is a *Reference* of KMIP 3.0, as a server that names its keys so
+    /// gives it, and not an *Identifier*. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    bool reference{false};
+
+    /// The key as a request of the core takes it. From 1.4.0 on.
+    [[nodiscard]] Id id() const {
+        return reference ? Id::reference(unique_identifier) : Id::of(unique_identifier);
+    }
 
     /// What *Encrypt* answered, with what an answer does not have: the *Authenticated Encryption
     /// Additional Data* and the *Cryptographic Parameters* of the request. The answer has to name
@@ -277,6 +286,13 @@ struct KeySignature {
     /// Those it was made with; none for the key's own. If they come with the data, trust them as
     /// little as `public_key`: somebody else may choose a weak hash.
     std::optional<Item> cryptographic_parameters{};
+    /// Whether `public_key` is a *Reference* of KMIP 3.0, as in `Encrypted`. From 1.4.0 on.
+    bool reference{false};
+
+    /// The public key as a request of the core takes it. From 1.4.0 on.
+    [[nodiscard]] Id id() const {
+        return reference ? Id::reference(public_key) : Id::of(public_key);
+    }
 
     bool operator==(const KeySignature&) const = default;
 };

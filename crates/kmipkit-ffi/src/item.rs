@@ -9,7 +9,7 @@ use std::ptr;
 
 use kmipkit::codec::{self, Naming, json, xml};
 use kmipkit::logging;
-use kmipkit::spec::{Enumeration, Tag};
+use kmipkit::spec::{Enumeration, ItemType, Tag};
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 
@@ -260,6 +260,45 @@ pub unsafe extern "C" fn kmip_item_name_reference(tag: u32, text: *const c_char)
     guard_value(std::ptr::null_mut(), || {
         // SAFETY: the caller's promise.
         unsafe { textual(tag, text, Value::NameReference) }
+    })
+}
+
+/// A text of `len` bytes, of the type `item_type` says:
+/// `KMIP_ITEM_TYPE_TEXT_STRING`, `KMIP_ITEM_TYPE_IDENTIFIER`,
+/// `KMIP_ITEM_TYPE_REFERENCE` or `KMIP_ITEM_TYPE_NAME_REFERENCE`. It may have
+/// zero bytes, which C text cannot hold: what `kmip_item_get_text` gives of an
+/// item that was read is written again as it was. Null if `text` is null or
+/// not UTF-8, or `item_type` is none of those. From 1.4.0 on.
+///
+/// # Safety
+/// `text` points to `len` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_text_of(
+    tag: u32,
+    item_type: u32,
+    text: *const c_char,
+    len: usize,
+) -> *mut kmip_item {
+    guard_value(std::ptr::null_mut(), || {
+        let value = match ItemType::from_value(item_type) {
+            Some(ItemType::TextString) => Value::TextString,
+            Some(ItemType::Identifier) => Value::Identifier,
+            Some(ItemType::Reference) => Value::Reference,
+            Some(ItemType::NameReference) => Value::NameReference,
+            _ => return ptr::null_mut(),
+        };
+        // SAFETY: the caller's promise.
+        let bytes = unsafe {
+            (kmip_bytes {
+                data: text.cast(),
+                len,
+            })
+            .lent()
+        };
+        match bytes.map(std::str::from_utf8) {
+            Some(Ok(text)) => new(tag, value(text.to_string())),
+            _ => ptr::null_mut(),
+        }
     })
 }
 
@@ -652,15 +691,6 @@ pub unsafe extern "C" fn kmip_item_encode(
     })
 }
 
-/// The item in `bytes`, however many: they are in memory already, and their
-/// size was limited where they came from (a connection: `max_message_size`).
-/// The depth keeps its limit, which protects the stack.
-pub(crate) fn decode_whole(bytes: &[u8]) -> Result<Ttlv, ttlv::DecodeError> {
-    let mut limits = Limits::default();
-    limits.max_message_size = limits.max_message_size.max(bytes.len());
-    ttlv::decode_with(bytes, &limits)
-}
-
 /// Reads an item from one of the three encodings. `out` receives an item
 /// for the caller to free. TTLV may have any size, and JSON and XML up to
 /// 16 MiB.
@@ -682,7 +712,7 @@ pub unsafe extern "C" fn kmip_item_decode(
             .ok_or_else(|| Failure::argument("data is required"))?;
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
         let item = match encoding(encoding_number)? {
-            Encoding::Ttlv => decode_whole(bytes).map_err(codec_failure)?,
+            Encoding::Ttlv => ttlv::decode(bytes).map_err(codec_failure)?,
             Encoding::Json => json::decode(text()?).map_err(codec_failure)?,
             Encoding::Xml => xml::decode(text()?).map_err(codec_failure)?,
             _ => return Err(unknown_encoding()),
@@ -859,7 +889,7 @@ pub unsafe extern "C" fn kmip_item_decode_naming(
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
         let limits = Limits::default();
         let item = match encoding(encoding_number)? {
-            Encoding::Ttlv => decode_whole(bytes).map_err(codec_failure)?,
+            Encoding::Ttlv => ttlv::decode(bytes).map_err(codec_failure)?,
             Encoding::Json => {
                 json::decode_naming(text()?, &limits, &names).map_err(codec_failure)?
             }

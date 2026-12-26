@@ -99,7 +99,9 @@ final class Structs {
         ADDRESS.withName("profile_file"),
         JAVA_LONG.withName("profile_line"),
         JAVA_LONG.withName("profile_column"),
-        ADDRESS.withName("profile_key"));
+        ADDRESS.withName("profile_key"),
+        JAVA_BOOLEAN.withName("missing"),
+        JAVA_BOOLEAN.withName("unexpected"));
 
     /**
      * A <em>Unique Identifier</em>: almost always the text a server gave

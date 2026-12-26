@@ -44,7 +44,7 @@ use crate::admin;
 use crate::clients::Clients;
 use crate::policy::Policy;
 use crate::signature::TrustedKey;
-use crate::store::hex;
+use crate::store::{hex, or_default};
 use crate::yaml::MAX_BYTES;
 
 use checks::{Asked, Question};
@@ -865,22 +865,21 @@ impl CentralBuilder {
         self
     }
 
-    /// How often the folder is read ([`DEFAULT_EVERY`] by default; at
-    /// least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL), which is what
-    /// zero is: not the default, as in the C library).
+    /// How often the folder is read ([`DEFAULT_EVERY`] by default, and with
+    /// zero; at least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL)).
     pub fn every(mut self, interval: Duration) -> CentralBuilder {
-        self.every = interval.max(crate::SHORTEST_INTERVAL);
+        self.every = or_default(interval, DEFAULT_EVERY).max(crate::SHORTEST_INTERVAL);
         self
     }
 
     /// How often each store that listens is asked whether it is still
     /// there (*Query*), when nothing else was sent to it ([`DEFAULT_PING`]
-    /// by default). Keep it well under the time the stores' clients wait
+    /// by default, and with zero). Keep it well under the time the stores' clients wait
     /// for a request (their timeout, 30 seconds by default): a store that
-    /// hears nothing for longer opens its connection again. Zero is
-    /// [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL), and not the default.
+    /// hears nothing for longer opens its connection again. It is at
+    /// least [`SHORTEST_INTERVAL`](crate::SHORTEST_INTERVAL).
     pub fn ping_every(mut self, interval: Duration) -> CentralBuilder {
-        self.ping = interval.max(crate::SHORTEST_INTERVAL);
+        self.ping = or_default(interval, DEFAULT_PING).max(crate::SHORTEST_INTERVAL);
         self
     }
 
@@ -916,39 +915,36 @@ impl CentralBuilder {
     }
 
     /// How many TLS handshakes are made at once ([`DEFAULT_HANDSHAKES`] by
-    /// default, at least 1: zero is that, and not the default), each on a
-    /// thread of its own, for at most the
+    /// default, and with zero), each on a thread of its own, for at most the
     /// [`handshake_timeout`](CentralBuilder::handshake_timeout). A
     /// connection past it is closed at once.
     pub fn handshakes(mut self, handshakes: usize) -> CentralBuilder {
-        self.handshakes = handshakes.max(1);
+        self.handshakes = or_default(handshakes, DEFAULT_HANDSHAKES);
         self
     }
 
     /// How many of those may come from one address
-    /// ([`DEFAULT_HANDSHAKES_PER_ADDRESS`] by default, at least 1: zero is
-    /// that, and not the default).
+    /// ([`DEFAULT_HANDSHAKES_PER_ADDRESS`] by default, and with zero).
     pub fn handshakes_per_address(mut self, handshakes: usize) -> CentralBuilder {
-        self.handshakes_per_address = handshakes.max(1);
+        self.handshakes_per_address = or_default(handshakes, DEFAULT_HANDSHAKES_PER_ADDRESS);
         self
     }
 
     /// How long a TLS handshake may take, all told
-    /// ([`DEFAULT_HANDSHAKE_TIMEOUT`] by default): it is the listener's
+    /// ([`DEFAULT_HANDSHAKE_TIMEOUT`] by default, and with zero): it is the listener's
     /// [`handshake_timeout`](ListenerConfig::handshake_timeout).
     pub fn handshake_timeout(mut self, timeout: Duration) -> CentralBuilder {
-        self.handshake_timeout = timeout;
+        self.handshake_timeout = or_default(timeout, DEFAULT_HANDSHAKE_TIMEOUT);
         self
     }
 
     /// How many connections are kept open at once
-    /// ([`DEFAULT_MAX_CONNECTIONS`] by default, at least 1: zero is that, and
-    /// not the default): past it, new
+    /// ([`DEFAULT_MAX_CONNECTIONS`] by default, and with zero): past it, new
     /// ones wait to be accepted until one ends. Each program that listens
     /// keeps two open; the system's limit of open files must allow them
     /// (`ulimit -n` on Linux and macOS).
     pub fn max_connections(mut self, connections: usize) -> CentralBuilder {
-        self.max_connections = connections.max(1);
+        self.max_connections = or_default(connections, DEFAULT_MAX_CONNECTIONS);
         self
     }
 
@@ -1708,7 +1704,7 @@ fn respond(
     let asked = message.as_ref().ok();
     let asked = asked.and_then(|message| message.header.maximum_response_size);
     let room = asked.and_then(|size| usize::try_from(size).ok());
-    let most = room.unwrap_or(usize::MAX).min(limits.max_message_size);
+    let most = room.unwrap_or(usize::MAX).min(limits.size());
     let response = match message {
         Ok(message) => {
             let version = message.header.version;

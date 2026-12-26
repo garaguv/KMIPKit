@@ -45,6 +45,21 @@ public sealed class EnvelopeTest
         Assert.True(envelope.IsClosed);
     }
 
+    [Fact]
+    public void TheSettingsTheLimitsAndTheKey()
+    {
+        using var envelope = new Envelope("a-key");
+        Assert.Equal("a-key", envelope.Key);
+        Assert.Throws<ArgumentOutOfRangeException>(() => envelope.WithReuseDataKey(1, TimeSpan.FromTicks(-1)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => envelope.WithCacheDataKeys(1, TimeSpan.FromTicks(-1)));
+        Assert.Equal(new ulong[] { 0, 1, 1, 1500 }, new[] { 0, 1, 10_000, 15_000_000 }
+            .Select(ticks => Envelope.Milliseconds(TimeSpan.FromTicks(ticks))).ToArray());
+        Assert.Equal((65536u, 16u, 16u << 20),
+            (Envelope.DefaultSegmentSize, Envelope.MinSegmentSize, Envelope.MaxSegmentSize));
+        Assert.Equal((1ul << 30, 1ul << 32, 1ul << 40),
+            (Envelope.DefaultReuseBytes, Envelope.MaxReuseMessages, Envelope.MaxReuseBytes));
+    }
+
     /// <summary>A read that failed is not an empty document.</summary>
     [Fact]
     public void ANullArrayIsNotEmptyData()
@@ -232,6 +247,8 @@ public sealed class EnvelopeTest
             Assert.Equal(1ul, envelope.RewrapFiles(client, files.Take(1).ToList()).Rewrapped);
             var all = new List<string>(files);
             all.Insert(1, broken);
+            // One given twice is done, and reported, once.
+            all.AddRange([broken, files[0]]);
             RewrapReport report = envelope.RewrapFiles(client, all);
             Assert.Equal(2ul, report.Rewrapped);
             Assert.Equal(1ul, report.Already);

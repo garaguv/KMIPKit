@@ -137,6 +137,11 @@ struct ErrorValues {
     std::size_t profile_column{0};
     /// The key the problem is in: `"settings[2].value"`.
     std::string profile_key{};
+    /// Whether the item `tag` is missing in the structure `parent_tag`.
+    bool missing{false};
+    /// Whether the item `tag` does not belong in the structure `parent_tag`, or is in it more times
+    /// than KMIP allows.
+    bool unexpected{false};
 };
 
 /// Base exception thrown for all KMIPKit errors.
@@ -215,8 +220,9 @@ public:
     using Error::Error;
 };
 
-/// The `std::stop_token` of the call was stopped: no time ran out. It is a `TimeoutError`, of that
-/// `kind()`, for the programs that catch that since before 1.4.0; catch this one first.
+/// The `std::stop_token` of the call was stopped: no time ran out, and its `kind()` is
+/// `ErrorKind::Cancelled`. It is a `TimeoutError` for the programs that catch that since before
+/// 1.4.0; catch this one first.
 class CancelledError : public TimeoutError {
 public:
     using TimeoutError::TimeoutError;

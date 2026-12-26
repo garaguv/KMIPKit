@@ -7,6 +7,7 @@
 //! guard (decision 0059).
 
 use std::ffi::{CString, c_char};
+use std::mem::offset_of;
 use std::ptr;
 use std::time::Duration;
 
@@ -76,6 +77,8 @@ pub struct kmip_agility_encrypted {
     pub authenticated_encryption_additional_data: kmip_bytes,
     /// The *Cryptographic Parameters*, in TTLV.
     pub cryptographic_parameters: kmip_bytes,
+    /// What `unique_identifier` is: `KMIP_ID_TEXT` or `KMIP_ID_REFERENCE`.
+    pub identifier_kind: u32,
 }
 
 /// A key to sign with (`kmip_agility_sign_with`).
@@ -102,6 +105,8 @@ pub struct kmip_agility_signature {
     pub signature: kmip_bytes,
     /// The *Cryptographic Parameters*, in TTLV.
     pub cryptographic_parameters: kmip_bytes,
+    /// What `public_key` is: `KMIP_ID_TEXT` or `KMIP_ID_REFERENCE`.
+    pub public_key_kind: u32,
 }
 
 /// What to do, and with what (`kmip_agility_task`).
@@ -149,6 +154,10 @@ pub struct kmip_agility_renewal {
     /// The attributes of the request, an *Attributes* structure in TTLV;
     /// null for none.
     pub attributes: kmip_bytes,
+    /// What `certificate` is: `KMIP_ID_TEXT` or `KMIP_ID_REFERENCE`.
+    pub certificate_kind: u32,
+    /// What `public_key` is: `KMIP_ID_TEXT` or `KMIP_ID_REFERENCE`.
+    pub public_key_kind: u32,
 }
 
 /// A request to send, or the end (`kmip_agility_step`).
@@ -573,6 +582,31 @@ unsafe fn one<T>(pointer: *const T, what: &str) -> Result<T, Failure> {
     unsafe { sized(pointer, what) }?.ok_or_else(|| Failure::argument(format!("{what} is null")))
 }
 
+/// The identifier of a structure: its text, and what it is (`KMIP_ID_*`).
+unsafe fn named(pointer: *const c_char, kind: u32, what: &str) -> Result<Identifier, Failure> {
+    // SAFETY: the caller's contract, passed on.
+    let id = unsafe { str_at(pointer, what) }?.to_string();
+    match kind {
+        0 => Ok(Identifier::Id(id)),
+        1 => Ok(Identifier::Reference(id)),
+        _ => Err(Failure::argument(format!(
+            "{what} is an identifier: its kind is KMIP_ID_TEXT or KMIP_ID_REFERENCE"
+        ))),
+    }
+}
+
+/// The kind of an identifier the library gives, as [`named`] reads it, and
+/// the size to say of the structure of `T` that has it, whose last field it is
+/// at `at`. A program built before the field was there may copy the structure
+/// and give it back: one without a reference says it does not have the field,
+/// so that nothing is read past the copy.
+fn kind_of<T>(id: &Identifier, at: usize) -> (u32, usize) {
+    match id {
+        Identifier::Reference(_) => (1, size_of::<T>()),
+        _ => (0, at),
+    }
+}
+
 unsafe fn encrypted_at(
     pointer: *const kmip_agility_encrypted,
     version: Version,
@@ -580,7 +614,11 @@ unsafe fn encrypted_at(
     // SAFETY: the caller's contract, for the structure and what it has.
     unsafe {
         let it = one(pointer, "task.encrypted")?;
-        let id = str_at(it.unique_identifier, "encrypted.unique_identifier")?;
+        let id = named(
+            it.unique_identifier,
+            it.identifier_kind,
+            "encrypted.unique_identifier",
+        )?;
         let mut encrypted = Encrypted::new(id, lent(it.data, "encrypted.data")?);
         encrypted.iv_counter_nonce = lent_or_none(it.iv_counter_nonce, "iv_counter_nonce")?;
         encrypted.authenticated_encryption_tag =
@@ -618,7 +656,7 @@ unsafe fn signature_at(
     unsafe {
         let it = one(pointer, "task.signatures")?;
         let mut signature = KeySignature::new(
-            str_at(it.public_key, "signatures.public_key")?,
+            named(it.public_key, it.public_key_kind, "signatures.public_key")?,
             lent(it.signature, "signatures.signature")?,
         );
         signature.cryptographic_parameters = parameters_at(it.cryptographic_parameters, version)?;
@@ -766,11 +804,7 @@ pub unsafe extern "C" fn kmip_agility_inventory_start(
 
 /// How an inventory is read; 0: the default.
 fn pages_of(page_size: u32) -> InventoryOptions {
-    let options = InventoryOptions::default();
-    match page_size {
-        0 => options,
-        size => options.page_size(size),
-    }
+    InventoryOptions::default().page_size(page_size)
 }
 
 /// Begins to read the certificates of a server, as `kmip_agility_guard_start`
@@ -811,8 +845,11 @@ pub unsafe extern "C" fn kmip_agility_renewal_start(
             let it = one(renewal, "renewal")?;
             options.offset = it.offset.as_ref().copied();
             if !it.public_key.is_null() {
-                let public_key = str_at(it.public_key, "renewal.public_key")?;
-                options.public_key = Some(public_key.into());
+                options.public_key = Some(named(
+                    it.public_key,
+                    it.public_key_kind,
+                    "renewal.public_key",
+                )?);
             }
             options.certificate_request =
                 lent_or_none(it.certificate_request, "renewal.certificate_request")?;
@@ -826,7 +863,7 @@ pub unsafe extern "C" fn kmip_agility_renewal_start(
                 options.attributes = Attribute::decode_all(&item, Tag::Attributes, version)
                     .map_err(|why| wrong(why.to_string()))?;
             }
-            str_at(it.certificate, "renewal.certificate")?
+            named(it.certificate, it.certificate_kind, "renewal.certificate")?
         };
         let steps = Steps::renew_certificate(certificate, options, version);
         // SAFETY: checked not null.
@@ -933,8 +970,12 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
                 let mut owner = kmip_agility_owner::default();
                 if let Some(encrypted) = done.encrypted {
                     let parameters = encrypted.cryptographic_parameters;
+                    let (identifier_kind, size) = kind_of::<kmip_agility_encrypted>(
+                        &encrypted.unique_identifier,
+                        offset_of!(kmip_agility_encrypted, identifier_kind),
+                    );
                     owner.encrypted = Some(kmip_agility_encrypted {
-                        size: size_of::<kmip_agility_encrypted>(),
+                        size,
                         unique_identifier: owner.text(identifier(&encrypted.unique_identifier)?),
                         data: owner.bytes(encrypted.data),
                         iv_counter_nonce: owner.some(encrypted.iv_counter_nonce),
@@ -943,15 +984,21 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
                         authenticated_encryption_additional_data: owner
                             .some(encrypted.authenticated_encryption_additional_data),
                         cryptographic_parameters: owner.parameters(parameters, steps.version)?,
+                        identifier_kind,
                     });
                 }
                 for signature in done.signatures.into_iter().flatten() {
                     let parameters = signature.cryptographic_parameters;
+                    let (public_key_kind, size) = kind_of::<kmip_agility_signature>(
+                        &signature.public_key,
+                        offset_of!(kmip_agility_signature, public_key_kind),
+                    );
                     let signature = kmip_agility_signature {
-                        size: size_of::<kmip_agility_signature>(),
+                        size,
                         public_key: owner.text(identifier(&signature.public_key)?),
                         signature: owner.bytes(signature.signature),
                         cryptographic_parameters: owner.parameters(parameters, steps.version)?,
+                        public_key_kind,
                     };
                     owner.signatures.push(signature);
                 }

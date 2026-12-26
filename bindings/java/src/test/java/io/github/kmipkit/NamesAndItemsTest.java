@@ -17,6 +17,7 @@ import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.vendors.Cosmian;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** What needs no server: names, items, attributes (tests/c/abi.c, first part). */
@@ -254,6 +255,21 @@ class NamesAndItemsTest {
         assertEquals(IdKind.NAME, Id.name("a").kind());
         OperationData data = OperationData.of(new byte[] {1, 2, 3});
         assertFalse(data.toString().contains("010203"), data.toString());
+    }
+
+    /** An item that was read is written again, though C text cannot hold what is in it. */
+    @Test
+    void aTextWithANulIsWrittenAgain() {
+        for (Item text : List.of(Item.text(Tag.COMMENT, "a\0b"), Item.identifier(Tag.COMMENT, "a\0b"),
+                Item.reference(Tag.COMMENT, "a\0b"), Item.nameReference(Tag.COMMENT, "\0"))) {
+            Item item = Item.structure(Tag.ATTRIBUTES, text);
+            for (Encoding encoding : List.of(Encoding.TTLV, Encoding.JSON)) {
+                byte[] bytes = item.encode(encoding);
+                Item read = Item.decode(encoding, bytes);
+                assertEquals(item, read);
+                assertArrayEquals(bytes, read.encode(encoding));
+            }
+        }
     }
 
     /** What is wrong with a document, and where, as values. */

@@ -44,9 +44,23 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
   of each: `CentralServer.policies`. It needs `kmipkit_agility_c` 1.3.0.
 - `Policy.checkAsync` is `check` over an `AsyncPool`.
+- A central server takes the other settings of a listener (`CentralServer.Builder`: `timeout`,
+  `acceptTimeout`, `maxMessageSize` and `maxDepth`), and a negative `messageTimeout` is no
+  bound for a whole message. They need `kmipkit_agility_c` 1.3.0.
+- `CentralStatus.of` reads the status of a central server, and `hasTrouble()` says whether
+  something in it needs a person. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be an
+  `Id.reference`, a *Reference* of KMIP 3.0 (`KeySignature`, `Encrypted`, `RenewOptions`,
+  `Certificates.renew`), and what a task gives says whether it is one (`reference()`). The
+  constructors of 1.3.0 stay. It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
+- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `json()` was an `IllegalStateException`.
+- `CentralServer.port()` is read after `close()` too, as `address()`: it threw
+  `IllegalStateException`.
 - What a listener of findings or of changes throws is logged on
   `io.github.kmipkit.agility`, as `a listener of findings failed; the request goes on`
   or `a listener of changes failed; the store goes on`. It was dropped.

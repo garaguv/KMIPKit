@@ -44,6 +44,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
   of each: `CentralServer::policies`. It needs `kmipkit_agility_c` 1.3.0.
 - `Policy::check_async` is `check` over an `AsyncPool`.
+- A central server takes the other settings of a listener (`CentralOptions`: `timeout`,
+  `accept_timeout`, `max_message_size` and `max_depth`), and a negative `message_timeout` is
+  no bound for a whole message. They need `kmipkit_agility_c` 1.3.0.
+- `CentralStatus::of` reads the status of a central server, and `has_trouble` says whether
+  something in it needs a person. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be a
+  *Reference* of KMIP 3.0 (`KeySignature::reference`, `Encrypted::reference`,
+  `RenewOptions::public_key_reference`, and a `renew_certificate` that takes an `Id`), and
+  what a task gives says whether it is one. It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
@@ -72,6 +81,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `Policy::check` of a policy that was moved from throws before it asks the server anything.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- `Inventory::csv` and `cbom` write the keys, and the certificates, there are when they are
+  called: what a program left out or changed was written as the server had said it, and an
+  inventory without its `json` was an error.
+- `CentralServer::address` and `port` of a server that was closed give those it had. They
+  threw.
 
 ### Changed
 

@@ -467,6 +467,7 @@ printf("this connection speaks KMIP %s\n", kmip_version_name(kmip_client_version
 | `kmip_item_interval(tag, seconds)` | Interval |
 | `kmip_item_identifier`, `kmip_item_reference`, `kmip_item_name_reference` | The three types KMIP 3.0 adds for identifiers |
 | `kmip_item_unique_identifier(tag, text, version)` | The identifier of an object inside a structure, in the type the KMIP version gives it |
+| `kmip_item_text_of(tag, item_type, text, len)` | A Text String, Identifier, Reference or Name Reference (`KMIP_ITEM_TYPE_*`) of `len` bytes, zero bytes included, which C text cannot hold: what `kmip_item_get_text` gives of an item that was read. From 1.4.0 on |
 | `kmip_item_clone(item)` | A copy |
 
 Each returns null if it cannot make the item (a tag that is not one, a

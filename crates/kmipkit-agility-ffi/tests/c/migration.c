@@ -412,6 +412,53 @@ static void nothing_and_too_much(const kmip_agility_sign_with keys[2],
     free(data);
 }
 
+/* What `task` asks about first, of a connection of KMIP 3.0. */
+static uint32_t first_kind(const kmip_agility_task *task, const char *id)
+{
+    kmip_agility_steps *steps = NULL;
+    CHECK(kmip_agility_guard_start(guard, task, KMIP_VERSION_3_0, &steps, NULL) == KMIP_STATUS_OK);
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(step.operation == KMIP_OPERATION_GET_ATTRIBUTES);
+    CHECK(step.unique_identifier != NULL && strcmp(step.unique_identifier, id) == 0);
+    const uint32_t kind = kmip_agility_step_identifier_kind(&step);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    return kind;
+}
+
+/* The key to verify, decrypt or renew with, as a reference of KMIP 3.0. */
+static void by_reference(void)
+{
+    kmip_agility_signature one = KMIP_AGILITY_SIGNATURE_INIT, other = KMIP_AGILITY_SIGNATURE_INIT;
+    one.public_key = "7";
+    one.signature = bytes_of("one");
+    other.public_key = "9";
+    other.signature = bytes_of("other");
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_VERIFY_DUAL;
+    task.data = bytes_of("contract");
+    task.signatures[0] = &one;
+    task.signatures[1] = &other;
+    CHECK(first_kind(&task, "7") == KMIP_ID_TEXT);
+    one.public_key_kind = KMIP_ID_REFERENCE;
+    CHECK(first_kind(&task, "7") == KMIP_ID_REFERENCE);
+    one.public_key_kind = KMIP_ID_NAME;
+    kmip_agility_steps *steps = NULL;
+    CHECK(kmip_agility_guard_start(guard, &task, KMIP_VERSION_3_0, &steps, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+
+    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = "5";
+    renewal.certificate_kind = KMIP_ID_REFERENCE;
+    CHECK(kmip_agility_renewal_start(&renewal, KMIP_VERSION_3_0, &steps, NULL) == KMIP_STATUS_OK);
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_step_identifier_kind(&step) == KMIP_ID_REFERENCE);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+}
+
 static void signatures(void)
 {
     change(true);
@@ -450,6 +497,9 @@ static void signatures(void)
     }
     CHECK(strcmp(first->public_key, one.public_key) == 0);
     CHECK(strcmp(second->public_key, two.public_key) == 0);
+    /* No reference: the size is that of a header without the field, whose
+     * programs may copy the structure and give it back. */
+    CHECK(first->size == offsetof(kmip_agility_signature, public_key_kind));
     CHECK(first->cryptographic_parameters.data == NULL);
     CHECK(second->cryptographic_parameters.len == parameters.len);
 
@@ -649,6 +699,7 @@ int main(void)
         stopped("dek");
         stopped("signing");
         signatures();
+    by_reference();
         together();
     }
     kmip_client_free(client);

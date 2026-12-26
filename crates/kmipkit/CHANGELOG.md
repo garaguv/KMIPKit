@@ -21,11 +21,18 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   its operation and how long it had taken. Such a call left no event before, and so no
   measure and no span: `telemetry::Telemetry` now records it as a call with `error.type`
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
+- `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
+  reported no more, while it lives and the others go on, as in the other languages.
 
 ### Fixed
 
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`Error::Integrity`), and no envelope seals with such a key: C text cannot hold it, so
+  what named the key was another text there.
+- `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was in its list twice.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -65,6 +72,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- `ttlv::decode` reads an item of any size, as the other languages do: its bytes are in memory
+  already. One of more than 16 MiB was refused. `ttlv::decode_with` is for bytes the program
+  does not trust, and JSON and XML keep their 16 MiB.
+- A field of `ttlv::Limits` that is 0 is its default, 16 MiB or 64 levels, as in the other
+  languages. Nothing at all was read with it.
 
 ### Added
 

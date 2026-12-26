@@ -45,7 +45,21 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  */
 @SuppressWarnings("restricted")
 public final class Envelope implements AutoCloseable {
+    /** The size of the segments unless {@link #segmentSize} says another: 64 KiB. */
+    public static final int SEGMENT_SIZE = Abi.ENVELOPE_SEGMENT_SIZE;
+    /** The smallest size {@link #segmentSize} takes: 16 bytes. */
+    public static final int MIN_SEGMENT_SIZE = Abi.ENVELOPE_MIN_SEGMENT_SIZE;
+    /** The largest size {@link #segmentSize} takes: 16 MiB. */
+    public static final int MAX_SEGMENT_SIZE = Abi.ENVELOPE_MAX_SEGMENT_SIZE;
+    /** How many bytes a reused data key seals unless {@link #reuseDataKeyBytes} says another number: 1 GiB. */
+    public static final long REUSE_BYTES = Abi.ENVELOPE_REUSE_BYTES;
+    /** The most messages one data key seals, whatever {@link #reuseDataKey} is told: 2^32. */
+    public static final long MAX_REUSE_MESSAGES = Abi.ENVELOPE_MAX_REUSE_MESSAGES;
+    /** The most bytes one reused data key seals, whatever {@link #reuseDataKeyBytes} is told: 1 TiB. */
+    public static final long MAX_REUSE_BYTES = Abi.ENVELOPE_MAX_REUSE_BYTES;
+
     private final Handle handle;
+    private final String key;
     /** Calls share the envelope; settings and closing have it alone. */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
@@ -64,7 +78,17 @@ public final class Envelope implements AutoCloseable {
             MemorySegment error = marshal.pointer();
             KmipException.check(Native.kmip_envelope_new(marshal.cText(key, "key"), out, error), error);
             this.handle = new Handle(this, out.get(ADDRESS, 0), Native::kmip_envelope_free, null);
+            this.key = key;
         }
+    }
+
+    /**
+     * The KMS key it seals with, as the constructor was given it. Since 1.4.0.
+     *
+     * @return its <em>Unique Identifier</em>
+     */
+    public String key() {
+        return key;
     }
 
     /**
@@ -96,8 +120,10 @@ public final class Envelope implements AutoCloseable {
      *
      * @param bytes the size
      * @return this envelope
+     * @throws IllegalArgumentException if it is negative
      */
     public Envelope segmentSize(int bytes) {
+        Marshal.size(bytes, "bytes");
         return setting((pointer, marshal, error) -> Native.kmip_envelope_set_segment_size(pointer, bytes, error));
     }
 
@@ -109,11 +135,12 @@ public final class Envelope implements AutoCloseable {
      * {@link #clearDataKeys}. What it costs in safety: docs/envelope.md.
      *
      * @param messages how many messages
-     * @param time for how long
+     * @param time for how long; under a millisecond counts as one
      * @return this envelope
+     * @throws IllegalArgumentException if either is negative
      */
     public Envelope reuseDataKey(long messages, Duration time) {
-        long ms = Marshal.size(time.toMillis(), "time");
+        long ms = millis(time);
         long count = Marshal.size(messages, "messages");
         return setting((pointer, marshal, error) ->
             Native.kmip_envelope_set_reuse_data_key(pointer, count, ms, error));
@@ -142,11 +169,12 @@ public final class Envelope implements AutoCloseable {
      * envelope is used with. What it costs in safety: docs/envelope.md.
      *
      * @param entries how many keys
-     * @param time for how long each
+     * @param time for how long each; under a millisecond counts as one
      * @return this envelope
+     * @throws IllegalArgumentException if either is negative
      */
     public Envelope cacheDataKeys(long entries, Duration time) {
-        long ms = Marshal.size(time.toMillis(), "time");
+        long ms = millis(time);
         long count = Marshal.size(entries, "entries");
         return setting((pointer, marshal, error) ->
             Native.kmip_envelope_set_cache_data_keys(pointer, count, ms, error));
@@ -160,6 +188,14 @@ public final class Envelope implements AutoCloseable {
      */
     public void clearDataKeys() {
         change(lock.readLock(), (pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
+    }
+
+    /** A time of the settings in milliseconds: zero, which is off, only if it is zero. */
+    static long millis(Duration time) {
+        if (time.isNegative()) {
+            throw new IllegalArgumentException("time is negative: " + time);
+        }
+        return time.isZero() ? 0 : ClientOptions.millis(time);
     }
 
     @FunctionalInterface
@@ -432,7 +468,8 @@ public final class Envelope implements AutoCloseable {
      * rewrapped, so its key must be one the envelope accepts ({@link #accept}).
      * The header of each file is read, every time, so a run that was stopped
      * goes on where it was when it is run again. A file that fails is in the
-     * report with its error, and the others go on.
+     * report with its error, and the others go on. A path given twice is done,
+     * and counted, once (with a kmipkit_c of 1.4.0).
      *
      * @param client the client
      * @param files the sealed files

@@ -122,7 +122,7 @@ it*: the library cannot know, so it does not assume it.
 |---|---|---|---|
 | `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. | The program must not speak one of them, for example 3.0 while it is a draft. |
 | `.version(v)` | agreed with the server | One KMIP version, without asking. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
-| `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
+| `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels; so is 0, in every language | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
 | `TlsConfig::minimum_version(TlsVersion::...)` | TLS 1.2 | The oldest TLS accepted. KMIP allows none older, so none is offered. | Only TLS 1.3 is allowed. |
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
 | `TlsConfig::cipher_list` / `cipher_suites` | OpenSSL's | The TLS 1.2 cipher suites and the TLS 1.3 ones. | A policy names the suites allowed. |
@@ -365,10 +365,17 @@ installs it; without it, nothing here exists. The Rust names, as in
 
 The settings of the central server, the program `kmipkit-agility-server`,
 are on [its page](agility/central-server.md#running-it). A central server
-inside a program also chooses its minimum TLS version, its cipher list and
-its cipher suites, with the names and the defaults of
+inside a program also chooses its minimum TLS version, its cipher list, its
+cipher suites, how long it waits for each read and write and for a connection,
+how long a whole message may take, and the largest message and the deepest
+nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
 the other languages, in its own options.
+
+**Zero, and not given**, are the same in these settings, in every language: a
+time, a number or a size of zero is the default, and an interval of zero for
+`StoreBuilder::every` is no periodic refresh. An interval above zero and under
+10 ms is 10 ms.
 
 In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`,
 `VerifyOptions` and `CentralOptions` ([the page](cpp/agility.md)).

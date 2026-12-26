@@ -768,11 +768,12 @@ public final class Item {
         };
     }
 
-    /** Calls {@code make} with the text as C text, erased afterwards. */
+    /** Calls {@code make} with the text as C text, erased afterwards; one with a NUL is given with its length. */
     private MemorySegment withText(Arena arena, java.util.function.Function<MemorySegment, MemorySegment> make) {
-        MemorySegment text = Marshal.cText(arena, (String) value, "the text of " + label());
+        MemorySegment text = Marshal.utf8(arena, (String) value, "the text of " + label());
         try {
-            return make.apply(text);
+            return ((String) value).indexOf('\0') < 0 ? make.apply(text)
+                : Native.kmip_item_text_of(tag, type, text, text.byteSize() - 1);
         } finally {
             text.fill((byte) 0);
         }

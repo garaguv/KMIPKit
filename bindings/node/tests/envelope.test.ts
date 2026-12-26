@@ -198,7 +198,9 @@ test('files move to the new key, and a stopped run goes on', async () => {
   const envelope = closing(new Envelope(rotated));
   await envelope.accept(old);
   assert.equal((await envelope.rewrapFiles(client, files.slice(0, 1))).rewrapped, 1);
-  const report = await envelope.rewrapFiles(client, [files[0]!, broken, ...files.slice(1)]);
+  // One given twice is done, and reported, once.
+  const all = [files[0]!, broken, ...files.slice(1), broken, files[0]!];
+  const report = await envelope.rewrapFiles(client, all);
   assert.deepEqual([report.rewrapped, report.already], [2, 1]);
   assert.deepEqual([...report.failed.keys()], [broken]);
   assert.ok(report.failed.get(broken) instanceof Integrity);
@@ -207,6 +209,18 @@ test('files move to the new key, and a stopped run goes on', async () => {
     assert.deepEqual(await envelope.open(client, readFileSync(file), CONTEXT), data(40));
   }
   await envelope.rewrapFile(client, files[0]!, join(own, 'copy'), rotated);
+});
+
+test('the limits and the key are public', () => {
+  assert.equal(closing(new Envelope('a-key')).key, 'a-key');
+  assert.deepEqual(
+    [Envelope.SEGMENT_SIZE, Envelope.MIN_SEGMENT_SIZE, Envelope.MAX_SEGMENT_SIZE],
+    [65536, 16, 2 ** 24],
+  );
+  assert.deepEqual(
+    [Envelope.REUSE_BYTES, Envelope.MAX_REUSE_MESSAGES, Envelope.MAX_REUSE_BYTES],
+    [2 ** 30, 2 ** 32, 2 ** 40],
+  );
 });
 
 test('the vectors say what they are', () => {
@@ -278,6 +292,8 @@ test('what is given is checked before anything is sent', async () => {
   const envelope = closing(new Envelope(key));
   for (const wrong of [-1, 2 ** 64, 1.5]) {
     await assert.rejects(envelope.reuseDataKey(wrong, 60), RangeError);
+    await assert.rejects(envelope.reuseDataKey(5, wrong), RangeError);
+    await assert.rejects(envelope.cacheDataKeys(5, wrong), RangeError);
   }
   await assert.rejects(envelope.seal(client, 'text' as never, CONTEXT), TypeError);
   await assert.rejects(envelope.seal({} as never, data(1), CONTEXT), /expected a Client/);

@@ -377,14 +377,14 @@ public sealed class Item : IEquatable<Item>
             ItemType.BigInteger => MakeBytes(Native.kmip_item_big_integer, arena, (byte[])_value),
             ItemType.Enumeration => Native.kmip_item_enumeration(Tag, (uint)_value),
             ItemType.Boolean => Native.kmip_item_boolean(Tag, (bool)_value),
-            ItemType.TextString => Native.kmip_item_text(Tag, arena.WriteText((string)_value, "Item.Text")),
+            ItemType.TextString => MakeText(Native.kmip_item_text, arena, "Item.Text"),
             ItemType.ByteString => MakeBytes(Native.kmip_item_bytes, arena, (byte[])_value),
             ItemType.DateTime => Native.kmip_item_date_time(Tag, (long)_value),
             ItemType.Interval => Native.kmip_item_interval(Tag, (uint)_value),
             ItemType.DateTimeExtended => Native.kmip_item_date_time_extended(Tag, (long)_value),
-            ItemType.Identifier => Native.kmip_item_identifier(Tag, arena.WriteText((string)_value, "Item.Identifier")),
-            ItemType.Reference => Native.kmip_item_reference(Tag, arena.WriteText((string)_value, "Item.Reference")),
-            ItemType.NameReference => Native.kmip_item_name_reference(Tag, arena.WriteText((string)_value, "Item.NameReference")),
+            ItemType.Identifier => MakeText(Native.kmip_item_identifier, arena, "Item.Identifier"),
+            ItemType.Reference => MakeText(Native.kmip_item_reference, arena, "Item.Reference"),
+            ItemType.NameReference => MakeText(Native.kmip_item_name_reference, arena, "Item.NameReference"),
             _ => throw KmipException.OfBinding(ErrorKind.InvalidArgument, $"unsupported ItemType 0x{Type:X2}"),
         };
         if (ptr == 0)
@@ -412,6 +412,19 @@ public sealed class Item : IEquatable<Item>
             }
         }
         return ptr;
+    }
+
+    private nint MakeText(Func<uint, nint, nint> ctor, MarshalArena arena, string field)
+    {
+        string text = (string)_value;
+        nint utf8 = arena.WriteUtf8(text, field);
+        if (!text.Contains('\0'))
+        {
+            return ctor(Tag, utf8);
+        }
+        // C text would end there; an item that was read can have it.
+        Library.Require("kmip_item_text_of", "kmipkit_c 1.4.0");
+        return Native.kmip_item_text_of(Tag, Type, utf8, (nuint)System.Text.Encoding.UTF8.GetByteCount(text));
     }
 
     private nint MakeBytes(Func<uint, nint, nuint, nint> ctor, MarshalArena arena, byte[] data)

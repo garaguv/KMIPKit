@@ -98,6 +98,10 @@ class ErrorValues:
         profile_line: The line, from 1; 0 when it is about the whole profile.
         profile_column: The column, from 1; 0 with no line.
         profile_key: The key the problem is in: `"settings[2].value"`.
+        missing: Whether the item `tag` is missing in the structure
+            `parent_tag`.
+        unexpected: Whether the item `tag` does not belong in the structure
+            `parent_tag`, or is in it more times than KMIP allows.
     """
 
     requested_identifier: str | None = None
@@ -125,6 +129,8 @@ class ErrorValues:
     profile_line: int = 0
     profile_column: int = 0
     profile_key: str | None = None
+    missing: bool = False
+    unexpected: bool = False
 
 
 @dataclass(frozen=True, kw_only=True, repr=False)
@@ -571,6 +577,8 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
         profile_line=v.profile_line,
         profile_column=v.profile_column,
         profile_key=_text(v.profile_key),
+        missing=v.missing,
+        unexpected=v.unexpected,
     )
 
 

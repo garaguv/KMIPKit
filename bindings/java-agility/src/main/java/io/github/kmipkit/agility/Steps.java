@@ -535,6 +535,7 @@ final class Steps {
         put(arena, made, layout, "authenticated_encryption_additional_data",
             data.authenticatedEncryptionAdditionalData());
         put(arena, made, layout, "cryptographic_parameters", data.cryptographicParameters());
+        Native.kind(made, layout, "identifier_kind", data.reference());
         return made;
     }
 
@@ -549,6 +550,7 @@ final class Steps {
         MemorySegment made = sized(arena, Native.SIGNATURE, "public_key", signature.publicKey());
         put(arena, made, Native.SIGNATURE, "signature", signature.signature());
         put(arena, made, Native.SIGNATURE, "cryptographic_parameters", signature.cryptographicParameters());
+        Native.kind(made, Native.SIGNATURE, "public_key_kind", signature.reference());
         return made;
     }
 
@@ -597,12 +599,14 @@ final class Steps {
         return new Encrypted(Native.text(data.get(ADDRESS, Native.offset(layout, "unique_identifier"))),
             bytes(data, layout, "data"), bytes(data, layout, "iv_counter_nonce"),
             bytes(data, layout, "authenticated_encryption_tag"),
-            bytes(data, layout, "authenticated_encryption_additional_data"), parameters(data, layout));
+            bytes(data, layout, "authenticated_encryption_additional_data"), parameters(data, layout),
+            Native.reference(data, layout, "identifier_kind"));
     }
 
     private static KeySignature signature(MemorySegment signature) {
         return new KeySignature(Native.text(signature.get(ADDRESS, Native.offset(Native.SIGNATURE, "public_key"))),
-            bytes(signature, Native.SIGNATURE, "signature"), parameters(signature, Native.SIGNATURE));
+            bytes(signature, Native.SIGNATURE, "signature"), parameters(signature, Native.SIGNATURE),
+            Native.reference(signature, Native.SIGNATURE, "public_key_kind"));
     }
 
     private static Item parameters(MemorySegment structure, StructLayout layout) {

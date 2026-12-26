@@ -23,7 +23,7 @@ public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, 
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
 /// rewrapped, how many were already under the envelope's key, and each file that failed with its
-/// exception (it was left as it was; one given twice is there once, with its last).</summary>
+/// exception (it was left as it was).</summary>
 public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDictionary<string, KmipException> Failed);
 
 /// <summary>
@@ -39,6 +39,21 @@ public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDicti
 /// </remarks>
 public sealed unsafe class Envelope : IDisposable
 {
+    /// <summary>The size of the segments unless <see cref="WithSegmentSize"/> says another: 64 KiB.</summary>
+    public const uint DefaultSegmentSize = Abi.EnvelopeSegmentSize;
+    /// <summary>The smallest size <see cref="WithSegmentSize"/> takes: 16 bytes.</summary>
+    public const uint MinSegmentSize = Abi.EnvelopeMinSegmentSize;
+    /// <summary>The largest size <see cref="WithSegmentSize"/> takes: 16 MiB.</summary>
+    public const uint MaxSegmentSize = Abi.EnvelopeMaxSegmentSize;
+    /// <summary>How many bytes a reused data key seals unless <see cref="WithReuseDataKeyBytes"/> says another number:
+    /// 1 GiB.</summary>
+    public const ulong DefaultReuseBytes = Abi.EnvelopeReuseBytes;
+    /// <summary>The most messages one data key seals, whatever <see cref="WithReuseDataKey"/> is told: 2^32.</summary>
+    public const ulong MaxReuseMessages = Abi.EnvelopeMaxReuseMessages;
+    /// <summary>The most bytes one reused data key seals, whatever <see cref="WithReuseDataKeyBytes"/> is told:
+    /// 1 TiB.</summary>
+    public const ulong MaxReuseBytes = Abi.EnvelopeMaxReuseBytes;
+
     private readonly HandleLock _lock;
     /// <summary>Calls share the envelope; a setting has it alone.</summary>
     private readonly ReaderWriterLockSlim _settings = new(LockRecursionPolicy.NoRecursion);
@@ -56,7 +71,11 @@ public sealed unsafe class Envelope : IDisposable
         KmipException.Check(Native.kmip_envelope_new(arena.WriteText(key, "key"), outPtr, errPtr), errPtr);
         // A callback of a call (a stream, a function of the client) may use the envelope shared, as that call does.
         _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope", nests: true);
+        Key = key;
     }
+
+    /// <summary>The <em>Unique Identifier</em> of the KMS key it seals with, as the constructor was given it.</summary>
+    public string Key { get; }
 
     // Null if the constructor failed.
     ~Envelope() => _lock?.FreeFromFinalizer(this);
@@ -112,7 +131,9 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>
     /// Seals up to <paramref name="messages"/> messages with one data key, within <paramref name="time"/> and up to the
     /// bytes of <see cref="WithReuseDataKeyBytes"/>. Off by default; zero for either turns it off, and more than 2^32
-    /// messages count as 2^32. A KMS key revoked still seals until the time passes, or <see cref="ClearDataKeys"/>.
+    /// messages count as 2^32. A time under a millisecond counts as one, and a negative one is an
+    /// <see cref="ArgumentOutOfRangeException"/>. A KMS key revoked still seals until the time passes, or
+    /// <see cref="ClearDataKeys"/>.
     /// What it costs: docs/envelope.md.
     /// </summary>
     public Envelope WithReuseDataKey(ulong messages, TimeSpan time) =>
@@ -133,6 +154,7 @@ public sealed unsafe class Envelope : IDisposable
     /// Keeps up to <paramref name="entries"/> data keys the KMS opened, each for at most <paramref name="time"/>.
     /// Off by default; zero for either turns it off. A KMS key revoked, or a permission withdrawn, still opens until the
     /// time passes, or <see cref="ClearDataKeys"/>; and the keys kept open for every client the envelope is used with.
+    /// A time under a millisecond counts as one, and a negative one is an <see cref="ArgumentOutOfRangeException"/>.
     /// What it costs: docs/envelope.md.
     /// </summary>
     public Envelope WithCacheDataKeys(int entries, TimeSpan time)
@@ -174,10 +196,11 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    private static ulong Milliseconds(TimeSpan time)
+    internal static ulong Milliseconds(TimeSpan time)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(time, TimeSpan.Zero);
-        return (ulong)time.TotalMilliseconds;
+        // Under a millisecond is one, not zero, which is off.
+        return time == TimeSpan.Zero ? 0 : Math.Max(1, (ulong)time.TotalMilliseconds);
     }
 
     /// <summary>A call with the envelope shared and the client held.</summary>
@@ -456,7 +479,8 @@ public sealed unsafe class Envelope : IDisposable
     /// Moves sealed files to this envelope's key, in place: what a rotation of the KMS key needs. A file already under
     /// it is left alone; any other is rewrapped, so its key must be one the envelope accepts (<see cref="Accept"/>).
     /// The header of each file is read, every time, so a run that was stopped goes on where it was when it is run
-    /// again. A file that fails is in the report with its exception, and the others go on. It throws
+    /// again. A file that fails is in the report with its exception, and the others go on. A path given twice is done,
+    /// and counted, once (with a kmipkit_c of 1.4.0). It throws
     /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.2.0.
     /// </summary>
     public RewrapReport RewrapFiles(Client client, IReadOnlyList<string> files)

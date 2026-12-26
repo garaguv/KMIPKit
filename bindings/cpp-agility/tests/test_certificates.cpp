@@ -83,7 +83,9 @@ void the_cbom_has_them_and_needs_no_policy() {
     KMIP_CHECK(has(cbom, "\"subjectPublicKeyRef\": \"key:" + web.public_key.value() + "\""));
     const CertificateInventory made{found.certificates, true};
     KMIP_CHECK(made == found);
-    fails(Status::InvalidArgument, [&] { (void)keys.cbom(made); });
+    // Those there are now, and not those that were read.
+    KMIP_CHECK_EQ(keys.cbom(made), cbom);
+    KMIP_CHECK_EQ(keys.cbom(CertificateInventory{{}, true}), keys.cbom());
 }
 
 void the_same_key_and_a_new_one() {

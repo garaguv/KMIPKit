@@ -171,7 +171,9 @@ binding is where the values live.
   ([which](memory.md#the-functions-that-take-what-they-are-given)). They
   take it even when they fail: the binding must not free it again.
 - **Text** is UTF-8 with a zero byte at its end, both ways, except what
-  `kmip_item_get_text` gives, which is a `kmip_bytes` without one. A zero byte
+  `kmip_item_get_text` gives, which is a `kmip_bytes` without one, and
+  `kmip_item_text_of` takes, with its length: a binding that copies an item
+  makes with it one whose text has a zero byte. A zero byte
   inside a text of a server is given as U+FFFD. An identifier with one is not
   given, since it would name another object: the call fails with
   `KMIP_STATUS_INVALID_RESPONSE`, and `kmip_item_copy_text` and

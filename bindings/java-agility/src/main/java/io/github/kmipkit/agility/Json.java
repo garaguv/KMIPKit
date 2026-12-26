@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * The JSON the library gives, read as maps, lists, texts, {@code Long} (an
@@ -36,6 +37,34 @@ final class Json {
         }
         throw new AgilityException(AgilityException.INTERNAL,
             "kmipkit-agility: the library's JSON cannot be read at " + json.at, 0, 0, "");
+    }
+
+    /** The JSON of a map, a list, a text, a number, a boolean or null. */
+    static String write(Object value) {
+        return switch (value) {
+            case null -> "null";
+            case Map<?, ?> map -> map.entrySet().stream()
+                .map(entry -> write(entry.getKey()) + ":" + write(entry.getValue()))
+                .collect(Collectors.joining(",", "{", "}"));
+            case List<?> list -> list.stream().map(Json::write).collect(Collectors.joining(",", "[", "]"));
+            case String text -> {
+                StringBuilder out = new StringBuilder("\"");
+                text.chars().forEach(each -> {
+                    if (each < ' ' || each == '"' || each == '\\') {
+                        out.append(String.format("\\u%04x", each));
+                    } else {
+                        out.append((char) each);
+                    }
+                });
+                yield out.append('"').toString();
+            }
+            default -> value.toString();
+        };
+    }
+
+    /** What {@link #integer} read, as the library writes it: its bits, unsigned. */
+    static Long number(Integer value) {
+        return value == null ? null : Integer.toUnsignedLong(value);
     }
 
     /** A number as the {@code int} its bits are, as the constants of KMIP; null for null. */

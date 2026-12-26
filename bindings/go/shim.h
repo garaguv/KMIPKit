@@ -269,6 +269,8 @@ kmip_status kmipkit_go_item_decode_with(uint32_t encoding, const uint8_t *data, 
                                         size_t max_depth, kmip_item **out, kmip_error **error);
 int kmipkit_go_item_describe_naming_present(void);
 char *kmipkit_go_item_describe_naming(const kmip_item *item, const kmip_naming *names);
+/* Only with a library 1.4.0 or newer. */
+kmip_item *kmipkit_go_item_text_of(uint32_t tag, uint32_t item_type, const char *text, size_t len);
 /* Whether the library has it, and so those that follow. */
 kmip_status kmipkit_go_message_length(const uint8_t *header, size_t len, size_t max_message_size,
                                       size_t *out, kmip_error **error);

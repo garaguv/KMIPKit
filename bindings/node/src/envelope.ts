@@ -38,8 +38,7 @@ export interface RewrapReport {
   readonly rewrapped: number;
   /** How many were already under the envelope's key. */
   readonly already: number;
-  /** Each file that failed, in order, with its error (one given twice is here once, with its last);
-   * it was left as it was. */
+  /** Each file that failed, in order, with its error; it was left as it was. */
   readonly failed: ReadonlyMap<string, KmipError>;
 }
 
@@ -124,6 +123,22 @@ const cacheDataKeys = (entries: number, ms: number): Setting => {
  * number of calls at once, each with its own client (a `Pool` gives them). It needs kmipkit_c 1.1.0.
  */
 export class Envelope {
+  /** The size of the segments unless `segmentSize` says another: 64 KiB. */
+  static readonly SEGMENT_SIZE: number = ffi.KMIP_ENVELOPE_SEGMENT_SIZE;
+  /** The smallest size `segmentSize` takes: 16 bytes. */
+  static readonly MIN_SEGMENT_SIZE: number = ffi.KMIP_ENVELOPE_MIN_SEGMENT_SIZE;
+  /** The largest size `segmentSize` takes: 16 MiB. */
+  static readonly MAX_SEGMENT_SIZE: number = ffi.KMIP_ENVELOPE_MAX_SEGMENT_SIZE;
+  /** How many bytes a reused data key seals unless `reuseDataKeyBytes` says another number: 1 GiB. */
+  static readonly REUSE_BYTES: number = ffi.KMIP_ENVELOPE_REUSE_BYTES;
+  /** The most messages one data key seals, whatever `reuseDataKey` is told: 2^32. */
+  static readonly MAX_REUSE_MESSAGES: number = ffi.KMIP_ENVELOPE_MAX_REUSE_MESSAGES;
+  /** The most bytes one reused data key seals, whatever `reuseDataKeyBytes` is told: 1 TiB. */
+  static readonly MAX_REUSE_BYTES: number = ffi.KMIP_ENVELOPE_MAX_REUSE_BYTES;
+
+  /** The *Unique Identifier* of the KMS key it seals with, as the constructor was given it. From
+   * 1.4.0 on. */
+  readonly key: string;
   readonly #life: Life;
   readonly #running = new Set<Promise<unknown>>();
   #setting: Promise<unknown> = Promise.resolve();
@@ -150,6 +165,7 @@ export class Envelope {
       settings.push(cacheDataKeys(given.cacheDataKeys.entries, given.cacheDataKeys.ms));
     }
     const of = text(key, 'key');
+    this.key = of;
     const handle = withArena((arena) => {
       const out = arena.cell('p');
       attempt(arena, (error) => lib().kmip_envelope_new(arena.text(of), out.address, error));
@@ -468,7 +484,7 @@ export class Envelope {
    * file already under it is left alone; any other is rewrapped, so its key must be one the envelope
    * accepts. The header of each file is read, every time, so a run that was stopped goes on where it
    * was when it is run again. A file that fails is in the report with its error, and the others go on.
-   * It needs kmipkit_c 1.2.0. */
+   * A path given twice is done, and counted, once (with kmipkit_c 1.4.0). It needs kmipkit_c 1.2.0. */
   async rewrapFiles(client: Client, files: readonly string[]): Promise<RewrapReport> {
     const paths = list(files, 'files').map((file) => text(file, 'a path of files'));
     return await this.#call(client, (keep) => {

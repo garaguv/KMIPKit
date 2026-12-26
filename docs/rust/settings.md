@@ -68,7 +68,8 @@ How to say whom to trust and who the client is, with examples, is in
 
 `Limits` is `#[non_exhaustive]`, so that a bound added later is not a
 breaking change: start from `Limits::default()` (16 MiB, 64 levels) and
-change the fields wanted. No depth above `Limits::DEEPEST` (128) is
+change the fields wanted. A field of 0 is its default, from 1.4.0 on (before,
+nothing was read with it). No depth above `Limits::DEEPEST` (128) is
 accepted: a larger `max_depth` is taken as 128, so that no message can
 overflow the stack of the thread that reads it.
 

@@ -1,6 +1,7 @@
 // Keys by name, their rotation and the inventory, with the client of the core's binding: what is
 // asked, what fails, and that no failure after the Re-key loses the new key.
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <future>
@@ -324,7 +325,25 @@ void the_inventory() {
     KMIP_CHECK(whole.csv().find(",cpp-inventory,Active,AES,256,yes,") != std::string::npos);
     KMIP_CHECK(whole.cbom().find("\"specVersion\": \"1.6\"") != std::string::npos);
     KMIP_CHECK(whole.cbom().find("\"bom-ref\": \"key:" + mine + "\"") != std::string::npos);
-    fails(Status::InvalidArgument, [] { (void)Inventory{}.csv(); });
+    // What is written is the keys there are now: those of a server as it said them, and what a
+    // program left out or changed.
+    const auto exported = [&](std::uint32_t format) {
+        char* written = nullptr;
+        KMIP_CHECK_EQ(
+            kmip_agility_inventory_export(whole.json.c_str(), format, &written, nullptr),
+            KMIP_STATUS_OK);
+        return detail::owned_text(written);
+    };
+    KMIP_CHECK_EQ(whole.csv(), exported(KMIP_AGILITY_EXPORT_CSV));
+    KMIP_CHECK_EQ(whole.cbom(), exported(KMIP_AGILITY_EXPORT_CBOM));
+    Inventory changed = whole;
+    changed.keys = {key};
+    changed.keys[0].names = {"an \"other\" \xc3\xa9"};
+    changed.keys[0].state = spec::State::Compromised;
+    const std::string lines = changed.csv();
+    KMIP_CHECK_EQ(std::count(lines.begin(), lines.end(), '\n'), 2);
+    KMIP_CHECK(
+        lines.find(",\"an \"\"other\"\" \xc3\xa9\",Compromised,AES,256,yes,") != std::string::npos);
     KMIP_CHECK((Inventory{.keys = whole.keys, .complete = true} == whole));
     KMIP_CHECK(key.today == RulesToday{.answer = RulesToday::Answer::Allowed});
     KMIP_CHECK_EQ(key.policies.at(0).name, "orders");

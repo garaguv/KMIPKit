@@ -155,6 +155,8 @@ class kmip_error_values(Structure):
         ("profile_line", c_size_t),
         ("profile_column", c_size_t),
         ("profile_key", c_char_p),
+        ("missing", c_bool),
+        ("unexpected", c_bool),
     ]
 
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
@@ -3011,6 +3013,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_mask": (c_void_p, (c_uint32, c_uint32)),
     "kmip_item_reference": (c_void_p, (c_uint32, c_char_p)),
     "kmip_item_name_reference": (c_void_p, (c_uint32, c_char_p)),
+    "kmip_item_text_of": (c_void_p, (c_uint32, c_uint32, c_char_p, c_size_t)),
     "kmip_item_add": (c_bool, (c_void_p, c_void_p)),
     "kmip_item_clone": (c_void_p, (c_void_p,)),
     "kmip_item_free": (None, (c_void_p,)),
@@ -3233,6 +3236,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_detected_free": (None, (c_void_p,)),
     "kmip_envelope_new": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_envelope_free": (None, (c_void_p,)),
+    "kmip_envelope_key": (c_char_p, (c_void_p,)),
     "kmip_envelope_accept": (c_uint32, (c_void_p, c_char_p, POINTER(c_void_p))),
     "kmip_envelope_accept_any_key": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_envelope_set_segment_size": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3323,6 +3327,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # feature.
 OPTIONAL: dict[str, str] = {
     "kmip_error_get_values": "1.4.0",
+    "kmip_item_text_of": "1.4.0",
     "kmip_message_length": "1.4.0",
     "kmip_item_decode_with": "1.4.0",
     "kmip_item_describe_naming": "1.4.0",
@@ -3381,6 +3386,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_connection_close": "1.2.0",
     "kmip_envelope_new": "1.1.0",
     "kmip_envelope_free": "1.1.0",
+    "kmip_envelope_key": "1.4.0",
     "kmip_envelope_accept": "1.1.0",
     "kmip_envelope_accept_any_key": "1.1.0",
     "kmip_envelope_set_segment_size": "1.1.0",
@@ -3642,6 +3648,12 @@ KMIP_TYPE_ASYNCHRONOUS_REQUEST = 0x4b
 KMIP_TYPE_MESSAGE_EXTENSION = 0x4c
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
+KMIP_ENVELOPE_SEGMENT_SIZE = 0x10000
+KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 0x10
+KMIP_ENVELOPE_MAX_SEGMENT_SIZE = 0x1000000
+KMIP_ENVELOPE_REUSE_BYTES = 0x40000000
+KMIP_ENVELOPE_MAX_REUSE_MESSAGES = 0x100000000
+KMIP_ENVELOPE_MAX_REUSE_BYTES = 0x10000000000
 KMIP_CLOUD_AWS = 0x1
 KMIP_CLOUD_AZURE = 0x2
 KMIP_CLOUD_GOOGLE = 0x3

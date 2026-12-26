@@ -22,6 +22,7 @@ from ctypes import (
     c_bool,
     c_char_p,
     c_int32,
+    c_int64,
     c_size_t,
     c_uint16,
     c_uint32,
@@ -88,6 +89,7 @@ class Encrypted(Structure):
         ("authenticated_encryption_tag", Bytes),
         ("authenticated_encryption_additional_data", Bytes),
         ("cryptographic_parameters", Bytes),
+        ("identifier_kind", c_uint32),
     ]
 
 
@@ -106,6 +108,7 @@ class Signature(Structure):
         ("public_key", c_char_p),
         ("signature", Bytes),
         ("cryptographic_parameters", Bytes),
+        ("public_key_kind", c_uint32),
     ]
 
 
@@ -134,6 +137,8 @@ class Renewal(Structure):
         ("public_key", c_char_p),
         ("certificate_request", Bytes),
         ("attributes", Bytes),
+        ("certificate_kind", c_uint32),
+        ("public_key_kind", c_uint32),
     ]
 
 
@@ -234,6 +239,10 @@ class CentralOptions(Structure):
         ("pkcs12_password", c_char_p),
         ("key_passphrase", c_char_p),
         ("ca_pem", Bytes),
+        ("timeout_ms", c_int64),
+        ("accept_timeout_ms", c_int64),
+        ("max_message_size", c_size_t),
+        ("max_depth", c_size_t),
     ]
 
 
@@ -339,6 +348,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_central_port": (c_uint16, (_P,)),
     "kmip_agility_central_refresh": (_S, (_P, _PP, _PP)),
     "kmip_agility_central_status": (_S, (_P, _PP, _PP)),
+    "kmip_agility_status_has_trouble": (_S, (c_char_p, POINTER(c_bool), _PP)),
     "kmip_agility_central_clients": (_S, (_P, _PP, _PP)),
     "kmip_agility_central_policies": (_S, (_P, _PP, _PP, _PP)),
     "kmip_agility_step_identifier_kind": (c_uint32, (POINTER(Step),)),
@@ -374,6 +384,7 @@ LATER = frozenset(
         "kmip_agility_central_policies",
         "kmip_agility_policy_under",
         "kmip_agility_signing_key_sign_with",
+        "kmip_agility_status_has_trouble",
         "kmip_agility_step_identifier_kind",
     }
 )

@@ -21,6 +21,14 @@ namespace {
 
 using detail::check;
 
+// The header is without kmipkit.h, and says the numbers itself.
+static_assert(Envelope::default_segment_size == KMIP_ENVELOPE_SEGMENT_SIZE
+    && Envelope::min_segment_size == KMIP_ENVELOPE_MIN_SEGMENT_SIZE
+    && Envelope::max_segment_size == KMIP_ENVELOPE_MAX_SEGMENT_SIZE
+    && Envelope::default_reuse_bytes == KMIP_ENVELOPE_REUSE_BYTES
+    && Envelope::max_reuse_messages == KMIP_ENVELOPE_MAX_REUSE_MESSAGES
+    && Envelope::max_reuse_bytes == KMIP_ENVELOPE_MAX_REUSE_BYTES);
+
 const std::uint8_t* bytes(std::string_view text) {
     return reinterpret_cast<const std::uint8_t*>(text.data());
 }
@@ -103,6 +111,7 @@ std::uint64_t not_negative(std::chrono::milliseconds time) {
 namespace detail {
 struct EnvelopeState {
     kmip_envelope* handle = nullptr;
+    std::string key;
     /// Calls share the envelope; a setting has it alone.
     mutable std::shared_mutex mutex;
     ~EnvelopeState() noexcept {
@@ -117,6 +126,7 @@ Envelope::Envelope(std::string_view key) : state_(std::make_shared<detail::Envel
     auto make = KMIPKIT_C(kmip_envelope_new);
     detail::Arena arena;
     kmip_error* error = nullptr;
+    state_->key = key;
     check(make(arena.c_str(key), &state_->handle, &error), &error);
 }
 
@@ -165,6 +175,8 @@ std::unique_lock<std::shared_mutex> alone(detail::EnvelopeState& state) {
     return std::unique_lock(state.mutex);
 }
 } // namespace
+
+std::string Envelope::key() const { return live(state_)->key; }
 
 Envelope& Envelope::accept(std::string_view key) {
     auto function = KMIPKIT_C(kmip_envelope_accept);

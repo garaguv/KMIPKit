@@ -114,7 +114,7 @@ an RPC client, kept because the names were released in 1.2.0:
 The pool's gauges are given the name the program gives the pool, so that
 several pools can be told apart: give each its own, since a backend adds up
 those of one name. What `observePool` returns stops them, to put another pool
-under a name; in Rust, dropping the pool does. In C and C++ it must be stopped
+under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped
 before the pool goes, and each time a pool is observed it is reported; in the
 others a pool is reported once: observed again, under its last name. They do not
 keep the pool open, except in Go, which holds it until it is closed or the

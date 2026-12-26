@@ -44,8 +44,8 @@ std::future<Inventory> inventory_async(
 }
 
 std::string Inventory::cbom(const CertificateInventory& certificates) const {
-    const std::string its_keys = detail::c_text(json);
-    const std::string its_certificates = detail::c_text(certificates.json);
+    const std::string its_keys = detail::c_text(detail::json_of(*this));
+    const std::string its_certificates = detail::c_text(detail::json_of(certificates));
     char* written = nullptr;
     detail::call_c([&](auto error) {
         return kmip_agility_inventory_cbom(
@@ -108,6 +108,17 @@ std::vector<PublishedPolicy> CentralServer::policies() const {
             std::move(names[index]), detail::text(kmip_agility_strings_at(kept.get(), index))});
     }
     return policies;
+}
+
+CentralStatus CentralStatus::of(std::string_view json) {
+    const std::string text = detail::c_text(json);
+    bool trouble = false;
+    detail::call_c([&](auto error) {
+        return kmip_agility_status_has_trouble(text.c_str(), &trouble, error);
+    });
+    CentralStatus status = detail::status_of(detail::Json::read(text));
+    status.has_trouble = trouble;
+    return status;
 }
 
 std::vector<ClientReport> CentralServer::clients() const {

@@ -307,7 +307,7 @@ int main() {
             }
             auto [request, reply] = asked->get_future().get();
             stop.request_stop();
-            (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
+            (void)error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Cancelled);
             const auto calls = ended(*spans);
             const Call query = one(calls, "KMIP Query");
             KMIP_CHECK(query.parent == program);

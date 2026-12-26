@@ -2,12 +2,22 @@
 // and the same in C.
 
 import type { EncryptResponse, Identifier } from 'kmipkit';
-import { Item } from 'kmipkit';
-import type { Arena, ByValue, Pointer, Struct } from 'kmipkit/internal';
-import { bytes, fields, kindOf, readSized, readText, readValue, text } from 'kmipkit/internal';
+import { Id, IdKind, Item } from 'kmipkit';
+import type { Arena, ByValue, Memory, Pointer, Struct } from 'kmipkit/internal';
+import {
+  bytes,
+  fields,
+  flag,
+  kindOf,
+  readSized,
+  readText,
+  readValue,
+  text,
+} from 'kmipkit/internal';
 
 import * as ffi from './ffi.ts';
 import { readItem } from './held.ts';
+import { needs } from './library.ts';
 
 /** What an `Encrypted` is made of. */
 export interface EncryptedFields {
@@ -19,6 +29,9 @@ export interface EncryptedFields {
   readonly authenticatedEncryptionAdditionalData?: Uint8Array | null | undefined;
   /** Those it was encrypted with; null for the key's own. */
   readonly cryptographicParameters?: Item | null | undefined;
+  /** Whether `uniqueIdentifier` is a *Reference* of KMIP 3.0; not if it is not given.
+   * Keep it with the rest. From 1.4.0 on. */
+  readonly reference?: boolean | undefined;
 }
 
 /** Data a key encrypted, and all that *Decrypt* needs: what a program keeps, whole. */
@@ -48,6 +61,9 @@ export interface KeySignature {
   /** Those it was made with; null for the key's own. If they come with the data, trust them as little
    * as the identifier: somebody else may choose a weak hash. */
   readonly cryptographicParameters?: Item | null | undefined;
+  /** Whether `publicKey` is a *Reference* of KMIP 3.0; not if it is not given.
+   * Keep it with the rest. From 1.4.0 on. */
+  readonly reference?: boolean | undefined;
 }
 
 /** The identifier a server gave an object, or null: a reference, a placeholder or an index is not
@@ -100,13 +116,42 @@ const ENCRYPTED: ReadonlySet<string> = new Set([
   'authenticatedEncryptionTag',
   'authenticatedEncryptionAdditionalData',
   'cryptographicParameters',
+  'reference',
 ]);
 const SIGN_WITH: ReadonlySet<string> = new Set(['recipe', 'name', 'cryptographicParameters']);
 const SIGNATURE: ReadonlySet<string> = new Set([
   'publicKey',
   'signature',
   'cryptographicParameters',
+  'reference',
 ]);
+
+/** An identifier for a call: its text, and what it is. */
+export function namedToC(value: Identifier, arena: Arena, what: string): [Memory, number] {
+  if (!(value instanceof Id)) return [arena.text(text(value, what)), IdKind.TEXT];
+  if (value.kind !== IdKind.REFERENCE) {
+    throw new TypeError(`${what} is a text or an Id.reference, and not another Id`);
+  }
+  needs('1.3.0', `${what} that is an Id.reference`);
+  return [arena.text(value.text!), IdKind.REFERENCE];
+}
+
+/** The key of an `Encrypted` or of a `KeySignature`, as `namedToC`. */
+function keyToC(
+  key: string,
+  reference: boolean | undefined,
+  arena: Arena,
+  what: string,
+): [Memory, number] {
+  const said = text(key, what);
+  return namedToC(flag(reference ?? false, 'reference') ? Id.reference(said) : said, arena, what);
+}
+
+/** Only there if it is one: programs spread the rest of an `Encrypted` into `decrypt`, which refuses
+ * a field it does not know. */
+function referenceFromC(kind: number): { reference?: true } {
+  return kind === IdKind.REFERENCE ? { reference: true } : {};
+}
 
 type Bytes = Struct<(typeof ffi.kmip_agility_task)['fields']['data'][1]>;
 
@@ -139,7 +184,8 @@ export function lendParameters(value: Item | null | undefined, to: Bytes, arena:
 export function encryptedToC(given: EncryptedFields, arena: Arena): Pointer {
   const value = fields(given, ENCRYPTED, 'an Encrypted');
   const c = arena.struct(ffi.kmip_agility_encrypted);
-  c.set('unique_identifier', arena.text(text(value.uniqueIdentifier, 'uniqueIdentifier')));
+  const [key, kind] = keyToC(value.uniqueIdentifier, value.reference, arena, 'uniqueIdentifier');
+  c.set('unique_identifier', key).set('identifier_kind', kind);
   lendBytes(bytes(value.data, 'data'), c.get('data'), arena, 'data');
   lendBytes(value.ivCounterNonce, c.get('iv_counter_nonce'), arena, 'ivCounterNonce');
   lendBytes(
@@ -170,7 +216,8 @@ export function signWithToC(given: SignWith, arena: Arena): Pointer {
 export function signatureToC(given: KeySignature, arena: Arena): Pointer {
   const value = fields(given, SIGNATURE, 'a KeySignature');
   const c = arena.struct(ffi.kmip_agility_signature);
-  c.set('public_key', arena.text(text(value.publicKey, 'the publicKey')));
+  const [key, kind] = keyToC(value.publicKey, value.reference, arena, 'the publicKey');
+  c.set('public_key', key).set('public_key_kind', kind);
   lendBytes(bytes(value.signature, 'the signature'), c.get('signature'), arena, 'the signature');
   lendParameters(value.cryptographicParameters, c.get('cryptographic_parameters'), arena);
   return c.address;
@@ -193,6 +240,7 @@ export function encryptedFromC(at: Pointer | null): Encrypted | null {
       valueOf(c.get('authenticated_encryption_additional_data')),
     ),
     cryptographicParameters: readItem(valueOf(c.get('cryptographic_parameters'))),
+    ...referenceFromC(c.get('identifier_kind')),
   };
 }
 
@@ -204,5 +252,6 @@ export function signatureFromC(at: Pointer | null): KeySignature | null {
     publicKey: readText(c.get('public_key'))!,
     signature: readValue(valueOf(c.get('signature'))) ?? Buffer.alloc(0),
     cryptographicParameters: readItem(valueOf(c.get('cryptographic_parameters'))),
+    ...referenceFromC(c.get('public_key_kind')),
   };
 }

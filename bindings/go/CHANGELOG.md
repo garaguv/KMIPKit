@@ -30,6 +30,19 @@ its shared library: the notes of each release say which release of
 - `TextID("")` is an identifier that is an empty text, and is sent as it is, for the server to
   refuse. It was no identifier: in a batch of KMIP 2.x, the ID Placeholder, so a *Destroy* of
   it could destroy the object an earlier request made.
+- `Envelope.SealStream` and `OpenStream` fail with `io.ErrShortWrite` if a writer takes
+  fewer bytes than it was given and says no error. What it did not take was lost.
+- `Envelope.SealStream` and `OpenStream` fail with the `io.ErrUnexpectedEOF` of a
+  reader, that of the body of an HTTP answer cut short. It was taken for the end, and a
+  part of the data was sealed as if it were whole.
+- `Envelope.ReuseDataKey` and `CacheDataKeys`: a time above zero and below a millisecond
+  is one millisecond. It was zero, which turns the setting off. A negative one is an
+  error of kind `StatusInvalidArgument`: it was zero too.
+- `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was in its list twice. With `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data
+  (`StatusIntegrity`), and no envelope seals with such a key: C text cannot hold it, so
+  what named the key was another text there. With `kmipkit_c` 1.4.0.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -89,12 +102,18 @@ its shared library: the notes of each release say which release of
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md). With the shared
   library 1.4.0.
+- An item that was read with a zero character in a text can be written again. It was refused,
+  as C text cannot hold it. The text fields of a request still refuse one.
 
 ### Added
 
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/go/batches.md)).
+- The limits of an envelope as constants (`EnvelopeSegmentSize`,
+  `EnvelopeMinSegmentSize`, `EnvelopeMaxSegmentSize`, `EnvelopeReuseBytes`,
+  `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`), and `Envelope.Key`, the
+  identifier of the KMS key it seals with.
 - `PollResponse.Into(&response)`: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/go/operations/poll.md](../../docs/go/operations/poll.md#basic-example)).
@@ -164,6 +183,8 @@ its shared library: the notes of each release say which release of
   `-version` and `-agility-version`, when its number is not theirs. From 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package), and the
   command looks there for the C libraries.
+- `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
+  `ParentTag` lacks, or what does not belong in it.
 
 ### Changed
 

@@ -7,6 +7,7 @@ import contextlib
 import ctypes
 import dataclasses
 import gc
+import json
 import os
 import pickle
 import queue
@@ -28,6 +29,7 @@ from kmipkit import (
     ConnectionFailure,
     Fill,
     Item,
+    KmipError,
     Options,
     Refused,
     Retry,
@@ -589,8 +591,32 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
         handshakes=(4, 2),
         handshake_timeout=timedelta(seconds=2),
         max_connections=8,
+        message_timeout=timedelta(seconds=-1),
+        timeout=timedelta(seconds=-1),
+        accept_timeout=timedelta(seconds=-1),
+        max_message_size=1 << 20,
+        max_depth=32,
     ) as central:
-        assert central.status()
+        status = central.status()
+        assert not agility.status_has_trouble(status)
+        with Client(options(server, port=central.port)):
+            pass
+        address, port = central.address, central.port
+    # Of a server that is closed, those it had.
+    assert (central.address, central.port) == (address, port)
+    status["problems"].append("a file left out")
+    assert agility.status_has_trouble(json.dumps(status))
+    with pytest.raises(AgilityError, match="not a status"):
+        agility.status_has_trouble({})
+    # A message too large for it: the limits are the listener's.
+    files = (server.file("server.pem"), server.file("server.key"), server.file("ca.pem"))
+    with (
+        CentralServer(
+            folder, *files, address="127.0.0.1:0", clients=clients, max_message_size=32
+        ) as small,
+        pytest.raises(KmipError),
+    ):
+        Client(options(server, port=small.port))
     assert (elsewhere / "state" / "status.json").is_file()
 
 
@@ -642,7 +668,7 @@ def test_a_central_server_takes_its_certificate_from_memory(tmp_path: Path, serv
 
 def test_a_negative_duration_is_not_the_default() -> None:
     before = timedelta(seconds=-1)
-    for name in ("every", "ping_every", "handshake_timeout", "message_timeout"):
+    for name in ("every", "ping_every", "handshake_timeout"):
         given: dict[str, Any] = {name: before}
         with pytest.raises(ValueError, match="negative"):
             CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)

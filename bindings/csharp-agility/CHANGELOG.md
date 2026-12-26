@@ -43,9 +43,21 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The policies that a central server gives, by name, and the *Unique Identifier* of the version
   of each: `CentralServer.Policies`. It needs `kmipkit_agility_c` 1.3.0.
 - `Policy.CheckAsync` is `Check` over an `AsyncPool`.
+- A central server takes the other settings of a listener (`CentralOptions`: `Timeout`,
+  `AcceptTimeout`, `MaxMessageSize` and `MaxDepth`), and a negative `MessageTimeout` is no
+  bound for a whole message. They need `kmipkit_agility_c` 1.3.0.
+- `CentralStatus.Of` reads the status of a central server, and `HasTrouble` says whether
+  something in it needs a person. It needs `kmipkit_agility_c` 1.3.0.
+- The key to verify, to decrypt or to renew with, and the certificate to renew, may be an
+  `Id.Reference`, a *Reference* of KMIP 3.0 (`KeySignature`, `Encrypted`,
+  `RenewOptions.PublicKeyId`, `Certificates.Renew`), and what a task gives says whether it is
+  one (`Reference`). It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
+- `Inventory.Csv` and `Inventory.Cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `Json` was an `InvalidOperationException`.
 - What a listener of findings or of changes throws is written to
   `System.Diagnostics.Trace`, as `a listener of findings failed; the request goes on`
   or `a listener of changes failed; the store goes on`. It was dropped.

@@ -16,12 +16,12 @@ import java.util.concurrent.CompletableFuture;
  *
  * @param keys the keys
  * @param complete false if the server did not give every key it says it has
- * @param json the library's JSON of it, which {@link #csv()} and {@link #cbom()} write out; null if it was
- *     made without one (from 1.2.0 on)
+ * @param json the library's JSON of it, as it was read; null if it was made without one (from 1.2.0 on).
+ *     {@link #csv()} and {@link #cbom()} do not look at it: they write the {@code keys} there are
  */
 public record Inventory(List<InventoryKey> keys, boolean complete, String json) {
     /**
-     * An inventory without its JSON, as before 1.2.0: it cannot be written out.
+     * An inventory of these keys: some of those read, or as the program changed them.
      *
      * @param keys the keys
      * @param complete false if the server did not give every key it says it has
@@ -100,22 +100,20 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
     }
 
     /**
-     * The inventory as CSV: a header, then a row for each key (docs/agility.md, "The inventory").
+     * The {@link #keys()} as CSV: a header, then a row for each (docs/agility.md, "The inventory").
      * From 1.2.0 on; no request is sent.
      *
      * @return the CSV
-     * @throws IllegalStateException if it has no {@link #json()}
      */
     public String csv() {
         return export(1);
     }
 
     /**
-     * The inventory as a CycloneDX 1.6 CBOM in JSON (docs/agility.md, "The inventory"). From 1.2.0 on;
+     * The {@link #keys()} as a CycloneDX 1.6 CBOM in JSON (docs/agility.md, "The inventory"). From 1.2.0 on;
      * no request is sent.
      *
      * @return the CBOM
-     * @throws IllegalStateException if it has no {@link #json()}
      */
     public String cbom() {
         return export(2);
@@ -127,32 +125,27 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      *
      * @param certificates what {@link Certificates#list} gave
      * @return the CBOM
-     * @throws IllegalStateException if one of the two has no {@code json()}
      */
     public String cbom(CertificateInventory certificates) {
         Native.requireInventory();
-        written(json);
-        written(certificates.json());
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(ADDRESS);
             Native.check(arena, error -> (int) Native.INVENTORY_CBOM.invokeExact(
-                Native.c(arena, json), Native.c(arena, certificates.json()), out, error));
+                Native.c(arena, written()), Native.c(arena, certificates.written()), out, error));
             return Native.owned(out.get(ADDRESS, 0));
         }
     }
 
-    private static void written(String json) {
-        if (json == null) {
-            throw new IllegalStateException("an inventory made without its JSON cannot be written out");
-        }
+    /** The JSON the library reads, of the keys there are now. */
+    private String written() {
+        return Json.write(Map.of("complete", complete, "keys", keys.stream().map(InventoryKey::json).toList()));
     }
 
     private String export(int format) {
-        written(json);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(ADDRESS);
             Native.check(arena, error -> (int) Native.INVENTORY_EXPORT.invokeExact(
-                Native.c(arena, json), format, out, error));
+                Native.c(arena, written()), format, out, error));
             return Native.owned(out.get(ADDRESS, 0));
         }
     }

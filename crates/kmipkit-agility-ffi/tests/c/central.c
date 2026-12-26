@@ -414,6 +414,8 @@ static int agrees(kmip_agility_central_options options, kmip_options opts)
     return status == KMIP_STATUS_OK;
 }
 
+static int knows(const kmip_agility_central *central, const char *const *texts, size_t count);
+
 static double seconds_now(void)
 {
     struct timespec now;
@@ -455,6 +457,73 @@ static void message_timeout_of_a_server(kmip_agility_central_options options,
         relay_end(&relay);
         kmip_agility_central_free(central);
     }
+}
+
+/* The other times and limits of its listener: without any it serves; with a
+ * message too small for any request it does not. */
+static void limits_of_a_server(kmip_agility_central_options options,
+                               kmip_agility_connection connection)
+{
+    kmip_options opts = KMIP_OPTIONS_INIT;
+    opts.host = connection.host;
+    opts.ca_file = connection.ca_file;
+    opts.certificate_file = connection.certificate_file;
+    opts.key_file = connection.key_file;
+    options.timeout_ms = options.accept_timeout_ms = -1;
+    options.message_timeout_ms = (uint64_t)-1;
+    for (size_t index = 0; index < 3; index++) {
+        options.max_message_size = index == 1 ? 32 : 1 << 20;
+        options.max_depth = index == 2 ? 1 : 0;
+        kmip_agility_central *central = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+        opts.port = kmip_agility_central_port(central);
+        kmip_client *client = NULL;
+        CHECK((kmip_connect(&opts, &client, NULL) == KMIP_STATUS_OK) == (index == 0));
+        kmip_client_free(client);
+        kmip_agility_central_free(central);
+    }
+    /* Whoever is silent for longer than timeout_ms is gone; every wait for a
+     * connection that ends begins again. */
+    options.max_depth = 0;
+    options.timeout_ms = 200;
+    options.accept_timeout_ms = 50;
+    kmip_agility_central *central = NULL;
+    CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+    pause_ms(200);
+    opts.port = kmip_agility_central_port(central);
+    kmip_client *client = NULL;
+    CHECK(kmip_connect(&opts, &client, NULL) == KMIP_STATUS_OK);
+    static const char *const gone[] = {"\"connected\":false"};
+    CHECK(knows(central, gone, 1));
+    kmip_client_free(client);
+    kmip_agility_central_free(central);
+}
+
+/* What needs a person, in a status: a problem, a program that no line names, or
+ * a policy refused; and not one that is only waited for. */
+static void trouble_of_a_status(void)
+{
+    static const char *const clients[] = {
+        "",
+        "{\"number\":1,\"identity\":\"CN=a\",\"cn\":\"a\",\"line\":3,\"connected\":true,\"since\":1,"
+        "\"policies\":[{\"policy\":\"p\",\"state\":\"pending\"}]}",
+        "{\"number\":1,\"identity\":\"CN=a\",\"cn\":\"a\",\"line\":null,\"connected\":true,\"since\":1,"
+        "\"policies\":[]}",
+        "{\"number\":1,\"identity\":\"CN=a\",\"cn\":\"a\",\"line\":3,\"connected\":true,\"since\":1,"
+        "\"policies\":[{\"policy\":\"p\",\"state\":\"refused\",\"why\":\"w\"}]}",
+    };
+    for (size_t problem = 0; problem < 2; problem++) {
+        for (size_t index = 0; index < 4; index++) {
+            char json[512];
+            snprintf(json, sizeof json, "{\"policies\":[],\"clients\":[%s],\"problems\":[%s]}",
+                     clients[index], problem ? "\"a file\"" : "");
+            bool trouble = false;
+            CHECK(kmip_agility_status_has_trouble(json, &trouble, NULL) == KMIP_STATUS_OK);
+            CHECK(trouble == (problem == 1 || index >= 2));
+        }
+    }
+    bool trouble = false;
+    CHECK(kmip_agility_status_has_trouble("{}", &trouble, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
 }
 
 /* The bytes of the file the variable `name` names, in `into`. */
@@ -739,6 +808,8 @@ int main(void)
     tls_of_a_server(options, connection);
     identity_of_a_server(&options, connection);
     message_timeout_of_a_server(options, connection);
+    limits_of_a_server(options, connection);
+    trouble_of_a_status();
     options_of_a_server(options, connection);
     pause_ms(300);
     if (failures != 0) {

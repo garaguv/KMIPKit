@@ -242,6 +242,16 @@ public sealed class RotationTest
         Assert.Contains("of the machine", rotated.Problems[0].Message);
     }
 
+    /// <summary>What the library writes of its own JSON.</summary>
+    private static string Exported(string json, uint format)
+    {
+        using var arena = new MarshalArena();
+        AgilityException.Check(
+            AgilityNative.kmip_agility_inventory_export(arena.Required(json), format, out nint written, out nint error),
+            error);
+        return AgilityNative.Owned(written);
+    }
+
     [Fact]
     public void TheInventory()
     {
@@ -267,7 +277,14 @@ public sealed class RotationTest
         Assert.Contains(",csharp-inventory,Active,AES,256,yes,", whole.Csv());
         Assert.Contains("\"specVersion\": \"1.6\"", whole.Cbom());
         Assert.Contains($"\"bom-ref\": \"key:{mine}\"", whole.Cbom());
-        Assert.Throws<InvalidOperationException>(() => new Inventory([], true).Csv());
+        // What is written is the keys there are now: those of a server as it said them, and what a program left out or
+        // changed.
+        Assert.Equal(Exported(whole.Json!, 1), whole.Csv());
+        Assert.Equal(Exported(whole.Json!, 2), whole.Cbom());
+        InventoryKey changed = key with { Names = ["an \"other\" \u00e9"], State = State.Compromised };
+        string[] lines = (whole with { Keys = [changed] }).Csv().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(2, lines.Length);
+        Assert.Contains(",\"an \"\"other\"\" \u00e9\",Compromised,AES,256,yes,", lines[1]);
 
         on.Put(Policy.FromYaml("""
             format: 1

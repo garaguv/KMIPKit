@@ -63,7 +63,9 @@ kmipkit = { version = "1.3", features = ["opentelemetry"] }
   that is current then: with `aio`, in the task that made the call (or that
   dropped its future).
 - `observe_pool(name, &pool)` and, with `tokio`, `observe_async_pool`
-  report the connections of a pool while it lives.
+  report the connections of a pool while it lives, or until
+  `stop_observing_pool(&pool)` or `stop_observing_async_pool(&pool)`, from 1.4.0
+  on, which leave the other pools observed.
 
 The program installs the SDK with its exporter (OTLP, Prometheus) before it
 makes the `Telemetry`. This example keeps what is measured in memory and

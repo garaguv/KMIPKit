@@ -12,6 +12,7 @@ import {
   DecryptRequest,
   EncryptRequest,
   EventKind,
+  Id,
   Item,
   KmipError,
   LocateRequest,
@@ -22,11 +23,21 @@ import {
   Tag,
   Version,
 } from 'kmipkit';
-import { addon, Arena } from 'kmipkit/internal';
+import { addon, Arena, withArena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
+import { made, ownedText } from '../src/held.ts';
 import type { Rotated } from '../src/index.ts';
-import { AgilityError, AgilityStatus, Guard, Inventory, Policy } from '../src/index.ts';
+import {
+  AgilityError,
+  AgilityStatus,
+  Guard,
+  Inventory,
+  Policy,
+  renewCertificate,
+} from '../src/index.ts';
+import { lib } from '../src/library.ts';
+import { encryptedFromC, encryptedToC, signatureFromC, signatureToC } from '../src/migration.ts';
 import { exchange, inventoryOf, requestOf, rotatedOf } from '../src/rotation.ts';
 import {
   Between,
@@ -237,7 +248,21 @@ test('the inventory', async () => {
   assert.ok(whole.csv().includes(',node-inventory,Active,AES,256,yes,'));
   assert.ok(whole.cbom().includes('"specVersion": "1.6"'));
   assert.ok(whole.cbom().includes(`"bom-ref": "key:${mine}"`));
-  assert.throws(() => new Inventory([], true).csv(), TypeError);
+  // What is written is the keys there are now: those of a server as it said them, and what a program
+  // left out or changed.
+  const [asCsv, asCbom] = [1, 2].map((form) =>
+    ownedText(
+      made((arena, out, error) =>
+        lib().kmip_agility_inventory_export(arena.text(whole.json!), form, out, error),
+      ),
+    ),
+  );
+  assert.deepEqual([whole.csv(), whole.cbom()], [asCsv, asCbom]);
+  const kept = whole.keys.find((key) => key.uniqueIdentifier === mine)!;
+  const changed = { ...kept, names: ['another'], state: State.COMPROMISED };
+  const [, line, ...others] = new Inventory([changed], true).csv().trim().split('\r\n');
+  assert.match(line!, /,another,Compromised,AES,256,yes,/);
+  assert.deepEqual(others, []);
   // The JSON it came with is not one more thing to compare.
   assert.deepEqual(new Inventory(whole.keys, true), whole);
   const paged = new Between(client);
@@ -448,6 +473,41 @@ test('a reference stays one', async () => {
   const made = (await guard.createKey(client, 'dek', 'node-referred')).uniqueIdentifier;
   await client.activate(made);
   assert.equal(await guard.key(client, 'node-referred'), made);
+  // A key the program names so arrives so: the server wants no other.
+  const other = (await guard.createKey(client, 'dek', 'node-referred-too')).uniqueIdentifier;
+  const refused = async (reference?: boolean): Promise<string> => {
+    const both = [
+      { publicKey: made, signature: Buffer.from('one'), reference },
+      { publicKey: other, signature: Buffer.from('other'), reference },
+    ] as const;
+    const data = Buffer.from('contract');
+    const verifying = () => guard.verifyDual(client, data, both);
+    return (await failed(verifying, AgilityStatus.NOT_VERIFIED)).message;
+  };
+  assert.match(await refused(), /given as a reference/);
+  assert.match(await refused(true), /of one kind/);
+  await assert.rejects(renewCertificate(client, Id.byName(made)), /not another Id/);
+});
+
+test('what a step gives says if its key is a reference', () => {
+  // The identifier is a text always, and goes back as it came.
+  for (const one of [{}, { reference: true }]) {
+    withArena((arena) => {
+      const signature = {
+        publicKey: 'a',
+        signature: Buffer.from('one'),
+        cryptographicParameters: null,
+        ...one,
+      };
+      assert.deepEqual(signatureFromC(signatureToC(signature, arena)), signature);
+      const encrypted = encryptedFromC(
+        encryptedToC({ uniqueIdentifier: 'a', data: Buffer.from('data'), ...one }, arena),
+      );
+      assert.equal(encrypted?.uniqueIdentifier, 'a');
+      assert.equal(encrypted?.reference, one.reference);
+      assert.equal('reference' in encrypted, 'reference' in one);
+    });
+  }
 });
 
 test('a name has no zero character', async () => {

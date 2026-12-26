@@ -19,16 +19,28 @@ namespace detail {
 
 struct CentralState {
     explicit CentralState(Owned<kmip_agility_central, kmip_agility_central_free> central)
-        : handle(std::move(central), "central server") {}
+        : address(text(kmip_agility_central_address(central.get()))),
+          port(kmip_agility_central_port(central.get())),
+          handle(std::move(central), "central server") {}
 
+    const std::string address;
+    const std::uint16_t port;
     Handle<kmip_agility_central> handle;
 };
 
-std::shared_ptr<kmip_agility_central> central_pointer(const std::shared_ptr<CentralState>& state) {
+namespace {
+
+const CentralState& there(const std::shared_ptr<CentralState>& state) {
     if (state == nullptr) {
         fail(Status::InvalidArgument, "the central server was moved from");
     }
-    return state->handle.get();
+    return *state;
+}
+
+} // namespace
+
+std::shared_ptr<kmip_agility_central> central_pointer(const std::shared_ptr<CentralState>& state) {
+    return there(state).handle.get();
 }
 
 namespace {
@@ -97,6 +109,14 @@ CentralServer CentralServer::start(const CentralOptions& options) {
             "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
             "pkcs12_password, key_passphrase and ca_pem, and would ignore them: use 1.3.0 or later");
     }
+    if ((options.timeout.count() != 0 || options.accept_timeout.count() != 0 ||
+            options.max_message_size != 0 || options.max_depth != 0 ||
+            options.message_timeout.count() < 0) &&
+        detail::older_than_1_3()) {
+        detail::fail(Status::Configuration,
+            "the kmipkit_agility_c library is older than timeout, accept_timeout, max_message_size, "
+            "max_depth and a negative message_timeout, and would ignore them: use 1.3.0 or later");
+    }
     const std::string folder = c_text(options.folder);
     const std::string certificate = c_text(options.certificate_file);
     const std::string key = c_text(options.key_file);
@@ -132,7 +152,12 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.handshake_timeout_ms =
         detail::c_millis(options.handshake_timeout, "the handshake timeout");
     given.max_connections = options.max_connections;
-    given.message_timeout_ms = detail::c_millis(options.message_timeout, "the message timeout");
+    given.message_timeout_ms =
+        static_cast<std::uint64_t>(detail::c_limit(options.message_timeout));
+    given.timeout_ms = detail::c_limit(options.timeout);
+    given.accept_timeout_ms = detail::c_limit(options.accept_timeout);
+    given.max_message_size = options.max_message_size;
+    given.max_depth = options.max_depth;
     given.cipher_list = detail::c_str(ciphers);
     given.cipher_suites = detail::c_str(suites);
     if (options.minimum_tls_version) {
@@ -151,11 +176,11 @@ void CentralServer::close() noexcept {
 }
 
 std::string CentralServer::address() const {
-    return detail::text(kmip_agility_central_address(detail::central_pointer(state_).get()));
+    return detail::there(state_).address;
 }
 
 std::uint16_t CentralServer::port() const {
-    return kmip_agility_central_port(detail::central_pointer(state_).get());
+    return detail::there(state_).port;
 }
 
 std::vector<std::string> CentralServer::refresh() const {

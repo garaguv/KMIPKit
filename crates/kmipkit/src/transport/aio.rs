@@ -730,7 +730,7 @@ async fn read_response(
                     }
                     Err(error) => return Err(error),
                 };
-                if read > limits.max_message_size - body.len() {
+                if read > limits.size() - body.len() {
                     return Err(too_large(limits));
                 }
                 super::append_erasing(&mut body, &chunk[..read]);
