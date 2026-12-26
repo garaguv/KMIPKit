@@ -20,6 +20,8 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- An item nested deeper than a message can be, 64 levels, is refused when it is added, with
+  a `ValueError`: it was refused when the request was written, and enough levels ended the program.
 - `None` as the identifier of a shortcut is a `TypeError`, and so is `None` as its
   data unless the call gives a digest or says that it is a part. In a batch the server
   took the object of the request before. The placeholder is `Id.placeholder()`.

@@ -385,7 +385,8 @@ export class Item {
         throw new TypeError(`a structure holds items, not ${kindOf(child)}`);
       }
       if (!lib().kmip_item_add(this.handle, child.copied())) {
-        throw new RangeError(`cannot add to ${inspect(this)}: it is not a structure`);
+        const why = 'it is not a structure, or the item is nested too deep';
+        throw new RangeError(`cannot add to ${inspect(this)}: ${why}`);
       }
     }
     return this;

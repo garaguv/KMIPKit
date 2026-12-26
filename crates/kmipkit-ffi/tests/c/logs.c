@@ -84,6 +84,7 @@ struct lines {
     int secrets;
     int refusals;
     int retries_off;
+    int not_added;
 };
 
 static void on_line(void *context, uint32_t level, const char *target, const char *text)
@@ -108,6 +109,11 @@ static void on_line(void *context, uint32_t level, const char *target, const cha
     }
     if (level == KMIP_LOG_WARN && strstr(text, "retry: attempts is 0") != NULL) {
         lines->retries_off++;
+    }
+    if (level == KMIP_LOG_WARN &&
+        (strstr(text, "Object Group was not added to a list of attributes: the text is not UTF-8") ||
+         strstr(text, "an item was not added to Key Block: it is null"))) {
+        lines->not_added++;
     }
     pthread_mutex_unlock(&lines->lock);
 }
@@ -254,6 +260,17 @@ int main(void)
     kmip_client_free(client);
     CHECK(fewer.retries_off == 1);
     opts.retry = NULL;
+
+    /* What a list or a structure refuses is said, and never its value. */
+    kmip_attributes *list = kmip_attributes_new();
+    char not_text[sizeof PASSWORD + 1];
+    snprintf(not_text, sizeof not_text, "%s\xe9", PASSWORD);
+    CHECK(!kmip_attributes_add_text(list, KMIP_TAG_OBJECT_GROUP, not_text));
+    kmip_attributes_free(list);
+    kmip_item *block = kmip_item_structure(KMIP_TAG_KEY_BLOCK);
+    CHECK(!kmip_item_add(block, NULL));
+    kmip_item_free(block);
+    CHECK(fewer.not_added == 2);
 
     /* Off: nothing at all, and a level that is not one changes nothing. */
     struct lines none = {.lock = PTHREAD_MUTEX_INITIALIZER};

@@ -7,6 +7,7 @@
 //! is sent, as the Rust API does when it is written.
 
 use std::ffi::c_char;
+use std::fmt::Display;
 use std::ptr;
 
 use kmipkit::Version;
@@ -27,21 +28,14 @@ pub struct kmip_attributes {
     pub(crate) items: Vec<Ttlv>,
     /// Which of them (by position) are sent as they are.
     as_they_are: Vec<usize>,
-    /// The first thing that could not be added, and why: the list is not
-    /// sent without it.
-    refused: Option<String>,
 }
 
 impl kmip_attributes {
     /// What the Rust API calls the list, in `version`.
     pub(crate) fn read(&self, version: Version) -> Result<Vec<Attribute>, Failure> {
-        if let Some(refused) = &self.refused {
-            return Err(Failure::argument(refused));
-        }
         let attributes = self.items.iter().enumerate();
         attributes
             .map(|(position, item)| {
-                item::whole(item)?;
                 if self.as_they_are.contains(&position) {
                     Ok(Attribute::Other(item.clone()))
                 } else {
@@ -73,7 +67,7 @@ impl kmip_attributes {
             items: attributes
                 .map(|attribute| crate::convert::as_received(version, |v| attribute.encode(v)))
                 .collect::<Result<_, _>>()?,
-            ..Self::default()
+            as_they_are: Vec::new(),
         })
     }
 }
@@ -102,33 +96,30 @@ fn list<'a>(attributes: *const kmip_attributes) -> Option<&'a kmip_attributes> {
 
 fn add(attributes: *mut kmip_attributes, tag: u32, value: Value) -> bool {
     let Ok(tag) = TagId::new(tag) else {
-        return refuse(attributes, &format!("{tag:#08X}"), "it is not a tag");
+        return refuse(format!("{tag:#08X}"), "it is not a tag");
     };
     // SAFETY: null, or a list the caller owns (kmipkit.h).
     let Some(attributes) = (unsafe { attributes.as_mut() }) else {
-        return false;
+        return refuse(tag, NO_LIST);
     };
     attributes.items.push(Ttlv::new(tag, value));
     true
 }
 
-/// Keeps in the list that it does not have `what`, and `why`, for the
-/// request that would be sent without it. False, for the function to
-/// return.
-fn refuse(attributes: *mut kmip_attributes, what: &str, why: &str) -> bool {
-    // SAFETY: null, or a list the caller owns (kmipkit.h).
-    if let Some(attributes) = unsafe { attributes.as_mut() } {
-        attributes
-            .refused
-            .get_or_insert_with(|| format!("{what} was not added to the list: {why}"));
-    }
-    false
+const NO_LIST: &str = "the list is null";
+
+/// Says in the logs that a list does not have `what`, and `why`. False, for
+/// the function to return.
+fn refuse(what: impl Display, why: &str) -> bool {
+    item::not_added(what, "a list of attributes", why)
 }
 
 /// `refuse` for the attribute `tag`, whose value cannot be read.
-fn refuse_value(attributes: *mut kmip_attributes, tag: u32, why: &str) -> bool {
-    let tag = TagId::new(tag).map_or_else(|_| format!("{tag:#08X}"), |tag| tag.to_string());
-    refuse(attributes, &tag, why)
+fn refuse_value(tag: u32, why: &str) -> bool {
+    match TagId::new(tag) {
+        Ok(tag) => refuse(tag, why),
+        Err(_) => refuse(format!("{tag:#08X}"), why),
+    }
 }
 
 /// The text of an attribute, or why there is none.
@@ -169,10 +160,10 @@ pub unsafe extern "C" fn kmip_attributes_free(attributes: *mut kmip_attributes) 
 ///
 /// Like every `kmip_attributes_add_*`, returns false if it adds nothing:
 /// the list is null, `tag` is not a tag, a text is null or not UTF-8, the
-/// bytes or an item are null. A list that is not null remembers it: from
-/// then on every call that would send it, or check it, fails with
-/// `KMIP_STATUS_INVALID_ARGUMENT` before anything is sent, and the error
-/// says what was not added and why. Looking at each answer is not needed.
+/// bytes or an item are null, or an item is nested too deep
+/// (`kmip_item_add`). The list stays as it was, and is sent without it: look
+/// at the answer, of all of them once (`ok &= ...`). The logs say, as a
+/// warning, what was not added and why.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_attributes_add_integer(
     attributes: *mut kmip_attributes,
@@ -260,7 +251,7 @@ pub unsafe extern "C" fn kmip_attributes_add_text(
         // SAFETY: the caller's promise.
         match unsafe { self::text(text) } {
             Ok(text) => add(attributes, tag, Value::TextString(text)),
-            Err(why) => refuse_value(attributes, tag, why),
+            Err(why) => refuse_value(tag, why),
         }
     })
 }
@@ -280,7 +271,7 @@ pub unsafe extern "C" fn kmip_attributes_add_bytes(
         // SAFETY: the caller's promise.
         match unsafe { (kmip_bytes { data, len }).read() } {
             Some(bytes) => add(attributes, tag, Value::ByteString(bytes)),
-            None => refuse_value(attributes, tag, "the bytes are null"),
+            None => refuse_value(tag, "the bytes are null"),
         }
     })
 }
@@ -321,7 +312,7 @@ pub unsafe extern "C" fn kmip_attributes_add_name(
         // SAFETY: the caller's promise.
         let name = match unsafe { text(name) } {
             Ok(name) => name,
-            Err(why) => return refuse_value(attributes, Tag::Name.value(), why),
+            Err(why) => return refuse(TagId::from(Tag::Name), why),
         };
         let name_type = match name_type {
             0 => NameType::UninterpretedTextString.value(),
@@ -349,18 +340,19 @@ pub unsafe extern "C" fn kmip_attributes_add_item(
 ) -> bool {
     guard_value(false, || {
         if item.is_null() {
-            return refuse(attributes, "an item", item::NULL);
+            return refuse("an item", item::NULL);
         }
         // SAFETY: the caller owns `item` and gives it.
         let item = unsafe { Box::from_raw(item) };
-        // SAFETY: null, or a list the caller owns.
-        match unsafe { attributes.as_mut() } {
-            Some(attributes) => {
-                attributes.items.push(*item);
-                true
-            }
-            None => false,
+        if let Some(why) = item::unfit(&item) {
+            return refuse(item.tag, why);
         }
+        // SAFETY: null, or a list the caller owns.
+        let Some(attributes) = (unsafe { attributes.as_mut() }) else {
+            return refuse(item.tag, NO_LIST);
+        };
+        attributes.items.push(*item);
+        true
     })
 }
 
@@ -449,207 +441,115 @@ mod tests {
     use super::*;
     use crate::convert::{Context, get};
     use crate::item::{
-        KMIP_ENCODING_JSON, KMIP_ENCODING_TTLV, KMIP_ENCODING_XML, kmip_item_add, kmip_item_at,
-        kmip_item_at_mut, kmip_item_child, kmip_item_clone, kmip_item_count, kmip_item_describe,
-        kmip_item_encode, kmip_item_find, kmip_item_find_mut, kmip_item_free, kmip_item_integer,
-        kmip_item_structure, kmip_item_text,
+        KMIP_ENCODING_TTLV, kmip_item_add, kmip_item_at_mut, kmip_item_clone, kmip_item_count,
+        kmip_item_describe, kmip_item_encode, kmip_item_find, kmip_item_find_mut, kmip_item_free,
+        kmip_item_integer, kmip_item_structure,
     };
-    use crate::memory::kmip_list;
 
     const LATIN_1: *const c_char = c"caf\xe9".as_ptr();
     const CONTEXT: Context = Context {
         version: Version::V2_1,
     };
 
-    fn message<T>(result: Result<T, Failure>) -> String {
-        match result {
-            Err(Failure::Argument(message)) => message,
-            Err(_) => panic!("another failure"),
-            Ok(_) => panic!("nothing was refused"),
-        }
-    }
-
-    /// A list that was refused something keeps what it has, and is not
-    /// read for a request, whatever is added to it later.
+    /// What is refused leaves the list, or the structure, as it was: it can
+    /// be added to, and it is read and written.
     #[test]
-    fn a_list_that_was_refused_an_attribute_is_not_sent() {
+    fn what_was_refused_something_goes_on() {
         type Add = fn(*mut kmip_attributes) -> bool;
         // SAFETY: a list of this test, C text and nulls.
-        let refused: [(Add, &str); 9] = unsafe {
+        let refused: [Add; 9] = unsafe {
             [
-                (
-                    |l| kmip_attributes_add_integer(l, 0x12, 1),
-                    "0x000012 was not added to the list: it is not a tag",
-                ),
-                (
-                    |l| kmip_attributes_add_text(l, 0x12, c"a".as_ptr()),
-                    "it is not a tag",
-                ),
-                (
-                    |l| kmip_attributes_add_text(l, Tag::ObjectGroup.value(), LATIN_1),
-                    "Object Group was not added to the list: the text is not UTF-8",
-                ),
-                (
-                    |l| kmip_attributes_add_text(l, Tag::ObjectGroup.value(), ptr::null()),
-                    "the text is null",
-                ),
-                (
-                    |l| kmip_attributes_add_bytes(l, Tag::ObjectGroup.value(), ptr::null(), 3),
-                    "Object Group was not added to the list: the bytes are null",
-                ),
-                (
-                    |l| kmip_attributes_add_name(l, LATIN_1, 0),
-                    "Name was not added to the list: the text is not UTF-8",
-                ),
-                (
-                    |l| kmip_attributes_add_name(l, ptr::null(), 0),
-                    "Name was not added to the list: the text is null",
-                ),
-                (
-                    |l| {
-                        kmip_attributes_add_item(
-                            l,
-                            kmip_item_text(Tag::ObjectGroup.value(), LATIN_1),
-                        )
-                    },
-                    "an item was not added to the list: it was null",
-                ),
-                (
-                    |l| kmip_attributes_add_raw(l, ptr::null_mut()),
-                    "an item was not added to the list: it was null",
-                ),
+                |l| kmip_attributes_add_integer(l, 0x12, 1),
+                |l| kmip_attributes_add_text(l, 0x12, c"a".as_ptr()),
+                |l| kmip_attributes_add_text(l, Tag::ObjectGroup.value(), LATIN_1),
+                |l| kmip_attributes_add_text(l, Tag::ObjectGroup.value(), ptr::null()),
+                |l| kmip_attributes_add_bytes(l, Tag::ObjectGroup.value(), ptr::null(), 3),
+                |l| kmip_attributes_add_name(l, LATIN_1, 0),
+                |l| kmip_attributes_add_name(l, ptr::null(), 0),
+                |l| kmip_attributes_add_item(l, ptr::null_mut()),
+                |l| kmip_attributes_add_raw(l, ptr::null_mut()),
             ]
         };
-        for (add, why) in refused {
+        for add in refused {
             let mut list = kmip_attributes::default();
+            assert!(!add(&mut list));
             // SAFETY: a list of this test.
             unsafe {
-                assert!(kmip_attributes_add_integer(
-                    &mut list,
-                    Tag::CryptographicLength.value(),
-                    256
-                ));
-                assert!(list.read(Version::V2_1).is_ok());
-                assert!(!add(&mut list));
-                // The first is the one said.
-                assert!(!kmip_attributes_add_integer(&mut list, 0x13, 1));
-                assert!(kmip_attributes_add_boolean(
-                    &mut list,
-                    Tag::Sensitive.value(),
-                    true
-                ));
-                assert_eq!(kmip_attributes_count(&list), 2);
+                let length = Tag::CryptographicLength.value();
+                assert!(kmip_attributes_add_integer(&mut list, length, 256));
             }
-            let said = message(list.read(Version::V2_1));
-            assert!(said.contains(why), "{said}");
+            assert_eq!(list.read(Version::V2_1).unwrap().len(), 1);
         }
-    }
 
-    /// Every way an item goes into a request refuses a structure that was
-    /// refused a child, wherever it is in the item.
-    #[test]
-    fn a_structure_that_was_refused_a_child_is_not_sent() {
         // SAFETY: items of this test, freed or given once, and nulls.
         unsafe {
             let parameters = kmip_item_structure(Tag::CryptographicParameters.value());
-            assert!(kmip_item_add(
-                parameters,
-                kmip_item_integer(Tag::TagLength.value(), 16)
-            ));
-            let shown = || {
-                let text = kmip_item_describe(parameters);
-                let shown = memory::text(text).unwrap().unwrap();
-                memory::kmip_string_free(text);
-                shown
-            };
-            let before = shown();
-            assert!(!kmip_item_add(
-                parameters,
-                kmip_item_text(Tag::TagLength.value(), LATIN_1)
-            ));
+            let length = |value| kmip_item_integer(Tag::TagLength.value(), value);
             assert!(!kmip_item_add(parameters, ptr::null_mut()));
-
-            // What the program reads of it is what it has.
-            let mark = Tag::RequestMessage.value();
+            assert!(!kmip_item_add(ptr::null_mut(), length(12)));
+            assert!(kmip_item_add(parameters, length(16)));
             assert_eq!(kmip_item_count(parameters), 1);
-            assert!(kmip_item_at(parameters, 1).is_null());
-            assert!(kmip_item_at_mut(parameters, 1).is_null());
-            assert!(kmip_item_child(parameters, mark).is_null());
-            assert!(kmip_item_find(parameters, mark).is_null());
-            assert!(kmip_item_find_mut(parameters, mark).is_null());
-            assert_eq!(shown(), before);
-
-            // It can still be added to, and is refused all the same.
-            assert!(kmip_item_add(
-                parameters,
-                kmip_item_integer(Tag::TagLength.value(), 12)
-            ));
-            assert_eq!(kmip_item_count(parameters), 2);
-            assert_eq!((*kmip_item_at(parameters, 1)).value, Value::Integer(12));
-
-            let copy = kmip_item_clone(parameters);
-            let outer = kmip_item_structure(Tag::KeyWrappingData.value());
-            assert!(kmip_item_add(outer, kmip_item_clone(parameters)));
-            for item in [parameters.cast_const(), copy, outer] {
-                let list = kmip_list {
-                    items: &raw const item,
-                    count: 1,
-                };
-                let mut attributes = kmip_attributes::default();
-                assert!(kmip_attributes_add_item(
-                    &mut attributes,
-                    kmip_item_clone(item)
-                ));
-                let mut raw = kmip_attributes::default();
-                assert!(kmip_attributes_add_raw(&mut raw, kmip_item_clone(item)));
-                let tag = Tag::CryptographicParameters;
-                type Parameters = kmipkit::protocol::attributes::CryptographicParameters;
-                let ways = [
-                    message(get::attributes(&(&raw const attributes), CONTEXT)),
-                    message(get::attributes(&(&raw const raw), CONTEXT)),
-                    message(get::attribute(&item, CONTEXT)),
-                    message(get::object(&item, CONTEXT)),
-                    message(get::items(&list, CONTEXT)),
-                    message(get::optional_item(&item, CONTEXT)),
-                    message(get::structure::<Parameters>(&item, tag, CONTEXT)),
-                    message(get::structures::<Parameters>(&list, tag, CONTEXT)),
-                    message(crate::client::credential(item, Version::V2_1)),
-                    message(item::required(item)),
-                ];
-                for said in ways {
-                    let why = "an item was not added to Cryptographic Parameters: it was null";
-                    assert!(said.contains(why), "{said}");
-                }
-                for encoding in [KMIP_ENCODING_TTLV, KMIP_ENCODING_JSON, KMIP_ENCODING_XML] {
-                    let mut bytes = memory::kmip_buffer::EMPTY;
-                    let status = kmip_item_encode(item, encoding, &mut bytes, ptr::null_mut());
-                    assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
-                }
-                // Nor by a way that did not ask.
-                assert!(ttlv::encode(&*item).is_err());
-                assert!(kmipkit::codec::json::encode(&*item).is_err());
-                assert!(kmipkit::codec::xml::encode(&*item).is_err());
-            }
-            for item in [parameters, copy, outer] {
-                kmip_item_free(item);
-            }
+            assert!(get::attribute(&parameters.cast_const(), CONTEXT).is_ok());
+            assert!(ttlv::encode(&*parameters).is_ok());
+            kmip_item_free(parameters);
         }
     }
 
-    /// An item that is not a structure has no place to remember it.
+    /// What is as deep as the encoder writes is added, and what is deeper is
+    /// refused; and a tree that a program made deeper all the same, adding in
+    /// an item inside another, is copied, read and freed without filling the
+    /// stack.
     #[test]
-    fn an_item_that_is_not_a_structure_stays_as_it_was() {
-        // SAFETY: an item of this test, freed once.
-        unsafe {
-            let length = kmip_item_integer(Tag::TagLength.value(), 16);
-            assert!(!kmip_item_add(
-                length,
-                kmip_item_integer(Tag::TagLength.value(), 12)
-            ));
-            assert!(!kmip_item_add(length, ptr::null_mut()));
-            assert_eq!(*length, Ttlv::new(Tag::TagLength, Value::Integer(16)));
-            assert!(item::required(length).is_ok());
-            kmip_item_free(length);
+    fn an_item_is_not_nested_without_limit() {
+        fn nested(levels: usize) -> *mut kmip_item {
+            (0..levels).fold(ptr::null_mut(), |inner, _| {
+                // SAFETY: items of this test, given once.
+                unsafe {
+                    let outer = kmip_item_structure(Tag::KeyWrappingData.value());
+                    assert_eq!(kmip_item_add(outer, inner), !inner.is_null());
+                    outer
+                }
+            })
         }
+        let deepest = ttlv::Limits::default().max_depth;
+        let test = move || {
+            // SAFETY: items of this test, freed or given once.
+            unsafe {
+                let whole = nested(deepest);
+                assert!(ttlv::encode(&*whole).is_ok());
+                let mut list = kmip_attributes::default();
+                assert!(!kmip_attributes_add_item(&mut list, kmip_item_clone(whole)));
+                assert!(!kmip_attributes_add_raw(&mut list, kmip_item_clone(whole)));
+                assert!(kmip_attributes_add_item(&mut list, nested(deepest - 1)));
+                let outer = kmip_item_structure(Tag::KeyWrappingData.value());
+                assert!(!kmip_item_add(outer, whole));
+                let block = kmip_item_structure(Tag::KeyBlock.value());
+                assert!(kmip_item_add(block, nested(deepest - 1)));
+                assert!(crate::structures::kmip_item_symmetric_key(block).is_null());
+                assert_eq!(kmip_item_count(outer), 0);
+
+                let mut inside = outer;
+                for _ in 0..2000 {
+                    assert!(kmip_item_add(inside, nested(deepest - 1)));
+                    for _ in 1..deepest {
+                        inside = kmip_item_at_mut(inside, 0);
+                    }
+                }
+                let tag = Tag::KeyBlock.value();
+                assert!(kmip_item_clone(outer).is_null());
+                assert!(kmip_item_describe(outer).is_null());
+                assert!(kmip_item_find(outer, tag).is_null());
+                assert!(kmip_item_find_mut(outer, tag).is_null());
+                assert!(item::required(outer).is_err());
+                let mut bytes = memory::kmip_buffer::EMPTY;
+                let status =
+                    kmip_item_encode(outer, KMIP_ENCODING_TTLV, &mut bytes, ptr::null_mut());
+                assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
+                assert!(!kmip_attributes_add_item(&mut list, outer));
+            }
+        };
+        // What docs/c/safety.md asks of a thread, and what a debug build adds.
+        let small = std::thread::Builder::new().stack_size(1024 * 1024);
+        small.spawn(test).unwrap().join().unwrap();
     }
 }

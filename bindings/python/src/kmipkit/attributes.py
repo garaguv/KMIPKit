@@ -82,12 +82,14 @@ class Attributes(StandardAttributes):
                 raise ValueError("an attribute of the response could not be copied")
         return attributes
 
-    def _add(self, tag: int, add: Callable[[int], bool]) -> Attributes:
+    def _add(
+        self, tag: int, add: Callable[[int], bool], why: str = "is not a tag"
+    ) -> Attributes:
         """Calls `add`, a function of the library, with the handle."""
         with self._lock:
             added = add(self._handle)
         if not added:
-            raise ValueError(f"{tag:#08x} is not a tag")
+            raise ValueError(f"{tag:#08x} {why}")
         return self
 
     def add_integer(self, tag: int, value: int) -> Attributes:
@@ -199,7 +201,9 @@ class Attributes(StandardAttributes):
         if not isinstance(item, Item):
             raise TypeError(f"an attribute is an Item, not {type(item).__name__}")
         return self._add(
-            item.tag, lambda attributes: _lib().kmip_attributes_add_item(attributes, item._copied())
+            item.tag,
+            lambda attributes: _lib().kmip_attributes_add_item(attributes, item._copied()),
+            "is nested too deep",
         )
 
     def add_raw(self, item: Item) -> Attributes:
@@ -212,6 +216,7 @@ class Attributes(StandardAttributes):
             self._add(
                 item.tag,
                 lambda attributes: _lib().kmip_attributes_add_raw(attributes, item._copied()),
+                "is nested too deep",
             )
             self._as_they_are.append(len(self) - 1)
         return self

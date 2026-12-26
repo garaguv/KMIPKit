@@ -230,22 +230,15 @@ kmip_attributes_free(attributes);
 
 Each returns `false`, and adds nothing, if the list is null, the tag is not
 a tag, or the value is not one (a null item; a text that is null or not
-UTF-8). Looking at it is not needed, and many examples of this guide do not:
-the list remembers what was not added, and the call that would send it
-fails with `KMIP_STATUS_INVALID_ARGUMENT` before anything goes to the
-server (from 1.4.0 on; before, the request was sent without it). The error
-says what it was and why:
+UTF-8; an item nested too deep to be sent, more than 64 levels). **Look at
+it**: the list stays as it was, and a request sent with it goes without that
+attribute. The calls can be chained and checked once, as above.
+`kmip_item_add` does the same with a structure. From 1.4.0 on, the
+[logs](diagnostics.md#the-librarys-logs) say, as a warning, what was not added and why:
 
 ```text
-KMIPKit: attributes: Object Group was not added to the list: the text is not UTF-8
+Object Group was not added to a list of attributes: the text is not UTF-8
 ```
-
-The list stays so: to send the request without that attribute, make another
-list. A structure does the same when `kmip_item_add` is given a null item
-(what `kmip_item_text` returns for a text that is not UTF-8), alone, inside
-another item or in a list. Two mistakes only the answer of `kmip_item_add`
-says, because there is no structure to remember them: the parent is null
-(`kmip_item_find_mut` found nothing), or is an item that is not a structure.
 
 The values are checked later, when the request that carries the list is
 sent: each attribute against the specification (its type, and whether the
@@ -321,7 +314,8 @@ kmip_attributes_free(limited);
 ```
 
 One that cannot be added (a text that is not UTF-8, a structure that lacks a
-field) is remembered by the list, as above: the list is not sent without it.
+field) is `false`, or the status that says what the structure lacks: the list
+stays without it.
 
 The first attribute of that name is read, and `false` (a null pointer for a text or bytes) if the list has none, or
 has it as another type than KMIP says: its item is still there, by tag. One that

@@ -72,8 +72,8 @@ export class Attributes extends StandardAttributes {
     this.dispose();
   }
 
-  #added(tag: number, added: boolean): this {
-    if (!added) throw new RangeError(`0x${tag.toString(16).padStart(6, '0')} is not a tag`);
+  #added(tag: number, added: boolean, why = 'is not a tag'): this {
+    if (!added) throw new RangeError(`0x${tag.toString(16).padStart(6, '0')} ${why}`);
     return this;
   }
 
@@ -164,7 +164,8 @@ export class Attributes extends StandardAttributes {
    * a vendor's attribute...) or a value built with `Item`. */
   addItem(item: Item): this {
     const given = itemOf(item);
-    return this.#added(given.tag, lib().kmip_attributes_add_item(this.handle, given.copied()));
+    const added = lib().kmip_attributes_add_item(this.handle, given.copied());
+    return this.#added(given.tag, added, 'is nested too deep');
   }
 
   /** An attribute sent as it is (a copy of it): the library does not check it against the
@@ -172,7 +173,8 @@ export class Attributes extends StandardAttributes {
    * testing servers. */
   addRaw(item: Item): this {
     const given = itemOf(item);
-    this.#added(given.tag, lib().kmip_attributes_add_raw(this.handle, given.copied()));
+    const added = lib().kmip_attributes_add_raw(this.handle, given.copied());
+    this.#added(given.tag, added, 'is nested too deep');
     this.#asTheyAre.add(this.length - 1);
     return this;
   }

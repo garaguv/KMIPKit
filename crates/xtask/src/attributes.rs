@@ -199,8 +199,7 @@ pub(crate) fn c(attributes: &[Attribute]) -> String {
                 &format!(
                     "    kmip_item *item = NULL;\n    \
                      kmip_status status = {c}_to_item(value, &item, error);\n{retag}    \
-                     /* Also when there is no item: the list remembers that it lacks it. */\n    \
-                     if (!kmip_attributes_add_item(attributes, item) && status == KMIP_STATUS_OK) {{\n        \
+                     if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {{\n        \
                      status = KMIP_STATUS_INVALID_ARGUMENT;\n    }}\n    return status;\n"
                 ),
             );

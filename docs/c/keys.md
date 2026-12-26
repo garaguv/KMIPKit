@@ -366,7 +366,7 @@ their identifiers.
 
 ```c
 kmip_attributes *wanted = kmip_attributes_new();
-/* With an attribute that could not be added, Locate fails before it is sent. */
+/* An attribute that is not added is not looked for: Locate would find more objects. */
 bool built =
     kmip_attributes_add_name(wanted, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
 built &= kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE,

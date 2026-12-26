@@ -388,7 +388,7 @@ unsafe fn holding(object: Tag, key_block: *mut kmip_item, before: Vec<Ttlv>) -> 
     // SAFETY: the caller owns the item and gives it.
     let key_block = unsafe { Box::from_raw(key_block) };
     guard_pointer(|| {
-        if key_block.tag != Tag::KeyBlock {
+        if key_block.tag != Tag::KeyBlock || crate::item::unfit(&key_block).is_some() {
             return None;
         }
         let mut fields = before;

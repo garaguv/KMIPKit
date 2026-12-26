@@ -34,7 +34,6 @@ do is added to the ABI, for every language.
 | Initialisation | None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`). |
 | Calling convention | The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header. |
 | Panics | Never cross: each function catches a panic. One that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a value returns an empty one (null, 0, `false`); one that returns nothing returns ([safety](safety.md#what-a-program-can-make-the-library-do)). |
-| What cannot be added | A list or a structure that was refused something (`kmip_attributes_add_*`, `kmip_item_add`) fails every call it is given to from then on ([attributes](messages.md#attributes)). A binding that says so to the program at once, and lets it go on with the same list, gives the request a new list with copies of the items of that one, as Python and Node.js do. |
 
 There is no standard place for the library: nothing is packaged for a
 system, and the archive of a release can be unpacked anywhere. So a binding

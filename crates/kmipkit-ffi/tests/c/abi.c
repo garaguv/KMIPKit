@@ -241,11 +241,8 @@ static void test_items(void)
     added &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16));
     added &= kmip_item_add(parameters, kmip_item_text(KMIP_TAG_NAME_VALUE, "héllo"));
     CHECK(added);
+    CHECK(!kmip_item_add(parameters, NULL));
     CHECK(!kmip_item_add(NULL, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 1)));
-    kmip_item *refused = kmip_item_clone(parameters);
-    CHECK(!kmip_item_add(refused, NULL));
-    CHECK(kmip_item_count(refused) == 3);
-    kmip_item_free(refused);
     CHECK(kmip_item_structure(0x12) == NULL);
 
     /* The identifier of an object has the type its version gives it. */
@@ -629,6 +626,7 @@ static void test_key_lifecycle(void)
     kmip_attributes *raw = kmip_attributes_new();
     CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
     CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
+    CHECK(!kmip_attributes_add_raw(raw, NULL));
     CHECK(kmip_attributes_count(raw) == 1);
     later.attributes = checked;
     CHECK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error) ==
@@ -637,8 +635,6 @@ static void test_key_lifecycle(void)
     error = NULL;
     later.attributes = raw;
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
-    CHECK(!kmip_attributes_add_raw(raw, NULL));
-    CHECK(kmip_attributes_count(raw) == 1);
     /* A Rotate Name, like a Name, is read in the form it is written in: the
      * text of KMIP 3.0 is sent as this connection writes it. */
     kmip_attributes *as_text = kmip_attributes_new();
@@ -2647,14 +2643,6 @@ static void test_vendor_operation(void)
     kmip_error_free(error);
     error = NULL;
     kmip_item_free(loose);
-    /* Nor without a field that could not be added. */
-    kmip_item *incomplete = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
-    CHECK(!kmip_item_add(incomplete, kmip_item_text(KMIP_TAG_COMMENT, "caf\xe9")));
-    CHECK(kmip_send_operation(client, VENDOR_OPERATION, incomplete, NULL, &answer, &error) ==
-          KMIP_STATUS_INVALID_ARGUMENT);
-    kmip_error_free(error);
-    error = NULL;
-    kmip_item_free(incomplete);
 
     /* The server refuses an answer larger than the program can receive: of a
      * call, and of every request of a connection. */
@@ -4430,100 +4418,31 @@ static void test_nothing_sent_without_a_place_for_the_answer(void)
     kmip_attributes_free(attributes);
 }
 
-/* What could not be added to a list or to a structure is not left out of the
- * request in silence: a program that does not look at the answer of the
- * function that adds gets an error of the call, and nothing is sent. */
-static void test_nothing_sent_without_what_was_not_added(void)
+/* A program that looks at the answer of the function that adds, and adds
+ * something else to the same list or structure, sends its request. */
+static void test_another_after_one_refused(void)
 {
+    kmip_item *parameters = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
+    if (!kmip_item_add(parameters, NULL)) {
+        CHECK(kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16)));
+    }
+    kmip_buffer bytes = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &bytes, &error));
+    kmip_buffer_free(&bytes);
+
     kmip_options opts = options();
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
-    if (client == NULL) {
-        return;
-    }
-
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
     OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9"); /* not UTF-8 */
-    const char *group = "Object Group was not added to the list: the text is not UTF-8";
-    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error), group);
-    kmip_call call = KMIP_CALL_INIT;
-    kmip_item *payload = NULL;
-    REFUSED_UNSENT(kmip_send_raw(client, KMIP_OPERATION_CREATE, &create, &call, &payload, &error),
-                   group);
-    REFUSED_UNSENT(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, &call, &error),
-                   group);
-    char *preview = NULL;
-    REFUSED_UNSENT(
-        kmip_request_preview(client, KMIP_OPERATION_CREATE, &create, &call, &preview, &error),
-        group);
-    CHECK(payload == NULL && preview == NULL);
-    kmip_batch *batch = kmip_batch_new(client);
-    size_t receipt = 0;
-    REFUSED_UNSENT(kmip_batch_add_create(batch, &create, &receipt, &error), group);
-    kmip_batch_free(batch);
-    kmip_attributes_free(attributes);
-
-    /* The functions named after an attribute: a text, and a structure that
-     * lacks a field, for which there is no item to add. */
-    attributes = kmip_attributes_new();
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    kmip_attributes_add_comment(attributes, "caf\xe9");
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
-                   "Comment was not added to the list: the text is not UTF-8");
-    kmip_attributes_free(attributes);
-    attributes = kmip_attributes_new();
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    kmip_usage_limits no_unit = KMIP_USAGE_LIMITS_INIT;
-    (void)kmip_attributes_add_usage_limits(attributes, &no_unit, NULL);
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error),
-                   "an item was not added to the list: it was null");
-    kmip_attributes_free(attributes);
-
-    /* A structure: in a list, in a field of its own, and beside the request. */
-    kmip_item *limits = kmip_item_structure(KMIP_TAG_USAGE_LIMITS);
-    kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_TOTAL, 1000));
-    kmip_item_add(limits, kmip_item_text(KMIP_TAG_USAGE_LIMITS_UNIT, "\xff"));
-    CHECK(kmip_item_count(limits) == 1);
-    const char *unit = "an item was not added to Usage Limits: it was null";
-    attributes = kmip_attributes_new();
-    OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    kmip_attributes_add_name(attributes, NEVER_SENT, 0);
-    CHECK(kmip_attributes_add_item(attributes, kmip_item_clone(limits)));
-    REFUSED_UNSENT(kmip_create(client, &create, &created, &error), unit);
-
-    kmip_set_attribute_request set = KMIP_SET_ATTRIBUTE_REQUEST_INIT;
-    set.unique_identifier.text = "no-such-object";
-    set.new_attribute = limits;
-    kmip_set_attribute_response changed = KMIP_SET_ATTRIBUTE_RESPONSE_INIT;
-    REFUSED_UNSENT(kmip_set_attribute(client, &set, &changed, &error), unit);
-
-    const kmip_item *extensions[] = {limits};
-    call.extensions.items = extensions;
-    call.extensions.count = 1;
-    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
-    kmip_query_response told = KMIP_QUERY_RESPONSE_INIT;
-    REFUSED_UNSENT(kmip_send_with(client, KMIP_OPERATION_QUERY, &query, &call, &told, &error),
-                   unit);
-    REFUSED_UNSENT(kmip_client_add_credential(client, limits, &error), unit);
-    kmip_buffer bytes = KMIP_BUFFER_INIT;
-    REFUSED_UNSENT(kmip_item_encode(limits, KMIP_ENCODING_TTLV, &bytes, &error), unit);
-    kmip_client_free(client);
-
-    kmip_async_pool *pool = NULL;
-    OK(kmip_async_pool_new(&opts, 1, &pool, &error));
-    if (pool != NULL) {
-        REFUSED_UNSENT(kmip_async_create(pool, &create, on_refused, NULL, &error), unit);
-        CHECK(kmip_async_pool_in_flight(pool) == 0);
-        kmip_async_pool_free(pool);
+    if (!kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9")) {
+        CHECK(kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "cafe"));
     }
+    CHECK(kmip_attributes_add_item(attributes, parameters));
+    OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, NULL, &error));
     kmip_attributes_free(attributes);
-    kmip_item_free(limits);
+    kmip_client_free(client);
 }
 
 /* Sends Discover Versions to the server of unreadable answers in
@@ -5709,7 +5628,7 @@ int main(void)
     test_sizes_of_what_the_library_reads();
     test_async();
     test_nothing_sent_without_a_place_for_the_answer();
-    test_nothing_sent_without_what_was_not_added();
+    test_another_after_one_refused();
     test_profiles_and_settings();
     test_profile_list_and_live_settings();
     test_unread_answer();

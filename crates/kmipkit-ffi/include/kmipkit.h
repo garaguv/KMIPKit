@@ -1140,23 +1140,19 @@ kmip_item *kmip_item_name_reference(uint32_t tag, const char *text);
 /**
  * Adds `child` at the end of the structure `parent`, which becomes its
  * owner: `child` is not to be used or freed afterwards, whatever the
- * result. Returns whether it was added: it is not if either is null or
- * `parent` is not a structure.
- *
- * A structure given a null `child` (`kmip_item_text` returns null for a
- * text that is not UTF-8, for example) remembers it: from then on every
- * call that would send it, encode it or check it, alone or inside another
- * item or a list of attributes, fails with `KMIP_STATUS_INVALID_ARGUMENT`
- * before anything is sent, and the error says so. Calls can be nested,
- * `kmip_item_add(p, kmip_item_integer(...))`, without looking at each
- * answer. Only this answer says that `parent` is null (what
- * `kmip_item_find_mut` returns when it finds nothing) or is not a
- * structure: that item is as it was, and is sent without `child`.
+ * result. Returns whether it was added, so that calls can be nested and
+ * checked once: `ok &= kmip_item_add(p, kmip_item_integer(...))`. It is not
+ * if either is null (`kmip_item_text` returns null for a text that is not
+ * UTF-8, for example), if `parent` is not a structure, or, from 1.4.0 on, if
+ * `child` would then be nested deeper than an item can be sent (64 levels).
+ * `parent` stays as it was, and is sent without `child`: look at the answer.
+ * The logs say, as a warning, what was not added and why.
  */
 bool kmip_item_add(kmip_item *parent, kmip_item *child);
 
 /**
- * A copy of an item, for the caller to free. Null if `item` is null.
+ * A copy of an item, for the caller to free. Null if `item` is null, or
+ * nested deeper than 128 levels.
  */
 kmip_item *kmip_item_clone(const kmip_item *item);
 
@@ -2026,10 +2022,10 @@ void kmip_attributes_free(kmip_attributes *attributes);
  *
  * Like every `kmip_attributes_add_*`, returns false if it adds nothing:
  * the list is null, `tag` is not a tag, a text is null or not UTF-8, the
- * bytes or an item are null. A list that is not null remembers it: from
- * then on every call that would send it, or check it, fails with
- * `KMIP_STATUS_INVALID_ARGUMENT` before anything is sent, and the error
- * says what was not added and why. Looking at each answer is not needed.
+ * bytes or an item are null, or an item is nested too deep
+ * (`kmip_item_add`). The list stays as it was, and is sent without it: look
+ * at the answer, of all of them once (`ok &= ...`). The logs say, as a
+ * warning, what was not added and why.
  */
 bool kmip_attributes_add_integer(kmip_attributes *attributes, uint32_t tag, int32_t value);
 
