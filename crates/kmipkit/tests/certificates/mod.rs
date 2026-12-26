@@ -69,6 +69,15 @@ pub fn identity(name: &str, issuer: Option<&Identity>, dns: Option<&str>) -> Ide
     certified(key, name, issuer, dns, issuer.is_none())
 }
 
+/// What a certificate is signed with: SHA-384 goes with P-384.
+fn digest(key: &PKey<Private>) -> MessageDigest {
+    if key.bits() == 384 {
+        MessageDigest::sha384()
+    } else {
+        MessageDigest::sha256()
+    }
+}
+
 /// A certificate for `key`, as [`identity`] makes one; `authority` says
 /// whether it may sign others.
 pub fn certified(
@@ -125,7 +134,7 @@ pub fn certified(
                 let own_key = SubjectKeyIdentifier::new().build(&context).unwrap();
                 builder.append_extension(own_key).unwrap();
             }
-            builder.sign(&issuer.key, MessageDigest::sha256()).unwrap();
+            builder.sign(&issuer.key, digest(&issuer.key)).unwrap();
         }
         None => {
             builder.set_issuer_name(&subject).unwrap();
@@ -134,7 +143,7 @@ pub fn certified(
             let context = builder.x509v3_context(None, None);
             let own_key = SubjectKeyIdentifier::new().build(&context).unwrap();
             builder.append_extension(own_key).unwrap();
-            builder.sign(&key, MessageDigest::sha256()).unwrap();
+            builder.sign(&key, digest(&key)).unwrap();
         }
     }
     Identity {

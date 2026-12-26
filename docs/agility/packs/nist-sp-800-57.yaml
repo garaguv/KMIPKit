@@ -3,10 +3,11 @@
 #
 # Written against:
 #   NIST SP 800-57 Part 1 Revision 5, "Recommendation for Key Management:
-#     Part 1 - General", May 2020. The version in force on 2026-12-22; a
+#     Part 1 - General", May 2020. The version in force on 2026-12-26; a
 #     draft of Revision 6 (December 2025) is not final, and is not used.
 #   NIST SP 800-131A Revision 2, March 2019, which SP 800-57 names for the
-#     approval status of each algorithm ("131A" below).
+#     approval status of each algorithm ("131A" below). In force on 2026-12-26;
+#     Revision 3 is a draft of October 2024, and is not used.
 #   FIPS 203, 204 and 205, 13 August 2024: ML-KEM, ML-DSA and SLH-DSA, which
 #     did not exist when Revision 5 was written.
 # Pack written on 2026-12-22, and every table cited was read in the NIST

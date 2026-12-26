@@ -92,7 +92,7 @@ let tls = TlsConfig::new()
 let client = Client::builder("kms.example.com").tls(tls).connect()?;
 ```
 
-The names of those settings in each language:
+### Their names in each language
 
 | Language | Oldest TLS | Suites of TLS 1.3 | Suites of TLS 1.2 | Groups |
 |---|---|---|---|---|

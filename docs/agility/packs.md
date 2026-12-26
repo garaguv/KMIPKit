@@ -11,12 +11,12 @@ own text.
 > page says what is left out. Have whoever answers for compliance read the
 > file before you rely on it.
 
-| Pack | Written against | How it was checked (2026-12-22) |
+| Pack | Written against | How it was checked (last on 2026-12-26) |
 |---|---|---|
-| [PCI DSS](packs/pci-dss.md): [`pci-dss.yaml`](packs/pci-dss.yaml) | PCI DSS v4.0.1, June 2024 (v4.0 with corrections; v4.0 was retired on 31 December 2024) | In the text |
-| [NIST SP 800-57](packs/nist-sp-800-57.md): [`nist-sp-800-57.yaml`](packs/nist-sp-800-57.yaml) | SP 800-57 Part 1 Revision 5, May 2020, with SP 800-131A Revision 2 | In the text |
-| [CNSA 2.0](packs/cnsa-2.0.md): [`cnsa-2.0.yaml`](packs/cnsa-2.0.yaml) | The NSA's FAQ, version 2.2, October 2026 | **Not in the NSA's text**: in public pages that quote it |
-| [ENS](packs/ens.md): [`ens.yaml`](packs/ens.yaml) | Real Decreto 311/2022, and guide CCN-STIC 807, November 2026 | The decree, in the text. **The guide, only in passages** a search engine shows |
+| [PCI DSS](packs/pci-dss.md): [`pci-dss.yaml`](packs/pci-dss.yaml) | PCI DSS v4.0.1, June 2024 (v4.0 with corrections; v4.0 was retired on 31 December 2024) | In the text, on 2026-12-22. No later version was found |
+| [NIST SP 800-57](packs/nist-sp-800-57.md): [`nist-sp-800-57.yaml`](packs/nist-sp-800-57.yaml) | SP 800-57 Part 1 Revision 5, May 2020, with SP 800-131A Revision 2 | In the text, on 2026-12-22. Both are still in force; their next revisions are drafts |
+| [CNSA 2.0](packs/cnsa-2.0.md): [`cnsa-2.0.yaml`](packs/cnsa-2.0.yaml) | The suite as two drafts of the NSA list it, of December 2026 | The algorithms, in those drafts. **The dates, not in the NSA's text**: the FAQ could not be read, [nor its edition confirmed](packs/cnsa-2.0.md) |
+| [ENS](packs/ens.md): [`ens.yaml`](packs/ens.yaml) | Real Decreto 311/2022, and guide CCN-STIC 807, November 2026 | The decree, in the text, on 2026-12-22. **The guide, only in passages** a search engine shows |
 
 ## Using one
 

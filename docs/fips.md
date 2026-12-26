@@ -67,7 +67,8 @@ says how it has to be built, installed and run.
    [with PBMAC1](#keys-and-archives-that-cannot-be-read).
 5. Leave the TLS suites and groups as they are, or name approved ones. With
    the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid
-   group `X25519MLKEM768` stays.
+   group `X25519MLKEM768` stays. For a list such as CNSA 2.0 there are
+   [settings, tried](tls-recipes.md).
 
 The program itself can check it, and write it in its log: [below](#asking-the-library).
 

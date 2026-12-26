@@ -1038,6 +1038,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Security](../evaluating/security.md)
   - [Secrets in memory](../secrets.md)
   - [FIPS 140](../fips.md)
+  - [TLS settings for lists of algorithms](../tls-recipes.md)
   - [The stack of the caller's thread](../evaluating/stack.md)
   - [Supply chain](../evaluating/supply-chain.md)
   - [Preparing an audit](../evaluating/audits.md)

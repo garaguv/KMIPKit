@@ -224,6 +224,9 @@ obtained an export classification and has filed no notification with any
 authority; if your organisation needs one, the list above is what it
 starts from.
 
+What the project is under the European Cyber Resilience Act is in
+[Preparing an audit](audits.md#the-cyber-resilience-act).
+
 ## Names
 
 KMIPKit is not affiliated with or endorsed by OASIS, nor by any vendor

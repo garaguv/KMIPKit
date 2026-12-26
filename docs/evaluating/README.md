@@ -15,7 +15,7 @@ reading; nothing is a plan.
 | [Security](security.md) | Application security: threat model, attack surface, fuzzing, `unsafe`, CI checks |
 | [Stack](stack.md) | Application security: how much of the caller's stack a call uses, measured |
 | [Supply chain](supply-chain.md) | Application security, architecture: the dependency tree, building and verifying |
-| [Preparing an audit](audits.md) | Compliance: what PCI DSS, NIS2, DORA, ISO 27002 and the ENS ask, what the library gives and what stays with you; the Cyber Resilience Act |
+| [Preparing an audit](audits.md) | Compliance: what PCI DSS, NIS2, DORA, ISO 27001 and the ENS ask, what the library gives and what stays with you; the evidence; what the project is under the Cyber Resilience Act |
 | [Licensing](licensing.md) | Legal, open-source office: licences, notices, patents, cryptography |
 | [Governance](governance.md) | Third-party risk: maintainer, releases, stability, support, privacy |
 

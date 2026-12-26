@@ -9,11 +9,13 @@ single purpose of each key and the cryptoperiods of NIST SP 800-57 Part 1.
 **Written against**
 
 - [SP 800-57 Part 1 Revision 5](https://doi.org/10.6028/NIST.SP.800-57pt1r5),
-  May 2020, the version in force on 2026-12-22. The
+  May 2020, the version in force on 2026-12-26. The
   [draft of Revision 6](https://csrc.nist.gov/pubs/sp/800/57/pt1/r6/ipd)
   (December 2025) is not final, and is not used.
 - [SP 800-131A Revision 2](https://doi.org/10.6028/NIST.SP.800-131Ar2), March
-  2019, which SP 800-57 names for the approval status of each algorithm.
+  2019, which SP 800-57 names for the approval status of each algorithm. In
+  force on 2026-12-26; its [Revision 3](https://csrc.nist.gov/pubs/sp/800/131/a/r3/ipd)
+  is a draft of October 2024, and is not used.
 - [FIPS 203, 204 and 205](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved),
   August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5.
 
