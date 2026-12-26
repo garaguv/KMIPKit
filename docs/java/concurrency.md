@@ -77,6 +77,12 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it,
   `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it
   waits for as long as it takes.
+- `pool.validateRequest(request)` and `pool.previewRequest(request)`
+  check and show a request without a client of the pool: they need no
+  connection, and send nothing. The request is checked for the KMIP version the
+  first connection agreed on; before there is one, for the newest of those the
+  options allow. From 1.4.0 on
+  ([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
 - A client of a pool is a `Client` like any other. Closing it gives the
   connection back; it does not close the connection.
 - The first connection agrees the KMIP version with the server; the others

@@ -322,6 +322,34 @@ public sealed class ClientTest
         client.Destroy(fresh).Send();
     }
 
+    /// <summary>Checking and previewing with a pool need no connection: nobody listens there.</summary>
+    [Fact]
+    public void APoolChecksARequestWithoutAConnection()
+    {
+        TestServer.Get();
+        int asked = 0;
+        var options = new ClientOptions("localhost").WithPort(1)
+            .WithVersions(KmipVersion.V2_0, KmipVersion.V2_1)
+            .WithRequestHook(_ =>
+            {
+                asked++;
+                return Verdict.Send();
+            });
+        var ask = new GetRequest().WithUniqueIdentifier("a-key");
+        var pool = Pool.Open(options, 1);
+        using (pool)
+        {
+            pool.ValidateRequest(ask);
+            Assert.Contains("a-key", pool.PreviewRequest(ask));
+            Assert.Equal(2, asked);
+            var notIn = Assert.ThrowsAny<KmipException>(
+                () => pool.ValidateRequest(new GetRequest().WithUniqueIdentifier(Id.Name("a-key"))));
+            Assert.True(notIn.IsNotInVersion);
+            Assert.Equal(0, pool.Idle);
+        }
+        Assert.Throws<ObjectDisposedException>(() => pool.ValidateRequest(ask));
+    }
+
     [Fact]
     public async Task PoolLendsClientsAcrossThreadsAndRespectsTryGet()
     {

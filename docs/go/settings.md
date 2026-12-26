@@ -489,6 +489,8 @@ func getSmall(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.
 | `InsecureAcceptAnyone` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 | `Naming` | `nil`: the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](server-requests.md#what-the-listener-accepts)). |
 
+In the four times a 0 is one not given: its default.
+
 ## Naming
 
 `Naming` says how `EncodeNaming` and `DecodeNaming` write and read names in

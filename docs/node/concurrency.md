@@ -85,6 +85,13 @@ gives `null` instead of waiting. A client that is never closed is never given
 back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
 
+`await pool.validateRequest(request)` and `await pool.previewRequest(request)`
+(from 1.4.0 on) check and show a request without a client of the pool: they
+need no connection, and send nothing. The request is checked for the KMIP
+version the first connection agreed on; before there is one, for the newest of
+`Options.versions`
+([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
+
 `pool.close()` closes the clients it lent, each after the call it is in, and
 waits for them. On a closed pool `size`, `idle` and `inUse` throw a
 `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is

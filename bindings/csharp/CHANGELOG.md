@@ -155,6 +155,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
 - `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
   `ParentTag` lacks, or what does not belong in it.
+- `Pool.ValidateRequest` and `Pool.PreviewRequest`: a request is checked, and shown, without a
+  client of the pool and without a connection, as an `AsyncPool` does
+  ([concurrency](../../docs/csharp/concurrency.md)).
 
 ### Changed
 

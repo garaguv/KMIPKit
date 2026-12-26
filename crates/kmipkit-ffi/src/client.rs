@@ -2359,7 +2359,7 @@ pub unsafe extern "C" fn kmip_pool_new(
     })
 }
 
-fn pool<'a>(pool: *const kmip_pool) -> Result<&'a Pool, Failure> {
+pub(crate) fn pool<'a>(pool: *const kmip_pool) -> Result<&'a Pool, Failure> {
     // SAFETY: null or a pool this library returned (kmipkit.h).
     match unsafe { pool.as_ref() } {
         Some(pool) => Ok(&pool.0),

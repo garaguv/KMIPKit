@@ -1096,6 +1096,41 @@ static void test_pool(void)
     kmip_pool_free(pool);
 }
 
+/* A pool checks a request as a client of it would, without a connection. */
+static void test_pool_request(void)
+{
+    const uint32_t versions[] = {KMIP_VERSION_2_0, KMIP_VERSION_2_1};
+    kmip_options opts = options();
+    opts.port = 1; /* Nobody listens there. */
+    opts.versions.items = versions;
+    opts.versions.count = 2;
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+
+    kmip_get_request ask = KMIP_GET_REQUEST_INIT;
+    ask.unique_identifier.text = "a-key";
+    char *message = NULL;
+    OK(kmip_pool_request_validate(pool, KMIP_OPERATION_GET, &ask, NULL, &error));
+    OK(kmip_pool_request_preview(pool, KMIP_OPERATION_GET, &ask, NULL, &message, &error));
+    CHECK(message != NULL && strstr(message, "a-key") != NULL);
+    kmip_string_free(message);
+
+    kmip_error *refused = NULL;
+    ask.unique_identifier.kind = KMIP_ID_NAME; /* Of KMIP 3.0. */
+    CHECK(kmip_pool_request_validate(pool, KMIP_OPERATION_GET, &ask, NULL, &refused) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_error_is_not_in_version(refused));
+    kmip_error_free(refused);
+    refused = NULL;
+    CHECK(kmip_pool_request_preview(pool, KMIP_OPERATION_GET, &ask, NULL, NULL, &refused) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(refused);
+    CHECK(kmip_pool_request_validate(NULL, KMIP_OPERATION_GET, &ask, NULL, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_pool_idle(pool) == 0 && kmip_pool_in_use(pool) == 0);
+    kmip_pool_free(pool);
+}
+
 static void count_retries(void *user, const kmip_event *event)
 {
     if (event->kind == KMIP_EVENT_RETRYING) {
@@ -5919,6 +5954,7 @@ int main(void)
     test_kmip_3_0();
     test_batch();
     test_pool();
+    test_pool_request();
     test_connection_errors();
     test_transport_and_handler();
     test_transport_in_text();

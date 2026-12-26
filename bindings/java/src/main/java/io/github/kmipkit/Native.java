@@ -2971,6 +2971,44 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_POOL_REQUEST_VALIDATE =
+        Library.function("kmip_pool_request_validate", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_request_validate} for a request that would go through a client of
+     * the pool. It needs no connection: it neither opens one nor waits for
+     * one, sends nothing, and may be called from any thread.
+     *
+     * The request is checked for the version of KMIP the pool speaks: the one
+     * its first connection agreed on. Before the pool has opened one, it is the
+     * newest of {@code kmip_options.versions}, or of all of them if it says none.
+     * From 1.4.0 on.
+     */
+    static int kmip_pool_request_validate(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_REQUEST_VALIDATE.invokeExact(poolPointer, operation, request, call, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_REQUEST_PREVIEW =
+        Library.function("kmip_pool_request_preview", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_request_preview} for a request that would go through a client of
+     * the pool: like {@code kmip_pool_request_validate}, it needs no connection.
+     * {@code text} receives the message, for the caller to free with
+     * {@code kmip_string_free}. From 1.4.0 on.
+     */
+    static int kmip_pool_request_preview(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment text, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_REQUEST_PREVIEW.invokeExact(poolPointer, operation, request, call, text, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_RESPONSE_FREE =
         Library.function("kmip_response_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -6506,6 +6544,8 @@ final class Native {
         "kmip_send_operation",
         "kmip_request_validate",
         "kmip_request_preview",
+        "kmip_pool_request_validate",
+        "kmip_pool_request_preview",
         "kmip_response_free",
         "kmip_batch_new",
         "kmip_batch_free",

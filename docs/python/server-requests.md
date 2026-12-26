@@ -263,6 +263,8 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `max_message_size`, `max_depth` | the library's (16 MiB, 64) | The largest and most deeply nested message accepted. The depth is at most 128. |
 | `naming` | `None`: the standard's forms, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](settings.md#naming) ([below](#how-the-answers-are-written)). |
 
+In the four times a 0 is one not given: its default.
+
 `listener.closed` says whether `close` was called: nothing is accepted any
 more.
 

@@ -810,6 +810,8 @@ NAMES: dict[str, str] = {
     "kmip_pool_idle": "Pool.idle",
     "kmip_pool_in_use": "Pool.in_use",
     "kmip_pool_new": "Pool",
+    "kmip_pool_request_preview": "Pool.preview_request",
+    "kmip_pool_request_validate": "Pool.validate_request",
     "kmip_pool_size": "Pool.size",
     "kmip_pool_try_get": "Pool.try_get",
     "kmip_private_key": "PrivateKey",

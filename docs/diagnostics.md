@@ -180,10 +180,12 @@ say ([profiles.md](profiles.md)).
 Every language has both, for a request built by hand as well as for a
 shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An
 asynchronous pool has them too, in every language, in the version the pool
-speaks: they need no connection, and neither open one nor wait for one. Of
-the pools for threads, that of Rust has them in the same way, and that of Go
-takes one of its connections for the check and sends nothing on it. In the
-other languages, take a client from the pool and ask it.
+speaks: they need no connection, and neither open one nor wait for one. The
+pool for threads has them in the same way (in C
+`kmip_pool_request_validate` and `kmip_pool_request_preview`; from 1.4.0 on
+outside Rust), in the version its first connection agreed on; before there is
+one, in the newest it may ask for. That of Go takes one of its connections for
+the check and sends nothing on it.
 
 ## Tracing every exchange
 

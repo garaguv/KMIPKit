@@ -803,6 +803,8 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_pool_idle': 'Pool.idle',
   'kmip_pool_in_use': 'Pool.inUse',
   'kmip_pool_new': 'Pool.connect',
+  'kmip_pool_request_preview': 'Pool.previewRequest',
+  'kmip_pool_request_validate': 'Pool.validateRequest',
   'kmip_pool_size': 'Pool.size',
   'kmip_pool_try_get': 'Pool.tryGet',
   'kmip_private_key': 'privateKey',

@@ -175,6 +175,57 @@ public sealed class Pool : IDisposable
     }
 
     /// <summary>
+    /// <see cref="Client.ValidateRequest"/> for a request that would go through a client of the pool. It needs no
+    /// connection: it neither opens one nor waits for one, and sends nothing. The request is checked for the version of
+    /// KMIP the first connection agreed on; before the pool has opened one, for the newest the options allow. From 1.4.0 on.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
+    public void ValidateRequest(Request request, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        Library.Require("kmip_pool_request_validate", "kmipkit_c 1.4.0");
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            uint status = Native.kmip_pool_request_validate(
+                h,
+                request.Operation,
+                request.Write(arena),
+                arena.WriteCall(call),
+                errPtr);
+            KmipException.Check(status, errPtr);
+            return 0;
+        });
+    }
+
+    /// <summary>
+    /// <see cref="Client.PreviewRequest"/> for a request that would go through a client of the pool: like
+    /// <see cref="ValidateRequest"/>, it needs no connection. From 1.4.0 on.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
+    public unsafe string PreviewRequest(Request request, Call? call = null)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        Library.Require("kmip_pool_request_preview", "kmipkit_c 1.4.0");
+        return _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint textPtr = arena.AllocPointer();
+            nint errPtr = arena.AllocPointer();
+            uint status = Native.kmip_pool_request_preview(
+                h,
+                request.Operation,
+                request.Write(arena),
+                arena.WriteCall(call),
+                textPtr,
+                errPtr);
+            KmipException.Check(status, errPtr);
+            return NativeRead.OwnedText(*(nint*)textPtr) ?? string.Empty;
+        });
+    }
+
+    /// <summary>
     /// Closes the clients it lent, waiting for a call one of them is making, then the pool. A <see cref="Get"/> that
     /// waits in another thread throws <see cref="ObjectDisposedException"/>.
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread

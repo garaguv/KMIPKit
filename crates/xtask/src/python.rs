@@ -1053,6 +1053,8 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_listener_options_verifies_clients"
         | "kmip_send_operation"
         | "kmip_message_length"
+        | "kmip_pool_request_preview"
+        | "kmip_pool_request_validate"
         | "kmip_signing_key_decrypt"
         | "kmip_vendor_tag_count"
         | "kmip_vendor_tag_at"

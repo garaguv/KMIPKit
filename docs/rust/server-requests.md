@@ -145,6 +145,11 @@ of that authority gets in**: what arrives here is key material to trust.
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
 | `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called. |
 
+A `timeout`, `handshake_timeout` or `message_timeout` of zero is refused by
+`Listener::bind`, with an `Error::Configuration` that names it (from 1.4.0
+on): no limit is `None`. An `accept_timeout` of zero does not wait: `accept`
+takes a server that has already connected, or fails with a timeout.
+
 Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's
 "intermediate" recommendation for servers (version 5), as the `openssl`
 crate has them: ECDHE and DHE with AES-GCM or ChaCha20-Poly1305 for TLS

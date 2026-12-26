@@ -90,6 +90,21 @@ connection, every language has `try_get` (`tryGet`, `TryGet`).
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.
 
+The longest wait of a retry (`max_delay`) of zero is no wait in Rust, one
+millisecond in Java and C#, and the default, 30 seconds, in C, C++, Python, Go
+and Node.js. To repeat without waiting, in every language, give no `delay`:
+that is the default.
+
+A pool of size zero has one connection in Rust; the other languages refuse it.
+
+The times of a [listener](#listeners):
+
+| | Zero in `timeout`, `handshake_timeout`, `message_timeout` | Zero in `accept_timeout` |
+|---|---|---|
+| Rust | Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on) | Does not wait: takes who has already connected |
+| Java, C#, C++ | Refused | Refused |
+| C, Python, Go, Node.js | The default | The default |
+
 ## Retries
 
 | Setting | Default | What it decides | Change it when |

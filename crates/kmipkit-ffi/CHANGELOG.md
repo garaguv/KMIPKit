@@ -158,6 +158,9 @@ says so, and the heading of the release gives the new number.
   which was read, can be written again.
 - `missing` and `unexpected` in `kmip_error_values`: whether the item `tag` is what the structure
   `parent_tag` lacks, or what does not belong in it.
+- `kmip_pool_request_validate` and `kmip_pool_request_preview`: `kmip_request_validate` and
+  `kmip_request_preview` with a pool, without a connection of it
+  ([docs/c/pools.md](../../docs/c/pools.md)).
 
 ### Changed
 

@@ -155,7 +155,7 @@ to continue; one that asks to undo is refused whole.
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
 | `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
 
-A negative time is no limit.
+A negative time is no limit. A time of 0 is one not given: its default.
 
 ## Answering on the client's connection
 

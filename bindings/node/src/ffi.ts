@@ -3301,6 +3301,8 @@ export interface Functions {
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
   kmip_request_preview(client: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
+  kmip_pool_request_validate(poolPointer: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;
+  kmip_pool_request_preview(poolPointer: Memory, operation: number, request: Memory, call: Memory, text: Memory, error: Memory): number;
   kmip_response_free(response: Memory): undefined;
   kmip_batch_new(client: Memory): Pointer | null;
   kmip_batch_free(batch: Memory): undefined;
@@ -3494,6 +3496,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_vendor_value_at: '1.4.0',
   kmip_from_poll: '1.4.0',
   kmip_send_operation: '1.4.0',
+  kmip_pool_request_validate: '1.4.0',
+  kmip_pool_request_preview: '1.4.0',
   kmip_batch_set_any_order: '1.4.0',
   kmip_batch_add_operation: '1.4.0',
   kmip_batch_set_extensions: '1.4.0',

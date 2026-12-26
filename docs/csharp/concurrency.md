@@ -63,6 +63,12 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - `pool.Get()` waits for an available connection; `pool.TryGet()` returns `null`
   immediately if all connections are busy. Exceeding `ClientOptions.PoolWait`
   throws `KmipLibraryException` with `ErrorKind.PoolTimeout`.
+- `pool.ValidateRequest(request)` and `pool.PreviewRequest(request)`
+  check and show a request without a client of the pool: they need no
+  connection, and send nothing. The request is checked for the KMIP version the
+  first connection agreed on; before there is one, for the newest of those the
+  options allow. From 1.4.0 on
+  ([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
 - Disposing a borrowed `Client` returns the connection to the pool without
   closing the TCP/TLS session.
 - The first connection negotiates the KMIP version; subsequent connections reuse

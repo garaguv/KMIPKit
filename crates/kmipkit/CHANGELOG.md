@@ -23,6 +23,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   `CANCELLED` ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
 - `telemetry::Telemetry::stop_observing_pool` and `stop_observing_async_pool`: one pool is
   reported no more, while it lives and the others go on, as in the other languages.
+- `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
+  other languages.
 
 ### Fixed
 
@@ -77,6 +79,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   does not trust, and JSON and XML keep their 16 MiB.
 - A field of `ttlv::Limits` that is 0 is its default, 16 MiB or 64 levels, as in the other
   languages. Nothing at all was read with it.
+- `Listener::bind` refuses a `timeout`, a `handshake_timeout` or a `message_timeout` of zero,
+  with an `Error::Configuration` that names it: no server could be served with one, and nothing
+  said why. No limit is `None`. An `accept_timeout` of zero goes on accepting who has already
+  connected.
 
 ### Added
 

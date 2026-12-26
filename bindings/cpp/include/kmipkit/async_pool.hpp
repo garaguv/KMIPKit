@@ -46,8 +46,9 @@ public:
     /// Opens an asynchronous pool of up to `size` connections using `options`.
     [[nodiscard]] static AsyncPool open(const ClientOptions& options, std::size_t size);
 
-    /// Makes a pool of one connection over a transport of the program. Without `version`, it asks
-    /// the other end which to speak and waits for the answer, which must not need this thread.
+    /// Makes a pool of one connection over a transport of the program. It speaks `version`, 2.1
+    /// if none is given; with `std::nullopt` it asks the other end which to speak and waits for
+    /// the answer, which must not need this thread.
     [[nodiscard]] static AsyncPool over(
         std::unique_ptr<AsyncTransport> transport,
         std::optional<Version> version = Version::V2_1);

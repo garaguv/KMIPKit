@@ -430,6 +430,33 @@ fn a_listener_needs_a_certificate_and_an_authority() {
     assert!(!format!("{:?}", identity()).contains("PRIVATE"));
 }
 
+/// A wait of zero is over before it starts, and what the system says of it
+/// names no setting.
+#[test]
+fn a_listener_with_a_time_limit_of_zero_is_refused() {
+    let certificates = Certificates::new();
+    let zero = Some(Duration::ZERO);
+    let config = || listener_config(&certificates);
+    for (name, config) in [
+        ("timeout", config().timeout(zero)),
+        ("handshake_timeout", config().handshake_timeout(zero)),
+        ("message_timeout", config().message_timeout(zero)),
+    ] {
+        match Listener::bind("127.0.0.1:0", &config) {
+            Err(transport::Error::Configuration(reason)) => {
+                assert!(
+                    reason.starts_with(&format!("the {name} is zero")),
+                    "{reason}"
+                );
+            }
+            other => panic!("{name}: {other:?}"),
+        }
+    }
+    // Not of `accept`: it takes who is already there.
+    let listener = Listener::bind("127.0.0.1:0", &config().accept_timeout(zero)).unwrap();
+    assert!(listener::is_accept_timeout(&listener.accept().unwrap_err()));
+}
+
 #[test]
 fn a_listener_key_can_be_encrypted() {
     let certificates = Certificates::new();

@@ -270,6 +270,41 @@ export class Pool {
     return lib().kmip_pool_in_use(this.#life.handle);
   }
 
+  /** `Client.validateRequest` for a request that would go through a client of the pool. It needs no
+   * connection: it neither opens one nor waits for one, and sends nothing. The request is checked for
+   * the version of KMIP the first connection agreed on; before the pool has opened one, for the
+   * newest of `Options.versions`. It needs kmipkit_c 1.4.0. */
+  async validateRequest(request: Request<Response>, call?: Call | null): Promise<void> {
+    const { operation } = specificationOf(request);
+    // Off this thread: it asks the request hook.
+    await keeping(async (keep) => {
+      const c = requestToC(request, keep).address;
+      const given = callToC(call, keep);
+      await this.#life.use((pool) =>
+        attemptOff(keep, (error) =>
+          off().kmip_pool_request_validate(pool, operation, c, given, error),
+        ),
+      );
+    });
+  }
+
+  /** `Client.previewRequest` for a request that would go through a client of the pool. Like
+   * `validateRequest`, it needs no connection. It needs kmipkit_c 1.4.0. */
+  async previewRequest(request: Request<Response>, call?: Call | null): Promise<string> {
+    const { operation } = specificationOf(request);
+    return await keeping(async (keep) => {
+      const c = requestToC(request, keep).address;
+      const given = callToC(call, keep);
+      const said = keep.cell('p');
+      await this.#life.use((pool) =>
+        attemptOff(keep, (error) =>
+          off().kmip_pool_request_preview(pool, operation, c, given, said.address, error),
+        ),
+      );
+      return takeText(said.get('value')) ?? '';
+    });
+  }
+
   /** Whether `close` was called. */
   get closed(): boolean {
     return this.#life.closed;

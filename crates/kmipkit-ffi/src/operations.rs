@@ -3,13 +3,13 @@
 
 use std::ffi::{c_char, c_void};
 
-use kmipkit::client::{CallOptions, Settings};
+use kmipkit::client::{CallOptions, Pool, Settings};
 use kmipkit::protocol::operations::{Operation, Payload, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Version, protocol};
+use kmipkit::{Client, Error, Version, protocol};
 
-use crate::client::{SettingNumbers, kmip_client, kmip_header_fields};
+use crate::client::{SettingNumbers, kmip_client, kmip_header_fields, kmip_pool};
 use crate::convert::{Context, in_any_version};
 use crate::generated::{self, poll::kmip_poll_response};
 use crate::item::{self, kmip_item};
@@ -657,14 +657,50 @@ pub(crate) fn check<E>(
     }
 }
 
-struct Checking<'a> {
-    client: &'a Client,
+/// What checks a request as it would send it: a client, or a pool without
+/// a connection.
+trait Checks {
+    fn version(&self) -> Version;
+    fn validate<O: Operation>(&self, request: &O, options: &CallOptions) -> Result<(), Error>;
+    fn preview<O: Operation>(&self, request: &O, options: &CallOptions) -> Result<String, Error>;
+}
+
+impl Checks for Client {
+    fn version(&self) -> Version {
+        Client::version(self)
+    }
+
+    fn validate<O: Operation>(&self, request: &O, options: &CallOptions) -> Result<(), Error> {
+        self.validate_request(request, options)
+    }
+
+    fn preview<O: Operation>(&self, request: &O, options: &CallOptions) -> Result<String, Error> {
+        self.preview_request(request, options)
+    }
+}
+
+impl Checks for Pool {
+    fn version(&self) -> Version {
+        self.checked_version()
+    }
+
+    fn validate<O: Operation>(&self, request: &O, options: &CallOptions) -> Result<(), Error> {
+        self.validate_request(request, options)
+    }
+
+    fn preview<O: Operation>(&self, request: &O, options: &CallOptions) -> Result<String, Error> {
+        self.preview_request(request, options)
+    }
+}
+
+struct Checking<'a, C> {
+    by: &'a C,
     request: *const c_void,
     call: *const kmip_call,
     asked: Asked,
 }
 
-impl Visitor for Checking<'_> {
+impl<C: Checks> Visitor for Checking<'_, C> {
     type Output = Result<(), Failure>;
 
     fn visit<Rq, Rs>(self) -> Self::Output
@@ -675,16 +711,15 @@ impl Visitor for Checking<'_> {
         Rs::Rust: Response,
     {
         let context = Context {
-            version: self.client.version(),
+            version: self.by.version(),
         };
         // SAFETY: the structure is the one of the operation (kmipkit.h).
         let (request, call) = unsafe { called::<Rq>(self.request, self.call, context) }?;
         let options = &call.options;
-        let client = self.client;
         let preview = check(
             self.asked.wants_text(),
-            || client.validate_request(&request, options),
-            || client.preview_request(&request, options),
+            || self.by.validate(&request, options),
+            || self.by.preview(&request, options),
         )?;
         self.asked.answer(preview);
         Ok(())
@@ -713,7 +748,7 @@ pub unsafe extern "C" fn kmip_request_validate(
         dispatch(
             operation,
             Checking {
-                client,
+                by: &*client,
                 request,
                 call,
                 asked,
@@ -742,7 +777,66 @@ pub unsafe extern "C" fn kmip_request_preview(
         dispatch(
             operation,
             Checking {
-                client,
+                by: &*client,
+                request,
+                call,
+                asked,
+            },
+        )?
+    })
+}
+
+/// `kmip_request_validate` for a request that would go through a client of
+/// the pool. It needs no connection: it neither opens one nor waits for
+/// one, sends nothing, and may be called from any thread.
+///
+/// The request is checked for the version of KMIP the pool speaks: the one
+/// its first connection agreed on. Before the pool has opened one, it is the
+/// newest of `kmip_options.versions`, or of all of them if it says none.
+/// From 1.4.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_request_validate(
+    pool_pointer: *const kmip_pool,
+    operation: u32,
+    request: *const c_void,
+    call: *const kmip_call,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let by = crate::client::pool(pool_pointer)?;
+        let asked = Asked::Validity;
+        dispatch(
+            operation,
+            Checking {
+                by,
+                request,
+                call,
+                asked,
+            },
+        )?
+    })
+}
+
+/// `kmip_request_preview` for a request that would go through a client of
+/// the pool: like `kmip_pool_request_validate`, it needs no connection.
+/// `text` receives the message, for the caller to free with
+/// `kmip_string_free`. From 1.4.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_request_preview(
+    pool_pointer: *const kmip_pool,
+    operation: u32,
+    request: *const c_void,
+    call: *const kmip_call,
+    text: *mut *mut c_char,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let asked = Asked::Preview(text).checked()?;
+        let by = crate::client::pool(pool_pointer)?;
+        dispatch(
+            operation,
+            Checking {
+                by,
                 request,
                 call,
                 asked,

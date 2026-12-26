@@ -68,6 +68,24 @@ async fn a_pool_says_what_tls_agreed_on() {
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 }
 
+/// The version is what the pool would check a request for: the newest it may
+/// speak until a connection agrees on one.
+#[tokio::test]
+async fn a_pool_says_the_version_it_speaks() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server)
+        .versions([Version::V2_0, Version::V2_1])
+        .pool_async(1);
+    assert_eq!(pool.version(), Version::V2_1, "none is open");
+    let version = pool.get().await.unwrap().version();
+    assert_eq!(pool.version(), version);
+    let named = builder(&certificates, &server)
+        .version(Version::V2_0)
+        .pool_async(1);
+    assert_eq!(named.version(), Version::V2_0);
+}
+
 /// With a connection for each request none is open between two: the pool
 /// says what TLS agreed on for the last one.
 #[tokio::test]
