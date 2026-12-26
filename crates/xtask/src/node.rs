@@ -70,6 +70,8 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_write_function", "1"),
     // What it is told may stop the run before that request.
     ("kmip_probe_progress", "0"),
+    // With no answer, the connection it was asked for is not opened.
+    ("kmip_agility_connect_function", "0"),
 ];
 
 /// Generates the files, or with `check` fails if any is out of date.
@@ -672,6 +674,9 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                         | "kmip_agility_signing_key_sign_with"
                         | "kmip_agility_status_has_trouble"
                         | "kmip_agility_step_identifier_kind" => Some("1.3.0"),
+                        "kmip_agility_connecting_use" | "kmip_agility_connecting_fail" => {
+                            Some("1.5.0")
+                        }
                         _ => None,
                     }
                 } else {

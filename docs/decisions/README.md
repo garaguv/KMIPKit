@@ -76,6 +76,7 @@ under the table says so.
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
+| [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -207,6 +208,7 @@ and not one.
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
+| How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |

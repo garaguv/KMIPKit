@@ -3618,7 +3618,7 @@ static void call_kmip_agility_inventory_cbom(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
-_Static_assert(sizeof(kmip_agility_connection) == 104, "kmip_agility_connection");
+_Static_assert(sizeof(kmip_agility_connection) == 120, "kmip_agility_connection");
 _Static_assert(offsetof(kmip_agility_connection, size) == 0, "kmip_agility_connection.size");
 _Static_assert(offsetof(kmip_agility_connection, host) == 8, "kmip_agility_connection.host");
 _Static_assert(offsetof(kmip_agility_connection, port) == 16, "kmip_agility_connection.port");
@@ -3631,6 +3631,16 @@ _Static_assert(offsetof(kmip_agility_connection, profile_version) == 64, "kmip_a
 _Static_assert(offsetof(kmip_agility_connection, timeout_ms) == 72, "kmip_agility_connection.timeout_ms");
 _Static_assert(offsetof(kmip_agility_connection, options) == 80, "kmip_agility_connection.options");
 _Static_assert(offsetof(kmip_agility_connection, credentials) == 88, "kmip_agility_connection.credentials");
+_Static_assert(offsetof(kmip_agility_connection, connect) == 104, "kmip_agility_connection.connect");
+_Static_assert(offsetof(kmip_agility_connection, connect_user) == 112, "kmip_agility_connection.connect_user");
+static void call_kmip_agility_connecting_use(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_agility_connecting *, const kmip_agility_connection *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_agility_connecting_fail(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_agility_connecting *, const char *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_agility_profile_load_file(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
@@ -4238,6 +4248,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_steps_free", call_kmip_agility_steps_free, "p", 'v'},
     {"kmip_agility_inventory_export", call_kmip_agility_inventory_export, "pupp", 'u'},
     {"kmip_agility_inventory_cbom", call_kmip_agility_inventory_cbom, "pppp", 'u'},
+    {"kmip_agility_connecting_use", call_kmip_agility_connecting_use, "ppp", 'u'},
+    {"kmip_agility_connecting_fail", call_kmip_agility_connecting_fail, "ppp", 'u'},
     {"kmip_agility_profile_load_file", call_kmip_agility_profile_load_file, "pp", 'u'},
     {"kmip_agility_profile_load_text", call_kmip_agility_profile_load_text, "pp", 'u'},
     {"kmip_agility_source_folder", call_kmip_agility_source_folder, "ppp", 'u'},
@@ -4370,11 +4382,15 @@ static void back_kmip_agility_finding_listener(void *user, const kmip_agility_fi
     static const struct flat flat = {sizeof(kmip_agility_finding), texts};
     notice(user, 20, "f", 1, given, &flat);
 }
+static void back_kmip_agility_connect_function(void *user, kmip_agility_connecting *a0) {
+    const value given[] = {{.c = a0}};
+    ask(user, 21, "p", 1, given, 0);
+}
 static void back_kmip_agility_change_listener(void *user, const kmip_agility_change *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 24, 0};
     static const struct flat flat = {sizeof(kmip_agility_change), texts};
-    notice(user, 21, "f", 1, given, &flat);
+    notice(user, 22, "f", 1, given, &flat);
 }
 
 static const struct {
@@ -4402,5 +4418,6 @@ static const struct {
     {"kmip_write_function", (void *)back_kmip_write_function},
     {"kmip_probe_progress", (void *)back_kmip_probe_progress},
     {"kmip_agility_finding_listener", (void *)back_kmip_agility_finding_listener},
+    {"kmip_agility_connect_function", (void *)back_kmip_agility_connect_function},
     {"kmip_agility_change_listener", (void *)back_kmip_agility_change_listener},
 };

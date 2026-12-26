@@ -182,10 +182,11 @@ impl Handler for Channel {
             .pushed(&name, fingerprint, text)
             .map_err(|refused| match refused {
                 Pushed::Invalid(why) => Refusal::new(ResultReason::InvalidField, why),
-                Pushed::Unread(why) => Refusal::new(
+                // Why is the program's alone, as in `check::told`: its logs have it.
+                Pushed::Unread => Refusal::new(
                     ResultReason::GeneralFailure,
                     format!(
-                        "whether the policy {name:?} is still given is not known, since the policies cannot be read ({why}); it is not put in force until they can"
+                        "whether the policy {name:?} is still given is not known, since the policies cannot be read; it is not put in force until they can"
                     ),
                 ),
             })

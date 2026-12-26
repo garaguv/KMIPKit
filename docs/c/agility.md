@@ -882,6 +882,61 @@ A credential other than a user name (`kmip_options.credentials`) is an item of
 the other library: it goes in `connection.credentials`, an *Authentication*
 structure in TTLV with a *Credential* for each, as `kmip_item_encode` writes it.
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give in `connect` a function that says the connection,
+and nothing else beside it but `connect_user`. The store calls it for each
+connection it opens, and so does each check of
+`kmip_agility_store_check_with`. From 1.5.0 on.
+
+```c
+static void from_the_vault(void *user, kmip_agility_connecting *connecting)
+{
+    char password[128];
+    if (!vault_read(user, "kms-password", password, sizeof password)) {
+        kmip_agility_connecting_fail(connecting, "the vault does not answer", NULL);
+        return;
+    }
+    kmip_options kms = KMIP_OPTIONS_INIT;
+    kms.host = "kms.example.com";
+    kms.ca_file = "ca.pem";
+    kms.certificate_file = "client.pem";
+    kms.key_file = "client.key";
+    kms.username = "payments";
+    kms.password = password;
+    kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+    connection.options = &kms;
+    kmip_agility_connecting_use(connecting, &connection, NULL); /* copied here */
+    explicit_bzero(password, sizeof password);
+}
+
+kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+connection.connect = from_the_vault;
+connection.connect_user = &vault;
+```
+
+- **It is not called when the source is made**, but by the first guard, and
+  then whenever the store needs another connection. An open one is used while
+  it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it fails**, or says nothing, it is as if the server could not be
+  reached: the first guard fails with the reason, and later
+  `when_unavailable` says what happens. The reason also goes to the logs, so
+  it has no secret. A central server is never told it. Of several answers,
+  the last one counts.
+- **It has to return.** The store waits for it, and so do a refresh and
+  `kmip_agility_store_free`. The time limits of the connection do not count
+  it: give one to what it waits for.
+- **It cannot wait for itself**: in it, a refresh or a guard of its store, and
+  `kmip_agility_store_check_with`, are `KMIP_STATUS_INVALID_ARGUMENT`. Nor may it free the store.
+- **`connect_user` lives** until `kmip_agility_store_free` returns
+  (`kmip_agility_source_free`, if no store took the source). That of a check,
+  also until `kmip_agility_store_check_with` returns for the same name. From
+  then on the function is called no more, on any thread.
+
 A policy kept in a folder and changed while the program runs
 ([`store.c`](../../crates/kmipkit-agility-ffi/examples/store.c)). The store
 and its guard:
