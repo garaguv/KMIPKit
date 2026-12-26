@@ -8,7 +8,7 @@
 | Transports and encodings | TTLV over TLS, TTLV over HTTPS, JSON over HTTPS. The server offers no XML, and JSON only over HTTPS. |
 | Checks | 634 in each of the six configurations: 3804 |
 | Pass | 2719: 1886 with the library as it is by default, and 833 more only with the options that adapt it to a server (all but 12 of those over JSON, where the server refuses masks written by name, the library's default) |
-| Do not pass | 1085. Most are features Cosmian documents as missing and refuses cleanly, or things the KMIP version does not define; the rest are the discrepancies below (D1 to D33). |
+| Do not pass | 1085. Most are features Cosmian documents as missing and refuses cleanly, or things the KMIP version does not define; the rest are the discrepancies below (D1 to D34). |
 | Defects of the library found | None that contradicts the standard |
 
 Below the tables: [the differences](#the-differences), each with whose it is;
@@ -797,6 +797,7 @@ object of the suite left on the server.
 | D31 | Over HTTPS, the connection is closed after a *Validate* that answers Invalid | HTTPS | **Ambiguous** (HTTP allows it) |
 | D32 | *Re-certify* deactivates the old certificate | all | **Ambiguous** |
 | D33 | The *Digest* of AES and RSA keys it makes, and of those it keeps wrapped, is not of their *Key Material* | all | **Cosmian KMS** |
+| D34 | An EC key that is registered or imported is said to be of ECDH | all | **Cosmian KMS** |
 | K1-K3 | Deviations known before this work | | **Cosmian KMS** (already handled) |
 
 ### What Cosmian answered
@@ -1663,7 +1664,8 @@ wrapped, and is kept so, has another too. Those of an EC private key and of an
 Ed25519 pair it made are right.
 
 **Reproduction.** *Create* of AES-256, *Get* in *Raw*, SHA-256 of it, and *Get
-Attributes* (2026-12-23, KMIP 2.1, TTLV over TLS). No row of the verification compares them.
+Attributes* (2026-12-23, KMIP 2.1, TTLV over TLS). Since 1.5.0 the row "Digest: of the Key
+Material" of the verification compares them: on 5.31.0 (2026-12-27) it says the same.
 
 **Standard.** Spec 2.1 §4.21 and 3.0 §4.24: the digest is calculated on the
 *Key Material*, on its bytes if it is a Byte String and on its TTLV if it is a
@@ -1672,6 +1674,28 @@ structure.
 **Verdict: Cosmian KMS.** It is seen when keys are [moved to another
 server](../transfer.md): the *Digest* cannot say that it is the same key, and
 its use can (`--check-use`).
+
+#### D34. An EC key that is registered is said to be of ECDH
+
+**What happens.** The *Cryptographic Algorithm* of a P-256 key given to
+*Register* as EC, or as ECDSA, is ECDH, the private key and the public one. So
+is that of a pair that *Import* takes. That of a pair made by *Create Key Pair* is
+the one asked for, EC or ECDSA.
+
+**Reproduction.** *Register* of a private key of P-256 in PKCS#8, with
+*Cryptographic Algorithm* EC in the *Key Block* and *Cryptographic Usage Mask*
+Sign, and *Get Attributes* (*Cryptographic Algorithm*). Seen on 5.30.0 on
+2026-12-23 when keys were moved to it, and on 5.31.0 on 2026-12-27 with
+*Register* (KMIP 2.1, TTLV over TLS) and with the row "Transfer: a key, a pair and
+a secret to another server" of the suite `transfer` (KMIP 2.0, 2.1 and 3.0 in the source).
+
+**Standard.** Spec 2.1 §4.13: it is the algorithm of the object, set when the object
+is created or registered. ECDH and ECDSA are values of their own, apart from EC, and a key
+that is registered to sign is not one of ECDH.
+
+**Verdict: Cosmian KMS.** The key works: it signs, and what it signs is verified. It is
+seen when keys are [moved to it](../transfer.md): the pair is there and is told as
+`differs`. A policy or an inventory that asks for the algorithm also reads ECDH.
 
 ### Known before this work
 

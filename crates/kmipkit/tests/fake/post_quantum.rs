@@ -107,7 +107,8 @@ impl FakeServer {
             let reason = ResultReason::WrongKeyLifecycleState;
             return Err((reason, format!("{id} is not active")));
         }
-        Ok(stored.object.key_bytes().unwrap_or_default().to_vec())
+        let object = moving::in_pkcs8(stored.object.clone());
+        Ok(object.key_bytes().unwrap_or_default().to_vec())
     }
 
     pub(super) fn pq_create_key_pair(

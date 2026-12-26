@@ -259,7 +259,7 @@ impl FakeServer {
         if algorithm.is_some_and(|algorithm| algorithm == CryptographicAlgorithm::MlDsa65) {
             return self.pq_sign(fields, version);
         }
-        let key = PKey::private_key_from_pkcs8(&bytes).map_err(refused)?;
+        let key = PKey::private_key_from_der(&bytes).map_err(refused)?;
         self.digests_signed += usize::from(digested);
         let data = match self.hashes_again || (digested && self.hashes_digests_again) {
             true => openssl::sha::sha256(&data).to_vec(),
@@ -369,7 +369,7 @@ impl FakeServer {
             return Err(refused("only RSA-OAEP"));
         }
         let decrypt = || -> Result<Vec<u8>, openssl::error::ErrorStack> {
-            let key = PKey::private_key_from_pkcs8(&bytes)?;
+            let key = PKey::private_key_from_der(&bytes)?;
             let mut context = PkeyCtx::new(&key)?;
             context.decrypt_init()?;
             context.set_rsa_padding(Padding::PKCS1_OAEP)?;

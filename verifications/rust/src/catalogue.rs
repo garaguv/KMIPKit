@@ -778,6 +778,7 @@ pub const TABLES: &[Table] = &[
             "Description",
             "Destroy Date",
             "Digest",
+            "Digest: of the Key Material",
             "Digital Signature Algorithm",
             "Encrypt Counter",
             "Extractable",
