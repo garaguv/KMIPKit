@@ -10,7 +10,7 @@ mod fake;
 mod servers;
 
 use certificates::Certificates;
-use kmipkit::spec::CryptographicAlgorithm;
+use kmipkit::spec::{CryptographicAlgorithm, Operation};
 use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeySignature, Mode, Policy, ReencryptOptions,
@@ -62,6 +62,16 @@ async fn the_asynchronous_client_makes_keys_by_recipe_and_is_refused_the_same() 
         received.contains("ObjectGroup: TextString(\"payments\")"),
         "{received}"
     );
+
+    let report = Policy::from_yaml(POLICY)
+        .unwrap()
+        .check_async(&mut client)
+        .await
+        .unwrap();
+    assert_eq!(report.version, Version::V2_1);
+    assert_eq!(report.recipes[0].recipe, "payments-dek");
+    let asked = server.state.lock().unwrap().received.last().cloned();
+    assert_eq!(asked.unwrap().batch_items[0].operation, Operation::Query);
 
     let error = client
         .create_symmetric_key(CryptographicAlgorithm::Des, 64)

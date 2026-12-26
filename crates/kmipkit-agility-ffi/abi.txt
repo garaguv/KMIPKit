@@ -106,6 +106,7 @@ struct-sized kmip_agility_central_options
     const char * pkcs12_password
     const char * key_passphrase
     kmip_bytes ca_pem
+function kmip_agility_central_policies(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_strings **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_port(const kmip_agility_central *) -> uint16_t
 function kmip_agility_central_refresh(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_start(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **) -> kmip_status
@@ -273,6 +274,7 @@ struct-sized kmip_agility_step
     const char * check_whys[2]
     void * owner
 function kmip_agility_step_free(kmip_agility_step *) -> void
+function kmip_agility_step_identifier_kind(const kmip_agility_step *) -> uint32_t
 opaque kmip_agility_steps
 function kmip_agility_steps_answer(kmip_agility_steps *, const uint8_t *, size_t, const char *, bool) -> void
 function kmip_agility_steps_free(kmip_agility_steps *) -> void

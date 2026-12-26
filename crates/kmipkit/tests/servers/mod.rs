@@ -92,6 +92,17 @@ pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
     Some(server)
 }
 
+/// A server as [`serve`] makes, of KMIP 3.0, which names what it finds by
+/// references ([`crate::fake::Fake::refers`]).
+pub fn serve_references(certificates: &Certificates) -> Server {
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.versions = vec![Version::V3_0];
+    state.refers = true;
+    drop(state);
+    server
+}
+
 /// A server as [`serve`] makes, of KMIP 3.0 and 2.1, whose key pairs and
 /// signatures are real ([`crate::fake::jose`]): what the tests of signing
 /// tokens send to.
