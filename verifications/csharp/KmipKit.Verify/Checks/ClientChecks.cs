@@ -625,12 +625,17 @@ public static class ClientChecks
     private static void AlreadyEncoded(Session s)
     {
         string[] version = s.Version.Label().Split('.');
+        Item header = Item.Structure(Tag.RequestHeader,
+            Item.Structure(Tag.ProtocolVersion,
+                Item.Integer(Tag.ProtocolVersionMajor, int.Parse(version[0], CultureInfo.InvariantCulture)),
+                Item.Integer(Tag.ProtocolVersionMinor, int.Parse(version[1], CultureInfo.InvariantCulture))));
+        // KMIP 3.0 has no Batch Count.
+        if (Kmip.TagInVersion(Tag.BatchCount, s.Version))
+        {
+            header = header.With(Item.Integer(Tag.BatchCount, 1));
+        }
         Item message = Item.Structure(Tag.RequestMessage,
-            Item.Structure(Tag.RequestHeader,
-                Item.Structure(Tag.ProtocolVersion,
-                    Item.Integer(Tag.ProtocolVersionMajor, int.Parse(version[0], CultureInfo.InvariantCulture)),
-                    Item.Integer(Tag.ProtocolVersionMinor, int.Parse(version[1], CultureInfo.InvariantCulture))),
-                Item.Integer(Tag.BatchCount, 1)),
+            header,
             Item.Structure(Tag.BatchItem,
                 Item.Enumeration(Tag.Operation, Operation.DiscoverVersions),
                 Item.Structure(Tag.RequestPayload)));
