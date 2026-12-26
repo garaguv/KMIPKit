@@ -502,10 +502,10 @@ void the_options_of_a_central_server_arrive() {
     fails(Status::InvalidArgument, [] { (void)CentralStatus::of("{}"); });
     // A message too large for it: the limits are the listener's.
     options.max_message_size = 32;
-    const auto small = CentralServer::start(options);
+    const auto little = CentralServer::start(options);
     bool answered = true;
     try {
-        (void)Client::connect(kmipkit::agility::test::options(small.port(), {}));
+        (void)Client::connect(kmipkit::agility::test::options(little.port(), {}));
     } catch (const kmipkit::Error&) {
         answered = false;
     }
