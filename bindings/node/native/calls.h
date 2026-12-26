@@ -1061,6 +1061,10 @@ static void call_kmip_batch_set_own_receipts(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, bool, kmip_error **))f)(a[0].p, a[1].b, a[2].p);
 }
+static void call_kmip_batch_reset(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_batch *, kmip_error **))f)(a[0].p, a[1].p);
+}
 static void call_kmip_batch_set_call(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, const kmip_call *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4076,6 +4080,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_batch_set_asynchronous", call_kmip_batch_set_asynchronous, "pup", 'u'},
     {"kmip_batch_set_any_order", call_kmip_batch_set_any_order, "pbp", 'u'},
     {"kmip_batch_set_own_receipts", call_kmip_batch_set_own_receipts, "pbp", 'u'},
+    {"kmip_batch_reset", call_kmip_batch_reset, "pp", 'u'},
     {"kmip_batch_set_call", call_kmip_batch_set_call, "ppp", 'u'},
     {"kmip_batch_add", call_kmip_batch_add, "puppp", 'u'},
     {"kmip_batch_add_operation", call_kmip_batch_add_operation, "puppp", 'u'},

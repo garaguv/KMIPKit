@@ -1034,7 +1034,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_batch_set_own_receipts" | "kmip_pool_close" => Some("1.5.0"),
+        "kmip_batch_set_own_receipts" | "kmip_batch_reset" | "kmip_pool_close" => Some("1.5.0"),
         "kmip_from_poll"
         | "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"

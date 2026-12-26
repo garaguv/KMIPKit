@@ -3315,6 +3315,7 @@ export interface Functions {
   kmip_batch_set_asynchronous(batchPointer: Memory, indicator: number, error: Memory): number;
   kmip_batch_set_any_order(batchPointer: Memory, anyOrder: boolean, error: Memory): number;
   kmip_batch_set_own_receipts(batchPointer: Memory, own: boolean, error: Memory): number;
+  kmip_batch_reset(batchPointer: Memory, error: Memory): number;
   kmip_batch_set_call(batchPointer: Memory, call: Memory, error: Memory): number;
   kmip_batch_add(batchPointer: Memory, operation: number, request: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_add_operation(batchPointer: Memory, operation: number, payload: Memory, receipt: Memory, error: Memory): number;
@@ -3514,6 +3515,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_pool_request_preview: '1.4.0',
   kmip_batch_set_any_order: '1.4.0',
   kmip_batch_set_own_receipts: '1.5.0',
+  kmip_batch_reset: '1.5.0',
   kmip_batch_add_operation: '1.4.0',
   kmip_batch_set_extensions: '1.4.0',
   kmip_batch_get_payload: '1.4.0',

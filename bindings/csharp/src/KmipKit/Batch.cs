@@ -252,6 +252,24 @@ public sealed class Batch : IDisposable
     /// <summary>Applies all non-null settings from <paramref name="settings"/> to this batch message.</summary>
     public Batch WithSettings(Settings settings) => ApplyCall(new Call().WithSettings(settings));
 
+    /// <summary>
+    /// Leaves the batch as new: without its requests, and without what its <c>With...</c> methods said. A batch that was
+    /// sent has no requests, but keeps what they said for the requests added next: this takes it away. From 1.5.0 on.
+    /// </summary>
+    public Batch Reset()
+    {
+        Library.Require("kmip_batch_reset", "kmipkit_c 1.5.0");
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(Native.kmip_batch_reset(h, errPtr), errPtr);
+            _waiting.Clear();
+            _keepPayloads = false;
+        });
+        return this;
+    }
+
     /// <summary>Adds a request to the batch and returns a <see cref="Receipt{TResponse}"/> for its result.</summary>
     public unsafe Receipt<TResponse> Add<TResponse>(Request<TResponse> request) where TResponse : Response
     {

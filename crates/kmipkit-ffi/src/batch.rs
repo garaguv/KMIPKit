@@ -434,6 +434,22 @@ pub unsafe extern "C" fn kmip_batch_set_own_receipts(
     })
 }
 
+/// Leaves the batch as `kmip_batch_new`, or `kmip_async_batch_new`, gave it:
+/// without its requests, and without what the `kmip_batch_set_*` functions
+/// said. A batch that was sent has no requests, but keeps what they said for
+/// the requests added next: this takes it away. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_reset(
+    batch_pointer: *mut kmip_batch,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let batch = batch(batch_pointer)?;
+        *batch = kmip_batch::new(batch.client, batch.context);
+        Ok(())
+    })
+}
+
 /// Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
 /// `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
 /// (`tag_names`, `mask_names`...) and its `header_fields`, which come before
@@ -623,7 +639,9 @@ pub unsafe extern "C" fn kmip_batch_set_extensions(
 }
 
 /// Sends the batch and waits for the answer. `results` receives the
-/// results, to free with `kmip_batch_results_free`; the batch is left empty.
+/// results, to free with `kmip_batch_results_free`; the batch is left empty,
+/// and keeps its options (what to do after an error, the settings of its
+/// call...) for the next one, until `kmip_batch_reset`.
 /// `results` null is refused before anything is sent.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_send(

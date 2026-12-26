@@ -1735,6 +1735,7 @@ kmip_batch_get_sign	BatchResults.get
 kmip_batch_get_signature_verify	BatchResults.get
 kmip_batch_get_validate	BatchResults.get
 kmip_batch_new	Client.batch()
+kmip_batch_reset	Batch.reset()
 kmip_batch_results_raw	BatchResults.raw
 kmip_batch_send	Batch.send()
 kmip_call	Call

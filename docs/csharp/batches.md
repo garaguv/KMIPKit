@@ -27,7 +27,9 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
 ```
 
 - **`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`).
-  After `Send()`, the batch is emptied and can be populated and sent again.
+  After `Send()`, the batch is emptied and can be populated and sent again. It keeps its
+  options (what to do after an error, the settings...) for the next one. `batch.Reset()`, from
+  1.5.0 on, leaves it as new, without requests or options.
 - **`batch.Add(request)`** returns a `Receipt<TResponse>` typed by the
   operation's response. Pass a request directly (`new CreateRequest()...`) or
   `.Request` from a [shortcut](shortcuts.md#in-a-batch). Requests unsupported by

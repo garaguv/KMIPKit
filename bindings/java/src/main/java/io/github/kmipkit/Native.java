@@ -3212,6 +3212,23 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BATCH_RESET =
+        Library.function("kmip_batch_reset", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Leaves the batch as {@code kmip_batch_new}, or {@code kmip_async_batch_new}, gave it:
+     * without its requests, and without what the {@code kmip_batch_set_*} functions
+     * said. A batch that was sent has no requests, but keeps what they said for
+     * the requests added next: this takes it away. From 1.5.0 on.
+     */
+    static int kmip_batch_reset(MemorySegment batchPointer, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_RESET.invokeExact(batchPointer, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_SET_CALL =
         Library.function("kmip_batch_set_call", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -3219,9 +3236,10 @@ final class Native {
      * Sends the batch as {@code call} says (from {@code KMIP_CALL_INIT}): its
      * {@code asynchronous}, as {@code kmip_batch_set_asynchronous}, its settings
      * ({@code tag_names}, {@code mask_names}...) and its {@code header_fields}, which come before
-     * those of the connection for the message of the batch. Its {@code extensions} and
-     * {@code values_as_given} must be empty: fields of a vendor are of one request
-     * ({@code kmip_batch_set_extensions}), and a batch has no values sent as given.
+     * those of the connection for the message of the batch. Its
+     * {@code values_as_given}, from 1.5.0 on, is for every request of the batch; it was
+     * refused before. Its {@code extensions} must be empty: fields of a vendor are of
+     * one request ({@code kmip_batch_set_extensions}).
      */
     static int kmip_batch_set_call(MemorySegment batchPointer, MemorySegment call, MemorySegment error) {
         try {
@@ -3312,7 +3330,9 @@ final class Native {
 
     /**
      * Sends the batch and waits for the answer. {@code results} receives the
-     * results, to free with {@code kmip_batch_results_free}; the batch is left empty.
+     * results, to free with {@code kmip_batch_results_free}; the batch is left empty,
+     * and keeps its options (what to do after an error, the settings of its
+     * call...) for the next one, until {@code kmip_batch_reset}.
      * {@code results} null is refused before anything is sent.
      */
     static int kmip_batch_send(MemorySegment batchPointer, MemorySegment results, MemorySegment error) {
@@ -6816,6 +6836,7 @@ final class Native {
         "kmip_batch_set_asynchronous",
         "kmip_batch_set_any_order",
         "kmip_batch_set_own_receipts",
+        "kmip_batch_reset",
         "kmip_batch_set_call",
         "kmip_batch_add",
         "kmip_batch_add_operation",

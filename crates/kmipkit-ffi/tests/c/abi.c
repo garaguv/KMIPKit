@@ -1181,6 +1181,11 @@ static void test_batch(void)
     OK(kmip_batch_add_get(batch, &missing, &first, &error));
     CHECK(first == 0);
 
+    /* A reset takes its requests too. */
+    OK(kmip_batch_reset(batch, &error));
+    CHECK(kmip_batch_send(batch, &results, NULL) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_batch_reset(NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+
     kmip_batch_free(batch);
     free(id);
     kmip_client_free(client);
@@ -2766,6 +2771,21 @@ static void test_client_correlation_value(void)
     CHECK(strstr(kmip_error_result_message(error), "AsynchronousIndicator") == NULL);
     kmip_error_free(error);
     kmip_batch_results_free(results);
+
+    /* A batch keeps what it was told for its next requests, until it is reset. */
+    for (int reset = 0; reset < 2; ++reset) {
+        if (reset) {
+            OK(kmip_batch_reset(batch, &error));
+        }
+        OK(kmip_batch_add_ping(batch, &ping, &receipt, &error));
+        CHECK(receipt == 0);
+        OK(kmip_batch_send(batch, &results, &error));
+        kmip_error *echoed = NULL;
+        CHECK(kmip_batch_get_ping(results, receipt, &pong, &echoed) == KMIP_STATUS_SERVER);
+        CHECK((strstr(kmip_error_result_message(echoed), "order-1234") == NULL) == (reset == 1));
+        kmip_error_free(echoed);
+        kmip_batch_results_free(results);
+    }
     kmip_batch_free(batch);
     kmip_client_free(client);
 }

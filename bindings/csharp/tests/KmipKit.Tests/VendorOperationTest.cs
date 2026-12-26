@@ -83,6 +83,30 @@ public sealed class VendorOperationTest
     }
 
     [Fact]
+    public void ABatchKeepsWhatItWasToldUntilItIsReset()
+    {
+        var transport = new KeepingTransport();
+        var query = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        batch.WithOnError(BatchErrorContinuationOption.Undo).WithClientCorrelationValue("mine").Add(query);
+        batch.Send();
+        batch.Add(query);
+        batch.Send();
+        Receipt old = batch.Add(query);
+        batch.Reset();
+        Assert.Throws<ArgumentException>(() => batch.Ephemeral(old));
+        batch.Add(query);
+        batch.Send();
+        Assert.Equal(3, transport.Sent.Count);
+        Assert.Equal("mine", transport.Sent[1].Child(Tag.ClientCorrelationValue)!.TextValue);
+        Assert.NotNull(transport.Sent[1].Child(Tag.BatchErrorContinuationOption));
+        Assert.Null(transport.Sent[2].Child(Tag.ClientCorrelationValue));
+        Assert.Null(transport.Sent[2].Child(Tag.BatchErrorContinuationOption));
+        Assert.Equal(1, transport.Sent[2].Child(Tag.BatchCount)!.IntegerValue);
+    }
+
+    [Fact]
     public void ThePayloadOfAResponseThatCannotBeRead()
     {
         using var client = Client.Over(new IntegerOperation(), KmipVersion.V2_1);

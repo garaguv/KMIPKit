@@ -31,7 +31,8 @@ import java.util.concurrent.CompletableFuture;
  * <p>Each result fails as the operation alone would have; one that the server
  * did not do because an earlier one failed is {@link ErrorKind#NOT_PERFORMED}.
  * A batch is for one thread at a time; after it is sent it is empty and can
- * be filled again.
+ * be filled again. It keeps its options (what to do after an error, the
+ * settings...) for the next one, until {@link #reset()}.
  */
 public final class Batch implements AutoCloseable {
     private final Handle handle;
@@ -343,6 +344,25 @@ public final class Batch implements AutoCloseable {
      */
     public synchronized Batch settings(Settings settings) {
         return with(new Call().settings(Objects.requireNonNull(settings, "settings")));
+    }
+
+    /**
+     * Leaves the batch as new: without its requests, and without what its
+     * setters said. A batch that was sent has no requests, but keeps what
+     * they said for the requests added next: this takes it away. From 1.5.0
+     * on.
+     *
+     * @return this batch
+     */
+    public synchronized Batch reset() {
+        refuseReentry();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_reset(pointer(), error), error);
+        }
+        waiting.clear();
+        keepPayloads = false;
+        return this;
     }
 
     /**

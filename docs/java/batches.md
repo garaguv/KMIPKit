@@ -37,7 +37,9 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
 ```
 
 - **`client.batch()`** makes an empty batch. It is `AutoCloseable`; after
-  `send()` it is empty and can be filled again.
+  `send()` it is empty and can be filled again. It keeps its options (what to
+  do after an error, the settings...) for the next one. `batch.reset()`, from
+  1.5.0 on, leaves it as new, without requests or options.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)

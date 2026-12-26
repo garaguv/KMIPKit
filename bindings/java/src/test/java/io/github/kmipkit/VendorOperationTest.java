@@ -93,6 +93,34 @@ class VendorOperationTest {
             .enumerationValue());
     }
 
+    @Test
+    void aBatchKeepsWhatItWasToldUntilItIsReset() {
+        List<Item> sent = new ArrayList<>();
+        Transport keeping = request -> {
+            sent.add(Item.decode(Encoding.TTLV, request).child(Tag.REQUEST_HEADER));
+            return Kmip.respond(new Handler(), request).reply();
+        };
+        QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS));
+        try (Client client = Client.over(keeping, KmipVersion.V2_1); Batch batch = client.batch()) {
+            batch.onError(BatchErrorContinuationOption.UNDO).clientCorrelationValue("mine").add(query);
+            batch.send();
+            batch.add(query);
+            batch.send();
+            Receipt<?> old = batch.add(query);
+            batch.reset();
+            assertThrows(IllegalArgumentException.class, () -> batch.ephemeral(old));
+            batch.add(query);
+            batch.send();
+        }
+        assertEquals(3, sent.size());
+        assertEquals("mine", sent.get(1).child(Tag.CLIENT_CORRELATION_VALUE).textValue());
+        assertEquals(BatchErrorContinuationOption.UNDO,
+            sent.get(1).child(Tag.BATCH_ERROR_CONTINUATION_OPTION).enumerationValue());
+        assertNull(sent.get(2).child(Tag.CLIENT_CORRELATION_VALUE));
+        assertNull(sent.get(2).child(Tag.BATCH_ERROR_CONTINUATION_OPTION));
+        assertEquals(1, sent.get(2).child(Tag.BATCH_COUNT).integerValue());
+    }
+
     private static Item field(int value) {
         return Item.integer(0x54FFFF, value);
     }

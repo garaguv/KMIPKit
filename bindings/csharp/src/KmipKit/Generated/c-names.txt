@@ -1827,6 +1827,7 @@ kmip_batch_get_sign	BatchResults.Get
 kmip_batch_get_signature_verify	BatchResults.Get
 kmip_batch_get_validate	BatchResults.Get
 kmip_batch_new	Client.Batch()
+kmip_batch_reset	Batch.Reset()
 kmip_batch_results_count	BatchResults.Count
 kmip_batch_results_raw	BatchResults.Raw()
 kmip_batch_send	Batch.Send()
