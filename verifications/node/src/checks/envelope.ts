@@ -20,7 +20,7 @@ import type { Session } from '../harness.ts';
 import { isTransportFailure } from '../harness.ts';
 import * as kit from '../kit.ts';
 
-const AREA = Area.AGILITY;
+const AREA = Area.ENVELOPE;
 
 // The data the checks seal.
 const PLAINTEXT = Buffer.from('kmipkit envelope');

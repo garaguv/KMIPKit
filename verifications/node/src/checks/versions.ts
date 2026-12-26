@@ -73,7 +73,16 @@ import { Area } from '../catalogue.ts';
 import { type Session, versionLabel } from '../harness.ts';
 import { CIPHER_USAGE } from '../kit.ts';
 import { validityText } from './algorithms.ts';
-import { createAes, expectInvalid, expectLink, gcm, query, setDefaults } from './operations.ts';
+import {
+  createAes,
+  expectInvalid,
+  expectLink,
+  gcm,
+  keepingDefaults,
+  OF_THE_SERVER,
+  query,
+  setDefaults,
+} from './operations.ts';
 
 const AREA = Area.VERSION;
 const OP = Area.OPERATION;
@@ -491,13 +500,12 @@ async function defaultsAreReturned(s: Session): Promise<boolean> {
       Item.structure(Tag.ATTRIBUTES, length),
     ),
   );
-  if (!(await setDefaults(s, 'Set Defaults', defaults))) {
-    return false;
-  }
-  const answer = await query(s, 'Query', [QueryFunction.QUERY_DEFAULTS_INFORMATION]);
-  // Whatever happened, the server must not keep the defaults.
-  const cleared = await setDefaults(s, 'Set Defaults (none)', null);
-  if (answer === null || !cleared) {
+  const answer = await keepingDefaults(s, async () =>
+    (await setDefaults(s, 'Set Defaults', defaults))
+      ? query(s, 'Query', [QueryFunction.QUERY_DEFAULTS_INFORMATION])
+      : null,
+  );
+  if (answer === null) {
     return false;
   }
   const information = answer.defaultsInformation;
@@ -579,9 +587,12 @@ async function since21(s: Session): Promise<void> {
     OP,
     'Set Defaults',
     'Query Defaults Information returns them',
-    'Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); ' +
-      'Query (Query Defaults Information); Set Defaults (none)',
+    'Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, ' +
+      'Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of ' +
+      'before, or none); Query (Query Defaults Information)',
     defaultsAreReturned,
+    undefined,
+    OF_THE_SERVER,
   );
   await s.check(
     Area.ATTRIBUTE,

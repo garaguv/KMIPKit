@@ -2193,7 +2193,7 @@ async function signatures(s: Session): Promise<void> {
 
   for (const signer of JWS) {
     await s.check(
-      Area.SIGNATURE,
+      Area.TOKENS,
       `JWS: ${signer.row}`,
       'a pair the server generates',
       'Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md ' +

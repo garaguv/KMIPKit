@@ -72,8 +72,6 @@ import {
   x509Object,
 } from './operations.ts';
 
-const AREA = Area.AGILITY;
-
 // The plaintext the checks encrypt and sign.
 const PLAINTEXT = Buffer.from('kmipkit crypto-agility');
 
@@ -697,16 +695,18 @@ async function certificateIssuedAgain(s: Session): Promise<boolean> {
 
 export async function run(s: Session): Promise<void> {
   async function check(
+    area: Area,
     row: string,
     variant: string,
     sent: string,
     body: (s: Session, guard: Guard) => Promise<void>,
     { length = 256, mode = Mode.ENFORCE }: { length?: number; mode?: Mode } = {},
   ): Promise<void> {
-    await s.check(AREA, row, variant, sent, (s) => underPolicy(s, length, body, mode));
+    await s.check(area, row, variant, sent, (s) => underPolicy(s, length, body, mode));
   }
 
   await check(
+    Area.POLICIES,
     'Policy: a key by recipe',
     'AES-256, named by the program',
     'Create (as the recipe says); Get Attributes (Cryptographic Algorithm, ' +
@@ -714,30 +714,35 @@ export async function run(s: Session): Promise<void> {
     keyByRecipe,
   );
   await check(
+    Area.POLICIES,
     'Policy: a key pair by recipe',
     'RSA-2048, each key with its Name',
     'Create Key Pair (as the recipe says); Activate both; the key by its name, of ' + 'each',
     pairByRecipe,
   );
   await check(
+    Area.POLICIES,
     'Policy: whether the server can make its keys',
     'what the check says, and what the server does',
     'Query; Create and Create Key Pair (as each recipe says)',
     whetherItCan,
   );
   await check(
+    Area.POLICIES,
     'Policy: what a rule refuses is not sent',
     'an AES-128 key, where the policy asks for 256 bits',
     'Create (AES-128, refused before it is sent); Locate (Name)',
     refusedBeforeSent,
   );
   await check(
+    Area.POLICIES,
     'Policy: a field a rule fills in',
     'Contact Information',
     'Create (AES-256, the rule adds the attribute); Get Attributes (Contact ' + 'Information)',
     filledIn,
   );
   await check(
+    Area.POLICIES,
     'Policy: warn mode sends and reports',
     'a field it would fill in',
     'Create (AES-256, sent as it is); Get Attributes (Contact Information)',
@@ -745,6 +750,7 @@ export async function run(s: Session): Promise<void> {
     { mode: Mode.WARN },
   );
   await check(
+    Area.POLICIES,
     'Policy: the mark of the policies in a key',
     'Application Specific Information',
     'Create (as the recipe says, marked); Get Attributes (Application Specific ' +
@@ -752,7 +758,7 @@ export async function run(s: Session): Promise<void> {
     mark,
   );
   await s.check(
-    AREA,
+    Area.INVENTORY,
     'Policy: the inventory',
     'a key made under the policy, and one the policy would refuse today; whether ' +
       'each resists a quantum computer; the inventory as CSV and as a CBOM',
@@ -761,7 +767,7 @@ export async function run(s: Session): Promise<void> {
     inventory,
   );
   await s.check(
-    AREA,
+    Area.STORE,
     'Policy: a new version while the program runs',
     'from a folder',
     'Create (as the recipe says: AES-128); the policy changes; Create (as the ' +
@@ -769,6 +775,7 @@ export async function run(s: Session): Promise<void> {
     fromFolder,
   );
   await check(
+    Area.ROTATE,
     'Policy: a key rotated by its name',
     'AES-256, with what the old key encrypted',
     'Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; ' +
@@ -776,6 +783,7 @@ export async function run(s: Session): Promise<void> {
     rotated,
   );
   await check(
+    Area.ROTATE,
     'Policy: a key pair rotated by its name',
     'RSA-2048',
     'Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key ' +
@@ -783,12 +791,14 @@ export async function run(s: Session): Promise<void> {
     pairRotated,
   );
   await check(
+    Area.ROTATE,
     'Policy: a key that is not due is not rotated',
     'just made, with rotate_every 90 days',
     'Create (as the recipe says); Activate; Get Attributes (its dates)',
     notDue,
   );
   await check(
+    Area.MIGRATE,
     'Policy: a key migrated to what the recipe says now',
     'AES-128 to AES-256, with what the old key encrypted',
     'Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; ' +
@@ -806,6 +816,7 @@ export async function run(s: Session): Promise<void> {
     ['Policy: data encrypted again through the program', 'the plaintext comes and goes back', true],
   ] as const) {
     await check(
+      Area.MIGRATE,
       row,
       variant,
       'Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old ' +
@@ -814,6 +825,7 @@ export async function run(s: Session): Promise<void> {
     );
   }
   await check(
+    Area.MIGRATE,
     'Policy: two signatures of a document',
     'RSA-2048 and RSA-3072, PSS with SHA-256',
     'Create Key Pair (as two recipes say); Activate; Sign with both; Signature ' +
@@ -821,7 +833,7 @@ export async function run(s: Session): Promise<void> {
     twoSignatures,
   );
   await s.check(
-    AREA,
+    Area.CERTIFICATES,
     'Certificates: the one that ends soon',
     'of 30 days, asked for those that end within 60',
     'Register (a self-signed certificate made here); Locate, and Get Attributes and Get of ' +
@@ -829,7 +841,7 @@ export async function run(s: Session): Promise<void> {
     unlessStopped(certificateEndsSoon),
   );
   await s.check(
-    AREA,
+    Area.CERTIFICATES,
     'Certificates: one issued again',
     'a certificate the server issued',
     'Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the ' +
