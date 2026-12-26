@@ -46,7 +46,7 @@ public sealed class LayoutTest
                 (int size, int align) = declaration.Contains('*') ? (8, 8) : kind switch
                 {
                     "kmip_bytes" => (16, 8),
-                    "size_t" or "uint64_t" or "int64_t" => (8, 8),
+                    "size_t" or "uint64_t" or "int64_t" or "kmip_agility_connect_function" => (8, 8),
                     "uint32_t" or "int32_t" => (4, 4),
                     "uint16_t" => (2, 2),
                     "bool" => (1, 1),

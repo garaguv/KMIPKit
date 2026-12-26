@@ -98,6 +98,39 @@ public sealed class CheckTest
             Assert.Null(found[1].Report);
             Assert.Equal("could not connect, or the connection was lost", found[1].Error);
         }
+        // A function gives the connection of each check: the host, and whether there is one.
+        const string Secret = "hunter2";
+        Func<ServerConnection>[] turns = [() => gone, () => kms, () => throw new InvalidOperationException(Secret)];
+        using var slow = new ManualResetEventSlim();
+        int calls = 0;
+        int ended = 0;
+        store.CheckWith("gone", () =>
+        {
+            int turn = calls++;
+            if (turn < turns.Length)
+            {
+                return turns[turn]();
+            }
+            slow.Set();
+            Thread.Sleep(500);
+            Interlocked.Increment(ref ended);
+            return kms;
+        });
+        // Not what the program says of it: that is its own.
+        foreach (string? error in new[]
+            { "could not connect, or the connection was lost", null, "the connection's settings are not valid" })
+        {
+            KmsCheck asked = Assert.Single(central.Check(Asked, "client", Long)).Outcome.Connections[1];
+            Assert.Equal(error, asked.Error);
+            Assert.DoesNotContain(Secret, asked.ToString());
+        }
+        // Replaced while it runs: that waits, and it is called no more.
+        central.Check(Asked, "client", TimeSpan.FromMilliseconds(100));
+        Assert.True(slow.Wait(Long));
+        Assert.Equal(0, Volatile.Read(ref ended));
+        store.CheckWith("gone", gone);
+        Assert.Equal(1, Volatile.Read(ref ended));
+
         Assert.Empty(central.Check(Asked, "nobody", TimeSpan.Zero));
 
         Assert.Equal(1, Fails(AgilityStatus.InvalidPolicy, () => central.Check("format: 2\n", "*", Long)).Line);

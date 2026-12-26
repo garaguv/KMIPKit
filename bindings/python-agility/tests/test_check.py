@@ -4,9 +4,12 @@ and through its state folder."""
 from __future__ import annotations
 
 import asyncio
+import threading
 import time
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from kmipkit import AsyncPool, Client, Item, Refuse, Refused, Send
@@ -120,6 +123,31 @@ def test_whether_a_kms_can_make_the_keys(tmp_path: Path, server: Server) -> None
             assert missing.name == "gone" and missing.report is None
             assert missing.error == "could not connect, or the connection was lost"
         assert central.check(ASKED, "nobody", timedelta(0)) == []
+
+        # A function gives the connection of each check: the host, and whether there is one.
+        turns: list[Callable[[], Any]] = [lambda: gone, lambda: kms, lambda: 1 / 0]
+        waits = threading.Event()
+
+        def of_now() -> Any:
+            if not turns:
+                waits.set()
+                time.sleep(0.5)
+                return kms
+            return turns.pop(0)()
+
+        store.check_with("gone", of_now)
+        for error in ("could not connect, or the connection was lost", None, "settings"):
+            (answer,) = central.check(ASKED, "client", LONG)
+            _, asked = answer.outcome.connections
+            assert asked.name == "gone"
+            # Not what the program says of it: that is its own.
+            assert (asked.error is None) if error is None else (error in str(asked.error))
+            assert "division" not in str(asked)
+        # Replaced while it runs: that waits, and it is called no more.
+        central.check(ASKED, "client", timedelta(milliseconds=100))
+        assert waits.wait(10)
+        store.check_with("gone", gone)
+        assert not store._checks
 
         with pytest.raises(AgilityError) as invalid:
             central.check("format: 2\n", "*", LONG)

@@ -855,6 +855,56 @@ kms.options->key_file = "client.key";
 const agility::Store store(agility::Source::kmip(kms, {"payments"}));
 ```
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (`ConnectionFunction`) that returns the
+`Connection`. `Source::kmip`, `Source::central` and `Store::check_with` take
+it. The store calls it for each connection it opens. From 1.5.0 on; it needs
+`kmipkit_agility_c` 1.5.0.
+
+```cpp
+#include <fstream>
+
+// The password that is in the file when the store connects.
+const auto of_now = [] {
+    std::ifstream file("/run/secrets/kms-password");
+    std::string password;
+    std::getline(file, password);
+    agility::Connection kms;
+    kms.options.emplace();
+    kms.options->host = "kms.example.com";
+    kms.options->ca_file = "ca.pem";
+    kms.options->certificate_file = "client.pem";
+    kms.options->key_file = "client.key";
+    kms.options->username = "payments";
+    kms.options->password = Secret(std::move(password));
+    return kms;
+};
+const agility::Store store(agility::Source::kmip(of_now, {"payments"}));
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it throws**, it is as if the server could not be reached: the first
+  `guard()` throws `Status::Unavailable`, and later `when_unavailable` says
+  what happens. The `what()` of the exception is in that error and in the logs,
+  so it must have no password. A central server is never told it.
+- **It has to return.** The store waits for it, and so do `refresh()`,
+  `close()` and the `check_with` that replaces it. The `timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `refresh()`, `guard()` and
+  `check_with()` throw `Status::InvalidArgument`. `close()` closes it, without
+  waiting for the call that closes it.
+- **It is destroyed** once the store is freed, or by the `check_with` that
+  replaces it. What it refers to has to live until then.
+- The copies the library makes of a password are wiped, and a `Secret` wipes
+  itself ([secrets](../secrets.md)).
+
 A folder, changed while the program runs
 ([`store.cpp`](../../bindings/cpp-agility/examples/store.cpp)):
 

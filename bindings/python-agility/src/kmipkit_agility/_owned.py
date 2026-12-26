@@ -35,7 +35,7 @@ class Listening:
         self._inside = threading.local()
         # The last is the one in use; before it, one the library may still have
         # because an exception came while it was replaced.
-        self._kept: list[_Listener] = []
+        self._kept: list[Called] = []
 
     def refuse_inside(self) -> None:
         if getattr(self._inside, "depth", 0):
@@ -54,7 +54,7 @@ class Listening:
                 INVALID_ARGUMENT, "kmipkit-agility: a listener cannot change a listener"
             )
         with self._lock:
-            given = _Listener(listener, self._inside)
+            given = Called(listener, self._inside)
             self._kept.append(given)
             give(given.number)
             del self._kept[:-1]
@@ -63,17 +63,42 @@ class Listening:
         """The library calls it no more."""
         self._kept.clear()
 
+    def adopt(self, function: Called) -> None:
+        """Another function of the same store: inside it, what is refused
+        inside the listener is refused too."""
+        function.inside = self._inside
 
-class _Listener:
-    def __init__(self, call: Callable[[Any], object] | None, inside: threading.local) -> None:
+
+class Called:
+    """A function of the program that the library calls by its number, while
+    something keeps this."""
+
+    def __init__(self, call: Callable[..., object] | None, inside: threading.local) -> None:
         self.call = call
         self.inside = inside
         self.number = next(_numbers)
-        _listeners[self.number] = self
+        _called[self.number] = self
+
+    @contextmanager
+    def running(self) -> Iterator[None]:
+        """This thread is in it."""
+        levels = (self.inside, _in_any)
+        for level in levels:
+            level.depth = getattr(level, "depth", 0) + 1
+        try:
+            yield
+        finally:
+            for level in levels:
+                level.depth -= 1
 
 
 _numbers = count(1)
-_listeners: weakref.WeakValueDictionary[int, _Listener] = weakref.WeakValueDictionary()
+_called: weakref.WeakValueDictionary[int, Called] = weakref.WeakValueDictionary()
+
+
+def called(number: int | None) -> Called | None:
+    """The function of `number`, if it is still there."""
+    return _called.get(number or 0)
 
 
 _log = logging.getLogger("kmipkit_agility")
@@ -83,19 +108,13 @@ def tell(number: int | None, read: Callable[[], object], failed: str) -> None:
     """Calls the listener of `number`, if it is still there, with what `read`
     gives; what it raises is logged as `failed`, and does not cross into the
     library."""
-    listener = _listeners.get(number or 0)
+    listener = called(number)
     if listener is None or listener.call is None:
         return
-    inside = listener.inside
     try:
         told = read()
-        for level in (inside, _in_any):
-            level.depth = getattr(level, "depth", 0) + 1
-        try:
+        with listener.running():
             listener.call(told)
-        finally:
-            for level in (inside, _in_any):
-                level.depth -= 1
     except Exception as error:  # noqa: BLE001 - it is told in the logs
         _log.error(failed, exc_info=error)
 

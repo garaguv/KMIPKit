@@ -454,9 +454,178 @@ static void whole(void)
     CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
 }
 
+/* What the program has for its next connection. */
+struct vault {
+    int calls;
+    const char *password; /* of the archive; null: the vault is closed */
+    uint16_t port;
+    kmip_agility_store *store; /* to misuse */
+};
+
+static void from_the_vault(void *user, kmip_agility_connecting *connecting)
+{
+    struct vault *vault = user;
+    vault->calls++;
+    kmip_agility_error *error = NULL;
+    if (vault->store != NULL) {
+        /* It would wait for itself. */
+        kmip_agility_changes *changes = NULL;
+        kmip_agility_guard *guard = NULL;
+        CHECK(kmip_agility_store_refresh(vault->store, &changes, NULL)
+              == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(kmip_agility_store_guard(vault->store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+              == KMIP_STATUS_INVALID_ARGUMENT);
+    }
+    if (vault->password == NULL) {
+        CHECK(kmip_agility_connecting_fail(connecting, "the vault is closed", NULL)
+              == KMIP_STATUS_OK);
+        return;
+    }
+    char *archive = read_file(getenv("KMIP_TEST_PKCS12"));
+    char password[64];
+    snprintf(password, sizeof password, "%s", vault->password);
+    kmip_options server = KMIP_OPTIONS_INIT;
+    server.host = "localhost";
+    server.port = vault->port;
+    server.ca_file = getenv("KMIP_TEST_CA");
+    server.pkcs12.data = (const uint8_t *)archive;
+    server.pkcs12.len = (size_t)atoi(getenv("KMIP_TEST_PKCS12_LEN"));
+    server.pkcs12_password = password;
+    server.https = true;
+    server.encoding = KMIP_ENCODING_JSON;
+    kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+    /* What cannot be used is said here; the last one counts. */
+    CHECK(kmip_agility_connecting_use(connecting, &connection, &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(error != NULL);
+    kmip_agility_error_free(error);
+    connection.connect = from_the_vault;
+    CHECK(kmip_agility_connecting_use(connecting, &connection, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    connection.connect = NULL;
+    connection.options = &server;
+    CHECK(kmip_agility_connecting_use(connecting, &connection, NULL) == KMIP_STATUS_OK);
+    /* Copied: wiped at once. */
+    memset(archive, 0, server.pkcs12.len);
+    memset(password, 0, sizeof password);
+}
+
+static void says_nothing(void *user, kmip_agility_connecting *connecting)
+{
+    (void)user;
+    CHECK(kmip_agility_connecting_fail(connecting, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_connecting_fail(NULL, "why", NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_connecting_use(NULL, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
+/* Both: the last one counts. */
+static void uses_and_fails(void *user, kmip_agility_connecting *connecting)
+{
+    from_the_vault(user, connecting);
+    CHECK(kmip_agility_connecting_fail(connecting, "on second thought", NULL) == KMIP_STATUS_OK);
+}
+
+static void fails_and_uses(void *user, kmip_agility_connecting *connecting)
+{
+    CHECK(kmip_agility_connecting_fail(connecting, "at first", NULL) == KMIP_STATUS_OK);
+    from_the_vault(user, connecting);
+}
+
+static void not_even_that(void *user, kmip_agility_connecting *connecting)
+{
+    (void)user;
+    (void)connecting;
+}
+
+/* Why the first guard of `store` could not be had. */
+static void guard_fails(const kmip_agility_store *store, const char *why)
+{
+    kmip_agility_guard *guard = NULL;
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, &error)
+          == KMIP_AGILITY_STATUS_UNAVAILABLE);
+    const char *message = kmip_agility_error_message(error);
+    if (message == NULL || strstr(message, why) == NULL) {
+        fprintf(stderr, "%s is not in %s\n", why, message != NULL ? message : "no message");
+        failures++;
+    }
+    kmip_agility_error_free(error);
+}
+
+static kmip_agility_store *store_that_asks(kmip_agility_connect_function connect, void *user)
+{
+    const char *names[] = {"payments"};
+    kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+    connection.connect = connect;
+    connection.connect_user = user;
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_kmip(&connection, names, 1, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    return store;
+}
+
+/* A function of the program says each connection: the password, then the
+ * port, change between two. */
+static void asked_each_time(void)
+{
+    const uint16_t port = (uint16_t)atoi(getenv("KMIP_TEST_HTTPS_PORT"));
+    struct vault vault = {.port = port};
+    kmip_agility_store *store = store_that_asks(from_the_vault, &vault);
+    CHECK(vault.calls == 0);
+    vault.store = store;
+    guard_fails(store, "the vault is closed");
+    vault.password = "of yesterday";
+    guard_fails(store, "PKCS#12");
+    vault.password = "kmipkit test passphrase";
+    vault.port = 1; /* nothing listens there */
+    guard_fails(store, "cannot connect");
+    vault.port = port;
+    kmip_agility_guard *guard = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(guard != NULL && serial_in_force(guard) == 5);
+    CHECK(vault.calls == 4);
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+
+    vault.store = NULL;
+    store = store_that_asks(uses_and_fails, &vault);
+    guard_fails(store, "on second thought");
+    kmip_agility_store_free(store);
+    store = store_that_asks(fails_and_uses, &vault);
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+          == KMIP_STATUS_OK);
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+
+    store = store_that_asks(says_nothing, NULL);
+    guard_fails(store, "with a reason that could not be read");
+    kmip_agility_store_free(store);
+    store = store_that_asks(not_even_that, NULL);
+    guard_fails(store, "gave no connection");
+    kmip_agility_store_free(store);
+
+    /* The whole connection, and nothing beside it. */
+    kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+    kmip_agility_source *source = NULL;
+    connection.connect = from_the_vault;
+    connection.port = 5696;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    connection.port = 0;
+    connection.connect = NULL;
+    connection.connect_user = &vault;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* A source no store took. */
+    connection.connect = from_the_vault;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_source_free(source);
+}
+
 int main(void)
 {
     whole();
+    asked_each_time();
     folder();
     options();
     mistakes();

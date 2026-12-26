@@ -613,7 +613,7 @@ pub(crate) enum Pushed {
     Invalid(String),
     /// Nobody can say whether it is new or was taken away: the source cannot
     /// be read, for the reason given. Nothing is remembered of it.
-    Unread(String),
+    Unread,
 }
 
 pub(crate) struct Shared {
@@ -1335,8 +1335,9 @@ impl Shared {
         set.member(name)
             .filter(|member| !member.policy.deprecated())?;
         match &set.unavailable {
-            Some(why) => Some(format!(
-                "the policy {name:?} is kept: the policies cannot be had ({why}); those in force stay"
+            // Why is the program's alone, as in `check::told`: its logs have it.
+            Some(_) => Some(format!(
+                "the policy {name:?} is kept: the policies cannot be had; those in force stay"
             )),
             // Still given: nothing to keep.
             None if set.given.iter().any(|given| given == name) => None,
@@ -1376,7 +1377,7 @@ impl Shared {
             set = lock(&self.set);
             if not_given(&set) {
                 return match &set.unavailable {
-                    Some(why) => Err(Pushed::Unread(why.clone())),
+                    Some(_) => Err(Pushed::Unread),
                     None => Ok(()),
                 };
             }
@@ -1875,9 +1876,15 @@ mod tests {
                 .pushed("payments", "1".into(), text("payments"))
         };
         for _ in 0..2 {
-            assert!(matches!(push(), Err(Pushed::Unread(_))));
+            assert!(matches!(push(), Err(Pushed::Unread)));
             assert_eq!(guard.policies().len(), 1);
         }
+        // What a central server is told does not say why: here, the folder.
+        let kept = store.shared.keeps("base-1").unwrap();
+        assert!(
+            kept.contains("cannot be had") && !kept.contains("kmipkit-unread"),
+            "{kept}"
+        );
         // Read again, it says so; and given again, the same push is taken.
         std::fs::rename(&away, &folder).unwrap();
         assert!(push().is_ok());

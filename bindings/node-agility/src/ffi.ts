@@ -164,7 +164,7 @@ export const kmip_agility_way_ = {
 } as const;
 
 export const kmip_agility_connection = {
-  size: 104,
+  size: 120,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -178,6 +178,8 @@ export const kmip_agility_connection = {
     timeout_ms: [72, 'U'],
     options: [80, 'p'],
     credentials: [88, ffi.kmip_bytes],
+    connect: [104, 'p'],
+    connect_user: [112, 'p'],
   },
 } as const;
 
@@ -302,6 +304,8 @@ export interface Functions {
   kmip_agility_steps_free(steps: Memory): undefined;
   kmip_agility_inventory_export(inventory: Memory, format: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_cbom(inventory: Memory, certificates: Memory, out: Memory, error: Memory): number;
+  kmip_agility_connecting_use(connecting: Memory, connection: Memory, error: Memory): number;
+  kmip_agility_connecting_fail(connecting: Memory, reason: Memory, error: Memory): number;
   kmip_agility_profile_load_file(path: Memory, error: Memory): number;
   kmip_agility_profile_load_text(text: Memory, error: Memory): number;
   kmip_agility_source_folder(path: Memory, out: Memory, error: Memory): number;
@@ -354,6 +358,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_agility_renewal_start: '1.2.0',
   kmip_agility_inventory_export: '1.1.0',
   kmip_agility_inventory_cbom: '1.3.0',
+  kmip_agility_connecting_use: '1.5.0',
+  kmip_agility_connecting_fail: '1.5.0',
   kmip_agility_central_policies: '1.3.0',
   kmip_agility_status_has_trouble: '1.3.0',
   kmip_agility_central_clients: '1.3.0',

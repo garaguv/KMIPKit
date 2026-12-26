@@ -129,6 +129,19 @@ internal static unsafe partial class AgilityNative
         }
     }
 
+    /// <summary>Fails if the library is from before 1.5.0: it does not ask for a connection.</summary>
+    internal static void RequireConnecting() => RequireConnecting(Loaded.Value);
+
+    internal static void RequireConnecting(nint library)
+    {
+        if (!NativeLibrary.TryGetExport(library, "kmip_agility_connecting_use", out _))
+        {
+            throw new NotSupportedException(
+                "a function that gives the connection needs kmipkit_agility_c 1.5.0 or later, and the library loaded is "
+                + "older");
+        }
+    }
+
     private static nint Load()
     {
         string? forced = Library.ForcedOpenSsl();
@@ -262,6 +275,14 @@ internal static unsafe partial class AgilityNative
     private static void OnChange(nint user, nint change) =>
         Tell("a listener of changes failed; the store goes on",
             () => (Upcalls.Get(user) as Action<Change>)?.Invoke(Change.Read(change)));
+
+    internal static nint ConnectPtr => (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnConnect;
+
+    /// <summary>The library is about to connect. With no answer it does not.</summary>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnConnect(nint user, nint connecting) =>
+        Tell("a function that gives a connection failed, and so did saying why",
+            () => (Upcalls.Get(user) as Action<nint>)?.Invoke(connecting));
 
     /// <summary>Runs a listener. What it throws does not cross into the library: it is traced, as <paramref
     /// name="failed"/>.</summary>
@@ -456,6 +477,12 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_source_kmip(nint connection, nint names, nuint count, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_connecting_use(nint connecting, nint connection, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_connecting_fail(nint connecting, nint reason, out nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_source_central(nint connection, out nint made, out nint error);
@@ -725,6 +752,8 @@ internal struct KmipAgilityConnection
     public ulong TimeoutMs;
     public nint Options;
     public KmipBytes Credentials;
+    public nint Connect;
+    public nint ConnectUser;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -825,6 +825,49 @@ var kms = new ServerConnection(new ClientOptions
 using var store = new Store(Source.Kmip(kms, ["payments"]));
 ```
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function (a `Func<ServerConnection>`) that
+returns the `ServerConnection`. `Source.Kmip`, `Source.Central` and
+`Store.CheckWith` take it. The store calls it for each connection it opens.
+From 1.5.0 on; it needs `kmipkit_agility_c` 1.5.0.
+
+```csharp
+// The password that is in the file when the store connects.
+using var store = new Store(Source.Kmip(
+    () => new ServerConnection(new ClientOptions
+    {
+        Host = "kms.example.com",
+        CaFile = "ca.pem",
+        CertificateFile = "client.pem",
+        KeyFile = "client.key",
+        Username = "payments",
+        Password = System.IO.File.ReadAllText("/run/secrets/kms-password").Trim(),
+    }),
+    ["payments"]));
+```
+
+- **It is not called when the source is made**, but by the first `Guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it throws**, or returns null, it is as if the server could not be
+  reached: the first `Guard()` throws `AgilityException` with `Unavailable`,
+  and later `WhenUnavailable` says what happens. The message of the exception
+  is in that error and in the logs, so it must have no password. A central
+  server is never told it.
+- **It has to return.** The store waits for it, and so do `Refresh()`,
+  `Dispose()` and the `CheckWith` that replaces it. The `Timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `Refresh()`, `Guard()` and
+  `CheckWith()` throw `AgilityException` with `InvalidArgument`, and
+  `Dispose()` throws `InvalidOperationException`.
+- The copies the library makes of a password are wiped. A `string` of .NET
+  cannot be ([secrets](../secrets.md)).
+
 A folder, changed while the program runs
 ([`StoreExample.cs`](../../bindings/csharp-agility/examples/StoreExample.cs)):
 

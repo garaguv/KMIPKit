@@ -10,6 +10,15 @@ static void change(void *user, const kmip_agility_change *changed) {
     goAgilityChange((uintptr_t)user, (kmip_agility_change *)changed);
 }
 
+static void connect_function(void *user, kmip_agility_connecting *connecting) {
+    goAgilityConnect((uintptr_t)user, connecting);
+}
+
+void kmipkit_agility_go_ask(kmip_agility_connection *connection, uintptr_t handle) {
+    connection->connect = connect_function;
+    connection->connect_user = (void *)handle;
+}
+
 kmip_status kmipkit_agility_go_on_finding(const kmip_agility_guard *guard, uintptr_t handle,
                                           kmip_agility_error **error) {
     return kmip_agility_guard_on_finding(guard, handle ? finding : NULL, (void *)handle, error);
@@ -40,6 +49,8 @@ static void *symbol(const char *name) {
 #pragma weak kmip_agility_signing_key_sign_with
 #pragma weak kmip_agility_step_identifier_kind
 #pragma weak kmip_agility_status_has_trouble
+#pragma weak kmip_agility_connecting_use
+#pragma weak kmip_agility_connecting_fail
 #define IF_PRESENT(name) (&name)
 #endif
 
@@ -70,6 +81,22 @@ int kmipkit_agility_go_from_130(void) {
            IF_PRESENT(kmip_agility_signing_key_sign_with) != NULL &&
            IF_PRESENT(kmip_agility_step_identifier_kind) != NULL &&
            IF_PRESENT(kmip_agility_status_has_trouble) != NULL;
+}
+
+int kmipkit_agility_go_from_150(void) {
+    return IF_PRESENT(kmip_agility_connecting_use) != NULL &&
+           IF_PRESENT(kmip_agility_connecting_fail) != NULL;
+}
+
+kmip_status kmipkit_agility_go_connecting_use(kmip_agility_connecting *connecting,
+                                              const kmip_agility_connection *connection,
+                                              kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_connecting_use)(connecting, connection, error);
+}
+
+kmip_status kmipkit_agility_go_connecting_fail(kmip_agility_connecting *connecting,
+                                               const char *reason, kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_connecting_fail)(connecting, reason, error);
 }
 
 kmip_status kmipkit_agility_go_status_has_trouble(const char *json, bool *trouble,

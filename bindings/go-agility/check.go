@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"runtime/cgo"
 	"time"
 	"unsafe"
 
@@ -274,18 +275,41 @@ func (p *Policy) CheckAnswer(answer *kmipkit.Item, version kmipkit.Version) (*KM
 // is and what it can do. The same name again replaces it. Only a store of
 // SourceCentral is ever asked.
 func (s *Store) CheckWith(name string, connection Connection) error {
-	pointer, err := s.get()
+	var texts cstrings
+	defer texts.free()
+	return connection.withC(&texts, func(c *C.kmip_agility_connection) error {
+		return s.checkWith(name, c, 0)
+	})
+}
+
+// CheckWithFunc is CheckWith, connecting each time as connect says then, as in
+// SourceKMIPFunc. To replace one waits for a call of it in progress, so it
+// cannot be done inside one. From 1.5.0 on.
+func (s *Store) CheckWithFunc(name string, connect func() (Connection, error)) error {
+	c, handle, err := asking(connect)
 	if err != nil {
 		return err
 	}
-	defer s.done()
+	return s.checkWith(name, &c, handle)
+}
+
+// checkWith gives c, which asks the function of handle (0: none), to the library.
+func (s *Store) checkWith(name string, c *C.kmip_agility_connection, handle cgo.Handle) error {
 	var texts cstrings
 	defer texts.free()
 	cName := texts.text(name)
-	if texts.err != nil {
-		return texts.err
+	pointer, err := s.get()
+	if err == nil {
+		defer s.done()
+		err = texts.err
 	}
-	return connection.withC(&texts, func(c *C.kmip_agility_connection) error {
+	if err != nil {
+		if handle != 0 {
+			handle.Delete()
+		}
+		return err
+	}
+	return s.checks.of(name).change(handle, func() error {
 		return call(func(e **C.kmip_agility_error) C.kmip_status {
 			return C.kmip_agility_store_check_with(pointer, cName, c, e)
 		})

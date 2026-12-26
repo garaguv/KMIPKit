@@ -786,6 +786,41 @@ kms = Options(
 store = Store(Source.kmip(kms, ["payments"]))
 ```
 
+#### A password or a certificate that changes
+
+The files a connection names are read again each time the store connects. A
+password, a certificate in memory or a host are not: for one that changes
+while the store lives, give a function that returns the `Connection` or the
+`Options`. `Source.kmip`, `Source.central` and `store.check_with` take it. The
+store calls it for each connection it opens. From 1.5.0 on; it needs
+`kmipkit_agility_c` 1.5.0.
+
+```python
+def of_now() -> Options:
+    return dataclasses.replace(kms, username="payments", password=vault.read("kms-password"))
+
+
+store = Store(Source.kmip(of_now, ["payments"]))
+```
+
+- **It is not called when the source is made**, but by the first `guard()`,
+  and then whenever the store needs another connection. An open one is used
+  while it works.
+- **The thread** is the one that opens the connection: the program's, or one of
+  the library's. Two may call it at once.
+- **If it raises**, or gives something else, it is as if the server could not
+  be reached: the first `guard()` raises `AgilityError` with `UNAVAILABLE`, and
+  later `when_unavailable` says what happens. The text of the exception is in
+  that error and in the logs, so it must have no password. A central server is
+  never told it.
+- **It has to return.** The store waits for it, and so do `refresh()`,
+  `close()` and the `check_with` that replaces it. The `timeout` of the
+  connection does not count it: give a limit to what it waits for.
+- **It cannot use its store**: inside it, `refresh()`, `guard()`, `check_with()`
+  and `close()` raise `AgilityError` with `INVALID_ARGUMENT`.
+- The copies the library makes of a password are wiped. The text of Python is
+  not: it cannot be ([secrets](../secrets.md)).
+
 A folder, changed while the program runs
 ([`store.py`](../../bindings/python-agility/examples/store.py)):
 

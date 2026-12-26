@@ -52,17 +52,23 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 /** The package against the fake server, as the C tests of kmipkit-agility-ffi do. */
@@ -470,6 +476,96 @@ class AgilityTest {
         assertEquals(AgilityException.CONFIGURATION, assertThrows(AgilityException.class,
             () -> Source.central(new Connection("localhost").profile("Nothing", "1")
                 .identityFiles(TestServer.get().file("client.pem"), TestServer.get().file("client.key")))).status());
+    }
+
+    @Test
+    void aFunctionGivesEachConnection() throws Exception {
+        TestServer server = TestServer.get();
+        String name = "asked-each-time";
+        String text = version(5, "DES").replace("name: payments", "name: " + name);
+        try (Client client = Client.connect(server.options())) {
+            client.send(new RegisterRequest()
+                .objectType(ObjectType.OPAQUE_OBJECT)
+                .attributes(new Attributes().addName(name))
+                .object(Item.structure(Tag.OPAQUE_OBJECT,
+                    Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+                    Item.bytes(Tag.OPAQUE_DATA_VALUE, text.getBytes(StandardCharsets.UTF_8)))));
+        }
+        byte[] certificate = Files.readAllBytes(server.file("client.pem"));
+        byte[] key = Files.readAllBytes(server.file("client-encrypted.key"));
+        Function<String, Connection> of = passphrase -> new Connection(new ClientOptions().host("localhost")
+            .port(server.port).caFile(server.file("ca.pem")).certificatePem(certificate).keyPem(key)
+            .keyPassphrase(passphrase));
+        AtomicReference<Store> itself = new AtomicReference<>();
+        // What the program has each time: the password, the host and the certificate change.
+        Map<Callable<Connection>, String> turns = new LinkedHashMap<>();
+        turns.put(() -> {
+            throw new IOException("the vault\0is closed");
+        }, "the function that gives the connection failed: the vault is closed");
+        turns.put(() -> null, "it returned null, not a Connection");
+        turns.put(() -> of.apply("of yesterday"), "cannot connect");
+        turns.put(() -> server.connection(1), "cannot connect");
+        turns.put(() -> new Connection(new ClientOptions().host("localhost")).port(1), "takes everything from them");
+        turns.put(() -> {
+            // It would wait for itself.
+            Store store = itself.get();
+            for (Executable use : List.<Executable>of(store::refresh, () -> store.guard(Mode.ENFORCE),
+                    () -> store.checkWith("x", server.connection(1)), () -> store.onChange(null))) {
+                assertEquals(AgilityException.INVALID_ARGUMENT,
+                    assertThrows(AgilityException.class, use).status());
+            }
+            assertThrows(IllegalStateException.class, store::close);
+            return of.apply("kmipkit test passphrase");
+        }, null);
+        AtomicInteger calls = new AtomicInteger();
+        List<Callable<Connection>> each = List.copyOf(turns.keySet());
+        Callable<Connection> ofNow = () -> each.get(calls.getAndIncrement()).call();
+        try (Store store = Store.of(Source.kmip(ofNow, List.of(name)))) {
+            itself.set(store);
+            assertEquals(0, calls.get());
+            for (int turn = 0; turn < each.size(); turn++) {
+                String why = turns.get(each.get(turn));
+                if (why == null) {
+                    try (Guard guard = store.guard(Mode.ENFORCE)) {
+                        assertEquals(5, serial(guard));
+                    }
+                } else {
+                    AgilityException failed = assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE));
+                    assertEquals(AgilityException.UNAVAILABLE, failed.status());
+                    assertTrue(failed.getMessage().contains(why), failed.getMessage());
+                }
+                assertEquals(turn + 1, calls.get());
+            }
+        }
+        // A source no store took asks nothing.
+        Source.central(ofNow).close();
+        assertEquals(each.size(), calls.get());
+        // A library that does not ask says so.
+        assertThrows(UnsupportedOperationException.class, () -> Native.requireConnecting(any -> Optional.empty()));
+    }
+
+    @Test
+    void aStoreClosedWhileItAsksForAConnection(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        CountDownLatch asked = new CountDownLatch(2);
+        AtomicInteger ended = new AtomicInteger();
+        try (CentralServer central = server.central(folder)) {
+            Store store = Store.of(Source.central(() -> {
+                asked.countDown();
+                if (asked.getCount() == 0) { // The one on which it listens, on a thread of the library.
+                    Thread.sleep(300);
+                }
+                ended.incrementAndGet();
+                return server.connection(central.port());
+            }));
+            store.guard(Mode.ENFORCE).close();
+            assertTrue(asked.await(10, TimeUnit.SECONDS));
+            assertEquals(1, ended.get());
+            store.close();
+            assertEquals(2, ended.get());
+            Thread.sleep(100);
+            assertEquals(2, ended.get());
+        }
     }
 
     static long serial(Guard guard) {

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using System.Threading;
 using KmipKit.Spec;
 
 namespace KmipKit.Agility;
@@ -115,6 +116,32 @@ public sealed unsafe class Source : NativeObject
     {
     }
 
+    private Source(nint pointer, Asking asking)
+        : base(pointer, freed =>
+        {
+            AgilityNative.kmip_agility_source_free(freed);
+            asking.Forget();
+        }) => Asking = asking;
+
+    /// <summary>The function that gives its connections, or null; the store that takes it has it then.</summary>
+    internal Asking? Asking { get; }
+
+    /// <summary>The source that <paramref name="make"/> makes with a connection that asks <paramref name="connection"/>.</summary>
+    private static Source Of(Func<ServerConnection> connection, Func<MarshalArena, nint, nint> make)
+    {
+        var asking = new Asking(connection, new ThreadLocal<int>());
+        using var arena = new MarshalArena();
+        try
+        {
+            return new Source(make(arena, asking.Write(arena)), asking);
+        }
+        catch
+        {
+            asking.Forget();
+            throw;
+        }
+    }
+
     /// <summary>
     /// A folder: every policy in it (each <c>*.yaml</c> and <c>*.yml</c> file), each the file that says its <c>name:</c>.
     /// </summary>
@@ -135,6 +162,27 @@ public sealed unsafe class Source : NativeObject
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(names);
         using var arena = new MarshalArena();
+        return new Source(Kmip(arena, connection.Write(arena), names));
+    }
+
+    /// <summary>
+    /// The same, connecting each time as <paramref name="connection"/> says then: for a password, a certificate in memory
+    /// or a host that changes while the store lives (docs/csharp/agility.md).
+    /// </summary>
+    /// <remarks>
+    /// The store calls it for each connection it opens, on the thread that opens it: the program's or one of the library's,
+    /// maybe two at once. If it throws, the store does not connect, and says why with the message of the exception, also in
+    /// the logs: it must have no password. The store waits for it, also to close. It cannot use its store. From 1.5.0 on,
+    /// with kmipkit_agility_c 1.5.0 or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// </remarks>
+    public static Source Kmip(Func<ServerConnection> connection, IReadOnlyList<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        return Of(connection, (arena, server) => Kmip(arena, server, names));
+    }
+
+    private static nint Kmip(MarshalArena arena, nint server, IReadOnlyList<string> names)
+    {
         int count = names.Count;
         var array = arena.AllocArray<nint>(count);
         for (int index = 0; index < count; index++)
@@ -142,10 +190,9 @@ public sealed unsafe class Source : NativeObject
             array[index] = arena.Required(names[index]);
         }
         AgilityException.Check(
-            AgilityNative.kmip_agility_source_kmip(
-                connection.Write(arena), (nint)array, (nuint)count, out nint made, out nint error),
+            AgilityNative.kmip_agility_source_kmip(server, (nint)array, (nuint)count, out nint made, out nint error),
             error);
-        return new Source(made);
+        return made;
     }
 
     /// <summary>
@@ -156,9 +203,20 @@ public sealed unsafe class Source : NativeObject
     {
         ArgumentNullException.ThrowIfNull(connection);
         using var arena = new MarshalArena();
+        return new Source(Central(connection.Write(arena)));
+    }
+
+    /// <summary>
+    /// The same, connecting each time as <paramref name="connection"/> says then, as in
+    /// <see cref="Kmip(Func{ServerConnection}, IReadOnlyList{string})"/>. From 1.5.0 on.
+    /// </summary>
+    public static Source Central(Func<ServerConnection> connection) => Of(connection, (_, server) => Central(server));
+
+    private static nint Central(nint server)
+    {
         AgilityException.Check(
-            AgilityNative.kmip_agility_source_central(connection.Write(arena), out nint made, out nint error), error);
-        return new Source(made);
+            AgilityNative.kmip_agility_source_central(server, out nint made, out nint error), error);
+        return made;
     }
 }
 
@@ -291,21 +349,63 @@ public sealed record Stored(Policy Policy, string Fingerprint)
 public sealed unsafe class Store : NativeObject
 {
     private readonly Listening<Change> _listening;
+    private readonly Checks _checks;
 
     /// <summary>A store of <paramref name="source"/>, which it takes, even if this fails.</summary>
     public Store(Source source, StoreOptions? options = null)
-        : this(Make(source, options ?? new StoreOptions()), new Listening<Change>())
+        : this(Make(source, options ?? new StoreOptions()), new Listening<Change>(), new Checks(source.Asking))
     {
     }
 
-    private Store(nint pointer, Listening<Change> listening)
+    private Store(nint pointer, Listening<Change> listening, Checks checks)
         : base(pointer, freed =>
         {
             AgilityNative.kmip_agility_store_free(freed);
             listening.Forget();
+            checks.Forget();
         })
     {
         _listening = listening;
+        _checks = checks;
+    }
+
+    /// <summary>The functions that give its connections: that of its source, and those of the checks by name.</summary>
+    private sealed class Checks(Asking? source)
+    {
+        private readonly Dictionary<string, Asking> _named = [];
+
+        /// <summary>How deep a thread is in one of them.</summary>
+        internal ThreadLocal<int> Inside { get; } = source?.Inside ?? new ThreadLocal<int>();
+
+        /// <summary>Puts <paramref name="asking"/>, or none, under <paramref name="name"/>, once <paramref name="give"/>
+        /// told the library.</summary>
+        internal void Set(string name, Asking? asking, Action give)
+        {
+            Asking.ThrowIfInside();
+            // One change at a time: the function kept is the one the library has.
+            lock (_named)
+            {
+                give();
+                if (_named.Remove(name, out Asking? before))
+                {
+                    before.Forget();
+                }
+                if (asking is not null)
+                {
+                    _named[name] = asking;
+                }
+            }
+        }
+
+        /// <summary>The library no longer calls them.</summary>
+        internal void Forget()
+        {
+            source?.Forget();
+            foreach (Asking asking in _named.Values)
+            {
+                asking.Forget();
+            }
+        }
     }
 
     private static nint Make(Source source, StoreOptions options)
@@ -330,10 +430,18 @@ public sealed unsafe class Store : NativeObject
         catch
         {
             AgilityNative.kmip_agility_source_free(taken);
+            if (taken != 0)
+            {
+                source.Asking?.Forget();
+            }
             throw;
         }
-        AgilityException.Check(
-            AgilityNative.kmip_agility_store_new(taken, (nint)(&made), out nint store, out nint error), error);
+        uint status = AgilityNative.kmip_agility_store_new(taken, (nint)(&made), out nint store, out nint error);
+        if (status != 0)
+        {
+            source.Asking?.Forget();
+        }
+        AgilityException.Check(status, error);
         return store;
     }
 
@@ -385,15 +493,42 @@ public sealed unsafe class Store : NativeObject
     /// Lets a central server ask whether the KMS of <paramref name="connection"/> can make the keys of a policy
     /// (<see cref="CentralServer.Check"/>). The store opens the connection for each check; the server is told
     /// <paramref name="name"/>, what the KMS says it is and what it can do; the same name again replaces it. Only a store
-    /// of <see cref="Source.Central"/> is ever asked.
+    /// of <see cref="Source.Central(ServerConnection)"/> is ever asked.
     /// </summary>
     public void CheckWith(string name, ServerConnection connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
         using var arena = new MarshalArena();
-        AgilityException.Check(
-            AgilityNative.kmip_agility_store_check_with(Handle, arena.Required(name), connection.Write(arena), out nint error),
-            error);
+        CheckWith(arena, name, connection.Write(arena), null);
+    }
+
+    /// <summary>
+    /// The same, connecting each time as <paramref name="connection"/> says then, as in
+    /// <see cref="Source.Kmip(Func{ServerConnection}, IReadOnlyList{string})"/>. To replace one waits for a call of it in
+    /// progress, so it cannot be done inside one. From 1.5.0 on.
+    /// </summary>
+    public void CheckWith(string name, Func<ServerConnection> connection)
+    {
+        var asking = new Asking(connection, _checks.Inside);
+        using var arena = new MarshalArena();
+        try
+        {
+            CheckWith(arena, name, asking.Write(arena), asking);
+        }
+        catch
+        {
+            asking.Forget();
+            throw;
+        }
+    }
+
+    private void CheckWith(MarshalArena arena, string name, nint kms, Asking? asking)
+    {
+        nint named = arena.Required(name);
+        using var holds = new Holds();
+        holds.Pointer(this);
+        _checks.Set(name, asking, () => AgilityException.Check(
+            AgilityNative.kmip_agility_store_check_with(Handle, named, kms, out nint error), error));
     }
 
     /// <summary>
@@ -416,10 +551,16 @@ public sealed unsafe class Store : NativeObject
     /// <summary>
     /// Stops its thread (once a refresh in progress ends); its guards keep the policies they have. Its own listener cannot.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Its listener called it.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Its listener called it, or the function that gives one of its connections.
+    /// </exception>
     public override void Dispose()
     {
         _listening.ThrowIfInside("store");
+        if (_checks.Inside.Value > 0)
+        {
+            throw new InvalidOperationException("the store cannot be closed by the function that gives its connection");
+        }
         base.Dispose();
     }
 }
