@@ -28,7 +28,7 @@ How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 
 | Event | When | What it says |
 |---|---|---|
-| `Call` | Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call. | The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](diagnostics.md#error-kinds)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why. |
+| `Call` | Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call. | The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch, `Message` for one the program encoded itself); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](diagnostics.md#error-kinds)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why. |
 | `PoolWaited` | When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`. | How long it waited. |
 
 **A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool

@@ -58,7 +58,7 @@ pub enum Event {
     /// of: see `kmipkit::telemetry` (feature `opentelemetry`). From 1.2.0 on.
     Call {
         /// The operation, as KMIP names it (`Create`, `Get`); `Batch` for
-        /// a batch.
+        /// a batch, and `Message` for one the program encoded itself.
         operation: String,
         /// How long the whole call took, retries and waits included.
         duration: Duration,

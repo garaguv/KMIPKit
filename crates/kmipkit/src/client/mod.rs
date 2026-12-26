@@ -69,7 +69,7 @@ pub use batch::{Batch, BatchResults, Receipt};
 pub use calls::{Call, Retire};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
-pub use core::vendor_operation;
+pub use core::operation_numbered;
 pub use header::{HeaderFields, TimeStamp};
 pub use hook::Verdict;
 pub use kind::{ErrorKind, Origin};
@@ -93,7 +93,6 @@ use crate::logging::{self, Calls};
 use hook::Hook;
 use trace::Tracer;
 
-use crate::Version;
 use crate::codec::{self, Naming};
 use crate::profiles::Profile;
 use crate::protocol::attributes::Attribute;
@@ -109,6 +108,7 @@ use crate::transport::tls::{self, DEFAULT_PORT, TlsConfig, TlsTransport};
 use crate::transport::{self, Encoding, Transport};
 use crate::ttlv::{self, Limits, TagId, Ttlv};
 use crate::vendors::{Product, ProductVersion};
+use crate::{Secret, Version};
 
 /// Why a call to the server failed.
 ///
@@ -1861,20 +1861,27 @@ impl Client {
         self.core.payload(&message, &response, &options.settings)
     }
 
-    /// Asks for an operation of a vendor, one KMIP does not define: `number`
-    /// is its value in the *Operation* enumeration, 0x80000000 to
-    /// 0x8FFFFFFF, and `payload` the fields of its *Request Payload*, in
-    /// order. Returns the payload of the response as the server sent it, a
-    /// *Response Payload* structure with every field it has.
+    /// Asks for an operation by its number, with a payload the program writes
+    /// itself: `number` is its value in the *Operation* enumeration, and
+    /// `payload` the fields of its *Request Payload*, in order. Returns the
+    /// payload of the response as the server sent it, a *Response Payload*
+    /// structure with every field it has.
+    ///
+    /// The operation is one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP
+    /// does not define, or, from 1.5.0 on, one of KMIP: to send it with a
+    /// payload its own call does not write, such as a field of a later
+    /// version. Any other number fails with [`Error::InvalidRequest`], and so
+    /// does an operation the KMIP version of the connection does not have;
+    /// then nothing is sent.
     ///
     /// It is a call as any other: the version, the credentials and the
     /// header of the connection, with what `options` say, its errors (a
-    /// refusal of the server is [`Error::Server`]), its trace. The library
-    /// cannot know what the operation does, so the request is only sent
-    /// again ([`Retry`]) if nothing of it had been sent. An operation of
-    /// KMIP is not asked for here but with its own call or with
-    /// [`send_raw`](Client::send_raw): another number fails with
-    /// [`Error::InvalidRequest`] and nothing is sent.
+    /// refusal of the server is [`Error::Server`]), its trace. **The payload
+    /// is sent as given**: the library does not check its fields. An
+    /// operation of KMIP is sent again ([`Retry`]) and its answer compared
+    /// with the object it named ([`IdentifierCheck`]) as with its own call.
+    /// The library cannot know what one of a vendor does, so it is only sent
+    /// again if nothing of it had been sent.
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
@@ -1897,12 +1904,74 @@ impl Client {
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
         let started = Instant::now();
-        let operation = Enumerated::<crate::spec::Operation>::Unknown(number);
-        let result = core::vendor_operation(number)
+        let operation = Enumerated::<crate::spec::Operation>::from_value(number);
+        let result = core::operation_numbered(number)
             .and_then(|operation| self.core.message_of(operation, payload, true, options))
             .and_then(|message| self.payload_of(message, options));
         self.core
             .traced(result, &options.settings, &operation, started)
+    }
+
+    /// Sends a message the program encoded itself, in TTLV, through the
+    /// connection of the client, and returns the answer in TTLV, whatever it
+    /// says: what [`Transport::exchange`] is for a transport the program
+    /// opened itself. From 1.5.0 on.
+    ///
+    /// **The message is sent as it is.** The credentials of the client are
+    /// not added, nor anything of its header; the library does not check it,
+    /// and it need not be valid KMIP. A refusal of the server is an answer as
+    /// any other. On a connection in JSON or XML the message and its answer
+    /// are translated, so there the message has to be TTLV.
+    ///
+    /// The connection is the client's: its time and size limits hold, a lost
+    /// one is opened again, and the trace is told. The message is never sent
+    /// again once it may have reached the server, since the library does not
+    /// know what it does. A request hook is shown it
+    /// ([`ClientBuilder::request_hook`]), and may only let it go or refuse
+    /// it: one it would add fields to, or that is not a request it can be
+    /// shown, is not sent ([`Error::Refused`]). Of `options`, only the
+    /// timeout and the settings of JSON and XML are for such a message:
+    /// anything else fails with [`Error::InvalidRequest`].
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::client::CallOptions;
+    /// use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+    /// use kmipkit::spec::Operation;
+    /// use kmipkit::ttlv;
+    ///
+    /// let ping = RequestBatchItem::new(Operation::Ping, vec![]);
+    /// let message = RequestMessage::new(client.version(), vec![ping]);
+    /// let bytes = ttlv::encode(&message.encode().expect("a valid message"))?;
+    /// let answer = client.exchange_message(&bytes, &CallOptions::new())?;
+    /// println!("{} bytes", answer.len());
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn exchange_message(
+        &mut self,
+        message: &[u8],
+        options: &CallOptions,
+    ) -> Result<Secret<Vec<u8>>, Error> {
+        let started = Instant::now();
+        let result = self.exchange_encoded(message, options);
+        self.core
+            .traced(result, &options.settings, &"Message", started)
+    }
+
+    fn exchange_encoded(
+        &mut self,
+        message: &[u8],
+        options: &CallOptions,
+    ) -> Result<Secret<Vec<u8>>, Error> {
+        let sent = self.core.outgoing_encoded(message, options)?;
+        let naming = self.core.naming_for(&options.settings);
+        let received = {
+            let _scope = self.core.scope().1;
+            self.carry(message, false, naming.as_ref(), options.timeout)
+        }
+        .map_err(|error| self.core.lifted(error, &options.settings))?;
+        Ok(self.core.incoming_encoded(received, sent))
     }
 
     /// Checks a request built by hand without sending it: what

@@ -506,3 +506,49 @@ async fn a_wait_for_a_connection_of_the_pool_is_traced() {
     drop(lent);
     assert_eq!((pool.in_use(), pool.idle()), (0, 1));
 }
+
+/// What the C library makes of a client a program keeps: calls take it as a
+/// pool, one after the other over its connection, and it goes back when the
+/// last is done.
+#[tokio::test]
+async fn a_client_kept_is_a_pool_of_one_that_goes_back() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server)
+        .credential(user("ana"))
+        .pool_wait(Some(Duration::from_millis(1)))
+        .pool_async(2);
+    let kept = Pool::kept(pool.get().await.unwrap());
+    assert_eq!((pool.in_use(), pool.idle()), (1, 0));
+    assert_eq!((kept.size(), kept.idle(), kept.in_use()), (1, 1, 0));
+    assert!(kept.tls_details().is_some());
+
+    // Two calls at once: the second waits as long as it takes.
+    let slow = kept.get().await.unwrap();
+    let second = tokio::spawn({
+        let kept = kept.clone();
+        async move { kept.get().await.unwrap().send(&discover()).await.unwrap() }
+    });
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    assert!(!second.is_finished());
+    drop(slow);
+    second.await.unwrap();
+    assert_eq!(last_sent(&server), [user("ana")]);
+
+    // What is changed on it is its own, and gone when it is given back.
+    kept.add_credential(user("eva"));
+    kept.set_request_hook(|_| Verdict::Refuse("kept".into()));
+    let refused = kept.get().await.unwrap().send(&discover()).await;
+    assert_eq!(refused.unwrap_err().kind(), ErrorKind::Refused);
+    kept.clear_request_hook();
+    kept.get().await.unwrap().send(&discover()).await.unwrap();
+    assert_eq!(last_sent(&server), [user("ana"), user("eva")]);
+    let last = kept.get().await.unwrap();
+    drop(kept);
+    assert_eq!((pool.in_use(), pool.idle()), (1, 0), "a call has it");
+    drop(last);
+    assert_eq!((pool.in_use(), pool.idle()), (0, 1));
+    pool.get().await.unwrap().send(&discover()).await.unwrap();
+    assert_eq!(last_sent(&server), [user("ana")]);
+    assert_eq!(server.connections.load(Ordering::SeqCst), 1);
+}
