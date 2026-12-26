@@ -169,6 +169,9 @@ kmip_status kmipkit_go_envelope_accept(kmip_envelope *envelope, const char *key,
 kmip_status kmipkit_go_envelope_accept_any_key(kmip_envelope *envelope, kmip_error **error);
 kmip_status kmipkit_go_envelope_set_segment_size(kmip_envelope *envelope, uint32_t bytes,
                                                  kmip_error **error);
+int kmipkit_go_envelope_suite_present(void);
+kmip_status kmipkit_go_envelope_set_suite(kmip_envelope *envelope, uint32_t suite,
+                                          kmip_error **error);
 kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint64_t messages,
                                                    uint64_t time_ms, kmip_error **error);
 int kmipkit_go_data_keys_present(void);

@@ -3399,6 +3399,7 @@ export interface Functions {
   kmip_envelope_key(envelope: Memory): Pointer | null;
   kmip_envelope_accept(envelope: Memory, key: Memory, error: Memory): number;
   kmip_envelope_accept_any_key(envelope: Memory, error: Memory): number;
+  kmip_envelope_set_suite(envelope: Memory, suite: number, error: Memory): number;
   kmip_envelope_set_segment_size(envelope: Memory, size: number, error: Memory): number;
   kmip_envelope_set_reuse_data_key(envelope: Memory, messages: bigint, timeMs: bigint, error: Memory): number;
   kmip_envelope_set_reuse_data_key_bytes(envelope: Memory, bytes: bigint, error: Memory): number;
@@ -3557,6 +3558,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_envelope_key: '1.4.0',
   kmip_envelope_accept: '1.1.0',
   kmip_envelope_accept_any_key: '1.1.0',
+  kmip_envelope_set_suite: '1.5.0',
   kmip_envelope_set_segment_size: '1.1.0',
   kmip_envelope_set_reuse_data_key: '1.1.0',
   kmip_envelope_set_reuse_data_key_bytes: '1.3.0',

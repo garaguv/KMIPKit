@@ -172,7 +172,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "encrypt",
         "FILE",
-        &["key-id", "out", "context"],
+        &["key-id", "out", "context", "suite"],
         "Seals a file with envelope encryption: a data key from the KMS key --key-id encrypts it locally.",
         "kmipkit encrypt report.pdf --key-id 1f0c2a --out report.pdf.sealed --context report-2026",
     ),
@@ -429,6 +429,11 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "context",
         "TEXT",
         "The context the data is bound to: the same to open it. Default: none.",
+    ),
+    (
+        "suite",
+        "1|2",
+        "The suite of the sealed file. 2 is for approved cryptography (docs/fips.md) and needs 1.5.0 or later to open. Default: 1.",
     ),
     ("to", "ID", "The KMS key to encrypt the data key for."),
     (

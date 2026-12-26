@@ -203,6 +203,17 @@ pub fn serve_certificates(certificates: &Certificates) -> Server {
     server
 }
 
+/// A server as [`serve`] makes, whose Encrypt and Decrypt are real, with the
+/// KMS key of the vectors of docs/envelope/vectors/suite-2.
+pub fn serve_envelope_vectors(certificates: &Certificates) -> Server {
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.computes = true;
+    state.holds_vector_key();
+    drop(state);
+    server
+}
+
 /// A server as [`serve`] makes, that sends eight bytes nobody asked for
 /// after each answer.
 pub fn serve_talkative(certificates: &Certificates) -> Server {

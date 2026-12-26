@@ -91,6 +91,11 @@ public:
     /// Opens data sealed with any KMS key the client may use. Off by default: whoever can write
     /// sealed data then chooses the key it is opened with.
     Envelope& accept_any_key();
+    /// The suite of what it seals: 1, the default, or 2, for a program that must use approved
+    /// cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
+    /// sealing fail. Opening reads the suite from the data, and rewrapping keeps it
+    /// (docs/envelope.md). It needs a kmipkit_c of 1.5.0 or later.
+    Envelope& suite(std::uint32_t suite);
     /// The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.
     Envelope& segment_size(std::uint32_t bytes);
     /// Seals up to `messages` messages with one data key, within `time` and up to the bytes of

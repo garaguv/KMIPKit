@@ -2913,6 +2913,10 @@ static void call_kmip_envelope_accept_any_key(void *f, const value *a, value *r)
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, kmip_error **))f)(a[0].p, a[1].p);
 }
+static void call_kmip_envelope_set_suite(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_envelope *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
+}
 static void call_kmip_envelope_set_segment_size(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_envelope *, uint32_t, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p);
@@ -4148,6 +4152,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_envelope_key", call_kmip_envelope_key, "p", 'p'},
     {"kmip_envelope_accept", call_kmip_envelope_accept, "ppp", 'u'},
     {"kmip_envelope_accept_any_key", call_kmip_envelope_accept_any_key, "pp", 'u'},
+    {"kmip_envelope_set_suite", call_kmip_envelope_set_suite, "pup", 'u'},
     {"kmip_envelope_set_segment_size", call_kmip_envelope_set_segment_size, "pup", 'u'},
     {"kmip_envelope_set_reuse_data_key", call_kmip_envelope_set_reuse_data_key, "pUUp", 'u'},
     {"kmip_envelope_set_reuse_data_key_bytes", call_kmip_envelope_set_reuse_data_key_bytes, "pUp", 'u'},

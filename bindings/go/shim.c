@@ -377,6 +377,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_envelope_accept
 #pragma weak kmip_envelope_accept_any_key
 #pragma weak kmip_envelope_set_segment_size
+#pragma weak kmip_envelope_set_suite
 #pragma weak kmip_envelope_set_reuse_data_key
 #pragma weak kmip_envelope_set_reuse_data_key_bytes
 #pragma weak kmip_envelope_set_cache_data_keys
@@ -497,6 +498,18 @@ kmip_status kmipkit_go_envelope_set_segment_size(kmip_envelope *envelope, uint32
                                                  kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_set_segment_size)(envelope, bytes, error);
+}
+
+/* The suite came with 1.5.0. */
+int kmipkit_go_envelope_suite_present(void)
+{
+    return KMIPKIT_GO_C(kmip_envelope_set_suite) != NULL;
+}
+
+kmip_status kmipkit_go_envelope_set_suite(kmip_envelope *envelope, uint32_t suite,
+                                          kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_envelope_set_suite)(envelope, suite, error);
 }
 
 kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint64_t messages,

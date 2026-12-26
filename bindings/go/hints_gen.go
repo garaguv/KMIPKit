@@ -2371,6 +2371,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_envelope_seal_file", "Envelope.SealFile"},
 	{"kmip_envelope_seal_stream", "Envelope.SealStream"},
 	{"kmip_envelope_set_segment_size", "Envelope.SetSegmentSize"},
+	{"kmip_envelope_set_suite", "Envelope.SetSuite"},
 	{"kmip_error", "Error"},
 	{"kmip_error_detail", "Error.Detail"},
 	{"kmip_error_get_values", "Error.Values"},

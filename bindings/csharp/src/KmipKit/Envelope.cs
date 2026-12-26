@@ -124,6 +124,18 @@ public sealed unsafe class Envelope : IDisposable
     /// </summary>
     public Envelope AcceptAnyKey() => Set((handle, _, error) => Native.kmip_envelope_accept_any_key(handle, error));
 
+    /// <summary>
+    /// The suite of what it seals: 1, the default, or 2, for a program that must use approved cryptography
+    /// (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes sealing fail. Opening reads the
+    /// suite from the data, and rewrapping keeps it (docs/envelope.md). It throws
+    /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.5.0.
+    /// </summary>
+    public Envelope WithSuite(uint suite)
+    {
+        Library.Require("kmip_envelope_set_suite", "kmipkit_c 1.5.0");
+        return Set((handle, _, error) => Native.kmip_envelope_set_suite(handle, suite, error));
+    }
+
     /// <summary>The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.</summary>
     public Envelope WithSegmentSize(uint bytes) =>
         Set((handle, _, error) => Native.kmip_envelope_set_segment_size(handle, bytes, error));

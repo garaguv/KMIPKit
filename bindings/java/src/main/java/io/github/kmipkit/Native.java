@@ -4894,6 +4894,25 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ENVELOPE_SET_SUITE =
+        Library.function("kmip_envelope_set_suite", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
+
+    /**
+     * The suite of what it seals: 1, the default, which every library since 1.1.0
+     * opens, or 2, which needs 1.5.0 to open. In 2 the nonces of AES-GCM are made
+     * inside OpenSSL's provider and the keys are derived with SP 800-108: for a
+     * program that must use approved services (docs/fips.md). It takes 12 bytes
+     * more for each segment. Any other number makes sealing fail. Opening reads
+     * the suite from the data, and rewrapping keeps it.
+     */
+    static int kmip_envelope_set_suite(MemorySegment envelope, int suite, MemorySegment error) {
+        try {
+            return (int) KMIP_ENVELOPE_SET_SUITE.invokeExact(envelope, suite, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ENVELOPE_SET_SEGMENT_SIZE =
         Library.function("kmip_envelope_set_segment_size", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
 
@@ -6831,6 +6850,7 @@ final class Native {
         "kmip_envelope_key",
         "kmip_envelope_accept",
         "kmip_envelope_accept_any_key",
+        "kmip_envelope_set_suite",
         "kmip_envelope_set_segment_size",
         "kmip_envelope_set_reuse_data_key",
         "kmip_envelope_set_reuse_data_key_bytes",

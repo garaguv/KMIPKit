@@ -1513,6 +1513,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_envelope_info_file", "Envelope::info_file"},
     {"kmip_envelope_open_file", "Envelope::open_file"},
     {"kmip_envelope_seal_file", "Envelope::seal_file"},
+    {"kmip_envelope_set_suite", "Envelope::suite"},
     {"kmip_get_attribute_list", "Client::get_attribute_list"},
     {"kmip_incoming_handshake", "Incoming::handshake"},
     {"kmip_key_value_location", "types::KeyValueLocation"},

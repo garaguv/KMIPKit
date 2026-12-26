@@ -129,6 +129,11 @@
 //! (`fake/authority.rs`). It is answered with `certificates <port>`: what the
 //! tests of the expiry and the renewal of certificates send to.
 //!
+//! The line `envelope` starts a new server each time, like the first, whose
+//! *Encrypt* and *Decrypt* are AES-GCM for real and that has the key
+//! `vector-kms-key` of `docs/envelope/vectors/suite-2`. It is answered with
+//! `envelope <port>`: what every language opens those vectors through.
+//!
 //! The line `references` starts a new server each time, of KMIP 3.0, that names
 //! by *Reference* what a *Locate* finds and wants it back so
 //! (`servers::serve_references`). It is answered with `references <port>`: what
@@ -338,6 +343,12 @@ fn main() {
             _ if line == "certificates" => {
                 let server = servers::serve_certificates(&certificates);
                 let answer = format!("certificates {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "envelope" => {
+                let server = servers::serve_envelope_vectors(&certificates);
+                let answer = format!("envelope {}", server.port);
                 authorities.push(server);
                 answer
             }

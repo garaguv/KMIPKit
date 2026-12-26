@@ -5601,6 +5601,19 @@ kmip_status kmip_envelope_accept(kmip_envelope *envelope, const char *key, kmip_
 kmip_status kmip_envelope_accept_any_key(kmip_envelope *envelope, kmip_error **error);
 
 /**
+ * The suite of what it seals: 1, the default, which every library since 1.1.0
+ * opens, or 2, which needs 1.5.0 to open. In 2 the nonces of AES-GCM are made
+ * inside OpenSSL's provider and the keys are derived with SP 800-108: for a
+ * program that must use approved services (docs/fips.md). It takes 12 bytes
+ * more for each segment. Any other number makes sealing fail. Opening reads
+ * the suite from the data, and rewrapping keeps it.
+ */
+kmip_status kmip_envelope_set_suite(
+    kmip_envelope *envelope,
+    uint32_t suite,
+    kmip_error **error);
+
+/**
  * The size of the segments of what it seals, from 16 bytes to 16 MiB; 64
  * KiB by default. A size out of those bounds makes sealing fail.
  */

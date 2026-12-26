@@ -356,6 +356,23 @@ impl FakeServer {
         self.objects.get_mut(id).expect("the object").state = state;
     }
 
+    /// Has the KMS key of docs/envelope/vectors/suite-2 (`kms-key` of its list).
+    pub fn holds_vector_key(&mut self) {
+        let key = KeyBlock::raw(
+            (0x80..0xa0).collect::<Vec<u8>>(),
+            CryptographicAlgorithm::Aes,
+            256,
+        );
+        let usage = Usage::ENCRYPT | Usage::DECRYPT;
+        let its = key_attributes("vectors", CryptographicAlgorithm::Aes, 256, usage);
+        self.place(
+            "vector-kms-key",
+            ManagedObject::SymmetricKey(key),
+            State::Active,
+            its,
+        );
+    }
+
     /// The attributes, the state and the bytes of the object `id`.
     pub fn look(&self, id: &str) -> Option<(Vec<Attribute>, State, Option<Vec<u8>>)> {
         let stored = self.objects.get(id)?;

@@ -366,6 +366,9 @@ Seals a file with [envelope encryption](envelope.md): the KMS key
 `--key-id ID` encrypts a data key, the data key encrypts the file here.
 `--out FILE` is written whole or not at all. `--context TEXT` binds the data
 to a text that must be given again to open it (a file name, a tenant).
+`--suite 2` (from 1.5.0 on) writes the [suite](envelope.md#the-two-suites) for programs that must use
+approved cryptography; versions before 1.5.0 do not open it. The others
+need no option: they read the suite from the file, and `rewrap` keeps it.
 
 ### `kmipkit decrypt FILE`
 

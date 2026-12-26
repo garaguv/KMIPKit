@@ -195,6 +195,14 @@ Envelope& Envelope::accept_any_key() {
     return *this;
 }
 
+Envelope& Envelope::suite(std::uint32_t suite) {
+    auto function = KMIPKIT_C(kmip_envelope_set_suite);
+    const auto lock = alone(*live(state_));
+    kmip_error* error = nullptr;
+    check(function(open_handle(state_), suite, &error), &error);
+    return *this;
+}
+
 Envelope& Envelope::segment_size(std::uint32_t bytes) {
     auto function = KMIPKIT_C(kmip_envelope_set_segment_size);
     const auto lock = alone(*live(state_));

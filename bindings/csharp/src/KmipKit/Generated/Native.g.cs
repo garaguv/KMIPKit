@@ -871,6 +871,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_envelope_accept_any_key(nint envelope, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_envelope_set_suite(nint envelope, uint suite, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_envelope_set_segment_size(nint envelope, uint size, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1396,6 +1399,7 @@ internal static unsafe partial class Native
         "kmip_envelope_key",
         "kmip_envelope_accept",
         "kmip_envelope_accept_any_key",
+        "kmip_envelope_set_suite",
         "kmip_envelope_set_segment_size",
         "kmip_envelope_set_reuse_data_key",
         "kmip_envelope_set_reuse_data_key_bytes",

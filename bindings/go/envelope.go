@@ -220,6 +220,21 @@ func (e *Envelope) AcceptAnyKey() error {
 	})
 }
 
+// SetSuite is the suite of what it seals: 1, the default, or 2, for a
+// program that must use approved cryptography (docs/fips.md). A library
+// before 1.5.0 does not open 2. Any other number makes sealing fail. Opening
+// reads the suite from the data, and rewrapping keeps it (docs/envelope.md).
+// Needs kmipkit_c 1.5.0 or later.
+func (e *Envelope) SetSuite(suite uint32) error {
+	e = original(e.self, e)
+	if C.kmipkit_go_envelope_suite_present() == 0 {
+		return olderThan("SetSuite", "1.5.0")
+	}
+	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
+		return C.kmipkit_go_envelope_set_suite(handle, C.uint32_t(suite), failure)
+	})
+}
+
 // SetSegmentSize is the size of the segments it seals, 16 bytes to 16
 // MiB; 64 KiB by default.
 func (e *Envelope) SetSegmentSize(bytes uint32) error {
@@ -253,7 +268,7 @@ func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
 	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
-		return dataKeysMissing("ReuseDataKeyBytes")
+		return olderThan("ReuseDataKeyBytes", "1.3.0")
 	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_reuse_data_key_bytes(handle, C.uint64_t(bytes), failure)
@@ -287,7 +302,7 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 func (e *Envelope) ClearDataKeys() error {
 	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
-		return dataKeysMissing("ClearDataKeys")
+		return olderThan("ClearDataKeys", "1.3.0")
 	}
 	defer e.share()()
 	if e.handle == nil {
@@ -300,10 +315,10 @@ func (e *Envelope) ClearDataKeys() error {
 	return nil
 }
 
-func dataKeysMissing(what string) error {
+func olderThan(what, version string) error {
 	return &Error{
 		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library has no " + what + ": it is older than kmipkit_c 1.3.0",
+		Message:        libraryPrefix + "the C library has no " + what + ": it is older than kmipkit_c " + version,
 		NothingWasSent: true,
 	}
 }

@@ -473,6 +473,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_envelope_set_reuse_data_key': 'Envelope.reuseDataKey',
   'kmip_envelope_set_reuse_data_key_bytes': 'Envelope.reuseDataKeyBytes',
   'kmip_envelope_set_segment_size': 'Envelope.segmentSize',
+  'kmip_envelope_set_suite': 'Envelope.suite',
   'kmip_error_values': 'ErrorValues',
   'kmip_error_values.answered_identifier': 'ErrorValues.answeredIdentifier',
   'kmip_error_values.expected_tag': 'ErrorValues.expectedTag',

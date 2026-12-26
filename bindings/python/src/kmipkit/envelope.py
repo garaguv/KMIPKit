@@ -276,6 +276,15 @@ class Envelope(Uncopied):
         opened with."""
         return self._set(lambda h, e: _lib().kmip_envelope_accept_any_key(h, byref(e)))
 
+    def suite(self, suite: int) -> Envelope:
+        """The suite of what it seals: 1, the default, or 2, for a program
+        that must use approved cryptography (docs/fips.md). A library before
+        1.5.0 does not open 2. Any other number makes sealing fail. Opening
+        reads the suite from the data, and rewrapping keeps it
+        (docs/envelope.md). Needs kmipkit_c 1.5.0 or later."""
+        _in_range("suite", suite, 2**32 - 1)
+        return self._set(lambda h, e: _lib("1.5.0").kmip_envelope_set_suite(h, suite, byref(e)))
+
     def segment_size(self, size: int) -> Envelope:
         """The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by
         default."""

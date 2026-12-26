@@ -1657,6 +1657,257 @@ mod tests {
             sealed.truncate(FIXED + vector_part().len());
         });
         fs::write(directory.join("vectors.txt"), list).unwrap();
+        fs::create_dir_all(directory.join("suite-2")).unwrap();
+        for (name, bytes) in suite_2_vectors() {
+            fs::write(directory.join("suite-2").join(name), bytes).unwrap();
+        }
+    }
+
+    /// HMAC-SHA-256.
+    fn hmac(key: &[u8], parts: &[&[u8]]) -> Vec<u8> {
+        let key = openssl::pkey::PKey::hmac(key).unwrap();
+        let mut hmac =
+            openssl::sign::Signer::new(openssl::hash::MessageDigest::sha256(), &key).unwrap();
+        hmac.sign_oneshot_to_vec(&parts.concat()).unwrap()
+    }
+
+    /// A message of suite 2 as docs/envelope/format.md says it, and not as
+    /// the code above writes it: with nonces that are given, and with any
+    /// numbers and end marks. Its header, and its segments.
+    fn by_hand(
+        salt: u8,
+        segment: u32,
+        context: &[u8],
+        cut: &[(u32, u8, &[u8])],
+    ) -> (Vec<u8>, Vec<Vec<u8>>) {
+        let data_key: Vec<u8> = (0x40..0x60).collect();
+        let kms_key: Vec<u8> = (0x80..0xa0).collect();
+        let gcm = |key: &[u8], nonce: &[u8], additional: &[u8], data: &[u8]| {
+            let mut tag = vec![0; 16];
+            let cipher = Cipher::aes_256_gcm();
+            let sealed =
+                symm::encrypt_aead(cipher, key, Some(nonce), additional, data, &mut tag).unwrap();
+            (sealed, tag)
+        };
+        let mut head = b"KKEV\x01\x02\0\0".to_vec();
+        head.extend(segment.to_be_bytes());
+        head.extend(salt..salt + 32);
+        let derive = |label: &[u8]| {
+            hmac(
+                &data_key,
+                &[&[0, 0, 0, 1], label, &[0], &head, &[0, 0, 1, 0]],
+            )
+        };
+        let payload_key = derive(b"KMIPKit envelope payload key");
+        let fixed = [&head[..], &derive(b"KMIPKit envelope key commitment")].concat();
+        let iv: Vec<u8> = (0..12).collect();
+        let (wrapped, tag) = gcm(&kms_key, &iv, &fixed[..12], &data_key);
+        let header = [
+            &fixed[..],
+            &[1, 0, 14],
+            b"vector-kms-key",
+            &[12],
+            &iv,
+            &[16],
+            &tag,
+            &[0, 32],
+            &wrapped,
+        ]
+        .concat();
+        let segments = cut.iter().enumerate().map(|(at, (number, end, data))| {
+            let nonce = [salt ^ 0xc0 ^ at as u8; 12];
+            let additional = [
+                &fixed[..],
+                &openssl::sha::sha256(context),
+                &number.to_be_bytes(),
+                &[*end],
+            ]
+            .concat();
+            let (sealed, tag) = gcm(&payload_key, &nonce, &additional, data);
+            [&nonce[..], &sealed, &tag].concat()
+        });
+        let segments = segments.collect();
+        (header, segments)
+    }
+
+    /// The files of docs/envelope/vectors/suite-2.
+    fn suite_2_vectors() -> Vec<(String, Vec<u8>)> {
+        let text = b"KMIPKit envelope test vector, segment after segment.";
+        let context = b"invoice 42";
+        let hexed = |bytes: &[u8]| match bytes.is_empty() {
+            true => "-".to_string(),
+            false => bytes.iter().map(|byte| format!("{byte:02x}")).collect(),
+        };
+        let mut list = String::from(
+            "# The test vectors of the suite 2 of docs/envelope/format.md, written by the test\n\
+             # write_vectors of crates/kmipkit/src/envelope.rs. In hexadecimal; - is empty.\n\
+             # kms-key <identifier> <AES-256 key>: the key that opens the data keys.\n\
+             # valid <file> <segment size> <data key> <salt> <context> <plaintext>\n\
+             # changed <file> <context> <what>: opening it fails (kind Integrity).\n\
+             # invalid <file> <what is wrong>: info refuses it too (kind Integrity).\n",
+        );
+        let bytes = |from: u8| (from..from + 32).collect::<Vec<u8>>();
+        list += &format!("kms-key vector-kms-key {}\n", hexed(&bytes(0x80)));
+        let mut files = Vec::new();
+        for (name, segment, size) in [
+            ("empty", 16, 0),
+            ("one-byte", 16, 1),
+            ("segment-minus-one", 16, 15),
+            ("segment", 16, 16),
+            ("segment-plus-one", 16, 17),
+            ("two-segments-minus-one", 16, 31),
+            ("two-segments", 16, 32),
+            ("two-segments-plus-one", 16, 33),
+            ("several-segments", 16, 52),
+            ("other-segment", 50, 52),
+            ("default-segment", SEGMENT_SIZE, 52),
+        ] {
+            let data = &text[..size];
+            let mut cut: Vec<(u32, u8, &[u8])> = data
+                .chunks(segment as usize)
+                .enumerate()
+                .map(|(number, chunk)| (number as u32, 0, chunk))
+                .collect();
+            if cut.is_empty() {
+                cut.push((0, 0, b""));
+            }
+            cut.last_mut().unwrap().1 = 1;
+            let (header, segments) = by_hand(0x60, segment, context, &cut);
+            files.push((
+                format!("{name}.sealed"),
+                [header, segments.concat()].concat(),
+            ));
+            list += &format!(
+                "valid {name}.sealed {segment} {} {} {} {}\n",
+                hexed(&bytes(0x40)),
+                hexed(&bytes(0x60)),
+                hexed(context),
+                hexed(data)
+            );
+        }
+        let whole: [(u32, u8, &[u8]); 4] = [
+            (0, 0, &text[..16]),
+            (1, 0, &text[16..32]),
+            (2, 0, &text[32..48]),
+            (3, 1, &text[48..]),
+        ];
+        let (header, segments) = by_hand(0x60, 16, context, &whole);
+        let mut changed = |name: &str, what: &str, header: &[u8], segments: &[Vec<u8>]| {
+            let sealed = [header, &segments.concat()].concat();
+            files.push((format!("{name}.sealed"), sealed));
+            list += &format!("changed {name}.sealed {} {what}\n", hexed(context));
+        };
+        let mut change = |name: &str, what: &str, how: &dyn Fn(&mut Vec<Vec<u8>>)| {
+            let mut segments = segments.clone();
+            how(&mut segments);
+            changed(name, what, &header, &segments);
+        };
+        change("segments-moved", "order", &|of| of.swap(0, 1));
+        change("segment-repeated", "one-twice", &|of| {
+            of.insert(1, of[1].clone());
+        });
+        change("last-repeated", "one-twice", &|of| of.push(of[3].clone()));
+        change("segment-lost", "one-less", &|of| drop(of.remove(1)));
+        change("cut-at-a-segment", "cut", &|of| drop(of.pop()));
+        change("cut-inside-a-segment", "cut", &|of| of[3].truncate(31));
+        change("nonce-changed", "nonce", &|of| of[0][0] ^= 1);
+        change("nonces-exchanged", "nonce", &|of| {
+            let (first, second) = (of[0][..12].to_vec(), of[1][..12].to_vec());
+            of[0][..12].copy_from_slice(&second);
+            of[1][..12].copy_from_slice(&first);
+        });
+        change("data-changed", "ciphertext", &|of| of[2][12] ^= 1);
+        change("tag-changed", "tag", &|of| of[1][43] ^= 1);
+        // Another message with the same data key and the same context.
+        let (_, others) = by_hand(0x20, 16, context, &whole);
+        change("segment-of-another", "other-envelope", &|of| {
+            of[1].clone_from(&others[1]);
+        });
+        // The end marks, which are not written: segments sealed with another.
+        let (mut early, mut late) = (whole, whole);
+        early[1].1 = 1;
+        late[3].1 = 0;
+        let early = by_hand(0x60, 16, context, &early).1;
+        changed("end-mark-early", "end-mark", &header, &early);
+        let late = by_hand(0x60, 16, context, &late).1;
+        changed("end-mark-missing", "end-mark", &header, &late);
+        for (name, at) in [
+            ("suite-1", 5),
+            ("salt-changed", 12),
+            ("commitment-changed", 44),
+        ] {
+            let mut header = header.clone();
+            header[at] ^= if at == 5 { 3 } else { 1 };
+            changed(name, "header", &header, &segments);
+        }
+        let mut invalid = |name: &str, what: &str, sealed: Vec<u8>| {
+            files.push((format!("{name}.sealed"), sealed));
+            list += &format!("invalid {name}.sealed {what}\n");
+        };
+        // The right tags, and a way to cut that no sealer uses.
+        let empty: [(u32, u8, &[u8]); 2] = [(0, 0, &text[..16]), (1, 1, b"")];
+        let (header, segments) = by_hand(0x60, 16, context, &empty);
+        invalid(
+            "empty-last",
+            "empty-segment",
+            [header.clone(), segments.concat()].concat(),
+        );
+        // What suite 1 writes for no data: less than a segment of suite 2.
+        invalid("short-payload", "payload", [&header[..], &[0; 16]].concat());
+        invalid("no-payload", "no-payload", header);
+        files.push(("vectors.txt".into(), list.into_bytes()));
+        files
+    }
+
+    /// The files are those of the format written by hand, and the code opens
+    /// what is right and nothing else. With the data key as given: the tests
+    /// of every language open them through a KMS.
+    #[test]
+    fn the_vectors_of_suite_2_open_or_are_refused() {
+        let directory = vectors().join("suite-2");
+        let files = suite_2_vectors();
+        for (name, bytes) in &files {
+            assert_eq!(&fs::read(directory.join(name)).unwrap(), bytes, "{name}");
+        }
+        let list = String::from_utf8(files.last().unwrap().1.clone()).unwrap();
+        let open = |sealed: &[u8], context: &[u8]| {
+            let mut reader = sealed;
+            let header = Header::read(&mut reader)?;
+            let data_key: Vec<u8> = (0x40..0x60).collect();
+            let keys = Keys::derive(&data_key, &header.fixed)?;
+            keys.check(&header.fixed)?;
+            let mut opened = Vec::new();
+            open_with(&keys, &header, &mut reader, &mut opened, context)?;
+            Ok::<_, Error>(opened)
+        };
+        let mut counts = [0; 3];
+        for line in list.lines().filter(|line| !line.starts_with('#')) {
+            let fields: Vec<&str> = line.split(' ').collect();
+            let sealed = || fs::read(directory.join(fields[1])).unwrap();
+            match fields[0] {
+                "kms-key" => {}
+                "valid" => {
+                    let (context, plaintext) = (hex(fields[5]), hex(fields[6]));
+                    assert_eq!(open(&sealed(), &context).unwrap(), plaintext, "{line}");
+                    assert!(open(&sealed(), b"another").is_err(), "{line}");
+                    let info = info(&sealed()).unwrap();
+                    assert_eq!(info.plaintext_size, plaintext.len() as u64, "{line}");
+                    counts[0] += 1;
+                }
+                "changed" => {
+                    let error = open(&sealed(), &hex(fields[2])).unwrap_err();
+                    assert_eq!(error.to_string(), changed().to_string(), "{line}");
+                    counts[1] += 1;
+                }
+                _ => {
+                    let error = info(&sealed()).unwrap_err();
+                    assert_eq!(error.kind(), crate::ErrorKind::Integrity, "{line}");
+                    assert!(open(&sealed(), b"invoice 42").is_err(), "{line}");
+                    counts[2] += 1;
+                }
+            }
+        }
+        assert_eq!(counts, [11, 16, 3]);
     }
 
     /// A data key kept to seal with that was used `used` times for `bytes`.

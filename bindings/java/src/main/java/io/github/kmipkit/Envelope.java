@@ -115,6 +115,20 @@ public final class Envelope implements AutoCloseable {
     }
 
     /**
+     * The suite of what it seals: 1, the default, or 2, for a program that
+     * must use approved cryptography (docs/fips.md). A library before 1.5.0
+     * does not open 2. Any other number makes sealing fail. Opening reads the
+     * suite from the data, and rewrapping keeps it (docs/envelope.md). Needs a
+     * kmipkit_c of 1.5.0 or later.
+     *
+     * @param suite 1 or 2
+     * @return this envelope
+     */
+    public Envelope suite(int suite) {
+        return setting((pointer, marshal, error) -> Native.kmip_envelope_set_suite(pointer, suite, error));
+    }
+
+    /**
      * The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by
      * default. Out of those bounds, sealing fails.
      *

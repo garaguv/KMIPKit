@@ -959,6 +959,7 @@ function kmip_envelope_set_cache_data_keys(kmip_envelope *, size_t, uint64_t, km
 function kmip_envelope_set_reuse_data_key(kmip_envelope *, uint64_t, uint64_t, kmip_error **) -> kmip_status
 function kmip_envelope_set_reuse_data_key_bytes(kmip_envelope *, uint64_t, kmip_error **) -> kmip_status
 function kmip_envelope_set_segment_size(kmip_envelope *, uint32_t, kmip_error **) -> kmip_status
+function kmip_envelope_set_suite(kmip_envelope *, uint32_t, kmip_error **) -> kmip_status
 opaque kmip_error
 function kmip_error_clone(const kmip_error *) -> kmip_error *
 function kmip_error_correlation_value(const kmip_error *) -> kmip_bytes

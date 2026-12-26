@@ -932,7 +932,16 @@ fn seal(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     match args.command.path {
         "encrypt" => {
             let (key, out) = (required("key-id")?, required("out")?);
-            Envelope::new(key).seal_file(client, source, out, context)?;
+            let suite = match args.value("suite") {
+                None | Some("1") => 1,
+                Some("2") => 2,
+                Some(other) => {
+                    return Err(Failure::Usage(format!("--suite {other}: it is 1 or 2")));
+                }
+            };
+            Envelope::new(key)
+                .suite(suite)
+                .seal_file(client, source, out, context)?;
             Ok(Done::ok(
                 json!({"file": source, "out": out, "key": key}),
                 format!("{source} sealed with {key} into {out}\n"),

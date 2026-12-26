@@ -665,6 +665,23 @@ fn envelope_of_files() {
     assert_eq!(inspected.json()["key"], key.as_str());
     assert_eq!(inspected.json()["plaintext_size"], 20);
 
+    // The other suite, which opens and moves without being named.
+    let second = lab.path("second.sealed");
+    let seal = |suite: &str| {
+        let words = ["encrypt", &plain, "--key-id", &key, "--out", &second];
+        lab.run(&[&words[..], &["--suite", suite]].concat())
+    };
+    let refused = seal("3");
+    assert_eq!(refused.code, 2);
+    assert!(refused.err.contains("it is 1 or 2"), "{}", refused.err);
+    assert_eq!(seal("2").code, 0);
+    assert_eq!(std::fs::read(&second).unwrap()[5], 2);
+    assert_eq!(std::fs::read(&sealed).unwrap()[5], 1);
+    let inspected = lab.bare(&["inspect", &second, "--json"], &[]);
+    assert_eq!(inspected.json()["plaintext_size"], 20);
+    let shown = lab.run(&["decrypt", &second, "--show"]);
+    assert_eq!(shown.out, "the secret plaintext", "{}", shown.err);
+
     let ran = lab.run(&["decrypt", &sealed, "--out", &opened, "--context", "c1"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(!ran.out.contains("secret plaintext"));

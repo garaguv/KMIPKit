@@ -770,3 +770,51 @@ fn a_rewrap_in_place_keeps_the_mode_and_follows_a_link() {
     assert!(fs::symlink_metadata(&nowhere).unwrap().is_symlink());
     fs::remove_dir_all(&directory).unwrap();
 }
+
+/// The vectors of suite 2, whose KMS key a server has: every language does
+/// this same test.
+#[test]
+fn the_vectors_of_suite_2_open_through_a_kms() {
+    let certificates = Certificates::new();
+    let server = servers::serve_envelope_vectors(&certificates);
+    let mut client = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .connect()
+        .unwrap();
+    let vectors = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/envelope/vectors/suite-2");
+    let hex = |text: &str| -> Vec<u8> {
+        let text = text.trim_start_matches('-');
+        (0..text.len())
+            .step_by(2)
+            .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
+            .collect()
+    };
+    let envelope = Envelope::new("vector-kms-key");
+    let mut counts = (0, 0);
+    for line in fs::read_to_string(vectors.join("vectors.txt"))
+        .unwrap()
+        .lines()
+    {
+        let words: Vec<&str> = line.split(' ').collect();
+        if matches!(words[0], "#" | "kms-key") {
+            continue;
+        }
+        let sealed = fs::read(vectors.join(words[1])).unwrap();
+        if words[0] == "valid" {
+            let opened = envelope.open(&mut client, &sealed, &hex(words[5])).unwrap();
+            assert_eq!(opened[..], hex(words[6]), "{line}");
+            counts.0 += 1;
+        } else {
+            let context = if words[0] == "changed" { words[2] } else { "-" };
+            let error = envelope
+                .open(&mut client, &sealed, &hex(context))
+                .unwrap_err();
+            assert!(is_changed(&error), "{line}: {error}");
+            counts.1 += 1;
+        }
+    }
+    assert_eq!(counts, (11, 19));
+}

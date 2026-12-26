@@ -479,6 +479,7 @@ NAMES: dict[str, str] = {
     "kmip_envelope_set_reuse_data_key": "Envelope.reuse_data_key",
     "kmip_envelope_set_reuse_data_key_bytes": "Envelope.reuse_data_key_bytes",
     "kmip_envelope_set_segment_size": "Envelope.segment_size",
+    "kmip_envelope_set_suite": "Envelope.suite",
     "kmip_error_values": "ErrorValues",
     "kmip_error_values.answered_identifier": "ErrorValues.answered_identifier",
     "kmip_error_values.expected_tag": "ErrorValues.expected_tag",
