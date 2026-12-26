@@ -751,3 +751,57 @@ fn a_kms_that_fails() {
     encrypt([9; 16]).unwrap();
     assert_eq!(code(encrypt([7; 16])), RvError::FunctionFailed);
 }
+
+/// What OpenSSL refuses to check, as its FIPS provider does, is refused when the
+/// operation begins, with a code that says it, and is not in the mechanism's sizes.
+#[test]
+fn what_openssl_refuses_is_said_when_it_begins() {
+    use common::fips;
+    use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+    use kmipkit::spec::{CryptographicUsageMask, KeyFormatType};
+    use openssl::bn::BigNum;
+    use openssl::rsa::Rsa;
+
+    let world = world();
+    let session = world.session("default");
+    let mut client = world.kms.client();
+    // Numbers of that length, of which nobody has the private key.
+    let mut public = |bits: usize| {
+        let modulus = BigNum::from_slice(&vec![0xc5; bits / 8]).unwrap();
+        let key = Rsa::from_public_components(modulus, BigNum::from_u32(65537).unwrap());
+        let der = key.unwrap().public_key_to_der().unwrap();
+        let block = KeyBlock::new(KeyFormatType::X509, der)
+            .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
+            .cryptographic_length(bits as i32);
+        let name = format!("only-public-{bits}");
+        let call = client.register(ManagedObject::PublicKey(block)).name(&name);
+        call.usage(CryptographicUsageMask::VERIFY).send().unwrap();
+        find(&session, ObjectClass::PUBLIC_KEY, &name)
+    };
+    let (small, least, usual) = (public(512), public(1024), public(2048));
+
+    let salted =
+        Mechanism::Sha256RsaPkcsPss(pss(MechanismType::SHA256, PkcsMgfType::MGF1_SHA256, 32));
+    for mechanism in [Mechanism::RsaPkcs, Mechanism::Sha256RsaPkcs, salted] {
+        let begins = |key| session.verify_init(&mechanism, key);
+        match fips::refuses("a key of RSA of 512 bits") {
+            true => assert_eq!(code(begins(small)), RvError::KeySizeRange),
+            false => begins(small).unwrap(),
+        }
+        // One that began is on until it ends; any answer ends it.
+        let _ = session.verify_final(&[0; 64]);
+
+        let info = world
+            .pkcs11
+            .get_mechanism_info(world.slot("default"), mechanism.mechanism_type());
+        let begun = begins(least);
+        let _ = session.verify_final(&[0; 128]);
+        match info.unwrap().min_key_size() {
+            1024 => begun.unwrap(),
+            2048 => assert_eq!(code(begun), RvError::KeySizeRange),
+            other => panic!("{other}"),
+        }
+        begins(usual).unwrap();
+        let _ = session.verify_final(&[0; 256]);
+    }
+}

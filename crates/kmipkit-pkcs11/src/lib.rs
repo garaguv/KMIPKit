@@ -366,7 +366,7 @@ unsafe extern "C" fn get_mechanism_info(
         let known = all.find(|known| known.kind == mechanism);
         let known = known.ok_or(CKR_MECHANISM_INVALID)?;
         let answer = CK_MECHANISM_INFO {
-            ulMinKeySize: known.least,
+            ulMinKeySize: known.least(),
             ulMaxKeySize: known.most,
             flags: known.flags,
         };
