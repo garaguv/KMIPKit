@@ -10,19 +10,21 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from kmipkit import Client, Item
+from kmipkit import Client, Id, Item
 from kmipkit.aio import AsyncPool
 from kmipkit.constants import State, Tag
 
 from . import _ffi
 from ._ffi import lib
-from ._owned import c_text, made, whole
+from ._owned import made, named, whole
 from .migration import keeping, lent
 from .rotation import Now, RotationProblem, Sender, now, problems_of, run_steps, state_of
 
 #: What is added to the name of a certificate while `renew_certificate` has a
 #: *Certify* make the new one.
 RENEWING_SUFFIX = "-renewing"
+
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 @dataclass(frozen=True)
@@ -65,8 +67,9 @@ class InventoryCertificate:
 @dataclass(frozen=True)
 class CertificateInventory:
     """The `certificates` a client sees; not `complete` if the server did not
-    give every certificate it says it has. `json` is the library's JSON of it,
-    for `Inventory.cbom` (from 1.4.0 on)."""
+    give every certificate it says it has. `json` is the library's JSON of it
+    as it was read (from 1.4.0 on); `Inventory.cbom` writes the `certificates`
+    there are now."""
 
     certificates: list[InventoryCertificate]
     complete: bool
@@ -124,10 +127,10 @@ async def _certificates(client: Sender, within: timedelta, page_size: int) -> Ce
 
 def renew_certificate(
     client: Client,
-    certificate: str,
+    certificate: str | Id,
     *,
     offset: int | None = None,
-    public_key: str | None = None,
+    public_key: str | Id | None = None,
     certificate_request: bytes | None = None,
     attributes: list[Item] | None = None,
 ) -> Renewed:
@@ -140,6 +143,8 @@ def renew_certificate(
     certificate of another key; None for the same key. `certificate_request`:
     a PKCS#10 request, DER or PEM, not together with `public_key`; if its key
     is that of the certificate it is a *Re-certify*, otherwise a *Certify*.
+    `certificate` and `public_key` may be an `Id.reference`, a *Reference* of
+    KMIP 3.0 (from 1.4.0 on).
     `attributes`: those of the request, without a *Name* and, with an `offset`,
     without an *Activation Date*; if there are none, a
     *Certify* of a `public_key` has the subject of the old certificate.
@@ -161,10 +166,10 @@ def renew_certificate(
 
 async def renew_certificate_async(
     pool: AsyncPool,
-    certificate: str,
+    certificate: str | Id,
     *,
     offset: int | None = None,
-    public_key: str | None = None,
+    public_key: str | Id | None = None,
     certificate_request: bytes | None = None,
     attributes: list[Item] | None = None,
 ) -> Renewed:
@@ -178,23 +183,27 @@ async def renew_certificate_async(
 
 async def _renew_certificate(  # noqa: PLR0917 - those of the two above
     client: Sender,
-    certificate: str,
+    certificate: str | Id,
     offset: int | None,
-    public_key: str | None,
+    public_key: str | Id | None,
     certificate_request: bytes | None,
     attributes: list[Item] | None,
 ) -> Renewed:
     _needs("kmip_agility_renewal_start")
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
+    of, kind = named(certificate, "certificate")
+    pair, pair_kind = named(public_key, "public_key")
     with keeping() as keep:
         renewal = _ffi.Renewal(
             size=sizeof(_ffi.Renewal),
-            certificate=c_text(certificate),
+            certificate=of,
             offset=after,
-            public_key=c_text(public_key),
+            public_key=pair,
             certificate_request=lent(certificate_request, keep),
             attributes=lent(wanted, keep),
+            certificate_kind=kind,
+            public_key_kind=pair_kind,
         )
         done = await run_steps(
             client,
@@ -238,11 +247,26 @@ def _certificate(value: dict[str, Any]) -> InventoryCertificate:
     )
 
 
+def certificates_json(found: CertificateInventory) -> str:
+    """The JSON the library reads, of the certificates there are now."""
+
+    def seconds(date: datetime | None) -> int | None:
+        return None if date is None else int((date - EPOCH) // timedelta(seconds=1))
+
+    def one(its: InventoryCertificate) -> dict[str, Any]:
+        dates = {"not_before": seconds(its.not_before), "not_after": seconds(its.not_after)}
+        return {**vars(its), **dates}
+
+    return json.dumps(
+        {"complete": found.complete, "certificates": [one(each) for each in found.certificates]}
+    )
+
+
 def _date(seconds: int | None) -> datetime | None:
     if seconds is None:
         return None
     try:
-        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds)
+        return EPOCH + timedelta(seconds=seconds)
     except OverflowError:
         # X.509 has a year 0, which Python does not: one such date is not an
         # error of the others.

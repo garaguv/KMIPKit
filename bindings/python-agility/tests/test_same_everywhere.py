@@ -10,11 +10,11 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from kmipkit import Client, Item, Send
+from kmipkit import Client, Id, Item, Send
 from kmipkit.constants import CryptographicAlgorithm, Operation, Tag, Version
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, Guard, Mode, Policy, SignWith
+from kmipkit_agility import AgilityError, Guard, KeySignature, Mode, Policy, SignWith
 from kmipkit_agility.store import _ms
 
 from .conftest import Server
@@ -72,6 +72,20 @@ def test_a_reference_stays_one(server: Server) -> None:
         made = guard.create_key(client, "dek", "orders").unique_identifier
         client.activate(made)
         assert guard.key(client, "orders") == made
+        # A key the program names so arrives so: the server wants no other.
+        other = guard.create_key(client, "dek", "others").unique_identifier
+
+        def refused(name: Callable[[str], str | Id]) -> str:
+            both = KeySignature(name(made), b"one"), KeySignature(name(other), b"other")
+            with pytest.raises(AgilityError) as why:
+                guard.verify_dual(client, b"contract", both)
+            assert why.value.status == agility.NOT_VERIFIED
+            return str(why.value)
+
+        assert "given as a reference" in refused(str)
+        assert "of one kind" in refused(Id.reference)
+        with pytest.raises(ValueError, match="not a NAME"):
+            refused(Id.name)
 
 
 def test_a_name_has_no_zero_character() -> None:

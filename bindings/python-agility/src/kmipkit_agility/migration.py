@@ -9,11 +9,12 @@ from ctypes import addressof, pointer, sizeof, string_at
 from dataclasses import dataclass, field
 from typing import Any
 
-from kmipkit import Item
+from kmipkit import Id, Item
+from kmipkit.constants import IdKind
 from kmipkit.operations import EncryptResponse
 
 from . import _ffi
-from ._owned import c_bytes, c_text, identifier_text, read_item, wipe
+from ._owned import c_bytes, c_text, identifier_text, named, read_item, wipe
 
 THROUGH_THE_CLIENT, ONE_IS_ENOUGH, ACCEPT_DENIED, WITHOUT_PRIVATE_KEY = 1, 2, 4, 8
 
@@ -22,10 +23,11 @@ THROUGH_THE_CLIENT, ONE_IS_ENOUGH, ACCEPT_DENIED, WITHOUT_PRIVATE_KEY = 1, 2, 4,
 class Encrypted:
     """Data a key encrypted, and all that *Decrypt* needs: what a program
     keeps, whole. `unique_identifier` is the key's, and not its name, which
-    will lead to another; `cryptographic_parameters`, those it was encrypted
+    will lead to another (an `Id.reference` if it is a *Reference* of KMIP
+    3.0, from 1.4.0 on); `cryptographic_parameters`, those it was encrypted
     with, None for the key's own."""
 
-    unique_identifier: str
+    unique_identifier: str | Id
     data: bytes = field(repr=False)
     iv_counter_nonce: bytes | None = None
     authenticated_encryption_tag: bytes | None = None
@@ -69,11 +71,12 @@ class SignWith:
 @dataclass(frozen=True)
 class KeySignature:
     """A `signature`, and what verifies it: the identifier of the
-    `public_key` of the one that signed, and the *Cryptographic Parameters* it
+    `public_key` of the one that signed (an `Id.reference` if it is a
+    *Reference* of KMIP 3.0, from 1.4.0 on), and the *Cryptographic Parameters* it
     was made with, None for the key's own. If these come with the data, trust
     them as little as the identifier: somebody else may choose a weak hash."""
 
-    public_key: str
+    public_key: str | Id
     signature: bytes
     cryptographic_parameters: Item | None = None
 
@@ -105,15 +108,17 @@ def parameters(value: Item | None, keep: list[Any]) -> _ffi.Bytes:
 
 
 def encrypted_to_c(value: Encrypted, keep: list[Any]) -> Any:
+    key, kind = named(value.unique_identifier, "unique_identifier")
     return pointer(
         _ffi.Encrypted(
             sizeof(_ffi.Encrypted),
-            c_text(value.unique_identifier),
+            key,
             lent(value.data, keep),
             lent(value.iv_counter_nonce, keep),
             lent(value.authenticated_encryption_tag, keep),
             lent(value.authenticated_encryption_additional_data, keep),
             parameters(value.cryptographic_parameters, keep),
+            kind,
         )
     )
 
@@ -126,12 +131,14 @@ def sign_with_to_c(value: SignWith, keep: list[Any]) -> Any:
 
 
 def signature_to_c(value: KeySignature, keep: list[Any]) -> Any:
+    key, kind = named(value.public_key, "public_key")
     return pointer(
         _ffi.Signature(
             sizeof(_ffi.Signature),
-            c_text(value.public_key),
+            key,
             lent(value.signature, keep),
             parameters(value.cryptographic_parameters, keep),
+            kind,
         )
     )
 
@@ -144,13 +151,21 @@ def _item(value: _ffi.Bytes) -> Item | None:
     return read_item(value.data, value.len) if value.data else None
 
 
+def _named(text: bytes, value: Any, kind: str) -> str | Id:
+    """The identifier `text` of the structure `value`, whose field `kind`, if
+    its size reaches it, says if it is a reference."""
+    name = text.decode("utf-8")
+    known = value.size > getattr(type(value), kind).offset
+    return Id.reference(name) if known and getattr(value, kind) == IdKind.REFERENCE else name
+
+
 def encrypted_of(pointer_to: Any) -> Encrypted | None:
     """A copy of what a step has, or None."""
     if not pointer_to:
         return None
     value = pointer_to.contents
     return Encrypted(
-        value.unique_identifier.decode("utf-8"),
+        _named(value.unique_identifier, value, "identifier_kind"),
         _bytes(value.data) or b"",
         _bytes(value.iv_counter_nonce),
         _bytes(value.authenticated_encryption_tag),
@@ -163,7 +178,7 @@ def signature_of(pointer_to: Any) -> KeySignature:
     """A copy of one of the signatures of a step."""
     value = pointer_to.contents
     return KeySignature(
-        value.public_key.decode("utf-8"),
+        _named(value.public_key, value, "public_key_kind"),
         _bytes(value.signature) or b"",
         _item(value.cryptographic_parameters),
     )

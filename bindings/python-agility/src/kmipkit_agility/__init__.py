@@ -17,6 +17,7 @@ from .central import (
     check_with_server,
     deprecate,
     restore,
+    status_has_trouble,
     validate,
 )
 from .checks import (
@@ -191,6 +192,7 @@ __all__ = [
     "renew_certificate",
     "renew_certificate_async",
     "restore",
+    "status_has_trouble",
     "validate",
 ]
 
