@@ -24,7 +24,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    are those the shortcuts build (NewAESKeyRequest is what
 	//    client.CreateAESKey sends). The second names no object but the ID
 	//    Placeholder: it acts on the one the first made.
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
 	create := batch.Add(kmipkit.NewAESKeyRequest(256,
@@ -58,7 +58,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
-	batch = kmipkit.NewBatch()
+	batch = kmipkit.NewBatchOnce()
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	destroy := batch.Add(kmipkit.NewDestroyRequest(key), nil)
 	getAgain := batch.Add(kmipkit.NewGetRequest(key), nil)

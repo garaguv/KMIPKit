@@ -152,7 +152,8 @@ The library already repeats what is safe to repeat
 ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)):
 an error that reaches the program is for a request it did not, or could
 not, retry. A context that ended before the call is also "nothing sent",
-but it is the context's error, not an `*Error`.
+but it is the context's error, not an `*Error`, unless
+[`Options.CancelledError`](concurrency.md#whether-it-had-been-sent) asks for one.
 
 ## What the server said
 
@@ -247,7 +248,7 @@ is the program's to keep out of logs
 | `StatusIntegrity` | 15 | `INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `StatusInvalidArgument` | 100 | `INVALID_ARGUMENT` | The program gave something that cannot be passed on: no host in the options, a field the operation requires left out, a text with a zero byte, a nil request, a response of another operation, a negative size, a product the library has no tables for, a profile the library does not have or a version not written `major.minor.patch` (`FindProfile`), a profile file that cannot be read or is refused, or that lacks the version asked for (`LoadProfile`, `LoadProfileFile`, `ValidateProfile`), an object used after `Close` (except `listener.Accept()`, which fails with `StatusListenerClosed`). | No. |
 | `StatusInternal` | 101 | `INTERNAL` | A defect of the library: it panicked, and the panic was caught at the C boundary. Only a function that returns a status gives it; a getter gives an empty value instead ([safety](safety.md#c-code-in-a-go-program)). | Not known. |
-| `StatusCancelled` | 102 | `CANCELLED` | The program cancelled what `Go`, `GoRaw` or `GoBatch` gave, with `Pending.Cancel` ([contexts](concurrency.md#what-a-context-does)). No time ran out: that is `StatusTimeout`. When a context ends the error is the context's own. From 1.4.0 on. | Perhaps; `NothingWasSent` says if nothing of it had been sent. |
+| `StatusCancelled` | 102 | `CANCELLED` | The program cancelled what `Go`, `GoRaw` or `GoBatch` gave, with `Pending.Cancel` ([contexts](concurrency.md#what-a-context-does)). No time ran out: that is `StatusTimeout`. When a context ends the error is the context's own, unless [`Options.CancelledError`](concurrency.md#whether-it-had-been-sent) says to give this one. From 1.4.0 on. | Perhaps; `NothingWasSent` says if nothing of it had been sent. |
 
 The fifteen from `StatusConfiguration` to `StatusIntegrity` are the
 library's kinds, the same in every language; what to do
@@ -295,7 +296,7 @@ hint: the connection speaks the KMIP version `Client.Version` says, agreed with 
 
 | Error | When |
 |---|---|
-| `context.Canceled`, `context.DeadlineExceeded` | The context of the call had ended before it was sent, or ended while an `AsyncPool` call waited ([what a context does](concurrency.md#what-a-context-does)). Returned as the context gives it, not wrapped; only [`Probe`](probe.md#stopping-it) wraps it. `errors.Is` finds it in both. |
+| `context.Canceled`, `context.DeadlineExceeded` | The context of the call had ended before it was sent, or ended while an `AsyncPool` call waited ([what a context does](concurrency.md#what-a-context-does)). Returned as the context gives it, not wrapped; only [`Probe`](probe.md#stopping-it) and `Options.CancelledError` wrap it. `errors.Is` finds it in all. |
 | the error of an `io.Reader` or an `io.Writer` | `SealStream` and `OpenStream` return what the stream failed with, as it is ([streams](envelope.md#streams)). |
 | `encrypted column customers.iban: ...` | An [encrypted column](field-encryption.md): it wraps the `*kmipkit.Error`, if there is one (`errors.As` finds it). There is none for a text that is not UTF-8, a column that is not base64, or a `NULL` scanned with `String`. |
 | `kmipkit: the C library does not say which OpenSSL it runs with` | `OpenSSLVersion()` with a library older than 1.1.0, or linked statically. |

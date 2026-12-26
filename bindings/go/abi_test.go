@@ -101,8 +101,8 @@ var noWrapper = map[string]string{
 	"kmip_vendor_value_count":                "called by shim.c through a reference that may be null",
 	"kmip_vendor_value_at":                   "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                       "called by shim.c through a reference that may be null",
-	"kmip_pool_request_validate":             "Pool.ValidateRequest asks a client of the pool, as in 1.3.0",
-	"kmip_pool_request_preview":              "Pool.PreviewRequest asks a client of the pool, as in 1.3.0",
+	"kmip_pool_request_validate":             "called by shim.c through a reference that may be null",
+	"kmip_pool_request_preview":              "called by shim.c through a reference that may be null",
 	"kmip_async_pool_in_use":                 "called by shim.c through a reference that may be null",
 	"kmip_async_pool_copy_tls_details":       "called by shim.c through a reference that may be null",
 	"kmip_async_pool_cancel":                 "called by shim.c through a reference that may be null",
@@ -119,6 +119,8 @@ var noWrapper = map[string]string{
 	"kmip_batch_set_any_order":               "called by shim.c through a reference that may be null",
 	"kmip_batch_set_extensions":              "called by shim.c through a reference that may be null",
 	"kmip_async_send_operation":              "called by shim.c through a reference that may be null",
+	"kmip_pool_close":                        "Pool.CloseAll closes the clients that Go lent",
+	"kmip_batch_set_own_receipts":            "a Receipt of NewBatchOnce has the number of its batch",
 	"kmip_message_length":                    "called by shim.c through a reference that may be null",
 
 	// An Item is a Go value, read from the library's tree whole: there is

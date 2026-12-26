@@ -53,7 +53,7 @@ the second reads what the first left.
 func shortenProtection(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, days uint32,
 ) (time.Duration, error) {
-	batch := kmipkit.NewBatch()
+	batch := kmipkit.NewBatchOnce()
 	adjust := batch.Add(&kmipkit.AdjustAttributeRequest{
 		UniqueIdentifier:   key,
 		AttributeReference: kmipkit.Enumeration(kmipkit.TagAttributeReference, kmipkit.TagProtectionPeriod),

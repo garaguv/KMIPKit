@@ -273,7 +273,10 @@ Material*, the algorithm and the length. `SymmetricKey`, `KeyBlock` and the
 other objects write it as the specification does, the same as the Rust
 API; their `Item` is the `*Item` the request takes, and a field left out
 that the object needs (no format, no material) gives nil, which the
-request then refuses as a required field. The other objects *Register*
+request then refuses as a required field. A `CryptographicLength` of 0 is
+left out; `CryptographicLengthIsZero` (from 1.5.0 on) sends a 0, and says that
+one that was read was there. The `QLengthIsZero` of
+`CryptographicDomainParameters` does the same. The other objects *Register*
 takes:
 
 ```go

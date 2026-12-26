@@ -327,6 +327,8 @@ type Error struct {
 	detail string
 	// closed is whether the object had been closed: ErrClosed.
 	closed bool
+	// cause is what Unwrap gives.
+	cause error
 }
 
 // ErrorValues is what an error knows as values, apart from its text
@@ -590,6 +592,11 @@ func (e *Error) Error() string {
 	}
 	return messageOf(e.Origin(), e.Kind.String())
 }
+
+// Unwrap is the error of the context that ended, for a call that
+// Options.CancelledError made fail with this one: errors.Is(err,
+// context.Canceled) is true then. Nil for any other. From 1.5.0 on.
+func (e *Error) Unwrap() error { return e.cause }
 
 // Is reports whether target is the Status of the error, or the one of
 // [ErrServer] and [ErrLibrary] that says where it comes from, or [ErrClosed]

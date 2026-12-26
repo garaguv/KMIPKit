@@ -58,7 +58,8 @@ it is honoured as far as the library can be stopped:
 | `Connect`, `NewPool`, `NewAsyncPool`, `Listen` | take no context | `Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails |
 
 The error returned for a context is the context's own (`context.Canceled`,
-`context.DeadlineExceeded`), not a `*kmipkit.Error`:
+`context.DeadlineExceeded`), not a `*kmipkit.Error`, unless
+`Options.CancelledError` [asks for one](#whether-it-had-been-sent):
 
 <!-- go-error: canceled -->
 ```text
@@ -92,11 +93,33 @@ three requests: those not sent yet are not sent, and the object may be left revo
 deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave,
 which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
 still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose
-`NothingWasSent` says whether the request had not left. `ctx.Err()` does not say
-it: with a context, take the request as sent, or use `Go` and `Cancel`. With a kmipkit_c older
+`NothingWasSent` says whether the request had not left. With a kmipkit_c older
 than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
 false. The server's own *Cancel* is for asynchronous
 operations ([batches](batches.md#asynchronous-operations)).
+
+### Whether it had been sent
+
+`ctx.Err()` does not say whether the request had left. With
+`Options.CancelledError` (from 1.5.0 on), a call of an `AsyncPool` whose context
+ends fails with a `*kmipkit.Error` of kind `StatusCancelled` that does:
+
+```go
+func createWithDeadline(ctx context.Context, pool *kmipkit.AsyncPool) error { // options.CancelledError = true
+	_, err := pool.Create(ctx, kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")))
+	var failure *kmipkit.Error
+	if errors.Is(err, context.DeadlineExceeded) && errors.As(err, &failure) && failure.NothingWasSent {
+		return nil // no key was made: ask again later
+	}
+	return err // nil, or perhaps the key exists: Locate it by its name
+}
+```
+
+`errors.Is` finds the context's error in it (`failure.Unwrap()` gives it), and
+`err == context.Canceled` does not: that is why it is asked for. The call
+returns once the library has let the request go, at once, and not when the
+server answers; if the answer arrived first, the call returns it. An
+`AsyncPoolOver` has no `Options`, and so no such error: use `Go` and `Cancel`.
 
 ## What blocks in C
 
@@ -225,11 +248,13 @@ takes the requests the others build, as a `Client` does.
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
   on a connection of the pool: each takes one, waiting as `Acquire` does,
   checks against its KMIP version without sending anything, and gives it
-  back. The pools of the other languages do it without taking one, and
-  without a server: there, before the first connection, the request is checked
-  for the newest version the options allow.
+  back. **`ValidateRequestOffline` and `PreviewRequestOffline`** (from 1.5.0
+  on; they need kmipkit_c 1.4.0) take none, and so do not wait: the request is
+  checked for the version the pool's first connection agreed on.
 - **`Pool.Close`** closes the pool. A client still lent keeps working; the
-  pool's memory goes when the last one is given back.
+  pool's memory goes when the last one is given back. **`Pool.CloseAll`** (from
+  1.5.0 on) closes the clients lent too, each after the call it is in: every
+  later call of theirs fails with `kmipkit.ErrClosed`, and nothing is sent.
 - **What is changed on a lent client** (`SetSettings`, `SetTrace`,
   `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets
   the connection as the pool's `Options` say. The pool itself, which all
