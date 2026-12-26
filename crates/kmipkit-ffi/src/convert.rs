@@ -384,7 +384,7 @@ pub(crate) mod get {
         Failure: From<<S::Rust as TryInto<T>>::Error>,
     {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| nested(c, context)).collect()
     }
 }
