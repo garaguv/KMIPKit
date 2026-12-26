@@ -26,6 +26,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A limit of 0 in the `ListenerConfig` of a central server is its default, as in the
+  options of a `Client`: it refused every message.
 - The limit of TLS handshakes from one address of a central server counts an IPv6 one by
   its network of 64 bits: a machine has all the addresses of its own, and with them could
   take every handshake.

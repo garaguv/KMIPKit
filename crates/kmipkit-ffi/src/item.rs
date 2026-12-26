@@ -288,7 +288,13 @@ pub unsafe extern "C" fn kmip_item_text_of(
             _ => return ptr::null_mut(),
         };
         // SAFETY: the caller's promise.
-        let bytes = unsafe { (kmip_bytes { data: text.cast(), len }).lent() };
+        let bytes = unsafe {
+            (kmip_bytes {
+                data: text.cast(),
+                len,
+            })
+            .lent()
+        };
         match bytes.map(std::str::from_utf8) {
             Some(Ok(text)) => new(tag, value(text.to_string())),
             _ => ptr::null_mut(),
