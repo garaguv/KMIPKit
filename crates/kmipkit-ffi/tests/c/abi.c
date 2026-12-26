@@ -2115,6 +2115,36 @@ static void test_identifier_with_a_zero_byte(void)
     kmip_buffer_free(&response);
 }
 
+/* A Result Message with a zero byte, at which C text ends, loses nothing after
+ * it: U+FFFD is in its place, alone, in a batch and in the text of the error. */
+static void test_result_message_with_a_zero_byte(void)
+{
+    static const char sent[] = "no object \0before";
+    kmip_buffer response = KMIP_BUFFER_INIT;
+    kmip_client *client = answered_with(
+        KMIP_OPERATION_LOCATE, KMIP_RESULT_STATUS_OPERATION_FAILED,
+        kmip_item_text_of(KMIP_TAG_RESULT_MESSAGE, KMIP_ITEM_TYPE_TEXT_STRING, sent, sizeof sent - 1),
+        &response);
+    kmip_locate_request locate = KMIP_LOCATE_REQUEST_INIT;
+    kmip_locate_response located = KMIP_LOCATE_RESPONSE_INIT;
+    kmip_batch *batch = kmip_batch_new(client);
+    kmip_batch_results *results = NULL;
+    OK(kmip_batch_add_locate(batch, &locate, NULL, &error));
+    OK(kmip_batch_send(batch, &results, &error));
+    for (int in_batch = 0; in_batch < 2; ++in_batch) {
+        kmip_error *error = NULL;
+        CHECK((in_batch ? kmip_batch_get_locate(results, 0, &located, &error)
+                        : kmip_locate(client, &locate, &located, &error)) == KMIP_STATUS_SERVER);
+        CHECK(strcmp(kmip_error_result_message(error), "no object \xEF\xBF\xBD" "before") == 0);
+        CHECK(strstr(kmip_error_message(error), "before") != NULL);
+        kmip_error_free(error);
+    }
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    kmip_client_free(client);
+    kmip_buffer_free(&response);
+}
+
 /* An operation left pending: what to poll with, and that status. */
 static void test_pending(void)
 {
@@ -6444,6 +6474,7 @@ int main(void)
     test_message_length();
     test_message_extensions();
     test_identifier_with_a_zero_byte();
+    test_result_message_with_a_zero_byte();
     test_pending();
     test_from_poll();
     test_listener();
