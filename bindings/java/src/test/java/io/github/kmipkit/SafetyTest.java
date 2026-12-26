@@ -200,6 +200,16 @@ class SafetyTest {
         assertEquals("the file is gone", records.get(0).getThrown().getMessage());
     }
 
+    // An empty text is the server's to refuse; a null is refused here.
+    @Test
+    void anEmptyIdentifierIsSentAsItIs() {
+        try (Client client = Client.connect(TestServer.get().options())) {
+            KmipException refused = assertThrows(KmipException.class, () -> client.destroy(Id.of("")).send());
+            assertTrue(refused.resultReason() != 0, "the server did not answer: " + refused);
+            assertThrows(NullPointerException.class, () -> client.destroy((Id) null).send());
+        }
+    }
+
     // ---- Transports and events
 
     @Test

@@ -95,7 +95,8 @@ An identifier is a text the server chose. Where KMIP allows other forms, an
 
 An identifier that is missing (`null`) is refused by the shortcuts: it is never
 taken for the placeholder, which is said with
-`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty one is refused too.
+`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of("")`) is
+sent as it is, and the server says that there is no such object.
 A form the connection's version does not have is refused before anything is
 sent. In a response, `id.text()` is the identifier, and `id.toString()`
 prints it.
