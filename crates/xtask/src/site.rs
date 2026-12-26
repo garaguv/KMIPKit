@@ -227,7 +227,7 @@ fn summary(root: &Path, pages: &[String]) -> Result<String, String> {
 
 /// `dir/target`, with `.` and `..` resolved; `None` when it leaves the root.
 /// Both are relative to the root, with `/` between components.
-fn resolve(dir: &str, target: &str) -> Option<String> {
+pub(crate) fn resolve(dir: &str, target: &str) -> Option<String> {
     let mut parts: Vec<&str> = dir.split('/').filter(|p| !p.is_empty()).collect();
     for part in target.split('/') {
         match part {
