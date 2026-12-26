@@ -36,6 +36,11 @@ final class Listening<T> {
         return listener == null ? null : (Consumer<T>) listener.get();
     }
 
+    /** What a listener threw, which may not cross into the library: said in the logs. */
+    static void failed(String message, Throwable failure) {
+        System.getLogger("io.github.kmipkit.agility").log(System.Logger.Level.ERROR, message, failure);
+    }
+
     /**
      * Puts {@code listener}, or none if it is null, in place of the one there
      * is: {@code function} of the library gives {@code owner} the {@code upcall}.

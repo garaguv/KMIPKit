@@ -951,6 +951,29 @@ def test_a_profile_is_loaded_into_the_agility_library(server: Server) -> None:
     assert refused.value.status == agility.INVALID_ARGUMENT
 
 
+def test_what_a_listener_raises_is_logged(
+    server: Server, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    def broken(told: object) -> None:
+        raise OSError("of the listener")
+
+    guard = Guard(Policy.from_yaml(POLICY), Mode.WARN)
+    guard.on_finding(broken)
+    with Client(options(server, request_hook=guard.hook)) as client:
+        client.send(aes(128))  # It goes on.
+    guard.close()
+    (tmp_path / "payments.yaml").write_text(POLICY, encoding="utf-8")
+    with Store(Source.folder(tmp_path)) as store:
+        store.on_change(broken)
+        store.guard(Mode.WARN).close()
+    said = [each.message for each in caplog.records if each.name == "kmipkit_agility"]
+    assert said == [
+        "a listener of findings failed; the request goes on",
+        "a listener of changes failed; the store goes on",
+    ]
+    assert all(each.exc_info for each in caplog.records if each.name == "kmipkit_agility")
+
+
 def test_a_listener_that_is_being_changed_is_still_refused(server: Server) -> None:
     """One thread changes the listener, and waits for it to end; the listener
     asks for a change too."""

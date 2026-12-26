@@ -4,6 +4,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <list>
 #include <memory>
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "detail/call.hpp"
+#include "kmipkit/shortcuts.hpp"
 #include "kmipkit/agility/guard.hpp"
 #include "kmipkit/agility/store.hpp"
 
@@ -101,16 +103,19 @@ public:
     /// From now on there is no listener, and none can be put.
     void close() noexcept { change(nullptr, true); }
 
-    /// Calls the listener `number` with what `event` makes. Nothing may cross into the library.
+    /// Calls the listener `number` with what `event` makes. Nothing may cross into the library:
+    /// what it throws is said in the logs, as `failed`.
     template <typename Make>
-    static void tell(void* number, Make&& event) noexcept {
+    static void tell(void* number, Make&& event, const char* failed) noexcept {
         try {
             const Call call(reinterpret_cast<std::uintptr_t>(number));
             if (call.listener != nullptr) {
                 (*call.listener)(event());
             }
+        } catch (const std::exception& failure) {
+            kmipkit::detail::log_failure(failed, failure.what());
         } catch (...) {
-            // What a listener throws is ignored, as its documentation says.
+            kmipkit::detail::log_failure(failed, "not a std::exception");
         }
     }
 

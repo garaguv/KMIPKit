@@ -57,9 +57,6 @@ inline constexpr char kCallback = 1;
 /// know its thread. Closing an asynchronous pool there could wait for itself.
 inline constexpr char kPoolCallback = 2;
 
-/// An error of the binding's own among the library's logs: `message`, and `what` was thrown.
-void log_failure(const char* message, const char* what) noexcept;
-
 /// The `kmip_trace_function` of every trace: `user` is the `TraceCallback`.
 extern "C" void kmipkit_cpp_trace(void* user, const kmip_event* ev);
 

@@ -29,7 +29,8 @@ namespace detail {
 namespace {
 
 extern "C" void kmipkit_agility_cpp_finding(void* user, const kmip_agility_finding* found) {
-    Slot<Finding>::tell(user, [&] { return finding_of(*found); });
+    Slot<Finding>::tell(
+        user, [&] { return finding_of(*found); }, "a listener of findings failed; the request goes on");
 }
 
 Verdict decide(const GuardState& state, const Item& message) {

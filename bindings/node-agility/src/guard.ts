@@ -147,21 +147,24 @@ function findingOf(at: Pointer): Finding {
 export class Listening<T> {
   readonly #kind: string;
   readonly #what: string;
+  readonly #failed: string;
   readonly #read: (at: Pointer) => T;
   readonly #last: { release?: () => void };
   // Kept by what is listened to, and by nothing else: a listener may refer to it, which must still
   // be collected.
   #now: Callback | null = null;
 
-  /** `last` is what frees the handle has of it: how to release the listener there is then. */
+  /** `failed` is what the warning says if the listener throws; `last` is what frees the handle has of it: how to release the listener there is then. */
   constructor(
     kind: string,
     what: string,
+    failed: string,
     read: (at: Pointer) => T,
     last: { release?: () => void },
   ) {
     this.#kind = kind;
     this.#what = what;
+    this.#failed = failed;
     this.#read = read;
     this.#last = last;
   }
@@ -173,7 +176,7 @@ export class Listening<T> {
     give: (listener: Pointer | null, user: Pointer | null, error: Pointer) => number,
   ): void {
     if (listener !== null) callable(listener, this.#what);
-    const what = this.#what;
+    const failed = this.#failed;
     const read = this.#read;
     const now =
       listener === null
@@ -181,7 +184,7 @@ export class Listening<T> {
         : callback(
             this.#kind,
             (at: Pointer) => {
-              tell(what, listener, read(at));
+              tell(failed, listener, read(at));
             },
             true,
           );
@@ -258,6 +261,7 @@ export class Guard extends Held {
     this.#listening = new Listening(
       'kmip_agility_finding_listener',
       'the listener of a guard',
+      'a listener of findings failed; the request goes on',
       findingOf,
       last,
     );

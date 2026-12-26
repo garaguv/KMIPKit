@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib
+import logging
 import os
 import threading
 import weakref
@@ -69,20 +69,26 @@ _numbers = count(1)
 _listeners: weakref.WeakValueDictionary[int, _Listener] = weakref.WeakValueDictionary()
 
 
-def tell(number: int | None, read: Callable[[], object]) -> None:
+_log = logging.getLogger("kmipkit_agility")
+
+
+def tell(number: int | None, read: Callable[[], object], failed: str) -> None:
     """Calls the listener of `number`, if it is still there, with what `read`
-    gives; what it raises is ignored: nothing may cross into the library."""
+    gives; what it raises is logged as `failed`, and does not cross into the
+    library."""
     listener = _listeners.get(number or 0)
     if listener is None or listener.call is None:
         return
     inside = listener.inside
-    with contextlib.suppress(Exception):
+    try:
         told = read()
         inside.depth = getattr(inside, "depth", 0) + 1
         try:
             listener.call(told)
         finally:
             inside.depth -= 1
+    except Exception as error:  # noqa: BLE001 - it is told in the logs
+        _log.error(failed, exc_info=error)
 
 
 class _Held:

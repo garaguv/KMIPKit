@@ -220,7 +220,11 @@ def _change(change: _ffi.Change) -> Change:
 
 
 def _told(number: int | None, pointer: Any) -> None:
-    tell(number, lambda: _change(pointer.contents))
+    tell(
+        number,
+        lambda: _change(pointer.contents),
+        "a listener of changes failed; the store goes on",
+    )
 
 
 #: The function every store gives the library, alive as long as the module.
@@ -349,7 +353,7 @@ class Store(Owned):
     def on_change(self, listener: Callable[[Change], None] | None) -> None:
         """Calls `listener(change)` with every change from now on, on the
         store's thread (or the one that calls `refresh`); None stops it, and
-        once that returns it is called no more. What it raises is ignored. It
+        once that returns it is called no more. What it raises is logged. It
         may use its store (a refresh tells its changes on the same thread),
         but not change any listener, its own or another's, nor close the
         store (`AgilityError` with `INVALID_ARGUMENT`)."""

@@ -43,6 +43,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- What a listener of findings or of changes panics with is logged (`log/slog`), as `a
+  listener of findings failed; the request goes on` or `a listener of changes failed;
+  the store goes on`. It was dropped.
 - A copy of a `Source` given to `NewStore` is the same object, as the documentation
   says. The original stayed open, and freed what the store had taken.
 - `RenewCertificate` with a server that writes the link between a certificate and its key on

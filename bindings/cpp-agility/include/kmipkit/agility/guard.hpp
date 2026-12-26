@@ -146,7 +146,7 @@ public:
     /// Calls `listener` with every finding from now on, on the thread that sends the request,
     /// before it is sent; an empty one stops it. Once that returns, or once the guard is closed,
     /// the old listener is called no more. It must be quick and must not block; what it throws is
-    /// ignored. It may use its guard (a request of its own is decided, and its findings told, on
+    /// logged. It may use its guard (a request of its own is decided, and its findings told, on
     /// the same thread), but not change its own listener (`Status::InvalidArgument`).
     /// Called from inside a listener, of any guard or store, this does not wait for the calls in
     /// progress on other threads.

@@ -4,7 +4,9 @@ package agility
 import "C"
 
 import (
+	"log/slog"
 	"runtime/cgo"
+	"runtime/debug"
 	"sync"
 	"unsafe"
 )
@@ -67,8 +69,7 @@ func (s *slot) drop() {
 
 //export goAgilityFinding
 func goAgilityFinding(user C.uintptr_t, found *C.kmip_agility_finding) {
-	// Nothing may cross into the library: a panic of the listener ends here.
-	defer func() { _ = recover() }()
+	defer logPanic("a listener of findings failed; the request goes on")
 	listener := cgo.Handle(user).Value().(func(Finding))
 	// A field past the size the library gave is not there: an older
 	// library's structure is smaller.
@@ -95,12 +96,22 @@ func goAgilityFinding(user C.uintptr_t, found *C.kmip_agility_finding) {
 	listener(finding)
 }
 
+// logPanic, deferred, ends the panic of a listener, which may not cross into
+// the library, and says it in the logs.
+func logPanic(message string) {
+	if failure := recover(); failure != nil {
+		// A logger that panics does not cross either.
+		defer func() { _ = recover() }()
+		slog.Error(message, "package", "kmipkit-agility", "panic", failure, "stack", string(debug.Stack()))
+	}
+}
+
 // fits is whether a field at offset, of length bytes, is within size.
 func fits(size, offset, length uintptr) bool { return offset+length <= size }
 
 //export goAgilityChange
 func goAgilityChange(user C.uintptr_t, changed *C.kmip_agility_change) {
-	defer func() { _ = recover() }()
+	defer logPanic("a listener of changes failed; the store goes on")
 	listener := cgo.Handle(user).Value().(func(Change))
 	listener(changeOf(changed))
 }
