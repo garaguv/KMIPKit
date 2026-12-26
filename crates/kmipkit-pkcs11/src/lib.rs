@@ -33,6 +33,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Once};
 
 use cryptoki_sys::*;
+use openssl::hash::MessageDigest;
 use zeroize::Zeroizing;
 
 use crate::memory::{Output, Rv, ulong};
@@ -318,9 +319,11 @@ unsafe extern "C" fn get_slot_info(slot: CK_SLOT_ID, info: *mut CK_SLOT_INFO) ->
 
 /// The serial number of a token: what tells two servers apart, and is the same
 /// with every build of the module, since addresses in PKCS#11 may have it.
-fn serial(address: &str) -> String {
-    let hashed = openssl::sha::sha256(address.as_bytes());
-    hashed[..8].iter().map(|one| format!("{one:02x}")).collect()
+fn serial(address: &str) -> Rv<String> {
+    // Not `openssl::sha::sha256`, which does not say when OpenSSL fails.
+    let hashed = openssl::hash::hash(MessageDigest::sha256(), address.as_bytes())
+        .or(Err(CKR_FUNCTION_FAILED))?;
+    Ok(hashed[..8].iter().map(|one| format!("{one:02x}")).collect())
 }
 
 /// It says what the file says, and asks the server nothing: a program looks at
@@ -338,7 +341,7 @@ unsafe extern "C" fn get_token_info(slot: CK_SLOT_ID, info: *mut CK_TOKEN_INFO) 
             label: field(&token.name),
             manufacturerID: field(MAKER),
             model: field("KMIP"),
-            serialNumber: field(&serial(&token.address)),
+            serialNumber: field(&serial(&token.address)?),
             flags,
             ulMaxSessionCount: CK_EFFECTIVELY_INFINITE,
             ulSessionCount: sessions,
@@ -809,7 +812,7 @@ mod tests {
 
     #[test]
     fn a_serial_number_is_for_ever() {
-        assert_eq!(serial("kms.example.com:5696"), "218627ac344345ed");
+        assert_eq!(serial("kms.example.com:5696").unwrap(), "218627ac344345ed");
     }
 
     #[test]

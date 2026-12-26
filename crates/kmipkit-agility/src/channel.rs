@@ -170,8 +170,9 @@ impl Handler for Channel {
             ));
         }
         let id = put.unique_identifier.to_string();
-        let fingerprint =
-            kept_fingerprint(&id, attributes).unwrap_or_else(|| value_fingerprint(&id, bytes));
+        let fingerprint = kept_fingerprint(&id, attributes)
+            .map_or_else(|| value_fingerprint(&id, bytes), Ok)
+            .map_err(|why| Refusal::new(ResultReason::GeneralFailure, why))?;
         let text = String::from_utf8(bytes.to_vec()).map_err(|_| {
             Refusal::new(
                 ResultReason::InvalidField,

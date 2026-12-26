@@ -233,7 +233,7 @@ impl Policy {
     /// ```
     pub fn from_yaml(text: &str) -> Result<Policy, PolicyError> {
         let mut policy = parse(text)?;
-        policy.version = version_of(text);
+        policy.version = version_of(text)?;
         Ok(policy)
     }
 
@@ -255,7 +255,7 @@ impl Policy {
         })?;
         let mut policy = Policy::from_yaml(signed)?;
         // The whole file, signature included: as the central server names it.
-        policy.version = version_of(text);
+        policy.version = version_of(text)?;
         Ok(policy)
     }
 
@@ -376,9 +376,10 @@ impl Policy {
 }
 
 /// The version of a policy read from `text` ([`Policy::version`]).
-fn version_of(text: &str) -> String {
-    let digest = crate::store::hex(&openssl::sha::sha256(text.as_bytes()));
-    digest[..16].to_string()
+fn version_of(text: &str) -> Result<String, PolicyError> {
+    let digest = crate::store::sha256(text.as_bytes())
+        .map_err(|why| PolicyError::Io(std::io::Error::other(why)))?;
+    Ok(crate::store::hex(&digest[..8]))
 }
 
 /// The policies of a set in force at once (decision 0037), as one: the

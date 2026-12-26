@@ -34,6 +34,7 @@ use std::path::{Path, PathBuf};
 
 use kmipkit::Version;
 use kmipkit::spec::{Enumeration as _, ObjectType, ResultStatus};
+use openssl::hash::{MessageDigest, hash};
 use serde_json::{Value as Json, json};
 
 use crate::files;
@@ -270,7 +271,7 @@ impl Ledger {
 /// path, and the name its certificate is checked against if it was given.
 /// The same server gives the same text. A query of the path may be a
 /// credential, and may say which server it is: only its digest is written.
-pub(crate) fn server_text(address: &Address) -> String {
+pub(crate) fn server_text(address: &Address) -> Result<String, String> {
     let (path, query) = match address.https_path.split_once('?') {
         Some((path, query)) => (path, Some(query)),
         None => (address.https_path.as_str(), None),
@@ -283,9 +284,13 @@ pub(crate) fn server_text(address: &Address) -> String {
         "server_name": address.tls.expected_server_name(),
     });
     if let Some(query) = query {
-        server["https_query_sha256"] = hex(&openssl::sha::sha256(query.as_bytes())).into();
+        // Not `openssl::sha::sha256`, which does not say when OpenSSL fails:
+        // two servers would pass for the same.
+        let digest = hash(MessageDigest::sha256(), query.as_bytes())
+            .map_err(|error| format!("OpenSSL cannot make a SHA-256: {error}"))?;
+        server["https_query_sha256"] = hex(&digest).into();
     }
-    server.to_string()
+    Ok(server.to_string())
 }
 
 /// A place as a ledger writes it.
@@ -800,6 +805,7 @@ mod tests {
                 https_path: path.into(),
                 tls: kmipkit::transport::tls::TlsConfig::new(),
             })
+            .unwrap()
         };
         let text = of("/kmip?access_token=hunter2");
         assert!(!text.contains("hunter2") && text.contains("\"/kmip\""));

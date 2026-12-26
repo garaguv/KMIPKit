@@ -16,6 +16,7 @@ use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::LocateResponse;
 use kmipkit::spec::{ObjectType, ResultReason, Tag};
 use kmipkit::{Client, Error};
+use openssl::hash::{MessageDigest, hash};
 
 use crate::check::Checks;
 use crate::policy::{Policy, PolicyError, combine};
@@ -158,7 +159,7 @@ impl Source {
                         ))
                     } else {
                         let file = files.pop().expect("one");
-                        let fingerprint = hex(&openssl::sha::sha256(&file.bytes));
+                        let fingerprint = hex(&sha256(&file.bytes)?);
                         if held_of(&name).contains(&fingerprint) {
                             Ok(Fetched::Held(fingerprint))
                         } else {
@@ -370,7 +371,9 @@ fn from_kmip(client: &mut Client, name: &str, held: &[String]) -> Result<Fetched
             "the object named {name:?} is over {MAX_BYTES} bytes"
         )));
     }
-    let fingerprint = kept.unwrap_or_else(|| value_fingerprint(&id.to_string(), bytes));
+    let fingerprint = kept
+        .map_or_else(|| value_fingerprint(&id.to_string(), bytes), Ok)
+        .map_err(Failed::Answer)?;
     if held.contains(&fingerprint) {
         return Ok(Fetched::Held(fingerprint));
     }
@@ -399,8 +402,16 @@ pub(crate) fn kept_fingerprint(id: &str, attributes: &[Attribute]) -> Option<Str
 
 /// The fingerprint of the object `id` from its value, when its attributes
 /// give none.
-pub(crate) fn value_fingerprint(id: &str, bytes: &[u8]) -> String {
-    format!("{id} {}", hex(&openssl::sha::sha256(bytes)))
+pub(crate) fn value_fingerprint(id: &str, bytes: &[u8]) -> Result<String, String> {
+    Ok(format!("{id} {}", hex(&sha256(bytes)?)))
+}
+
+/// What tells one text from another. Not `openssl::sha::sha256`, which does
+/// not say when OpenSSL fails: a new version would pass for the old one.
+pub(crate) fn sha256(bytes: &[u8]) -> Result<[u8; 32], String> {
+    let digest = hash(MessageDigest::sha256(), bytes)
+        .map_err(|error| format!("OpenSSL cannot make a SHA-256: {error}"))?;
+    Ok(std::array::from_fn(|at| digest[at]))
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
@@ -640,10 +651,6 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-fn sha256(text: &str) -> String {
-    hex(&openssl::sha::sha256(text.as_bytes()))
-}
-
 /// The most bytes read of a file of serials.
 const MAX_SERIALS: usize = 16 * 1024 * 1024;
 
@@ -702,13 +709,13 @@ fn invalid(message: String) -> PolicyError {
 impl Shared {
     /// What identifies the text of a version: with signatures, the part
     /// signed, so that the same policy signed again is not a new version.
-    fn content(&self, text: &str) -> String {
+    fn content(&self, text: &str) -> Result<String, String> {
         let signed = if self.trusted.is_empty() {
             None
         } else {
             crate::signature::split(text).map(|(body, _)| body)
         };
-        sha256(signed.unwrap_or(text))
+        Ok(hex(&sha256(signed.unwrap_or(text).as_bytes())?))
     }
 
     /// The policy in `text`, given as `name`, if it can be put in the set as
@@ -960,7 +967,10 @@ impl Shared {
                 None
             }
             Ok(Fetched::New(fingerprint, text)) => {
-                let content = self.content(&text);
+                let content = match self.content(&text) {
+                    Ok(content) => content,
+                    Err(why) => return self.apply(set, name, Err(why)),
+                };
                 // The same text is not a new version, if its signature is
                 // good: one stripped or forged is checked as any other.
                 if let Some(member) = set.members.iter_mut().find(|member| member.name == name)
@@ -1064,7 +1074,7 @@ impl Shared {
                 let together: Vec<_> = waiting
                     .into_iter()
                     .filter_map(|(name, fingerprint, text)| {
-                        let content = self.content(&text);
+                        let content = self.content(&text).ok()?;
                         let policy = self.version(set, &name, &text, &content).ok()?;
                         Some((policy, content, fingerprint))
                     })
@@ -1146,7 +1156,7 @@ impl Shared {
             for (name, result) in listing.policies {
                 match result.map_err(StoreError::Unavailable)? {
                     Fetched::New(fingerprint, text) => {
-                        let content = self.content(&text);
+                        let content = self.content(&text).map_err(StoreError::Unavailable)?;
                         let policy = self
                             .version(set, &name, &text, &content)
                             .map_err(StoreError::Invalid)?;
