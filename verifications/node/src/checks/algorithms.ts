@@ -2071,10 +2071,10 @@ interface JwsSigner {
 }
 
 const JWS: JwsSigner[] = [
-  { row: 'RS256', name: 'RS256', algorithm: A.RSA, bits: 2048, curve: 0 },
-  { row: 'PS256', name: 'PS256', algorithm: A.RSA, bits: 2048, curve: 0 },
-  { row: 'ES256', name: 'ES256', algorithm: A.EC, bits: 256, curve: RecommendedCurve.P_256 },
-  { row: 'EdDSA (Ed25519)', name: 'EdDSA', algorithm: A.ED25519, bits: 256, curve: 0 },
+  { row: 'JWS: RS256', name: 'RS256', algorithm: A.RSA, bits: 2048, curve: 0 },
+  { row: 'JWS: PS256', name: 'PS256', algorithm: A.RSA, bits: 2048, curve: 0 },
+  { row: 'JWS: ES256', name: 'ES256', algorithm: A.EC, bits: 256, curve: RecommendedCurve.P_256 },
+  { row: 'JWS: EdDSA (Ed25519)', name: 'EdDSA', algorithm: A.ED25519, bits: 256, curve: 0 },
 ];
 
 /** What the library itself gave, or null if it failed at `step`. */
@@ -2194,7 +2194,7 @@ async function signatures(s: Session): Promise<void> {
   for (const signer of JWS) {
     await s.check(
       Area.TOKENS,
-      `JWS: ${signer.row}`,
+      signer.row,
       'a pair the server generates',
       'Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md ' +
         'gives); verify with OpenSSL the signature as JWS writes it',
