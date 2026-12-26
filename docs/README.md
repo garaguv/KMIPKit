@@ -146,6 +146,7 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [evaluating/security.md](evaluating/security.md) | Threat model, what is parsed from the network, fuzzing, `unsafe`, what CI checks. |
 | [secrets.md](secrets.md) | What is erased from memory and when, and what is not. |
 | [fips.md](fips.md) | Running a program with OpenSSL's FIPS provider: which are validated, what each package can use, what is not an approved service. |
+| [client-profiles.md](client-profiles.md) | Which client profiles of KMIP 2.0, 2.1 and 3.0 the library meets, clause by clause, with which TLS settings and which test shows it. |
 | [evaluating/stack.md](evaluating/stack.md) | How much of the caller's stack each call uses, measured, and how. |
 | [evaluating/supply-chain.md](evaluating/supply-chain.md) | The dependency tree and why each crate; what each binding adds; building and verifying. |
 | [evaluating/licensing.md](evaluating/licensing.md) | Apache-2.0, the dependencies' licences, third-party content, cryptography. |

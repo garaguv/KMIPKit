@@ -211,6 +211,9 @@ In `crates/kmipkit-oasis-player`, with no server but the player's own:
 - **Every item of every response**, changed and then left out, one at a
   time (`compare.rs`): some 79,000 answers that are not the case's are told
   apart, and the 5,500 the rules permit pass.
+- **The library's client in the player's place**: `tests/client_profiles.rs`
+  sends the mandatory cases of each client profile with typed requests
+  ([the KMIP client profiles](client-profiles.md)).
 - **The program**: its report, its status, `--expect-fail` in both
   directions, and a run that plays nothing.
 

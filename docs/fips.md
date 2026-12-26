@@ -222,6 +222,10 @@ configures it, and **fail** with `openssl fipsinstall -pedantic`, which refuses
 what is not approved. A program cannot follow that clause and be strict
 with FIPS. TLS 1.3, or `ECDHE` with `AES-GCM` in TLS 1.2, works in both.
 
+The clause is only for who offers TLS 1.2. A client set to TLS 1.3 and its two
+suites meets the profiles without them:
+[the KMIP client profiles](client-profiles.md#the-tls-settings).
+
 ## How it is tested
 
 The job `fips` of [`ci.yml`](../.github/workflows/ci.yml) compiles OpenSSL 3.5.9

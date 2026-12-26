@@ -27,10 +27,12 @@ The scope was decided at the start
 | **A key store, a cache, a policy engine** | It keeps no state between calls except connections, and the data keys of an envelope if [the program asks](../decisions/0054-limits-of-a-reused-data-key.md). What to do with a key once fetched is the application's. Policies are in a package apart, [crypto-agility](../agility.md). |
 | **The non-KMIP interfaces of a product** | A vendor's own REST API is not KMIP. What a vendor adds *inside* KMIP is covered ([vendors.md](../vendors.md)). |
 
-No claim of conformance to a named KMIP profile is made. The library reads
+The project states which client profiles of KMIP the library meets, with
+which TLS settings and which test shows each clause:
+[the KMIP client profiles](../client-profiles.md). The library reads
 and writes every message of the 609 OASIS test cases, with the exceptions
-listed one by one in [testing.md](../testing.md#known-deviations); that is
-evidence, not a certificate.
+listed one by one in [testing.md](../testing.md#known-deviations); all
+that is evidence, not a certificate: OASIS certifies no product.
 
 ## When not to use it
 

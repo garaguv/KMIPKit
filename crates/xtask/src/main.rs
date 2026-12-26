@@ -13,6 +13,8 @@
 //!   - `docs/evaluating/supply-chain.md` states the trees, versions and
 //!     package count of `Cargo.lock`, and the lock file of
 //!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
+//!   - the tests and the OASIS cases that `docs/client-profiles.md` names
+//!     exist (`client_profiles.rs`);
 //!   - the texts of the library and of the bindings are ASCII (`ascii.rs`).
 //! - `extract-spec <docs-dir>`: copies the specification tables into `spec/`.
 //! - `operation-pages [--check]`: writes the pages of the operations but for
@@ -71,6 +73,7 @@ mod ascii;
 mod attributes;
 mod branches;
 mod changelog;
+mod client_profiles;
 mod codegen;
 mod cpp;
 mod csharp;
@@ -192,7 +195,8 @@ fn print_help() {
         "usage: cargo xtask <command>\n\n\
          commands:\n  \
          check                    run repository rules (no hand-written KMIP tags, every payload fuzzed, versions and changelogs,\n                           \
-         the same catalogue in every verification battery, the supply chain page against Cargo.lock, texts in ASCII)\n  \
+         the same catalogue in every verification battery, the supply chain page against Cargo.lock, the tests and cases the client profiles name,\n                           \
+         texts in ASCII)\n  \
          extract-spec <docs-dir>  copy the spec tables from the OASIS .docx files into spec/\n  \
          codegen [--check]        generate Rust from spec/, vendors/ and profiles/, and the schema of profile files (--check: fail if out of date)\n  \
          ffi [--check]            generate the C ABI of the operations and the C constants (--check: fail if out of date)\n  \
@@ -322,12 +326,17 @@ fn check() -> ExitCode {
     );
     rule("the links to releases", one_release::problems(&root));
     rule("the supply chain page", supply_chain::problems(&root));
+    rule(
+        "the page of the client profiles",
+        client_profiles::problems(&root),
+    );
     rule("texts that are not ASCII", ascii::problems(&root));
     if failed.is_empty() {
         println!(
             "check: ok (no hand-written KMIP tags outside generated code; every payload is fuzzed; \
              versions, changelogs and licences agree; the catalogues of the verifications agree; \
-             the supply chain page agrees with Cargo.lock; the texts of the library are ASCII)"
+             the supply chain page agrees with Cargo.lock; the tests and cases \
+             of the client profiles exist; the texts of the library are ASCII)"
         );
         ExitCode::SUCCESS
     } else {
