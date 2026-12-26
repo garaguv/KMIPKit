@@ -70,6 +70,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `BatchResults.Payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).
 - `CreateResponse.FromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/csharp/operations/poll.md](../../docs/csharp/operations/poll.md#basic-example)).
@@ -138,7 +141,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 ### Changed
 
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
-  was not sent: its task is cancelled at once, and its connection closed.
+  was not sent: the request is abandoned, and its connection closed. The inner exception of the
+  `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
+  whether the request had not left.
 
 ## [1.3.0] - 2026-12-24
 

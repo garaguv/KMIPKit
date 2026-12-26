@@ -25,6 +25,31 @@ public abstract class Receipt
 
     internal abstract object ReadOutcome(nint resultsPtr);
 
+    /// <summary>The payload of the answer as an <see cref="Item"/>, or the error there is instead.</summary>
+    internal unsafe object ReadPayload(nint resultsPtr)
+    {
+        try
+        {
+            using var arena = new MarshalArena();
+            nint outPtr = arena.AllocPointer();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(Native.kmip_batch_get_payload(resultsPtr, Number, outPtr, errPtr), errPtr);
+            nint itemPtr = *(nint*)outPtr;
+            try
+            {
+                return Item.FromNative(itemPtr);
+            }
+            finally
+            {
+                Native.kmip_item_free(itemPtr);
+            }
+        }
+        catch (KmipException failure)
+        {
+            return failure;
+        }
+    }
+
     /// <inheritdoc />
     public override string ToString() => $"Receipt[#{Number}, operation=0x{Operation:X8}]";
 }
@@ -76,29 +101,7 @@ public sealed class OperationReceipt : Receipt
     {
     }
 
-    internal override unsafe object ReadOutcome(nint resultsPtr)
-    {
-        try
-        {
-            using var arena = new MarshalArena();
-            nint outPtr = arena.AllocPointer();
-            nint errPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_batch_get_payload(resultsPtr, Number, outPtr, errPtr), errPtr);
-            nint itemPtr = *(nint*)outPtr;
-            try
-            {
-                return Item.FromNative(itemPtr);
-            }
-            finally
-            {
-                Native.kmip_item_free(itemPtr);
-            }
-        }
-        catch (KmipException failure)
-        {
-            return failure;
-        }
-    }
+    internal override object ReadOutcome(nint resultsPtr) => ReadPayload(resultsPtr);
 }
 
 /// <summary>
@@ -390,18 +393,22 @@ public sealed class Batch : IDisposable
 public sealed class BatchResults
 {
     private readonly Dictionary<Receipt, object> _outcomes;
+    /// <summary>Of the responses that could not be read.</summary>
+    private readonly Dictionary<Receipt, object> _payloads;
     private readonly byte[]? _rawTtlv;
     private readonly byte[]? _rawJson;
     private readonly byte[]? _rawXml;
 
     private BatchResults(
         Dictionary<Receipt, object> outcomes,
+        Dictionary<Receipt, object> payloads,
         int count,
         byte[]? rawTtlv,
         byte[]? rawJson,
         byte[]? rawXml)
     {
         _outcomes = outcomes;
+        _payloads = payloads;
         Count = count;
         _rawTtlv = rawTtlv;
         _rawJson = rawJson;
@@ -411,12 +418,19 @@ public sealed class BatchResults
     internal static BatchResults Read(nint resultsPtr, IReadOnlyList<Receipt> receipts)
     {
         var outcomes = new Dictionary<Receipt, object>(receipts.Count);
+        var payloads = new Dictionary<Receipt, object>();
+        bool given = Library.Has("kmip_batch_get_payload");
         foreach (var receipt in receipts)
         {
-            outcomes[receipt] = receipt.ReadOutcome(resultsPtr);
+            object outcome = outcomes[receipt] = receipt.ReadOutcome(resultsPtr);
+            if (given && outcome is KmipException && receipt is not OperationReceipt)
+            {
+                payloads[receipt] = receipt.ReadPayload(resultsPtr);
+            }
         }
         return new BatchResults(
             outcomes,
+            payloads,
             checked((int)Native.kmip_batch_results_count(resultsPtr)),
             NativeRead.Bytes(Native.kmip_batch_results_raw(resultsPtr, (uint)Encoding.Ttlv)),
             NativeRead.Bytes(Native.kmip_batch_results_raw(resultsPtr, (uint)Encoding.Json)),
@@ -432,20 +446,32 @@ public sealed class BatchResults
     /// <summary>Retrieves the response for <paramref name="receipt"/>, or throws its <see cref="KmipException"/>.</summary>
     public TResponse Get<TResponse>(Receipt<TResponse> receipt) where TResponse : Response
     {
-        return (TResponse)Outcome(receipt);
+        return (TResponse)Of(_outcomes, receipt);
     }
 
     /// <summary>
-    /// The payload of the response to an operation of a vendor, as the server sent it: a <em>Response Payload</em> item
-    /// with its fields. Throws the <see cref="KmipException"/> that request failed with, as <see cref="Get"/>.
+    /// The payload of the answer to an operation of a vendor, or of a response that <see cref="Get"/> cannot read, as
+    /// the server sent it: a <em>Response Payload</em> item with every field it has. Throws the
+    /// <see cref="KmipException"/> of a request the server refused, as <see cref="Get"/>. From 1.4.0 on.
     /// </summary>
-    /// <exception cref="ArgumentException">The receipt is of another batch.</exception>
-    public Item Payload(OperationReceipt receipt) => (Item)Outcome(receipt);
+    /// <exception cref="ArgumentException">
+    /// The receipt is of another batch, or the response was read: <see cref="Client.SendRaw"/> gives the payload of
+    /// one request alone.
+    /// </exception>
+    public Item Payload(Receipt receipt)
+    {
+        Library.Require("kmip_batch_get_payload", "kmipkit_c 1.4.0");
+        ArgumentNullException.ThrowIfNull(receipt);
+        return Of(_payloads.ContainsKey(receipt) ? _payloads : _outcomes, receipt) as Item
+            ?? throw new ArgumentException(
+                $"the response of {receipt} was read: Get gives it, and Client.SendRaw the payload of a request sent alone",
+                nameof(receipt));
+    }
 
-    private object Outcome(Receipt receipt)
+    private static object Of(Dictionary<Receipt, object> all, Receipt receipt)
     {
         ArgumentNullException.ThrowIfNull(receipt);
-        if (!_outcomes.TryGetValue(receipt, out object? outcome))
+        if (!all.TryGetValue(receipt, out object? outcome))
         {
             throw new ArgumentException($"{receipt} is not of these results", nameof(receipt));
         }

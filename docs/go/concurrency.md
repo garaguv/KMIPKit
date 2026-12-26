@@ -91,7 +91,9 @@ it changed, before you send it again
 three requests: those not sent yet are not sent, and the object may be left revoked (or
 deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave,
 which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
-still sent on `Done`, with an `Err` of kind `StatusCancelled`. With a kmipkit_c older
+still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose
+`NothingWasSent` says whether the request had not left. `ctx.Err()` does not say
+it: with a context, take the request as sent, or use `Go` and `Cancel`. With a kmipkit_c older
 than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
 false. The server's own *Cancel* is for asynchronous
 operations ([batches](batches.md#asynchronous-operations)).

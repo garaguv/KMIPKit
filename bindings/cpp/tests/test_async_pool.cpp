@@ -92,6 +92,14 @@ int main() {
                 reason([&] { (void)results.get(refused); }) ==
                 spec::ResultReason::OperationNotSupported);
             KMIP_CHECK(!results.get(query).operations.empty());
+            KMIP_CHECK(says_hello(results.payload(first)));
+            (void)error_of<InvalidArgumentError>([&] { (void)results.payload(query); });
+            KMIP_CHECK(
+                reason([&] { (void)results.payload(refused); }) ==
+                spec::ResultReason::OperationNotSupported);
+            auto another = client.batch();
+            const auto foreign = another.add_operation(echo, hello);
+            (void)error_of<InvalidArgumentError>([&] { (void)results.payload(foreign); });
 
             // What the connection says, a call says over it.
             auto careful_options = server.tls_options();

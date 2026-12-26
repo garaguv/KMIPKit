@@ -90,6 +90,9 @@ println!("private key {}", pair.private_key_unique_identifier);
 The pair may exist even after the cancel, if it was too late:
 [Cancel](cancel.md#advanced-example) shows what to do.
 
+`payload(version)` reads the answer in the version it is given, that of the
+connection. The fields of a vendor that came with it stay in the `PollResponse`.
+
 <!-- generated: reference -->
 
 ## The request

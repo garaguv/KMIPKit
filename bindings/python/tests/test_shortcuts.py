@@ -631,9 +631,10 @@ def test_what_a_shortcut_is_given_stays_as_it_was(client: Client) -> None:
     assert len(given) == 1 and len(built.attributes) == 4
     # Copied as it was given: sent as it is, not checked against KMIP 2.1.
     client.validate_request(built)
-    # Without name= or usage=, the list given is the list sent.
+    # Without name= or usage=, the list sent is a copy of the one given.
     unchanged = Batch().create(ObjectType.SYMMETRIC_KEY, attributes=given).request
-    assert isinstance(unchanged, CreateRequest) and unchanged.attributes is given
+    assert isinstance(unchanged, CreateRequest) and unchanged.attributes is not None
+    assert unchanged.attributes is not given and len(unchanged.attributes) == 1
 
 
 def test_a_shortcut_refuses_what_it_cannot_use() -> None:

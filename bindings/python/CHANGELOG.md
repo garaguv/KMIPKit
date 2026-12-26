@@ -27,6 +27,9 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- `Batch.add` and the methods of the operations take a copy of the request: what the program changes
+  in it afterwards is not sent. One object changed and added again was sent as it was last. A
+  `bytearray` is not copied, for the program to erase it.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -82,6 +85,9 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `BatchResults.payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).
 - `CreateResponse.from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/python/operations/poll.md](../../docs/python/operations/poll.md#basic-example)).

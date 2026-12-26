@@ -123,7 +123,9 @@ nothing under way stays open. **The server may
 have done it all the same**: nothing is undone there. To find
 out, *Locate* what it made by the name it was given, or read the state of what
 it changed, before you send it again
-([was anything sent](errors.md#was-anything-sent)). `retire`, `sendBatch` and
+([was anything sent](errors.md#was-anything-sent)). What is thrown is the signal's
+`reason`, the program's own, and does not say whether the request had left: take
+it as sent. `retire`, `sendBatch` and
 `detectProfile` take the signal in an object of their own, as last argument:
 `asyncPool.sendBatch(batch, { signal })`. It needs kmipkit_c 1.4.0.
 

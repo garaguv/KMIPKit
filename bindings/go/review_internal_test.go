@@ -92,3 +92,14 @@ func TestACopyOfAPendingIsTheOriginal(t *testing.T) {
 		t.Error("cancelled once it was answered")
 	}
 }
+
+// An identifier crosses as it is: an empty text is not none, there or back.
+func TestAnIdentifierGoesAndComesBack(t *testing.T) {
+	a := newArena()
+	defer a.free()
+	for _, id := range []ID{{}, TextID(""), TextID("a-key"), NameID(""), ReferenceID("r"), IndexID(1)} {
+		if back := getID(a.id(id)); back.IsZero() != id.IsZero() || back.Text != id.Text || back.Kind != id.Kind {
+			t.Errorf("%#v came back as %#v", id, back)
+		}
+	}
+}

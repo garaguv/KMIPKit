@@ -20,13 +20,16 @@ its shared library: the notes of each release say which release of
 
 ### Deprecated
 
-- No identifier (`ID{}`, `TextID("")`) in a request that a constructor makes. It is
+- No identifier (`ID{}`) in a request that a constructor makes. It is
   sent as before, with a warning in the log (`log/slog`): in a batch the server takes
   the object of the request before. The next MAJOR refuses it. Write
   `PlaceholderID(UniqueIdentifierIDPlaceholder)`.
 
 ### Fixed
 
+- `TextID("")` is an identifier that is an empty text, and is sent as it is, for the server to
+  refuse. It was no identifier: in a batch of KMIP 2.x, the ID Placeholder, so a *Destroy* of
+  it could destroy the object an earlier request made.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.
@@ -89,6 +92,9 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `BatchResults.Payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/go/batches.md)).
 - `PollResponse.Into(&response)`: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/go/operations/poll.md](../../docs/go/operations/poll.md#basic-example)).

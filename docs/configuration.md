@@ -79,6 +79,11 @@ does not say the same in all:
 | Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
 | C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
 
+`exchange_timeout`, of the connection, a batch or one call, follows the first
+two columns: Rust, Java, C# and C++ refuse zero (Rust from 1.4.0 on), and in C,
+Python, Go and Node.js it is not given. No limit is `None` in Rust and a
+negative number in the rest.
+
 In the last row a field left at 0 is one not given. To not wait for a
 connection, every language has `try_get` (`tryGet`, `TryGet`).
 
@@ -140,6 +145,9 @@ them, field by field (from 1.4.0 on).
 | `attestation_capable`, `attestation_type` | not sent | Whether the client can produce an attestation, and of which kinds. | The server asks for one. |
 | `server_correlation_value` | not sent | The text a server gave for its logs. | A request goes with an earlier answer. |
 | `time_stamp` | only in a *Put* and a *Notify* | The time of the request. | The server wants it, or its clock and the program's are to be compared. |
+
+A *Maximum Response Size* of 0 is refused before anything is sent. In C and Go,
+where a field left at 0 is one not given, it is not sent.
 
 *Maximum Response Size* is not taken from `.limits(...)`: `max_message_size`
 is what the library reads, a guard against a broken server, in the encoding

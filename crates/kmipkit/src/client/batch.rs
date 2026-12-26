@@ -303,7 +303,7 @@ impl<'c, C> Batch<'c, C> {
 
     /// How long the exchange of the batch may take, instead of the
     /// connection's: what [`Call::timeout`](super::Call::timeout) is for one
-    /// request.
+    /// request. `None` is no limit; zero is refused when it is sent.
     pub fn timeout(mut self, timeout: Option<Duration>) -> Self {
         self.timeout = Some(timeout);
         self

@@ -24,6 +24,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A time limit of zero for the exchange, of the connection, a batch or one call, is refused
+  before anything is sent, as the other times are, and as Java, C# and C++ do.
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
   was refused before.

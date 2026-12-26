@@ -116,20 +116,27 @@ Batch& Batch::any_order() {
     return *this;
 }
 
+namespace {
+
+/// The payload of the answer to the request at `index`, or its error thrown.
+Item payload_of(const void* results, std::size_t index) {
+    kmip_item* raw_item = nullptr;
+    kmip_error* err = nullptr;
+    const kmip_status st = KMIPKIT_C(kmip_batch_get_payload)(
+        static_cast<const kmip_batch_results*>(results), index, &raw_item, &err);
+    const detail::ItemPtr owned(raw_item);
+    detail::check(st, &err);
+    return detail::get_item(raw_item);
+}
+
+} // namespace
+
 Receipt<Item> Batch::add_operation(std::uint32_t operation, const std::vector<Item>& payload) {
     auto function = KMIPKIT_C(kmip_batch_add_operation);
     detail::Arena arena;
     const kmip_item* c_payload = arena.vendor_payload(payload);
     return Receipt<Item>(add_with(
-        [](const void* results, std::size_t index) -> std::any {
-            kmip_item* raw_item = nullptr;
-            kmip_error* err = nullptr;
-            const kmip_status st = KMIPKIT_C(kmip_batch_get_payload)(
-                static_cast<const kmip_batch_results*>(results), index, &raw_item, &err);
-            const detail::ItemPtr owned(raw_item);
-            detail::check(st, &err);
-            return detail::get_item(raw_item);
-        },
+        [](const void* results, std::size_t index) -> std::any { return payload_of(results, index); },
         [&](kmip_batch* batch, std::size_t* receipt, kmip_error** err) {
             return function(batch, operation, c_payload, receipt, err);
         }),
@@ -178,6 +185,10 @@ BatchResults Batch::materialize_c(
                 out.items_.emplace_back(extractors[i](c_results, i));
             } catch (...) {
                 out.items_.emplace_back(std::current_exception());
+                try {
+                    out.payloads_.emplace(i, payload_of(c_results, i));
+                } catch (const Error&) { // the server refused it, or the library is older
+                }
             }
         } else {
             out.items_.emplace_back(std::make_exception_ptr(

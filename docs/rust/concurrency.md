@@ -143,7 +143,9 @@ not sent, and the connection may stay.) A client made by the builder opens anoth
 connection for its next call; one made with `aio::Client::over`, or the
 pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an
 `aio::Pool` goes back to the pool without a connection, and opens one when
-next lent. Whether the server performed the abandoned request is not
+next lent. A future that was dropped returns nothing, so it does not say whether the
+request had left; the [trace](telemetry.md) has an `Event::Cancelled` for it.
+Whether the server performed the abandoned request is not
 known, as with any lost connection ([safety](safety.md#cancelling-an-asynchronous-call)):
 to find out, *Locate* what it made by the name it was given, or read the state of
 what it changed, before sending it again.

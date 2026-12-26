@@ -339,6 +339,7 @@ export function headerFieldsToC(given: HeaderFields, keep: Arena, what: string):
   const c = loose(keep.struct(ffi.kmip_header_fields));
   if (present(of.maximumResponseSize)) {
     const size = number(of.maximumResponseSize, 'int32_t', `${what}.maximumResponseSize`);
+    if (size <= 0) throw new RangeError(`${what}.maximumResponseSize must be above 0`);
     c.set('maximum_response_size', size);
   }
   if (present(of.attestationCapable)) {

@@ -15,13 +15,17 @@ import java.util.Map;
  */
 public final class BatchResults {
     private final Map<Receipt<?>, Object> outcomes;
+    /** The payload of each answer that could not be read, or its error; empty with a library older than 1.4.0. */
+    private final Map<Receipt<?>, Object> payloads;
     private final long count;
     private final byte[] rawTtlv;
     private final byte[] rawJson;
     private final byte[] rawXml;
 
-    private BatchResults(Map<Receipt<?>, Object> outcomes, long count, byte[] ttlv, byte[] json, byte[] xml) {
+    private BatchResults(Map<Receipt<?>, Object> outcomes, Map<Receipt<?>, Object> payloads, long count,
+            byte[] ttlv, byte[] json, byte[] xml) {
         this.outcomes = outcomes;
+        this.payloads = payloads;
         this.count = count;
         this.rawTtlv = ttlv;
         this.rawJson = json;
@@ -31,11 +35,18 @@ public final class BatchResults {
     /** Reads the C results, which the caller frees, for the receipts sent. */
     static BatchResults read(MemorySegment results, List<Receipt<?>> receipts) {
         Map<Receipt<?>, Object> outcomes = new HashMap<>();
+        Map<Receipt<?>, Object> payloads = new HashMap<>();
+        boolean given = Library.has("kmip_batch_get_payload");
         for (Receipt<?> receipt : receipts) {
-            outcomes.put(receipt, outcome(results, receipt));
+            boolean vendor = receipt.request() instanceof VendorRequest;
+            Object outcome = vendor ? payload(results, receipt) : outcome(results, receipt);
+            outcomes.put(receipt, outcome);
+            if (given && !vendor && outcome instanceof KmipException) {
+                payloads.put(receipt, payload(results, receipt));
+            }
         }
         try (Arena arena = Arena.ofConfined()) {
-            return new BatchResults(outcomes,
+            return new BatchResults(outcomes, payloads,
                 Native.kmip_batch_results_count(results),
                 Read.bytes(Native.kmip_batch_results_raw(arena, results, Encoding.TTLV.number()), 0),
                 Read.bytes(Native.kmip_batch_results_raw(arena, results, Encoding.JSON.number()), 0),
@@ -43,16 +54,20 @@ public final class BatchResults {
         }
     }
 
+    private static Object payload(MemorySegment results, Receipt<?> receipt) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment payload = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_get_payload(results, receipt.number(), payload, error), error);
+            return Item.owned(payload.get(ADDRESS, 0), "the payload");
+        } catch (KmipException failure) {
+            return failure;
+        }
+    }
+
     private static <R extends Response> Object outcome(MemorySegment results, Receipt<R> receipt) {
         Request<R> request = receipt.request();
         try (Marshal marshal = new Marshal()) {
-            if (request instanceof VendorRequest) {
-                MemorySegment payload = marshal.pointer();
-                MemorySegment error = marshal.pointer();
-                KmipException.check(
-                    Native.kmip_batch_get_payload(results, receipt.number(), payload, error), error);
-                return Item.owned(payload.get(ADDRESS, 0), "the payload");
-            }
             MemorySegment response = marshal.sized(request.responseLayout());
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_batch_get(results, receipt.number(), request.operation(), response, error);
@@ -80,7 +95,7 @@ public final class BatchResults {
      */
     @SuppressWarnings("unchecked")
     public <R extends Response> R get(Receipt<R> receipt) {
-        Object outcome = answered(receipt);
+        Object outcome = answered(outcomes, receipt);
         if (outcome instanceof Item) {
             throw new IllegalArgumentException(receipt + " is of an operation of a vendor: read it with payload");
         }
@@ -88,24 +103,31 @@ public final class BatchResults {
     }
 
     /**
-     * The payload of the response to an operation of a vendor, as the server
-     * sent it: a <em>Response Payload</em> item with its fields.
+     * The payload of the answer to an operation of a vendor, or of a response
+     * that {@link #get} cannot read, as the server sent it: a
+     * <em>Response Payload</em> item with every field it has. From 1.4.0 on.
      *
-     * @param receipt what {@link Batch#addOperation} gave
+     * @param receipt what {@link Batch#add} or {@link Batch#addOperation} gave
      * @return the payload
-     * @throws KmipException if that request failed, as {@link #get} does
-     * @throws IllegalArgumentException if the receipt is of another batch, or
-     *     of an operation of KMIP
+     * @throws KmipException if the server refused that request, as {@link #get} does
+     * @throws IllegalArgumentException if the receipt is of another batch, or the response was read:
+     *     {@link Client#sendRaw} gives the payload of one request alone
+     * @throws UnsupportedOperationException with a {@code kmipkit_c} older than 1.4.0
      */
     public Item payload(Receipt<?> receipt) {
-        if (answered(receipt) instanceof Item payload) {
+        if (!Library.has("kmip_batch_get_payload")) {
+            throw new UnsupportedOperationException(
+                "the KMIPKit library is older than kmip_batch_get_payload: use kmipkit_c 1.4.0 or later");
+        }
+        if (answered(payloads.containsKey(receipt) ? payloads : outcomes, receipt) instanceof Item payload) {
             return payload;
         }
-        throw new IllegalArgumentException(receipt + " is of an operation of KMIP: read it with get");
+        throw new IllegalArgumentException("the response of " + receipt
+            + " was read: get gives it, and Client.sendRaw the payload of a request sent alone");
     }
 
-    private Object answered(Receipt<?> receipt) {
-        Object outcome = outcomes.get(receipt);
+    private static Object answered(Map<Receipt<?>, Object> all, Receipt<?> receipt) {
+        Object outcome = all.get(receipt);
         if (outcome == null) {
             throw new IllegalArgumentException(receipt + " is not of these results");
         }

@@ -230,7 +230,8 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// <summary>
     /// Sends what <paramref name="send"/> does, and gives what <paramref name="read"/> makes of the answer, which
     /// lives only while it is read. The functions the pool may call for it are kept until it is answered. When
-    /// <paramref name="cancellationToken"/> is cancelled the task is, and the library abandons the request.
+    /// <paramref name="cancellationToken"/> is cancelled the library abandons the request, and then the task is
+    /// cancelled.
     /// </summary>
     private Task<T> Start<T>(
         Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send, CancellationToken cancellationToken)
@@ -306,7 +307,6 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         {
             CancellationTokenRegistration registration = cancellationToken.Register(() =>
             {
-                tcs.TrySetCanceled(cancellationToken);
                 lock (answering)
                 {
                     if (!answered)
@@ -320,8 +320,22 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
                 CancellationToken.None,
                 TaskContinuationOptions.ExecuteSynchronously,
                 TaskScheduler.Default);
+            return OrCanceled(tcs.Task, cancellationToken);
         }
         return tcs.Task;
+    }
+
+    /// <summary>What <paramref name="sent"/> gives; one the token cancelled is canceled, with the library's error inside.</summary>
+    private static async Task<T> OrCanceled<T>(Task<T> sent, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await sent.ConfigureAwait(false);
+        }
+        catch (KmipException failure) when (failure.Kind == ErrorKind.Cancelled)
+        {
+            throw new TaskCanceledException(failure.Message, failure, cancellationToken);
+        }
     }
 
     /// <summary>Sends a request without blocking and returns the raw decoded Response Payload <see cref="Item"/>.</summary>

@@ -66,6 +66,32 @@ public sealed class VendorOperationTest
     }
 
     [Fact]
+    public void ThePayloadOfAResponseThatCannotBeRead()
+    {
+        using var client = Client.Over(new IntegerOperation(), KmipVersion.V2_1);
+        using var batch = client.Batch();
+        var query = batch.Add(new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
+        var read = batch.Add(new DiscoverVersionsRequest());
+        BatchResults results = batch.Send();
+        Assert.Equal(ErrorKind.InvalidResponse, Assert.ThrowsAny<KmipException>(() => results.Get(query)).Kind);
+        Assert.NotEmpty(results.Payload(query).ChildrenWith(Tag.Operation));
+        Assert.True(results.Succeeded(read));
+        Assert.Throws<ArgumentException>(() => results.Payload(read));
+    }
+
+    /// <summary>An Operation in the answer of a Query is an Integer.</summary>
+    private sealed class IntegerOperation : ITransport
+    {
+        public byte[] Exchange(byte[] request)
+        {
+            byte[] reply = Kmip.Respond(new Handler(), request).Bytes;
+            byte[] operation = [0x42, 0, 0x5C, 5, 0, 0, 0, 4, 0, 0, 0, (byte)Operation.DiscoverVersions];
+            reply[reply.AsSpan().IndexOf(operation) + 3] = 2;
+            return reply;
+        }
+    }
+
+    [Fact]
     public void TheFieldsOfAVendorGoInOneRequestOfABatch()
     {
         static Item Field(int value) => Item.Integer(0x54FFFF, value);
@@ -132,7 +158,11 @@ public sealed class VendorOperationTest
             Assert.Equal("hello", results.Payload(first).Child(Tag.Comment)!.TextValue);
             Assert.False(results.Succeeded(unknown));
             Assert.Throws<KmipServerException>(() => results.Payload(unknown));
-            Assert.NotEmpty(results.Get(query).Operations!);
+            QueryResponse queried = results.Get(query);
+            Assert.NotEmpty(queried.Operations!);
+            Assert.Throws<ArgumentException>(() => results.Payload(query));
+            using var another = client.Batch();
+            Assert.Throws<ArgumentException>(() => results.Payload(another.AddOperation(VendorOperation, _hello)));
         }
 
         // What the connection says, a call says over it.

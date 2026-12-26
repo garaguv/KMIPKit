@@ -149,8 +149,8 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
 
 ### A batch sent again, a request used again
 
-Sending a batch again repeats every request it has, also those that worked: for
-more requests, make another batch. And since a request is read when the batch is
+Sending a batch again repeats every request it has, also those that worked (a
+second key, a second destruction): for more requests, make another batch. And since a request is read when the batch is
 sent, not when it is added, each `Add` needs a request of its own:
 
 ```go
@@ -174,6 +174,13 @@ func threeKeys(batch *kmipkit.Batch) {
 the answer is not valid KMIP. A request the server refuses does not: its
 error is what `results.Err(receipt)` returns for that request, the same
 `*Error` it would have been alone.
+
+**`results.Payload(receipt)`** is the payload of an answer that could not be
+read, as an `Item` with every field the server sent, and of the answer to an
+[operation of a vendor](vendors.md). For a request the server refused it returns
+its error; for a response that was read, an error of kind
+`StatusInvalidArgument`: to see the payload of that request, send it alone with
+`client.SendRaw` (from 1.4.0 on).
 
 | `results.Err(receipt)` | Meaning |
 |---|---|

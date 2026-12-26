@@ -4,6 +4,7 @@ package kmipkit_test
 // (docs/decisions/0070-the-same-failure-in-every-language.md).
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -47,7 +48,7 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 	for _, request := range []kmipkit.Request{
 		kmipkit.NewGetRequest(none), kmipkit.NewGetAttributesRequest(none), kmipkit.NewActivateRequest(none),
 		kmipkit.NewRevokeRequest(none, reason), kmipkit.NewDestroyRequest(none),
-		kmipkit.NewDestroyRequest(kmipkit.TextID("")), kmipkit.NewReKeyRequest(none),
+		kmipkit.NewReKeyRequest(none),
 		kmipkit.NewReKeyKeyPairRequest(none), kmipkit.NewCertifyRequest(none),
 		kmipkit.NewEncryptRequest(none, []byte("data")), kmipkit.NewDecryptRequest(none, []byte("data")),
 		kmipkit.NewSignRequest(none, []byte("data")), kmipkit.NewMACRequest(none, []byte("data")),
@@ -79,6 +80,69 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 	certify.CertificateRequestValue = []byte("a certificate request")
 	preview(certify)
 	warned("what is right", 0)
+}
+
+// integerOperations answers a Query with an Operation that is an Integer.
+type integerOperations struct{ loopBack }
+
+func (l *integerOperations) Exchange(request []byte) ([]byte, error) {
+	reply, err := l.loopBack.Exchange(request)
+	get := []byte{0x42, 0, 0x5c, 5, 0, 0, 0, 4, 0, 0, 0, byte(kmipkit.OperationDiscoverVersions)}
+	wrong := bytes.Clone(get)
+	wrong[3] = 2
+	return bytes.Replace(reply, get, wrong, 1), err
+}
+
+func TestThePayloadOfAResponseThatCannotBeRead(t *testing.T) {
+	client, err := kmipkit.ClientOver(&integerOperations{loopBack{handler: &kmipkit.Handler{}}}, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	batch := kmipkit.NewBatch()
+	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil)
+	read := batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
+	results, err := client.SendBatch(context.Background(), batch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, kindOf(results.Err(query)) == kmipkit.StatusInvalidResponse, fmt.Sprint("query: ", results.Err(query)))
+	payload, err := results.Payload(query)
+	expect(t, err == nil && payload.Child(kmipkit.TagOperation) != nil, fmt.Sprint("payload: ", err))
+	_, err = results.Payload(read)
+	expect(t, results.Err(read) == nil && kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint("read: ", err))
+}
+
+// An identifier that is an empty text is sent, for the server to refuse: left out,
+// the server would take the object an earlier request of the batch made.
+func TestAnEmptyIdentifierIsNotNone(t *testing.T) {
+	empty := kmipkit.TextID("")
+	expect(t, !empty.IsZero() && empty.Kind == kmipkit.IDText && empty.Text == "" && empty == kmipkit.TextID(""), "it is one")
+	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	batch := kmipkit.NewBatch()
+	batch.Add(kmipkit.NewDestroyRequest(empty), nil)
+	batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: empty}, nil)
+	batch.Add(&kmipkit.DestroyRequest{}, nil)
+	if _, err := client.SendBatch(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, transport.last)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent []bool
+	for _, item := range message.Items {
+		if item.Tag == kmipkit.TagBatchItem {
+			id := item.Child(kmipkit.TagRequestPayload).Child(kmipkit.TagUniqueIdentifier)
+			sent = append(sent, id != nil && id.Text == "")
+		}
+	}
+	expect(t, fmt.Sprint(sent) == "[true true false]", fmt.Sprint(sent))
 }
 
 // A view of a client (WithContext) is the client: the same mistakes, said alike,

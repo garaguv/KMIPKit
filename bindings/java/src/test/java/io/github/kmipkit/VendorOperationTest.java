@@ -14,6 +14,7 @@ import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.Tag;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletionException;
 import org.junit.jupiter.api.Test;
@@ -112,6 +113,32 @@ class VendorOperationTest {
     }
 
     @Test
+    void thePayloadOfAResponseThatCannotBeRead() {
+        byte[] operation = {0x42, 0, 0x5c, 5, 0, 0, 0, 4, 0, 0, 0, Operation.DISCOVER_VERSIONS};
+        // An Operation in the answer of a Query is an Integer.
+        Transport wrong = request -> {
+            byte[] reply = Kmip.respond(new Handler(), request).reply();
+            int at = 0;
+            while (!Arrays.equals(reply, at, at + operation.length, operation, 0, operation.length)) {
+                at++;
+            }
+            reply[at + 3] = 2;
+            return reply;
+        };
+        try (Client client = Client.over(wrong, KmipVersion.V2_1); Batch batch = client.batch()) {
+            Receipt<?> query = batch.add(
+                new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+            Receipt<?> read = batch.add(new DiscoverVersionsRequest());
+            BatchResults results = batch.send();
+            assertEquals(ErrorKind.INVALID_RESPONSE,
+                assertThrows(KmipException.class, () -> results.get(query)).kind());
+            assertFalse(results.payload(query).childrenWith(Tag.OPERATION).isEmpty());
+            assertTrue(results.succeeded(read));
+            assertThrows(IllegalArgumentException.class, () -> results.payload(read));
+        }
+    }
+
+    @Test
     void anOperationOfAVendor() {
         TestServer server = TestServer.get();
         HeaderFields small = new HeaderFields().maximumResponseSize(64);
@@ -141,6 +168,10 @@ class VendorOperationTest {
                 assertThrows(KmipServerException.class, () -> results.payload(unknown));
                 assertFalse(results.get(query).operations().isEmpty());
                 assertThrows(IllegalArgumentException.class, () -> results.payload(query));
+                try (Batch another = client.batch()) {
+                    Receipt<?> foreign = another.addOperation(VENDOR_OPERATION, HELLO);
+                    assertThrows(IllegalArgumentException.class, () -> results.payload(foreign));
+                }
                 assertThrows(IllegalArgumentException.class, () -> results.get(first));
             }
         }

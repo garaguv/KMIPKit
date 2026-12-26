@@ -66,6 +66,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `BatchResults.payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).
 - `CreateResponse.fromPoll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/java/operations/poll.md](../../docs/java/operations/poll.md#basic-example)).

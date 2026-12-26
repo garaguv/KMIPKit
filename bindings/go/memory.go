@@ -158,13 +158,13 @@ func (a *arena) secrets(list []Secret) C.kmip_bytes_list {
 
 func (a *arena) id(id ID) C.kmip_id {
 	if id.Kind == idMissing {
-		slog.Warn("no identifier (ID{}, TextID(\"\")) is deprecated, and the next major version refuses it: "+
+		slog.Warn("no identifier (ID{}) is deprecated, and the next major version refuses it: "+
 			"for the object of an earlier request of the batch, write PlaceholderID(UniqueIdentifierIDPlaceholder)",
 			"package", "kmipkit")
 		return C.kmip_id{}
 	}
 	out := C.kmip_id{kind: C.uint32_t(id.Kind), number: C.int32_t(id.Number)}
-	if id.Kind != IDText || id.Text != "" {
+	if id != (ID{}) {
 		out.text = a.cText(id.Text)
 	}
 	return out
@@ -324,6 +324,9 @@ func getTexts(list C.kmip_text_list) []string {
 }
 
 func getID(id C.kmip_id) ID {
+	if id.text != nil && id.kind == C.KMIP_ID_TEXT {
+		return TextID(goText(id.text))
+	}
 	return ID{Text: goText(id.text), Kind: IDKind(id.kind), Number: int32(id.number)}
 }
 
@@ -483,8 +486,17 @@ type ID struct {
 	Number int32
 }
 
-// TextID is the identifier a server returned.
-func TextID(text string) ID { return ID{Text: text} }
+// emptyText is the Number of TextID(""), which tells it from no identifier.
+const emptyText = -1
+
+// TextID is the identifier a server returned. An empty text is an identifier
+// too, which the server refuses: only the zero ID is none.
+func TextID(text string) ID {
+	if text == "" {
+		return ID{Number: emptyText}
+	}
+	return ID{Text: text}
+}
 
 // ReferenceID is a Reference (KMIP 3.0).
 func ReferenceID(text string) ID { return ID{Text: text, Kind: IDReference} }

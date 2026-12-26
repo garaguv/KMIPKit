@@ -1055,6 +1055,14 @@ async fn a_call_has_a_time_of_its_own() {
         "{:?}",
         started.elapsed()
     );
+    // One of zero is refused, and nothing is sent.
+    let error = client
+        .ping()
+        .timeout(Some(Duration::ZERO))
+        .send()
+        .await
+        .unwrap_err();
+    assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration, "{error:?}");
 }
 
 #[tokio::test]

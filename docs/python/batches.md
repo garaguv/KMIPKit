@@ -126,21 +126,21 @@ fake-31 fake-31
 2 results; 264 bytes of TTLV
 ```
 
-Sending a batch again repeats every request it has, also those that worked: for
-more requests, make another batch. And a request object is read when the batch
-is sent, not when it is added, so each `add` needs one of its own:
+Sending a batch again repeats every request it has, also those that worked (a
+second key, a second destruction): for more requests, make another batch.
+
+The batch has a copy of each request as it was when it was added, so an object
+can be changed and added again. (Before 1.4.0 the request was read when the
+batch was sent, and each `add` needed one of its own.) Only a `bytearray` is not
+copied, for the program to erase it: do not change it before the batch is sent.
 
 <!-- python-example: bindings/python/tests/guide.py#batch-loop -->
 ```python
 batch = Batch()
-# Wrong: one object, added three times. key-3 is destroyed three times, the others never.
-#
-#   request = DestroyRequest()
-#   for key in ["key-1", "key-2", "key-3"]:
-#       request.unique_identifier = key
-#       batch.add(request)
+request = DestroyRequest()
 for key in ["key-1", "key-2", "key-3"]:
-    batch.add(DestroyRequest(unique_identifier=key))  # or batch.destroy(key)
+    request.unique_identifier = key
+    batch.add(request)  # or batch.destroy(key)
 ```
 
 | | |
@@ -151,8 +151,9 @@ for key in ["key-1", "key-2", "key-3"]:
 | `batch.ephemeral(receipt)` | Ask the server to keep the *Data* output of that request instead of returning it ([below](#keeping-an-output-on-the-server-ephemeral)). |
 | `batch.extensions(receipt, [item])` | Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md)). |
 | `len(batch)` | How many requests it has. |
-| `client.send_batch(batch)`, `await async_pool.send_batch(batch)` | Send it; a request the library cannot write is an error of `send_batch`, before anything is sent. The batch can be sent again. |
+| `client.send_batch(batch)`, `await async_pool.send_batch(batch)` | Send it; a request the library cannot write is an error of `send_batch`, before anything is sent. The batch can be sent again, and then does everything again. |
 | `results.get(receipt)` | That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had. |
+| `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to an [operation of a vendor](vendors.md). Raises the error of a request the server refused; for a response that was read, a `ValueError`: to see its payload, send the request alone with `client.send_raw`. From 1.4.0 on. |
 | `results.error(receipt)` | That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too. |
 | `len(results)`, `results.raw_ttlv`, `raw_json`, `raw_xml` | How many results; the response message as it arrived. |
 

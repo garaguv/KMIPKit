@@ -312,7 +312,12 @@ def header_fields_to_c(fields: HeaderFields, keep: Keep, what: str) -> Any:
         raise TypeError(f"{what} is a HeaderFields, not {type(fields).__name__}")
     c = _ffi.kmip_header_fields()
     c.size = sizeof(_ffi.kmip_header_fields)
+    most = fields.maximum_response_size
+    if most is not None and number(most, c_int32, "HeaderFields.maximum_response_size") <= 0:
+        raise ValueError("HeaderFields.maximum_response_size must be above 0")
     for name, kind in _HEADER_FIELDS:
+        if name == "maximum_response_size" and most is None:
+            continue
         to_c_field(c, name, kind, getattr(fields, name), keep, what=f"HeaderFields.{name}")
     keep.alive.append(c)
     return pointer(c)

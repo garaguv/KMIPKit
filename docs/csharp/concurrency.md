@@ -134,10 +134,13 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
 - **`CancellationToken` behavior.** `SendAsync`, `SendRawAsync`,
   `DetectProfileAsync`, every `*Async` operation method, `Send(cancellationToken)`
   of a shortcut and of `Retire`, and `Batch.SendAsync(cancellationToken)` take
-  one. When it is cancelled the task is cancelled at once, and the request is
-  abandoned: one that was waiting for a connection is not sent; the connection
+  one. When it is cancelled the request is abandoned, and with it the task: one
+  that was waiting for a connection is not sent; the connection
   of one already sent is closed, and the next request opens another. A
-  connection with nothing under way stays open. **The server
+  connection with nothing under way stays open. The `TaskCanceledException`
+  says which it was: its `InnerException` is a `KmipException` of the kind
+  `Cancelled`, whose `NothingWasSent` is true if the request had not left
+  (from 1.4.0 on). **The server
   may have done it all the same**: nothing is undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again

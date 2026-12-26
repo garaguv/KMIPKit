@@ -679,6 +679,15 @@ fn a_call_has_a_time_of_its_own() {
         "{:?}",
         started.elapsed()
     );
+
+    // One of zero is over before anything is sent: refused, as when connecting.
+    let zero = Some(Duration::ZERO);
+    let error = client.ping().timeout(zero).send().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");
+    let mut batch = client.batch().timeout(zero);
+    batch.add(&request).unwrap();
+    let error = batch.send().unwrap_err();
+    assert!(error.to_string().contains("timeout of the call is zero"));
 }
 
 #[test]
@@ -757,6 +766,7 @@ fn a_timeout_of_zero_is_refused_when_connecting() {
     for (name, builder) in [
         ("timeout", builder().timeout(zero)),
         ("connect_timeout", builder().connect_timeout(zero)),
+        ("exchange_timeout", builder().exchange_timeout(zero)),
     ] {
         let error = builder.connect().unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");

@@ -623,6 +623,17 @@ impl Core {
     }
 }
 
+/// The time limit of one call or batch: one of zero is over before anything
+/// is sent, and is refused as it is when connecting.
+pub(crate) fn check_limit(limit: Option<Option<Duration>>) -> Result<(), Error> {
+    if limit == Some(Some(Duration::ZERO)) {
+        return Err(Error::Transport(transport::Error::Configuration(
+            "the timeout of the call is zero: for no limit, it is None".into(),
+        )));
+    }
+    Ok(())
+}
+
 /// The fields of a response's payload as the structure they came in.
 pub(crate) fn as_structure(fields: &[Ttlv]) -> Ttlv {
     Ttlv::structure(Tag::ResponsePayload, fields.to_vec())

@@ -116,6 +116,12 @@ response could not be decoded. Individual operation refusals do not fail
 | throws `KmipLibraryException` (`ErrorKind.InvalidResponse`) | The item response was invalid or named a different object than requested ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). Disable via `batch.WithIdentifierCheck(IdentifierCheck.Off)`. |
 | throws `KmipServerException` (`ErrorKind.Pending`) | The server deferred this item asynchronously ([below](#asynchronous-operations)). |
 
+**`results.Payload(receipt)`** is the payload of an answer that could not be
+read, as an item with every field the server sent, and of the answer to an
+[operation of a vendor](vendors.md). The error of a request the server refused
+is thrown; for a response that was read it is an `ArgumentException`: to see the
+payload of that request, send it alone with `client.SendRaw` (from 1.4.0 on).
+
 `results.Succeeded(receipt)` checks without throwing. Control what the server
 does after an item fails with `WithOnError`:
 

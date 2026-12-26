@@ -234,7 +234,9 @@ static void createMany(ClientOptions options, CreateRequest request) {
   have done it all the same**: nothing is undone there. To find
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
-  ([was anything sent](errors.md#was-anything-sent)). Cancel the future that the
+  ([was anything sent](errors.md#was-anything-sent)). The `CancellationException`
+  is Java's own and does not say whether the request had left: take it as sent.
+  Cancel the future that the
   pool returned: `thenApply` and its like give another, whose `cancel` does not
   reach the request, and `orTimeout` stops the waiting, not the request. With a
   `kmipkit_c` older than 1.4.0 the request goes on and its answer is dropped.

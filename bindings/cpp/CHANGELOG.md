@@ -66,6 +66,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `BatchResults::payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/cpp/batches.md)).
 - `Client::send_operation`, `AsyncPool::send_operation` and
   `Batch::add_operation`: an operation of a vendor (`0x80000000` to
   `0x8FFFFFFF`) by its number and the fields of its payload

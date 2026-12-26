@@ -2,6 +2,7 @@
 
 import { inspect } from 'node:util';
 
+import { Attributes } from './attributes.ts';
 import type { AsynchronousIndicator, BatchErrorContinuationOption } from './constants.ts';
 import { Encoding } from './constants.ts';
 import type { Call, ResponseValues, Settings } from './core.ts';
@@ -17,16 +18,17 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, errorFrom, KmipError } from './errors.ts';
+import { attempt, errorFrom, InvalidRequest, KmipError } from './errors.ts';
 import { Item } from './item.ts';
 import type { Pointer } from './native.ts';
-import { lib, readValue } from './native.ts';
+import { lib, library, readValue } from './native.ts';
 import { Operations } from './operations.ts';
 import { fields, flag, kindOf, number, present } from './values.ts';
 
 /** What a batch is sent with: the settings and the fields of a `Call`, but for its extensions,
- * which each request has, and how the server goes on after a failure. */
-export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven'> {
+ * which each request has, and its signal, which `AsyncPool.sendBatch` takes; and how the server goes
+ * on after a failure. */
+export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven' | 'signal'> {
   /** What the server does with the rest when an operation fails; 0: the server's default. */
   errorContinuation?: BatchErrorContinuationOption | undefined;
   /** Whether the server may answer later; 0: nothing is said. */
@@ -72,8 +74,8 @@ const OWN: ReadonlySet<string> = new Set([
  *     results.get(second).attributes;
  *
  * A batch is only a list of requests until it is sent, by a client or by a pool, so it can be sent
- * again. A request that the library cannot write is an error of `sendBatch`, before anything is
- * sent.
+ * again: every request of it is then performed again (a second key, a second destruction). A
+ * request that the library cannot write is an error of `sendBatch`, before anything is sent.
  */
 export class Batch extends Operations<'batch'> {
   /** What it is sent with: can be changed until it is sent. `keepUnreadAnswer` keeps the start of an
@@ -118,19 +120,32 @@ export class Batch extends Operations<'batch'> {
     this.options = withSettings(this.options, settings);
   }
 
-  /** Adds a request; returns what its result is asked for with. */
+  /** Adds a request; returns what its result is asked for with. The batch has a copy,
+   * `Receipt.request`: what is changed in the request afterwards (a field, its attributes, an item, a
+   * list) is not sent. Only a `Buffer` is not copied, for the program to erase it once the batch has
+   * been sent. */
   add<R extends Response>(request: Request<R>): Receipt<R> {
-    specificationOf(request);
-    this.#requests.push(request);
-    return new Receipt(this.#requests.length - 1, request, this);
+    const now = request as unknown as Record<string, unknown>;
+    const own = new (request.constructor as new (fields: object) => Request<R>)(
+      Object.fromEntries(specificationOf(request).fields.map(([name]) => [name, taken(now[name])])),
+    );
+    this.#requests.push(own);
+    return new Receipt(this.#requests.length - 1, own, this);
   }
 
   /** Adds a request of an operation of a vendor, 0x80000000 to 0x8FFFFFFF, with the fields of its
    * payload, as `Client.sendOperation` takes them. Its result is the payload of the response, an
-   * `Item`. It needs kmipkit_c 1.4.0. */
+   * `Item`. Another number is an `InvalidRequest`. It needs kmipkit_c 1.4.0. */
   addOperation(operation: number, payload: readonly Item[] = []): Receipt<Item> {
     const code = number(operation, 'uint32_t', 'operation');
-    const request = new VendorRequest(code, vendorPayload(payload));
+    if (code >>> 28 !== 0x8) {
+      const shown = `0x${code.toString(16).toUpperCase().padStart(8, '0')}`;
+      throw new InvalidRequest(
+        `KMIPKit: ${shown} is not an operation of a vendor, which are 0x80000000 to 0x8FFFFFFF`,
+        { nothingWasSent: true },
+      );
+    }
+    const request = new VendorRequest(code, vendorPayload(payload).map(taken));
     // Among the others, which `fillBatch` tells it from.
     this.#requests.push(request as unknown as Request<Response>);
     return new Receipt<Item>(this.#requests.length - 1, request, this);
@@ -163,9 +178,17 @@ export class Batch extends Operations<'batch'> {
     const { index } = receipt;
     this.#extensions.set(index, [
       ...this.extensionsOf(index),
-      ...vendorPayload(fields, 'extensions'),
+      ...vendorPayload(fields, 'extensions').map(taken),
     ]);
   }
+}
+
+/** A field of a request as it is now: a copy of what can change, but for the buffers, which are the
+ * program's to erase. */
+function taken<T>(value: T): T {
+  if (value instanceof Item || value instanceof Attributes) return value.clone() as T;
+  if (Array.isArray(value)) return value.map(taken) as T;
+  return value;
 }
 
 function ofThisBatch(receipt: unknown, batch: object): asserts receipt is Receipt<Response | Item> {
@@ -180,6 +203,8 @@ function ofThisBatch(receipt: unknown, batch: object): asserts receipt is Receip
 export class BatchResults {
   readonly #results: readonly (Response | Item | KmipError)[];
   readonly #batch: object;
+  /** Of the responses that could not be read, by index. */
+  readonly #payloads: ReadonlyMap<number, Item | KmipError>;
   /** The whole response message as it arrived, if it was TTLV; null if not. */
   declare readonly rawTtlv: Buffer | null;
   /** The same, if it was JSON. */
@@ -188,9 +213,15 @@ export class BatchResults {
   declare readonly rawXml: Buffer | null;
 
   /** @internal */
-  constructor(results: readonly (Response | Item | KmipError)[], raw: Raw, batch: object) {
+  constructor(
+    results: readonly (Response | Item | KmipError)[],
+    raw: Raw,
+    batch: object,
+    payloads: ReadonlyMap<number, Item | KmipError>,
+  ) {
     this.#results = results;
     this.#batch = batch;
+    this.#payloads = payloads;
     Object.defineProperties(this, {
       rawTtlv: { value: raw[0] },
       rawJson: { value: raw[1] },
@@ -210,11 +241,30 @@ export class BatchResults {
   /** The response of the request with this receipt, or the `KmipError` it failed with, thrown: as it
    * would have failed alone, or `NotPerformed` if the server did not do it because an earlier one
    * failed. A receipt of another batch, or of a request added after this was sent, is a
-   * `RangeError`, also for `error`. */
+   * `RangeError`, also for `error` and `payload`. */
   get<R extends Response | Item>(receipt: Receipt<R>): R {
     const result = this.#of(receipt);
     if (result instanceof KmipError) throw result;
     return result as R;
+  }
+
+  /** The payload of a response that `get` cannot read, as the server sent it: a *Response Payload*
+   * item with every field it has. Also what `get` gives of an operation of a vendor. The `KmipError`
+   * of a request the server refused is thrown, as `get` does. A response that was read is a
+   * `RangeError`: `Client.sendRaw` gives the payload of one request alone. It needs kmipkit_c
+   * 1.4.0. */
+  payload(receipt: Receipt<Response | Item>): Item {
+    const read = this.#of(receipt);
+    needs('1.4.0', 'BatchResults.payload');
+    const result = this.#payloads.get(receipt.index) ?? read;
+    if (result instanceof KmipError) throw result;
+    if (!(result instanceof Item)) {
+      throw new RangeError(
+        'the response of the request was read: get gives it, and Client.sendRaw the payload of a ' +
+          'request sent alone',
+      );
+    }
+    return result;
   }
 
   /** The error of the request with this receipt, or null if it worked. */
@@ -310,7 +360,7 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
   });
 }
 
-/** The answer to an operation of a vendor. */
+/** The payload of an answer, as an item. */
 function readPayload(results: Pointer, receipt: number, keep: Keep): Item | KmipError {
   const payload = keep.cell('p');
   try {
@@ -334,7 +384,8 @@ export function readBatch(results: Pointer, { batch, sent }: Given): BatchResult
   const raw: Raw = [message(Encoding.TTLV), message(Encoding.JSON), message(Encoding.XML)];
   const count = lib().kmip_batch_results_count(results);
   if (count !== sent.length) throw new Error(`${count} results of ${sent.length} requests`);
-  const found = sent.map(({ receipt, operation, response }) =>
+  const payloads = new Map<number, Item | KmipError>();
+  const found = sent.map(({ receipt, operation, response }, index) =>
     keepingNow((keep) => {
       if (response === null) return readPayload(results, receipt, keep);
       const { SPECIFICATION } = response as unknown as typeof Response;
@@ -343,13 +394,15 @@ export function readBatch(results: Pointer, { batch, sent }: Given): BatchResult
       const status = lib().kmip_batch_get(results, receipt, operation, c.address, error.address);
       const failed = error.get('value');
       try {
-        return status === 0 ? takeResponse(response, c, raw) : errorFrom(status, failed);
+        if (status === 0) return takeResponse(response, c, raw);
+        if (library().has('1.4.0')) payloads.set(index, readPayload(results, receipt, keep));
+        return errorFrom(status, failed);
       } finally {
         if (failed !== null) lib().kmip_error_free(failed);
       }
     }),
   );
-  return new BatchResults(found, raw, batch);
+  return new BatchResults(found, raw, batch, payloads);
 }
 
 /** `given` if it is a batch, or an error. */
