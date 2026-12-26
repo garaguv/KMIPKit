@@ -1129,6 +1129,14 @@ async fn example(guard: &Guard, pool: &Pool) -> Result<(), Error> {
 }
 ```
 
+**A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it
+was, as any of Rust: nothing says whether the server had made the key, nor its
+identifier. In the other languages a task that is cancelled waits for the
+request under way and tells it. For the same here, do the task in one of its
+own, `tokio::spawn`, and give the limit of time to the wait for its
+`JoinHandle`, by reference: the task goes on to its end, and its handle still
+has the answer. The timeouts of the client limit each request.
+
 ## Policies kept outside the program: the store
 
 A `Store` reads policies from a `Source`, keeps them up to date and puts
