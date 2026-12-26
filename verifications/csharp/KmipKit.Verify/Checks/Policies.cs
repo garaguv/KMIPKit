@@ -722,7 +722,10 @@ public static class Policies
 
     private static void CertificateEndsSoon(Session s)
     {
-        string id = Kit.Register(s, Objects.CertificateObject(Local.Certificate(Local.Rsa(), s.Name())), null);
+        string id = Kit.TextOf(s.Go("Register", new RegisterRequest().WithObjectType(ObjectType.Certificate)
+            .WithAttributes(new KmipAttributes())
+            .WithObject(Objects.CertificateObject(Local.Certificate(Local.Rsa(), s.Name())))).UniqueIdentifier)!;
+        s.Track(id);
         CertificateInventory list = Step(s, "the certificates", c => Certificates.List(c, TimeSpan.FromDays(60)));
         Session.Ensure(list.Complete, "the list is not complete");
         InventoryCertificate one = list.Certificates.FirstOrDefault(found => found.UniqueIdentifier == id)
