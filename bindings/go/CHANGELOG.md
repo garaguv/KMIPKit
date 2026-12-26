@@ -18,6 +18,22 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Added
+
+- `NewBatchOnce`: a batch that has a copy of its requests from the moment they are added, is sent
+  once, and whose receipts no other batch takes. The guide and the examples use it. `NewBatch` stays
+  as it was.
+- `Pool.CloseAll` closes a pool and the clients it lent, each after the call it is in. `Pool.Close`
+  leaves them working, as before.
+- `Pool.ValidateRequestOffline` and `Pool.PreviewRequestOffline` check a request and show it without
+  a connection of the pool. They need `kmipkit_c` 1.4.0.
+- `Options.CancelledError` makes a call of an `AsyncPool` whose context ends fail with an `*Error` of
+  kind `StatusCancelled`, whose `NothingWasSent` says whether the request had been sent.
+  `errors.Is` finds the error of the context in it, through the new `Error.Unwrap`. It needs
+  `kmipkit_c` 1.4.0.
+- `CryptographicLengthIsZero` of `KeyBlock` and `QLengthIsZero` of `CryptographicDomainParameters`
+  tell a 0 that is there from none, when they are written and read.
+
 ### Deprecated
 
 - No identifier (`ID{}`) in a request that a constructor makes. It is

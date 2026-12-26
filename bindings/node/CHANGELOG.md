@@ -9,6 +9,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `new Batch({ once: true })`: a batch that is sent once. The second time `sendBatch` rejects with an
+  `InvalidArgument`, and nothing is sent.
+
+### Added
+
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/node/batches.md#each-request-has-its-own-outcome)).

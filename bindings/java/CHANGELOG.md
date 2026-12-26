@@ -19,6 +19,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Changed
+
+- A `Retry` whose `maxDelay` is `Duration.ZERO` does not wait, whatever its `delay`. It waited 1 ms.
+
 ### Fixed
 
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond

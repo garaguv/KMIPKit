@@ -19,6 +19,15 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Added
+
+- `kmip_pool_close` closes a pool and the clients it lent, each after the call it is in: `kmip_pool_get`
+  and every later call of theirs fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. Each
+  client is still freed with `kmip_client_free`, and the pool with `kmip_pool_free`.
+- `kmip_batch_set_own_receipts` makes the receipts of a batch say which batch they are of: one of
+  another batch, or of an earlier sending, is refused. Without it a receipt is the place of the
+  request, as before.
+
 ### Fixed
 
 - A header whose KMS key identifier has a zero byte is not sealed data

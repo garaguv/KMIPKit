@@ -16,6 +16,13 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `client::Pool::close` closes a pool and the clients it lent, each after the call it is in: `get`
+  and every later call of theirs fail with the new `Error::PoolClosed`, of the kind `Configuration`,
+  and nothing is sent. `is_closed` says whether it was. Dropping the pool leaves the clients it lent
+  working, as before.
+
+### Added
+
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no

@@ -18,6 +18,16 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Added
+
+- `Batch(once=True)`: a batch that is sent once. The second time `send_batch` raises
+  `InvalidArgument`, and nothing is sent.
+- The `asyncio.CancelledError` of a call of an `AsyncPool` has the `KmipError` of the library as its
+  `__cause__`, whose `nothing_was_sent` says whether the request had been sent. A cancelled call ends
+  once the library has let its request go, which is at once, and never later than a second.
+- `cryptographic_length_is_zero` of `KeyBlock` and `qlength_is_zero` of
+  `CryptographicDomainParameters` tell a 0 that is there from none, when they are written and read.
+
 ### Deprecated
 
 - `None` as the identifier of a shortcut, and as its data unless the call gives a
