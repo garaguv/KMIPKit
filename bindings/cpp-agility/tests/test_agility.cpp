@@ -1352,6 +1352,12 @@ void a_function_gives_each_connection() {
         {[]() -> Connection { throw 1; }, "it threw what is not a std::exception"},
         {[]() -> Connection { throw std::runtime_error("\xff"); }, "could not be read"},
         {[&] { return of("of yesterday"); }, "cannot connect"},
+        {[&] {
+             auto listed = of("kmipkit test passphrase");
+             listed.options->crl_file = "no-such.crl";
+             return listed;
+         },
+         "no-such.crl"},
         {[] { return connection(1); }, "cannot connect"},
         {[] { return Connection{.host = "localhost"}; }, "certificate_file"},
         {[&] {

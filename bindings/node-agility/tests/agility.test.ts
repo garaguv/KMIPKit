@@ -608,6 +608,7 @@ test('a function gives each connection', async () => {
     [() => Promise.reject(new Error('no answer')), /connection failed: no answer/],
     [() => undefined, /cannot connect/],
     [() => ({ options: { ...good, keyPassphrase: 'of yesterday' } }), /cannot connect/],
+    [() => ({ options: { ...good, crlFile: 'no-such.crl' } }), /no-such\.crl/],
     [() => connection(server, 1), /cannot connect/],
     [
       async () => {

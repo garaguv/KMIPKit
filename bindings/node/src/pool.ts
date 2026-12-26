@@ -913,7 +913,7 @@ export class AsyncPool extends Operations<'client'> {
     if (signal?.aborted === true || this.#life.closed) {
       // It came as the program stopped waiting, or closed the pool.
       await client.close();
-      signal?.throwIfAborted();
+      throwIfCancelled(signal);
       throw closedPool();
     }
     return client;

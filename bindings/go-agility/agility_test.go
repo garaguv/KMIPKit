@@ -1309,6 +1309,11 @@ func TestAFunctionGivesEachConnection(t *testing.T) {
 		{func() (agility.Connection, error) { panic("no vault") },
 			"the function that gives the connection panicked: no vault"},
 		{func() (agility.Connection, error) { return of("of yesterday"), nil }, "cannot connect"},
+		{func() (agility.Connection, error) {
+			listed := of("kmipkit test passphrase")
+			listed.Options.CRLFile = "no-such.crl"
+			return listed, nil
+		}, "no-such.crl"},
 		{func() (agility.Connection, error) { return s.connection(1), nil }, "cannot connect"},
 		{func() (agility.Connection, error) { return agility.Connection{Host: "localhost"}, nil },
 			"every connection is mutual TLS"},

@@ -504,6 +504,9 @@ class AgilityTest {
         }, "the function that gives the connection failed: the vault is closed");
         turns.put(() -> null, "it returned null, not a Connection");
         turns.put(() -> of.apply("of yesterday"), "cannot connect");
+        turns.put(() -> new Connection(new ClientOptions().host("localhost").port(server.port)
+            .crlFile(Path.of("no-such.crl")).certificatePem(certificate).keyPem(key)
+            .keyPassphrase("kmipkit test passphrase")), "no-such.crl");
         turns.put(() -> server.connection(1), "cannot connect");
         turns.put(() -> new Connection(new ClientOptions().host("localhost")).port(1), "takes everything from them");
         turns.put(() -> {

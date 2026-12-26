@@ -82,9 +82,12 @@ test('what is changed on it is its own', async () => {
   await pool.send(QUERY);
 });
 
+/** What was cancelled before any of it was sent. */
+const UNSENT = { name: 'CancelledError', nothingWasSent: true };
+
 test('one nobody waits for goes back', { timeout: 60_000 }, async () => {
   const pool = closing(await AsyncPool.connect(server.options(), 2));
-  await assert.rejects(pool.acquire({ signal: AbortSignal.abort() }), { name: 'AbortError' });
+  await assert.rejects(pool.acquire({ signal: AbortSignal.abort() }), UNSENT);
   for (let i = 0; i < 200; i += 1) {
     const stop = new AbortController();
     const asked = pool.acquire({ signal: stop.signal });
@@ -92,14 +95,14 @@ test('one nobody waits for goes back', { timeout: 60_000 }, async () => {
     stop.abort();
     await asked.then(
       (client) => client.close(),
-      (error: unknown) => assert.equal((error as Error).name, 'AbortError'),
+      (error: unknown) => assert.ok(error instanceof k.CancelledError && error.nothingWasSent),
     );
   }
   await allBack(pool);
 
   // While it waits for one that is not free.
   const taken = [await pool.acquire(), await pool.acquire()];
-  await assert.rejects(pool.acquire({ signal: AbortSignal.timeout(20) }), { name: 'TimeoutError' });
+  await assert.rejects(pool.acquire({ signal: AbortSignal.timeout(20) }), UNSENT);
   await Promise.all(taken.map((client) => client.close()));
   await allBack(pool);
 
@@ -186,9 +189,7 @@ test('a message already encoded', async () => {
     await each.setRequestHook(REFUSES);
     await assert.rejects(each.exchange(message), k.Refused);
   }
-  await assert.rejects(pool.exchange(message, { signal: AbortSignal.abort() }), {
-    name: 'AbortError',
-  });
+  await assert.rejects(pool.exchange(message, { signal: AbortSignal.abort() }), UNSENT);
 });
 
 test('a payload of the program for an operation of KMIP', async () => {

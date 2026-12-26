@@ -43,7 +43,7 @@ rules](../releases.md#the-abi-of-the-c-library)):
   | 1.2.0 | `Envelope::rewrap_files` and the `in_use` of the pools |
   | 1.3.0 | `Transfer`, `Byok`, `KmipKey`, `JwsKey`, `BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope |
   | 1.4.0 | `AsyncPool::tls_details`, `Listener::incoming` and `address`, `KmipKey::decrypt`, `vendor_tags` and `vendor_values`, `Item::decode_with`, `Item::describe(const Naming&)`, `send_operation`, `Batch::add_operation`, `any_order` and `extensions`, `message_length`, the structures of `kmipkit::types`, and `from_poll` of every response |
-  | 1.5.0 | `AsyncPool::get` and `AsyncClient`, `Client::exchange` and `AsyncPool::exchange`, and the number of an operation of KMIP in `send_operation` and `Batch::add_operation`; `fips_state` |
+  | 1.5.0 | `AsyncPool::get` and `AsyncClient`, `Client::exchange` and `AsyncPool::exchange`, the number of an operation of KMIP in `send_operation` and `Batch::add_operation`, `Envelope::suite` and `fips_state` |
 
   Three do not throw: `Error::values()` is none with a library older than 1.4.0 or linked statically;
   the span of a call of an `AsyncPool` has no parent with one older than 1.4.0
@@ -55,8 +55,9 @@ rules](../releases.md#the-abi-of-the-c-library)):
   it, and the call throws `InvalidArgumentError` with `the structure sets a
   field this library does not know`. A `kmipkit_c` 1.0 or 1.1 ignores it
   without a word, so the binding itself refuses with them (`LibraryError`) the
-  TLS settings and the message timeout of a listener, and
-  `ClientOptions::credentials`, of 1.4.0.
+  TLS settings and the message timeout of a listener,
+  `ClientOptions::credentials`, of 1.4.0, and `signature_algorithms` and
+  `crl_file`, of 1.5.0.
 
 ## Supported compilers and platforms
 

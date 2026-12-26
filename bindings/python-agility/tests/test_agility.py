@@ -1440,6 +1440,7 @@ def test_a_function_gives_each_connection(tmp_path: Path, server: Server) -> Non
         (closed_vault, "the function that gives the connection failed: the vault is closed"),
         (lambda: nobody, "expected Connection or Options, not str"),
         (lambda: dataclasses.replace(good, key_passphrase="of yesterday"), "cannot connect"),
+        (lambda: dataclasses.replace(good, crl_file="no-such.crl"), "no-such.crl"),
         (lambda: connection(server, 1), "cannot connect"),
         (lambda: dataclasses.replace(good, trace=lambda event: None), "trace"),
         (misuses, None),

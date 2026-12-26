@@ -1149,7 +1149,7 @@ public sealed class AgilityTest
                         System.Text.Encoding.UTF8.GetBytes(Version(5, "DES").Replace("name: payments", $"name: {Name}")))),
             });
         }
-        ServerConnection Of(string passphrase) => new(new ClientOptions
+        ServerConnection Of(string passphrase, string? crl = null) => new(new ClientOptions
         {
             Host = "localhost",
             Port = (ushort)server.Port,
@@ -1157,6 +1157,7 @@ public sealed class AgilityTest
             CertificatePem = File.ReadAllBytes(server.File("client.pem")),
             KeyPem = File.ReadAllBytes(server.File("client-encrypted.key")),
             KeyPassphrase = passphrase,
+            CrlFile = crl,
         });
         Store? itself = null;
         // What the program has each time: the password, the host and the certificate change.
@@ -1166,6 +1167,7 @@ public sealed class AgilityTest
                 "the function that gives the connection failed: the vault is closed"),
             (() => null!, "it returned null, not a ServerConnection"),
             (() => Of("of yesterday"), "cannot connect"),
+            (() => Of("kmipkit test passphrase", "no-such.crl"), "no-such.crl"),
             (() => server.Connection(1), "cannot connect"),
             (() => new ServerConnection("localhost"), "every connection is mutual TLS"),
             (() =>

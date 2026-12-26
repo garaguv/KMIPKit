@@ -173,7 +173,7 @@ in TTLV, that some servers do not honour. A program that wants both says
 both. The order of a batch is the batch's: `Batch::any_order`. In the bindings,
 but C, a batch has `keep_payloads` too, off by default: its results then give the
 payload of every answer as an item, those that were read too, which reads each
-twice ([languages](languages.md#notes)).
+twice ([languages](languages.md#notes)). From 1.5.0 on.
 
 ## Server compatibility
 
