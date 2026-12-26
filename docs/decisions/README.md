@@ -75,6 +75,7 @@ under the table says so.
 | [0065](0065-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 | [0070](0070-the-same-failure-in-every-language.md) | The same failure in every language | Accepted |
+| [0071](0071-envelope-suite-2.md) | Envelope suite 2: nonces made inside the cryptographic module | Accepted |
 | [0072](0072-the-state-of-the-fips-module.md) | Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate | Accepted |
 | [0074](0074-pkcs11-module-with-the-systems-openssl.md) | A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL | Accepted |
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
@@ -217,6 +218,7 @@ and not one.
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
+| Which suite does an envelope write, and what is suite 2 for? | [0071](0071-envelope-suite-2.md) |
 | How much may one data key seal, and what happens to it when the KMS key is revoked? | [0054](0054-limits-of-a-reused-data-key.md) |
 | How is an encrypted column searched, and what does that reveal? | [0056](0056-blind-index.md) |
 | How does a program get its passwords from the KMS, and what if the KMS is down? | [0057](0057-secrets-in-configuration.md) |
