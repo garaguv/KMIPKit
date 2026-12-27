@@ -37,6 +37,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- What `C_Finalize` ends is freed. Each `C_Finalize` left 1 or 2 KB, so a program that ends and
+  starts the module whenever a call fails, as AWS's sample proxy does, grew for as long as the KMS
+  was down.
 - A `default:` of the configuration that names no server of it is an error, as in the
   command line: the module took the first server by name, and nothing said so.
 - A key whose *State* the KMS gives and cannot be read is as one that is not *Active*

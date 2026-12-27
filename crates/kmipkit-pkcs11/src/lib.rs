@@ -39,7 +39,7 @@ use zeroize::Zeroizing;
 use crate::memory::{Output, Rv, ulong};
 use crate::module::{Module, Session};
 use crate::operation::{Job, MECHANISMS};
-use crate::process::PKCS11;
+use crate::process::{Inside, PKCS11};
 use crate::token::Token;
 
 /// Who makes the module, for the fields that ask.
@@ -85,15 +85,12 @@ fn guard(body: impl FnOnce() -> Rv) -> CK_RV {
 }
 
 /// The same for a function that needs the module initialized.
-fn with(body: impl FnOnce(&'static Module) -> Rv) -> CK_RV {
-    guard(|| body(PKCS11.current()?))
+fn with(body: impl FnOnce(&Module) -> Rv) -> CK_RV {
+    guard(|| body(Inside::enter().module(&PKCS11)?))
 }
 
 /// The same for a function of a session.
-fn within(
-    handle: CK_SESSION_HANDLE,
-    body: impl FnOnce(Arc<Session>, &'static Token) -> Rv,
-) -> CK_RV {
+fn within(handle: CK_SESSION_HANDLE, body: impl FnOnce(Arc<Session>, &Token) -> Rv) -> CK_RV {
     with(|module| {
         let session = module.session(handle)?;
         let token = module.token_of(&session);
