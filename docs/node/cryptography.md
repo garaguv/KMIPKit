@@ -135,8 +135,9 @@ for (const [index, part] of parts.entries()) {
 *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and
 *Hash* have the three fields. Not every server offers it: PQCToday KMIP
 0.17.0 does not. A part cannot be
-repeated, so after a lost connection the library never sends one again: the
-program starts over. For large data, the
+repeated, so after a lost connection the library does not send one again, and the
+program starts over. It does if `retry.also` names the operation
+([retries](connecting.md)): do not name one that you send in parts. For large data, the
 [envelope](envelope.md#large-data-and-files) needs one small request.
 
 ## In a batch

@@ -705,8 +705,9 @@ and from where:
 
 The issue tracker of the repository is where to report. Say:
 
-- The version of the jar and of the native library: `Kmip.libraryVersion()`
-  and `Kmip.abiVersion()`, and the releases they came from or the commit
+- The version of the jar (that of the dependency, or of its file name) and of
+  the native library (`Kmip.libraryVersion()` and `Kmip.abiVersion()`, which
+  say nothing of the jar), and the releases they came from or the commit
   both were built from (`git rev-parse HEAD` in the clone).
 - `java -version`, the system and processor, the OpenSSL the library runs with
   (`Kmip.openSslVersion()`; before 1.1.0, `openssl version` on the machine), and

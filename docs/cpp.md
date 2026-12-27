@@ -64,7 +64,15 @@ Without the option, the library is found installed, or named with
 Other platforms, and building from a clone, are in
 [installing and building](cpp/install.md).
 
-Then consume it in your own `CMakeLists.txt`:
+`cmake --install` does not install the C library. Copy the one it downloaded
+next to the binding, where the package looks for it:
+
+```bash
+cp build/_kmipkit/kmipkit_c-1.4.0-linux-x86_64/lib/libkmipkit_c.so* "$HOME/.local/lib/"
+```
+
+Then consume it in your own `CMakeLists.txt`, configured with
+`-DCMAKE_PREFIX_PATH="$HOME/.local"`:
 
 ```cmake
 find_package(kmipkit-cpp CONFIG REQUIRED)

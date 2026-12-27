@@ -236,8 +236,8 @@ compiled with `literal_binds`, which would write the clear value in its text.
 
 | What you see | Why |
 |---|---|
-| `Integrity` when a row is read | The value was changed, or belongs to another column. |
-| `binascii.Error` when a row is read | The text column holds something that is not sealed, such as a value in clear. |
+| `Integrity` when a row is read | The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`. |
+| `binascii.Error` when a row is read | The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`. |
 | `ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made | The KMS or the pool failed. The error is KMIPKit's own, not in a `StatementError`: SQLAlchemy would write the parameters, which are the clear values, in the text of that one. |
 | `ValueError` when a row is written | The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value. |
 | `ValueError` that names `literal_binds` when a statement is compiled | See above: send the value as a parameter. |

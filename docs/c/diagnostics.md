@@ -75,7 +75,9 @@ included, without its secrets. The text is the caller's, to free with
 `kmip_string_free`.
 
 Both need a client, and so a connection, because the checks depend on the
-KMIP version agreed with the server.
+KMIP version agreed with the server. A pool for threads has both too (from 1.4.0
+on, [pools](pools.md)) and opens no connection: before the first one, the request
+is checked for the newest version the options allow.
 
 ## Tracing every exchange
 

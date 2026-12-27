@@ -305,12 +305,11 @@ reported, and the reason is written down:
 What is not checked: CodeQL analyses Rust and the workflows, and
 SonarCloud analyses Rust, Python, Go, TypeScript and the workflows. Neither analyses
 the Java or the C in the repository; CodeQL does not analyse the C# or the
-C++ either, and whether SonarCloud does has not been checked. The maintainer commits to `main`
-directly (contributions come as pull requests), so for his changes the
-checks run after a commit lands, not before, and no second person reviews
-them ([governance](governance.md#how-changes-are-made)). The `release/`
-and `hotfix/` branches and the release tags are protected, and a pull
-request into `main` must pass the check of the branch model
+C++ either, and whether SonarCloud does has not been checked. `main` changes only by pull
+request with the required checks passed, the maintainer's changes too, but no
+second person reviews those
+([governance](governance.md#how-changes-are-made)). The `release/`
+and `hotfix/` branches and the release tags are protected too
 ([what GitHub enforces](../branching.md#what-github-enforces)).
 
 ## Known gaps

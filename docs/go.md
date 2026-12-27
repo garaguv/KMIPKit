@@ -61,10 +61,6 @@ eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.4.0
 go run .
 ```
 
-That is the path from 1.0.0 on, in the imports too. Version 0.4.0 and the
-older ones have `github.com/NeverWe1come/KMIPKit/bindings/go`
-([why](go/install.md#the-package-with-go-get)).
-
 The archives are for Linux (x86-64, arm64), macOS (arm64, x86-64) and
 Windows (x86-64); the library can also be built from source with cargo
 ([installing](go/install.md#installing)). `go get` works with Go 1.24 and

@@ -1,8 +1,8 @@
 # Every setting
 
 Part of the [Node.js guide](../node.md). Every setting of the package, with
-its default. What is not given, or is `0`, `null` or empty, takes the
-default, which is the same in every language: why it is that, and when to
+its default. What is not given, or is `0`, `null` or an empty list, takes the
+default (an empty text is a value: leave the field out instead), which is the same in every language: why it is that, and when to
 change it, is in [configuration.md](../configuration.md).
 
 | Type | What it says | Given to |
@@ -223,10 +223,12 @@ await client.createAesKey(256, {
 
 ## Batch
 
-`new Batch({ ... })` takes the fields of a `Call` but `extensions` and
-`valuesAsGiven`, for its whole message, and `errorContinuation`: what the
+`new Batch({ ... })` takes the fields of a `Call` but `extensions`,
+`valuesAsGiven` and `signal` (which `asyncPool.sendBatch` takes), for its whole
+message, and two of its own: `errorContinuation`, what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
-`CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
+`CONTINUE` or `UNDO`; KMIP's default is to stop), and `anyOrder`, which lets it
+perform the requests in any order. `batch.extensions(receipt,
 items)` gives fields of a vendor to one request. [Batches](batches.md).
 
 ## The fields of the request header

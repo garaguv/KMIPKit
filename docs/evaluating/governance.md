@@ -21,8 +21,8 @@ your data. Stated as it is.
 ## Who maintains it
 
 One maintainer: the owner of the repository,
-[garaguv](https://github.com/garaguv) on GitHub, who commits to `main` and
-reviews and merges every pull request. `git shortlog -sn` shows two authors:
+[garaguv](https://github.com/garaguv) on GitHub, who reviews
+and merges every pull request. `git shortlog -sn` shows two authors:
 the maintainer and Dependabot. There is no second maintainer, no company,
 foundation or sponsor named behind the project, and no list of adopters.
 
@@ -51,20 +51,18 @@ The rules are [decision 0026](../decisions/0026-branches-and-contributions.md),
 amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
 [branching](../branching.md) is the guide for contributors.
 
-- **By the maintainer, directly on `main`**, for now. A contribution from
-  anyone else comes as a **pull request**, which CI checks and the
-  maintainer reviews and merges (squashed); its workflows run with a
+- **By pull request, the maintainer's too.** Since 2026-12-26 a ruleset lets
+  `main` change only by a pull request with the required checks passed, and
+  nobody can go around it. CI checks a contribution from anyone else and the
+  maintainer reviews and merges it; its workflows run with a
   read-only token and no secret, and those of a first-time contributor
   only once the maintainer allows them.
-- So **no second person reviews the maintainer's changes** before they
-  land, and on `main` the automated checks run after the push, not as a
-  gate before it. A ruleset for `main` (pull requests, one approval, the
-  code owners' review, the checks as a gate) is written and will be
-  applied when the maintainer stops committing to it directly; until then
-  `main` is not protected beyond the check of branch names on pull
-  requests (below), which the maintainer may go around, and this page
-  says so.
-- **What is protected already**, by GitHub's rulesets: the branches a
+- Still, **no second person reviews the maintainer's changes** before they
+  land: no approval is required while there is one maintainer, as GitHub lets
+  nobody approve their own pull request. The fuzzers and CodeQL run on each pull
+  request, and are not among
+  [the checks it requires](../branching.md#what-github-enforces).
+- **What else is protected**, by GitHub's rulesets: the branches a
   release is stabilised or a released version fixed on (`release/*`,
   `hotfix/*`) cannot be force-pushed or deleted, and change only by pull
   request with the code owners' review and the checks passed (the
@@ -81,8 +79,8 @@ amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
   close the pull request. GitHub cannot refuse
   the name of a branch on this plan, so a branch of any name can still be
   pushed by someone with write access (only the maintainer today); it
-  cannot be merged by a pull request. The maintainer can go around the
-  check, as around the other rules
+  cannot be merged by a pull request. On the `release/` and `hotfix/` branches the
+  maintainer can go around the check; on `main`, nobody
   ([what checks the names](../branching.md#what-checks-the-names)).
 - **Who reviews what** is in [`.github/CODEOWNERS`](../../.github/CODEOWNERS):
   one person today, written per area (the library, C, each binding but that of

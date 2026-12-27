@@ -82,7 +82,9 @@ RequestMessage
 
 Neither method touches the network, though both require a connected `Client` or
 `AsyncPool` because validity depends on the negotiated KMIP version and active
-vendors/settings. Both accept an optional `Call`. Shortcuts expose the same via
+vendors/settings. A `Pool` has both too (from 1.4.0 on), and opens no connection:
+before the first one, the request is checked for the newest version the options
+allow. Both accept an optional `Call`. Shortcuts expose the same via
 `.Validate()` and `.Preview()` ([shortcuts](shortcuts.md#checking-and-previewing)).
 
 ## Tracing every exchange

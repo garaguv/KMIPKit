@@ -4,7 +4,8 @@
 [0025](0025-publishing-to-registries.md) (a nineteenth and a twentieth
 package, and their marketplaces), [0031](0031-discovering-and-loading-server-profiles.md)
 (the profile's schema moves to `docs/schemas/`) and
-[0044](0044-the-command-line.md) (the plugins run the command line)
+[0044](0044-the-command-line.md) (the plugins run the command line). Amends
+[0002](0002-scope.md), which left the editors out
 
 ## Context
 

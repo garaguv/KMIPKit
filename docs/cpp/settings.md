@@ -132,7 +132,8 @@ The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
 program can say, for a connection (`ClientOptions::header_fields`), for a call (`CallOptions::header_fields`)
 or for a batch (the `CallOptions` of a batch); the nearest that says one is heard, field by
-field. From 1.4.0 on. An older kmipkit_c refuses them.
+field. From 1.4.0 on. An older kmipkit_c refuses them, and one older than 1.2.0 ignores
+them without a word.
 
 | Field | Not said | What it is |
 |---|---|---|

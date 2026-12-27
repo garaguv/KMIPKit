@@ -33,12 +33,12 @@ Three rules:
 
 The numbers 1 to 15 are the kinds of error of the library, the same in
 every language ([error kinds](../diagnostics.md#error-kinds)
-says what to do about each). 100 and 101 are the header's own.
+says what to do about each). 100, 101 and 102 are the header's own.
 
 | Number | Status | What happened | Was anything sent? |
 |---|---|---|---|
 | 0 | `KMIP_STATUS_OK` | The call worked. | |
-| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No. |
+| 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too. |
 | 2 | `KMIP_STATUS_CONNECTION` | The connection could not be opened, or was lost. | Perhaps. |
 | 3 | `KMIP_STATUS_TIMEOUT` | The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`). |
 | 4 | `KMIP_STATUS_TLS` | The TLS handshake failed. | No. |
@@ -75,7 +75,7 @@ treat it as a failure about which nothing is known.
 | `kmip_error_origin` | Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`. | 0 |
 | `kmip_error_hint` | What may fix it. | Null. |
 | `kmip_error_detail` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. | Null. |
-| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. | |
+| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](#every-status)). | |
 | `kmip_error_is_connection_failure` | Whether the connection is what failed, and connecting again may help. | |
 | `kmip_error_is_not_in_version` | Whether the request was refused because it uses something the KMIP version of the connection does not have. | |
 | `kmip_error_result_status` | The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)... | 0 |

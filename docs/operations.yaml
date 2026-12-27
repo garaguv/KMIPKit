@@ -250,7 +250,7 @@ Life of an object:
       used as before. It may take long if the archive is slow: a server may
       answer later, to a request sent asynchronously.
     wrong:
-      - "**It takes longer than the client waits**: raise the timeout for this call, or send it asynchronously and *Poll*."
+      - "**It takes longer than the client waits**: raise the limit of this exchange and the timeout of the connection, which bounds each read, or send it asynchronously and *Poll*."
     related: [archive, get, poll]
   re_key:
     short: Replaces a symmetric key with a new one that has its attributes.

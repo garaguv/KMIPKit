@@ -147,7 +147,7 @@ The other forms:
 |---|---|---|
 | `kmipkit.TextID("7c2e...")` | The object with that identifier. | all |
 | `kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` | The object of the previous request of the batch ([batches](batches.md)). Other values of `UniqueIdentifier` name other objects the server remembers. | all |
-| `kmipkit.IndexID(n)` | The nth identifier of the batch. | all |
+| `kmipkit.IndexID(n)` | The nth identifier of the batch, counting from 0; a negative number counts back. | all |
 | `kmipkit.ReferenceID(text)` | An object by a *Reference*. | 3.0 |
 | `kmipkit.NameID(text)` | An object by its *Name*. | 3.0 |
 

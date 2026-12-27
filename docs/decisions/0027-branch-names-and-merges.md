@@ -6,6 +6,8 @@ each may be merged, and what a `release/` branch of any name releases.
 The rest of 0026 stands. Amended 2026-12-10: a refused pull request is
 no longer closed, only commented on ([below](#amendment-2026-12-10-comment-do-not-close)).
 Amended 2026-12-22: nor commented on ([below](#amendment-2026-12-22-no-comment-either)).
+Since 2026-12-26 nobody goes around the ruleset of `main`, the maintainer
+neither ([0026](0026-branches-and-contributions.md)).
 
 ## Context
 

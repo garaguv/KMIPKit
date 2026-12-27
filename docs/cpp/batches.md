@@ -52,7 +52,7 @@ for an encoding it did not arrive in.
 
 `Batch::id_placeholder()` names the object the request before made or found
 (the *ID Placeholder*), and `Batch::id_at(index)` the nth identifier of the
-batch ([identifiers](requests.md#identifiers-id)).
+batch, counting from 0; a negative number counts back ([identifiers](requests.md#identifiers-id)).
 
 `batch.settings(...)`, `batch.call_options(...)` and `batch.asynchronous(...)`
 add up: each keeps what the others said. `call_options` throws

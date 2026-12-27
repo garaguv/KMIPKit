@@ -40,7 +40,7 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
   Placeholder* maintained by the server across items in the same batch.
 - **Data chaining.** `OperationData.OutputOf(Data.Encrypt)` references the
   output of an earlier operation in the batch (`KmipKit.Spec.Data` lists the
-  others), and `OperationData.Index(n)` references the nth data item. The
+  others), and `OperationData.Index(n)` references the nth data item, counting from 0; a negative number counts back. The
   cryptographic shortcuts take one in place of the bytes, from 1.3.0 on:
   `batch.Add(client.Sign(key, OperationData.OutputOf(Data.Decrypt)).Request)`.
 - **Single-threaded use.** Build and send a batch from one thread at a time.
@@ -175,7 +175,7 @@ overrides as a `Call`: `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`,
 `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`,
 `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`,
 `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`,
-`WithExchangeTimeout`, `WithClientCorrelationValue`, and
+`WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, and
 `WithSettings(Settings)`. Each overrides the
 connection and profile settings for that batch and persists if the batch is
 reused:
@@ -194,8 +194,8 @@ static BatchResults CreateTwoWithNumbers(Client client, CreateRequest first, Cre
 ```
 
 Over TTLV only `WithUnreadableAttributes`, `WithKeepUnreadAnswer`,
-`WithIdentifierCheck`, `WithExchangeTimeout`, and `WithClientCorrelationValue`
-have an effect.
+`WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, and
+`WithHeaderFields` have an effect.
 
 ### Requests that do not depend on one another
 

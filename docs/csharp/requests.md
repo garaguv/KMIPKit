@@ -94,7 +94,7 @@ provides static factories:
 |---|---|---|
 | `"7c2e..."` or `Id.Of("7c2e...")` | The object with that server-assigned identifier (`IdKind.Text`). | all |
 | `Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)` | The *ID Placeholder*: object produced by the preceding batch item ([batches](batches.md)). | all |
-| `Id.Index(n)` | The nth identifier in a batch (`IdKind.Index`). | all |
+| `Id.Index(n)` | The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`). | all |
 | `Id.Reference(text)` | A KMIP 3.0 Reference (`IdKind.Reference`). | 3.0 |
 | `Id.Name(text)` | A KMIP 3.0 Name Reference (`IdKind.Name`). | 3.0 |
 

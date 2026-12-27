@@ -111,7 +111,7 @@ kinds:
 |---|---|---|---|
 | `KMIP_ID_TEXT` (0) | The text a server gave. | `.text` | all |
 | `KMIP_ID_PLACEHOLDER` | The object of an earlier operation of the same batch: a value of the *Unique Identifier* enumeration, almost always `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER`. | `.number` | all |
-| `KMIP_ID_INDEX` | The nth identifier of the batch. | `.number` | all |
+| `KMIP_ID_INDEX` | The nth identifier of the batch, counting from 0; a negative number counts back. | `.number` | all |
 | `KMIP_ID_REFERENCE` | A *Reference*. | `.text` | 3.0 |
 | `KMIP_ID_NAME` | A *Name Reference*: the *Name* of the object. | `.text` | 3.0 |
 
@@ -145,7 +145,7 @@ earlier operation of the batch produced:
 |---|---|---|
 | `KMIP_DATA_BYTES` (0) | The bytes. | `.data`, `.len` |
 | `KMIP_DATA_OUTPUT_OF` | The output of an earlier operation of the batch: a value of the *Data* enumeration (`KMIP_DATA_ENCRYPT`, `KMIP_DATA_HASH`...). | `.number` |
-| `KMIP_DATA_INDEX` | The nth data of the batch. | `.number` |
+| `KMIP_DATA_INDEX` | The nth data of the batch, counting from 0; a negative number counts back. | `.number` |
 
 The three kinds and the values of the *Data* enumeration all start with
 `KMIP_DATA_`. The kinds go in `.kind`; the values of the enumeration go in

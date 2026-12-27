@@ -206,7 +206,7 @@ CoreFoundation`.
 |---|---|---|
 | The program needs the library at run time | Yes | No |
 | A fix in KMIPKit reaches the program by | Installing the new library | Linking the program again |
-| Built by the continuous integration | Yes | No: the command above was run by hand on Linux |
+| Built by the continuous integration | Yes | Yes. A test links a program with it and runs it on Linux; on macOS and Windows no test links it |
 
 Either way OpenSSL is the system's shared library, unless the library was
 built with it inside ([below](#openssl-built-into-the-library)): the static

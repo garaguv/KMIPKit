@@ -3,7 +3,9 @@
 **Status:** Accepted · 2026-12-12. Adds to
 [0021](0021-versions-and-releases.md) (new packages) and to
 [0026](0026-branches-and-contributions.md) (this work comes by pull request). Points 4 and 5
-amended by [0037](0037-the-central-server-who-gets-what.md)
+amended by [0037](0037-the-central-server-who-gets-what.md). Since 2026-12-26 all
+of `main` changes by pull request, not only this work (point 8). The envelope
+left out below was made later, by [0043](0043-envelope-encryption.md)
 
 ## Context
 

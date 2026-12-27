@@ -39,11 +39,13 @@ found (`KMIPKIT_C_LIBRARY`, the repository's `target/`, the system's) is
 used instead. On Linux the archive's library uses the system's OpenSSL 3
 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in
 `PATH` when the program runs. `cmake --install` does not install the C
-library: for an installed binding, install the C library too (below).
+library: for an installed binding, copy it to the `lib` folder of the same
+prefix (from `build/_kmipkit/`, or from the archive below), or name it with
+`-DKMIPKIT_C_LIBRARY` when the program is configured.
 `kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS
 140](../fips.md) says how to run it with a FIPS provider.
 `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for
-[crypto-agility](agility.md), and for the core's library.
+[crypto-agility](agility.md), and in a clone for the core's library too.
 
 ## From a release archive
 
@@ -61,6 +63,7 @@ cmake -S kmipkit-cpp-1.4.0 -B build \
     -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.4.0-linux-x86_64/lib/libkmipkit_c.so"
 cmake --build build --parallel
 cmake --install build --prefix /usr/local
+cp kmipkit_c-1.4.0-linux-x86_64/lib/libkmipkit_c.so* /usr/local/lib/   # not installed by the line above
 ```
 
 Verify downloads against their checksums as described in

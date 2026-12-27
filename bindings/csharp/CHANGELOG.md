@@ -10,8 +10,10 @@ release moves those lines under a heading with its version and date, and bumps
 GitHub release are then made by the release workflow
 ([docs/releases.md](../../docs/releases.md)).
 
-The NuGet package does not bundle the native library: it loads a `kmipkit_c` of
-the binary interface it was generated for (`Abi.AbiVersion`).
+Up to 1.0.0 the NuGet package does not carry the native library: it loads a
+`kmipkit_c` of the binary interface it was generated for (`Abi.AbiVersion`).
+From 1.1.0 on it carries one too, and a fix of the library inside is also a
+release of the package.
 
 ## [Unreleased]
 

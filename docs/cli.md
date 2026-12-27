@@ -31,7 +31,7 @@ Completion of commands and options in your shell:
 
 ```bash
 kmipkit completions bash > ~/.local/share/bash-completion/completions/kmipkit
-kmipkit completions zsh  > ~/.zfunc/_kmipkit        # with bashcompinit
+kmipkit completions zsh  > ~/.kmipkit.zsh           # and `source ~/.kmipkit.zsh` in ~/.zshrc, after compinit
 kmipkit completions fish > ~/.config/fish/completions/kmipkit.fish
 kmipkit completions powershell >> $PROFILE
 ```
@@ -46,11 +46,12 @@ kmipkit completions powershell >> $PROFILE
    ```
 
    ```text
-   host: kms.example.com (variable)
    ca: ca.pem (variable)
+   cert: me.pem (variable)
+   host: kms.example.com (variable)
    ...
    connected.
-   server: Cosmian KMS 5.30.0 (vendor Cosmian)
+   server: the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0
    KMIP versions: 2.1, 2.0 (this connection: 2.1)
    operations: Create, Create Key Pair, Register, ...
    profile: Cosmian KMS 5.30.0 (--profile "Cosmian KMS 5.30.0")
@@ -134,7 +135,8 @@ servers:
 It is the YAML subset of the profiles, and no more: `key: value` lines,
 two spaces deeper at each level, comments after `#`, values quoted or not (a
 value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the
-start of a value is the home folder. A key it does not know, or a
+start of a value is the home folder (the variable `HOME`: on Windows, where it is
+usually not set, write the whole path). A key it does not know, or a
 `password:`, is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
 editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
@@ -171,7 +173,7 @@ there is none for its version, it names the nearest one, to try with care.
 
 ```text
 $ kmipkit info
-server: Cosmian KMS 5.30.0 (vendor Cosmian)
+server: the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0
 KMIP versions: 2.1, 2.0 (this connection: 2.1)
 operations: Create, Create Key Pair, Register, Re-key, ...
 object types: Certificate, Symmetric Key, Public Key, Private Key, ...
@@ -183,11 +185,11 @@ profile: Cosmian KMS 5.30.0 (--profile "Cosmian KMS 5.30.0")
 Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or
 `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made
 with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`,
-`--length BITS` (256 for AES and EC, 3072 for RSA; of an EC pair, 256, 384 and 521
+`--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521
 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST`
 (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default
 `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other
-half: `verify`), `--group NAME` (its *Object Group*), `--activate` (a key
+half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key
 is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the
 one the policy's recipe says, named `--name`.
 Of a pair, the private key is called NAME and the public key NAME`-public`, because
@@ -202,10 +204,12 @@ private key 77a0... and public key 77a1... (Pre-Active)
 
 ### `kmipkit key list`
 
-The keys of the server (*Locate*), one line each: identifier, type,
+The objects of the server (*Locate*), one line each: not only keys, but also
+certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it
+before a script revokes or destroys what is listed. Each line has identifier, type,
 algorithm and length, state, names. Filters: `--name NAME`, `--state NAME`
 (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...),
-`--algorithm NAME`, `--group NAME`; `--limit N` (default 100). If the server has
+`--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has
 more than are shown, it says so on standard error; or that it may have more, if the
 server gives the same page again and does not say how many there are.
 
@@ -217,7 +221,7 @@ $ kmipkit key list --state active --algorithm aes
 ### `kmipkit key show ID`
 
 The attributes of one key, as `key list` shows them; with `--json`, its usage and
-its *Object Group* too. Never its material.
+its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material.
 
 ### `kmipkit key activate ID`
 
@@ -364,13 +368,15 @@ $ kmipkit certificate renew 5b2e90
 
 Seals a file with [envelope encryption](envelope.md): the KMS key
 `--key-id ID` encrypts a data key, the data key encrypts the file here.
-`--out FILE` is written whole or not at all. `--context TEXT` binds the data
+`--out FILE` is written whole or not at all, and **replaces a file of that name**
+without asking. `--context TEXT` binds the data
 to a text that must be given again to open it (a file name, a tenant).
 
 ### `kmipkit decrypt FILE`
 
-Opens a sealed file into `--out FILE`, a new file only its owner can read,
-written only once the whole file is verified. To the terminal only with
+Opens a sealed file into `--out FILE`, which only its owner can read,
+written only once the whole file is verified. It **replaces a file of that name**
+without asking. To the terminal only with
 `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to
 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the
 file, and a line on standard error says so. With `--key-id ID` it opens only
@@ -579,7 +585,8 @@ root while the program runs (`/proc/PID/environ`, `ps e`), every process the
 program starts inherits it, and many tools print it: error pages, crash reports,
 `env` in a script. It does not change until the program restarts. Prefer that the
 program reads the secret [itself](config-secrets.md), or a file only it can read
-(`kmipkit key export ID --out FILE`); use this for a program you cannot change
+(`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an
+*Opaque Object* or a certificate); use this for a program you cannot change
 that takes only variables. The variables `KMIP_...` go to the program too: for the
 password of the connection, use `--password-file`.
 
@@ -623,7 +630,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
-| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}` |
+| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
 | `run` | None: the output is the program's |
 | an error | `{"error": {"kind", "message", "hint"}}` on standard error |
 
@@ -637,7 +644,7 @@ later version; none is removed or changed (a MAJOR version would).
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
 | 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
-| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). |
+| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
 
 ## In scripts and CI
 
@@ -669,7 +676,8 @@ and a password comes from `KMIP_PASSWORD` or a password file.
   `key export --show`, plaintext only with `decrypt --show`. The password is
   never printed, nor in `config check`.
 - **Files only their owner reads**: `key export` and `decrypt` write new
-  files with mode 600 on Unix, and `key export` does not overwrite one. On
+  files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and
+  `encrypt` do. On
   Windows they get the folder's permissions.
 - **No password on the command line or in the configuration file**
   ([above](#the-connection)).

@@ -132,39 +132,6 @@ static String advice(KmipException error) {
 
 ## Upgrading from one release to another
 
-### From 0.4 to 1.0
-
-Change the version in the `pom.xml` (or the Gradle file), and take the native
-library 1.0.0 (`c-v1.0.0`) or newer with it: with an older one the new
-features, such as the request hook, fail. Nothing was removed or renamed. One
-thing may stop compiling: a `switch` expression over `ErrorKind` without a
-`default`, because there is a new kind, `REFUSED`:
-
-```diff
- String advice = switch (error.kind()) {
-     case SERVER -> "the server refused";
-     // ... a case per kind ...
-+    default -> error.getMessage();
- };
-```
-
-What compiles and behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers that were taken are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*: they are under *Changed* in the changelog of
-  [the C library](../../crates/kmipkit-ffi/CHANGELOG.md). For the batch,
-  `IdentifierCheck.OFF` takes the answers by their position, as 0.4.0 did.
-- **Values that were changed without a word** throw now: a negative size, a
-  text with half of a surrogate pair, an identifier with a NUL character.
-- **A program that a server sends requests to** (`Client.serve`, `Listener`).
-  A batch stops at the first request that fails, unless it says *Continue*,
-  and a message with a critical *Message Extension* is refused.
-- **The `timeout`** bounds the whole TLS handshake, not each read and write of
-  it.
-
-### Any other
-
 The changelog says what each release changed or removed, and how to move.
 
 1. Read the changelog of the Java binding between the two versions, and

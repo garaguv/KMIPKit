@@ -21,6 +21,7 @@ what is of C++, and for the rest says where to go there
 | CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library` | [CMake does not find the C library](#cmake-does-not-find-the-c-library) |
 | CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused` | [Downloading the C library fails](#downloading-the-c-library-fails) |
 | CMake: `Could not find a package configuration file provided by "kmipkit-cpp"` | [CMake does not find the binding](#cmake-does-not-find-the-binding) |
+| CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...` | The binding is installed and the C library is not next to it: [copy it, or name it](install.md#fetching-the-c-library-with-cmake) |
 | The compiler refuses `std::span` or `std::stop_token` in the headers | [The program is not compiled as C++20](#the-program-is-not-compiled-as-c20) |
 | `error while loading shared libraries`, `Library not loaded`, `0xc0000135` | [The program does not find the library when it starts](#the-program-does-not-find-the-library-when-it-starts) |
 | `LibraryError`: `kmipkit_c ABI version mismatch` | [Another ABI](#another-abi) |

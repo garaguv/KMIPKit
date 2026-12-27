@@ -235,8 +235,8 @@ A check that is the evidence for two tables (for example, *Query Server Informat
 | Credential | ✅ | 4/4 |  |  |
 | Key Block | ✅ | 1/1 |  |  |
 | Key Value | ✅ | 1/1 |  |  |
-| Key Wrapping Data | ❌ | 0/1 |  | The server: [P9](#p9-aes-key-wrapping-gives-bytes-that-are-not-the-key) AES key wrapping gives bytes that are not the key |
-| Key Wrapping Specification | ❌ | 0/1 |  | The server: [P9](#p9-aes-key-wrapping-gives-bytes-that-are-not-the-key) AES key wrapping gives bytes that are not the key |
+| Key Wrapping Data | ❌ | 0/1 |  | The server: [P9](#p9-aes-key-wrapping-does-not-follow-no-encoding) AES key wrapping does not follow No Encoding |
+| Key Wrapping Specification | ❌ | 0/1 |  | The server: [P9](#p9-aes-key-wrapping-does-not-follow-no-encoding) AES key wrapping does not follow No Encoding |
 | Server Information | ✅ | 1/1 |  |  |
 | Extension Information | ❌ | 0/2 |  | The server: [P3](#p3-extension-type-is-an-integer) Extension Type is an Integer |
 | Data | ✅ | 1/1 |  |  |
@@ -377,20 +377,20 @@ A check that is the evidence for two tables (for example, *Query Server Informat
 
 | Algorithm | Measured 3.0 | Passed 3.0 |  | Comment |
 | --- | :---: | :---: | :---: | --- |
-| RSASSA-PSS, SHA-256 | ⚠️ | 1/2 |  | The server: [P8](#p8-rsa-sign-is-always-pkcs1-v15-with-sha-256) RSA Sign is always PKCS#1 v1.5 with SHA-256 |
+| RSASSA-PSS, SHA-256 | ⚠️ | 1/2 |  | The server: [P8](#p8-rsa-sign-ignores-the-digital-signature-algorithm) RSA Sign ignores the Digital Signature Algorithm |
 | RSASSA-PSS, SHA-384 | ✅ | 1/1 |  |  |
 | RSASSA-PSS, SHA-512 | ✅ | 1/1 |  |  |
 | RSA PKCS#1 v1.5, SHA-1 | ❌ | 0/1 |  | Refused by the server ([checks](#check-11-rsa-pkcs1-v15-sha-1)) |
 | RSA PKCS#1 v1.5, SHA-256 | ✅ | 2/2 |  |  |
-| RSA PKCS#1 v1.5, SHA-384 | ⚠️ | 1/2 |  | The server: [P8](#p8-rsa-sign-is-always-pkcs1-v15-with-sha-256) RSA Sign is always PKCS#1 v1.5 with SHA-256 |
-| RSA PKCS#1 v1.5, SHA-512 | ⚠️ | 1/2 |  | The server: [P8](#p8-rsa-sign-is-always-pkcs1-v15-with-sha-256) RSA Sign is always PKCS#1 v1.5 with SHA-256 |
+| RSA PKCS#1 v1.5, SHA-384 | ⚠️ | 1/2 |  | The server: [P8](#p8-rsa-sign-ignores-the-digital-signature-algorithm) RSA Sign ignores the Digital Signature Algorithm |
+| RSA PKCS#1 v1.5, SHA-512 | ⚠️ | 1/2 |  | The server: [P8](#p8-rsa-sign-ignores-the-digital-signature-algorithm) RSA Sign ignores the Digital Signature Algorithm |
 | ECDSA P-256, SHA-256 | ❌ | 0/3 |  | Refused by the server ([checks](#check-11-ecdsa-p-256-sha-256)) |
 | ECDSA P-384, SHA-384 | ❌ | 0/2 |  | Refused by the server ([checks](#check-11-ecdsa-p-384-sha-384)) |
 | ECDSA P-521, SHA-512 | ❌ | 0/2 |  | Refused by the server ([checks](#check-11-ecdsa-p-521-sha-512)) |
 | ECDSA secp256k1, SHA-256 | ❌ | 0/1 |  | Refused by the server ([checks](#check-11-ecdsa-secp256k1-sha-256)) |
 | Ed25519 | ❌ | 0/1 |  | Refused by the server ([checks](#check-11-ed25519)) |
 | Ed448 | ❌ | 0/1 |  | Refused by the server ([checks](#check-11-ed448)) |
-| Digested Data (RSASSA-PSS, SHA-256) | ❌ | 0/1 |  | The server: [P8](#p8-rsa-sign-is-always-pkcs1-v15-with-sha-256) RSA Sign is always PKCS#1 v1.5 with SHA-256 |
+| Digested Data (RSASSA-PSS, SHA-256) | ❌ | 0/1 |  | The server: [P8](#p8-rsa-sign-ignores-the-digital-signature-algorithm) RSA Sign ignores the Digital Signature Algorithm |
 | Digested Data (ECDSA P-256, SHA-256) | ❌ | 0/1 |  | Refused by the server ([checks](#check-11-digested-data-ecdsa-p-256-sha-256)) |
 | ML-DSA-65 | ✅ | 3/3 |  |  |
 
@@ -451,8 +451,8 @@ A check that is the evidence for two tables (for example, *Query Server Informat
 
 | Scheme | Measured 3.0 | Passed 3.0 |  | Comment |
 | --- | :---: | :---: | :---: | --- |
-| AES Key Wrap (RFC 3394) | ❌ | 0/4 |  | The server: [P9](#p9-aes-key-wrapping-gives-bytes-that-are-not-the-key) AES key wrapping gives bytes that are not the key |
-| AES Key Wrap with Padding (RFC 5649) | ❌ | 0/4 |  | The server: [P9](#p9-aes-key-wrapping-gives-bytes-that-are-not-the-key) AES key wrapping gives bytes that are not the key |
+| AES Key Wrap (RFC 3394) | ❌ | 0/4 |  | The server: [P9](#p9-aes-key-wrapping-does-not-follow-no-encoding) AES key wrapping does not follow No Encoding |
+| AES Key Wrap with Padding (RFC 5649) | ❌ | 0/4 |  | The server: [P9](#p9-aes-key-wrapping-does-not-follow-no-encoding) AES key wrapping does not follow No Encoding |
 | AES-GCM | ❌ | 0/4 |  | The server: [P15](#p15-import-ignores-the-state-and-the-key-wrap-type-it-is-given) Import ignores the State and the Key Wrap Type it is given |
 | RSA-OAEP | ❌ | 0/3 |  | Refused by the server ([checks](#check-15-rsa-oaep)) |
 | RSA PKCS#1 v1.5 | ❌ | 0/1 |  | Refused by the server ([checks](#check-15-rsa-pkcs1-v15)) |
@@ -661,17 +661,17 @@ It speaks only TLS 1.3. The KMIP 3.0 *Profiles* (3.1.1, the Basic Authentication
 
 *Add Attribute* with *Protection Level* or *Protection Period* is refused with "missing required field: New Attribute", although the request has it: the server does not read those attributes. Whose, in detail: The server. Verified; the request is in the trace.
 
-### P8. RSA Sign is always PKCS#1 v1.5 with SHA-256
+### P8. RSA Sign ignores the Digital Signature Algorithm
 
 *Whose:* the server. *Rows:* 11 RSASSA-PSS, SHA-256; 11 RSA PKCS#1 v1.5, SHA-384; 11 RSA PKCS#1 v1.5, SHA-512; 11 Digested Data (RSASSA-PSS, SHA-256).
 
-*Sign* with RSA returns a PKCS#1 v1.5 signature with SHA-256 whatever is asked: RSASSA-PSS, SHA-384 or SHA-512 give a signature OpenSSL does not accept for those parameters. Whose, in detail: The server. Verified, with OpenSSL.
+*Sign* with RSA does not look at the *Digital Signature Algorithm*: with RSASSA-PSS, or with SHA-384 or SHA-512, it returns a PKCS#1 v1.5 signature with SHA-256, which OpenSSL does not accept for those parameters. Say the scheme with *Padding Method* and *Hashing Algorithm*: so PSS and PKCS#1 v1.5 work with SHA-256, SHA-384 and SHA-512. *Digested Data* with PSS fails also when it is said so. Whose, in detail: The server. Verified, with OpenSSL.
 
-### P9. AES key wrapping gives bytes that are not the key
+### P9. AES key wrapping does not follow No Encoding
 
 *Whose:* the server. *Rows:* 5 Key Wrapping Data; 5 Key Wrapping Specification; 15 AES Key Wrap (RFC 3394); 15 AES Key Wrap with Padding (RFC 5649).
 
-AES key wrapping (RFC 3394 and 5649): what *Get* and *Export* return wrapped unwraps with OpenSSL to 48 bytes that are not the key, and a key registered or imported wrapped comes back unwrapped. Whose, in detail: The server. Verified, with OpenSSL.
+AES key wrapping (RFC 3394 and 5649): *Get* and *Export* asked for *No Encoding* wrap the *Key Value* in TTLV all the same. The *Key Wrapping Data* says so (with no *Encoding Option* it is TTLV), and what OpenSSL unwraps, 48 bytes for a key of 32, is the TTLV with the key inside: decode it ([the check](#check-15-encoding-option-ttlv-encoding)). A key registered or imported wrapped comes back unwrapped. Whose, in detail: The server. Verified, with OpenSSL.
 
 ### P10. Create keeps only some of the attributes it is given
 

@@ -10,6 +10,9 @@ in the other packages it stays a MINOR
 ([releases](../releases.md#what-a-version-number-says)). Since KMIPKit 1.4.0 the
 files of every package are in one GitHub release, by
 [0078](0078-one-release-for-every-package.md); the tags stay one per package.
+Since 1.1.0 the jar and the NuGet package carry the C library, by
+[0042](0042-the-c-library-inside-the-packages.md): a fix of the core or of OpenSSL is a
+PATCH of them too.
 
 ## Context
 

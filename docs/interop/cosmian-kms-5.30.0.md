@@ -1996,8 +1996,10 @@ on the wire. **Done:** the transport reports it as
 > (§5.5.1.6.7). Seen in 5.30.0.
 
 **Recommendation.** File the issue. Option A is cheap and harmless; option C
-is worth doing for its own sake. The three extension names can only be fixed
-by Cosmian; until then those objects must be read over TTLV.
+is worth doing for its own sake. With the profile, or with the product
+declared (`.vendor(..)`), the library reads the extension names of the curves, of the PGP
+key and of the opaque data. Two names still fail over JSON, `PKCS1v15` and `THREE_DES`:
+until Cosmian fixes them, those objects must be read over TTLV.
 
 ### For D4: JSON: tag name `PKCS_12FriendlyName`
 

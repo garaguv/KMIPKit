@@ -63,8 +63,8 @@ def example(client: Client) -> None:
 
 
 def destroy(client: Client, key: str) -> None:
-    # 2. Each request has its own outcome. `send_batch` fails only if the
-    #    message could not be exchanged; a request the server refuses is an
+    # 2. Each request has its own outcome. `send_batch` fails if a
+    #    request cannot be written or the message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the
     #    first failure; CONTINUE asks it to go on.
     batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
@@ -159,7 +159,8 @@ for key in ["key-1", "key-2", "key-3"]:
 
 ## Each request has its own outcome
 
-`send_batch` raises only if the message could not be exchanged (the
+`send_batch` raises if a request cannot be written (nothing is sent then), or if
+the message could not be exchanged (the
 connection, TLS, a response that cannot be read). A request the server
 refuses is the error of that request alone, raised by `results.get` for its
 receipt: a `ServerError` as it would be alone, or `NotPerformed` for a
@@ -182,9 +183,9 @@ A request of a batch can name what an earlier one of the same batch made:
 | Field | Value | Means |
 |---|---|---|
 | *Unique Identifier* | `Id.placeholder()` | The object of the request before: create a key and activate it, or get it, in one message. |
-| *Unique Identifier* | `Id.index(n)` | The `n`th identifier of the batch. |
+| *Unique Identifier* | `Id.index(n)` | The `n`th identifier of the batch, counting from 0; a negative number counts back. |
 | *Data* | `DataSource.output_of(Data.ENCRYPT)` | What an earlier *Encrypt* of the batch output (`Data` names which output: `Data.DECRYPT`, `Data.HASH`, `Data.SIGN_SIGNATURE_DATA`...). |
-| *Data* | `DataSource.index(n)` | The `n`th data of the batch. |
+| *Data* | `DataSource.index(n)` | The `n`th data of the batch, counting from 0; a negative number counts back. |
 
 ```python
 from kmipkit import Batch, DataSource, Id, Item

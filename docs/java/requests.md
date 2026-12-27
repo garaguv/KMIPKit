@@ -89,7 +89,7 @@ An identifier is a text the server chose. Where KMIP allows other forms, an
 |---|---|---|
 | `"7c2e..."` or `Id.of("7c2e...")` | The object with that identifier. | all |
 | `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)` | The object of the previous request of the batch ([batches](batches.md)). Other values of `UniqueIdentifier` name other objects the server remembers. | all |
-| `Id.index(n)` | The nth identifier of the batch. | all |
+| `Id.index(n)` | The nth identifier of the batch, counting from 0; a negative number counts back. | all |
 | `Id.reference(text)` | An object by a reference. | 3.0 |
 | `Id.name(text)` | An object by its *Name*. | 3.0 |
 

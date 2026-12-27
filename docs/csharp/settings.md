@@ -167,8 +167,9 @@ static Client Cosmian(ClientOptions options)
 | `Vendors` / `WithVendor(Vendor)` | none (or profile's) | Register a vendor extension product ([vendor extensions](vendors.md)). |
 | `WithSettings(Settings)` | | Applies all non-null fields from a `Settings` instance. |
 
-Over TTLV, only `UnreadableAttributes`, `IdentifierCheck`, and
-`KeepUnreadAnswer` take effect.
+The settings of how JSON and XML are written and read have no effect over TTLV.
+`UnreadableAttributes`, `IdentifierCheck`, `KeepUnreadAnswer`, `Negotiation` and
+`Vendors` have it in every encoding.
 
 ### Settings as one value
 
@@ -273,7 +274,8 @@ The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
 program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`)
 or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by
-field. From 1.4.0 on. An older kmipkit_c refuses them.
+field. From 1.4.0 on. An older kmipkit_c refuses them, and one older than 1.2.0 ignores
+them without a word.
 
 | Field | Not said | What it is |
 |---|---|---|

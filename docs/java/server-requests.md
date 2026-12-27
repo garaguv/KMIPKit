@@ -119,6 +119,8 @@ static void listen(Handler handler) {
             try (connection) {
                 ServeEnd end = connection.serve(handler);          // until it closes
                 System.out.println(connection.peer() + ": " + end);
+            } catch (KmipException e) {                            // it ends only this connection
+                System.err.println("the connection failed: " + e.getMessage());
             }
         }
     }
@@ -328,6 +330,8 @@ static Thread acceptInTheBackground(Listener listener, Handler handler) {
             }
             try (connection) {
                 connection.serve(handler);
+            } catch (KmipException failure) {    // it ends only this connection
+                System.err.println("the connection failed: " + failure.getMessage());
             }
         }
     });
@@ -365,7 +369,9 @@ switch (client.serve(handler)) {
 }
 ```
 
-It needs a persistent connection (the default), and waiting for each
+It needs a persistent connection straight over TLS (the default): over HTTPS, or
+with a connection per request, it fails with the kind `CONFIGURATION` before
+anything is sent. Waiting for each
 request is subject to the client's timeout: make the client with
 `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes.
 

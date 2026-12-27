@@ -60,8 +60,8 @@ the Rust client and says which the bindings have.
 A batch is the same thing everywhere: requests added one by one, each
 giving a receipt; one message; each result asked for with its receipt.
 Rust, Java, C# and C++ start it from the client, which it then belongs to; Python, Go
-and Node.js make it on its own and give it to whatever sends it (a client, a
-pool, an asynchronous pool), since it holds only requests; C starts it from
+and Node.js make it on its own and give it to whatever sends it (a client, also
+one that a pool lends, or an asynchronous pool), since it holds only requests; C starts it from
 the client, as Rust does.
 
 | Language | Start | Add | Send | A result |

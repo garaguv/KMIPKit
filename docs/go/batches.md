@@ -137,10 +137,11 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   one. The server keeps it; the client never sees the identifier in
   between. Other values of `UniqueIdentifier` name other objects the
   server remembers, and `kmipkit.IndexID(n)` is the nth identifier of the
-  batch.
+  batch, counting from 0; a negative number counts back.
 - **Data, too.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` in place of
   `DataBytes` is the output of an earlier *Encrypt* of the batch, and
-  `kmipkit.DataIndex(n)` the data of the request at position `n`. The
+  `kmipkit.DataIndex(n)` the nth data the batch produced, counting from 0 (a
+  request that gives no data does not count); a negative number counts back. The
   shortcuts take data as bytes: set `Data` on the request one built
   ([how](shortcuts.md#a-field-no-shortcut-covers)).
 - **`client.SendBatch(ctx, batch)`** sends it and waits, as any request.

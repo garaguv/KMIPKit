@@ -234,7 +234,8 @@ numbers the three as the C ABI asks for them; a program has no use for it.)
 
 An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made. It is
-`None` for a pool over a transport of the program's own.
+`None` for a pool over a transport of the program's own that does not say its
+`tls_details` ([custom transports](#custom-transports)).
 
 ## HTTPS, JSON and XML
 
@@ -724,7 +725,7 @@ A transport may have more than `exchange` and `close`. From 1.4.0 on.
 | Attribute or method | What it says | Without it |
 |---|---|---|
 | `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotImplementedError`. | TTLV |
-| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details()`. Read once, by `over`. | None |
+| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read once, by `over`. | None |
 | `limit_next_exchange(timeout_ms)` | Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](server-requests.md). | `serve` raises `ConfigurationError`, nothing sent |
 

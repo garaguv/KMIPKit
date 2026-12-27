@@ -263,7 +263,7 @@ must live](safety.md#callbacks-and-how-long-they-must-live)).
 ## Mapping statuses to errors
 
 A status is a number that does not change meaning: 1 to 15 are the kinds
-of error of every language, 100 and 101 the ABI's own
+of error of every language, 100, 101 and 102 the ABI's own
 ([every status](errors.md#every-status)). A binding maps them to its
 language's errors and keeps the number, the message, the hint, whether
 nothing was sent, and the server's *Result Reason*, all of which the

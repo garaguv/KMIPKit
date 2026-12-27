@@ -41,7 +41,8 @@ Every response also has `rawTtlv`, `rawJson` and `rawXml` (the whole message
 as it arrived, in the encoding of the connection; the others are `null`),
 `extensions` (the fields with a vendor's tag) and `unreadAttributes` (what a
 lenient client could not read: [settings](settings.md#server-compatibility)).
-`console.log` of a response does not show the first three.
+`console.log` and `JSON.stringify` of a response show none of the five: look at
+each by its name.
 
 What a request holds is read when it is sent. A response is a copy: it stays
 valid after the client is closed. A zero byte in a text of the server is U+FFFD
@@ -55,7 +56,7 @@ forms:
 | Form | Made with | Means |
 |---|---|---|
 | ID Placeholder | `Id.placeholder()` | In a batch, the object of the request before ([batches](batches.md)). `Id.placeholder(value)` gives another value of the enumeration `UniqueIdentifier`. |
-| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch |
+| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 

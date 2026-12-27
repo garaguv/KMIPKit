@@ -36,6 +36,7 @@ cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost --ca $C/
     --vendor cosmian --name cosmian-kms-5.30.0 \
     --claims verifications/claims/cosmian-kms-5.30.0.claims --output ~/.cache/verify
 cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.30.0-results.md
+cargo xtask measured    # what the server can make, from that page
 ```
 
 The server is reached by `127.0.0.1`, the only address the container

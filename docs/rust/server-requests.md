@@ -189,6 +189,7 @@ loop {
     let mut connection = match listener.accept() {
         Ok(connection) => connection,
         Err(error) if is_accept_timeout(&error) => continue,
+        Err(Error::Handshake(_)) => continue, // not accepted: go on with the others
         Err(Error::ListenerClosed) => break,
         Err(error) => return Err(error.into()),
     };
@@ -239,7 +240,9 @@ let serving = {
                 Err(Error::ListenerClosed) => return Ok(()),         // closed: stop
                 Err(error) => return Err(error),
             };
-            s2c::serve(&mut connection, &mut handler)?;
+            if let Err(error) = s2c::serve(&mut connection, &mut handler) {
+                eprintln!("the connection failed: {error}"); // it ends only itself
+            }
         }
     })
 };

@@ -112,8 +112,8 @@ The context of a view also cancels, as one given to the call does:
 - A call whose context has ended is not sent, and fails with the error of the
   context.
 - A call of a `Client` or a `Pool` that is under way is not stopped: the time
-  limits of the [options](connecting.md) end it. The wait for a connection of
-  a `Pool` is.
+  limits of the [options](connecting.md) end it. Nor is the wait for a connection
+  of a `Pool`: `Options.PoolWait` bounds it, and without it there is no limit.
 - A request of an `AsyncPool` that something waits for (`Send`, `Get`...) is
   abandoned when it ends, and measured with `error.type` `CANCELLED`. One made
   with `Go`, `GoRaw` or `GoBatch` is not: `Pending.Cancel` does that.

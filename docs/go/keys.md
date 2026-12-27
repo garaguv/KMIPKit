@@ -277,14 +277,15 @@ request then refuses as a required field. The other objects *Register*
 takes:
 
 ```go
-func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*kmipkit.Item {
+// publicKeySPKI is a SubjectPublicKeyInfo in DER, what x509.MarshalPKIXPublicKey gives: not a certificate.
+func otherObjects(privateKeyPKCS8, publicKeySPKI, password, certificateDER []byte) []*kmipkit.Item {
 	return []*kmipkit.Item{
 		kmipkit.PrivateKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypePKCS8, KeyMaterial: privateKeyPKCS8,
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: 2048,
 		}}.Item(),
 		kmipkit.PublicKey{KeyBlock: kmipkit.KeyBlock{
-			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: certificateDER,
+			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: publicKeySPKI,
 		}}.Item(),
 		kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password,

@@ -101,7 +101,9 @@ vendor gives to values of its own are known too.
 One whose description names an environment variable can come from it; the
 configuration wins. They are those of the
 [command line `kmipkit`](https://github.com/garaguv/KMIPKit/blob/main/docs/cli.md),
-and `KMIP_KEY_PASSPHRASE`. `insecure`, `timeout` and `vendors` have none. All must be known when Terraform plans: a server made
+and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor
+`KMIP_SERVER`, which the provider does not read: the password comes from
+`password` or `KMIP_PASSWORD`. `insecure`, `timeout` and `vendors` have none. All must be known when Terraform plans: a server made
 by the same configuration needs an apply of its own first.
 
 <!-- begin: arguments -->

@@ -3,7 +3,8 @@
 **Status:** Accepted · 2026-12-22. Adds to
 [0025](0025-publishing-to-registries.md) (a twenty-third package, in no registry)
 and to [0017](0017-client-decisions-are-settings.md) (two settings that only the
-module has)
+module has). Point 4 amended by [0064](0064-openssl-provider.md): it exports
+`OSSL_provider_init` too
 
 ## Context
 

@@ -96,9 +96,9 @@ A request can name what an earlier one of the same batch made:
 | Field | Value | Means |
 |---|---|---|
 | *Unique Identifier* | `Id.placeholder()` | The object of the request before |
-| *Unique Identifier* | `Id.index(n)` | The `n`th identifier of the batch |
+| *Unique Identifier* | `Id.index(n)` | The `n`th identifier of the batch, counting from 0; a negative number counts back |
 | *Data* | `DataSource.outputOf(Data.ENCRYPT)` | What an earlier *Encrypt* gave (`Data.DECRYPT`, `Data.HASH`...) |
-| *Data* | `DataSource.index(n)` | The `n`th data of the batch |
+| *Data* | `DataSource.index(n)` | The `n`th data of the batch, counting from 0; a negative number counts back |
 
 Not every server has these references: Cosmian KMS 5.30.0 takes the one to
 an earlier output for the data itself

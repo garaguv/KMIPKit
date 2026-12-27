@@ -84,7 +84,9 @@ static kmip_status recover_slowly(kmip_client *client, const char *key, kmip_err
 
 A server that does not work this way recovers the key at once, or takes
 longer than the client waits. For that one, connect with a larger
-`timeout_ms` ([options](../options.md)).
+`timeout_ms`, which bounds each read (30 seconds), and a larger
+`exchange_timeout_ms`, which bounds the whole exchange (120 seconds) and does
+not grow with the other ([options](../options.md)).
 
 <!-- generated: reference -->
 
@@ -102,7 +104,7 @@ longer than the client waits. For that one, connect with a larger
 
 ## What can go wrong
 
-- **It takes longer than the client waits**: raise the timeout for this call, or send it asynchronously and *Poll*.
+- **It takes longer than the client waits**: raise the limit of this exchange and the timeout of the connection, which bounds each read, or send it asynchronously and *Poll*.
 
 ## Related
 

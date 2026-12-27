@@ -98,7 +98,7 @@ first ([checking a download](../releases.md#checking-a-download)).
 needed only for [a library of your own](#a-library-of-your-own) (and for
 1.0.0). It is the one in the same release, or a newer
 one of its ABI: with an older library, a request hook, the TLS groups and any
-function that came later fail with `NotSupportedException` when they are used, and so do the TLS and the message timeout of a listener; any other option it does not know is ignored. For
+function that came later fail with `NotSupportedException` when they are used, and so do the TLS and the message timeout of a listener; any other option it does not know is refused with `ErrorKind.InvalidArgument` (a library older than 1.2.0 ignores it without a word). For
 `KmipKit` 1.4.0 it is `c-v1.4.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
 Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or
 `windows-x86_64`:

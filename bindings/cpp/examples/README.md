@@ -51,7 +51,7 @@ bindings/cpp/build/examples/example_connect
 `tls_key.cpp` needs BoringSSL, whose CMake package is called `OpenSSL`: add
 `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`, and the
 build has it and a test that runs it. On Linux, if `libkmipkit_c.so` uses the OpenSSL of the
-system (as one built here does, and those of the releases do not), add also
+system (as one built here does, and those of the releases for Linux too), add also
 `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`: without it the BoringSSL in the program
 answers the calls that the library makes to OpenSSL.
 

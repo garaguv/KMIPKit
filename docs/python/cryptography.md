@@ -145,19 +145,18 @@ from kmipkit import Item
 
 
 def hash_in_parts(parameters: Item, parts: list[bytes]) -> bytes | None:
-    first = client.hash(cryptographic_parameters=parameters, data=parts[0], init_indicator=True)
-    correlation = first.correlation_value
-    for part in parts[1:-1]:
-        correlation = client.hash(
-            cryptographic_parameters=parameters, data=part, correlation_value=correlation
-        ).correlation_value
-    last = client.hash(
-        cryptographic_parameters=parameters,
-        data=parts[-1],
-        correlation_value=correlation,
-        final_indicator=True,
-    )
-    return last.data
+    digest, correlation = None, None
+    for number, part in enumerate(parts, start=1):
+        # With one part, the first request is also the last.
+        answer = client.hash(
+            cryptographic_parameters=parameters,
+            data=part,
+            init_indicator=True if number == 1 else None,
+            final_indicator=True if number == len(parts) else None,
+            correlation_value=correlation,
+        )
+        digest, correlation = answer.data, answer.correlation_value
+    return digest
 ```
 
 Not every server offers it. A part of a stream cannot be repeated, so after

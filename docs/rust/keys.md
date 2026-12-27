@@ -270,10 +270,11 @@ What may be changed, and when, is the server's to decide: most attributes
 that describe the key itself (algorithm, length) are read-only, and a
 server answers *Attribute Read Only* or *Permission Denied*.
 
-**An attribute the library cannot read.** An attribute of a newer KMIP
-version or a vendor's own is kept whole, as `Attribute::Other`; a vendor's
-is read with its trait ([vendors](vendors.md#receiving)). One that is not
-encoded as KMIP says makes the response fail, unless the client was built
+**An attribute the library cannot read.** An attribute with a tag the library
+does not know is kept whole, as `Attribute::Other`; a vendor's *Attribute*
+structure is `Attribute::Vendor`, read with its trait
+([vendors](vendors.md#receiving)). One that KMIP does not have in the version
+of the response, or that is not encoded as KMIP says, makes the response fail, unless the client was built
 with `.unreadable_attributes(UnreadableAttributes::Keep)`
 ([interop.md](../interop.md#standard-first-flexible-on-request)).
 

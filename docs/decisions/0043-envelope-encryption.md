@@ -2,7 +2,8 @@
 
 **Status:** Accepted · 2026-12-17. Adds to
 [0018](0018-errors-have-a-kind-with-a-number.md) (a fifteenth kind) and
-[0019](0019-the-c-abi.md)
+[0019](0019-the-c-abi.md). Makes the envelope that
+[0036](0036-crypto-agility-a-package-of-its-own.md) left out
 
 ## Context
 

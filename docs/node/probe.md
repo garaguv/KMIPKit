@@ -32,10 +32,11 @@ import { Profile, probe } from 'kmipkit';
 
 const result = await probe.run({
   connection: options, // it opens its own connections
-  ledger: 'kmipkit-probe.ledger',
+  ledger: 'kmipkit-probe.ledger', // must not be there: remove it when a run ends well
   progress: (request, what) => console.error(request, what),
   signal: AbortSignal.timeout(300_000),
 });
+for (const problem of result.problems) console.error(problem);
 for (const found of result.findings) console.log(found.setting, found.text);
 if (result.profile !== null) Profile.loadText(result.profile); // or write it to a file
 ```
@@ -58,7 +59,7 @@ says how it ended and `problems` why.
 | `vendor` | The [vendor tables](../vendors.md) of the product, `'cosmian'` | None |
 | `product`, `productVersion`, `productVendor` | What the profile says the product is | What the server says |
 | `run`, `date` | The identifier of the run, in the names of its objects, and the date of the notes | New, today |
-| `ledger` | The file that lists the run's objects as it goes ([below](#if-the-process-ends-in-the-middle)) | None |
+| `ledger` | The file that lists the run's objects as it goes. It must not be there: if it is, nothing is measured and `exit` is `ProbeExit.FAILED`. The program removes it when a run ends well ([below](#if-the-process-ends-in-the-middle)) | None |
 | `readOnly` | Send nothing that creates or changes anything | Off |
 | `record`, `replay` | Keep every exchange, without secrets, in `result.transcript`; or play one back | Off |
 | `progress` | A function told each request before it is sent | None |

@@ -414,7 +414,9 @@ requests: over HTTPS, with a connection per request
 `receive` and `reply`, it raises
 `ConfigurationError` (`this transport cannot receive requests from the
 server`) before anything is sent. A server that takes another role than the one asked makes it
-raise `InvalidResponse`.
+raise `InvalidResponse`. Waiting for each request is subject to the client's
+timeout (30 seconds): connect with a negative `timeout_ms` to wait for as long as
+it takes.
 
 ## Customising the Query answer
 

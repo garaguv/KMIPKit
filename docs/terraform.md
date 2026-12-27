@@ -93,7 +93,7 @@ resource "kmip_symmetric_key" "payments" {
 ```
 
 The settings have the environment variables of the
-[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...), and `KMIP_KEY_PASSPHRASE` for
+[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), and `KMIP_KEY_PASSPHRASE` for
 `key_passphrase`, so a pipeline can give them without writing them; only `insecure`,
 `timeout` and `vendors` have none. The certificates can be the PEM text itself, which is how
 another provider gives them. A server with habits of its own is told as in the

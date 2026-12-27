@@ -160,19 +160,13 @@ export LD_LIBRARY_PATH=$HOME/.local/lib              # for running, on Linux
 go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
 ```
 
-The path `github.com/garaguv/KMIPKit/bindings/go` is that of 1.0.0 and the
-versions after it. Version 0.4.0 and the older ones have
-`github.com/NeverWe1come/KMIPKit/bindings/go`: the GitHub account was renamed
-after them. A program that moves from one to the other changes its imports
-([how](stability.md#from-04-to-10)).
-
 `@v1.4.0` is the tag `bindings/go/v1.4.0`, published with 1.4.0. When it
 made the tag, the release workflow asked proxy.golang.org for the version,
 so that the proxy keeps it and pkg.go.dev lists it
 ([releases](../releases.md#go)). With no version, `go get` takes the
 newest release. `@main`, or `@<commit>`, takes a commit that is not
 released, as a pseudo-version (for a commit after the tag,
-`v1.3.1-0.<date and time>-<commit>`), and needs a native library built
+`v1.4.1-0.<date and time>-<commit>`), and needs a native library built
 from the same commit.
 
 `go get` brings only the Go package: until the native library is

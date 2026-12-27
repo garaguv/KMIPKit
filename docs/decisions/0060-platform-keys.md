@@ -1,6 +1,7 @@
 # 0060. A key of the KMS through the interface each platform has for keys
 
-**Status:** Accepted · 2026-12-22
+**Status:** Accepted · 2026-12-22. Point 10 amended by
+[0064](0064-openssl-provider.md): a provider of OpenSSL of our own is made
 
 ## Context
 

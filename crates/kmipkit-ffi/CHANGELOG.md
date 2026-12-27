@@ -234,7 +234,7 @@ A program that changes nothing sees this:
 - `kmip_connection_peer` and `kmip_connection_peer_certificate` may be called while
   `kmip_connection_serve` runs, by any thread and by the handler. Before, that was
   undefined behaviour.
-- The hint of `KMIP_ERROR_INTEGRITY` names `kmip_envelope_accept`, and not the
+- The hint of `KMIP_STATUS_INTEGRITY` names `kmip_envelope_accept`, and not the
   method of Rust.
 - With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork`
   while another thread wrote one waited for ever at its own first line.

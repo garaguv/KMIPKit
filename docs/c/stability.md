@@ -183,36 +183,6 @@ the library it runs with.
 
 ## Upgrading from one version to another
 
-### From 0.4 to 1.0
-
-Nothing was removed or renamed, and the ABI stayed 1: a program built against
-the headers of 0.4.0 (or an older one) runs with the library of 1.0.0 as it
-is, and builds with its headers without a change. What behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers the library took are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*. The [changelog](../../crates/kmipkit-ffi/CHANGELOG.md) lists them under
-  *Changed*. For the batch, the old behaviour is a setting:
-
-```diff
- kmip_options options = KMIP_OPTIONS_INIT;
-+options.identifier_check = KMIP_IDENTIFIER_CHECK_OFF;
-```
-
-- **A program that looks at a status.** `kmip_async_pool_new` gives
-  `KMIP_STATUS_INTERNAL` when the system gives no thread, an answer that
-  cannot be given to C in an asynchronous call is
-  `KMIP_STATUS_INVALID_RESPONSE`, and `kmip_error_result_status` of a
-  `KMIP_STATUS_PENDING` is `KMIP_RESULT_STATUS_OPERATION_PENDING`, not 0.
-- **A program that a server sends requests to** (`kmip_client_serve`,
-  `kmip_listener`). A batch stops at the first request that fails, unless it
-  says *Continue*, and a message with a critical *Message Extension* is
-  refused.
-- **`timeout_ms`** bounds the whole TLS handshake, not each read and write of
-  it.
-
-### Any other
-
 From one release to the next:
 
 1. Write down the version you have (`kmip_library_version()`), or, for a
