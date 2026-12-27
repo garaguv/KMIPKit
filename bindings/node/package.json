@@ -61,6 +61,7 @@
     "@opentelemetry/sdk-metrics": "3.2.0",
     "@opentelemetry/sdk-trace": "3.2.0",
     "@types/node": "22.20.8",
+    "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
     "node-api-headers": "1.9.0",
     "prettier": "3.10.3",

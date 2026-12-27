@@ -132,7 +132,9 @@ updates:
       # packages use what it does not have.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # typescript-eslint reads up to TypeScript 6.0: npm refuses it beside 7.
+      # `typescript` is the 6 that typescript-eslint reads. The 7 that builds
+      # is `@typescript/native`, an alias, which Dependabot does not read: it
+      # is raised by hand until node.yml says that 6 can go.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
       # OpenTelemetry 3 asks for Node.js 22.15, and the packages promise

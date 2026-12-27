@@ -403,7 +403,7 @@ and that build backend the same way, as wheels only: from
 `requirements-dev.txt`, `verifications/python/requirements.txt` and
 `requirements-build.txt`
 ([Python CI](../python/install.md#where-it-is-tested)). The packages of
-Node.js are built with TypeScript, by the version and the SHA-512 of their
+Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their
 `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm
 is in them.
 
