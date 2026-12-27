@@ -1201,7 +1201,7 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "tuple[int, int] | None" => "readonly [number, number] | null",
         "Sequence[Item | int | tuple[str, str]] | None" => {
             "readonly (Item | number | VendorAttributeName)[] | null"
-        },
+        }
         "Item | int | tuple[str, str] | None" => "Item | number | VendorAttributeName | null",
         other => return Err(format!("the type `{other}` has no form in Node")),
     })

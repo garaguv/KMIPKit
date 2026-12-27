@@ -107,6 +107,11 @@ of the package (docs/releases.md).
   send them with a request, `Batch.message_extensions` with one request of a batch, and
   `message_extensions` of the response has those of the answer that are not critical
   ([docs/python/vendors.md](../../docs/python/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/python/vendors.md](../../docs/python/vendors.md#defining-your-own-vendor)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.vendor_attribute`
   and `Attributes.add_vendor_attribute` set one,
   `("example", "tier")` in the

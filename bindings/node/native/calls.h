@@ -930,6 +930,14 @@ static void call_kmip_vendor_product(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(const char *))f)(a[0].p);
 }
+static void call_kmip_vendor_load_file(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const char *, const char **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_vendor_load_text(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const char *, const char **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_vendor_product_count(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(void))f)();
@@ -4122,6 +4130,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_reply_fail", call_kmip_reply_fail, "pp", 'v'},
     {"kmip_client_over", call_kmip_client_over, "pupp", 'u'},
     {"kmip_vendor_product", call_kmip_vendor_product, "p", 'p'},
+    {"kmip_vendor_load_file", call_kmip_vendor_load_file, "ppp", 'u'},
+    {"kmip_vendor_load_text", call_kmip_vendor_load_text, "ppp", 'u'},
     {"kmip_vendor_product_count", call_kmip_vendor_product_count, "", 'z'},
     {"kmip_vendor_product_at", call_kmip_vendor_product_at, "z", 'p'},
     {"kmip_vendor_tag_count", call_kmip_vendor_tag_count, "p", 'z'},

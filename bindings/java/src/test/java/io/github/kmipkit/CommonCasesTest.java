@@ -20,9 +20,12 @@ import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
 import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -238,6 +241,26 @@ class CommonCasesTest {
                     message.indexOf(written.get("request")));
             }
         }
+    }
+
+    @Test
+    void commonVendorOfTheProgram() throws IOException {
+        Path path = TestServer.repository().resolve("vendors/example.yaml");
+        String acme = Kmip.loadVendor(path);
+        assertEquals("Acme KMS", acme);
+        assertTrue(Kmip.vendorProducts().contains(acme));
+        Naming names = new Naming().vendor(acme).vendorNames(true);
+        rows("vendor_of_the_program").forEach(row -> {
+            byte[] json = Item.decode(Encoding.TTLV, unhex(row[0])).encode(Encoding.JSON, names);
+            assertTrue(new String(json, StandardCharsets.UTF_8).contains(row[1]));
+            assertEquals(row[0], hex(Item.decode(Encoding.JSON, json, names)));
+        });
+        String text = Files.readString(path);
+        assertEquals(acme, Kmip.loadVendorText(text));
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Kmip.loadVendorText(text.replace("Rack Position", "Rack Place")));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, refused.kind());
+        assertTrue(refused.getMessage().contains("something else"), refused.getMessage());
     }
 
     @Test

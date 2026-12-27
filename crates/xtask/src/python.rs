@@ -589,7 +589,10 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor",
             "attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.",
         ],
-        accepts: &[("attribute_references", "Sequence[Item | int | tuple[str, str]] | None")],
+        accepts: &[(
+            "attribute_references",
+            "Sequence[Item | int | tuple[str, str]] | None",
+        )],
         fills: &[(
             "attribute_references",
             "_shortcuts.references(attribute_references)",
@@ -1038,7 +1041,9 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_connection_close" => Some("1.2.0"),
         "kmip_batch_set_message_extensions"
         | "kmip_batch_set_own_receipts"
-        | "kmip_pool_close" => Some("1.5.0"),
+        | "kmip_pool_close"
+        | "kmip_vendor_load_file"
+        | "kmip_vendor_load_text" => Some("1.5.0"),
         "kmip_from_poll"
         | "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"

@@ -202,6 +202,31 @@ static MINE: Vendor = Vendor { product: "My KMS", tags: &TAGS, values: &[] };
 let client = Client::builder(host).vendor(&MINE).connect()?;
 ```
 
+Or it reads the description from a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), with the
+feature `profile-files`: the way the other seven languages have.
+
+```rust
+use kmipkit::spec::Tag;
+use kmipkit::vendors::{self, Product, ProductVersion};
+
+let acme = vendors::load_file("vendor.yaml")?; // or `load_str`, from its text
+let client = Client::builder(host)
+    .vendor(Product::at(acme, ProductVersion::new(2, 1, 0)))
+    .connect()?;
+let rack = acme.tag_named("RackPosition").map(|tag| tag.id());
+let tokenize = acme.value_named(Tag::Operation, "Tokenize").map(|value| value.value);
+```
+
+The file is loaded for the rest of the program, and `vendors::find` and
+`vendors::all` have it too. The same file loaded again changes nothing. One that
+is not in the format, or that says something else than the tables the library has
+of that product, is refused with the line and the key: a `vendors::LoadError`.
+Its vendor attributes are checked and not kept: they need no table
+([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on. To
+have the types of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to

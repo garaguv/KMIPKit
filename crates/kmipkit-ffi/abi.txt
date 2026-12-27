@@ -2542,6 +2542,8 @@ struct-sized kmip_vendor_entry
 struct kmip_vendor_list
     const kmip_vendor * items
     size_t count
+function kmip_vendor_load_file(const char *, const char **, kmip_error **) -> kmip_status
+function kmip_vendor_load_text(const char *, const char **, kmip_error **) -> kmip_status
 function kmip_vendor_product(const char *) -> const char *
 function kmip_vendor_product_at(size_t) -> const char *
 function kmip_vendor_product_count() -> size_t

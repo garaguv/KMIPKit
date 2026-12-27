@@ -219,6 +219,37 @@ func vendorJSON(commonName string) (*kmipkit.Item, error) {
 }
 ```
 
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `LoadVendor`
+reads for the rest of the program (`ParseVendor`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```go
+func toAcme(options kmipkit.Options) (*kmipkit.Client, error) {
+	acme, err := kmipkit.LoadVendor("vendor.yaml") // "Acme KMS"
+	if err != nil {
+		return nil, err
+	}
+	rack, _ := kmipkit.VendorTag(acme, "RackPosition")
+	tokenize, _ := kmipkit.VendorValue(acme, kmipkit.TagOperation, "Tokenize")
+	fmt.Printf("%06X %08X\n", uint32(rack), tokenize)
+	options.Vendors = append(options.Vendors,
+		kmipkit.Vendor{Product: acme, Versioned: true, Major: 2, Minor: 1})
+	return kmipkit.Connect(&options)
+}
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to

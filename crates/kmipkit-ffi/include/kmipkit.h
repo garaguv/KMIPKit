@@ -3711,7 +3711,32 @@ kmip_status kmip_client_over(
 const char *kmip_vendor_product(const char *name);
 
 /**
- * How many products the library has the extensions of.
+ * Loads what a vendor's product adds to KMIP from the file `path`, a
+ * `vendor.yaml` (vendors/README.md), for the rest of the program: for a
+ * product the library does not have. From then on the library takes its name
+ * wherever it takes one (`kmip_vendor.product`, `kmip_vendor_tag`...).
+ * `product`, which may be null, receives that name, which lives as long as
+ * the program.
+ *
+ * The same table loaded again is the one loaded first. The file is refused,
+ * with its line and key in the message of the error
+ * (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+ * number or a name KMIP does not leave to vendors, if it says something else
+ * than the table the library has of that product, or if the program has
+ * loaded as many as it may (256). Its `attributes` are checked and not kept:
+ * a vendor attribute is asked for with its two texts. Safe from any thread.
+ */
+kmip_status kmip_vendor_load_file(const char *path, const char **product, kmip_error **error);
+
+/**
+ * Loads what a vendor's product adds to KMIP from the text of a
+ * `vendor.yaml`, as `kmip_vendor_load_file` does from a file.
+ */
+kmip_status kmip_vendor_load_text(const char *text, const char **product, kmip_error **error);
+
+/**
+ * How many products the library has the extensions of: those built into it,
+ * then those loaded (`kmip_vendor_load_file`).
  */
 size_t kmip_vendor_product_count(void);
 

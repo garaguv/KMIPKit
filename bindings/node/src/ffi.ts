@@ -3357,6 +3357,8 @@ export interface Functions {
   kmip_reply_fail(reply: Memory, message: Memory): undefined;
   kmip_client_over(transport: Memory, versionNumber: number, client: Memory, error: Memory): number;
   kmip_vendor_product(name: Memory): Pointer | null;
+  kmip_vendor_load_file(path: Memory, product: Memory, error: Memory): number;
+  kmip_vendor_load_text(text: Memory, product: Memory, error: Memory): number;
   kmip_vendor_product_count(): number;
   kmip_vendor_product_at(index: number): Pointer | null;
   kmip_vendor_tag_count(product: Memory): number;
@@ -3571,6 +3573,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_type_free: '1.4.0',
   kmip_pool_in_use: '1.2.0',
   kmip_pool_close: '1.5.0',
+  kmip_vendor_load_file: '1.5.0',
+  kmip_vendor_load_text: '1.5.0',
   kmip_vendor_tag_count: '1.4.0',
   kmip_vendor_tag_at: '1.4.0',
   kmip_vendor_value_count: '1.4.0',

@@ -50,6 +50,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
   `kmip_agility_renewal`. The two first also say it of what a task gives.
 
+### Changed
+
+- `options.vendors` with a product the library does not know is refused with the name as
+  the program wrote it, and not in lower case.
+
 ### Fixed
 
 - `kmip_agility_steps_next`, told that a request failed, ends with the error the

@@ -160,6 +160,19 @@ pub struct Problem {
     pub message: String,
 }
 
+impl Problem {
+    /// A problem of the whole file, or of a key of it, with no place.
+    #[allow(dead_code)] // the generator does not use it
+    pub(crate) fn whole(key: &str, message: String) -> Problem {
+        Problem {
+            line: 0,
+            column: 0,
+            key: key.to_string(),
+            message,
+        }
+    }
+}
+
 impl fmt::Display for Problem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.line > 0 {
@@ -331,7 +344,7 @@ pub(crate) fn document(text: &str, max_depth: usize) -> Result<Node, Problem> {
             Position::default(),
             "",
             format!(
-                "the file has {} bytes; a profile has at most {MAX_BYTES}",
+                "the file has {} bytes; it may have at most {MAX_BYTES}",
                 text.len()
             ),
         ));
@@ -348,7 +361,7 @@ pub(crate) fn document(text: &str, max_depth: usize) -> Result<Node, Problem> {
             Event::StreamEnd => break,
             Event::DocumentStart(_) => {
                 if root.is_some() {
-                    return Err(problem(at, "", "a profile file holds one document"));
+                    return Err(problem(at, "", "the file holds more than one document"));
                 }
                 let first = events.next()?;
                 if matches!(first.0, Event::DocumentEnd) {

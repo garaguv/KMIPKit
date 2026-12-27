@@ -8,17 +8,21 @@ use std::io;
 
 use fake::Shared;
 use kmipkit::client::{Batch, BatchResults, CallOptions};
+#[cfg(feature = "profile-files")]
+use kmipkit::codec::{Naming, json};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, VendorAttribute, WithAttributes};
 use kmipkit::protocol::credential::Credential;
+use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
-use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::{self, Item};
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
+use kmipkit::spec::{
+    CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag,
+};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -145,7 +149,9 @@ fn common_vendor_attribute_by_its_name() {
             "text" => Value::from(String::from_utf8(hex(row[1])).unwrap()),
             "integer" => row[1].parse::<i32>().unwrap().into(),
             "boolean" => (row[1] == "true").into(),
-            "date" => (SystemTime::UNIX_EPOCH + Duration::from_secs(row[1].parse().unwrap())).into(),
+            "date" => {
+                (SystemTime::UNIX_EPOCH + Duration::from_secs(row[1].parse().unwrap())).into()
+            }
             "bytes" => hex(row[1]).into(),
             "long" => Value::LongInteger(row[1].parse().unwrap()),
             _ => continue,
@@ -166,10 +172,16 @@ fn common_vendor_attribute_by_its_name() {
         .send();
     let _ = client.get_attributes("key").attribute(name).send();
     let _ = client.delete_attribute("key", name).send();
-    for (sent, kind) in received(&shared).iter().zip(["integer", "reference", "reference"]) {
+    for (sent, kind) in received(&shared)
+        .iter()
+        .zip(["integer", "reference", "reference"])
+    {
         let bytes = ttlv::encode(&sent.encode().unwrap()).unwrap();
         let expected = written(kind);
-        assert!(bytes.windows(expected.len()).any(|part| part == expected), "{kind}");
+        assert!(
+            bytes.windows(expected.len()).any(|part| part == expected),
+            "{kind}"
+        );
     }
     assert_eq!(received(&shared).len(), 3);
 }
@@ -205,7 +217,10 @@ fn common_message_extensions() {
             .message_extension(seven.clone())
             .send();
         match answer {
-            Ok(answer) => assert_eq!((read, answer.message_extensions), (true, vec![gold.clone()])),
+            Ok(answer) => assert_eq!(
+                (read, answer.message_extensions),
+                (true, vec![gold.clone()])
+            ),
             Err(error) => assert!(!read, "{error}"),
         }
         let mut batch = client.batch();
@@ -218,10 +233,37 @@ fn common_message_extensions() {
         assert_eq!(sent.len(), 2);
         for message in sent.iter() {
             assert!(message.ends_with(&request));
-            let times = message.windows(request.len()).filter(|part| *part == request);
+            let times = message
+                .windows(request.len())
+                .filter(|part| *part == request);
             assert_eq!(times.count(), 1);
         }
     }
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_vendor_of_the_program() {
+    use kmipkit::vendors;
+
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendors/example.yaml");
+    let acme = vendors::load_file(path).unwrap();
+    assert_eq!(acme.product, "Acme KMS");
+    assert!(vendors::all().contains(&acme));
+    let mut names = Naming::default();
+    names.vendors = vec![acme];
+    names.vendor_names = true;
+    let limits = Limits::default();
+    for row in rows("vendor_of_the_program") {
+        let item = ttlv::decode(&hex(row[0])).unwrap();
+        let text = json::encode_naming(&item, &names).unwrap();
+        assert!(text.contains(row[1]), "{text}");
+        assert_eq!(json::decode_naming(&text, &limits, &names).unwrap(), item);
+    }
+    let text = std::fs::read_to_string(path).unwrap();
+    assert_eq!(vendors::load_str(&text), Ok(acme));
+    let other = vendors::load_str(&text.replace("Rack Position", "Rack Place")).unwrap_err();
+    assert!(other.to_string().contains("something else"), "{other}");
 }
 
 #[test]

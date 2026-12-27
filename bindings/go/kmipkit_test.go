@@ -18,6 +18,7 @@ import (
 	"reflect"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -58,7 +59,7 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, ok && product == "Cosmian KMS", "vendor product")
 	_, ok = kmipkit.VendorProduct("no such product")
 	expect(t, !ok, "no vendor product")
-	expect(t, len(kmipkit.VendorProducts()) >= 1 && kmipkit.VendorProducts()[0] == "Cosmian KMS", "products")
+	expect(t, slices.Contains(kmipkit.VendorProducts(), "Cosmian KMS"), "products")
 	var listed int
 	for _, entry := range kmipkit.VendorTags("cosmian") {
 		if entry.WireName == "CertificateAttributes" {

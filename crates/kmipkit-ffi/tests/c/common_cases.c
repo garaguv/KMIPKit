@@ -490,6 +490,54 @@ static void common_message_extensions(void)
     rows("message_extensions", message_extensions);
 }
 
+static void vendor_of_the_program(const row *row)
+{
+    static const char *const products[] = {"Acme KMS"};
+    kmip_naming names = KMIP_NAMING_INIT;
+    names.vendors = (kmip_text_list){products, 1};
+    names.vendor_names = true;
+    uint8_t bytes[FIELD];
+    const size_t len = unhex(row->field[0], bytes);
+    kmip_item *item = NULL, *back = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, len, &item, &error));
+    kmip_buffer json = KMIP_BUFFER_INIT, again = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode_naming(item, KMIP_ENCODING_JSON, &names, &json, &error));
+    char text[FIELD] = "";
+    snprintf(text, sizeof text, "%.*s", (int)json.len, (const char *)json.data);
+    CHECK(strstr(text, row->field[1]) != NULL);
+    OK(kmip_item_decode_naming(KMIP_ENCODING_JSON, json.data, json.len, &names, &back, &error));
+    OK(kmip_item_encode(back, KMIP_ENCODING_TTLV, &again, &error));
+    CHECK(again.len == len && memcmp(again.data, bytes, len) == 0);
+    kmip_buffer_free(&json);
+    kmip_buffer_free(&again);
+    kmip_item_free(item);
+    kmip_item_free(back);
+}
+
+static void common_vendor_of_the_program(void)
+{
+    const char *path = getenv("KMIP_TEST_VENDOR");
+    const char *product = NULL;
+    OK(kmip_vendor_load_file(path, &product, &error));
+    CHECK(strcmp(product, "Acme KMS") == 0);
+    CHECK(kmip_vendor_product_at(kmip_vendor_product_count() - 1) == product);
+    rows("vendor_of_the_program", vendor_of_the_program);
+
+    static char text[8192];
+    FILE *file = fopen(path, "r");
+    CHECK(file != NULL);
+    text[fread(text, 1, sizeof text - 1, file)] = '\0';
+    fclose(file);
+    const char *again = NULL;
+    OK(kmip_vendor_load_text(text, &again, &error));
+    CHECK(again == product);
+    memcpy(strstr(text, "Rack Position"), "Rack Placemat", 13);
+    kmip_error *error = NULL;
+    CHECK(kmip_vendor_load_text(text, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "something else") != NULL);
+    kmip_error_free(error);
+}
+
 static void common_request_with_an_empty_identifier(void)
 {
     struct in_memory on = {0};
@@ -923,6 +971,7 @@ int main(void)
     common_structure_missing_or_unexpected();
     common_vendor_attribute_by_its_name();
     common_message_extensions();
+    common_vendor_of_the_program();
     common_request_with_an_empty_identifier();
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();

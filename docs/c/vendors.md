@@ -380,6 +380,46 @@ refused before it is sent:
 INVALID_REQUEST: KMIPKit: the request cannot be sent: Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1
 ```
 
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `kmip_vendor_load_file`
+reads for the rest of the program (`kmip_vendor_load_text`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+<!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#own-vendor -->
+```c
+const char *acme = NULL; /* "Acme KMS", for as long as the program runs */
+if (kmip_vendor_load_file(vendor_file, &acme, &error) != KMIP_STATUS_OK) {
+    fprintf(stderr, "%s\n", kmip_error_message(error));
+    kmip_error_free(error);
+    return;
+}
+const kmip_vendor products[] = {
+    {.size = sizeof(kmip_vendor), .product = acme, .versioned = true, .major = 2, .minor = 1},
+};
+options.vendors.items = products;
+options.vendors.count = 1;
+
+const uint32_t rack = kmip_vendor_tag(acme, "RackPosition");
+const uint32_t tokenize = kmip_vendor_value(acme, KMIP_TAG_OPERATION, "Tokenize");
+printf("%06X %08X\n", rack, tokenize);
+```
+
+<!-- c-output: guide#own-vendor -->
+```text
+54A001 8000A001
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+`KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to

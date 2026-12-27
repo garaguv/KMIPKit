@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -258,6 +260,29 @@ int main() {
                     KMIP_CHECK_EQ(message.find(written["request"]), message.size() - written["request"].size());
                 }
             }
+        }},
+        {"common_vendor_of_the_program", [] {
+            const std::string path = "vendors/example.yaml";
+            const std::string acme = load_vendor(path);
+            KMIP_CHECK_EQ(acme, std::string("Acme KMS"));
+            KMIP_CHECK_EQ(vendor_products().back(), acme);
+            Naming names;
+            names.vendors = {acme};
+            names.vendor_names = true;
+            for (const auto& row : rows("vendor_of_the_program")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[0]));
+                const auto json = item.encode(Encoding::Json, &names);
+                KMIP_CHECK(std::string(json.begin(), json.end()).find(row[1]) != std::string::npos);
+                const Item back = Item::decode(Encoding::Json, json, &names);
+                KMIP_CHECK_EQ(hex(back.encode(Encoding::Ttlv)), row[0]);
+            }
+            std::ifstream file(path);
+            std::string text{std::istreambuf_iterator<char>(file), {}};
+            KMIP_CHECK_EQ(load_vendor_text(text), acme);
+            text.replace(text.find("Rack Position"), 13, "Rack Place");
+            const auto refused = error_of<InvalidArgumentError>(
+                [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
+            KMIP_CHECK(std::string(refused.what()).find("something else") != std::string::npos);
         }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;

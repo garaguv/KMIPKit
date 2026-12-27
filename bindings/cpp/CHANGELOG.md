@@ -77,6 +77,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   send them with a request, `Batch::message_extensions` with one request of a batch, and
   `info.message_extensions` of the response has those of the answer that are not critical
   ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#defining-your-own-vendor)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Structures::vendor_attribute`,
   `Attributes::vendor_attribute` and that of a call set one,
   `{"example", "tier"}` in

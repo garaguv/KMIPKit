@@ -74,6 +74,8 @@ export {
   LibraryError,
   libraryPath,
   libraryVersion,
+  loadVendor,
+  loadVendorText,
   maskDescribe,
   opensslVersion,
   statusName,

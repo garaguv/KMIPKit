@@ -341,6 +341,8 @@ kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_
 #endif
 /* Whether the library has it, and so those that follow (1.5.0). */
 int kmipkit_go_client_exchange_present(void);
+kmip_status kmipkit_go_vendor_load_file(const char *path, char **product, kmip_error **error);
+kmip_status kmipkit_go_vendor_load_text(const char *text, char **product, kmip_error **error);
 kmip_status kmipkit_go_client_exchange(kmip_client *client, const uint8_t *message, size_t len,
                                 const kmip_call *call, kmip_buffer *answer, kmip_error **error);
 #ifndef KMIP_NO_ASYNC

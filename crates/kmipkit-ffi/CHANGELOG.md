@@ -75,6 +75,11 @@ says so, and the heading of the release gives the new number.
   send them with a request, `kmip_batch_set_message_extensions` with one request of a batch, and
   `message_extensions` of the response has those of the answer that are not critical
   ([docs/c/vendors.md](../../docs/c/vendors.md#message-extensions)).
+- `kmip_vendor_load_file` and `kmip_vendor_load_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/c/vendors.md](../../docs/c/vendors.md#defining-your-own-vendor)).
 - The bits a vendor adds to a mask have names, as its tags and the values it adds
   to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
 - A vendor attribute by its name, the pair of its vendor and its name: `kmip_item_vendor_attribute`

@@ -72,7 +72,9 @@ console.log('tier:', read.attributes.vendorAttribute(tier)?.value ?? 'not given'
 await client.deleteAttribute(key, tier);
 ```
 
-A list of attributes takes one with `addVendorAttribute(name, value)`.
+The pair is the type `VendorAttributeName`, and the value a
+`VendorAttributeValue`. A list of attributes takes one with
+`addVendorAttribute(name, value)`.
 The names of Cosmian KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
 
@@ -144,6 +146,35 @@ enumeration of a value (`enumeration`, and the `tags` that hold it), and the
 versions of the product that have it (`since`, `until`; `introduced`, whether
 it appeared in the first or that is only the oldest one checked) (from 1.4.0
 on).
+
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `loadVendor`
+reads for the rest of the program (`loadVendorText`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```ts
+import { Client, Item, loadVendor, Tag, vendorTag, vendorValue } from 'kmipkit';
+
+const acme = loadVendor('vendor.yaml'); // 'Acme KMS'
+const client = await Client.connect({
+  ...options,
+  vendors: [{ product: acme, version: [2, 1, 0] }],
+});
+const rack = vendorTag(acme, 'RackPosition');
+const tokenize = vendorValue(acme, Tag.OPERATION, 'Tokenize');
+await client.sendOperation(tokenize, [Item.integer(rack, 7)]);
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+`InvalidArgument`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor
 

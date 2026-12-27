@@ -13,6 +13,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   send them with a request, `Batch.messageExtensions` with one request of a batch, and
   `messageExtensions` of the response has those of the answer that are not critical
   ([docs/node/vendors.md](../../docs/node/vendors.md#message-extensions)).
+- `loadVendor` and `loadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/node/vendors.md](../../docs/node/vendors.md#defining-your-own-vendor)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute` and
   `Attributes.addVendorAttribute` set one,
   `['example', 'tier']` in the `attributeReferences` of

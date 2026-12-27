@@ -47,7 +47,7 @@ from kmipkit.constants import (
 from kmipkit.operations import DestroyRequest, GetRequest, QueryRequest, RegisterRequest
 from kmipkit.structures import CredentialUsernameAndPassword, MessageExtension
 
-from .cases import rows, unhex
+from .cases import LIST, rows, unhex
 
 
 class InMemory:
@@ -216,7 +216,7 @@ def test_common_message_extensions() -> None:
         with Client.over(transport, Version.V2_1) as client:
             call = kmipkit.Call(message_extensions=[gold, seven])
             if kind == "read":
-                assert client.send(request, call=call).message_extensions == [gold]
+                assert client.send(request, call=call).message_extensions == (gold,)
             else:
                 with pytest.raises(KmipError):
                     client.send(request, call=call)
@@ -230,6 +230,22 @@ def test_common_message_extensions() -> None:
         for message in transport.sent:
             assert message.endswith(written["request"])
             assert message.count(written["request"]) == 1
+
+
+def test_common_vendor_of_the_program() -> None:
+    path = LIST.parents[2] / "vendors" / "example.yaml"
+    acme = kmipkit.load_vendor(path)
+    assert acme == "Acme KMS" and acme in kmipkit.vendor_products()
+    names = kmipkit.Naming(vendors=[acme], vendor_names=True)
+    for data, word in rows("vendor_of_the_program"):
+        item = Item.decode(unhex(data))
+        json = item.encode(Encoding.JSON, names)
+        assert word.encode() in json
+        assert Item.decode(json, Encoding.JSON, names).encode() == unhex(data)
+    whole = path.read_text("utf-8")
+    assert kmipkit.load_vendor_text(whole) == acme
+    with pytest.raises(InvalidArgument, match="something else"):
+        kmipkit.load_vendor_text(whole.replace("Rack Position", "Rack Place"))
 
 
 def test_common_request_with_an_empty_identifier() -> None:

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import builtins
 import math
+import os
 import threading
 import weakref
 from collections.abc import Callable, Iterator, Sequence
@@ -215,12 +216,16 @@ class VendorAttributeName(NamedTuple):
 
 
 def _vendor_name(name: tuple[str, str]) -> tuple[str, str]:
-    if not isinstance(name, tuple) or len(name) != 2:
+    if (
+        not isinstance(name, tuple)
+        or len(name) != 2
+        or not all(isinstance(each, str) for each in name)
+    ):
         raise TypeError(
-            "the name of a vendor attribute is a pair, the Vendor Identification and the "
-            f"Attribute Name, not {type(name).__name__}"
+            "the name of a vendor attribute is a pair of texts, the Vendor Identification and "
+            "the Attribute Name"
         )
-    return text(name[0], "a Vendor Identification"), text(name[1], "an Attribute Name")
+    return name
 
 
 class Item:
@@ -983,6 +988,40 @@ def vendor_product(name: str) -> str | None:
     return None if found is None else bytes(found).decode("utf-8")
 
 
+def load_vendor(path: str | os.PathLike[str]) -> str:
+    """Loads what a vendor's product adds to KMIP from the file at `path`, a
+    `vendor.yaml` (vendors/README.md in the repository), for the rest of the
+    program: for a product the library does not have. Gives the name of the
+    product, which from then on goes wherever the library takes one
+    (`Vendor`, `Naming.vendors`, `vendor_tag`).
+
+    The same table loaded again is the one loaded first. The file is refused
+    with `InvalidArgument`, whose message says the line and the key, if it is
+    not in the format, if it uses a number or a name KMIP does not leave to
+    vendors, if it says something else than the table the library has of that
+    product, or once the program has loaded 256. Its `attributes` are checked
+    and not kept: a vendor attribute is asked for with its two texts. Safe
+    from any thread. From 1.5.0 on."""
+    if not isinstance(path, (str, os.PathLike)):
+        raise TypeError(f"path is a str or a path, not {type(path).__name__}")
+    return _loaded_vendor("kmip_vendor_load_file", _text(os.fspath(path)))
+
+
+def load_vendor_text(text: str) -> str:
+    """Loads what a vendor's product adds to KMIP from the text of a
+    `vendor.yaml`, as `load_vendor` does from a file. From 1.5.0 on."""
+    return _loaded_vendor("kmip_vendor_load_text", _text(text))
+
+
+def _loaded_vendor(function: str, given: bytes) -> str:
+    product = c_void_p()
+    error = c_void_p()
+    load = getattr(_library.lib_since("1.5.0"), function)
+    check(load(given, byref(product), byref(error)), error)
+    assert product.value is not None
+    return string_at(product.value).decode("utf-8")
+
+
 def vendor_products() -> list[str]:
     """The products the library has the extensions of."""
     c = _lib()
@@ -1098,6 +1137,8 @@ __all__ = [
     "VendorEntry",
     "abi_version",
     "library_version",
+    "load_vendor",
+    "load_vendor_text",
     "mask_describe",
     "status_name",
     "tag_in_version",

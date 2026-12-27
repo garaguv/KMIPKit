@@ -72,9 +72,10 @@ Everything a peer can make the library read, and what reads it:
 
 A server profile file is not read from the network, but a program may
 load one it was handed (`profiles::load_file`, feature `profile-files`,
-off by default): `saphyr-parser` reads its YAML as events, and
+off by default), and the file of a vendor too (`vendors::load_file`):
+`saphyr-parser` reads their YAML as events, and
 `profiles/format.rs` refuses anchors, aliases, tags, keys given twice,
-more than four levels, lists of more than 256 items, files over 64 KiB and
+more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and
 every key and value the format does not have, with the line and the key.
 A profile never sets TLS, credentials or where the server is
 ([format](../profiles/format.md#what-a-profile-never-sets)).
@@ -98,7 +99,7 @@ cover every row of the table above that is KMIPKit's:
 | `client` | The whole client against a server that answers anything. |
 | `serve` | The client answering a server that sends anything. |
 | `http`, `stream` | HTTP as the transport and the listener read it; where a message ends on a stream. |
-| `profiles` | Any text as a server profile file (feature `profile-files`). |
+| `profiles` | Any text as a server profile file and as the file of a vendor (feature `profile-files`). |
 | `envelope` | Any bytes as sealed data of [envelope encryption](../envelope.md). |
 | `address` | Any bytes as the file with the address of a key, which the [PKCS#11 module](../pkcs11.md#as-a-provider-of-openssl) reads as a provider of OpenSSL. |
 

@@ -111,6 +111,11 @@ its shared library: the notes of each release say which release of
   send them with a request, `Batch.MessageExtensions` with one request of a batch, and
   `MessageExtensions` of the response has those of the answer that are not critical
   ([docs/go/vendors.md](../../docs/go/vendors.md#message-extensions)).
+- `LoadVendor` and `ParseVendor`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/go/vendors.md](../../docs/go/vendors.md#defining-your-own-vendor)).
 - A vendor attribute by its name, the pair of its vendor and its name: `VendorAttributeItem`,
   `Attributes.AddVendorAttribute` and the option `WithVendorAttribute` set one,
   a `VendorAttributeName`

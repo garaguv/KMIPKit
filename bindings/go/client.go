@@ -1017,6 +1017,51 @@ func VendorProduct(name string) (string, bool) {
 	return C.GoString(product), true
 }
 
+// LoadVendor loads what a vendor's product adds to KMIP from the file at path,
+// a vendor.yaml (vendors/README.md in the repository), for the rest of the
+// program: for a product the library does not have. It gives the name of the
+// product, which from then on goes wherever the library takes one
+// (Vendor.Product, Naming.Vendors, VendorTag).
+//
+// The same table loaded again is the one loaded first. The file is refused,
+// with its line and key in the error (StatusInvalidArgument), if it is not in
+// the format, if it uses a number or a name KMIP does not leave to vendors, if
+// it says something else than the table the library has of that product, or
+// once the program has loaded 256. Its attributes are checked and not kept: a
+// vendor attribute is asked for with its two texts. Safe from any goroutine.
+// From 1.5.0 on.
+func LoadVendor(path string) (string, error) {
+	return loadVendor("LoadVendor", path, func(path *C.char, product **C.char, failure **C.kmip_error) C.kmip_status {
+		return C.kmipkit_go_vendor_load_file(path, product, failure)
+	})
+}
+
+// ParseVendor loads what a vendor's product adds to KMIP from the text of a
+// vendor.yaml, as LoadVendor does from a file. From 1.5.0 on.
+func ParseVendor(text string) (string, error) {
+	return loadVendor("ParseVendor", text, func(text *C.char, product **C.char, failure **C.kmip_error) C.kmip_status {
+		return C.kmipkit_go_vendor_load_text(text, product, failure)
+	})
+}
+
+func loadVendor(name, given string, load func(*C.char, **C.char, **C.kmip_error) C.kmip_status) (string, error) {
+	if C.kmipkit_go_client_exchange_present() == 0 {
+		return "", olderThan("1.5.0", name)
+	}
+	a := newArena()
+	defer a.free()
+	c := a.cText(given)
+	if a.err != nil {
+		return "", a.err
+	}
+	var product *C.char
+	var failure *C.kmip_error
+	if status := load(c, &product, &failure); status != C.KMIP_STATUS_OK {
+		return "", newError(status, failure)
+	}
+	return C.GoString(product), nil
+}
+
 // VendorProducts are the full names of the products the library has the
 // extensions of.
 func VendorProducts() []string {

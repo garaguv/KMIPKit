@@ -1748,6 +1748,8 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_transfer_options", "TransferOptions"},
     {"kmip_validate_request", "ValidateRequest"},
     {"kmip_vendor_attribute", "types::VendorAttribute"},
+    {"kmip_vendor_load_file", "load_vendor"},
+    {"kmip_vendor_load_text", "load_vendor_text"},
     {"KMIP_EPHEMERAL_EMPTY", "spec::Ephemeral::Empty"},
     {"KMIP_OPERATION_CHECK", "spec::Operation::Check"},
     {"KMIP_OPERATION_LOGIN", "spec::Operation::Login"},

@@ -101,7 +101,7 @@ client.delete_attribute(key, tier)
 ```
 
 A list of attributes takes one with `add_vendor_attribute(name, value)`.
-The names of Cosmian KMS are constants, each with its vendor
+The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
 
 ```python
@@ -125,27 +125,6 @@ The value is one of these; anything else is refused:
 
 For a server that was given another vendor, write the pair:
 `("other", Cosmian.Attribute.TAG.attribute_name)`.
-
-# The attribute: its vendor, its name and its value.
-tier = Item.structure(
-    Tag.ATTRIBUTE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"),
-    Item.text(Tag.ATTRIBUTE_VALUE, "gold"),
-)
-client.add_attribute(key, tier)
-
-# Its Attribute Reference: the vendor and the name.
-reference = Item.structure(
-    Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"),
-)
-read = client.get_attributes(key, attribute_references=[reference])
-client.delete_attribute(key, reference)
-```
-
-It is Rust's `AttributeReference::Vendor { vendor_identification, attribute_name }`.
 
 ## Cosmian KMS: the subject of a certificate
 
@@ -226,6 +205,36 @@ product adds, each a `VendorEntry` with its number (`value`), its names
 that hold it), and the versions of the product that have it (`since`, `until`;
 `introduced`, whether it appeared in the first or that is only the oldest one
 checked) (from 1.4.0 on).
+
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `load_vendor`
+reads for the rest of the program (`load_vendor_text`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```python
+import kmipkit
+from kmipkit import Client, Vendor
+from kmipkit.constants import Tag
+
+acme = kmipkit.load_vendor("vendor.yaml")  # "Acme KMS"
+options.vendors = [Vendor(acme, (2, 1, 0))]
+
+rack = kmipkit.vendor_tag(acme, "RackPosition")
+tokenize = kmipkit.vendor_value(acme, Tag.OPERATION, "Tokenize")
+with Client(options) as client:
+    client.send_operation(tokenize, [kmipkit.Item.integer(rack, 7)])
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+`InvalidArgument`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor
 

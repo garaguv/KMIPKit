@@ -167,7 +167,50 @@ public static class Kmip
         return NativeRead.Text(Native.kmip_vendor_product(arena.WriteText(name, nameof(name))));
     }
 
-    /// <summary>All products whose vendor extension tables are built into the library.</summary>
+    /// <summary>
+    /// Loads what a vendor's product adds to KMIP from the file <paramref name="path"/>, a <c>vendor.yaml</c>
+    /// (vendors/README.md in the repository), for the rest of the program: for a product the library does not have.
+    /// From then on the name it gives goes wherever the library takes one (<see cref="Vendor"/>,
+    /// <see cref="Naming.WithVendor"/>, <see cref="VendorTag"/>). The same table loaded again is the one loaded first.
+    /// Its <c>attributes</c> are checked and not kept: a vendor attribute is asked for with its two texts. Safe from
+    /// any thread. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">
+    /// Of kind <see cref="ErrorKind.InvalidArgument"/>, whose message says the line and the key: the file is not in the
+    /// format, uses a number or a name KMIP does not leave to vendors, says something else than the table the library
+    /// has of that product, or the program has loaded 256.
+    /// </exception>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.5.0.</exception>
+    public static string LoadVendor(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        Library.Require("kmip_vendor_load_file", "kmipkit_c 1.5.0");
+        return LoadedVendor(path, nameof(path), Native.kmip_vendor_load_file);
+    }
+
+    /// <summary>
+    /// Loads what a vendor's product adds to KMIP from the text of a <c>vendor.yaml</c>, as <see cref="LoadVendor"/>
+    /// does from a file. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">Of kind <see cref="ErrorKind.InvalidArgument"/>: the text is refused.</exception>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.5.0.</exception>
+    public static string LoadVendorText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        Library.Require("kmip_vendor_load_text", "kmipkit_c 1.5.0");
+        return LoadedVendor(text, nameof(text), Native.kmip_vendor_load_text);
+    }
+
+    private static unsafe string LoadedVendor(string given, string what, Func<nint, nint, nint, uint> load)
+    {
+        using var arena = new MarshalArena();
+        nint product = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(load(arena.WriteText(given, what), product, error), error);
+        return NativeRead.Text(*(nint*)product)!;
+    }
+
+    /// <summary>All products the library has the tables of: those built into it, then those loaded.</summary>
     public static IReadOnlyList<string> VendorProducts()
     {
         Library.EnsureLoaded();

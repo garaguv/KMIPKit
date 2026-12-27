@@ -50,8 +50,7 @@ mod structures;
 pub use structures::{
     AlternativeName, ApplicationSpecificInformation, CryptographicDomainParameters,
     CryptographicParameters, DeactivationReason, Digest, KeyValueLocation, Link, Name,
-    RevocationReason, RngParameters, RotateName, UsageLimits, VendorAttribute,
-    VendorAttributeName,
+    RevocationReason, RngParameters, RotateName, UsageLimits, VendorAttribute, VendorAttributeName,
     X509CertificateIdentifier, X509CertificateIssuer, X509CertificateSubject,
 };
 

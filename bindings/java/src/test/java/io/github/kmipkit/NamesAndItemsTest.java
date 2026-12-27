@@ -42,7 +42,7 @@ class NamesAndItemsTest {
         assertTrue(Kmip.libraryVersion().length() >= 5);
         assertEquals("Cosmian KMS", Kmip.vendorProduct("cosmian"));
         assertNull(Kmip.vendorProduct("no such product"));
-        assertEquals("Cosmian KMS", Kmip.vendorProducts().get(0));
+        assertTrue(Kmip.vendorProducts().contains("Cosmian KMS"));
         VendorEntry tag = Kmip.vendorTags("cosmian").stream()
             .filter(entry -> "CertificateAttributes".equals(entry.wireName())).findFirst().orElseThrow();
         assertEquals(new VendorEntry(Kmip.vendorTag("Cosmian KMS", "CertificateAttributes"), "Certificate Attributes",

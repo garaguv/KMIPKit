@@ -254,6 +254,28 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonVendorOfTheProgram()
+    {
+        string path = Path.Combine(TestServer.RepositoryRoot(), "vendors", "example.yaml");
+        string acme = Kmip.LoadVendor(path);
+        Assert.Equal("Acme KMS", acme);
+        Assert.Contains(acme, Kmip.VendorProducts());
+        Naming names = new Naming().WithVendor(acme).WithVendorNames(true);
+        foreach (string[] row in Rows("vendor_of_the_program"))
+        {
+            byte[] json = Item.Decode(Encoding.Ttlv, Unhex(row[0])).Encode(Encoding.Json, names);
+            Assert.Contains(row[1], System.Text.Encoding.UTF8.GetString(json), StringComparison.Ordinal);
+            Assert.Equal(row[0], Hex(Item.Decode(Encoding.Json, json, names)));
+        }
+        string text = File.ReadAllText(path);
+        Assert.Equal(acme, Kmip.LoadVendorText(text));
+        KmipException refused = Assert.ThrowsAny<KmipException>(
+            () => Kmip.LoadVendorText(text.Replace("Rack Position", "Rack Place", StringComparison.Ordinal)));
+        Assert.Equal(ErrorKind.InvalidArgument, refused.Kind);
+        Assert.Contains("something else", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CommonRequestWithAnEmptyIdentifier()
     {
         (Client client, List<Item> sent) = Connected();

@@ -175,6 +175,33 @@ byte[] json = item.Encode(Encoding.Json, naming);
 Item back = Item.Decode(Encoding.Json, json, naming);
 ```
 
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `Kmip.LoadVendor`
+reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```csharp
+static Client ToAcme(ClientOptions options)
+{
+    string acme = Kmip.LoadVendor("vendor.yaml");    // "Acme KMS"
+    uint rack = Kmip.VendorTag(acme, "RackPosition");
+    uint tokenize = Kmip.VendorValue(acme, Tag.Operation, "Tokenize");
+    Console.WriteLine($"{rack:X6} {tokenize:X8}");
+    return Client.Connect(options.WithVendor(Vendor.Of(acme, 2, 1, 0)));
+}
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+a `KmipException` of the kind `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to
@@ -205,10 +232,12 @@ that is not critical.
 
 ```csharp
 // 0x540001 stands for a tag the vendor documents.
-var tier = new KmipKit.Types.MessageExtension()
-    .WithVendorIdentification("example")
-    .WithCriticalityIndicator(false)
-    .WithVendorExtension([Item.Text(0x540001, "gold")]);
+var tier = new KmipKit.Types.MessageExtension
+{
+    VendorIdentification = "example",
+    CriticalityIndicator = false,
+    VendorExtension = [Item.Text(0x540001, "gold")],
+};
 GetResponse got = client.Send(new GetRequest().WithUniqueIdentifier("an-id"), new Call().WithMessageExtension(tier));
 foreach (var extension in got.MessageExtensions)
 {

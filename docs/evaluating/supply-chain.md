@@ -114,6 +114,7 @@ The feature `profile-files` is off by default. Turned on, it lets a
 program load server profiles from YAML files at run time
 ([format](../profiles/format.md),
 [decision 0031](../decisions/0031-discovering-and-loading-server-profiles.md)),
+and the tables of a vendor ([format](../../vendors/README.md)),
 and adds the YAML parser and what it brings: 5 crates.
 
 ```bash

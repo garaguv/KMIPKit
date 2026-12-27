@@ -24,6 +24,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `Policy::check_async` is `Policy::check` with the asynchronous client (feature `tokio`).
 - `Step::reference` says whether the identifier of a step is a *Reference* of KMIP 3.0.
 
+### Changed
+
+- It needs the `kmipkit` of the same release, whose responses have one more field,
+  `message_extensions`.
+
 ### Fixed
 
 - A limit of 0 in the `ListenerConfig` of a central server is its default, as in the

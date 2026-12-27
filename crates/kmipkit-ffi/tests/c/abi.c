@@ -192,7 +192,7 @@ static void test_names_and_statuses(void)
     CHECK(strcmp(kmip_vendor_product("cosmian"), "Cosmian KMS") == 0);
     CHECK(kmip_vendor_product("no such product") == NULL);
     CHECK(kmip_vendor_product_count() >= 1);
-    CHECK(strcmp(kmip_vendor_product_at(0), "Cosmian KMS") == 0);
+    CHECK(kmip_vendor_product_at(0) != NULL);
     CHECK(kmip_vendor_product_at(kmip_vendor_product_count()) == NULL);
     CHECK(kmip_vendor_tag("Cosmian KMS", "CertificateAttributes") ==
           KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES);

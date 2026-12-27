@@ -82,3 +82,8 @@ specification by a program, and people do not write them.
   table. Each of 27 rows repeated both.
 - **One file is one product**: what it adds is read, and reviewed, in one place.
 - What is generated from it did not change.
+- **A program reads the same file at run time** (`vendors::load_file`,
+  `kmip_vendor_load_file` and one function of each binding), with the same reader and the
+  same checks: for a product that is not here yet, or that may not be. A second way of
+  describing a vendor, in structures of C, would have been one more format for the same
+  thing. What is loaded is never freed nor replaced, as a loaded profile is not.

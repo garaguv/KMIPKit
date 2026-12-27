@@ -336,11 +336,7 @@ fn value(
     })
 }
 
-fn attribute(
-    row: &mut Fields,
-    seen: &mut Seen,
-    defaults: &Defaults,
-) -> Result<Attribute, Problem> {
+fn attribute(row: &mut Fields, seen: &mut Seen, defaults: &Defaults) -> Result<Attribute, Problem> {
     let (attribute_name, at) = placed(row, "attribute_name")?;
     // It is written between quotes in eight languages.
     if !(attribute_name.chars()).all(|c| c.is_ascii_graphic() && !"\"'\\".contains(c)) {
@@ -403,7 +399,10 @@ fn item_type(row: &mut Fields) -> Result<String, Problem> {
         return Err(problem(
             at,
             row_key(row),
-            format!("unknown item type {written:?}; it is one of {}", ITEM_TYPES.join(", ")),
+            format!(
+                "unknown item type {written:?}; it is one of {}",
+                ITEM_TYPES.join(", ")
+            ),
         ));
     }
     Ok(written)

@@ -857,6 +857,40 @@ export function vendorProduct(name: string): string | null {
   return withArena((arena) => readText(lib().kmip_vendor_product(arena.text(given))));
 }
 
+/** Loads what a vendor's product adds to KMIP from the file at `path`, a `vendor.yaml`
+ * (vendors/README.md in the repository), for the rest of the process: for a product the library does
+ * not have. Gives the name of the product, which from then on goes wherever the library takes one
+ * (`Vendor`, `Naming.vendors`, `vendorTag`).
+ *
+ * The same table loaded again is the one loaded first. The file is refused with `InvalidArgument`,
+ * whose message says the line and the key, if it is not in the format, if it uses a number or a name
+ * KMIP does not leave to vendors, if it says something else than the table the library has of that
+ * product, or once the process has loaded 256. Its `attributes` are checked and not kept: a vendor
+ * attribute is asked for with its two texts. It needs kmipkit_c 1.5.0. */
+export function loadVendor(path: string): string {
+  const given = text(path, 'path');
+  return loadedVendor((arena, out, error) =>
+    lib().kmip_vendor_load_file(arena.text(given), out, error),
+  );
+}
+
+/** Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `loadVendor` does
+ * from a file. It needs kmipkit_c 1.5.0. */
+export function loadVendorText(source: string): string {
+  const given = text(source, 'text');
+  return loadedVendor((arena, out, error) =>
+    lib().kmip_vendor_load_text(arena.text(given), out, error),
+  );
+}
+
+function loadedVendor(load: (arena: Arena, out: Pointer, error: Pointer) => number): string {
+  return withArena((arena) => {
+    const product = arena.cell('p');
+    attempt(arena, (error) => load(arena, product.address, error));
+    return readText(product.get('value'))!;
+  });
+}
+
 /** The products the library has the extensions of. */
 export function vendorProducts(): string[] {
   const count = lib().kmip_vendor_product_count();

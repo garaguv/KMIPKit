@@ -574,6 +574,32 @@ static void a_vendors_names(void)
     CHECK(error == NULL);
 }
 
+static void a_vendor_from_its_file(void)
+{
+    kmip_error *error = NULL;
+    kmip_options options = KMIP_OPTIONS_INIT;
+    const char *const vendor_file = env("KMIP_TEST_VENDOR");
+    part("own-vendor");
+    /* [own-vendor] */
+    const char *acme = NULL; /* "Acme KMS", for as long as the program runs */
+    if (kmip_vendor_load_file(vendor_file, &acme, &error) != KMIP_STATUS_OK) {
+        fprintf(stderr, "%s\n", kmip_error_message(error));
+        kmip_error_free(error);
+        return;
+    }
+    const kmip_vendor products[] = {
+        {.size = sizeof(kmip_vendor), .product = acme, .versioned = true, .major = 2, .minor = 1},
+    };
+    options.vendors.items = products;
+    options.vendors.count = 1;
+
+    const uint32_t rack = kmip_vendor_tag(acme, "RackPosition");
+    const uint32_t tokenize = kmip_vendor_value(acme, KMIP_TAG_OPERATION, "Tokenize");
+    printf("%06X %08X\n", rack, tokenize);
+    /* [/own-vendor] */
+    CHECK(error == NULL && options.vendors.count == 1);
+}
+
 /* --- Troubleshooting (docs/c/troubleshooting.md) ---------------------------- */
 
 /* The status and the hint, without the message: where the message is the
@@ -1151,6 +1177,7 @@ int main(void)
     the_errors(client, options);
     requests_refused_before_sending(client);
     a_vendors_names();
+    a_vendor_from_its_file();
     what_goes_wrong(options);
     seeing_what_happens(options);
     checking_requests(options);

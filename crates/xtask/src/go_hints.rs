@@ -338,8 +338,7 @@ impl C {
 /// The table, as Go source.
 pub(super) fn file(
     notice: &str,
-    header: &str,
-    operations_header: &str,
+    headers: &str,
     constants: &str,
     methods: &BTreeMap<String, String>,
     go_sources: &[String],
@@ -347,7 +346,7 @@ pub(super) fn file(
     products: &[(String, Vec<String>)],
 ) -> String {
     let go = Go::read(go_sources, shim);
-    let c = C::read(&format!("{header}\n{operations_header}"), constants);
+    let c = C::read(headers, constants);
     let mut table: BTreeMap<String, String> = BTreeMap::new();
 
     // The per-operation functions of kmipkit_operations.h, by the Go names
@@ -375,6 +374,8 @@ pub(super) fn file(
         ("kmip_async_pool_get", "AsyncPool.Acquire"),
         ("kmip_async_client_pool", "AsyncClient"),
         ("kmip_async_client_free", "AsyncClient.Close"),
+        ("kmip_vendor_load_file", "LoadVendor"),
+        ("kmip_vendor_load_text", "ParseVendor"),
         ("kmip_vendor_tag_count", "VendorTags"),
         ("kmip_vendor_tag_at", "VendorTags"),
         ("kmip_vendor_value_count", "VendorValues"),
@@ -537,7 +538,10 @@ pub(super) fn file(
             };
             let whole = format!("{module}.{go_type}");
             table.insert(structure.clone(), whole.clone());
-            table.insert(format!("kmip_item_{module}_{rest}"), format!("{whole}.Item"));
+            table.insert(
+                format!("kmip_item_{module}_{rest}"),
+                format!("{whole}.Item"),
+            );
             for field in fields {
                 if let Some(name) = go.field(go_type, &camel(field)) {
                     table.insert(format!("{structure}.{field}"), format!("{whole}.{name}"));

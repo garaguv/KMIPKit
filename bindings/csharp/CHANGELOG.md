@@ -84,6 +84,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   send them with a request, `Batch.MessageExtensions` with one request of a batch, and
   `Response.MessageExtensions` has those of the answer that are not critical
   ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#message-extensions)).
+- `Kmip.LoadVendor` and `Kmip.LoadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#defining-your-own-vendor)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.VendorAttribute`,
   `Attributes.AddVendorAttribute` and `WithVendorAttribute` of a call set one,
   `("example", "tier")` in

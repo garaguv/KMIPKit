@@ -458,6 +458,8 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_batch_set_any_order
 #pragma weak kmip_batch_set_extensions
 #pragma weak kmip_batch_set_message_extensions
+#pragma weak kmip_vendor_load_file
+#pragma weak kmip_vendor_load_text
 #pragma weak kmip_client_exchange
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_exchange
@@ -1045,6 +1047,16 @@ kmip_status kmipkit_go_batch_set_message_extensions(kmip_batch *batch, size_t re
                                                     size_t count, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_batch_set_message_extensions)(batch, receipt, extensions, count, error);
+}
+
+kmip_status kmipkit_go_vendor_load_file(const char *path, char **product, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_vendor_load_file)(path, (const char **)product, error);
+}
+
+kmip_status kmipkit_go_vendor_load_text(const char *text, char **product, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_vendor_load_text)(text, (const char **)product, error);
 }
 
 #ifndef KMIP_NO_ASYNC

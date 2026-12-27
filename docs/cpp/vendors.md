@@ -58,10 +58,8 @@ A request with a list of attributes takes one with
 certificate that is valid for a year:
 
 ```cpp
-namespace cosmian = kmipkit::vendors::cosmian;
-
 client.certify(public_key)
-    .vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)
+    .vendor_attribute(kmipkit::vendors::cosmian::Attribute::RequestedValidityDays, 365)
     .send();
 ```
 
@@ -80,6 +78,31 @@ These convert into the value:
 A `VendorAttributeName` views its texts: they have to live as long as it
 does. For a server that was given another vendor, write the pair:
 `{"other", cosmian::Attribute::Tag.attribute_name}`.
+
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `kmipkit::load_vendor`
+reads for the rest of the program (`load_vendor_text`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```cpp
+const std::string acme = kmipkit::load_vendor("vendor.yaml"); // "Acme KMS"
+opts.vendors.push_back(kmipkit::Vendor::of(acme, 2, 1, 0));
+
+const auto rack = static_cast<kmipkit::Tag>(kmipkit::vendor_tag(acme, "RackPosition"));
+const std::uint32_t tokenize =
+    kmipkit::vendor_value(acme, kmipkit::Tag::Operation, "Tokenize");
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+an `InvalidArgumentError`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor
 

@@ -26,7 +26,7 @@ test('names and numbers', () => {
   assert.equal(k.versionName(Version.V2_1), '2.1');
   assert.equal(k.versionName(0x104), '1.4');
   assert.equal(k.enumName(k.State, k.State.PRE_ACTIVE), 'PRE_ACTIVE');
-  assert.deepEqual(k.vendorProducts(), ['Cosmian KMS']);
+  assert.ok(k.vendorProducts().includes('Cosmian KMS'));
   const tag = k.vendorTags('cosmian').find((e) => e.wireName === 'CertificateAttributes');
   assert.deepEqual(tag, {
     value: k.vendorTag('Cosmian KMS', 'CertificateAttributes'),

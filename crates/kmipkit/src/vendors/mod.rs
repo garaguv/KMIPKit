@@ -47,8 +47,10 @@
 //! to send what that version does not have, and reads the vendor's names in
 //! JSON and XML.
 //!
-//! An application can describe a vendor this library does not include by
-//! declaring a `static` [`Vendor`] of its own.
+//! An application can describe a vendor this library does not include: by
+//! declaring a `static` [`Vendor`] of its own, or, with the feature
+//! `profile-files`, by loading its `vendor.yaml` (`load_file`, `load_str`),
+//! the file that would be in `vendors/`.
 
 use std::fmt;
 
@@ -58,9 +60,17 @@ use crate::protocol::{self, fields};
 use crate::spec::{ItemType, Tag, holds_mask};
 use crate::ttlv::{TagId, Ttlv, Value};
 
+#[cfg(feature = "profile-files")]
+mod format;
 mod generated;
+#[cfg(feature = "profile-files")]
+mod loaded;
 
+#[cfg(feature = "profile-files")]
+pub use crate::profiles::LoadError;
 pub use generated::*;
+#[cfg(feature = "profile-files")]
+pub use loaded::{MAX_LOADED, load_file, load_str};
 
 #[cfg(test)]
 mod tests;
@@ -222,6 +232,37 @@ impl fmt::Debug for Vendor {
         // The tables are long and say nothing a log needs.
         write!(f, "Vendor({:?})", self.product)
     }
+}
+
+/// Every product the library has the tables of: those built into it ([`ALL`]),
+/// then those loaded, in the order they were.
+pub fn all() -> Vec<&'static Vendor> {
+    #[cfg(feature = "profile-files")]
+    return ALL.iter().copied().chain(loaded::loaded()).collect();
+    #[cfg(not(feature = "profile-files"))]
+    ALL.to_vec()
+}
+
+/// The product called `name`, in any case: its whole name (`"Cosmian KMS"`)
+/// or the first word of it. The whole name wins; a first word that two
+/// products share is that of the first of [`all`].
+///
+/// ```
+/// use kmipkit::vendors::{self, cosmian};
+/// assert_eq!(vendors::find("cosmian"), Some(&cosmian::VENDOR));
+/// assert_eq!(vendors::find("nobody"), None);
+/// ```
+pub fn find(name: &str) -> Option<&'static Vendor> {
+    let all = all();
+    let named = |vendor: &&&Vendor| vendor.product.eq_ignore_ascii_case(name);
+    let first = |vendor: &&&Vendor| {
+        let word = vendor.product.split(' ').next();
+        word.is_some_and(|word| word.eq_ignore_ascii_case(name))
+    };
+    all.iter()
+        .find(named)
+        .or_else(|| all.iter().find(first))
+        .copied()
 }
 
 /// A vendor's product, at a known version or not: what a client is told it

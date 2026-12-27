@@ -84,8 +84,7 @@ fn hints_file(
         .collect();
     Ok(hints::file(
         NOTICE,
-        &header,
-        &operations_header,
+        &format!("{header}\n{operations_header}"),
         &constants,
         &methods,
         &sources,

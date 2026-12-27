@@ -93,7 +93,24 @@ std::string version_name(Version version);
 /// Returns the display name of a vendor product by its table key (e.g. `"cosmian"`).
 std::string vendor_product(std::string_view vendor);
 
-/// Returns all built-in vendor table keys known to the library.
+/// Loads what a vendor's product adds to KMIP from the file at `path`, a `vendor.yaml`
+/// (vendors/README.md in the repository), for the rest of the program: for a product the library
+/// does not have. Gives the name of the product, which from then on goes wherever the library takes
+/// one (`Vendor`, `Naming::vendors`, `vendor_tag`).
+///
+/// The same table loaded again is the one loaded first. The file is refused (an error of kind
+/// `InvalidArgument`, whose message says the line and the key) if it is not in the format, if it
+/// uses a number or a name KMIP does not leave to vendors, if it says something else than the table
+/// the library has of that product, or once the program has loaded 256. Its `attributes` are checked
+/// and not kept: a vendor attribute is asked for with its two texts. Safe from any thread. From
+/// 1.5.0 on.
+std::string load_vendor(std::string_view path);
+
+/// Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `load_vendor`
+/// does from a file. From 1.5.0 on.
+std::string load_vendor_text(std::string_view yaml);
+
+/// Returns the names of the products the library has the tables of.
 std::vector<std::string> vendor_products();
 
 /// One tag, or one enumeration value, that a vendor's product adds to KMIP (`vendor_tags`,

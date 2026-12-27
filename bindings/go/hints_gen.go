@@ -3649,6 +3649,8 @@ var goNamesTable = [...][2]string{
 	{"kmip_vendor_entry.until", "VendorEntry.Until"},
 	{"kmip_vendor_entry.value", "VendorEntry.Value"},
 	{"kmip_vendor_entry.wire_name", "VendorEntry.WireName"},
+	{"kmip_vendor_load_file", "LoadVendor"},
+	{"kmip_vendor_load_text", "ParseVendor"},
 	{"kmip_vendor_product", "VendorProduct"},
 	{"kmip_vendor_product_at", "VendorProducts"},
 	{"kmip_vendor_product_count", "VendorProducts"},

@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use crate::ident;
 use crate::codegen::Spec;
+use crate::ident;
 use crate::vendors::Constants;
 
 /// Where a language has the constants of a product: a file, and the line that
@@ -72,7 +72,10 @@ fn defined(text: &str) -> (BTreeMap<u32, usize>, BTreeMap<String, usize>) {
     let mut numbers = BTreeMap::new();
     let mut quoted = BTreeMap::new();
     for line in text.lines().map(str::trim) {
-        if ["//", "/*", "*", "\"\"\""].iter().any(|c| line.starts_with(c)) {
+        if ["//", "/*", "*", "\"\"\""]
+            .iter()
+            .any(|c| line.starts_with(c))
+        {
             continue;
         }
         for (at, _) in line.match_indices("0x") {

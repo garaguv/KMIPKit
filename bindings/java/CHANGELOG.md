@@ -85,6 +85,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   send them with a request, `Batch.messageExtensions` with one request of a batch, and
   `Response.messageExtensions()` has those of the answer that are not critical
   ([docs/java/vendors.md](../../docs/java/vendors.md#message-extensions)).
+- `Kmip.loadVendor` and `Kmip.loadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/java/vendors.md](../../docs/java/vendors.md#defining-your-own-vendor)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute`,
   `Attributes.addVendorAttribute` and `.vendorAttribute(name, value)` of a call set one,
   a

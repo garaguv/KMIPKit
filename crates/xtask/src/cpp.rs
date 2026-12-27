@@ -36,8 +36,7 @@ const ATTRIBUTES_CPP: &str = "bindings/cpp/src/generated/attributes.cpp";
 const CONSTANTS_CPP: &str = "bindings/cpp/src/generated/constants.cpp";
 const OPERATIONS_CPP: &str = "bindings/cpp/src/generated/operations.cpp";
 const TYPES_HPP: &str = "bindings/cpp/include/kmipkit/generated/types.hpp";
-const MESSAGE_EXTENSION_HPP: &str =
-    "bindings/cpp/include/kmipkit/generated/message_extension.hpp";
+const MESSAGE_EXTENSION_HPP: &str = "bindings/cpp/include/kmipkit/generated/message_extension.hpp";
 const TYPES_CPP: &str = "bindings/cpp/src/generated/types.cpp";
 const TYPES_FIELDS_HPP: &str = "bindings/cpp/tests/types_fields.hpp";
 const C_NAMES_CPP: &str = "bindings/cpp/src/generated/c_names.cpp";
@@ -1649,6 +1648,8 @@ fn generate_c_names_cpp(
         ("kmip_profile_identify", "Profile::identify"),
         ("kmip_profile_load_file", "Profile::from_file"),
         ("kmip_profile_load_text", "Profile::from_string"),
+        ("kmip_vendor_load_file", "load_vendor"),
+        ("kmip_vendor_load_text", "load_vendor_text"),
         ("kmip_profile_validate", "Profile::validate"),
         ("kmip_probe_run", "Probe::run"),
         ("kmip_probe_cleanup", "Probe::cleanup"),
@@ -1846,10 +1847,18 @@ fn generate_c_names_cpp(
         for vendor in crate::vendors::constants(root, spec)? {
             let module = &vendor.module;
             let tags = vendor.tags.iter().map(|(name, _)| ("Tag", name.as_str()));
-            let values = vendor.values.iter().map(|(e, name, _)| (e.as_str(), name.as_str()));
+            let values = vendor
+                .values
+                .iter()
+                .map(|(e, name, _)| (e.as_str(), name.as_str()));
             for (group, name) in tags.chain(values) {
                 spec_const_map.insert(
-                    format!("KMIP_{}_{}_{}", c_upper(module), c_upper(group), c_upper(name)),
+                    format!(
+                        "KMIP_{}_{}_{}",
+                        c_upper(module),
+                        c_upper(group),
+                        c_upper(name)
+                    ),
                     format!(
                         "vendors::{module}::{}::{}",
                         cpp_pascal(group)?,

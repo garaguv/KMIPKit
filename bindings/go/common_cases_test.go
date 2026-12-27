@@ -307,6 +307,24 @@ func TestCommonMessageExtensions(t *testing.T) {
 	}
 }
 
+func TestCommonVendorOfTheProgram(t *testing.T) {
+	const path = "../../vendors/example.yaml"
+	acme := must(kmipkit.LoadVendor(path))
+	expect(t, acme == "Acme KMS" && slices.Contains(kmipkit.VendorProducts(), acme), acme)
+	names := &kmipkit.Naming{Vendors: []string{acme}, VendorNames: true}
+	for _, row := range commonRows(t, "vendor_of_the_program") {
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[0])))
+		text := must(kmipkit.EncodeNaming(item, kmipkit.EncodingJSON, names))
+		expect(t, strings.Contains(string(text), row[1]), string(text))
+		back := must(kmipkit.DecodeNaming(kmipkit.EncodingJSON, text, names))
+		expect(t, bytes.Equal(must(kmipkit.Encode(back, kmipkit.EncodingTTLV)), commonHex(row[0])), string(text))
+	}
+	text := string(must(os.ReadFile(path)))
+	expect(t, must(kmipkit.ParseVendor(text)) == acme, "the same text again")
+	_, err := kmipkit.ParseVendor(strings.ReplaceAll(text, "Rack Position", "Rack Place"))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
+}
+
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := kmipkit.NewBatch()

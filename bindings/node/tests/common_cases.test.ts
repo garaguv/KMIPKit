@@ -2,6 +2,8 @@
 // language (docs/testing.md#the-common-tests). Those that were here before are in the other files.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { inspect } from 'node:util';
 import { test } from 'node:test';
 
@@ -139,7 +141,7 @@ test('common_vendor_attribute_by_its_name', async () => {
 });
 
 test('common_message_extensions', async () => {
-  const written = Object.fromEntries(rows('message_extensions').map(([kind, data]) => [kind, data!]));
+  const written = new Map(rows('message_extensions').map(([kind, data]) => [kind!, data!]));
   const gold = {
     vendorIdentification: 'example',
     criticalityIndicator: false,
@@ -153,9 +155,9 @@ test('common_message_extensions', async () => {
   for (const kind of ['read', 'critical']) {
     const sent: string[] = [];
     const transport: k.Transport = {
-      async exchange(request) {
+      exchange(request) {
         sent.push(Buffer.from(request).toString('hex'));
-        return unhex(written[kind]!);
+        return Promise.resolve(unhex(written.get(kind)!));
       },
     };
     const client = await Client.over(transport, Version.V2_1);
@@ -176,11 +178,31 @@ test('common_message_extensions', async () => {
     // The answer has one item: only what was sent matters.
     await client.sendBatch(batch).catch(() => undefined);
     assert.equal(sent.length, 2);
+    const request = written.get('request')!;
     for (const message of sent) {
-      assert.equal(message.indexOf(written['request']!), message.length - written['request']!.length);
+      assert.equal(message.indexOf(request), message.length - request.length);
     }
     await client.close();
   }
+});
+
+test('common_vendor_of_the_program', () => {
+  const path = resolve(import.meta.dirname, '../../../vendors/example.yaml');
+  const acme = k.loadVendor(path);
+  assert.equal(acme, 'Acme KMS');
+  assert.ok(k.vendorProducts().includes(acme));
+  const names = { vendors: [acme], vendorNames: true };
+  for (const [data, word] of rows('vendor_of_the_program')) {
+    const json = Item.decode(unhex(data!)).encode(k.Encoding.JSON, names);
+    assert.ok(json.includes(word!));
+    assert.equal(Item.decode(json, k.Encoding.JSON, names).encode().toString('hex'), data);
+  }
+  const text = readFileSync(path, 'utf8');
+  assert.equal(k.loadVendorText(text), acme);
+  assert.throws(
+    () => k.loadVendorText(text.replace('Rack Position', 'Rack Place')),
+    (error) => error instanceof k.InvalidArgument && error.message.includes('something else'),
+  );
 });
 
 test('common_request_with_an_empty_identifier', async () => {
