@@ -542,7 +542,7 @@ public final class Policies {
 
     private static InventoryKey in(Inventory inventory, String id) throws Fail {
         for (InventoryKey key : inventory.keys()) {
-            if (id.equals(key.uniqueIdentifier())) {
+            if (id.equals(key.uniqueIdentifier().text())) {
                 return key;
             }
         }
@@ -809,7 +809,7 @@ public final class Policies {
         CertificateInventory list = step(s, "the certificates", c -> Certificates.list(c, Duration.ofDays(60)));
         Session.ensure(list.complete(), "the list is not complete");
         InventoryCertificate one = list.certificates().stream()
-            .filter(found -> found.uniqueIdentifier().equals(id)).findFirst()
+            .filter(found -> id.equals(found.uniqueIdentifier().text())).findFirst()
             .orElseThrow(() -> Fail.wrong(id + " is not in the list"));
         Session.ensure(Boolean.TRUE.equals(one.expiring()) && one.notAfter() != null,
             () -> "whether it ends soon: " + java.util.Objects.requireNonNullElse(one.expiring(), "None") + ", its date: "
