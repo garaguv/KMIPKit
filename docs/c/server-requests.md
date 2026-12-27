@@ -262,7 +262,8 @@ structure does. A function that is null is answered by the library: *Put* and *N
 are refused as not supported, *Query* gets the library's own answer.
 The fourth, `on_message`, answers nothing: it is told the KMIP version
 (`KMIP_VERSION_*`) of each message the server sends, before the other
-functions are called for its requests.
+functions are called for its requests. The fifth, `on_message_extensions`, is
+explained at the start of this page.
 
 ```c
 static uint32_t on_put(void *user, const kmip_put_request *put, kmip_refusal *refusal)
@@ -562,7 +563,9 @@ static kmip_status wait_for_news(kmip_client *client, kmip_error **error)
 }
 ```
 
-It needs a persistent connection (the default), and waiting for each
+It needs a persistent connection straight over TLS (the default): over HTTPS, or
+with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION`
+before anything is sent. Waiting for each
 request is subject to the client's timeout: connect with a negative
 `timeout_ms` to wait for as long as it takes.
 

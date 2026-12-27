@@ -62,7 +62,7 @@ as a `str`. The other forms the specification allows are made by `Id`:
 |---|---|---|
 | Text | `"5f1c..."` | The object with that identifier. |
 | ID Placeholder | `Id.placeholder()` | In a batch, the object of the request before ([batches](batches.md)). `Id.placeholder(value)` gives another value of the *Unique Identifier* enumeration (`UniqueIdentifier`). |
-| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch. |
+| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back. |
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 

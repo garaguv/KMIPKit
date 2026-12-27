@@ -68,8 +68,9 @@ func firstInCommon(ctx context.Context, client *kmipkit.Client) (kmipkit.Version
 }
 ```
 
-To connect with that version, put it in `Options.Versions`. With the whole
-list there, the library does all of this when it connects.
+To connect with that version, put it alone in `Options.Versions`. With the whole
+list there, the library agrees on one of them when it connects, but on the first
+of the server's list, not of yours.
 
 <!-- generated: reference -->
 

@@ -80,7 +80,7 @@ Each read still waits `timeout_ms` of `Options` at most
 
 ## What can go wrong
 
-- **It takes longer than the client waits**: raise the timeout for this call, or send it asynchronously and *Poll*.
+- **It takes longer than the client waits**: raise the limit of this exchange and the timeout of the connection, which bounds each read, or send it asynchronously and *Poll*.
 
 ## Related
 

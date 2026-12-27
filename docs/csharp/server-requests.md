@@ -83,8 +83,15 @@ static void Listen(Handler handler)
         }
         using (connection)
         {
-            ServeEnd end = connection.Serve(handler);
-            Console.WriteLine($"{connection.Peer}: {end}");
+            try
+            {
+                ServeEnd end = connection.Serve(handler);
+                Console.WriteLine($"{connection.Peer}: {end}");
+            }
+            catch (KmipException e)   // it ends only this connection
+            {
+                Console.Error.WriteLine($"{connection.Peer}: {e.Message}");
+            }
         }
     }
 }
@@ -239,9 +246,9 @@ static void ListenToMany(Listener listener, Handler handler)
                 {
                     connection.Serve(handler);
                 }
-                catch (KmipException e) // Not caught, it would end the program.
+                catch (KmipException e)   // not caught, it would end the process
                 {
-                    Console.Error.WriteLine($"the connection failed: {e.Message}");
+                    Console.Error.WriteLine($"{connection.Peer}: {e.Message}");
                 }
             }
         }) { IsBackground = true };
@@ -363,7 +370,9 @@ switch (client.Serve(handler))
 }
 ```
 
-`client.Serve` requires `ConnectionMode.Persistent` (the default) and honors
+`client.Serve` requires `ConnectionMode.Persistent` (the default) straight over
+TLS: over HTTPS, or with a connection per request, it fails before anything is
+sent. It honors
 `ClientOptions.Timeout` (use `.WithTimeout(TimeSpan.FromSeconds(-1))` to wait
 indefinitely).
 

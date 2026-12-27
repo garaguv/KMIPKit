@@ -431,7 +431,7 @@ the same request shows what the server answered.
 
 | Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
 |---|---|---|---|---|
-| The versions the client may agree on | 2.0, 2.1 and 3.0, the newest first | `versions([..])`, or `version(v)` without asking | no: the version is agreed once, for the connection | — |
+| The versions the client may agree on | 2.0, 2.1 and 3.0: the first of the server's list that is one of them | `versions([..])`, or `version(v)` without asking | no: the version is agreed once, for the connection | — |
 | An answer to *Discover Versions* that cannot be read | a refusal of the version it was asked in: the next is tried | `negotiation`: `Negotiation::OnlyRefusals` ends the agreement with that error | no, as above | `UnreadableIsRefusal` |
 
 `UnreadableIsRefusal` is the default because a server that speaks KMIP

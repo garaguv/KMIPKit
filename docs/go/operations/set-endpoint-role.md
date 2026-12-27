@@ -46,12 +46,15 @@ func serveHere(client *kmipkit.Client) error {
 A program behind a firewall that always wants to hear from the server. The
 turn of the server ends in two ways: it gives the roles back, and the same
 client can send again; or it closes the connection, and the program has to
-connect once more. The loop does both until the context ends.
+connect once more. The loop does both until the context ends. It waits for the
+server for as long as it takes: with the default `Timeout`, `Serve` would fail
+after 30 seconds without a request.
 
 ```go
 func listenForever(
 	ctx context.Context, options kmipkit.Options, handler *kmipkit.Handler, between func(*kmipkit.Client) error,
 ) error {
+	options.Timeout = -1 // a request may take days to come
 	for ctx.Err() == nil {
 		client, err := kmipkit.Connect(&options)
 		if err != nil {

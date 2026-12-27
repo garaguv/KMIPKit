@@ -2,7 +2,8 @@
 
 Part of the [Node.js guide](../node.md). Every setting of the package, with
 its default. What is not given, or is `null`, takes the
-default, which is the same in every language: why it is that, and when to
+default (an empty text is a value: leave the field out instead), which is the same in every
+language: why it is that, and when to
 change it, is in [configuration.md](../configuration.md). What a `0` does is in
 [its table](../configuration.md#timeouts): many fields refuse it.
 
@@ -230,11 +231,12 @@ await client.createAesKey(256, {
 ## Batch
 
 `client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and
-`signal`, for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and `errorContinuation`: what the
+`signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
-`CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
-items)` gives fields of a vendor to one request. `keepPayloads` (`false`) makes
+`CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it
+perform the requests in any order; and `keepPayloads` (`false`), which makes
 `BatchResults.payload` give the payload of every answer (from 1.5.0 on).
+`batch.extensions(receipt, items)` gives fields of a vendor to one request.
 [Batches](batches.md).
 
 ## The fields of the request header

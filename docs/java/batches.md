@@ -54,7 +54,7 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
   bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from
   1.3.0 on), is the output of an earlier *Encrypt* of the batch
   (`io.github.kmipkit.spec.Data` has the others), and
-  `OperationData.index(n)` is the nth data of the batch.
+  `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back.
 - **A batch is for one thread at a time.**
 
 ### Each request has its own outcome
@@ -144,8 +144,8 @@ placeholder, or by the identifier of an earlier item, must be answered with
 an identifier an earlier item of the batch returned, but for one that goes
 on with a multi-part operation, by its *Correlation Value*; `OFF` compares
 nothing); `keepPayloads(boolean)`, whether the payload of every answer is kept
-([above](#each-request-has-its-own-outcome)); and `exchangeTimeout(Duration)` and
-`clientCorrelationValue(String)`, as in a [`Call`](settings.md#a-call). None of
+([above](#each-request-has-its-own-outcome)); and `exchangeTimeout(Duration)`,
+`clientCorrelationValue(String)` and `headerFields`, as in a [`Call`](settings.md#a-call). None of
 them takes null (`NullPointerException`). They come before
 the connection's settings and its profile, for this batch only
 ([profiles.md](../profiles.md#in-each-language)):
@@ -163,10 +163,9 @@ static BatchResults createTwoWithNumbers(Client client, CreateRequest first, Cre
 }
 ```
 
-Each setter adds to what was said before, and what a batch was told stays
-when it is filled and sent again. Over TTLV only `unreadableAttributes`,
-`keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout` and
-`clientCorrelationValue` change anything.
+Each setter adds to what was said before. Over TTLV only `unreadableAttributes`,
+`keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout`,
+`clientCorrelationValue` and `headerFields` change anything.
 
 ### Keeping an output on the server (Ephemeral)
 

@@ -60,7 +60,10 @@ loop {
         match client.serve(&mut handler) {
             // This end is the client: do its own work, then serve again.
             Ok(End::RolesRestored) => {
-                client.ping().send()?;
+                if let Err(error) = client.discover_versions().send() {
+                    eprintln!("the connection failed: {error}");
+                    break;
+                }
             }
             Ok(_) => {
                 println!("the server closed the connection");

@@ -164,38 +164,6 @@ it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so
 `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or
 on `Error` already has its `_` arm: both are `#[non_exhaustive]`.
 
-### From 0.4 to 1.0
-
-Change `kmipkit = "0.4"` to `kmipkit = "1"` in `Cargo.toml` and build. What
-may stop compiling:
-
-| What changed | What to write |
-|---|---|
-| `CryptographicParameters::input_key_material` and `random`, and `ResponseHeader::server_hashed_password`, hold a `Secret<Vec<u8>>` | `.into()` where the field is assigned. The methods with those names take what they took |
-| `KeyValue::Wrapped` holds a `Secret<Vec<u8>>` | `.into()` where it is made. Where it is read, the `Secret` gives its bytes as a `&[u8]` does |
-| `ErrorKind::ALL` has 14 kinds, with `Refused` | Nothing, unless the length 13 is written somewhere |
-
-```diff
--parameters.input_key_material = Some(material);
-+parameters.input_key_material = Some(material.into());
-
--let value = KeyValue::Wrapped(wrapped);
-+let value = KeyValue::Wrapped(wrapped.into());
-```
-
-What compiles and behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers the library took are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*. The changelog lists them under *Changed*. For the batch,
-  `IdentifierCheck::Off` takes the answers by their position, as 0.4.0 did.
-- **A program that a server sends requests to** (`Client::serve`,
-  `Listener`). A batch stops at the first request that fails, unless it says
-  *Continue*, and a message with a critical *Message Extension* is refused
-  unless the handler has `on_message_extensions`.
-- **The `timeout`** bounds the whole TLS handshake, not each read and write of
-  it. If a slow network needs more, raise it.
-
 ### Any other
 
 The changelog says what each release changed or removed, under *Changed* and

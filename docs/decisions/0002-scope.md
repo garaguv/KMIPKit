@@ -1,6 +1,7 @@
 # 0002. Scope: a complete KMIP 2.0/2.1/3.0 client
 
-**Status:** Accepted · 2026-12-07
+**Status:** Accepted · 2026-12-07. Help in the editor is in scope since
+[0046](0046-help-in-the-editor.md)
 
 ## Decision
 

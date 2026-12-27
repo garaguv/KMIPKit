@@ -184,9 +184,9 @@ A request of a batch can name what an earlier one of the same batch made:
 | Field | Value | Means |
 |---|---|---|
 | *Unique Identifier* | `Id.placeholder()` | The object of the request before: create a key and activate it, or get it, in one message. |
-| *Unique Identifier* | `Id.index(n)` | The `n`th identifier of the batch. |
+| *Unique Identifier* | `Id.index(n)` | The `n`th identifier of the batch, counting from 0; a negative number counts back. |
 | *Data* | `DataSource.output_of(Data.ENCRYPT)` | What an earlier *Encrypt* of the batch output (`Data` names which output: `Data.DECRYPT`, `Data.HASH`, `Data.SIGN_SIGNATURE_DATA`...). |
-| *Data* | `DataSource.index(n)` | The `n`th data of the batch. |
+| *Data* | `DataSource.index(n)` | The `n`th data of the batch, counting from 0; a negative number counts back. |
 
 ```python
 from kmipkit import DataSource, Id, Item

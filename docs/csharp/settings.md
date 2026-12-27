@@ -172,8 +172,9 @@ static Client Cosmian(ClientOptions options)
 | `Vendors` / `WithVendor(Vendor)` | none (or profile's) | Register a vendor extension product ([vendor extensions](vendors.md)). |
 | `WithSettings(Settings)` | | Applies all non-null fields from a `Settings` instance. |
 
-Over TTLV, only `UnreadableAttributes`, `IdentifierCheck`, and
-`KeepUnreadAnswer` take effect.
+The settings of how JSON and XML are written and read have no effect over TTLV.
+`UnreadableAttributes`, `IdentifierCheck`, `KeepUnreadAnswer`, `Negotiation` and
+`Vendors` have it in every encoding.
 
 ### Settings as one value
 

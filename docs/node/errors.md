@@ -189,7 +189,9 @@ give the rest. How to use it: [diagnostics](diagnostics.md#an-answer-that-cannot
 
 These are not a `KmipError` and have no `nothingWasSent`: nothing was sent.
 
-What a trace, a log function or a handler throws has nobody waiting for it:
+What a function of a handler throws refuses the request of the server
+([answering the server](server-requests.md)). What a trace or a log function
+throws has nobody waiting for it:
 it is a warning of the process (`process.on('warning')`), named
 `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed;
 the call goes on`, with what it threw.

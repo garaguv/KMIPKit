@@ -344,7 +344,7 @@ policies](../agility.md#without-policies).
 | Item | What it is |
 |---|---|
 | `inventory(client, pageSize?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
-| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `TypeError` if one of the two has no `json`, as one your program made or copied. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. It writes the keys and the certificates there are now, also those of a copy that your program changed. |
 
 The texts of the inventory come from the server: escape them before they go to a
 terminal. The CBOM is JSON, and has them escaped as JSON does.

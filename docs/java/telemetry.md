@@ -26,8 +26,12 @@ OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
 <dependency>
   <groupId>io.opentelemetry</groupId>
   <artifactId>opentelemetry-api</artifactId>
+  <version>1.69.1</version>
 </dependency>
 ```
+
+With the BOM of OpenTelemetry or of Spring Boot, which gives the version, leave
+`<version>` out.
 
 - `new Telemetry(openTelemetry)`, or `Telemetry.global()` for
   `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its

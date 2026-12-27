@@ -342,7 +342,7 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 - The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
   misspelt name of the specification's own table, and not only `MGF1`. The whole answer
-  was refused before.
+  was refused before. With `kmipkit_c` 1.4.0.
 - An empty `Id::reference("")` or `Id::by_name("")` is sent, for the server to refuse, as
   in the other languages: it was an `InvalidArgumentError`, `has no text`. `Id{}` is
   still no identifier.

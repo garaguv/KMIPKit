@@ -1,6 +1,8 @@
 # 0064. The PKCS#11 module is also a provider of OpenSSL
 
-**Status:** Accepted · 2026-12-25
+**Status:** Accepted · 2026-12-25. Amends
+[0060](0060-platform-keys.md) (point 10) and
+[0055](0055-pkcs11-module.md) (point 4: the module exports a second symbol)
 
 ## Context
 

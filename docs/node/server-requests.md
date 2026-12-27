@@ -213,7 +213,9 @@ Role*), and then send its requests over the same connection.
 connection straight over TLS that stays open: over HTTPS, with
 `Connection.PER_REQUEST` or over a
 [transport of the program](connecting.md#custom-transports) without `receive`
-and `reply`, it is a `ConfigurationError` before anything is sent.
+and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for
+each request is subject to the client's timeout (30 seconds): connect with a
+negative `timeoutMs` to wait for as long as it takes.
 
 ## Customising the Query answer
 

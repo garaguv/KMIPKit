@@ -11,7 +11,7 @@ it; what a release is and how it is made, in [releases](releases.md).
 
 | Branch | What for | Cut from | Goes into, by pull request | Who pushes |
 |---|---|---|---|---|
-| `main` | Everything, first. Releases are normally made from it. | | | The maintainer directly, for now; everyone else by pull request |
+| `main` | Everything, first. Releases are normally made from it. | | | Nobody: it changes only by pull request |
 | `feature/<name>` | New functionality | `main` | `main` | Its author |
 | `fix/<name>` | A fix | `main`, or the `release/` or `hotfix/` branch it is for | `main`, a `release/` or a `hotfix/` branch | Its author |
 | `doc/<name>` | Documentation | `main`, or the `release/` branch it is for | `main` or a `release/` branch | Its author |
@@ -145,8 +145,7 @@ flowchart LR
    Until that commit, a push to the branch releases nothing.
 4. **Merge it back into `main`**, with a merge commit (not squashed), so
    that the released commit is in `main`'s history and the fixes reach
-   `main`: a pull request from `release/rust-0.2.0` to `main`, or
-   `git merge --no-ff` by the maintainer. If `main` has moved, the
+   `main`: a pull request from `release/rust-0.2.0` to `main`. If `main` has moved, the
    changelog conflicts: keep both the `## [0.2.0]` section and `main`'s
    *Unreleased*. `main` then has the package at 0.2.0, and the release
    workflow, finding the tag made, does nothing more.
@@ -299,9 +298,8 @@ can still create and push a branch with any name, `release/` and
 `hotfix/` ones of a wrong form included, and anyone can in a fork. Such a
 branch cannot be merged into `main`, a `release/` or a `hotfix/` branch
 by a pull request: the check fails and the rulesets require it. The
-maintainer, as administrator, may go around the check (he pushes to
-`main` directly, and may merge a pull request whose check failed); that
-is his call, and GitHub records it. Today the maintainer is the only one
+maintainer, as administrator, may go around the check on the `release/` and
+`hotfix/` branches, and GitHub records it; on `main` nobody may. Today the maintainer is the only one
 with write access.
 
 **Dependabot's branches** are named `dependabot/<ecosystem>/...`

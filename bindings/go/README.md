@@ -105,9 +105,7 @@ go run .
 The archive can also be taken by hand
 ([installing](../../docs/go/install.md#installing)).
 
-This is the path from 1.0.0 on. Version 0.4.0 and the older ones have
-`github.com/NeverWe1come/KMIPKit/bindings/go`
-([moving from it](../../docs/go/stability.md#from-04-to-10)). `go get` fetches the tag `bindings/go/v1.4.0`, through the default module
+`go get` fetches the tag `bindings/go/v1.4.0`, through the default module
 proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It
 brings only the Go package: `go build` needs the native library above,
 found with pkg-config. The library built from source, and a clone with a

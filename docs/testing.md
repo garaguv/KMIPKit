@@ -419,7 +419,9 @@ fail is kept with the run.
 ## The examples of the documentation
 
 A sample that is shown and not built is a sample that will stop being
-true. Every code block of the documentation is checked by something:
+true. The code blocks of the documentation are checked, but for those in
+other languages than Rust on the pages common to all (`docs/envelope.md`,
+`docs/certificates.md`): each binding checks its own guide, folder and READMEs.
 
 | Language | What is checked | By |
 |---|---|---|

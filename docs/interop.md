@@ -94,7 +94,7 @@ cargo test -p kmipkit --test interop -- --ignored --nocapture --test-threads 1
 | `CONNECTION` | `persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`). | `persistent` |
 | `UNREADABLE_ATTRIBUTES` | `fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`). | `fail` |
 | `MASK_NAMES` | `names` or `numbers`: how masks are written in JSON and XML (`MaskNames`). | `names` |
-| `PROFILE` | A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](profiles.md)). The variables above come before it. | no profile |
+| `PROFILE` | A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](profiles.md)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets. | no profile |
 
 ### What the tests do
 
@@ -236,10 +236,14 @@ masks as numbers in JSON, and the answer to KMIP 3.0.
 Every setting below is in the profile `profiles::cosmian_kms("5.30.0")`
 (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with
 its date, change, reason, standard and test: a connection with the profile
-needs nothing else.
+needs nothing else to be read. **It does not mend what the server does wrong and
+answers with *Success***: the first three rows.
 
 | Difference | Handling | Profile row |
 |---|---|---|
+| *Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](interop/cosmian-kms-5.31.0.md#d10-sign-with-pkcs1-v15-padding-returns-rsassa-pss)). | Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](jwt.md) does, and checks what comes back. | none |
+| *Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](interop/cosmian-kms-5.31.0.md#d11-ecdsa-ignores-the-hashing-algorithm)). | The same: the hash is honoured in the *Digital Signature Algorithm*. | none |
+| *Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](interop/cosmian-kms-5.31.0.md#d12-locate-ignores-attributes-it-does-not-index)). | Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes. | none |
 | A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name. | `Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried. | `negotiation` |
 | In JSON, mask values written as bit names (`"Encrypt\|Decrypt"`) are rejected; numbers are required. | **Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both. | `mask_names` |
 | In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`). | `TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name. | `text_reading` |
@@ -298,8 +302,13 @@ cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost \
     --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
     --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --server-settings --vendor cosmian --claims verifications/claims/cosmian-kms-5.30.0.claims \
-    --name cosmian-kms-5.31.0 --output docs/interop
+    --name cosmian-kms-5.31.0 --output ~/.cache/verify
+cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.31.0-results.md
+cargo xtask measured
 ```
+
+The second command copies the tables and the checks into the page, and the third
+takes from it what the server can make.
 
 The same verification in C, [`verifications/c`](../verifications/c/README.md),
 is how the C ABI is checked against a real server: `kmipkit-verify-c`
@@ -337,7 +346,7 @@ and this:
 | What the server does | What KMIPKit does | How to turn it on |
 |---|---|---|
 | *Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)). | PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](jwt.md), [platform keys](platform-keys.md) and the [PKCS#11 module](pkcs11.md). | none needed |
-| Over KMIP 3.0, *Deactivate* is denied to every user; over 2.1 the same user may *Revoke* and *Destroy* ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)). | The errors of the [Terraform provider](terraform.md#destroying) and of the [operator](kubernetes.md#build-and-test-it) name the setting to try. Neither changes the version by itself. | `kmip_version = "2.1"`; `kmipVersion: "2.1"` |
+| Over KMIP 3.0, *Deactivate* is denied to every user; the same user may *Revoke* and *Destroy*, over 3.0 too: there a *Revoke* whose reason is not a compromise leaves the key *Deactivated*. `retire`, Terraform and the operator send *Deactivate* over 3.0, and fail ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)). | The errors of the [Terraform provider](terraform.md#destroying) and of the [operator](kubernetes.md#build-and-test-it) name the setting to try. Neither changes the version by itself. | `kmip_version = "2.1"`; `kmipVersion: "2.1"` |
 
 ## Marking code written for a server
 

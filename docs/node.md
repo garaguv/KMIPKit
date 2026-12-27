@@ -190,7 +190,7 @@ first is KMIP over TLS, the second HTTPS), and serves until its standard
 input is closed. In another terminal, with the first port:
 
 ```bash
-export KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so
+export KMIPKIT_LIBRARY=$PWD/target/release/libkmipkit_c.so
 export KMIP_PORT=38797                             # the first port it printed
 export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key

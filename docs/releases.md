@@ -57,11 +57,6 @@ for the tag `bindings/go/v1.4.0`. The other crates of the workspace
 (xtask, the test server, the verification) are not published, keep the
 workspace's version and are never tagged.
 
-The versions of the module up to 0.4.0 have the path
-`github.com/NeverWe1come/KMIPKit/bindings/go`, from the name the account had
-then. From 1.0.0 on it is `github.com/garaguv/KMIPKit/bindings/go`
-([moving](go/stability.md#from-04-to-10)).
-
 `cargo xtask release versions` prints them, with `ready` when the changelog
 has the dated section of the version and `unreleased` when it has not: the
 release workflow releases nothing that is not `ready`. `cargo xtask check`
@@ -518,11 +513,6 @@ gh attestation verify kmipkit_c-1.4.0-linux-x86_64.tar.gz \
   --repo garaguv/KMIPKit
 ```
 
-The account that has this repository was `NeverWe1come` until December 2026
-and is `garaguv` now. An attestation keeps the name the repository had:
-for a release up to 0.4.0 (0.2.0 of the probe) give the old one,
-`--repo NeverWe1come/KMIPKit`.
-
 `gh attestation verify` succeeds only for a file built by a workflow of
 this repository, and prints the workflow and the commit the *workflow* was
 taken from. For a release that started by itself, that is the last commit of
@@ -533,8 +523,8 @@ those files ([what each covers](#what-an-sbom-covers)). The SBOM of a crate, a C
 every crate compiled into the file, with its version and licence; that of
 another package, what it needs ([above](#what-a-release-contains)).
 
-What a registry serves is the same files, and each registry has a check of
-its own:
+What a registry serves is the same files, but for NuGet, which signs them, and
+each registry has a check of its own:
 
 | Registry | The same file as the release | Its own check |
 |---|---|---|
@@ -542,6 +532,7 @@ its own:
 | PyPI | The sdist and the wheels are the files of the release, uploaded as they are. | An attestation of each file (PEP 740), made by this workflow; pypi.org shows it on the file's page. |
 | npm | The `.tgz` is the file of the release, uploaded as it is. | npm checks `dist.integrity` (SHA-512) on every download; from the second version of each package on, a provenance attestation made by this workflow, which `npm audit signatures` checks. |
 | Maven Central | The jars and the pom, built again from the tagged commit, are checked to be the release's byte for byte before they are signed. | A GPG signature (`.asc`) of each file, by the project's key ([below](#a-signature-from-maven-central)). |
+| NuGet | Not byte for byte: nuget.org adds its signature inside each `.nupkg`. To compare with the checksums or the attestation, take the package of the GitHub release. | The signature of the repository: `dotnet nuget verify`. |
 
 ### A signature from Maven Central
 
@@ -1102,7 +1093,7 @@ As last checked, on 2026-12-24, after the release of 1.3.0; npm, on 2026-12-27, 
 | npm | The account, and the environment `npm` (approval; `main`, `release/*`, `hotfix/*`), both of 2026-12-23; `kmipkit` and `kmipkit-agility` 1.3.0 published by hand on 2026-12-24; the trusted publisher of each and, as their publishing access, two-factor authentication with no tokens, both of 2026-12-27; 1.4.0 published by the workflow, with its provenance. | |
 | Maven Central | The environment `maven-central` and its four secrets; the [release key](#a-signature-from-maven-central), found on keyserver.ubuntu.com on 2026-12-10; the namespace `io.github.kmipkit`, *Verified* through the GitHub organisation `KMIPKit`; `io.github.kmipkit:kmipkit` 0.1.0 to 1.3.0, `kmipkit-agility` 1.0.0 to 1.3.0 and `kmipkit-spring-boot-starter` 1.1.0 to 1.3.0 uploaded and validated, published by Central. | Nothing. |
 | NuGet | The environment `nuget` (approval; `main`, `release/*`, `hotfix/*`), with no secret; the account on nuget.org and its trusted publishing policy (`garaguv/KMIPKit`, `release.yml`, environment `nuget`; of 2026-12-17); the variable `NUGET_USER`; `KmipKit` and `KmipKit.Agility` 1.0.0 to 1.3.0 and `KmipKit.AspNetCore` 1.1.0 to 1.3.0 pushed. | Nothing. |
-| Go | Nothing is needed; proxy.golang.org serves `v0.1.0` to `v0.4.0` at the old path, and at the new one 1.0.0 to 1.3.0 of the core's module, 1.0.0 to 1.2.0 of crypto-agility's and 1.2.0 and 1.3.0 of that of OpenTelemetry. | |
+| Go | Nothing is needed; proxy.golang.org serves 1.0.0 to 1.3.0 of the core's module, 1.0.0 to 1.2.0 of crypto-agility's and 1.2.0 and 1.3.0 of that of OpenTelemetry. | |
 | The editors' marketplaces | The environment `marketplaces`, made by the release of 1.1.0 (2026-12-18): with no protection and no secret. | Everything, if they are wanted, the protection of the environment first: [the plugins](#the-first-release-of-the-plugins-of-the-editors). |
 | The registries of Terraform and OpenTofu | The environment `terraform-registry` (approval; `main`, `release/*`, `hotfix/*`), of 2026-12-24, with no secret yet. | The rest: [the provider](#the-first-release-of-the-terraform-provider). |
 | GitHub's registry of containers | The environment `ghcr` (approval; `main`, `release/*`, `hotfix/*`), of 2026-12-24, with no secret; the image `kmipkit-kubernetes` 1.3.0, which anyone can pull. | Nothing. |

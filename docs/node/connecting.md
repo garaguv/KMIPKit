@@ -378,7 +378,7 @@ await acme.close();
 
 `username` and `password` make a *Username and Password* credential, sent in
 the header of every request, besides the client certificate. A trace or a
-preview shows the size of the password, not its value. Any other credential
+preview shows `(hidden)` in the place of the password. Any other credential
 is a *Credential* structure, given in `credentials` (from 1.4.0 on):
 
 ```ts
@@ -473,6 +473,9 @@ const client = await Client.connect({
 });
 await client.close();
 ```
+
+Do not name in `also` an operation that the program sends in parts: a part sent
+twice gives another result.
 
 `retry: { attempts: 0 }` never sends anything twice. How the waits add up is
 the same in every language: [connections.md](../connections.md). A call of an
