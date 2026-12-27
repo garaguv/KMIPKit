@@ -62,7 +62,7 @@ From its [notes](https://github.com/openssl/openssl/blob/openssl-4.0.4/NEWS.md),
 |---|---|
 | Versions of TLS, suites of TLS 1.2 and their defaults, signature algorithms, security level (2) | The same as 3.6.3 |
 | Groups offered by default | The same, and two more hybrid ones |
-| Groups of TLS that [RFC 8422](https://www.rfc-editor.org/rfc/rfc8422) took out (P-224, `secp256k1`, `sect*`...) | Gone. They were never offered by default; a list that names one is refused, with its name |
+| Groups of TLS that [RFC 8422](https://www.rfc-editor.org/rfc/rfc8422) took out (P-224, `secp256k1`, `sect*`...) | Gone. They were never offered by default; a list that names one is refused, with its name. A FIPS provider of 3.x brings its own groups, and with it those it has stay |
 | An EC key with the parameters of a curve that has no name | Not read. One with those of a known curve is |
 | SSLv3 | Gone. The crate had always left it out |
 | Engines | Gone. KMIPKit has never used one, but a configuration of OpenSSL (`OPENSSL_CONF`) with a line `engines` is read only as far as that line, without an error: [a warning](../upgrading-to-1.5.1.md#what-is-not-there-any-more) |

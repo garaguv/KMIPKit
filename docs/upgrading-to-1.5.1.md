@@ -17,7 +17,7 @@ OpenSSL 4 took out was not in them, and a program meets it only if it asked for 
 
 | What | In 1.5.1, with OpenSSL inside | What to do |
 |---|---|---|
-| A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](https://www.rfc-editor.org/rfc/rfc8422) took out | Refused before connecting, by its name: `the key exchange group "secp256k1" is not one this OpenSSL has` | Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](configuration.md#the-library-inside-the-packages), while it has them. |
+| A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](https://www.rfc-editor.org/rfc/rfc8422) took out | Refused before connecting, by its name: `the key exchange group "secp256k1" is not one this OpenSSL has` | Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](configuration.md#the-library-inside-the-packages), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still. |
 | A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones | `the private key cannot be read as PEM` | Make another key. One with the parameters of a known curve, such as P-256, is read as before. |
 | SSLv3 | KMIPKit speaks TLS 1.2 and 1.3 only, and never had it | Nothing |
 

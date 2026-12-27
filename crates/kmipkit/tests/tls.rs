@@ -503,7 +503,12 @@ fn an_old_curve_that_openssl_4_took_out_is_refused_by_its_name() {
         eprintln!("not tried: only OpenSSL 4 took them out");
         return;
     }
-    for name in ["P-224", "secp192r1", "secp256k1", "sect283k1"] {
+    let mut gone = vec!["secp256k1"];
+    // The groups are of the provider, and that of an OpenSSL 3 has these.
+    if !fips::refuses("that P-224, P-192 and sect283k1 are gone") {
+        gone.extend(["P-224", "secp192r1", "sect283k1"]);
+    }
+    for name in gone {
         for groups in [
             name.to_string(),
             format!("P-256:{name}"),

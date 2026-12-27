@@ -144,7 +144,7 @@ and Windows on x86-64.
 | The [PKCS#11 module](pkcs11.md) as it is released, through its functions, when it or the library changes | yes, on arm64 too | yes | yes | `pkcs11.yml` |
 | The [Terraform provider](terraform.md) as it is released, with Terraform, when it or the library changes | yes, on arm64 too | yes | yes | `terraform.yml` |
 | The [image for Kubernetes](kubernetes.md), in a cluster, when it or the library changes | yes | | | `kubernetes.yml` |
-| The tests of the Rust and C libraries, of crypto-agility and of the PKCS#11 module, with the OpenSSL that the [packages carry](releases.md#openssl-in-the-prebuilt-libraries), every day and when it changes | yes | yes | yes | `openssl.yml` |
+| The tests of the Rust and C libraries, of crypto-agility, of the PKCS#11 module, the command line and the probe, with the OpenSSL that the [packages carry](releases.md#openssl-in-the-prebuilt-libraries), every day and when it changes | yes | yes | yes | `openssl.yml` |
 | The fuzzers | yes | | | `fuzz.yml` |
 
 But for `openssl.yml`, each runner brings its own OpenSSL, so three versions are covered without

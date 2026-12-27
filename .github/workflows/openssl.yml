@@ -60,8 +60,17 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
+      # Not for what is tested, which has its own: for the examples of the crate
+      # kmipkit, which some tests run and which use the system's.
+      - name: Point the examples at the runner's OpenSSL
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          echo 'OPENSSL_LIB_DIR=C:\Program Files\OpenSSL\lib\VC\x64\MD' >> "$GITHUB_ENV"
+          echo 'OPENSSL_INCLUDE_DIR=C:\Program Files\OpenSSL\include' >> "$GITHUB_ENV"
       - name: Test
         run: >
           cargo test --locked --no-fail-fast -p kmipkit -p kmipkit-agility
           -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-pkcs11
+          -p kmipkit-cli -p kmipkit-probe
           --features kmipkit-ffi/vendored-openssl,kmipkit-agility-ffi/vendored-openssl,kmipkit-pkcs11/vendored-openssl
