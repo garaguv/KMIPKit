@@ -1939,4 +1939,39 @@ fn the_options_of_tls_reach_the_connection() {
         let error = read(&[name, value]).unwrap_err();
         assert!(error.starts_with(&format!("{name} {value}")), "{error}");
     }
+    // By its variable, if that is what gave it; and who the client is, too.
+    let client = &certificates.client;
+    let cert = write("client.pem", client.certificate_pem());
+    let key = write("client.key", client.encrypted_key_pem());
+    let plain = write("plain.key", client.key_pem());
+    for (given, variable, said) in [
+        (
+            vec![],
+            ("CRL_FILE", &*cert),
+            format!("KMIPKIT_PROBE_CRL_FILE {cert}: "),
+        ),
+        (
+            vec!["--cert", &plain, "--key", &plain],
+            ("RUN", "1"),
+            format!("--cert {plain}: "),
+        ),
+        (
+            vec!["--cert", &cert, "--key", &cert],
+            ("RUN", "1"),
+            format!("--key {cert}: "),
+        ),
+        (
+            vec!["--cert", &cert, "--key", &key],
+            ("KEY_PASSPHRASE", "hunter2"),
+            "KMIPKIT_PROBE_KEY_PASSPHRASE: ".into(),
+        ),
+    ] {
+        let all = [&["--host", "localhost"], &given[..]].concat();
+        let error = options::parse(all.into_iter().map(str::to_string), |name| {
+            (name.strip_prefix("KMIPKIT_PROBE_") == Some(variable.0)).then(|| variable.1.into())
+        })
+        .unwrap_err();
+        assert!(error.starts_with(&said), "{said}\n{error}");
+        assert!(!error.contains("hunter2"), "{error}");
+    }
 }

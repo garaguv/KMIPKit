@@ -529,7 +529,7 @@ that is missing its value (a value that begins with `--` is given as
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: all. |
 | `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 9998 and `/kmip`. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
-| `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). A name OpenSSL does not have is refused before the run. From 1.5.0 on. |
+| `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). From 1.5.0 on. |
 | `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |
 | `KMIPKIT_PROBE_KEY_PASSPHRASE` | The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on. |
 | `--timeout SECONDS` | How long to wait in each read and write, at least 1. Default: 30. |
@@ -545,6 +545,11 @@ that is missing its value (a value that begins with `--` is given as
 | `--run ID` | With `--cleanup`, the run to finish. Without it, the identifier of this run. |
 | `--transcript FILE` | Also write every exchange in a new file, [without credentials or key material](#what-a-transcript-has), to play the run back. |
 | `--replay FILE`, `--date YYYY-MM-DD` | Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`. |
+
+A wrong setting of TLS is said before the run, by the name it was given with, `--crl-file` or
+`KMIPKIT_PROBE_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the
+key, a name that OpenSSL does not have. A key in a device is asked for then, once more than the connections of
+the run ask for it. From 1.5.0 on.
 
 ### What a transcript has
 

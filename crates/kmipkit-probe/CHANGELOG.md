@@ -33,6 +33,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: `Options::credential` is `credentials`, a `Vec`: write
   `options.credentials = vec![credential]`. Each goes in every request, as those of a
   client do.
+- A wrong setting of TLS is said before the run, by the name of its option or of its variable:
+  a wrong file or passphrase was found as a server that did not answer (docs/probe.md).
 
 ## [1.1.0] - 2026-12-24
 
