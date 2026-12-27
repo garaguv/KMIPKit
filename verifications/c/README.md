@@ -124,6 +124,7 @@ reported at the end.
 | `checks_signing.c` | A key of the KMS as what other libraries sign and decrypt with, and the keys of tokens over a change | `checks/signing.rs` |
 | `checks_transfer.c` | Keys moved to another server, wrapped for a cloud, and used after the move | `checks/transfer.rs` |
 | `checks_client.c` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
+| `checks_vendor.c` | The suite `vendor`: what Cosmian KMS adds that no other check is near to. The rest of its rows are beside those of KMIP. The cases in files are only in Rust | `checks/vendor.rs` |
 | `util.c`, `verify.h`, `checks.h` | Text, lists, and what the files share | |
 
 [`verifications/cpp`](../cpp/README.md) compiles `main.c`, `options.c`,

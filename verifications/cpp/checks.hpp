@@ -84,7 +84,7 @@ struct Certified {
 };
 
 /// Certify a new RSA public key, self-signed. The subject is given as the attributes KMIP
-/// defines, or, against Cosmian KMS (--vendor cosmian), the way it reads it.
+/// defines, or, the flexible way against Cosmian KMS, in the structure it reads.
 Certified self_signed(Session& s, const std::string& common_name);
 /// A certificate the server issued, for a check that needs one and does not care how it was
 /// asked for: self_signed(), and if the server refuses to certify a public key from attributes,

@@ -83,7 +83,7 @@ bool expect_link(session *s, const char *from, uint32_t link_type, const char *t
  * `indicator` the Validity Indicator of its response (0: none). */
 bool expect_invalid(session *s, const char *what, bool answered, uint32_t indicator);
 /* Certify a new RSA public key, self-signed. The subject is given as the
- * attributes KMIP defines, or, against Cosmian KMS (--vendor cosmian), the
+ * attributes KMIP defines, or, the flexible way against Cosmian KMS, the
  * way it reads it. Gives the certificate, the private and the public key. */
 bool self_signed(session *s, const char *common_name, const char **certificate,
                  const char **private_id, const char **public_id);

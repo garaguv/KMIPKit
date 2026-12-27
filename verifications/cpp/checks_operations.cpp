@@ -1590,13 +1590,13 @@ std::string certify_request(
             .attributes = attributes});
 }
 
-} // namespace
-
-Certified self_signed(Session& s, const std::string& common_name) {
+/// Certify of a new public key, with the subject in the structure of Cosmian KMS or in the
+/// attributes of KMIP.
+Certified certified_with(Session& s, bool cosmian, const std::string& common_name) {
     const kit::Pair pair = certifying_pair(s);
     auto attributes =
         Attributes{}.add_enumeration(Tag::CertificateType, to_raw(CertificateType::X509));
-    if (s.server_is("cosmian")) {
+    if (cosmian) {
         // The structure Cosmian KMS 5.30.0 reads, with a tag of its own.
         attributes.add_item(
             vendors::cosmian::CertificateAttributes{
@@ -1611,6 +1611,16 @@ Certified self_signed(Session& s, const std::string& common_name) {
         s, "Certify",
         CertifyRequest{.unique_identifier = Id::of(pair.public_id), .attributes = attributes});
     return Certified{certificate, pair.private_id, pair.public_id};
+}
+
+} // namespace
+
+Certified self_signed(Session& s, const std::string& common_name) {
+    const bool cosmian = s.flexible() && s.server_is("cosmian");
+    if (cosmian) {
+        s.note("the subject is in the structure of the vendor");
+    }
+    return certified_with(s, cosmian, common_name);
 }
 
 std::string issued(Session& s, const std::string& common_name) {
@@ -1691,7 +1701,7 @@ void certify_kmip_subject(Session& s) {
 
 void certify_cosmian_subject(Session& s) {
     const std::string common_name = s.name();
-    const Certified made = self_signed(s, common_name);
+    const Certified made = certified_with(s, true, common_name);
     expect_certificate_of(s, made.certificate, common_name, made.public_id);
     expect_link(s, made.certificate, LinkType::PublicKeyLink, made.public_id);
     expect_link(s, made.public_id, LinkType::CertificateLink, made.certificate);
@@ -1868,15 +1878,12 @@ void certificates(Session& s) {
         "Subject CN, O, C); Get of the certificate and of the public key; compare the subject and "
         "the key",
         certify_kmip_subject);
-    // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-    if (s.server_is("cosmian")) {
-        s.check(
-            OP, "Certify", "a public key, subject in Cosmian's Certificate Attributes structure",
-            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
-            "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
-            "subject and the key",
-            certify_cosmian_subject);
-    }
+    s.check(
+        AREA_VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes", "a public key",
+        "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
+        "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
+        "subject and the key",
+        certify_cosmian_subject);
     s.check(
         OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
         "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "

@@ -505,19 +505,7 @@ uint32_t session_version(const session *s)
 bool server_is(const session *s, const char *product)
 {
     (void)s;
-    const char *vendor = option("vendor");
-    if (vendor == NULL || strlen(vendor) != strlen(product)) {
-        return false;
-    }
-    for (size_t i = 0; product[i] != '\0'; i++) {
-        char a = vendor[i], b = product[i];
-        a = a >= 'A' && a <= 'Z' ? (char)(a - 'A' + 'a') : a;
-        b = b >= 'A' && b <= 'Z' ? (char)(b - 'A' + 'a') : b;
-        if (a != b) {
-            return false;
-        }
-    }
-    return true;
+    return vendor_is(product);
 }
 
 void set_failure(session *s, outcome failed)

@@ -393,6 +393,7 @@ static int run_verification(char **problem)
         checks_signing(&s);
         checks_transfer(&s);
         checks_client(&s);
+        checks_vendor(&s);
         char *of_config = format_text(", %s", label);
         for (size_t i = 0; i < SUITE_COUNT; i++) {
             if (asks_suite(SUITES[i].key)) {

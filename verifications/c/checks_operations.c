@@ -2209,8 +2209,11 @@ static bool certify(session *s, const char *step, const char *public_id,
     return true;
 }
 
-bool self_signed(session *s, const char *common_name, const char **certificate,
-                 const char **private_id, const char **public_id)
+/* Certify of a new public key, with the subject in the structure of Cosmian KMS
+ * or in the attributes of KMIP. */
+static bool certified_with(session *s, bool cosmian, const char *common_name,
+                           const char **certificate, const char **private_id,
+                           const char **public_id)
 {
     if (!certifying_pair(s, private_id, public_id)) {
         return false;
@@ -2218,7 +2221,7 @@ bool self_signed(session *s, const char *common_name, const char **certificate,
     kmip_attributes *attributes = keep_attributes(s);
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CERTIFICATE_TYPE,
                                     KMIP_CERTIFICATE_TYPE_X_509);
-    if (server_is(s, "cosmian")) {
+    if (cosmian) {
         kmip_item *subject = cosmian_subject(common_name);
         if (subject == NULL) {
             return fail_wrong(s, "the library has no tag for Cosmian's Certificate Attributes");
@@ -2228,6 +2231,16 @@ bool self_signed(session *s, const char *common_name, const char **certificate,
         add_subject_attributes(attributes, common_name);
     }
     return certify(s, "Certify", *public_id, 0, (kmip_bytes){NULL, 0}, attributes, certificate);
+}
+
+bool self_signed(session *s, const char *common_name, const char **certificate,
+                 const char **private_id, const char **public_id)
+{
+    bool cosmian = session_flexible(s) && server_is(s, "cosmian");
+    if (cosmian) {
+        note(s, "the subject is in the structure of the vendor");
+    }
+    return certified_with(s, cosmian, common_name, certificate, private_id, public_id);
 }
 
 /* Certify of a PKCS#10 request made here, with nothing else: the server
@@ -2343,7 +2356,7 @@ static bool certify_cosmian_subject(session *s, const void *argument)
     (void)argument;
     const char *common_name = new_name(s);
     const char *private_id = NULL, *public_id = NULL, *certificate = NULL;
-    if (!self_signed(s, common_name, &certificate, &private_id, &public_id)) {
+    if (!certified_with(s, true, common_name, &certificate, &private_id, &public_id)) {
         return false;
     }
     return expect_certificate_of(s, certificate, common_name, public_id) &&
@@ -2600,15 +2613,12 @@ static void certificates(session *s)
           "Subject CN, O, C); Get of the certificate and of the public key; compare the subject "
           "and the key",
           certify_kmip_subject, NULL);
-    /* What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`). */
-    if (server_is(s, "cosmian")) {
-        check(s, OP, "Certify",
-              "a public key, subject in Cosmian's Certificate Attributes structure",
-              "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
-              "Cosmian's extension tag); Get of the certificate and of the public key; compare "
-              "the subject and the key",
-              certify_cosmian_subject, NULL);
-    }
+    check(s, AREA_VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes",
+          "a public key",
+          "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
+          "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
+          "subject and the key",
+          certify_cosmian_subject, NULL);
     check(s, OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
           "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "
           "Request Value; Link to the issuer's private key); Get; the subject and the public "

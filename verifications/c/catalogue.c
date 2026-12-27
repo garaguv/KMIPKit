@@ -4,8 +4,7 @@
  * object type, an attribute) or a way of using it worth telling apart (an
  * algorithm with a mode, a key format).
  *
- * The rows a product adds to KMIP are here too: a server that does not have
- * them refuses the check, and the report says so.
+ * What a product adds to KMIP is of the suite vendor, and of no other.
  *
  * The same tables and rows as verifications/rust/src/catalogue.rs: a claims
  * file names them, and the two reports are compared row by row.
@@ -261,7 +260,6 @@ static const char *const ENCRYPTION_ROWS[] = {
     "AES-OFB",
     "AES-CCM",
     "AES-XTS",
-    "AES-GCM-SIV",
     "AES Key Wrap (RFC 3394) as a mode of Encrypt",
     "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
     "ChaCha20-Poly1305",
@@ -269,9 +267,6 @@ static const char *const ENCRYPTION_ROWS[] = {
     "3DES-CBC",
     "RSA-OAEP",
     "RSA PKCS#1 v1.5",
-    "RSA-OAEP with AES-128-GCM (hybrid)",
-    "ECIES (NIST curves)",
-    "Salsa sealed box (X25519)",
     NULL,
 };
 
@@ -309,7 +304,6 @@ static const char *const MAC_ROWS[] = {
     "HMAC-SHA3-384",
     "HMAC-SHA3-512",
     "AES-CMAC",
-    "AES-GMAC",
     NULL,
 };
 
@@ -353,10 +347,7 @@ static const char *const WRAPPING_ROWS[] = {
     "AES-GCM",
     "RSA-OAEP",
     "RSA PKCS#1 v1.5",
-    "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
     "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-    "ECIES (NIST curves)",
-    "Salsa sealed box (X25519)",
     "Encoding Option: TTLV Encoding",
     "Wrapping Method: MAC/sign",
     NULL,
@@ -662,6 +653,27 @@ static const char *const PROFILE_ROWS[] = {
 };
 
 /* Every table, in the order of the report. */
+static const char *const VENDOR_COSMIAN_ROWS[] = {
+    "Certify: the subject in its Certificate Attributes",
+    "Import: a PKCS#12 with its password in the link",
+    "Opaque Data Type: Vendor",
+    "Recommended Curve: Curve Ed25519 and Curve Ed448",
+    "AES-GCM-SIV",
+    "AES-GMAC, the IV before the tag",
+    "RSA-OAEP with AES-128-GCM (hybrid)",
+    "ECIES (NIST curves)",
+    "Salsa sealed box (X25519)",
+    "Key wrapping: AES-GCM, the IV inside the wrapped key",
+    "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+    NULL,
+};
+
+static const char *const VENDOR_CASES_ROWS[] = {
+    "Those of the product",
+    "Those of --vendor-cases",
+    NULL,
+};
+
 const table TABLES[] = {
     {AREA_OPERATION, "kmip", "operations", "operations", "Operations by KMIP version", "Operation",
      OPERATION_ROWS},
@@ -749,6 +761,10 @@ const table TABLES[] = {
      LISTENER_ROWS},
     {AREA_PROFILE, "client", "profile", "client-profile", "Client: the profile of the server", "Function",
      PROFILE_ROWS},
+    {AREA_VENDOR_COSMIAN, "vendor", "cosmian", "vendor-cosmian", "What Cosmian KMS adds to KMIP", "What it adds",
+     VENDOR_COSMIAN_ROWS},
+    {AREA_VENDOR_CASES, "vendor", "cases", "vendor-cases", "The cases in files", "Where they are",
+     VENDOR_CASES_ROWS},
 };
 
 const size_t TABLE_COUNT = sizeof TABLES / sizeof TABLES[0];
@@ -828,6 +844,13 @@ static const suite_part CLIENT_PARTS[] = {
     {NULL, NULL},
 };
 
+static const char *const VENDOR_OPTIONS[] = {NULL};
+static const suite_part VENDOR_PARTS[] = {
+    {"cosmian", "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures."},
+    {"cases", "Requests and right answers in files, without code. Only the program in Rust."},
+    {NULL, NULL},
+};
+
 /* The suites, in the order of the report. The program of Rust has four more. */
 const suite SUITES[] = {
     {"kmip", "What KMIP defines, each thing tried by itself, in each version.", "nothing but KMIP",
@@ -844,6 +867,8 @@ const suite SUITES[] = {
      TRANSFER_OPTIONS, TRANSFER_PARTS},
     {"client", "What the library does between the program and the server.", "Create, Get and Destroy",
      CLIENT_OPTIONS, CLIENT_PARTS},
+    {"vendor", "What a product adds to KMIP: the one that --vendor names, and no other.", "to be that product",
+     VENDOR_OPTIONS, VENDOR_PARTS},
 };
 
 const size_t SUITE_COUNT = sizeof SUITES / sizeof SUITES[0];

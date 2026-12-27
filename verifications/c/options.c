@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/socket.h>
 
 #include "verify.h"
@@ -63,7 +64,7 @@ static const struct flag FLAGS[] = {
     {"password", "TEXT", "Its password. Better in the environment than as a flag."},
     {"vendor", "NAME",
      "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are "
-     "written by name in the flexible way, and the checks of its extensions run."},
+     "written by name in the flexible way, and the suite vendor runs too."},
     {"profile", "FILE",
      "A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible "
      "way is then its settings, at the newest version it lists, instead of every option "
@@ -313,13 +314,25 @@ static char *check_suite(const char *name)
         free(known.data);
         return problem;
     }
+    bool of_products = strcmp(asked->key, "vendor") == 0;
+    if (of_products && option("vendor") == NULL) {
+        for (const suite_part *part = asked->parts; part->key != NULL; part++) {
+            if (strcmp(part->key, "cases") != 0) {
+                text_addf(&known, "%s%s", part != asked->parts ? ", " : "", part->key);
+            }
+        }
+        char *problem = format_text("--suite %s needs --vendor NAME: %s", name, known.data);
+        free(known.data);
+        return problem;
+    }
     if (name[length] == '\0') {
         return NULL;
     }
     for (const suite_part *part = asked->parts; part->key != NULL; part++) {
         if (strcmp(part->key, name + length + 1) == 0) {
             free(known.data);
-            return NULL;
+            bool another = of_products && strcmp(part->key, "cases") != 0 && !vendor_is(part->key);
+            return another ? format_text("--suite %s needs --vendor %s", name, part->key) : NULL;
         }
         text_addf(&known, "%s%s", part != asked->parts ? ", " : "", part->key);
     }
@@ -335,14 +348,15 @@ static bool asks_part(const char *suite_key, const char *part, size_t length)
 {
     strings names;
     if (!option_list("suite", &names)) {
-        return strcmp(suite_key, "kmip") == 0;
+        return strcmp(suite_key, "kmip") == 0 ||
+               (strcmp(suite_key, "vendor") == 0 && option("vendor") != NULL);
     }
     bool asked = false;
     for (size_t i = 0; i < names.count && !asked; i++) {
         const char *name = names.items[i];
         size_t key = strcspn(name, ":");
         if (strcmp(name, "all") == 0) {
-            asked = true;
+            asked = strcmp(suite_key, "vendor") != 0 || option("vendor") != NULL;
         } else if (strlen(suite_key) == key && strncmp(suite_key, name, key) == 0) {
             asked = name[key] == '\0' || part == NULL ||
                     (strlen(name + key + 1) == length &&
@@ -358,8 +372,18 @@ bool asks_suite(const char *suite_key)
     return asks_part(suite_key, NULL, 0);
 }
 
+bool vendor_is(const char *product)
+{
+    const char *named = option("vendor") != NULL ? kmip_vendor_product(option("vendor")) : NULL;
+    return named != NULL && strncasecmp(named, product, strlen(product)) == 0;
+}
+
 bool asks_in(const char *suite_key, const table *t, const char *row)
 {
+    /* Of the products, only the one the server is. */
+    if (strcmp(t->suite, "vendor") == 0 && strcmp(t->part, "cases") != 0 && !vendor_is(t->part)) {
+        return false;
+    }
     place found[MAX_PLACES];
     size_t count = places(t, row, found);
     for (size_t i = 0; i < count; i++) {
@@ -417,7 +441,8 @@ char *options_suites(void)
 {
     text out = {0};
     text_add(&out, "The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n"
-                   "The default is kmip. all is every suite but load.\n");
+                   "The default is kmip, and vendor too with --vendor. all is every suite but load, "
+                   "and has\nvendor only with --vendor.\n");
     for (size_t i = 0; i < SUITE_COUNT; i++) {
         const suite *one = &SUITES[i];
         text_addf(&out, "\n%s\n  %s\n  Needs of the server: %s.\n", one->key, one->tries,

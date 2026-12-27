@@ -130,6 +130,9 @@ char *options_usage(void);
 char *options_suites(void);
 /* Whether the run is asked for something of this suite. */
 bool asks_suite(const char *suite);
+/* Whether --vendor names this product, a part of the suite vendor
+ * ("cosmian"). */
+bool vendor_is(const char *product);
 /* A number given in an option, which was checked when they were read. */
 uint64_t option_number(const char *name, uint64_t fallback);
 
@@ -264,6 +267,8 @@ typedef enum area {
     AREA_CALLS,
     AREA_LISTENER,
     AREA_PROFILE,
+    AREA_VENDOR_COSMIAN,
+    AREA_VENDOR_CASES,
     AREA_COUNT
 } area;
 
@@ -410,8 +415,7 @@ void also(session *s, area a, const char *row);
 
 /* The KMIP version of the session (KMIP_VERSION_*). */
 uint32_t session_version(const session *s);
-/* Whether --vendor says the server is this product ("cosmian"): the checks
- * of what a product adds to KMIP run only against it. */
+/* Whether --vendor says the server is this product ("cosmian"). */
 bool server_is(const session *s, const char *product);
 
 /* The client, connecting first if there is no connection. NULL, with the
@@ -776,6 +780,7 @@ void checks_data(session *s);
 void checks_signing(session *s);
 void checks_transfer(session *s);
 void checks_client(session *s);
+void checks_vendor(session *s);
 
 #ifdef __cplusplus
 }

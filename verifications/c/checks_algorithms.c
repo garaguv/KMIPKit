@@ -673,11 +673,8 @@ static void symmetric_encryption(session *s)
 {
     for (size_t i = 0; i < COUNT(SYMMETRIC); i++) {
         const symmetric *cipher = &SYMMETRIC[i];
-        /* KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
-         * KMS adds, tried only against it (`--vendor cosmian`). */
-        if (strcmp(cipher->row, "AES-GCM-SIV") == 0 && !server_is(s, "cosmian")) {
-            continue;
-        }
+        /* KMIP has no Block Cipher Mode for GCM-SIV. */
+        area of = strcmp(cipher->row, "AES-GCM-SIV") == 0 ? AREA_VENDOR_COSMIAN : AREA_ENCRYPTION;
         char name[80];
         text sent = {0};
         value_text(name, sizeof name, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM, cipher->key_algorithm);
@@ -700,7 +697,7 @@ static void symmetric_encryption(session *s)
                   ", IV/Counter/Nonce of %zu bytes, %zu bytes of data) compared with OpenSSL; "
                   "Decrypt of OpenSSL's ciphertext",
                   cipher->iv_bytes, cipher->plaintext_bytes);
-        check(s, AREA_ENCRYPTION, cipher->row, cipher->variant, sent.data, symmetric_cipher,
+        check(s, of, cipher->row, cipher->variant, sent.data, symmetric_cipher,
               cipher);
         free(sent.data);
     }
@@ -919,23 +916,20 @@ static void asymmetric_encryption(session *s)
           "SHA-256",
           rsa_maskless, NULL);
 
-    /* KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
-     * KMS adds, tried only against it (`--vendor cosmian`). */
-    if (server_is(s, "cosmian")) {
-        check(s, AREA_ENCRYPTION, "RSA-OAEP with AES-128-GCM (hybrid)",
-              "an RSA key, Cryptographic Algorithm AES",
-              "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
-              "Algorithm AES); Decrypt with the private key",
-              rsa_hybrid, NULL);
-    }
-
+    /* KMIP does not say how data is encrypted with these keys: each product has
+     * its own way. */
+    check(s, AREA_VENDOR_COSMIAN, "RSA-OAEP with AES-128-GCM (hybrid)",
+          "an RSA key, Cryptographic Algorithm AES",
+          "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
+          "Algorithm AES); Decrypt with the private key",
+          rsa_hybrid, NULL);
     for (size_t i = 0; i < COUNT(ECIES_PAIRS); i++) {
-        check(s, AREA_ENCRYPTION, "ECIES (NIST curves)", ECIES_PAIRS[i].variant,
+        check(s, AREA_VENDOR_COSMIAN, "ECIES (NIST curves)", ECIES_PAIRS[i].variant,
               "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the "
               "public key, no Cryptographic Parameters; Decrypt with the private key",
               pair_round_trip, &ECIES_PAIRS[i]);
     }
-    check(s, AREA_ENCRYPTION, "Salsa sealed box (X25519)", X25519_PAIR.variant,
+    check(s, AREA_VENDOR_COSMIAN, "Salsa sealed box (X25519)", X25519_PAIR.variant,
           "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the "
           "public key, no Cryptographic Parameters; Decrypt with the private key",
           pair_round_trip, &X25519_PAIR);
@@ -1606,7 +1600,8 @@ static void macs(session *s)
               cmac_both_ways, &CMAC_KEY_BYTES[i]);
     }
 
-    check(s, AREA_MAC, "AES-GMAC", "AES-256",
+    /* The answer of MAC has no place for an IV: where it goes is its own. */
+    check(s, AREA_VENDOR_COSMIAN, "AES-GMAC, the IV before the tag", "AES-256",
           "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher "
           "Mode GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
           gmac, NULL);
@@ -2059,7 +2054,15 @@ static bool expect_encoding(session *s, const kmip_item *data, uint32_t expected
 }
 
 /* A symmetric wrapping scheme to check against OpenSSL. */
-typedef enum wrap_scheme { SCHEME_KEY_WRAP, SCHEME_KEY_WRAP_PADDED, SCHEME_GCM } wrap_scheme;
+typedef enum wrap_scheme {
+    SCHEME_KEY_WRAP,
+    SCHEME_KEY_WRAP_PADDED,
+    /* The IV in Key Wrapping Data, "if required by the wrapping method" (KMIP
+     * 2.1, 3.3), and the tag after the ciphertext. */
+    SCHEME_GCM,
+    /* The IV before the ciphertext, and nothing in Key Wrapping Data. */
+    SCHEME_GCM_IV_INSIDE
+} wrap_scheme;
 
 static crypto_parameters scheme_parameters(wrap_scheme scheme)
 {
@@ -2070,7 +2073,8 @@ static crypto_parameters scheme_parameters(wrap_scheme scheme)
                                        ? KMIP_BLOCK_CIPHER_MODE_AESKEYWRAPPADDING
                                        : KMIP_BLOCK_CIPHER_MODE_GCM;
     static const int32_t tag_length = 16; /* as kit_mode() */
-    parameters.tag_length = scheme == SCHEME_GCM ? &tag_length : NULL;
+    bool gcm = parameters.block_cipher_mode == KMIP_BLOCK_CIPHER_MODE_GCM;
+    parameters.tag_length = gcm ? &tag_length : NULL;
     return parameters;
 }
 
@@ -2092,13 +2096,15 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
         return could || fail_wrong(s, "OpenSSL cannot unwrap the key with AES Key Wrap with "
                                       "Padding (RFC 5649)");
     case SCHEME_GCM:
+    case SCHEME_GCM_IV_INSIDE:
         break;
     }
-    /* KMIP has the IV in Key Wrapping Data; without it, the layout is the
-     * server's own. */
-    kmip_bytes iv = child_bytes(data, KMIP_TAG_IV_COUNTER_NONCE);
-    if (iv.data != NULL) {
-        note(s, "the IV is in Key Wrapping Data");
+    if (scheme == SCHEME_GCM) {
+        kmip_bytes iv = child_bytes(data, KMIP_TAG_IV_COUNTER_NONCE);
+        if (!ensure(s, iv.data != NULL,
+                    "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")) {
+            return false;
+        }
         size_t body = wrapped.len > 16 ? wrapped.len - 16 : 0;
         could = local_open(s, EVP_aes_256_gcm(), kek, iv, NO_BYTES, slice(wrapped, 0, body),
                            slice(wrapped, body, wrapped.len - body), out);
@@ -2109,8 +2115,6 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
     if (!ensure(s, wrapped.len > 28, "the wrapped key is too short")) {
         return false;
     }
-    note(s, "no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || "
-            "tag");
     could = local_open(s, EVP_aes_256_gcm(), kek, slice(wrapped, 0, 12), NO_BYTES,
                        slice(wrapped, 12, wrapped.len - 28), slice(wrapped, wrapped.len - 16, 16),
                        out);
@@ -2119,25 +2123,31 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
            fail_wrong(s, "OpenSSL cannot open the wrapped key as IV || ciphertext || tag");
 }
 
-/* Wraps with OpenSSL, the way the server is expected to unwrap. */
+/* Wraps with OpenSSL, the way the server is expected to unwrap; `iv` receives
+ * that of Key Wrapping Data, if it has one. */
 static bool scheme_wrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_bytes key,
-                        kmip_bytes *wrapped)
+                        kmip_bytes *wrapped, kmip_bytes *iv)
 {
-    if (scheme != SCHEME_GCM) {
+    *iv = NO_BYTES;
+    if (scheme == SCHEME_KEY_WRAP || scheme == SCHEME_KEY_WRAP_PADDED) {
         return local_ok(s, local_aes_wrap(s, kek, key, scheme == SCHEME_KEY_WRAP_PADDED,
                                           wrapped));
     }
-    kmip_bytes iv = kit_bytes(s, 80, 12);
+    kmip_bytes made = kit_bytes(s, 80, 12);
     kmip_bytes ciphertext, tag;
-    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), kek, iv, NO_BYTES, key, &ciphertext,
+    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), kek, made, NO_BYTES, key, &ciphertext,
                                 &tag))) {
         return false;
     }
-    uint8_t *all = keep_new(s, iv.len + ciphertext.len + tag.len);
-    memcpy(all, iv.data, iv.len);
-    memcpy(all + iv.len, ciphertext.data, ciphertext.len);
-    memcpy(all + iv.len + ciphertext.len, tag.data, tag.len);
-    *wrapped = bytes_of(all, iv.len + ciphertext.len + tag.len);
+    size_t before = scheme == SCHEME_GCM_IV_INSIDE ? made.len : 0;
+    uint8_t *all = keep_new(s, before + ciphertext.len + tag.len);
+    memcpy(all, made.data, before);
+    memcpy(all + before, ciphertext.data, ciphertext.len);
+    memcpy(all + before + ciphertext.len, tag.data, tag.len);
+    *wrapped = bytes_of(all, before + ciphertext.len + tag.len);
+    if (before == 0) {
+        *iv = made;
+    }
     return true;
 }
 
@@ -2223,6 +2233,7 @@ static bool get_as(session *s, const char *step, const char *id, uint32_t key_wr
 }
 
 typedef struct symmetric_wrapping {
+    area area;
     const char *row;
     wrap_scheme scheme;
 } symmetric_wrapping;
@@ -2288,12 +2299,12 @@ static bool register_wrapped(session *s, const void *argument)
         return false;
     }
     kmip_bytes key_material = kit_bytes(s, 84, 32);
-    kmip_bytes wrapped;
-    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped)) {
+    kmip_bytes wrapped, iv;
+    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped, &iv)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(wanted->scheme);
-    const kmip_item *object = wrapped_key(s, kek, &parameters, wrapped, NO_BYTES);
+    const kmip_item *object = wrapped_key(s, kek, &parameters, wrapped, iv);
     const char *id = NULL;
     if (!kit_register(s, object,
                       kit_key_attributes(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 256, CIPHER_USAGE),
@@ -2323,12 +2334,12 @@ static bool import_wrapped(session *s, const void *argument)
         return false;
     }
     kmip_bytes key_material = kit_bytes(s, 86, 32);
-    kmip_bytes wrapped;
-    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped)) {
+    kmip_bytes wrapped, iv;
+    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped, &iv)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(wanted->scheme);
-    return import_unwrapping(s, wrapped_key(s, kek, &parameters, wrapped, NO_BYTES),
+    return import_unwrapping(s, wrapped_key(s, kek, &parameters, wrapped, iv),
                              key_material);
 }
 
@@ -2440,17 +2451,19 @@ static bool ttlv_encoding_by_default(session *s, const void *argument)
 
 /* A way of wrapping with an RSA key. */
 typedef struct rsa_wrapping {
+    area area;
     const char *row;
     const char *variant;
     crypto_parameters parameters;
 } rsa_wrapping;
 
 static const rsa_wrapping RSA_WRAPPING[] = {
-    {"RSA-OAEP", "SHA-256", OAEP(SHA_256)},
-    {"RSA-OAEP", "SHA-1", OAEP(SHA_1)},
-    {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5",
+    {AREA_WRAPPING, "RSA-OAEP", "SHA-256", OAEP(SHA_256)},
+    {AREA_WRAPPING, "RSA-OAEP", "SHA-1", OAEP(SHA_1)},
+    {AREA_WRAPPING, "RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5",
      RSA_PADDED(KMIP_PADDING_METHOD_PKCS1_V1_5, 0)},
-    {"RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256",
+    {AREA_VENDOR_COSMIAN, "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+     "Padding Method None, SHA-256",
      RSA_PADDED(KMIP_PADDING_METHOD_NONE, KMIP_HASHING_ALGORITHM_SHA_256)},
 };
 
@@ -2697,13 +2710,15 @@ static bool get_with_mac(session *s, const void *argument)
 static void wrapping(session *s)
 {
     static const symmetric_wrapping SYMMETRIC_WRAPPING[] = {
-        {"AES Key Wrap (RFC 3394)", SCHEME_KEY_WRAP},
-        {"AES Key Wrap with Padding (RFC 5649)", SCHEME_KEY_WRAP_PADDED},
-        {"AES-GCM", SCHEME_GCM},
+        {AREA_WRAPPING, "AES Key Wrap (RFC 3394)", SCHEME_KEY_WRAP},
+        {AREA_WRAPPING, "AES Key Wrap with Padding (RFC 5649)", SCHEME_KEY_WRAP_PADDED},
+        {AREA_WRAPPING, "AES-GCM", SCHEME_GCM},
+        {AREA_VENDOR_COSMIAN, "Key wrapping: AES-GCM, the IV inside the wrapped key",
+         SCHEME_GCM_IV_INSIDE},
     };
     for (size_t i = 0; i < COUNT(SYMMETRIC_WRAPPING); i++) {
         const symmetric_wrapping *wanted = &SYMMETRIC_WRAPPING[i];
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
               "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
@@ -2713,19 +2728,19 @@ static void wrapping(session *s)
             also(s, AREA_BASE_OBJECT, "Key Wrapping Data");
             also(s, AREA_BASE_OBJECT, "Key Wrapping Specification");
         }
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
               "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
               "OpenSSL",
               export_wrapped_and_unwrap, wanted);
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
               "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the "
               "wrapped bytes; Key Wrapping Data: Encrypt, the wrapping key, the mode, No "
               "Encoding); Get (Key Wrap Type Not Wrapped); Get (Key Wrap Type As Registered)",
               register_wrapped, wanted);
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
               "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not "
               "Wrapped; the wrapped key block); Get",
@@ -2748,7 +2763,7 @@ static void wrapping(session *s)
     for (size_t i = 0; i < COUNT(RSA_WRAPPING); i++) {
         char *variant =
             format_text("Get wrapped (%s); unwrap with OpenSSL", RSA_WRAPPING[i].variant);
-        check(s, AREA_WRAPPING, RSA_WRAPPING[i].row, variant,
+        check(s, RSA_WRAPPING[i].area, RSA_WRAPPING[i].row, variant,
               "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
               "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "
               "unwrap with OpenSSL",
@@ -2778,7 +2793,7 @@ static void wrapping(session *s)
         char *variant = format_text(
             "Get wrapped with a %s public key; Import it back with the private key",
             PAIRS[i].variant);
-        check(s, AREA_WRAPPING, PAIRS[i].row, variant,
+        check(s, AREA_VENDOR_COSMIAN, PAIRS[i].row, variant,
               "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping "
               "Specification: Encrypt, the public key, No Encoding); Import (Key Wrap Type Not "
               "Wrapped; the wrapped block naming the private key); Get",

@@ -42,6 +42,7 @@ add_executable(kmipkit-verify-cpp
     checks_signing.cpp
     checks_transfer.cpp
     checks_client.cpp
+    checks_vendor.cpp
 )
 
 target_compile_definitions(kmipkit-verify-cpp PRIVATE
