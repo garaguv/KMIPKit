@@ -5,7 +5,7 @@
 ## Context
 
 The complete suite against Cosmian KMS 5.30.0
-([results](../interop/cosmian-kms-5.30.0.md#every-check)) showed that a server can
+([results](../interop/cosmian-kms-5.31.0.md#every-check)) showed that a server can
 depart from KMIP in ways that make a correct client useless with it: over
 JSON it does not read most of the enumeration names the Profiles prescribe,
 and its answers have attributes that are not encoded as the specification

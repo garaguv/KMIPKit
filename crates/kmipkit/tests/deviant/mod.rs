@@ -150,7 +150,7 @@ impl Deviation {
     ];
 
     /// Those of Cosmian KMS 5.30.0
-    /// (docs/interop/cosmian-kms-5.30.0.md). It makes its symmetric keys pre-active; with
+    /// (docs/interop/cosmian-kms-5.31.0.md). It makes its symmetric keys pre-active; with
     /// [`Deviation::ActiveKeys`] the cleanup must revoke, as it must for
     /// the key pairs the probe activates there.
     pub const COSMIAN: &'static [Deviation] = &[

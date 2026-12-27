@@ -1,5 +1,5 @@
 #!/bin/sh
-# start.sh DIR: Cosmian KMS 5.30.0 in a container named cosmian-kms, with
+# start.sh DIR: Cosmian KMS 5.31.0 in a container named cosmian-kms, with
 # the certificates of certs.sh in DIR (made if not there), on
 # 127.0.0.1:5696 (TTLV over TLS) and 127.0.0.1:9998 (HTTPS). It waits until
 # both answer. `docker rm -f cosmian-kms` removes it, with what it stored.
@@ -14,7 +14,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 certs=$1
 bind=${KMIPKIT_COSMIAN_BIND:-127.0.0.1}
-image=ghcr.io/cosmian/kms:5.30.0@sha256:6536c6976bb4429a45f12495dd596315cb2e7f6e760b1958cd406a9fb157a8d9
+image=ghcr.io/cosmian/kms:5.31.0@sha256:10dcbb73557fb9fffda71e9abb49bc831f9635611fa6d7f17e7fbe25d2e8104a
 
 answers() {
     timeout 3 bash -c "exec 3<>/dev/tcp/$1/$2" 2>/dev/null

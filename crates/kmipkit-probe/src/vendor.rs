@@ -9,7 +9,7 @@
 //! 0x540001), and over JSON reads that structure only when its tag is
 //! written by name: written in hexadecimal it is ignored, and the request
 //! is refused because it has no subject (D5 of
-//! docs/interop/cosmian-kms-5.30.0.md). The request that is
+//! docs/interop/cosmian-kms-5.31.0.md). The request that is
 //! read makes a certificate, so nothing that creates nothing tells the two
 //! apart: the case makes a key pair and certifies its public key once per
 //! form, and reads the subject of each certificate (another version might

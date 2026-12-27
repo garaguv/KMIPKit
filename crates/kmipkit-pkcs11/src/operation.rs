@@ -413,7 +413,7 @@ impl Operation {
         // The scheme is said twice, by its parts and by its name.
         // INTEROP 2026-12-22 -- Cosmian KMS 5.30.0 signs with PSS if only the
         // Padding Method says PKCS#1 v1.5, and with SHA-256 if only the Hashing
-        // Algorithm says the hash of ECDSA (docs/interop/cosmian-kms-5.30.0.md,
+        // Algorithm says the hash of ECDSA (docs/interop/cosmian-kms-5.31.0.md,
         // D10 and D11). KMIP 2.1, Cryptographic Parameters, has both fields, and
         // here they agree. PSS has no name here: Utimaco ESKM 8.54.9 refuses it
         // (2026-12-23).

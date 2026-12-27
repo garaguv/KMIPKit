@@ -14,7 +14,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
 > test cases are read and written: they cover 56 of the 64 a client sends
 > ([testing](docs/testing.md)); three real servers have been tested so far (Cosmian KMS
-> 5.30.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
+> 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
 > is settled: only a MAJOR version breaks a program, but for 1.5.0, the one
 > exception ([why](docs/decisions/0084-one-way-in-the-eight-languages.md)).
 > [What exists and what does not](docs/evaluating/README.md) is written
@@ -186,7 +186,7 @@ From there:
 | Look for one operation | Its page, with a basic and an advanced example, in [Rust](docs/rust/operations.md), [C](docs/c/operations.md), [Java](docs/java/operations.md), [C#](docs/csharp/operations.md), [C++](docs/cpp/operations.md), [Python](docs/python/operations.md), [Go](docs/go/operations.md) or [Node.js](docs/node/operations.md) |
 | Have never used KMIP | [What KMIP is](docs/kmip.md) and the [glossary](docs/glossary.md) |
 | Have to approve it as a dependency (security, legal, architecture, risk) | [docs/evaluating/](docs/evaluating/README.md): each question answered in a few lines, with the evidence |
-| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.30.0](docs/interop/cosmian-kms-5.30.0.md) |
+| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](docs/interop/cosmian-kms-5.31.0.md) |
 | Use it in Spring Boot or ASP.NET Core | [The starter](docs/java/spring-boot.md): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key |
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Give pods keys and secrets of a KMS, or declare its keys in a cluster | [Kubernetes](docs/kubernetes.md): an operator, and a provider for the Secrets Store CSI Driver |

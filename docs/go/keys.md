@@ -39,7 +39,7 @@ Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
 after every Re-key: *Permission Denied*, `DENIED`. It is the server's
 policy, not the client's identity, and the error's hint says both;
 `client.Export` gives the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```go
 func lifeOfAKey(ctx context.Context, client *kmipkit.Client, name string) error {
@@ -239,7 +239,7 @@ empty result is not an error. How a server matches (a name exactly, a date
 as a range) is the specification's, and servers differ in what they search
 by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a
 *Locate* by it also finds objects that do not have it
-([D12](../interop/cosmian-kms-5.30.0.md#d12-locate-ignores-attributes-it-does-not-index)).
+([D12](../interop/cosmian-kms-5.31.0.md#d12-locate-ignores-attributes-it-does-not-index)).
 Check what is found before destroying it.
 
 ## Importing and exporting keys
@@ -518,5 +518,5 @@ signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
 `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one.
 How the subject is given differs between servers: KMIP 2.x has an attribute
 per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its
-own ([discrepancy D13](../interop/cosmian-kms-5.30.0.md#the-differences),
+own ([discrepancy D13](../interop/cosmian-kms-5.31.0.md#the-differences),
 [vendor extensions](vendors.md)); `examples/certificate` does either.

@@ -61,7 +61,7 @@ C=/path/to/certs
     --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian \
     --claims ../claims/cosmian-kms-5.30.0.claims \
-    --name cosmian-kms-5.30.0 --output reports
+    --name cosmian-kms-5.31.0 --output reports
 ```
 
 `python -m kmipkit_verify` is the same program. `--help` lists every option;

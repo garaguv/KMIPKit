@@ -1,7 +1,7 @@
 name: Interop, published packages
 
 # The eight verification programs (verifications/) on the packages that the
-# registries serve, against Cosmian KMS 5.30.0 in a container: that what a
+# registries serve, against Cosmian KMS 5.31.0 in a container: that what a
 # release published installs, builds and runs, and that the eight say the same
 # of every check (cargo xtask verify --published; decision 0083). When the
 # workflow of a release ends, and by hand with a version. It publishes nothing.
@@ -102,7 +102,7 @@ jobs:
           certs="$RUNNER_TEMP/certs"
           cargo xtask verify --published ${VERSION:+"$VERSION"} --wait 120 --output "$RUNNER_TEMP/verify" \
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
-            --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --vendor cosmian --name cosmian-kms-5.30.0
+            --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --vendor cosmian --name cosmian-kms-5.31.0
       - name: What was run
         if: always()
         run: |

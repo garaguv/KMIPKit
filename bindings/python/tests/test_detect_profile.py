@@ -81,7 +81,7 @@ def detect(servers: Servers, identity: str | None = None) -> DetectedProfile:
 def test_a_built_in_profile_says_where_it_comes_from_and_how_it_is_detected() -> None:
     cosmian = Profile.find("Cosmian KMS", "5.30.0")
     assert cosmian.built_in
-    assert "cosmian-kms-5.30.0" in cosmian.source
+    assert "docs/interop/cosmian-kms" in cosmian.source
     assert cosmian.identifies == ProfileIdentity(
         vendor_identification="cosmian",
         server_name="Cosmian KMS",

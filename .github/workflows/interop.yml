@@ -1,9 +1,9 @@
 name: Interop
 
 # The eight verification programs (verifications/) against Cosmian KMS
-# 5.30.0 in a container, every night and when asked: that they say the same
+# 5.31.0 in a container, every night and when asked: that they say the same
 # of every check (cargo xtask verify), and that the summary of the Rust
-# report is the one published in docs/interop/cosmian-kms-5.30.0.md.
+# report is the one published in docs/interop/cosmian-kms-5.31.0.md.
 # A difference is a change of the library, of a battery or of the server to
 # look at; when it is meant, the published report is made again
 # (verifications/cosmian/README.md). The reports are an artifact of the run.
@@ -32,7 +32,7 @@ env:
 
 jobs:
   cosmian:
-    name: eight batteries / Cosmian KMS 5.30.0
+    name: eight batteries / Cosmian KMS 5.31.0
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -83,15 +83,15 @@ jobs:
           cargo xtask verify --output "$RUNNER_TEMP/verify" \
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
             --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --server-settings \
-            --vendor cosmian --name cosmian-kms-5.30.0 \
+            --vendor cosmian --name cosmian-kms-5.31.0 \
             --claims verifications/claims/cosmian-kms-5.30.0.claims
       - name: The summary is the one published
         run: |
           summary() {
             awk '/^## Summary/ { on = 1; next } on && /^\| / { print } on && /^#/ { exit }' "$1"
           }
-          published=docs/interop/cosmian-kms-5.30.0.md
-          measured="$RUNNER_TEMP/verify/rust/cosmian-kms-5.30.0-results.md"
+          published=docs/interop/cosmian-kms-5.31.0.md
+          measured="$RUNNER_TEMP/verify/rust/cosmian-kms-5.31.0-results.md"
           if ! diff <(summary "$published") <(summary "$measured"); then
             echo "::error::the summary of the Rust report is not the published one (above: < published, > tonight)"
             exit 1
@@ -104,14 +104,14 @@ jobs:
           cargo xtask verify --output "$RUNNER_TEMP/verify/suites" \
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
             --suite agility,data,signing,transfer,client,vendor --vendor cosmian \
-            --transports ttlv-tls --versions 2.1 --name cosmian-kms-5.30.0
+            --transports ttlv-tls --versions 2.1 --name cosmian-kms-5.31.0
       - name: The server's log
         if: failure()
         run: docker logs cosmian-kms 2>&1 | tail -200
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: interop-cosmian-kms-5.30.0
+          name: interop-cosmian-kms-5.31.0
           path: ${{ runner.temp }}/verify
           if-no-files-found: ignore
           retention-days: 30
@@ -186,7 +186,7 @@ jobs:
   # package, and those of crypto-agility, whose package makes its keys there as
   # the policy says, refuses what it forbids and follows a new version.
   agility:
-    name: examples / Cosmian KMS 5.30.0
+    name: examples / Cosmian KMS 5.31.0
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

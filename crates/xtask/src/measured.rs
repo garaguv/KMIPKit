@@ -56,7 +56,7 @@ const SYMMETRIC: [Row; 18] = [
 const SECRET_DATA: Row = ("Secret Data (Create)", &[("", 256, "")]);
 
 /// The rows of "key pairs".
-const PAIRS: [Row; 20] = [
+const PAIRS: [Row; 24] = [
     ("RSA-1024", &[("Rsa", 1024, "")]),
     ("RSA-2048", &[("Rsa", 2048, "")]),
     ("RSA-3072", &[("Rsa", 3072, "")]),
@@ -88,8 +88,12 @@ const PAIRS: [Row; 20] = [
     ("Ed448", &[("Ed448", 456, "")]),
     ("DSA-2048", &[("Dsa", 2048, "")]),
     ("DH-2048", &[("Dh", 2048, "")]),
+    ("ML-KEM-512", &[("MlKem512", 0, "")]),
     ("ML-KEM-768", &[("MlKem768", 0, "")]),
+    ("ML-KEM-1024", &[("MlKem1024", 0, "")]),
+    ("ML-DSA-44", &[("MlDsa44", 0, "")]),
     ("ML-DSA-65", &[("MlDsa65", 0, "")]),
+    ("ML-DSA-87", &[("MlDsa87", 0, "")]),
     ("SLH-DSA-SHA2-128s", &[("SlhDsaSha2_128s", 0, "")]),
 ];
 

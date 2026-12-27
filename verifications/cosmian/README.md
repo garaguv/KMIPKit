@@ -1,7 +1,7 @@
 # Cosmian KMS for the verification battery
 
-Cosmian KMS 5.30.0 in a container, set up as the published report of it
-([`docs/interop/cosmian-kms-5.30.0.md`](../../docs/interop/cosmian-kms-5.30.0.md#every-check))
+Cosmian KMS 5.31.0 in a container, set up as the published report of it
+([`docs/interop/cosmian-kms-5.31.0.md`](../../docs/interop/cosmian-kms-5.31.0.md#every-check))
 was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over
 HTTPS on port 9998, both with client certificates.
 
@@ -18,7 +18,7 @@ C=~/.cache/kmipkit-cosmian-certs
 verifications/cosmian/start.sh $C
 cargo xtask verify --host 127.0.0.1 --server-name localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
     --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
-    --vendor cosmian --name cosmian-kms-5.30.0 \
+    --vendor cosmian --name cosmian-kms-5.31.0 \
     --claims verifications/claims/cosmian-kms-5.30.0.claims
 docker rm -f cosmian-kms
 ```
@@ -30,14 +30,14 @@ say the same of every check, and the summary of the Rust report must be
 the published one. When a change is meant to move it (a check added, a
 fix of the library), the report is made again in the same commit, and
 `cargo xtask server-pages --report` copies its tables and checks into
-[the page of the server](../../docs/interop/cosmian-kms-5.30.0.md):
+[the page of the server](../../docs/interop/cosmian-kms-5.31.0.md):
 
 ```bash
 cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost --ca $C/ca.crt --cert $C/client.crt \
     --key $C/client.key --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
-    --vendor cosmian --name cosmian-kms-5.30.0 \
+    --vendor cosmian --server-settings --name cosmian-kms-5.31.0 \
     --claims verifications/claims/cosmian-kms-5.30.0.claims --output ~/.cache/verify
-cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.30.0-results.md
+cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.31.0-results.md
 ```
 
 The server is reached by `127.0.0.1`, the only address the container

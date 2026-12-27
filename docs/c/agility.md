@@ -1586,11 +1586,11 @@ Free `json` with `kmip_agility_string_free`. A report:
   "vendor": "cosmian",
   "server": "Cosmian KMS",
   "product": null,
-  "server_version": "5.30.0",
+  "server_version": "5.31.0",
   "kmip": "2.1",
-  "measured": {"product": "Cosmian KMS", "version": "5.30.0"},
+  "measured": {"product": "Cosmian KMS", "version": "5.31.0"},
   "recipes": [
-    {"recipe": "next-dek", "can": "yes", "why": "verified on Cosmian KMS 5.30.0 over KMIP 2.1"}
+    {"recipe": "next-dek", "can": "yes", "why": "verified on Cosmian KMS 5.31.0 over KMIP 2.1"}
   ]
 }
 ```

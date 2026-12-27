@@ -18,7 +18,7 @@ use crate::vendors::{ProductVersion, Vendor};
 ///
 /// Prepared for 5.30.0; any other version is [`Error::UnknownVersion`], and
 /// one not written `major.minor.patch` [`Error::InvalidVersion`].
-/// From `profiles/cosmian-kms/profile.yaml`; measured: docs/interop/cosmian-kms-5.30.0.md: the complete verification of 2026-12-08, Docker image 5.30.0 (non-FIPS), TTLV over TLS and TTLV and JSON over HTTPS.
+/// From `profiles/cosmian-kms/profile.yaml`; measured: docs/interop/cosmian-kms-5.31.0.md: the complete verification of 2026-12-08, Docker image 5.30.0 (non-FIPS), TTLV over TLS and TTLV and JSON over HTTPS.
 ///
 /// The connection is also told the product ([`vendors::cosmian`](crate::vendors::cosmian)), so that its names are read in JSON and XML.
 ///
@@ -48,7 +48,7 @@ pub static COSMIAN_KMS: Table = Table {
         product_name: None,
         version_from: VersionFrom::ServerVersion,
     }),
-    source: "docs/interop/cosmian-kms-5.30.0.md: the complete verification of 2026-12-08, Docker image 5.30.0 (non-FIPS), TTLV over TLS and TTLV and JSON over HTTPS",
+    source: "docs/interop/cosmian-kms-5.31.0.md: the complete verification of 2026-12-08, Docker image 5.30.0 (non-FIPS), TTLV over TLS and TTLV and JSON over HTTPS",
     built_in: true,
     entries: &[
         Entry {

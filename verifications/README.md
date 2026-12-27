@@ -8,7 +8,7 @@ The same checks for every server, so that the documents can be compared.
 Use one before you depend on a server: to know which operations, object
 types, algorithms and attributes it really has, in which KMIP versions and
 encodings, and where it departs from the standard. A report looks like
-[the one of Cosmian KMS 5.30.0](../docs/interop/cosmian-kms-5.30.0.md).
+[the one of Cosmian KMS 5.31.0](../docs/interop/cosmian-kms-5.31.0.md).
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
@@ -367,7 +367,7 @@ could let somebody in.
 ## Every night
 
 The workflow `interop.yml` runs the eight programs against Cosmian KMS
-5.30.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
+5.31.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
 same of every check, and the summary of the Rust report must be the one
 published in `docs/interop/`.
 
@@ -587,10 +587,10 @@ run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
 program of Node.js came after: it has met Cosmian KMS alone, [every night](#every-night),
 where the eight said the same on 2026-12-26.
 
-- **Cosmian KMS 5.30.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3804
-  checks, 1886 pass the standard way and 833 more only the flexible way, 443
-  are refused, 4 are library errors, 332 wrong results and 306 not in the
-  version (most of them, of KMIP 3.0). Over JSON almost every check passes
+- **Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
+  checks of the suite `kmip`, 1770 pass the standard way and 813 more only the
+  flexible way, 425 are refused, 2 are library errors and 326 wrong results;
+  another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes
   only the flexible way, because the server refuses masks by name.
 - **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887
   checks, 1252 pass, all the standard way; 445 are refused, 9 are library
