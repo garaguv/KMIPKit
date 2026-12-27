@@ -111,6 +111,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` of `ErrorValues` are an
+  `Integer`: null is what the failure does not say. It was 0.
 - Breaking: the record of each response (`CreateResponse`...), `PollResponse` too, has one
   more component, the last, `messageExtensions`. A program that makes one itself, in a
   test, gives it too: `List.of()`.

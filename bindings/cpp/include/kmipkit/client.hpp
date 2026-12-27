@@ -59,7 +59,7 @@ public:
     /// Returns true if the client still holds an open native handle.
     [[nodiscard]] bool is_open() const noexcept;
 
-    /// Negotiated KMIP protocol version of this connection.
+    /// Negotiated KMIP protocol version of this connection, also after it is closed.
     [[nodiscard]] Version version() const;
 
     /// The key or secret inside an object this client got (`Structures::key_bytes`).

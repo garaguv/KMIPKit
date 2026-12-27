@@ -24,18 +24,18 @@ namespace KmipKit;
 /// <param name="ProductVersion">Its version: <c>"5.30.0"</c>.</param>
 /// <param name="ProductVersions">The profile is not prepared for that version: those it knows.</param>
 /// <param name="Tag">
-/// The tag of the item that is wrong, missing or not expected in a message. 0 for any other failure.
+/// The tag of the item that is wrong, missing or not expected in a message. Null for any other failure.
 /// </param>
 /// <param name="ParentTag">
-/// The tag of the structure that lacks it, or that it does not belong in. 0 if the failure does not say.
+/// The tag of the structure that lacks it, or that it does not belong in. Null if the failure does not say.
 /// </param>
 /// <param name="ExpectedTag">
-/// The tag that was expected instead of <paramref name="Tag"/>. 0 if the failure is not that.
+/// The tag that was expected instead of <paramref name="Tag"/>. Null if the failure is not that.
 /// </param>
 /// <param name="ExpectedType">
-/// The type KMIP gives the item, which has another (<see cref="ItemType"/>); 0 if the failure is not that.
+/// The type KMIP gives the item, which has another (<see cref="ItemType"/>); null if the failure is not that.
 /// </param>
-/// <param name="FoundType">The type the item has, or the number that is none; 0 if the failure does not say.</param>
+/// <param name="FoundType">The type the item has, or the number that is none; null if the failure does not say.</param>
 /// <param name="TtlvProblem">What is wrong with the TTLV: a number without a name is one of a newer kmipkit_c. Null for any other failure.</param>
 /// <param name="TtlvValue">
 /// The number <paramref name="TtlvProblem"/> is about: the length, the boolean, or the levels a message to send can
@@ -73,11 +73,11 @@ public sealed record ErrorValues(
     string? Product,
     string? ProductVersion,
     IReadOnlyList<string> ProductVersions,
-    uint Tag,
-    uint ParentTag,
-    uint ExpectedTag,
-    uint ExpectedType,
-    uint FoundType,
+    uint? Tag,
+    uint? ParentTag,
+    uint? ExpectedTag,
+    uint? ExpectedType,
+    uint? FoundType,
     TtlvProblem? TtlvProblem,
     ulong TtlvValue,
     long TtlvOffset,
@@ -101,6 +101,7 @@ public sealed record ErrorValues(
             return null;
         }
         var v = *(KmipErrorValues*)pointer;
+        var problem = (TtlvProblem)v.TtlvProblem;
         return new ErrorValues(
             NativeRead.Text(v.RequestedIdentifier),
             NativeRead.Text(v.AnsweredIdentifier),
@@ -112,12 +113,12 @@ public sealed record ErrorValues(
             NativeRead.Text(v.Product),
             NativeRead.Text(v.ProductVersion),
             NativeRead.Texts(v.ProductVersions) ?? [],
-            v.Tag,
-            v.ParentTag,
-            v.ExpectedTag,
-            v.ExpectedType,
-            v.FoundType,
-            v.TtlvProblem == 0 ? null : (TtlvProblem)v.TtlvProblem,
+            Said(v.Tag, problem == KmipKit.TtlvProblem.InvalidTag),
+            Said(v.ParentTag, false),
+            Said(v.ExpectedTag, false),
+            Said(v.ExpectedType, false),
+            Said(v.FoundType, problem == KmipKit.TtlvProblem.UnknownItemType),
+            problem == 0 ? null : problem,
             v.TtlvValue,
             v.TtlvOffset,
             NativeRead.Text(v.ItemPath),
@@ -131,4 +132,7 @@ public sealed record ErrorValues(
             v.Unexpected != 0,
             NativeRead.Text(v.Setting));
     }
+
+    /// <summary>A zero is a value when it is what is wrong, and no value otherwise.</summary>
+    private static uint? Said(uint value, bool wrong) => value != 0 || wrong ? value : null;
 }

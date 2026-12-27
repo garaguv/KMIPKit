@@ -284,7 +284,10 @@ class NamesAndItemsTest {
         assertEquals(TtlvProblem.UNKNOWN, TtlvProblem.of(99));
         assertEquals(null, TtlvProblem.of(0));
         assertEquals(3, values.ttlvValue());
-        assertEquals(io.github.kmipkit.spec.ItemType.INTEGER, values.foundType());
+        assertEquals(io.github.kmipkit.spec.ItemType.INTEGER, values.foundType().intValue());
+        // What the failure does not say is null, and not a 0.
+        assertEquals(null, values.expectedTag());
+        assertEquals(null, values.expectedType());
         assertTrue(values.ttlvOffset() >= 0, values.toString());
         byte[] json = "{\"tag\":\"RequestMessage\",\"value\":[{\"tag\":\"BatchCount\",\"type\":\"Integer\",\"value\":\"x\"}]}"
             .getBytes(java.nio.charset.StandardCharsets.UTF_8);

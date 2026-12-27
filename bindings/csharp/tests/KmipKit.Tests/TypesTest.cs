@@ -181,7 +181,11 @@ public sealed class TypesTest
         Assert.Equal((false, true), (extra.Values!.Missing, extra.Values.Unexpected));
         var less = Assert.ThrowsAny<KmipException>(() => UsageLimits.Of(Item.Structure(Tag.UsageLimits)));
         Assert.Contains("Usage Limits Total", less.Message);
-        Assert.Equal((true, false, Tag.UsageLimitsTotal), (less.Values!.Missing, less.Values.Unexpected, less.Values.Tag));
+        Assert.Equal((true, false), (less.Values!.Missing, less.Values.Unexpected));
+        Assert.Equal(Tag.UsageLimitsTotal, less.Values.Tag);
+        // What the failure does not say is null, and not a 0.
+        Assert.Null(less.Values.ExpectedTag);
+        Assert.Null(less.Values.FoundType);
         var other = Assert.ThrowsAny<KmipException>(() => UsageLimits.Of(Item.Structure(Tag.Name)));
         Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
         // A value no version defines is its number.

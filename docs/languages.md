@@ -297,6 +297,23 @@ What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 [secrets of a configuration](config-secrets.md).
 
+## What is done in another way
+
+Every language does what the tables above say. Here is where the same call does not
+behave the same in all, and what to do about it. What a zero, an empty value or none
+means in each language is in the notes and in [Zero, and not given](configuration.md#timeouts).
+
+| What | In which languages | What to do |
+|---|---|---|
+| A mistake of the program: a value that cannot be, or an object that is closed | Java, C#, Python and Node.js use the exceptions of the platform, which are no `KmipException` or `KmipError`. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`. In Rust most do not compile. | Do not count on the class of the library's errors to catch them |
+| Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
+| A text with a zero byte, as an identifier, in a link or in an option | Rust takes it. The rest refuse it, and the *text* of an answer that cannot be read ends there. | Make the item, and read the bytes of that answer |
+| Whether two items are equal | Python and Node.js compare them as TTLV writes them: a *Big Integer* `01` is equal to `00 01`, and an item that cannot be written is equal to no other. Rust, Java, C# and C++ compare the values as they are. | For a *Big Integer*, compare the numbers |
+| How many connections a pool has, after closing it | Rust still says its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
+| The encoding of an answer that cannot be read | Rust always says it. The rest, only if the answer is kept. | Set `keep_unread_answer` |
+| The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
+| When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
+
 ## The tests of each row
 
 <!-- Written by `cargo xtask common-tests` from tests/common/cases.txt. -->
@@ -401,3 +418,5 @@ documentation. What changed after was checked in the pull request that changed i
   2026-12-26, [a test](../bindings/node-agility/tests/pool.test.ts) does each one
   with a pool and compares it with the client's, and counts that those of a
   key take no thread of the addon.
+- **What is done in another way**: on 2026-12-27 each row was read in the code of the languages it
+  names.

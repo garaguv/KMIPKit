@@ -43,6 +43,11 @@ int main() {
     auto server = TestServer::start();
 
     return run_suite("AsyncPool", {
+        {"the_version_is_told_after_closing_too", [&] {
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            pool.close();
+            KMIP_CHECK_EQ(pool.version(), Version::V2_1);
+        }},
         {"concurrent_operations_and_shortcuts", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 4);
             KMIP_CHECK(pool.is_open());

@@ -94,6 +94,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `Client::version`, `AsyncPool::version`, `Listener::port` and `Listener::address` are given after
+  closing too.
 - Breaking: `Attributes::custom(vendor, name, text)` is
   `Attributes::vendor_attribute({vendor, name}, value)`,
   `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and

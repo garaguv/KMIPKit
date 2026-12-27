@@ -105,6 +105,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
+- Breaking: `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` of `ErrorValues` are a
+  `uint?`: null is what the failure does not say. It was 0.
 - Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
   `Cosmian.Tag.CertificateAttributes` and `Cosmian.CryptographicAlgorithm.Covercrypt`, where they were
   `Cosmian.TagCertificateAttributes` and `Cosmian.CryptographicAlgorithmCovercrypt`. The class

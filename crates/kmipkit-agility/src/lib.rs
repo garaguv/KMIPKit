@@ -336,6 +336,12 @@ impl Guard {
         self.write().listener = Some(Arc::new(listener));
     }
 
+    /// Takes away the listener of [`on_finding`](Guard::on_finding), if there
+    /// is one. The log line stays.
+    pub fn clear_listener(&self) {
+        self.write().listener = None;
+    }
+
     /// The policies in force, by name; a deprecated policy is not one.
     pub fn policies(&self) -> Vec<Arc<Policy>> {
         self.read().members.clone()

@@ -253,6 +253,11 @@ int main() {
             (void)pool.send(query_operations(), limited).get();
             KMIP_CHECK(tunnel.limit == std::chrono::milliseconds(1500));
         }},
+        {"the_version_is_told_after_closing_too", [&] {
+            auto client = Client::connect(server.tls_options());
+            client.close();
+            KMIP_CHECK_EQ(client.version(), Version::V2_1);
+        }},
         {"tls_lifecycle_and_operations", [&] {
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(client.is_open());

@@ -74,4 +74,16 @@ fn a_listener_that_panics_is_said_in_the_log_and_stops_nothing() {
             "a listener of changes failed; the store goes on",
         ]
     );
+
+    // Taken away, neither is called: there is no other line.
+    guard.clear_listener();
+    store.clear_listener();
+    assert!(!matches!(guard.decide(&create), Verdict::Refuse(_)));
+    write(
+        &folder,
+        "payments",
+        &common::policy("payments", "DES", "AES"),
+    );
+    assert_eq!(store.refresh()[0].kind, ChangeKind::Applied);
+    assert_eq!(LINES.0.lock().unwrap().len(), 2);
 }

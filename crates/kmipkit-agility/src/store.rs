@@ -1840,6 +1840,12 @@ impl Store {
         *lock(&self.shared.listener) = Some(Arc::new(listener));
     }
 
+    /// Takes away the listener of [`on_change`](Store::on_change), if there is
+    /// one. The log line stays.
+    pub fn clear_listener(&self) {
+        *lock(&self.shared.listener) = None;
+    }
+
     /// Lets a central server ask whether the KMS of `connect` can make the
     /// keys of a policy ([`CentralServer::check`](crate::CentralServer::check)):
     /// `connect` is called for each check, on a thread of its own, and only a

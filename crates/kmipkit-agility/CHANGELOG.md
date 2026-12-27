@@ -12,6 +12,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `Guard::clear_listener` and `Store::clear_listener` take away the function given to `on_finding`
+  or `on_change`, as the other languages can.
 - The function `identifier_kind` says what an identifier is as the C library does, and the
   JSON of `Steps` has it next to each identifier (`unique_identifier_kind`).
 

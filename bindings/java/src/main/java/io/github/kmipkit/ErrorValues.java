@@ -34,16 +34,16 @@ import java.util.Objects;
  * @param productVersions the profile is not prepared for that version:
  *     those it knows
  * @param tag the tag of the item that is wrong, missing or not expected in
- *     a message; 0 for any other failure
+ *     a message; null for any other failure
  * @param parentTag the tag of the structure that lacks it, or that it does
- *     not belong in; 0 if the failure does not say
- * @param expectedTag the tag that was expected instead of {@code tag}; 0 if
- *     the failure is not that
+ *     not belong in; null if the failure does not say
+ * @param expectedTag the tag that was expected instead of {@code tag}; null
+ *     if the failure is not that
  * @param expectedType the type KMIP gives the item, which has another
- *     ({@link io.github.kmipkit.spec.ItemType}); 0 if the failure is not
- *     that
- * @param foundType the type the item has, or the number that is none; 0 if
- *     the failure does not say
+ *     ({@link io.github.kmipkit.spec.ItemType}); null if the failure is
+ *     not that
+ * @param foundType the type the item has, or the number that is none; null
+ *     if the failure does not say
  * @param ttlvProblem what is wrong with the TTLV
  * @param ttlvValue the number {@code ttlvProblem} is about: the length, the
  *     boolean, or the levels a message to send can have; 0 for the others
@@ -77,11 +77,11 @@ public record ErrorValues(
         String product,
         String productVersion,
         List<String> productVersions,
-        int tag,
-        int parentTag,
-        int expectedTag,
-        int expectedType,
-        int foundType,
+        Integer tag,
+        Integer parentTag,
+        Integer expectedTag,
+        Integer expectedType,
+        Integer foundType,
         TtlvProblem ttlvProblem,
         long ttlvValue,
         long ttlvOffset,
@@ -136,6 +136,7 @@ public record ErrorValues(
         }
         MemorySegment values = pointer.reinterpret(Structs.KMIP_ERROR_VALUES.byteSize());
         long waited = values.get(JAVA_LONG, WAITED_MS);
+        TtlvProblem problem = TtlvProblem.of(values.get(JAVA_INT, TTLV_PROBLEM));
         return new ErrorValues(Read.text(values, REQUESTED_IDENTIFIER), Read.text(values, ANSWERED_IDENTIFIER),
             Objects.requireNonNullElse(Read.integers(values, UNREADABLE_ATTRIBUTES), List.of()),
             Objects.requireNonNullElse(Read.texts(values, SERVER_VERSIONS), List.of()),
@@ -145,12 +146,12 @@ public record ErrorValues(
             Read.text(values, PRODUCT),
             Read.text(values, PRODUCT_VERSION),
             Objects.requireNonNullElse(Read.texts(values, PRODUCT_VERSIONS), List.of()),
-            values.get(JAVA_INT, TAG),
-            values.get(JAVA_INT, PARENT_TAG),
-            values.get(JAVA_INT, EXPECTED_TAG),
-            values.get(JAVA_INT, EXPECTED_TYPE),
-            values.get(JAVA_INT, FOUND_TYPE),
-            TtlvProblem.of(values.get(JAVA_INT, TTLV_PROBLEM)),
+            said(values.get(JAVA_INT, TAG), problem == TtlvProblem.INVALID_TAG),
+            said(values.get(JAVA_INT, PARENT_TAG), false),
+            said(values.get(JAVA_INT, EXPECTED_TAG), false),
+            said(values.get(JAVA_INT, EXPECTED_TYPE), false),
+            said(values.get(JAVA_INT, FOUND_TYPE), problem == TtlvProblem.UNKNOWN_ITEM_TYPE),
+            problem,
             values.get(JAVA_LONG, TTLV_VALUE),
             values.get(JAVA_LONG, TTLV_OFFSET),
             Read.text(values, ITEM_PATH),
@@ -161,5 +162,10 @@ public record ErrorValues(
             Read.text(values, PROFILE_KEY),
             values.get(JAVA_BOOLEAN, MISSING), values.get(JAVA_BOOLEAN, UNEXPECTED),
             Read.text(values, SETTING));
+    }
+
+    /** A zero is a value when it is what is wrong, and no value otherwise. */
+    private static Integer said(int value, boolean wrong) {
+        return value != 0 || wrong ? Integer.valueOf(value) : null;
     }
 }
