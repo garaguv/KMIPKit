@@ -49,7 +49,7 @@ void example() {
     // TTLV over TLS on port 5696 is what every KMIP server offers. Others:
     //   options.port = 9998; options.https = true;   messages in HTTPS requests
     //   options.encoding = Encoding::Json;           JSON instead of TTLV
-    //   options.versions = {Version::V2_1};          do not ask, speak this version
+    //   options.version = Version::V2_1;             do not ask, speak this version
     //   options.username, options.password           a user name and password too
     //   options.groups = "X25519MLKEM768:x25519";    a post-quantum key exchange first
     options.port = examples::port(5696);

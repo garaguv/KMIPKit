@@ -34,8 +34,8 @@ auto profile = Profile::from_string(report.profile_yaml, opts.product_version.va
 ```
 
 The ports are `opts.tls_port` and `opts.https_port`. `opts.connection.port`
-stays 0, as `ProbeOptions` leaves it: set it back to 0 if you assign the whole
-`opts.connection`. It has no `trace` either: `Probe::run` refuses one.
+stays without a value, as `ProbeOptions` leaves it: `reset()` it if you assign the
+whole `opts.connection`. It has no `trace` either: `Probe::run` refuses one.
 
 To interrupt a long probe cleanly from another thread, give the address of a
 `kmipkit::ProbeStop` in `opts.stop` and call its `stop()`. The request under

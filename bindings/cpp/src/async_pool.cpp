@@ -152,7 +152,7 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token) const {
     throw_no_async();
 }
 std::future<DestroyResponse> AsyncPool::retire(
-    std::string_view, std::optional<Item>, std::optional<spec::State>, std::stop_token) const {
+    std::string_view, const Item&, std::optional<spec::State>, std::stop_token) const {
     throw_no_async();
 }
 Batch AsyncPool::batch() const { throw_no_async(); }
@@ -563,6 +563,7 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
         detail::throw_error(st, err);
     }
     state->requests = state->handle;
+    state->version = kmip_async_pool_version(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -590,6 +591,7 @@ AsyncPool AsyncPool::over(
         detail::throw_error(st, err);
     }
     state->requests = state->handle;
+    state->version = kmip_async_pool_version(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -660,11 +662,10 @@ void AsyncPool::set_request_hook(RequestHook hook) {
 }
 
 Version AsyncPool::version() const {
-    const detail::Share pool(state_);
-    if (pool.handle() == nullptr) {
+    if (!state_) {
         throw_closed(state_);
     }
-    return static_cast<Version>(kmip_async_pool_version(pool.handle()));
+    return static_cast<Version>(state_->version);
 }
 
 std::optional<TlsDetails> AsyncPool::tls_details() const {
@@ -859,6 +860,7 @@ void AsyncPool::get_then(
         taken->free_client = KMIPKIT_C(kmip_async_client_free);
         taken->from = state_;
         taken->requests = state_->requests;
+        taken->version = state_->version;
         // Those its connection may have, or those that replace them.
         const detail::PoolFunctions now = state_->functions_now();
         if (now.trace) { // none once it is closed
@@ -942,12 +944,9 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token stop) con
 
 std::future<DestroyResponse> AsyncPool::retire(
     std::string_view unique_identifier,
-    std::optional<Item> revocation_reason,
+    const Item& revocation_reason,
     std::optional<spec::State> known_state,
     std::stop_token stop) const {
-    const Item effective_reason = revocation_reason.has_value()
-        ? std::move(*revocation_reason)
-        : Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation);
     detail::Arena arena;
     return launch_future<DestroyResponse>(
         state_,
@@ -960,7 +959,7 @@ std::future<DestroyResponse> AsyncPool::retire(
             return kmip_async_retire(
                 pool,
                 arena.c_str(unique_identifier),
-                arena.item(effective_reason),
+                arena.item(revocation_reason),
                 known_state ? spec::to_raw(*known_state) : 0u,
                 &completion_trampoline,
                 user,

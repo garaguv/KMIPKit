@@ -251,7 +251,7 @@ int main() {
             }
 
             // An operation without its receipt is not in the batch.
-            auto client = Client::over(std::make_unique<LoopBack>());
+            auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
             auto batch = client.batch();
             std::size_t added = 0;
             for (int after = 0; after < 40; ++after) {
@@ -379,13 +379,13 @@ int main() {
                     std::end(left));
             }
             {
-                auto client = Client::over(std::make_unique<Nonsense>());
+                auto client = Client::over(std::make_unique<Nonsense>(), Version::V2_1);
                 (void)error_of<Error>([&] { (void)client.query({}); }, ErrorKind::InvalidResponse);
             }
             KMIP_CHECK_EQ(freed_with_the_secret.load(), 0);
             {
                 // The message a request hook is given, and the one it gives back.
-                auto client = Client::over(std::make_unique<LoopBack>());
+                auto client = Client::over(std::make_unique<LoopBack>(), Version::V2_1);
                 client.set_request_hook(
                     [](Item message) { return Verdict::fill(std::move(message)); });
                 (void)client.encrypt("k", bytes).preview();
@@ -452,7 +452,7 @@ int main() {
                 error_of<Error>([&] { (void)Item::decode(Encoding::Ttlv, none); });
             KMIP_CHECK(decoded.message().find("null") == std::string::npos);
             KMIP_CHECK(!respond(Handler{}, none).response.empty());
-            auto client = Client::over(std::make_unique<Silent>());
+            auto client = Client::over(std::make_unique<Silent>(), Version::V2_1);
             (void)error_of<Error>([&] { (void)client.query({}); }, ErrorKind::InvalidResponse);
         }},
         {"settings_or_else_merges_only_unset_fields", [&] {

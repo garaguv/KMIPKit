@@ -172,11 +172,11 @@ try {
     kmipkit::PollRequest poll_req{};
     poll_req.asynchronous_correlation_value = pending.correlation_value();
     // PendingError again until the server has it; then, the answer of the operation polled:
-    auto res = kmipkit::CreateResponse::from_poll(client.poll(poll_req));
+    auto res = kmipkit::CreateResponse::from_poll(client.poll(poll_req), client.version());
 }
 ```
 
-Every response has `from_poll` (from 1.4.0 on).
+Every response has `from_poll`.
 
 Use `client.cancel(CancelRequest)` to abort a pending server-side operation,
 `client.process(ProcessRequest)` to trigger immediate execution, or

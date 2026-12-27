@@ -82,6 +82,7 @@ struct ClientState {
     static constexpr const char* kName = "Client";
     std::mutex mutex;
     std::atomic<kmip_client*> handle{nullptr};
+    std::uint32_t version{0}; // told after it is closed, too
     std::shared_ptr<PoolState> pool; // of a lent client: freed after it
     TraceCallback trace;
     RequestHook hook;
@@ -160,6 +161,9 @@ struct PoolState : SharedState<kmip_pool> {
 };
 
 struct ListenerState : SharedState<kmip_listener> {
+    std::uint16_t port{0};
+    std::string address; // told after it is closed, too
+
     ~ListenerState() noexcept { kmip_listener_free(handle); }
 };
 
@@ -231,6 +235,7 @@ struct AsyncPoolState : SharedState<kmip_async_pool> {
     PoolFunctions functions;
     /// The pool C cancels the requests of this one in: itself, or the one a client was taken from.
     const kmip_async_pool* requests{nullptr};
+    std::uint32_t version{0}; // told after it is closed, too
     std::mutex lent_mutex;
     std::vector<std::weak_ptr<AsyncPoolState>> lent;
 

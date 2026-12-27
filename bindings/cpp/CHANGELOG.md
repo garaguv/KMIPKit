@@ -73,8 +73,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `from_poll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults::error(receipt)`: the error of one request as a
   `std::optional<Error>`, without throwing it.
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
@@ -161,6 +159,10 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([concurrency](../../docs/cpp/concurrency.md)).
 - `Batch::call_options` takes `values_as_given`, for the requests added after. It was
   refused before.
+- `ClientOptions::version`: the KMIP version to speak, without asking the server.
+- `ClientOptions::ca_files` and `ListenerOptions::ca_files`: more files of authorities,
+  beside `ca_file` ([settings](../../docs/cpp/settings.md)). They need `kmipkit_c`
+  1.5.0.
 
 ### Changed
 
@@ -182,6 +184,47 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   batch keeps the others. It was refused by `send`. Catch it where the request is added.
 - Breaking: a `Receipt` is made only by adding a request to a batch.
   `Receipt<Response>(index)` made one of any batch: keep what `Batch::add` returns.
+- Breaking: `LibraryError` is the class of every error of the library, and `ServerError`
+  of every one of the server (`PendingError` and `NotPerformedError` too). A `catch` of
+  either now goes after those of its classes.
+- Breaking: `CancelledError` is not a `TimeoutError`: catch it, or `LibraryError`, where
+  a stop is expected.
+- Breaking: `ClientOptions::port` is a `std::optional`, and a port 0 is refused. A
+  program that reads it writes `options.port.value_or(5696)`.
+- Breaking: `ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` of `ClientOptions` and
+  `ListenerOptions` are `std::optional`, and empty bytes are an error: they were one not
+  set, and a file that could not be read left the client with the authorities of the
+  system. Giving them is written as before; `options.ca_pem.empty()` is now
+  `!options.ca_pem`.
+- Breaking: `p_source`, `context_string`, `input_key_material` and `random` of
+  `CryptographicParameters` are `std::optional`: an empty one is sent, and read, as KMIP
+  has it, and `std::nullopt` is absent.
+- Breaking: a list of one version in `ClientOptions::versions` asks the server whether
+  it has it, as a longer one does. To speak a version without asking, write
+  `options.version = Version::V2_1`.
+- Breaking: `Client::over` and `AsyncPool::over` without a version ask the server which
+  to speak, as in the other languages: they spoke 2.1. Write `over(transport,
+  Version::V2_1)` for a transport that does not answer *Discover Versions*.
+- Breaking: `retire` needs the reason: write `client.retire(id,
+  Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation))` for
+  what it said without one.
+- Breaking: `RetryPolicy` has the defaults it documents: `backoff` is 2 and `max_delay`
+  30 seconds. A `backoff` of 0 is refused, a `max_delay` of zero is no wait, and a
+  `RetryPolicy` without `attempts` that says anything else is refused
+  (`InvalidArgumentError`).
+- Breaking: `ListenerOptions::address` has no value of its own: write `options.address =
+  "127.0.0.1:0"` for the one it had.
+- Breaking: a negative `keep_unread_answer` is refused; zero keeps nothing.
+- Breaking: a `client_correlation_value` with a `kmipkit_c` older than 1.2.0, which
+  would not send it, is a `LibraryError`.
+- `version` of a client and of an asynchronous pool, and `port` and `address` of a
+  listener, are given after it is closed too.
+- Breaking: `from_poll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse::from_poll(client.poll(request), client.version())`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. Take the library of the same release, or a newer one.
 
 ## [1.3.0] - 2026-12-24
 

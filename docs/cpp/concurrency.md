@@ -32,8 +32,8 @@ open with `pool.is_open()` (from 1.3.0 on),
 and close the pool early with `pool.close()`: it waits for the calls in
 progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
 0 from then on. `pool_wait` is how long
-`get()` waits for a free connection; zero is one
-millisecond, and `try_get()` does not wait.
+`get()` waits for a free connection; with zero, and with `try_get()`, it does
+not wait.
 
 `pool.validate_request(request)` and `pool.preview_request(request)` (from
 1.4.0 on) check and show a request without a client of the pool: they need no
@@ -179,8 +179,9 @@ auto pool = kmipkit::AsyncPool::over(std::make_unique<Tunnel>(
 - The pool has one connection: `exchange` is called for one request at a time,
   on the library's thread, and must not block. The answer may be given at once
   or later, from any thread.
-- `version` is 2.1 if not given. With `std::nullopt` the pool asks the server
-  before `over` returns, so the answer must not need the thread that called it.
+- Without a `version` the pool asks the server which to speak before `over`
+  returns, so the answer must not need the thread that called it. With one, it
+  asks nothing.
 - What `exchange` throws, or `reply.fail(why)`, fails the request with a
   `ConnectionError` that says it. So does an empty answer, and a reply whose
   copies are all destroyed without one. Only the first answer counts.
@@ -199,8 +200,7 @@ auto pool = kmipkit::AsyncPool::over(std::make_unique<Tunnel>(
 
 Pass a C++20 `std::stop_token` (from `std::stop_source`) to any `AsyncPool`
 operation, or to the `send` of a [shortcut](shortcuts.md). When it is stopped
-the future throws a `CancelledError` (a `TimeoutError`: catch it before that one),
-unless its answer arrived first:
+the future throws a `CancelledError`, unless its answer arrived first:
 
 ```cpp
 std::stop_source stop;

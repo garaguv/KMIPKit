@@ -166,8 +166,8 @@ which erases it when destroyed.
 ## A transport of your own
 
 `Client::over(transport, version)` speaks KMIP over a
-`kmipkit::CustomTransport` instead of TLS. `version` is 2.1 if not given; with
-`std::nullopt` the client asks the server. The messages are in TTLV unless the
+`kmipkit::CustomTransport` instead of TLS. Without a `version` the client asks
+the server which to speak; with one, it asks nothing. The messages are in TTLV unless the
 transport says another encoding.
 
 Besides `exchange` and `close`, a transport may override these. From 1.4.0 on.
@@ -192,14 +192,17 @@ each call itself: [over a transport of your own](concurrency.md#the-asynchronous
 
 By default `Client::connect` sends *Discover Versions* and takes the first
 version of the server's answer that the client also speaks (2.0, 2.1 and 3.0),
-which is usually the newest. You can restrict the versions; with only one,
-that one is spoken and the server is not asked:
+which is usually the newest. You can restrict the versions, or speak one
+without asking the server:
 
 ```cpp
 opts.versions = {kmipkit::Version::V2_1, kmipkit::Version::V2_0};
+// or
+opts.version = kmipkit::Version::V2_1;
 ```
 
-Check the negotiated version with `client.version()` and `version_name(client.version())`.
+`client.version()` says which one is spoken, also after the client is closed;
+`version_name(client.version())` is its text.
 
 ## A server's profile
 

@@ -34,7 +34,7 @@ struct Made {
     ~Made() {
         for (auto id = ids.rbegin(); id != ids.rend(); ++id) {
             try {
-                client.retire(*id);
+                client.retire(*id, examples::revocation_reason());
             } catch (const std::exception& error) {
                 std::cerr << "could not destroy " << examples::escaped(*id) << ": "
                           << examples::escaped(error.what()) << '\n';

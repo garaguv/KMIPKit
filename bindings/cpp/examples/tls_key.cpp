@@ -205,12 +205,12 @@ void example(Client& client, Pool& pool) {
         KmsKey kms{pool, KmipKey(client, private_key, public_key)};
         serve(kms);
     } catch (...) {
-        client.retire(private_key);
-        client.retire(public_key);
+        client.retire(private_key, examples::revocation_reason());
+        client.retire(public_key, examples::revocation_reason());
         throw;
     }
-    client.retire(private_key);
-    client.retire(public_key);
+    client.retire(private_key, examples::revocation_reason());
+    client.retire(public_key, examples::revocation_reason());
 }
 
 } // namespace

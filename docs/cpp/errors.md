@@ -2,20 +2,25 @@
 
 Part of the [C++ guide](../cpp.md). See also [error kinds](../diagnostics.md#error-kinds).
 
-Every failure in `kmipkit::cpp` throws `kmipkit::Error` (which derives from
-`std::runtime_error`), as the subclass of its `ErrorKind`. `LibraryError` is the
-only one without a kind of its own: its `kind()` is `InvalidArgument`,
-`Configuration` or `Internal`.
+Every failure in `kmipkit::cpp` throws a `kmipkit::Error`, which derives from
+`std::runtime_error`, of one of two families:
+
+- `ServerError`: the server answered, and it was not a success. Under it are
+  `PendingError` and `NotPerformedError`.
+- `LibraryError`: every other, with no KMIP answer to act on. Under it is every
+  other class below, one for each `ErrorKind`.
+
+A `catch` of a class goes before that of its family.
 
 | Exception class | When thrown |
 |---|---|
-| `ServerError` | The KMIP server responded with a non-Success `Result Status`. |
+| `ServerError` | The KMIP server responded with a non-Success `Result Status`. The family of the next two. |
 | `PendingError` | The server accepted an asynchronous request (`Result Status = Pending`). Exposes `correlation_value()`. |
 | `NotPerformedError` | A batch item was not performed because an earlier item failed. |
 | `ConfigurationError` | Invalid client, TLS, or profile configuration before connecting. |
 | `ConnectionError` | TCP connection failed or dropped unexpectedly. |
 | `TimeoutError` | Connect or exchange timed out. |
-| `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. It derives from `TimeoutError`, which was thrown before 1.4.0 and whose handlers still catch it: catch this one first to tell it from a time that ran out. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
+| `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
 | `TlsError` | TLS handshake or certificate verification failed. |
 | `HttpError` | HTTPS transport returned an HTTP-level error. |
 | `InvalidRequestError` | Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`). |
@@ -25,24 +30,24 @@ only one without a kind of its own: its `kind()` is `InvalidArgument`,
 | `ListenerClosedError` | `Listener::accept()` or `Listener::incoming()` returned because `close()` was called. |
 | `RefusedError` | The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](request-hook.md)). |
 | `IntegrityError` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which (`ErrorKind::Integrity`, from 1.1.0 on). |
-| `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. From 1.4.0 on it is a `LibraryError` too, so a `catch` of it goes before that of `LibraryError`. |
-| `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on; before, a `LibraryError`, which it still is. |
+| `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. |
+| `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on. |
 | `InternalError` | Unexpected internal error. |
-| `LibraryError` | An error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
+| `LibraryError` | The family of all but the first three. As a class of its own, an error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
 
 ## Catching and inspecting errors
 
 ```cpp
 try {
     auto res = client.get(key).send();
+} catch (const kmipkit::PendingError& err) {
+    // Poll later using err.correlation_value()
 } catch (const kmipkit::ServerError& err) {
     std::cerr << "Server refused: " << err.message() << '\n';
     if (!err.hint().empty()) {
         std::cerr << "Hint: " << err.hint() << '\n';
     }
-} catch (const kmipkit::PendingError& err) {
-    // Poll later using err.correlation_value()
-} catch (const kmipkit::Error& err) {
+} catch (const kmipkit::LibraryError& err) {
     std::cerr << "KMIP error: " << err.message() << '\n';
     if (!err.hint().empty()) {
         std::cerr << "Hint: " << err.hint() << '\n';

@@ -103,7 +103,7 @@ with MSVC). A compiler whose standard library lacks them is too old
 ### The program does not find the library when it starts
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 `kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library
@@ -181,7 +181,7 @@ and writes its profile.
 
 ### An object that is closed, or moved from
 
-`ClosedError`, a `LibraryError` of kind `InvalidArgument`, with `Client is closed` (or `Pool`,
+`ClosedError`, of kind `InvalidArgument`, with `Client is closed` (or `Pool`,
 `AsyncPool`, `Connection`): the object was closed with `close()`, or moved to
 another with `std::move`, and then used. A `Client` that a `Pool` lent is
 closed too when its pool is. `is_open()` says it without throwing

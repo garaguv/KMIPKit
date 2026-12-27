@@ -294,7 +294,7 @@ int main() {
         }},
         {"a_request_that_is_cancelled_is_a_span_with_its_error", [&] {
             const auto asked = std::make_shared<Asked>();
-            auto pool = AsyncPool::over(std::make_unique<Kept>(asked));
+            auto pool = AsyncPool::over(std::make_unique<Kept>(asked), Version::V2_1);
             pool.set_trace(telemetry.trace());
             (void)ended(*spans);
             std::stop_source stop;

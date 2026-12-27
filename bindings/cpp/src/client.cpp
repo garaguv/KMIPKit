@@ -131,6 +131,7 @@ Client Client::connect(const ClientOptions& options) {
         }
         detail::throw_error(st, err);
     }
+    state->version = kmip_client_version(client);
     state->handle = client;
     return Client(std::move(state));
 }
@@ -167,14 +168,16 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
         }
         detail::throw_error(st, err);
     }
+    state->version = kmip_client_version(client);
     state->handle = client;
     return Client(std::move(state));
 }
 
 Version Client::version() const {
-    const detail::Use use(state_);
-    auto* c = use.handle();
-    return static_cast<Version>(kmip_client_version(c));
+    if (!state_) {
+        detail::throw_closed("Client");
+    }
+    return static_cast<Version>(state_->version);
 }
 
 Secret Client::key_bytes(const Item& object) const {
@@ -321,7 +324,7 @@ Batch Client::batch() {
 
 DestroyResponse Client::retire(
     std::string_view unique_identifier,
-    std::optional<Item> revocation_reason,
+    const Item& revocation_reason,
     std::optional<spec::State> known_state) {
     const detail::Use use(state_);
     auto* c = use.handle();
@@ -330,13 +333,10 @@ DestroyResponse Client::retire(
     c_res.size = sizeof(c_res);
     detail::ResponseGuard guard(&c_res);
     kmip_error* err = nullptr;
-    Item effective_reason = revocation_reason.has_value()
-        ? std::move(*revocation_reason)
-        : Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation);
     const kmip_status st = kmip_retire(
         c,
         arena.c_str(unique_identifier),
-        arena.item(effective_reason),
+        arena.item(revocation_reason),
         known_state ? spec::to_raw(*known_state) : 0u,
         &c_res,
         &err);
