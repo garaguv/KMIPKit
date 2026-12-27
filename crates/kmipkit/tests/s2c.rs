@@ -1201,6 +1201,17 @@ fn common_listener_whose_client_comes_back() {
     );
 }
 
+/// The servers of the tests, which every language is tried against, let it in too.
+#[test]
+fn a_client_comes_back_to_the_servers_of_the_tests() {
+    let certificates = Certificates::new();
+    let (port, _) = servers::serve_https(&certificates, servers::Reply::KeepAlive);
+    assert_eq!(
+        returning::come_back(&certificates, port, "ticket-1.3"),
+        "200:application/octet-stream 200:application/octet-stream"
+    );
+}
+
 /// A connection to a listener with `config`, from both ends.
 fn connected(
     certificates: &Certificates,
