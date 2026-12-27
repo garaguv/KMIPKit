@@ -15,10 +15,13 @@ from typing import Any
 
 from kmipkit import Attributes, Item, KmipError, Request, tag_in_version, tag_name
 from kmipkit.constants import (
+    BlockCipherMode,
     CryptographicUsageMask,
     ItemType,
     KeyFormatType,
+    MaskGenerator,
     ObjectType,
+    PaddingMethod,
     Tag,
 )
 from kmipkit.operations import (
@@ -341,25 +344,40 @@ def make_parameters(p: CryptoParameters) -> Item:
     return item
 
 
+def mode_fields(algorithm: int, block_cipher_mode: int, padding: int = 0) -> CryptoParameters:
+    """Cryptographic parameters for a block cipher mode (`padding` 0: none).
+    GCM has its Tag Length, which KMIP 2.1 (4.16) says SHALL be provided."""
+    return CryptoParameters(
+        block_cipher_mode=block_cipher_mode,
+        tag_length=16 if block_cipher_mode == BlockCipherMode.GCM else None,
+        padding_method=padding,
+        cryptographic_algorithm=algorithm,
+    )
+
+
 def mode(algorithm: int, block_cipher_mode: int, padding: int = 0) -> Item:
-    """Cryptographic parameters for a block cipher mode (`padding` 0: none)."""
-    return make_parameters(
-        CryptoParameters(
-            block_cipher_mode=block_cipher_mode,
-            padding_method=padding,
-            cryptographic_algorithm=algorithm,
-        )
+    """The same as an item."""
+    return make_parameters(mode_fields(algorithm, block_cipher_mode, padding))
+
+
+def padded_fields(algorithm: int, padding: int, hashing: int = 0) -> CryptoParameters:
+    """Cryptographic parameters naming an algorithm, a padding and a hash (0:
+    not given). The paddings with a mask, OAEP and PSS, name its hash too, the
+    same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the
+    other is."""
+    masked = hashing != 0 and padding in (PaddingMethod.OAEP, PaddingMethod.PSS)
+    return CryptoParameters(
+        padding_method=padding,
+        hashing_algorithm=hashing,
+        mask_generator=MaskGenerator.MGF1 if masked else 0,
+        mask_generator_hashing_algorithm=hashing if masked else 0,
+        cryptographic_algorithm=algorithm,
     )
 
 
 def padded(algorithm: int, padding: int, hashing: int = 0) -> Item:
-    """Cryptographic parameters naming an algorithm, a padding and a hash (0:
-    not given)."""
-    return make_parameters(
-        CryptoParameters(
-            padding_method=padding, hashing_algorithm=hashing, cryptographic_algorithm=algorithm
-        )
-    )
+    """The same as an item."""
+    return make_parameters(padded_fields(algorithm, padding, hashing))
 
 
 def key_attributes(algorithm: int, bits: int, usage: int) -> Attributes:
@@ -697,6 +715,51 @@ def block_bytes(s: Session, block: Item | None) -> bytes | None:
         f"key material: {'nothing' if material is None else 'another structure'}"
     )
     return None
+
+
+def public_key_info(s: Session, identifier: str) -> bytes | None:
+    """The SubjectPublicKeyInfo of a public key, by whatever name this server
+    gives it: a check that tries something else does not fail for a format.
+
+    It is the format X.509 of KMIP, whose PKCS#8 is of private keys only. A
+    server that refuses it is asked as Cosmian KMS calls it, and then for the
+    key as it gives it when nobody says a format."""
+    from . import local
+    from .checks import algorithms, objects
+
+    block = get_block(s, identifier, KeyFormatType.X_509)
+    if block is not None:
+        return block_bytes(s, block)
+    if not s.was_refused():
+        return None
+    refused = s.set_aside()
+    block = get_block(s, identifier, KeyFormatType.PKCS_8)
+    if block is not None:
+        der = block_bytes(s, block)
+        if der is not None:
+            s.note(
+                "the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP "
+                "has for private keys only"
+            )
+        return der
+    if not s.was_refused():
+        return None
+    s.forgive()
+    block = get_block(s, identifier)
+    if block is None:
+        s.forgive()
+        s.put_back(refused)
+        return None
+    came = child_enumeration(block, Tag.KEY_FORMAT_TYPE)
+    s.note(
+        "the server refuses the public key in X.509: read as it gives it, "
+        f"{s.enum_name(Tag.KEY_FORMAT_TYPE, came)}"
+    )
+    if came == KeyFormatType.RAW:
+        raw = block_bytes(s, block)
+        return None if raw is None else algorithms.public_key_info(s, raw)
+    key = objects.public_of(s, block)
+    return None if key is None else local.ok(s, local.public_key_to_der(key))
 
 
 def describe(s: Session, item: Item | None) -> str:

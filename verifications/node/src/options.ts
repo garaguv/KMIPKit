@@ -4,16 +4,33 @@
 // The counterpart of verifications/c/options.c and
 // verifications/rust/src/options.rs.
 
-import { isIPv6 } from 'node:net';
+import { isIPv4, isIPv6 } from 'node:net';
 
-import { InvalidArgument, Profile } from 'kmipkit';
+import { InvalidArgument, Profile, vendorProduct } from 'kmipkit';
+
+import type { Area, Table } from './catalogue.ts';
+import { ONLY_RUST, places, SUITES, tableOf } from './catalogue.ts';
 
 export const PROGRAM = 'kmipkit-verify-node';
+
+// What a run may ask of a machine or of a server: past it, an option is refused
+// before anything is done.
+const MOST: Readonly<Record<string, number>> = { 'file-size': 2 ** 30, concurrency: 256 };
 
 // Every option, in the order --help lists them: its flag, the placeholder of
 // its value (empty for a switch) and what it is for.
 const FLAGS: readonly (readonly [name: string, value: string, help: string])[] = [
   ['host', 'HOST', 'The server. The only option that is required.'],
+  [
+    'suite',
+    'LIST',
+    'What is tried, separated by commas: kmip (the default), post-quantum, agility, data, signing, transfer, client, or a part of one (kmip:algorithms). all is every suite but load. --list-suites says what each one tries and needs.',
+  ],
+  [
+    'list-suites',
+    '',
+    'Print the suites, their parts, what each needs of the server and its options.',
+  ],
   [
     'transports',
     'LIST',
@@ -55,7 +72,7 @@ const FLAGS: readonly (readonly [name: string, value: string, help: string])[] =
     'vendor',
     'NAME',
     'The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are ' +
-      'written by name in the flexible way, and the checks of its extensions run.',
+      'written by name in the flexible way, and the suite vendor runs too.',
   ],
   [
     'profile',
@@ -77,6 +94,50 @@ const FLAGS: readonly (readonly [name: string, value: string, help: string])[] =
   ],
   ['output', 'DIR', 'Where the report is written. Default: the current directory.'],
   ['only', 'TEXT', 'Run only the rows whose name contains this. No report is written.'],
+  [
+    'server-settings',
+    '',
+    'Also try what changes the whole server for a moment, for every client: Set Constraints and Set Defaults. What the server says it had is put back after each check, also if the check fails; not if the run is stopped (Ctrl-C). Not on a server that others use.',
+  ],
+  [
+    'policy',
+    'PATH',
+    "agility: policies of your own, a file or a folder, in place of the program's. Keys are made by their recipes.",
+  ],
+  ['policy-signers', 'FILE', 'agility: the public keys (PEM) that sign the policies of --policy.'],
+  [
+    'issuer',
+    'ID',
+    'agility: the certificate of the authority in the server that issues certificates. The private ' +
+      'key of that authority has to be Active.',
+  ],
+  ['file-size', 'BYTES', 'data: the size of the large file. Default: 5242881, up to 1073741824.'],
+  [
+    'pkcs11-module',
+    'FILE',
+    'signing: the PKCS#11 module of KMIPKit, for the TLS servers that need it.',
+  ],
+  [
+    'cloud-key',
+    'FILE',
+    'transfer: the public key of a real cloud (PEM or DER), to wrap with. Default: one made here, with which the result is opened and compared.',
+  ],
+  [
+    'to-host',
+    'HOST',
+    'transfer: the second server, which gets copies of keys that this program makes, and destroys them. KMIP in TTLV over TLS.',
+  ],
+  ['to-port', 'PORT', 'transfer: its port. Default: 5696.'],
+  ['to-ca', 'FILE', 'transfer: the CA certificates it is verified with (PEM).'],
+  ['to-cert', 'FILE', 'transfer: the client certificate for it (PEM), with --to-key.'],
+  ['to-key', 'FILE', 'transfer: the client private key for it (PEM), with --to-cert.'],
+  ['to-profile', 'FILE', 'transfer: its server profile, as --profile.'],
+  ['concurrency', 'NUMBER', 'client: how many threads, or calls at once. Default: 8, up to 256.'],
+  [
+    'listen',
+    'ADDRESS:PORT',
+    'client: where to wait for the requests of the server, an address it can reach. The certificate shown there is that of --cert.',
+  ],
   ['verbose', '', 'Print the checks that pass too.'],
   ['help', '', 'Print this.'],
 ];
@@ -115,7 +176,7 @@ export function parse(words: readonly string[]): void {
       throw new OptionError(`--${name} ${port}: a port is a number from 1 to 65535`);
     }
   }
-  for (const name of ['transports', 'versions']) {
+  for (const name of ['suite', 'transports', 'versions']) {
     if (optionList(name)?.length === 0) {
       throw new OptionError(`--${name} ${option(name) ?? ''}: the list is empty`);
     }
@@ -137,6 +198,145 @@ export function parse(words: readonly string[]): void {
       );
     }
   }
+  asked = askedSuites();
+  for (const name of new Set(SUITES.flatMap((suite) => suite.options))) {
+    const of = SUITES.filter((suite) => suite.options.includes(name)).map((suite) => suite.key);
+    if (option(name) !== null && !of.some(asksSuite)) {
+      throw new OptionError(`--${name} is only for --suite ${of.join(',')}`);
+    }
+  }
+  for (const [name, most] of Object.entries(MOST)) {
+    const value = option(name);
+    if (value && !(/^[0-9]+$/.test(value) && Number(value) >= 1 && Number(value) <= most)) {
+      throw new OptionError(`--${name} ${value}: a number from 1 to ${most}`);
+    }
+  }
+  const listen = option('listen');
+  if (listen !== null && listenAddress() === null) {
+    throw new OptionError(`--listen ${listen}: an IP address and a port`);
+  }
+  for (const [name, other] of [
+    ['policy-signers', 'policy'],
+    ['to-port', 'to-host'],
+    ['to-ca', 'to-host'],
+    ['to-cert', 'to-host'],
+    ['to-key', 'to-host'],
+    ['to-profile', 'to-host'],
+    ['to-cert', 'to-key'],
+    ['to-key', 'to-cert'],
+  ] as const) {
+    if (option(name) !== null && option(other) === null) {
+      throw new OptionError(`--${name} needs --${other}`);
+    }
+  }
+}
+
+/** A suite, with its part if it names one. */
+type Asked = readonly [suite: string, part: string | null];
+
+// Those of --suite, once the options are read.
+let asked: readonly Asked[] = [];
+
+function askedSuites(): Asked[] {
+  const vendor = option('vendor') !== null;
+  const suites = optionList('suite') ?? (vendor ? ['kmip', 'vendor'] : ['kmip']);
+  return suites.flatMap((name): Asked[] => {
+    if (name === 'all') {
+      const all = SUITES.filter((suite) => vendor || suite.key !== 'vendor');
+      return all.map((suite) => [suite.key, null]);
+    }
+    const colon = name.indexOf(':');
+    const key = colon < 0 ? name : name.slice(0, colon);
+    const part = colon < 0 ? null : name.slice(colon + 1);
+    if (ONLY_RUST.includes(key)) {
+      throw new OptionError(
+        `--suite ${name}: only the program of Rust has it (verifications/rust)`,
+      );
+    }
+    const suite = SUITES.find((one) => one.key === key);
+    if (suite === undefined) {
+      const known = SUITES.map((one) => one.key).join(', ');
+      throw new OptionError(`--suite ${name}: it is one of ${known}, or all`);
+    }
+    const parts = suite.parts.map(([known]) => known);
+    if (key === 'vendor' && !vendor) {
+      const products = parts.filter((known) => known !== 'cases').join(', ');
+      throw new OptionError(`--suite ${name} needs --vendor NAME: ${products}`);
+    }
+    if (part !== null && !parts.includes(part)) {
+      throw new OptionError(`--suite ${name}: the parts of ${key} are ${parts.join(', ')}`);
+    }
+    if (key === 'vendor' && part !== null && part !== 'cases' && !vendorIs(part)) {
+      throw new OptionError(`--suite ${name} needs --vendor ${part}`);
+    }
+    return [[key, part]];
+  });
+}
+
+/** Whether --vendor names this product, which is a part of `vendor`. */
+export function vendorIs(product: string): boolean {
+  const known = vendorProduct(option('vendor') ?? '');
+  return known !== null && known.toLowerCase().startsWith(product);
+}
+
+/** Whether the run is asked for something of this suite. */
+export function asksSuite(suite: string): boolean {
+  return asked.some(([key]) => key === suite);
+}
+
+/** Whether a row counts in this suite, in a part that the run asks for. */
+export function asksIn(suite: string, table: Table, row: string): boolean {
+  // Of the products, only the one the server is.
+  if (table.suite === 'vendor' && table.part !== 'cases' && !vendorIs(table.part)) return false;
+  return places(table, row).some(
+    ([key, part]) =>
+      key === suite && asked.some(([of, only]) => of === key && (only === null || only === part)),
+  );
+}
+
+/** Whether a row of an area counts in a suite that the run is asked for. */
+export function asksRow(area: Area, row: string): boolean {
+  return SUITES.some((suite) => asksIn(suite.key, tableOf(area), row));
+}
+
+/** Whether the run is asked for a row: some suite of it is, and --only does not leave it out. */
+export function asks(area: Area, row: string): boolean {
+  return row.includes(option('only') ?? '') && asksRow(area, row);
+}
+
+/** A number given in an option, which was checked when they were read. */
+export function numberOf(name: string, fallback: number): number {
+  return Number(option(name) ?? fallback);
+}
+
+/** The address and the port of --listen; null if it is not one. */
+export function listenAddress(): { host: string; port: number } | null {
+  // An IPv6 address is between brackets.
+  const [, six, four, port] =
+    /^(?:\[([^\]]*)\]|([^:]*)):([0-9]+)$/.exec(option('listen') ?? '') ?? [];
+  const host = six ?? four ?? '';
+  const number = Number(port);
+  if (!(six === undefined ? isIPv4(host) : isIPv6(host)) || !(number > 0 && number <= 65535)) {
+    return null;
+  }
+  return { host, port: number };
+}
+
+/** The text of --list-suites: that of verifications/suites.txt. */
+export function suitesText(): string {
+  const lines = [
+    'The suites of --suite LIST, separated by commas. SUITE:PART runs one part.',
+    'The default is kmip, and vendor too with --vendor. all is every suite but load, and has',
+    'vendor only with --vendor.',
+  ];
+  for (const suite of SUITES) {
+    lines.push('', suite.key, `  ${suite.tries}`, `  Needs of the server: ${suite.needs}.`);
+    if (suite.options.length > 0) {
+      lines.push(`  Options of its own: ${suite.options.map((one) => `--${one}`).join(' ')}`);
+    }
+    lines.push(...suite.parts.map(([part, tries]) => `    ${part}: ${tries}`));
+  }
+  return `${lines.join('\n')}\n`;
 }
 
 /** Whether it is an IPv6 address, and not an IPv4 one written as IPv6. */
@@ -178,23 +378,23 @@ export function optionList(name: string): string[] | null {
   return items && items.map((item) => item.trim()).filter((item) => item !== '');
 }
 
-let read: Profile | null | undefined;
+const read = new Map<string, Profile | null>();
 
-/** The profile in the file --profile names, at the newest version it lists; null if the option is not set.
- * Read once. */
-export function profile(): Profile | null {
-  read ??= readProfile();
-  return read;
+/** The profile in the file --profile names (or --to-profile, for the second server), at the newest version
+ * it lists; null if the option is not set. Read once. */
+export function profile(name: 'profile' | 'to-profile' = 'profile'): Profile | null {
+  if (!read.has(name)) read.set(name, readProfile(name));
+  return read.get(name) ?? null;
 }
 
-function readProfile(): Profile | null {
-  const path = option('profile');
+function readProfile(name: string): Profile | null {
+  const path = option(name);
   if (path === null) return null;
   try {
     Profile.load(path);
   } catch (error) {
     if (!(error instanceof InvalidArgument)) throw error;
-    throw new OptionError(`--profile ${path}: ${error.message.replace(/^KMIPKit: /, '')}`);
+    throw new OptionError(`--${name} ${path}: ${error.message.replace(/^KMIPKit: /, '')}`);
   }
   // Profile.load does not say which versions the file lists, but they are now
   // among those the library knows: the newest the file accepts is its newest.
@@ -207,7 +407,7 @@ function readProfile(): Profile | null {
       if (!(error instanceof InvalidArgument)) throw error;
     }
   }
-  throw new OptionError(`--profile ${path}: it lists no version`);
+  throw new OptionError(`--${name} ${path}: it lists no version`);
 }
 
 /** The text of --help. */

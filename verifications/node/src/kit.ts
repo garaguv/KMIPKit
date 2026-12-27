@@ -9,7 +9,9 @@
 import {
   ActivateRequest,
   cryptographicParameters,
+  type CryptographicParametersFields,
   Attributes,
+  BlockCipherMode,
   CreateKeyPairRequest,
   CreateRequest,
   CryptographicAlgorithm,
@@ -22,8 +24,10 @@ import {
   KeyFormatType,
   KmipError,
   LinkType,
+  MaskGenerator,
   NameType,
   ObjectType,
+  PaddingMethod,
   ReKeyRequest,
   RegisterRequest,
   type Request,
@@ -36,6 +40,7 @@ import {
 } from 'kmipkit';
 
 import type { Session } from './harness.ts';
+import { ok, publicKeyToDer } from './local.ts';
 
 // Encrypt and Decrypt.
 export const CIPHER_USAGE = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
@@ -308,11 +313,21 @@ export function objectType(item: Item | null): number {
 
 /** Cryptographic parameters for a block cipher mode (`padding` 0: none). */
 export function mode(algorithm: number, blockCipherMode: number, padding: number = 0): Item {
-  return cryptographicParameters({
+  return cryptographicParameters(modeFields(algorithm, blockCipherMode, padding));
+}
+
+/** The same before it is an item. GCM has its Tag Length, which KMIP 2.1 (4.16) says SHALL be provided. */
+export function modeFields(
+  algorithm: number,
+  blockCipherMode: number,
+  padding: number = 0,
+): CryptographicParametersFields {
+  return {
     blockCipherMode,
+    ...(blockCipherMode === BlockCipherMode.GCM && { tagLength: 16 }),
     paddingMethod: padding,
     cryptographicAlgorithm: algorithm,
-  });
+  };
 }
 
 /**
@@ -320,11 +335,23 @@ export function mode(algorithm: number, blockCipherMode: number, padding: number
  * not given).
  */
 export function padded(algorithm: number, padding: number, hashing: number = 0): Item {
-  return cryptographicParameters({
+  return cryptographicParameters(paddedFields(algorithm, padding, hashing));
+}
+
+/** The same before it is an item. The paddings with a mask, OAEP and PSS, name its hash too, the same one:
+ * KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the other is. */
+export function paddedFields(
+  algorithm: number,
+  padding: number,
+  hashing: number = 0,
+): CryptographicParametersFields {
+  const masked = hashing !== 0 && (padding === PaddingMethod.OAEP || padding === PaddingMethod.PSS);
+  return {
     paddingMethod: padding,
     hashingAlgorithm: hashing,
+    ...(masked && { maskGenerator: MaskGenerator.MGF1, maskGeneratorHashingAlgorithm: hashing }),
     cryptographicAlgorithm: algorithm,
-  });
+  };
 }
 
 /**
@@ -763,6 +790,52 @@ export function blockBytes(s: Session, block: Item | null): Buffer | null {
       (material === null ? 'nothing' : 'another structure'),
   );
   return null;
+}
+
+/**
+ * The SubjectPublicKeyInfo of a public key, by whatever name this server
+ * gives it: a check that tries something else does not fail for a format.
+ *
+ * It is the format X.509 of KMIP, whose PKCS#8 is of private keys only. A
+ * server that refuses it is asked as Cosmian KMS calls it, and then for the
+ * key as it gives it when nobody says a format.
+ */
+export async function publicKeyInfo(s: Session, identifier: string): Promise<Buffer | null> {
+  const asked = await getBlock(s, identifier, KeyFormatType.X_509);
+  if (asked !== null) return blockBytes(s, asked);
+  if (!s.wasRefused()) return null;
+  const refused = s.setAside();
+  const pkcs8 = await getBlock(s, identifier, KeyFormatType.PKCS_8);
+  if (pkcs8 !== null) {
+    const der = blockBytes(s, pkcs8);
+    if (der !== null) {
+      s.note(
+        'the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP ' +
+          'has for private keys only',
+      );
+    }
+    return der;
+  }
+  if (!s.wasRefused()) return null;
+  s.forgive();
+  const block = await getBlock(s, identifier);
+  if (block === null) {
+    s.forgive();
+    s.putBack(refused);
+    return null;
+  }
+  const came = childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+  s.note(
+    'the server refuses the public key in X.509: read as it gives it, ' +
+      s.enumName(Tag.KEY_FORMAT_TYPE, came),
+  );
+  // Not at the top: these modules import this one.
+  if (came === KeyFormatType.RAW) {
+    const raw = blockBytes(s, block);
+    return raw && (await import('./checks/algorithms.ts')).publicKeyInfo(s, raw);
+  }
+  const key = (await import('./checks/objects.ts')).publicOf(s, block);
+  return key && ok(s, publicKeyToDer(key));
 }
 
 /** What an object is, without its secrets, for messages. */
