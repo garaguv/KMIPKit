@@ -344,11 +344,7 @@ func createKeyPairCheck(pair keyPairCase) checkBody {
 			!s.expectLink(public, kmipkit.LinkTypePrivateKeyLink, private) {
 			return false
 		}
-		block, ok := s.getBlock(public, kmipkit.KeyFormatTypePKCS8)
-		if !ok {
-			return false
-		}
-		der, ok := s.blockBytes(block)
+		der, ok := s.publicKeyInfo(public)
 		if !ok {
 			return false
 		}
@@ -422,7 +418,7 @@ type symmetric struct {
 }
 
 func aesMode(mode kmipkit.BlockCipherMode) cryptoParameters {
-	return cryptoParameters{CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, BlockCipherMode: mode}
+	return modeParameters(kmipkit.CryptographicAlgorithmAES, mode, 0)
 }
 
 func aesPadded(mode kmipkit.BlockCipherMode, padding kmipkit.PaddingMethod) cryptoParameters {
@@ -638,6 +634,42 @@ func symmetricEncryption(s *session) {
 			"Decrypt of OpenSSL's ciphertext", cipher.ivBytes, cipher.plaintextBytes)
 		s.check(areaEncryption, cipher.row, cipher.variant, sent, symmetricCipher(cipher))
 	}
+	// What a server does then says something of it, and is no failure.
+	s.check(areaEncryption, "AES-GCM", "AES-256, without Tag Length",
+		"Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "+
+			"refused, or the tag is the one OpenSSL computes", gcmWithoutTagLength)
+}
+
+func gcmWithoutTagLength(s *session) bool {
+	material := kitBytes(50, 32)
+	id, ok := s.registerSymmetric(kmipkit.CryptographicAlgorithmAES, material, cipherUsage)
+	if !ok {
+		return false
+	}
+	plaintext, iv := kitBytes(51, 45), kitBytes(52, 12)
+	parameters := aesMode(kmipkit.BlockCipherModeGCM)
+	parameters.TagLength = nil
+	encrypted := &kmipkit.EncryptResponse{}
+	if !s.send("Encrypt", &kmipkit.EncryptRequest{
+		UniqueIdentifier:        kmipkit.TextID(id),
+		CryptographicParameters: makeParameters(&parameters),
+		Data:                    kmipkit.DataBytes(plaintext),
+		IVCounterNonce:          iv,
+	}, encrypted) {
+		if !s.wasRefused() {
+			return false
+		}
+		s.note("refused with %s: KMIP 2.1 (4.16) says that it SHALL be provided", s.refusalReason())
+		s.forgive()
+		return true
+	}
+	_, expected, sealed := localSeal(localCipher("AES-256-GCM"), material, iv, []byte{}, plaintext)
+	if !s.localOK(sealed) {
+		return false
+	}
+	tag := encrypted.AuthenticatedEncryptionTag
+	s.note("the server takes it, with a tag of %d bytes", len(tag))
+	return s.ensure(len(tag) >= 4 && bytes.HasPrefix(expected, tag), "the tag is not the one OpenSSL computes")
 }
 
 // roundTrip encrypts with one key and decrypts with the other, on the
@@ -686,20 +718,38 @@ func roundTrip(s *session, encryptionKey, decryptionKey string, parameters *kmip
 }
 
 func oaep(hash kmipkit.HashingAlgorithm) cryptoParameters {
-	return cryptoParameters{PaddingMethod: kmipkit.PaddingMethodOAEP, HashingAlgorithm: hash,
-		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA}
+	return rsaPadded(kmipkit.PaddingMethodOAEP, hash)
 }
 
-func oaepMGF1(hash kmipkit.HashingAlgorithm) cryptoParameters {
-	p := oaep(hash)
-	p.MaskGenerator = kmipkit.MaskGeneratorMGF1
-	p.MaskGeneratorHashingAlgorithm = hash
-	return p
+// maskless is the same parameters with nothing of the mask.
+func maskless(parameters cryptoParameters) cryptoParameters {
+	parameters.MaskGenerator, parameters.MaskGeneratorHashingAlgorithm = 0, 0
+	return parameters
+}
+
+// withEitherMask is a check whose request leaves out the Mask Generator Hashing
+// Algorithm, with SHA-256 for the message. The standard says two things of it:
+// SHA-1 (KMIP 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is
+// right, and a note says which it is.
+func withEitherMask(body func(s *session, mask kmipkit.HashingAlgorithm) bool) checkBody {
+	return func(s *session) bool {
+		hash := kmipkit.HashingAlgorithmSHA1
+		passed := body(s, hash)
+		if s.failed && s.failure.kind == outcomeWrong {
+			s.forgive()
+			hash = kmipkit.HashingAlgorithmSHA256
+			passed = body(s, hash)
+		}
+		if passed {
+			s.note("without a Mask Generator Hashing Algorithm this server takes %s",
+				enumName(kmipkit.TagHashingAlgorithm, uint32(hash)))
+		}
+		return passed
+	}
 }
 
 func rsaPadded(padding kmipkit.PaddingMethod, hash kmipkit.HashingAlgorithm) cryptoParameters {
-	return cryptoParameters{PaddingMethod: padding, HashingAlgorithm: hash,
-		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA}
+	return paddedParameters(kmipkit.CryptographicAlgorithmRSA, padding, hash)
 }
 
 // rsaEncryption is a way of encrypting with RSA.
@@ -716,12 +766,12 @@ var rsaEncryptions = []rsaEncryption{
 	{"RSA-OAEP", "Hashing Algorithm SHA-256", oaep(kmipkit.HashingAlgorithmSHA256), kmipkit.HashingAlgorithmSHA256},
 	{"RSA-OAEP", "Hashing Algorithm SHA-384", oaep(kmipkit.HashingAlgorithmSHA384), kmipkit.HashingAlgorithmSHA384},
 	{"RSA-OAEP", "Hashing Algorithm SHA-512", oaep(kmipkit.HashingAlgorithmSHA512), kmipkit.HashingAlgorithmSHA512},
-	{"RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-		oaepMGF1(kmipkit.HashingAlgorithmSHA256), kmipkit.HashingAlgorithmSHA256},
 	{"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsaPadded(kmipkit.PaddingMethodPKCS1V1_5, 0), 0},
 }
 
-func rsaEncryptBothWays(scheme rsaEncryption) checkBody {
+// rsaEncryptBothWays is RSA between the server and OpenSSL, in the two
+// directions. mask is the hash of the mask of OAEP.
+func rsaEncryptBothWays(scheme rsaEncryption, mask kmipkit.HashingAlgorithm) checkBody {
 	return func(s *session) bool {
 		private, public, ok := s.registerRSA()
 		if !ok {
@@ -740,13 +790,13 @@ func rsaEncryptBothWays(scheme rsaEncryption) checkBody {
 		if encrypted.Data == nil {
 			return s.failWrong("no Data")
 		}
-		opened, could := localRSADecrypt(localRSA(), scheme.hash, encrypted.Data)
+		opened, could := rsaCrypt(false, localRSA(), scheme.hash, mask, encrypted.Data)
 		clearOpenSSLErrors()
 		if !s.ensure(could && sameBytes(opened, plaintext),
 			"OpenSSL cannot decrypt what the server encrypted with these parameters") {
 			return false
 		}
-		ciphertext, done := localRSAEncrypt(localRSA(), scheme.hash, plaintext)
+		ciphertext, done := rsaCrypt(true, localRSA(), scheme.hash, mask, plaintext)
 		if !s.localOK(done) {
 			return false
 		}
@@ -804,8 +854,14 @@ func asymmetricEncryption(s *session) {
 		s.check(areaEncryption, scheme.row, scheme.variant,
 			"Register an RSA-2048 pair made here; Activate; Encrypt with the public key and "+
 				"decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
-			rsaEncryptBothWays(scheme))
+			rsaEncryptBothWays(scheme, scheme.hash))
 	}
+	s.check(areaEncryption, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
+		"The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+		withEitherMask(func(s *session, mask kmipkit.HashingAlgorithm) bool {
+			return rsaEncryptBothWays(rsaEncryption{parameters: maskless(oaep(kmipkit.HashingAlgorithmSHA256)),
+				hash: kmipkit.HashingAlgorithmSHA256}, mask)(s)
+		}))
 
 	// KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
 	// KMS adds, tried only against it (`--vendor cosmian`).
@@ -960,11 +1016,7 @@ func serverSignature(s *session, private, public string, parameters *kmipkit.Ite
 	}
 	s.note("a signature of %d bytes", len(signature))
 	if here {
-		block, ok := s.getBlock(public, kmipkit.KeyFormatTypePKCS8)
-		if !ok {
-			return false
-		}
-		spki, ok := s.blockBytes(block)
+		spki, ok := s.publicKeyInfo(public)
 		if !ok {
 			return false
 		}
@@ -1058,7 +1110,9 @@ var rsaSignatures = []signatureCase{
 		rsaPSS},
 	{"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", "",
 		cryptoParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
-			DigitalSignatureAlgorithm: kmipkit.DigitalSignatureAlgorithmRSASSAPSS},
+			DigitalSignatureAlgorithm:     kmipkit.DigitalSignatureAlgorithmRSASSAPSS,
+			MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+			MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
 		kmipkit.HashingAlgorithmSHA256, rsaPSS},
 	{"RSASSA-PSS, SHA-384", pssHashVariant, "",
 		rsaPadded(kmipkit.PaddingMethodPSS, kmipkit.HashingAlgorithmSHA384), kmipkit.HashingAlgorithmSHA384,
@@ -1229,6 +1283,16 @@ func signatures(s *session) {
 				"with OpenSSL and Signature Verify; Signature Verify of other data",
 			signWithLocalKey(wanted))
 	}
+	s.check(areaSignature, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
+		"The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+		withEitherMask(func(s *session, mask kmipkit.HashingAlgorithm) bool {
+			scheme := rsaPSSSHA1
+			if mask == kmipkit.HashingAlgorithmSHA256 {
+				scheme = rsaPSSSHA256
+			}
+			return signWithLocalKey(signatureCase{hash: kmipkit.HashingAlgorithmSHA256, scheme: scheme,
+				parameters: maskless(rsaPadded(kmipkit.PaddingMethodPSS, kmipkit.HashingAlgorithmSHA256))})(s)
+		}))
 	for _, wanted := range ecSignatures {
 		s.check(areaSignature, wanted.row, wanted.variant,
 			"Register an EC pair made here; Activate; Sign and verify with OpenSSL; sign with "+
@@ -1893,7 +1957,7 @@ func schemeParameters(scheme wrapScheme) cryptoParameters {
 	case schemeKeyWrapPadded:
 		mode = kmipkit.BlockCipherModeAESKeyWrapPadding
 	}
-	return cryptoParameters{CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, BlockCipherMode: mode}
+	return modeParameters(kmipkit.CryptographicAlgorithmAES, mode, 0)
 }
 
 // schemeUnwrap unwraps with OpenSSL what the server wrapped; data is its

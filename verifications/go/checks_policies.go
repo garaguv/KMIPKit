@@ -918,7 +918,14 @@ func certificateEndsSoon(s *session) bool {
 	}
 	one := list.Certificates[at]
 	return s.ensure(one.Expiring != nil && *one.Expiring && one.NotAfter != nil,
-		"whether it ends soon: %v, its date: %v, %s", one.Expiring, one.NotAfter, one.Failure)
+		"whether it ends soon: %s, its date: %s, %s", orNone(one.Expiring), orNone(one.NotAfter), one.Failure)
+}
+
+func orNone[T any](value *T) string {
+	if value == nil {
+		return "None"
+	}
+	return fmt.Sprint(*value)
 }
 
 // renew renews a certificate, and if the server refuses it, again with a

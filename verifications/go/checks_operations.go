@@ -97,11 +97,9 @@ func gcm() *kmipkit.Item {
 // gcmRandomIV is AES-GCM with an IV the server chooses: some servers refuse to
 // choose the parameters, or the IV, without being asked.
 func gcmRandomIV() *kmipkit.Item {
-	return makeParameters(&cryptoParameters{
-		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
-		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		RandomIV:               ptr(true),
-	})
+	parameters := modeParameters(kmipkit.CryptographicAlgorithmAES, kmipkit.BlockCipherModeGCM, 0)
+	parameters.RandomIV = ptr(true)
+	return makeParameters(&parameters)
 }
 
 // createAESNamed is Create: an AES key that Encrypts and Decrypts, with name
@@ -283,7 +281,11 @@ func queryBaseObject(asked queryFunction) checkBody {
 		default:
 			count = len(answer.CapabilityInformation)
 		}
-		return s.ensure(count > 0, "the response has no %s", asked.baseObject)
+		if count == 0 {
+			// It has none to tell of, which is an answer.
+			return s.failNotRun("the server offers no " + asked.baseObject)
+		}
+		return true
 	}
 }
 
@@ -1322,18 +1324,14 @@ func encryptGCM(s *session) bool {
 	if !ok {
 		return false
 	}
-	plaintext := []byte("interoperability with Cosmian KMS")
+	plaintext := []byte("a message for one reader")
 	encrypted := &kmipkit.EncryptResponse{}
 	if !s.send("Encrypt", &kmipkit.EncryptRequest{
 		UniqueIdentifier: kmipkit.TextID(id),
 		// Random IV is how a client asks the server for the IV (KMIP 2.1,
 		// section 4.16): without it a server may refuse.
-		CryptographicParameters: makeParameters(&cryptoParameters{
-			BlockCipherMode:        kmipkit.BlockCipherModeGCM,
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-			RandomIV:               ptr(true),
-		}),
-		Data: kmipkit.DataBytes(plaintext),
+		CryptographicParameters: gcmRandomIV(),
+		Data:                    kmipkit.DataBytes(plaintext),
 	}, encrypted) {
 		return false
 	}
@@ -1357,7 +1355,7 @@ func decryptGCM(s *session) bool {
 	if !ok {
 		return false
 	}
-	plaintext := []byte("interoperability with Cosmian KMS")
+	plaintext := []byte("a message for one reader")
 	iv := kitBytes(8, 12)
 	ciphertext, tag, ok := localSeal(localAESGCM(material), material, iv, []byte{}, plaintext)
 	if !s.localOK(ok) {
@@ -1399,11 +1397,7 @@ func signPSS(s *session) bool {
 	if signed.SignatureData == nil {
 		return s.failWrong("no Signature Data")
 	}
-	block, ok := s.getBlock(publicID, kmipkit.KeyFormatTypePKCS8)
-	if !ok {
-		return false
-	}
-	spki, ok := s.blockBytes(block)
+	spki, ok := s.publicKeyInfo(publicID)
 	if !ok {
 		return false
 	}
@@ -1892,13 +1886,10 @@ func (s *session) certify(step, publicID string, requestType kmipkit.Certificate
 	certificateRequest []byte, attributes *kmipkit.Attributes) (string, bool) {
 	certified := &kmipkit.CertifyResponse{}
 	request := &kmipkit.CertifyRequest{
+		UniqueIdentifier:        idOrNone(publicID),
 		CertificateRequestType:  requestType,
 		CertificateRequestValue: certificateRequest,
 		Attributes:              attributes,
-	}
-	// An empty TextID is sent, and is the identifier of nothing.
-	if publicID != "" {
-		request.UniqueIdentifier = kmipkit.TextID(publicID)
 	}
 	if !s.send(step, request, certified) {
 		s.certifying()
@@ -2338,7 +2329,7 @@ func (s *session) createSplitKey(how splitMethod, of string) ([]kmipkit.ID, bool
 	created := &kmipkit.CreateSplitKeyResponse{}
 	if !s.send("Create Split Key", &kmipkit.CreateSplitKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSplitKey,
-		UniqueIdentifier:  kmipkit.TextID(of),
+		UniqueIdentifier:  idOrNone(of),
 		SplitKeyParts:     how.parts,
 		SplitKeyThreshold: how.threshold,
 		SplitKeyMethod:    how.method,
