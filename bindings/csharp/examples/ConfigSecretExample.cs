@@ -36,8 +36,11 @@ internal static class ConfigSecretExample
             Id id = Id.Of(reference);
             if (reference.StartsWith("name=", StringComparison.Ordinal))
             {
-                IReadOnlyList<Id> ids = client.Locate().WithName(reference["name=".Length..]).Send().UniqueIdentifiers ?? [];
-                id = ids.Count == 1 ? ids[0] : throw Failed($"the KMS has {ids.Count} objects with that name");
+                LocateResponse located = client.Locate().WithName(reference["name=".Length..]).Send();
+                IReadOnlyList<Id> ids = located.UniqueIdentifiers ?? [];
+                // A server may give the first alone, and say how many there are.
+                int count = ids.Count == 1 ? Math.Max(1, located.LocatedItems ?? 1) : ids.Count;
+                id = count == 1 ? ids[0] : throw Failed($"the KMS has {count} objects with that name");
             }
             GetAttributesResponse read = client.GetAttributes(id).WithAttribute(Tag.State).Send();
             // Set apart, and not an error, with UnreadableAttributes.Keep or a profile that has it.

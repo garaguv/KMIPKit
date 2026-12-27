@@ -345,21 +345,23 @@ def secret(client: Client, reference: str) -> str:
     Identifier. Raises if there is not exactly one, if it was revoked, if its
     state cannot be read, if it is empty or if it is not text; no message has
     the value."""
+    identifier: Id | str = reference
     if reference.startswith("name="):
-        found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
-        ids = [str(each) for each in found or ()]
-    else:
-        ids = [reference]
-    if len(ids) != 1:
-        raise LookupError(f"{reference}: the KMS has {len(ids)} objects with that name")
-    read = client.get_attributes(ids[0], attribute_references=[Tag.STATE])
+        located = client.locate(name=reference.removeprefix("name="))
+        found = located.unique_identifiers or ()
+        # A server may give the first alone, and say how many there are.
+        count = max(1, located.located_items or 1) if len(found) == 1 else len(found)
+        if count != 1:
+            raise LookupError(f"{reference}: the KMS has {count} objects with that name")
+        identifier = found[0]
+    read = client.get_attributes(identifier, attribute_references=[Tag.STATE])
     # Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
     if any(item.tag == Tag.STATE for item in read.unread_attributes):
         raise LookupError(f"{reference}: its state cannot be read")
     state = read.attributes.get(Tag.STATE)
     if state is not None and state.get_enumeration() not in (State.PRE_ACTIVE, State.ACTIVE):
         raise LookupError(f"{reference}: it was revoked or destroyed")
-    value = client.get(ids[0]).object
+    value = client.get(identifier).object
     if value.tag != Tag.SECRET_DATA:
         raise LookupError(f"{reference}: it is not a Secret Data")
     try:

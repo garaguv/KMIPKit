@@ -410,8 +410,13 @@ func secret(ctx context.Context, client *kmipkit.Client, reference string) (stri
 		if err != nil {
 			return "", fmt.Errorf("%s: %w", reference, err)
 		}
-		if len(found.UniqueIdentifiers) != 1 {
-			return "", fmt.Errorf("%s: the KMS has %d objects with that name", reference, len(found.UniqueIdentifiers))
+		count := len(found.UniqueIdentifiers)
+		// A server may give the first alone, and say how many there are.
+		if count == 1 && found.LocatedItems != nil {
+			count = max(count, int(*found.LocatedItems))
+		}
+		if count != 1 {
+			return "", fmt.Errorf("%s: the KMS has %d objects with that name", reference, count)
 		}
 		id = found.UniqueIdentifiers[0]
 	}

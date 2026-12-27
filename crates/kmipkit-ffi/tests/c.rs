@@ -1385,6 +1385,12 @@ fn a_secret_of_the_configuration_is_read_from_c() {
          name=revoked: it was revoked or destroyed\n\
          name=key: it is not a Secret Data\n"
     );
+    ground.server.state.lock().unwrap().longest_page = 1;
+    let alone = [("KMIP_TEST_FIRST_ALONE", "1".to_string())];
+    assert_eq!(
+        ground.run_test_program_with("config_secret", &alone),
+        "name=two: the KMS has 2 objects with that name\n"
+    );
     ground.server.state.lock().unwrap().garbles = vec![Tag::State];
     let garbled = [("KMIP_TEST_GARBLED", "1".to_string())];
     assert_eq!(

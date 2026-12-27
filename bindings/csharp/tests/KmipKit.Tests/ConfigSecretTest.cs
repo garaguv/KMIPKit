@@ -55,6 +55,15 @@ public sealed class ConfigSecretTest
             Assert.Equal($"{reference}: {why}", error.Message);
             Assert.Null(error.InnerException);
         }
+
+        // The first alone, and how many there are.
+        string port = TestServer.Get().Ask("first-alone").Split(' ')[1];
+        using var alone = Client.Connect(TestServer.Get().Options()
+            .WithPort(int.Parse(port, System.Globalization.CultureInfo.InvariantCulture)));
+        Password(alone, "two", "hidden"u8.ToArray());
+        Password(alone, "two", "hidden"u8.ToArray());
+        Assert.EndsWith("the KMS has 2 objects with that name", Assert.Throws<InvalidOperationException>(
+            () => ConfigSecretExample.Secret(alone, "name=" + Named("two"))).Message);
     }
 
     /// <summary>The page has the function as the example has it.</summary>

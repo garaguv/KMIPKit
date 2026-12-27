@@ -128,6 +128,11 @@ test('the secret to copy refuses an empty one, what is not text and a state it c
     getAttributes: () => Promise.resolve({ unreadAttributes: [Item.text(Tag.STATE, 'Active')] }),
   };
   await assert.rejects(secret(unread as never, 'id'), /its state cannot be read/);
+  // The first alone, and how many there are.
+  const alone = {
+    locate: () => Promise.resolve({ uniqueIdentifiers: ['one'], locatedItems: 2 }),
+  };
+  await assert.rejects(secret(alone as never, 'name=two'), /the KMS has 2 objects with that name/);
 });
 
 test('the example profiles talks to two servers', async () => {

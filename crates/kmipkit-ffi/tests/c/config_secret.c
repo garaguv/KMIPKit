@@ -92,6 +92,13 @@ int main(void)
         kmip_client_free(client);
         return 0;
     }
+    /* And another, it gives the first of several and says how many there are. */
+    if (getenv("KMIP_TEST_FIRST_ALONE") != NULL) {
+        kmip_client *client = connected();
+        show(client, "name=two");
+        kmip_client_free(client);
+        return 0;
+    }
     kmip_client *client = connected();
     static const uint8_t key[16] = {1};
     put(client, "good", password("contrase\xC3\xB1" "a"), false);
