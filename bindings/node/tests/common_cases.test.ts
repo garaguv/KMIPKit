@@ -2,6 +2,8 @@
 // language (docs/testing.md#the-common-tests). Those that were here before are in the other files.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { inspect } from 'node:util';
 import { test } from 'node:test';
 
@@ -96,6 +98,111 @@ test('common_structure_missing_or_unexpected', () => {
       },
     );
   }
+});
+
+test('common_vendor_attribute_by_its_name', async () => {
+  const name = ['example', 'tier'] as const;
+  const make: Record<string, (value: string) => k.VendorAttributeValue> = {
+    text: (value) => unhex(value).toString(),
+    integer: Number,
+    boolean: (value) => value === 'true',
+    date: (value) => new Date(Number(value) * 1000),
+    bytes: unhex,
+    long: (value) => Item.longInteger(Tag.ATTRIBUTE_VALUE, BigInt(value)),
+  };
+  const written: Record<string, string> = {};
+  const hex = (item: k.Item) => item.encode().toString('hex');
+  for (const [kind, value, digits] of rows('vendor_attribute_by_its_name')) {
+    written[kind!] = digits!;
+    if (kind === 'reference') continue;
+    const given = make[kind!]!(value!);
+    const list = new k.Attributes()
+      .addVendorAttribute(['other', 'tier'], 'x')
+      .addVendorAttribute(name, given);
+    assert.equal(hex(list.at(1)!), digits);
+    assert.equal(hex(Item.vendorAttribute(name, given)), digits);
+    assert.ok(digits!.endsWith(hex(list.vendorAttribute(name)!)), digits);
+    assert.equal(list.vendorAttribute(['example', 'other']), null);
+  }
+  const { client, sent } = await inMemory();
+  await assert.rejects(
+    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, {
+      attributes: new k.Attributes().addVendorAttribute(name, 365),
+    }),
+  );
+  await assert.rejects(client.getAttributes('key', { attributeReferences: [name] }));
+  await assert.rejects(client.deleteAttribute('key', name));
+  assert.equal(sent.length, 3);
+  assert.ok(hex(sent[0]!).includes(written['integer']!));
+  assert.ok(hex(sent[1]!).includes(written['reference']!));
+  assert.ok(hex(sent[2]!).includes(written['reference']!));
+  assert.throws(() => Item.vendorAttribute(name, Item.integer(Tag.COMMENT, 1)), RangeError);
+  await client.close();
+});
+
+test('common_message_extensions', async () => {
+  const written = new Map(rows('message_extensions').map(([kind, data]) => [kind!, data!]));
+  const gold = {
+    vendorIdentification: 'example',
+    criticalityIndicator: false,
+    vendorExtension: [Item.text(0x540001, 'gold')],
+  };
+  const seven = {
+    vendorIdentification: 'acme',
+    criticalityIndicator: true,
+    vendorExtension: [Item.integer(0x540002, 7)],
+  };
+  for (const kind of ['read', 'critical']) {
+    const sent: string[] = [];
+    const transport: k.Transport = {
+      exchange(request) {
+        sent.push(Buffer.from(request).toString('hex'));
+        return Promise.resolve(unhex(written.get(kind)!));
+      },
+    };
+    const client = await Client.over(transport, Version.V2_1);
+    const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
+    const answer = client.send(destroy(), { messageExtensions: [gold, seven] });
+    if (kind === 'read') {
+      const [read, ...others] = (await answer).messageExtensions;
+      assert.equal(others.length, 0);
+      const hex = (each: k.types.MessageExtension) =>
+        k.types.messageExtension.toItem(each).encode().toString('hex');
+      assert.equal(hex(read!), hex(gold));
+    } else {
+      await assert.rejects(answer, k.KmipError);
+    }
+    const batch = client.batch();
+    batch.add(destroy());
+    batch.messageExtensions(batch.add(destroy()), [gold, seven]);
+    // The answer has one item: only what was sent matters.
+    await client.sendBatch(batch).catch(() => undefined);
+    assert.equal(sent.length, 2);
+    const request = written.get('request')!;
+    for (const message of sent) {
+      assert.equal(message.indexOf(request), message.length - request.length);
+    }
+    await client.close();
+  }
+});
+
+test('common_vendor_of_the_program', () => {
+  const path = resolve(import.meta.dirname, '../../../vendors/example.yaml');
+  const acme = k.loadVendor(path);
+  assert.equal(acme, 'Acme KMS');
+  assert.ok(k.vendorProducts().includes(acme));
+  const names = { vendors: [acme], vendorNames: true };
+  for (const [data, word] of rows('vendor_of_the_program')) {
+    const json = Item.decode(unhex(data!)).encode(k.Encoding.JSON, names);
+    assert.ok(json.includes(word!));
+    assert.equal(Item.decode(json, k.Encoding.JSON, names).encode().toString('hex'), data);
+  }
+  const text = readFileSync(path, 'utf8');
+  assert.equal(k.loadVendorText(text), acme);
+  assert.throws(
+    () => k.loadVendorText(text.replace('Rack Position', 'Rack Place')),
+    (error) => error instanceof k.InvalidArgument && error.message.includes('something else'),
+  );
 });
 
 test('common_request_with_an_empty_identifier', async () => {

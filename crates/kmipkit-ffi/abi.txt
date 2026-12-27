@@ -231,6 +231,7 @@ struct-sized kmip_activate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_add_attribute_request
     size_t size
     kmip_id unique_identifier
@@ -244,6 +245,7 @@ struct-sized kmip_add_attribute_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_adjust_attribute_request
     size_t size
     kmip_id unique_identifier
@@ -259,6 +261,7 @@ struct-sized kmip_adjust_attribute_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_alternative_name
     size_t size
     kmip_owner * owner
@@ -281,6 +284,7 @@ struct-sized kmip_archive_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 function kmip_async_batch_new(const kmip_async_pool *) -> kmip_batch *
 function kmip_async_batch_send(const kmip_async_pool *, kmip_batch *, kmip_batch_completion, void *, kmip_error **) -> kmip_status
 opaque kmip_async_client
@@ -381,6 +385,7 @@ function kmip_batch_set_call(kmip_batch *, const kmip_call *, kmip_error **) -> 
 function kmip_batch_set_ephemeral(kmip_batch *, size_t, kmip_error **) -> kmip_status
 function kmip_batch_set_error_continuation(kmip_batch *, uint32_t, kmip_error **) -> kmip_status
 function kmip_batch_set_extensions(kmip_batch *, size_t, const kmip_item *const *, size_t, kmip_error **) -> kmip_status
+function kmip_batch_set_message_extensions(kmip_batch *, size_t, const kmip_item *const *, size_t, kmip_error **) -> kmip_status
 opaque kmip_blind_index
 function kmip_blind_index_fingerprint(const kmip_blind_index *, const uint8_t *, size_t, char **, kmip_error **) -> kmip_status
 function kmip_blind_index_free(kmip_blind_index *) -> void
@@ -418,6 +423,7 @@ struct-sized kmip_call
     int64_t exchange_timeout_ms
     const char * client_correlation_value
     const kmip_header_fields * header_fields
+    kmip_item_list message_extensions
 struct-sized kmip_cancel_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -431,6 +437,7 @@ struct-sized kmip_cancel_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_capability_information
     size_t size
     kmip_owner * owner
@@ -471,6 +478,7 @@ struct-sized kmip_certify_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_check_request
     size_t size
     kmip_id unique_identifier
@@ -489,6 +497,7 @@ struct-sized kmip_check_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_client
 function kmip_client_add_credential(kmip_client *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_client_add_vendor(kmip_client *, const kmip_vendor *, kmip_error **) -> kmip_status
@@ -569,6 +578,7 @@ struct-sized kmip_create_credential_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_create_group_request
     size_t size
     const kmip_attributes * attributes
@@ -581,6 +591,7 @@ struct-sized kmip_create_group_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_create_key_pair_request
     size_t size
     const kmip_attributes * common_attributes
@@ -601,6 +612,7 @@ struct-sized kmip_create_key_pair_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_create_request
     size_t size
     uint32_t object_type
@@ -618,6 +630,7 @@ struct-sized kmip_create_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_create_split_key_request
     size_t size
     uint32_t object_type
@@ -637,6 +650,7 @@ struct-sized kmip_create_split_key_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_create_user_request
     size_t size
     const kmip_attributes * attributes
@@ -649,6 +663,7 @@ struct-sized kmip_create_user_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_credential_attestation
     size_t size
     kmip_owner * owner
@@ -756,6 +771,7 @@ struct-sized kmip_deactivate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_deactivation_reason
     size_t size
     kmip_owner * owner
@@ -776,6 +792,7 @@ struct-sized kmip_decapsulate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_decrypt_request
     size_t size
     kmip_id unique_identifier
@@ -798,6 +815,7 @@ struct-sized kmip_decrypt_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_defaults_information
     size_t size
     kmip_owner * owner
@@ -817,6 +835,7 @@ struct-sized kmip_delegated_login_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_delete_attribute_request
     size_t size
     kmip_id unique_identifier
@@ -831,6 +850,7 @@ struct-sized kmip_delete_attribute_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_derivation_parameters
     size_t size
     kmip_owner * owner
@@ -855,6 +875,7 @@ struct-sized kmip_derive_key_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_destroy_request
     size_t size
     kmip_id unique_identifier
@@ -867,6 +888,7 @@ struct-sized kmip_destroy_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_detected
 function kmip_detected_free(kmip_detected *) -> void
 function kmip_detected_nearest(const kmip_detected *) -> const kmip_profile *
@@ -905,6 +927,7 @@ struct-sized kmip_discover_versions_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_encapsulate_request
     size_t size
     kmip_id unique_identifier
@@ -920,6 +943,7 @@ struct-sized kmip_encapsulate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_encrypt_request
     size_t size
     kmip_id unique_identifier
@@ -943,6 +967,7 @@ struct-sized kmip_encrypt_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_envelope
 function kmip_envelope_accept(kmip_envelope *, const kmip_id *, kmip_error **) -> kmip_status
 function kmip_envelope_accept_any_key(kmip_envelope *, kmip_error **) -> kmip_status
@@ -1053,6 +1078,7 @@ struct-sized kmip_export_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_extension_information
     size_t size
     kmip_owner * owner
@@ -1077,6 +1103,7 @@ struct-sized kmip_get_attribute_list_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_get_attributes_request
     size_t size
     kmip_id unique_identifier
@@ -1091,6 +1118,7 @@ struct-sized kmip_get_attributes_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_get_constraints_request
     size_t size
 struct-sized kmip_get_constraints_response
@@ -1102,6 +1130,7 @@ struct-sized kmip_get_constraints_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_get_request
     size_t size
     kmip_id unique_identifier
@@ -1120,6 +1149,7 @@ struct-sized kmip_get_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_get_usage_allocation_request
     size_t size
     kmip_id unique_identifier
@@ -1133,6 +1163,7 @@ struct-sized kmip_get_usage_allocation_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_handler
     size_t size
     void * user
@@ -1158,6 +1189,7 @@ struct-sized kmip_hash_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_hashed_password_credential
     size_t size
     kmip_owner * owner
@@ -1196,6 +1228,7 @@ struct-sized kmip_import_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_incoming
 function kmip_incoming_free(kmip_incoming *) -> void
 function kmip_incoming_handshake(kmip_incoming *, kmip_connection **, kmip_error **) -> kmip_status
@@ -1212,6 +1245,7 @@ struct-sized kmip_interop_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_item
 function kmip_item_add(kmip_item *, kmip_item *) -> bool
 function kmip_item_at(const kmip_item *, size_t) -> const kmip_item *
@@ -1293,6 +1327,7 @@ struct-sized kmip_join_split_key_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 function kmip_jws_jwk_set(const kmip_jws_key *const *, size_t, char **, kmip_error **) -> kmip_status
 opaque kmip_jws_key
 function kmip_jws_key_algorithm(const kmip_jws_key *) -> const char *
@@ -1404,6 +1439,7 @@ struct-sized kmip_locate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 function-type kmip_log_function(void *, uint32_t, const char *, const char *) -> void
 function kmip_log_level() -> uint32_t
 struct-sized kmip_log_request
@@ -1417,6 +1453,7 @@ struct-sized kmip_log_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 function kmip_log_set(uint32_t, kmip_log_function, void *) -> kmip_status
 struct-sized kmip_login_request
     size_t size
@@ -1432,6 +1469,7 @@ struct-sized kmip_login_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_logout_request
     size_t size
     const kmip_item * ticket
@@ -1443,6 +1481,7 @@ struct-sized kmip_logout_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_mac_request
     size_t size
     kmip_id unique_identifier
@@ -1462,6 +1501,7 @@ struct-sized kmip_mac_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_mac_verify_request
     size_t size
     kmip_id unique_identifier
@@ -1482,6 +1522,7 @@ struct-sized kmip_mac_verify_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 function kmip_mask_describe(uint32_t, uint32_t) -> char *
 struct-sized kmip_message_extension
     size_t size
@@ -1504,6 +1545,7 @@ struct-sized kmip_modify_attribute_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_name
     size_t size
     kmip_owner * owner
@@ -1539,6 +1581,7 @@ struct-sized kmip_notify_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_object_defaults
     size_t size
     kmip_owner * owner
@@ -1573,6 +1616,7 @@ struct-sized kmip_obliterate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_obtain_lease_request
     size_t size
     kmip_id unique_identifier
@@ -1587,6 +1631,7 @@ struct-sized kmip_obtain_lease_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_opaque_object
     size_t size
     kmip_owner * owner
@@ -1693,6 +1738,7 @@ struct-sized kmip_ping_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_pkcs11_request
     size_t size
     const char * interface
@@ -1712,6 +1758,7 @@ struct-sized kmip_pkcs11_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_poll_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -1724,6 +1771,7 @@ struct-sized kmip_poll_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_pool
 function kmip_pool_close(const kmip_pool *) -> void
 function kmip_pool_free(kmip_pool *) -> void
@@ -1830,6 +1878,7 @@ struct-sized kmip_process_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_profile
 function kmip_profile_at(size_t) -> const kmip_profile *
 function kmip_profile_built_in(const kmip_profile *) -> bool
@@ -1905,6 +1954,7 @@ struct-sized kmip_put_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_query_asynchronous_requests_request
     size_t size
     const kmip_item * asynchronous_correlation_values
@@ -1918,6 +1968,7 @@ struct-sized kmip_query_asynchronous_requests_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_query_request
     size_t size
     kmip_u32_list query_functions
@@ -1945,6 +1996,7 @@ struct-sized kmip_query_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_re_certify_request
     size_t size
     kmip_id unique_identifier
@@ -1963,6 +2015,7 @@ struct-sized kmip_re_certify_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_re_key_key_pair_request
     size_t size
     kmip_id private_key_unique_identifier
@@ -1983,6 +2036,7 @@ struct-sized kmip_re_key_key_pair_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_re_key_request
     size_t size
     kmip_id unique_identifier
@@ -1998,6 +2052,7 @@ struct-sized kmip_re_key_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_re_provision_request
     size_t size
     const kmip_item * certificate_request
@@ -2011,6 +2066,7 @@ struct-sized kmip_re_provision_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 function-type kmip_read_function(void *, uint8_t *, size_t, size_t *) -> int32_t
 struct-sized kmip_recover_request
     size_t size
@@ -2024,6 +2080,7 @@ struct-sized kmip_recover_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_refusal
 function kmip_refusal_set_message(kmip_refusal *, const char *) -> void
 struct-sized kmip_register_request
@@ -2042,6 +2099,7 @@ struct-sized kmip_register_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_reply
 function kmip_reply_fail(kmip_reply *, const char *) -> void
 function kmip_reply_fail_unsent(kmip_reply *, const char *) -> void
@@ -2079,6 +2137,7 @@ struct-sized kmip_revoke_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_rewrap_report
 function kmip_rewrap_report_already(const kmip_rewrap_report *) -> size_t
 function kmip_rewrap_report_failed_count(const kmip_rewrap_report *) -> size_t
@@ -2124,6 +2183,7 @@ struct-sized kmip_rng_retrieve_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_rng_seed_request
     size_t size
     kmip_bytes data
@@ -2136,6 +2196,7 @@ struct-sized kmip_rng_seed_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_rotate_name
     size_t size
     kmip_owner * owner
@@ -2188,6 +2249,7 @@ struct-sized kmip_set_attribute_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_set_constraints_request
     size_t size
     const kmip_item * constraints
@@ -2199,6 +2261,7 @@ struct-sized kmip_set_constraints_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_set_defaults_request
     size_t size
     const kmip_item * defaults_information
@@ -2210,6 +2273,7 @@ struct-sized kmip_set_defaults_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_set_endpoint_role_request
     size_t size
     uint32_t endpoint_role
@@ -2222,6 +2286,7 @@ struct-sized kmip_set_endpoint_role_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_settings
     size_t size
     uint32_t tag_names
@@ -2256,6 +2321,7 @@ struct-sized kmip_sign_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_signature_verify_request
     size_t size
     kmip_id unique_identifier
@@ -2278,6 +2344,7 @@ struct-sized kmip_signature_verify_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 opaque kmip_signing_key
 function kmip_signing_key_decrypt(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_signing_key_free(kmip_signing_key *) -> void
@@ -2452,6 +2519,7 @@ struct-sized kmip_validate_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+    kmip_item_list message_extensions
 struct-sized kmip_validation_information
     size_t size
     kmip_owner * owner
@@ -2494,6 +2562,8 @@ struct-sized kmip_vendor_entry
 struct kmip_vendor_list
     const kmip_vendor * items
     size_t count
+function kmip_vendor_load_file(const char *, const char **, kmip_error **) -> kmip_status
+function kmip_vendor_load_text(const char *, const char **, kmip_error **) -> kmip_status
 function kmip_vendor_product(const char *) -> const char *
 function kmip_vendor_product_at(size_t) -> const char *
 function kmip_vendor_product_count() -> size_t

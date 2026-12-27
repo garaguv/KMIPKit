@@ -98,6 +98,25 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- *Message Extensions*: `Call.messageExtension`
+  send them with a request, `Batch.messageExtensions` with one request of a batch, and
+  `Response.messageExtensions()` has those of the answer that are not critical
+  ([docs/java/vendors.md](../../docs/java/vendors.md#message-extensions)).
+- `Kmip.loadVendor` and `Kmip.loadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/java/vendors.md](../../docs/java/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute`,
+  `Attributes.addVendorAttribute` and `.vendorAttribute(name, value)` of a call set one,
+  a
+  `VendorAttributeName` in `getAttributes(id).attribute(..)` and `deleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendorAttribute` reads its value. The value is a Java
+  value
+  ([docs/java/vendors.md](../../docs/java/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 - `BatchResults.error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
@@ -211,6 +230,14 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: the record of each response (`CreateResponse`...), `PollResponse` too, has one
+  more component, the last, `messageExtensions`. A program that makes one itself, in a
+  test, gives it too: `List.of()`.
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CERTIFICATE_ATTRIBUTES` and `Cosmian.CryptographicAlgorithm.COVERCRYPT`, where they were
+  `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/java/vendors.md)).
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
 - Breaking: a batch is sent once. After it was sent, adding to it, changing it and

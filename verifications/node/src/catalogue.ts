@@ -97,7 +97,10 @@ export const SUITES: readonly Suite[] = [
     options: ["server-settings"],
     parts: [
       ["operations", "Each operation of KMIP."],
-      ["messages", "Batches, the Asynchronous Indicator and the fields of a header."],
+      [
+        "messages",
+        "Batches, the Asynchronous Indicator, the fields of a header and Message Extensions.",
+      ],
       ["connection", "The versions of TLS, and IPv6."],
       ["objects", "Each type of object, and each structure of the messages."],
       ["formats", "The formats a key is registered in and read in."],
@@ -204,7 +207,7 @@ export const SUITES: readonly Suite[] = [
     parts: [
       [
         "cosmian",
-        "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.",
+        "Cosmian KMS: its algorithms, its attributes, its ways of wrapping a key and its own structures.",
       ],
       ["cases", "Requests and right answers in files, without code. Only the program in Rust."],
     ],
@@ -321,6 +324,7 @@ const MESSAGE_ROWS = [
   "Asynchronous Indicator: Mandatory",
   "Maximum Response Size",
   "Client Correlation Value",
+  "Message Extension",
 ];
 
 const CONNECTION_ROWS = ["TLS 1.2", "TLS 1.3", "TLS 1.3 with X25519MLKEM768", "IPv6"];
@@ -816,7 +820,10 @@ const LISTENER_ROWS = ["Listener: a Notify or a Put of the server"];
 
 const VENDOR_COSMIAN_ROWS = [
   "Certify: the subject in its Certificate Attributes",
+  "Vendor Attribute: requested_validity_days",
+  "Vendor Attribute: x509-extension",
   "Import: a PKCS#12 with its password in the link",
+  "Vendor Attribute: tag",
   "Opaque Data Type: Vendor",
   "Recommended Curve: Curve Ed25519 and Curve Ed448",
   "AES-GCM-SIV",

@@ -3,9 +3,9 @@
 package kmipkit
 
 // Every tag, enumeration value and mask bit of KMIP 2.0, 2.1 and 3.0,
-// from the tables of the specifications (spec/ in the repository), and
-// what the vendors KMIPKit knows add (vendors/). The name of each
-// constant is its name in the specification, in Go's case.
+// from the tables of the specifications (spec/ in the repository). The
+// name of each constant is its name in the specification, in Go's case.
+// What a product adds is in the package of the product (cosmian).
 
 // The tags of the specification.
 const (
@@ -5374,62 +5374,3 @@ func (v StorageStatusMask) String() string {
 		return ""
 	})
 }
-
-// Cosmian KMS (vendors/cosmian in the repository). The values of an
-// enumeration have the type of the standard enumeration they extend.
-const (
-	// CosmianTagCertificateAttributes is the tag *Certificate Attributes* of Cosmian KMS.
-	CosmianTagCertificateAttributes Tag = 0x540001
-	// CosmianBlockCipherModeGCMSIV is *GCM-SIV*, a value of *Block Cipher Mode* of Cosmian KMS.
-	CosmianBlockCipherModeGCMSIV BlockCipherMode = 0x80000002
-	// CosmianBlockCipherModeLegacyNISTKeyWrap is *Legacy NIST Key Wrap*, a value of *Block Cipher Mode* of Cosmian KMS.
-	CosmianBlockCipherModeLegacyNISTKeyWrap BlockCipherMode = 0x8000000D
-	// CosmianCertificateTypePKCS7 is *PKCS#7*, a value of *Certificate Type* of Cosmian KMS.
-	CosmianCertificateTypePKCS7 CertificateType = 0x80000001
-	// CosmianCryptographicAlgorithmFPEFF1 is *FPE-FF1*, a value of *Cryptographic Algorithm* of Cosmian KMS.
-	CosmianCryptographicAlgorithmFPEFF1 CryptographicAlgorithm = 0x88800001
-	// CosmianCryptographicAlgorithmConfigurableKEM is *Configurable KEM*, a value of *Cryptographic Algorithm* of Cosmian KMS.
-	CosmianCryptographicAlgorithmConfigurableKEM CryptographicAlgorithm = 0x88800003
-	// CosmianCryptographicAlgorithmCovercrypt is *Covercrypt*, a value of *Cryptographic Algorithm* of Cosmian KMS.
-	CosmianCryptographicAlgorithmCovercrypt CryptographicAlgorithm = 0x88800004
-	// CosmianCryptographicAlgorithmCovercryptBulk is *Covercrypt Bulk*, a value of *Cryptographic Algorithm* of Cosmian KMS.
-	CosmianCryptographicAlgorithmCovercryptBulk CryptographicAlgorithm = 0x88800005
-	// CosmianCryptographicAlgorithmX25519MLKEM768 is *X25519 ML-KEM-768*, a value of *Cryptographic Algorithm* of Cosmian KMS.
-	CosmianCryptographicAlgorithmX25519MLKEM768 CryptographicAlgorithm = 0x88800006
-	// CosmianCryptographicAlgorithmX448MLKEM1024 is *X448 ML-KEM-1024*, a value of *Cryptographic Algorithm* of Cosmian KMS.
-	CosmianCryptographicAlgorithmX448MLKEM1024 CryptographicAlgorithm = 0x88800007
-	// CosmianKeyFormatTypePKCS12Legacy is *PKCS#12 Legacy*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypePKCS12Legacy KeyFormatType = 0x88800001
-	// CosmianKeyFormatTypePKCS7 is *PKCS#7*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypePKCS7 KeyFormatType = 0x88800002
-	// CosmianKeyFormatTypeConfigurableKEMSecretKey is *Configurable KEM Secret Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeConfigurableKEMSecretKey KeyFormatType = 0x88800003
-	// CosmianKeyFormatTypeConfigurableKEMPublicKey is *Configurable KEM Public Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeConfigurableKEMPublicKey KeyFormatType = 0x88800004
-	// CosmianKeyFormatTypeEnclaveECKeyPair is *Enclave EC Key Pair*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeEnclaveECKeyPair KeyFormatType = 0x88800005
-	// CosmianKeyFormatTypeEnclaveECSharedKey is *Enclave EC Shared Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeEnclaveECSharedKey KeyFormatType = 0x88800006
-	// CosmianKeyFormatTypeOpenPGPSecretKey is *OpenPGP Secret Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeOpenPGPSecretKey KeyFormatType = 0x88800007
-	// CosmianKeyFormatTypeOpenPGPPublicKey is *OpenPGP Public Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeOpenPGPPublicKey KeyFormatType = 0x88800008
-	// CosmianKeyFormatTypeCovercryptSecretKey is *Covercrypt Secret Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeCovercryptSecretKey KeyFormatType = 0x8880000C
-	// CosmianKeyFormatTypeCovercryptPublicKey is *Covercrypt Public Key*, a value of *Key Format Type* of Cosmian KMS.
-	CosmianKeyFormatTypeCovercryptPublicKey KeyFormatType = 0x8880000D
-	// CosmianOpaqueDataTypeUnknown is *Unknown*, a value of *Opaque Data Type* of Cosmian KMS.
-	CosmianOpaqueDataTypeUnknown uint32 = 0x80000001
-	// CosmianOpaqueDataTypeVendor is *Vendor*, a value of *Opaque Data Type* of Cosmian KMS.
-	CosmianOpaqueDataTypeVendor uint32 = 0x80123456
-	// CosmianRecommendedCurveCurveEd25519 is *Curve Ed25519*, a value of *Recommended Curve* of Cosmian KMS.
-	CosmianRecommendedCurveCurveEd25519 RecommendedCurve = 0x80000001
-	// CosmianRecommendedCurveCurveEd448 is *Curve Ed448*, a value of *Recommended Curve* of Cosmian KMS.
-	CosmianRecommendedCurveCurveEd448 RecommendedCurve = 0x80000002
-	// CosmianRevocationReasonCodeCertificateHold is *Certificate Hold*, a value of *Revocation Reason Code* of Cosmian KMS.
-	CosmianRevocationReasonCodeCertificateHold RevocationReasonCode = 0x80000001
-	// CosmianRevocationReasonCodeRemoveFromCRL is *Remove From CRL*, a value of *Revocation Reason Code* of Cosmian KMS.
-	CosmianRevocationReasonCodeRemoveFromCRL RevocationReasonCode = 0x80000002
-	// CosmianRevocationReasonCodeAACompromise is *AA Compromise*, a value of *Revocation Reason Code* of Cosmian KMS.
-	CosmianRevocationReasonCodeAACompromise RevocationReasonCode = 0x80000003
-)

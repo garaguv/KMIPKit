@@ -129,6 +129,13 @@ public sealed class Item : IEquatable<Item>
     public static uint LinkTag(uint linkType, KmipVersion version) =>
         Native.kmip_link_tag(linkType, (uint)version);
 
+    /// <summary>
+    /// A vendor attribute, by its name and its value: the item that Add Attribute, Set Attribute and Modify Attribute
+    /// take. <c>Item.VendorAttribute(("example", "tier"), "gold")</c>.
+    /// </summary>
+    public static Item VendorAttribute(VendorAttributeName name, VendorAttributeValue value) =>
+        name.ToItem(Spec.Tag.Attribute, value.ToItem());
+
     public static Item Link(uint linkType, string linkedObject, KmipVersion version)
     {
         ArgumentNullException.ThrowIfNull(linkedObject);

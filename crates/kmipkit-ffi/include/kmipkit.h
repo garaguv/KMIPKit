@@ -3824,7 +3824,32 @@ kmip_status kmip_client_over(
 const char *kmip_vendor_product(const char *name);
 
 /**
- * How many products the library has the extensions of.
+ * Loads what a vendor's product adds to KMIP from the file `path`, a
+ * `vendor.yaml` (vendors/README.md), for the rest of the program: for a
+ * product the library does not have. From then on the library takes its name
+ * wherever it takes one (`kmip_vendor.product`, `kmip_vendor_tag`...).
+ * `product`, which may be null, receives that name, which lives as long as
+ * the program.
+ *
+ * The same table loaded again is the one loaded first. The file is refused,
+ * with its line and key in the message of the error
+ * (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+ * number or a name KMIP does not leave to vendors, if it says something else
+ * than the table the library has of that product, or if the program has
+ * loaded as many as it may (256). Its `attributes` are checked and not kept:
+ * a vendor attribute is asked for with its two texts. Safe from any thread.
+ */
+kmip_status kmip_vendor_load_file(const char *path, const char **product, kmip_error **error);
+
+/**
+ * Loads what a vendor's product adds to KMIP from the text of a
+ * `vendor.yaml`, as `kmip_vendor_load_file` does from a file.
+ */
+kmip_status kmip_vendor_load_text(const char *text, const char **product, kmip_error **error);
+
+/**
+ * How many products the library has the extensions of: those built into it,
+ * then those loaded (`kmip_vendor_load_file`).
  */
 size_t kmip_vendor_product_count(void);
 
@@ -4043,6 +4068,14 @@ typedef struct kmip_call {
      * connection.
      */
     const kmip_header_fields *header_fields;
+    /**
+     * The *Message Extensions* of the request, what a vendor lets a client
+     * say beside the payload: items that `kmip_message_extension_to_item`
+     * makes. A server that does not know a critical one refuses the
+     * request, and ignores one that is not critical. Those of the answer
+     * are in the `message_extensions` of the response.
+     */
+    kmip_item_list message_extensions;
 } kmip_call;
 
 /** A `kmip_call` with nothing set. */
@@ -4301,8 +4334,9 @@ kmip_status kmip_batch_set_any_order(
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
  * those of the connection for the message of the batch. Its
  * `values_as_given`, from 1.5.0 on, is for the requests added after; it was
- * refused before. Its `extensions` must be empty: fields of a vendor are of
- * one request (`kmip_batch_set_extensions`).
+ * refused before. Its `extensions` and `message_extensions` must be empty:
+ * what a vendor adds is of one request (`kmip_batch_set_extensions`,
+ * `kmip_batch_set_message_extensions`).
  */
 kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
@@ -4366,6 +4400,18 @@ kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
     size_t receipt,
     const kmip_item *const *extensions,
+    size_t count,
+    kmip_error **error);
+
+/**
+ * Adds `count` *Message Extensions* to the request with receipt `receipt`:
+ * what `kmip_call.message_extensions` is for a request sent alone. The rest
+ * is as `kmip_batch_set_extensions` says.
+ */
+kmip_status kmip_batch_set_message_extensions(
+    kmip_batch *batch_pointer,
+    size_t receipt,
+    const kmip_item *const *message_extensions,
     size_t count,
     kmip_error **error);
 

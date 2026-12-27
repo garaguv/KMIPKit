@@ -231,7 +231,8 @@ ResponseInfo get_response_info(
     kmip_bytes raw_json,
     kmip_bytes raw_xml,
     kmip_item_list extensions,
-    kmip_item_list unread_attributes);
+    kmip_item_list unread_attributes,
+    kmip_item_list message_extensions);
 
 template <auto Free>
 struct Freer {

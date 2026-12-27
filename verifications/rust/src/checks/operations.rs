@@ -5,7 +5,7 @@
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{
     AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicParameters, Link,
-    Name, RevocationReason, UsageLimits,
+    Name, RevocationReason, UsageLimits, VendorAttribute,
 };
 use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
@@ -17,12 +17,13 @@ use kmipkit::protocol::operations::{
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, BlockCipherMode, CertificateRequestType, CertificateType,
-    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, EXTENSION_TAGS, EndpointRole,
-    Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType, PaddingMethod,
-    PutFunction, QueryFunction, RevocationReasonCode, SplitKeyMethod, State, Tag, UsageLimitsUnit,
+    CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, EndpointRole, Enumeration,
+    HashingAlgorithm, InteropFunction, LinkType, ObjectType, PaddingMethod, PutFunction,
+    QueryFunction, RevocationReasonCode, SplitKeyMethod, State, Tag, UsageLimitsUnit,
     ValidityIndicator,
 };
-use kmipkit::ttlv::{TagId, Ttlv, Value};
+use kmipkit::ttlv::Value;
+use kmipkit::vendors::cosmian;
 use kmipkit::{Client, Error};
 use openssl::nid::Nid;
 use openssl::pkey::{HasPublic, PKeyRef};
@@ -1713,44 +1714,16 @@ fn subject_attributes(common_name: &str) -> Vec<Attribute> {
     ]
 }
 
-/// The same subject inside the structure Cosmian KMS reads: *Certificate
-/// Attributes*, with the first extension tag after the reserved one.
+/// The same subject inside the structure Cosmian KMS reads, *Certificate
+/// Attributes*.
 fn cosmian_subject(common_name: &str) -> Attribute {
-    let text = |tag: Tag, value: &str| Ttlv::new(tag, Value::TextString(value.into()));
-    // Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-    // tag for the structure, the second of the extension range.
-    let tag = TagId::new(EXTENSION_TAGS.start() + 1).expect("an extension tag");
-    let mut fields = vec![
-        text(Tag::CertificateSubjectCn, common_name),
-        text(Tag::CertificateSubjectO, "KMIPKit interoperability"),
-        text(Tag::CertificateSubjectOu, ""),
-        text(Tag::CertificateSubjectEmail, ""),
-        text(Tag::CertificateSubjectC, "ES"),
-        text(Tag::CertificateSubjectSt, ""),
-        text(Tag::CertificateSubjectL, ""),
-        text(Tag::CertificateSubjectUid, ""),
-        text(Tag::CertificateSubjectSerialNumber, ""),
-        text(Tag::CertificateSubjectTitle, ""),
-        text(Tag::CertificateSubjectDc, ""),
-        text(Tag::CertificateSubjectDnQualifier, ""),
-    ];
-    for tag in [
-        Tag::CertificateIssuerCn,
-        Tag::CertificateIssuerO,
-        Tag::CertificateIssuerOu,
-        Tag::CertificateIssuerEmail,
-        Tag::CertificateIssuerC,
-        Tag::CertificateIssuerSt,
-        Tag::CertificateIssuerL,
-        Tag::CertificateIssuerUid,
-        Tag::CertificateIssuerSerialNumber,
-        Tag::CertificateIssuerTitle,
-        Tag::CertificateIssuerDc,
-        Tag::CertificateIssuerDnQualifier,
-    ] {
-        fields.push(text(tag, ""));
+    cosmian::CertificateAttributes {
+        subject_cn: common_name.into(),
+        subject_o: "KMIPKit interoperability".into(),
+        subject_c: "ES".into(),
+        ..Default::default()
     }
-    Attribute::Other(Ttlv::structure(tag, fields))
+    .into()
 }
 
 /// *Certify* a new RSA public key, self-signed. The subject is given as the
@@ -1794,6 +1767,28 @@ fn certified_with(
     let certificate = certifying(s, certified)?.unique_identifier;
     s.track(&certificate);
     Ok((certificate, private, public))
+}
+
+/// *Basic Constraints* in DER: critical, an authority, with a path length of 0.
+const BASIC_CONSTRAINTS: &[u8] = &[
+    0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF, 0x04, 0x08, 0x30, 0x06, 0x01, 0x01,
+    0xFF, 0x02, 0x01, 0x00,
+];
+
+/// The certificate that *Certify* of a new public key makes with one of
+/// Cosmian's vendor attributes.
+fn certified_by_vendor(
+    s: &mut Session,
+    name: cosmian::Attribute,
+    value: impl Into<Value>,
+) -> Checked<X509> {
+    let common_name = s.name();
+    let asked = vec![
+        cosmian_subject(&common_name),
+        VendorAttribute::new(name, value).into(),
+    ];
+    let (certificate, _private, _public) = certified_with(s, asked)?;
+    get_certificate(s, &certificate)
 }
 
 /// A certificate the server issued, for a check that needs one and does not
@@ -2005,6 +2000,34 @@ fn certificates(s: &mut Session) {
             expect_certificate_of(s, &certificate, &common_name, &public)?;
             expect_link(s, &certificate, LinkType::PublicKeyLink, &public)?;
             expect_link(s, &public, LinkType::CertificateLink, &certificate)
+        },
+    );
+    s.check(
+        Area::VendorCosmian,
+        "Vendor Attribute: requested_validity_days",
+        "7 days",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of the certificate, which must last 7 days",
+        |s| {
+            let certificate = certified_by_vendor(s, cosmian::Attribute::RequestedValidityDays, 7)?;
+            let lasts = local::ok(certificate.not_before().diff(certificate.not_after()))?;
+            ensure(lasts.days == 7, || {
+                format!("the certificate lasts {} days", lasts.days)
+            })
+        },
+    );
+    s.check(
+        Area::VendorCosmian,
+        "Vendor Attribute: x509-extension",
+        "Basic Constraints",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a Basic Constraints that is critical and has a path length of 0); Get of the certificate, which must have it",
+        |s| {
+            let asked = b"[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n";
+            let certificate =
+                certified_by_vendor(s, cosmian::Attribute::X509Extension, asked.to_vec())?;
+            let der = local::ok(certificate.to_der())?;
+            ensure(der.windows(BASIC_CONSTRAINTS.len()).any(|at| at == BASIC_CONSTRAINTS), || {
+                "the certificate does not have the Basic Constraints asked for".into()
+            })
         },
     );
     s.check(

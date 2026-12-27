@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -173,6 +175,114 @@ int main() {
                 KMIP_CHECK_EQ(values->missing, row[2] == "missing");
                 KMIP_CHECK_EQ(values->unexpected, row[2] == "unexpected");
             }
+        }},
+        {"common_vendor_attribute_by_its_name", [] {
+            const VendorAttributeName name{"example", "tier"};
+            std::map<std::string, std::string> written;
+            const auto bytes_of = [](const Item& item) { return hex(item.encode(Encoding::Ttlv)); };
+            const auto value_in = [](const std::string& type, const std::string& text) -> VendorAttributeValue {
+                if (type == "text") return unhex(text);
+                if (type == "integer") return std::stoi(text);
+                if (type == "boolean") return text == "true";
+                if (type == "date") return std::chrono::system_clock::from_time_t(std::stoll(text));
+                if (type == "bytes") return unhex_bytes(text);
+                return Item::long_integer(Tag::AttributeValue, std::stoll(text));
+            };
+            for (const auto& row : rows("vendor_attribute_by_its_name")) {
+                written[row[0]] = row[2];
+                if (row[0] == "reference") {
+                    continue;
+                }
+                const VendorAttributeValue value = value_in(row[0], row[1]);
+                Attributes list;
+                list.vendor_attribute({"other", "tier"}, "x").vendor_attribute(name, value);
+                KMIP_CHECK_EQ(bytes_of(list.at(1)), row[2]);
+                KMIP_CHECK_EQ(bytes_of(Structures::vendor_attribute(name, value)), row[2]);
+                const Item* read = std::as_const(list).vendor_attribute(name);
+                KMIP_CHECK(read != nullptr && row[2].ends_with(bytes_of(*read)));
+                KMIP_CHECK(std::as_const(list).vendor_attribute({"example", "other"}) == nullptr);
+            }
+            Connected on;
+            fails([&] {
+                (void)on.client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256)
+                    .vendor_attribute(name, 365).send();
+            });
+            fails([&] { (void)on.client.get_attributes("key").attribute({"example", "tier"}).send(); });
+            fails([&] { (void)on.client.delete_attribute("key", name).send(); });
+            KMIP_CHECK_EQ(on.sent->size(), std::size_t{3});
+            KMIP_CHECK(bytes_of(on.sent->at(0)).find(written["integer"]) != std::string::npos);
+            KMIP_CHECK(bytes_of(on.sent->at(1)).find(written["reference"]) != std::string::npos);
+            KMIP_CHECK(bytes_of(on.sent->at(2)).find(written["reference"]) != std::string::npos);
+            fails([&] { (void)Structures::vendor_attribute(name, Item::integer(Tag::Comment, 1)); });
+        }},
+        {"common_message_extensions", [] {
+            std::map<std::string, std::string> written;
+            for (const auto& row : rows("message_extensions")) {
+                written[row[0]] = row[1];
+            }
+            const std::vector<types::MessageExtension> both{
+                {.vendor_identification = "example",
+                    .criticality_indicator = false,
+                    .vendor_extension = {Item::text(static_cast<Tag>(0x540001), "gold")}},
+                {.vendor_identification = "acme",
+                    .criticality_indicator = true,
+                    .vendor_extension = {Item::integer(static_cast<Tag>(0x540002), 7)}}};
+            const auto bytes_of = [](const types::MessageExtension& extension) {
+                return hex(extension.to_item().encode(Encoding::Ttlv));
+            };
+            for (const std::string kind : {"read", "critical"}) {
+                std::vector<std::string> sent;
+                Connected on([&](std::span<const std::uint8_t> request) {
+                    sent.push_back(hex(request));
+                    return unhex_bytes(written[kind]);
+                });
+                CallOptions call{};
+                call.message_extensions = both;
+                const auto send = [&] { return on.client.send(destroy("key"), call); };
+                if (kind == "read") {
+                    const auto read = send().info.message_extensions;
+                    KMIP_CHECK_EQ(read.size(), std::size_t{1});
+                    KMIP_CHECK_EQ(bytes_of(read[0]), bytes_of(both[0]));
+                } else {
+                    (void)error_of<InvalidResponseError>([&] { (void)send(); }, ErrorKind::InvalidResponse);
+                }
+                Batch batch = on.client.batch();
+                (void)batch.add(destroy("key"));
+                const auto second = batch.add(destroy("key"));
+                batch.message_extensions(second, both);
+                try {
+                    (void)batch.send();
+                } catch (const Error&) {
+                    // The answer has one item: only what was sent matters.
+                }
+                KMIP_CHECK_EQ(sent.size(), std::size_t{2});
+                for (const std::string& message : sent) {
+                    KMIP_CHECK_EQ(message.find(written["request"]), message.size() - written["request"].size());
+                }
+            }
+        }},
+        {"common_vendor_of_the_program", [] {
+            const std::string path = "vendors/example.yaml";
+            const std::string acme = load_vendor(path);
+            KMIP_CHECK_EQ(acme, std::string("Acme KMS"));
+            KMIP_CHECK_EQ(vendor_products().back(), acme);
+            Naming names;
+            names.vendors = {acme};
+            names.vendor_names = true;
+            for (const auto& row : rows("vendor_of_the_program")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[0]));
+                const auto json = item.encode(Encoding::Json, &names);
+                KMIP_CHECK(std::string(json.begin(), json.end()).find(row[1]) != std::string::npos);
+                const Item back = Item::decode(Encoding::Json, json, &names);
+                KMIP_CHECK_EQ(hex(back.encode(Encoding::Ttlv)), row[0]);
+            }
+            std::ifstream file(path);
+            std::string text{std::istreambuf_iterator<char>(file), {}};
+            KMIP_CHECK_EQ(load_vendor_text(text), acme);
+            text.replace(text.find("Rack Position"), 13, "Rack Place");
+            const auto refused = error_of<InvalidArgumentError>(
+                [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
+            KMIP_CHECK(std::string(refused.what()).find("something else") != std::string::npos);
         }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;

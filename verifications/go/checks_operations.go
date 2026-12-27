@@ -23,12 +23,15 @@ static int ops_x509_verify(X509 *certificate, EVP_PKEY *key)
 import "C"
 
 import (
+	"bytes"
+	gox509 "crypto/x509"
 	"fmt"
 	"slices"
 	"strings"
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 // ---- What the checks of this file share ------------------------------------
@@ -1814,47 +1817,14 @@ func addSubjectAttributes(attributes *kmipkit.Attributes, commonName string) {
 	attributes.AddText(kmipkit.TagCertificateSubjectC, "ES")
 }
 
-// cosmianSubject is the same subject inside the structure Cosmian KMS
-// reads: Certificate Attributes, with the first extension tag after the
-// reserved one. nil if the library does not know the tag.
+// cosmianSubject is the same subject inside the structure Cosmian KMS reads,
+// Certificate Attributes.
 func cosmianSubject(commonName string) *kmipkit.Item {
-	// Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-	// tag for the structure, the second of the extension range.
-	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
-	if !ok {
-		return nil
-	}
-	subject := kmipkit.Structure(tag,
-		kmipkit.Text(kmipkit.TagCertificateSubjectCN, commonName),
-		kmipkit.Text(kmipkit.TagCertificateSubjectO, "KMIPKit interoperability"),
-		kmipkit.Text(kmipkit.TagCertificateSubjectOU, ""),
-		kmipkit.Text(kmipkit.TagCertificateSubjectEmail, ""),
-		kmipkit.Text(kmipkit.TagCertificateSubjectC, "ES"))
-	empty := []kmipkit.Tag{
-		kmipkit.TagCertificateSubjectST,
-		kmipkit.TagCertificateSubjectL,
-		kmipkit.TagCertificateSubjectUID,
-		kmipkit.TagCertificateSubjectSerialNumber,
-		kmipkit.TagCertificateSubjectTitle,
-		kmipkit.TagCertificateSubjectDC,
-		kmipkit.TagCertificateSubjectDNQualifier,
-		kmipkit.TagCertificateIssuerCN,
-		kmipkit.TagCertificateIssuerO,
-		kmipkit.TagCertificateIssuerOU,
-		kmipkit.TagCertificateIssuerEmail,
-		kmipkit.TagCertificateIssuerC,
-		kmipkit.TagCertificateIssuerST,
-		kmipkit.TagCertificateIssuerL,
-		kmipkit.TagCertificateIssuerUID,
-		kmipkit.TagCertificateIssuerSerialNumber,
-		kmipkit.TagCertificateIssuerTitle,
-		kmipkit.TagCertificateIssuerDC,
-		kmipkit.TagCertificateIssuerDNQualifier,
-	}
-	for _, each := range empty {
-		subject.Add(kmipkit.Text(each, ""))
-	}
-	return subject
+	return cosmian.CertificateAttributes{
+		SubjectCN: commonName,
+		SubjectO:  "KMIPKit interoperability",
+		SubjectC:  "ES",
+	}.Item()
 }
 
 // certifyingPair is an RSA-2048 pair that can sign certificates, both keys
@@ -1921,12 +1891,7 @@ func (s *session) selfSignedWith(commonName string, ofCosmian bool) (certificate
 	attributes := kmipkit.NewAttributes().
 		AddEnumeration(kmipkit.TagCertificateType, uint32(kmipkit.CertificateTypeX509))
 	if ofCosmian {
-		subject := cosmianSubject(commonName)
-		if subject == nil {
-			return "", privateID, publicID,
-				s.failWrong("the library has no tag for Cosmian's Certificate Attributes")
-		}
-		attributes.Add(subject)
+		attributes.Add(cosmianSubject(commonName))
 	} else {
 		addSubjectAttributes(attributes, commonName)
 	}
@@ -2036,6 +2001,51 @@ func certifyCosmianSubject(s *session) bool {
 	return s.expectCertificateOf(certificate, commonName, publicID) &&
 		s.expectLink(certificate, kmipkit.LinkTypePublicKeyLink, publicID) &&
 		s.expectLink(publicID, kmipkit.LinkTypeCertificateLink, certificate)
+}
+
+// certifiedByVendor is the certificate, in DER, that Certify of a new public
+// key makes with one of Cosmian's vendor attributes.
+func (s *session) certifiedByVendor(name kmipkit.VendorAttributeName, value any) ([]byte, bool) {
+	_, publicID, ok := s.certifyingPair()
+	if !ok {
+		return nil, false
+	}
+	certificate, ok := s.certify("Certify", publicID, 0, nil, kmipkit.NewAttributes().
+		AddEnumeration(kmipkit.TagCertificateType, uint32(kmipkit.CertificateTypeX509)).
+		Add(cosmianSubject(s.newName())).
+		AddVendorAttribute(name, value))
+	if !ok {
+		return nil, false
+	}
+	read, ok := s.getCertificate(certificate)
+	if !ok {
+		return nil, false
+	}
+	der, ok := localX509ToDER(read)
+	return der, s.localOK(ok)
+}
+
+func certifyForDays(s *session) bool {
+	der, ok := s.certifiedByVendor(cosmian.AttributeRequestedValidityDays, 7)
+	if !ok {
+		return false
+	}
+	certificate, err := gox509.ParseCertificate(der)
+	if err != nil {
+		return s.failWrong("the certificate cannot be read: %s", err)
+	}
+	days := int(certificate.NotAfter.Sub(certificate.NotBefore).Hours() / 24)
+	return s.ensure(days == 7, "the certificate lasts %d days", days)
+}
+
+func certifyWithExtension(s *session) bool {
+	der, ok := s.certifiedByVendor(cosmian.AttributeX509Extension,
+		[]byte("[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n"))
+	// Basic Constraints in DER: critical, an authority, with a path length of 0.
+	wanted := []byte{0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF,
+		0x04, 0x08, 0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x00}
+	return ok && s.ensure(bytes.Contains(der, wanted),
+		"the certificate does not have the Basic Constraints asked for")
 }
 
 func certifyRequest(s *session) bool {
@@ -2285,6 +2295,15 @@ func certificates(s *session) {
 			"Cosmian's extension tag); Get of the certificate and of the public key; compare "+
 			"the subject and the key",
 		certifyCosmianSubject)
+	s.check(areaVendorCosmian, "Vendor Attribute: requested_validity_days", "7 days",
+		"Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of the "+
+			"certificate, which must last 7 days",
+		certifyForDays)
+	s.check(areaVendorCosmian, "Vendor Attribute: x509-extension", "Basic Constraints",
+		"Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a Basic "+
+			"Constraints that is critical and has a path length of 0); Get of the certificate, which "+
+			"must have it",
+		certifyWithExtension)
 	s.check(areaOperation, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
 		"Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "+
 			"Request Value; Link to the issuer's private key); Get; the subject and the public key "+

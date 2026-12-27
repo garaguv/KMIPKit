@@ -38,22 +38,13 @@ center the key belongs. It has a vendor (your organization), a name and a
 value, and *Locate* can find keys by it.
 
 ```ts
-import { Attributes, Item, ResultReason, ServerError, Tag } from 'kmipkit';
+import { Attributes, Item, ResultReason, ServerError } from 'kmipkit';
 
-function costCenter(code: string): Item {
-  return Item.structure(
-    Tag.ATTRIBUTE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, 'example'),
-    Item.text(Tag.ATTRIBUTE_NAME, 'Cost Center'),
-    Item.text(Tag.ATTRIBUTE_VALUE, code),
-  );
-}
+const costCenter = Item.vendorAttribute(['example', 'Cost Center'], 'ES-204');
 
 try {
-  await client.addAttribute(key, costCenter('ES-204'));
-  const found = await client.locate({
-    attributes: new Attributes(costCenter('ES-204')),
-  });
+  await client.addAttribute(key, costCenter);
+  const found = await client.locate({ attributes: new Attributes(costCenter) });
   console.log((found.uniqueIdentifiers ?? []).length, 'keys of ES-204');
 } catch (error) {
   if (!(error instanceof ServerError)) throw error;

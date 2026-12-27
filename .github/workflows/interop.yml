@@ -148,7 +148,7 @@ jobs:
           dotnet build bindings/csharp-agility/examples
           make -C bindings/go-agility
           cmake -S bindings/cpp-agility -B bindings/cpp-agility/build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_AGILITY_CPP_BUILD_TESTS=OFF
-          cmake --build bindings/cpp-agility/build --parallel
+          cmake --build bindings/cpp-agility/build --parallel 4
           cd bindings/python-agility
           uv venv --python 3.10
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR

@@ -85,7 +85,7 @@ the layers below it.
 Every layer is complete: every client-to-server and server-to-client
 operation of KMIP 2.0, 2.1 and 3.0, over TLS and HTTPS, in TTLV, JSON and
 XML. Of these layers only `transport` touches the network or the file system,
-but for the profile files a program loads (`profiles::load_file`, with the
+but for the files a program loads (`profiles::load_file`, `vendors::load_file`, with the
 `profile-files` feature); everything below it is pure, which is what lets the asynchronous client share it
 ([decision 0007](decisions/0007-synchronous-first-io-free-core.md),
 [0015](decisions/0015-async-is-a-second-client.md)).

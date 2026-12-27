@@ -1,10 +1,20 @@
 # Vendor extensions
 
-KMIP lets a vendor add things of its own: tags in the range `540000`-`54FFFF`
-and enumeration values from `80000000`. This library treats them as it treats
-the standard, with one difference that everything else follows from: **two
-vendors may use the same number for different things**, so a vendor's items
-are never merged with the specification's or with another vendor's.
+KMIP lets a vendor add things of its own, each in a range of its own:
+
+| What | What KMIP leaves to vendors | How it is written here |
+|---|---|---|
+| A tag: a field of a payload or of the *Server Information*, or an attribute | `540000` to `54FFFF` | `tags` of the vendor's table: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list |
+| A value of an enumeration: an algorithm, an object type, a result reason, a type of credential | `80000000` to `8FFFFFFF` | `enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, wherever the standard value goes |
+| An operation, which is a value of *Operation* | The same | `enumerations`, under `Operation`; sent with `send_operation` and `add_operation` of a batch |
+| A bit of a mask | *Cryptographic Usage Mask* `XXX00000`; *Storage Status Mask* and *Protection Storage Mask* `XXXXXXX0`, and `XXXX0000` in 3.0; *Object Class Mask* `XXXX0000` | `masks`: `Acme.CryptographicUsageMask.TOKENIZE`. Only the bits that no version of KMIP uses: `FF000000` of the first, `FFFF0000` of the others |
+| A *Vendor Attribute*: an attribute with a name in place of a tag | Any name, beside the *Vendor Identification* | `attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS` ([below](#vendor-attributes-by-vendor-and-name)) |
+| A *Message Extension*: what goes beside the payload of a request or of its answer | Any fields, beside the *Vendor Identification* | `message_extensions` of a call, of a request of a batch and of a response, in the vendors page of each language |
+
+This library treats them as it treats the standard, with one difference that
+everything else follows from: **two vendors may use the same number for
+different things**, so a vendor's items are never merged with the
+specification's or with another vendor's.
 
 A program that uses only what KMIP defines needs nothing of this page: no
 setting, no import. The page is for a program that uses what one product
@@ -61,18 +71,51 @@ KMIP has two ways for a vendor's attribute. One has a tag of the vendor
 (`cosmian::Tag::CertificateAttributes`), and is named by that tag where an
 *Attribute Reference* goes, as a standard attribute is. The other is a
 *Vendor Attribute*: an *Attribute* structure that names itself by its
-*Vendor Identification* and *Attribute Name*. Its *Attribute Reference* is
-a structure with those two, which *Get Attributes* and *Delete Attribute*
-take as they take a tag.
+*Vendor Identification* and its *Attribute Name*, with a value of any type.
+Any program can make up one: many servers store what they do not know.
 
-Every language takes both forms
-([shortcuts](shortcuts.md#a-tag-or-an-attribute-reference)): the
-reference is an item in the bindings, a structure of `AttributeReference` with a text
-of `VendorIdentification` and one of `AttributeName`
+Every language does the same four things with one, of any vendor, by the
+pair of its vendor and its name:
+
+| | In Rust |
+|---|---|
+| Set it | `VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes |
+| Ask for it | `client.get_attributes(id).attribute(name)` |
+| Read its value | `VendorAttribute::find(&attributes, name)`: nothing if it is not there |
+| Delete it | `client.delete_attribute(id, name)` |
+
+The code is in the page of each language
 ([Rust](rust/vendors.md#vendor-attributes-by-vendor-and-name), [C](c/vendors.md#vendor-attributes-by-vendor-and-name), [Java](java/vendors.md#vendor-attributes-by-vendor-and-name), [C#](csharp/vendors.md#vendor-attributes-by-vendor-and-name), [C++](cpp/vendors.md#vendor-attributes-by-vendor-and-name),
 [Python](python/vendors.md#vendor-attributes-by-vendor-and-name),
 [Go](go/vendors.md#vendor-attributes-by-vendor-and-name),
-[Node.js](node/vendors.md#vendor-attributes-by-vendor-and-name)).
+[Node.js](node/vendors.md#vendor-attributes-by-vendor-and-name)). The
+names of a product are constants, each with its vendor
+(`cosmian::Attribute::RequestedValidityDays`). None is ever sent unless the
+program gives it.
+
+#### The vendor attributes of Cosmian KMS
+
+Their *Vendor Identification* is `cosmian`, the server's default. A server
+started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead,
+and the program then writes the pair itself. Read from the sources of the
+version in the table; the names are those of the constants, written as each
+language writes them.
+
+| Name | *Attribute Name* | Type | The client | Since | What it is |
+|---|---|---|---|---|---|
+| Tag | `tag` | Text String | sets it | 5.30.0 | A JSON array of texts; Get Attributes gives it only when it is asked for |
+| X509 Extension | `x509-extension` | Byte String | sets it | 5.30.0 | For Certify: a configuration file of OpenSSL with a section v3_ca |
+| Requested Validity Days | `requested_validity_days` | Integer | sets it | 5.30.0 | For Certify |
+| Wrapping Key ID | `wrapping_key_id` | Text String | sets it | 5.30.0 | The key that wraps the new object |
+| PGP User ID | `pgp-user-id` | Text String | sets it | 5.30.0 | For Create Key Pair; not in the FIPS builds of the server |
+| Covercrypt Access Structure | `cover_crypt_access_structure` | Byte String | sets it | 5.30.0 | For Create Key Pair: JSON; not in the FIPS builds of the server |
+| Covercrypt Access Policy | `cover_crypt_access_policy` | Byte String | sets it | 5.30.0 | For Create: the policy as UTF-8 text; not in the FIPS builds of the server |
+| Covercrypt Attributes | `cover_crypt_attributes` | Byte String | sets it | 5.30.0 | For Locate: a JSON array of texts; not in the FIPS builds of the server |
+| Covercrypt Rekey Action | `cover_crypt_rekey_action` | Byte String | sets it | 5.30.0 | For Re-key Key Pair: JSON; not in the FIPS builds of the server |
+| Crypto Officer Ceremony | `x-cosmian-crypto-officer-ceremony` | Text String | sets it | 5.30.0 | For Create Split Key: the text true; its vendor is always cosmian |
+| Split Key Source | `x-cosmian-split-key-source` | Text String | reads it | 5.30.0 | On each share; its vendor is always cosmian |
+| Share Wrapping Key | `x-cosmian-share-wrapping-key` | Text String | reads it | 5.30.0 | On each share; its vendor is always cosmian |
+| HSM Label | `hsm-label` | Text String | reads it | 5.31.0 (introduced) | On a key of an HSM |
 
 ### Vendor structures by name
 
@@ -87,11 +130,11 @@ empty ones too, and the type writes them all
 Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes`
 ([vendors](rust/vendors.md#cosmian-kms-the-subject-of-a-certificate)), C
 `kmip_item_cosmian_certificate_attributes` ([vendors](c/vendors.md#cosmian-kms-the-subject-of-a-certificate)),
-Java `io.github.kmipkit.vendors.CosmianCertificateAttributes`
-([vendors](java/vendors.md)), C# `KmipKit.Vendors.CosmianCertificateAttributes`
+Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes`
+([vendors](java/vendors.md)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes`
 ([vendors](csharp/vendors.md#cosmian-kms-certificate-attributes)), C++ `kmipkit::vendors::cosmian::CertificateAttributes`
 ([vendors](cpp/vendors.md)), Python `kmipkit.vendors.Cosmian.CertificateAttributes`
-([vendors](python/vendors.md)), Go `kmipkit.CosmianCertificateAttributes`
+([vendors](python/vendors.md)), Go `cosmian.CertificateAttributes`
 ([vendors](go/vendors.md)) and Node.js `Cosmian.certificateAttributes`
 ([vendors](node/vendors.md)).
 
@@ -153,10 +196,11 @@ vendors page says how.
 
 ## The tables
 
-For contributors who add or change a vendor. `vendors/<vendor>/` has three CSV files, described in
-[`vendors/README.md`](../vendors/README.md). `cargo xtask codegen` generates
-`crates/kmipkit/src/vendors/generated/<vendor>.rs` from them, and
-`cargo xtask codegen --check` (run by CI) fails if it is out of date. The
+For contributors who add or change a vendor. `vendors/<vendor>/vendor.yaml` has
+them, in the format of [`vendors/README.md`](../vendors/README.md).
+`cargo xtask generate` makes the constants of every language from it, and CI fails
+if one is out of date. In Rust they are
+`crates/kmipkit/src/vendors/generated/<vendor>.rs`. The
 generated module has:
 
 | Item | What it is |
@@ -164,16 +208,22 @@ generated module has:
 | `VENDOR` | The tables as data (`Vendor`). |
 | `version(major, minor, patch)` | The product at a version (`Product`). |
 | `Tag` | One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`. |
-| One enum per extended enumeration | `value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`. |
+| One enum per extended enumeration or mask | `value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`. |
+| `Attribute` | One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`. |
 | `Extensions` | The trait with one reading method per tag, named `<vendor>_<tag>`. |
 
 Generation fails, instead of guessing, if a row:
 
+- has a key the format does not have, or the same key twice;
+- has no `source`;
 - has no `since`, or one that is not `major.minor.patch`; has `until` before
   `since`; has a `since_is` that is not `introduced` or `verified`;
 - has a tag outside the extension range, or a value outside `80000000` to
   `8FFFFFFF`;
-- names something that is not an enumeration of KMIP, or one no tag holds;
+- has a bit of a mask that is not one single bit, or one that some version of
+  KMIP uses;
+- names something that is not an enumeration or a mask of KMIP, or one no tag
+  holds;
 - has a `wire_name` that KMIP uses for a tag or for a value of the same
   enumeration (one that differs only in underscores is the same for a
   reader), that is not a plain identifier, or that XML reads as something
@@ -183,27 +233,174 @@ Generation fails, instead of guessing, if a row:
 
 ### Adding a vendor
 
-1. Make sure the tables may be published (see `vendors/README.md`).
-2. Create `vendors/<vendor>/` with the three files. Fill `source` in every
-   row, and mark as `verified` what you did not find the first version of.
-3. Run `cargo xtask codegen` and `cargo test`.
-4. Add what was exchanged with a real server to
-   [interop.md](interop.md).
+For whoever makes a KMS, or knows one well. Nothing of KMIPKit has to be known
+first, and no code is written: a file is, and a command makes the constants of
+the eight languages from it. The example is a product that does not exist, Acme
+KMS.
+
+**0. See that it may be published.** What is in the file is public for ever,
+under the licence of this repository. The numbers and the names of your own
+product are yours to publish. Those of documentation under a non-disclosure
+agreement are not, unless its owner says so in writing. A table that may not, or
+that you do not want public, is used all the same, from the program:
+[Defining your own vendor](#defining-your-own-vendor).
+
+**1. Install** git, [Rust](https://rustup.rs) 1.94 or later, a C compiler and
+OpenSSL with its headers ([each system](platforms.md)). On Debian and Ubuntu:
+
+```bash
+sudo apt-get install git build-essential pkg-config libssl-dev
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+None of the other languages is needed: CI has them.
+
+**2. Take a copy.** Make a fork of <https://github.com/garaguv/KMIPKit> with
+GitHub's button *Fork*, and in it a branch, whose name starts with `feature/`:
+
+```bash
+git clone https://github.com/<your account>/KMIPKit
+cd KMIPKit
+git remote add upstream https://github.com/garaguv/KMIPKit
+git fetch upstream
+git switch -c feature/acme-kms upstream/main
+```
+
+**3. Write the file.** The directory has the short name of the product, in lower
+case, with digits and `_` if it needs them. It becomes the name in the code.
+[`vendors/example.yaml`](../vendors/example.yaml) is the whole file of Acme KMS,
+with one of each thing a vendor can add:
+
+```bash
+mkdir vendors/acme
+cp vendors/example.yaml vendors/acme/vendor.yaml
+```
+
+Change what it says for what your product has, and delete the tables it does not
+need. [`vendors/README.md`](../vendors/README.md) says what each key is. Four
+things are easy to get wrong:
+
+- `wire_name` is the name your server writes in JSON and XML, to the letter. If
+  it writes the number, or a name KMIP gives to something else, leave it out.
+- `since` with `verified` is the oldest version you looked at. Say `introduced`
+  only where you know that the version before did not have it.
+- `source` is where a reader can see it: a page of the manual and its date.
+- `client` of a vendor attribute is `sets` if a client may send it, and `reads`
+  if only the server writes it.
+
+**4. Generate.**
+
+```bash
+cargo xtask generate
+```
+
+It checks the file and writes the constants of every language. What is wrong is
+said with its line and its key, and nothing is guessed. What it writes for Acme
+KMS:
+
+| | A tag | An operation | A bit of a mask | A vendor attribute |
+|---|---|---|---|---|
+| Rust | `acme::Tag::RackPosition` | `acme::Operation::Tokenize` | `acme::CryptographicUsageMask::Tokenize` | `acme::Attribute::RackRoom` |
+| C | `KMIP_ACME_TAG_RACK_POSITION` | `KMIP_ACME_OPERATION_TOKENIZE` | `KMIP_ACME_CRYPTOGRAPHIC_USAGE_MASK_TOKENIZE` | `KMIP_ACME_ATTRIBUTE_RACK_ROOM` |
+| Java | `Acme.Tag.RACK_POSITION` | `Acme.Operation.TOKENIZE` | `Acme.CryptographicUsageMask.TOKENIZE` | `Acme.Attribute.RACK_ROOM` |
+| C# | `Acme.Tag.RackPosition` | `Acme.Operation.Tokenize` | `Acme.CryptographicUsageMask.Tokenize` | `Acme.Attribute.RackRoom` |
+| C++ | `acme::Tag::RackPosition` | `acme::Operation::Tokenize` | `acme::CryptographicUsageMask::Tokenize` | `acme::Attribute::RackRoom` |
+| Python | `Acme.Tag.RACK_POSITION` | `Acme.Operation.TOKENIZE` | `Acme.CryptographicUsageMask.TOKENIZE` | `Acme.Attribute.RACK_ROOM` |
+| Go | `acme.TagRackPosition` | `acme.OperationTokenize` | `acme.CryptographicUsageMaskTokenize` | `acme.AttributeRackRoom` |
+| Node.js | `Acme.Tag.RACK_POSITION` | `Acme.Operation.TOKENIZE` | `Acme.CryptographicUsageMask.TOKENIZE` | `Acme.Attribute.RACK_ROOM` |
+
+Each goes where the one of KMIP would go. An operation is sent by its number: in
+Rust, `acme::Operation::Tokenize.value()`; in C++,
+`to_raw(acme::Operation::Tokenize)`; in the others, the constant itself.
+
+**5. Test.** The first two need no server and no other language. The third is of
+your product: load the file in any program
+([Defining your own vendor](#defining-your-own-vendor)), or use the new
+constants, and see that your server takes and gives what the file says.
+
+```bash
+cargo test -p xtask vendor
+cargo test -p kmipkit --lib vendors
+```
+
+**6. Write it down.**
+
+- A row in [What is included](#what-is-included), on this page.
+- A line in the changelog of each language, under `[Unreleased]`, `### Added`:
+  `crates/kmipkit`, `crates/kmipkit-ffi` and `bindings/` `java`, `csharp`, `cpp`,
+  `python`, `go` and `node`, each `CHANGELOG.md`. The same line will do:
+  `- The tags, values and vendor attributes of Acme KMS.`
+- One in those of the two editor extensions, `ides/vscode` and `ides/jetbrains`,
+  whose help for a profile file knows the product now:
+  `- A profile file can name Acme KMS as its vendor.`
+
+**7. Commit and send.** With `-s`, which signs the commit off with your name and
+your address: [what that says](../CONTRIBUTING.md#signing-off-commits-dco).
+
+```bash
+git add vendors docs crates bindings ides
+git commit -s -m "Vendors: Acme KMS"
+cargo xtask check
+cargo xtask generate --check
+cargo xtask changelog --since upstream/main
+git push -u origin feature/acme-kms
+```
+
+`git push` prints the address where the pull request is opened, to `main`. CI
+then builds the eight languages on Linux, macOS and Windows, runs their tests,
+and checks that the generated files are those of your file, that every changed
+package has a line in its changelog, the name of the branch and the sign-off. If
+it is your first pull request here, it waits until the maintainer lets it run.
+
+**What we look at in the review:** that the tables may be published and say
+where they come from; that each `wire_name` is what the server writes, and each
+`since` what is known; and that names are clear to someone who does not know the
+product. We do not have your server, so say in the pull request what was tried
+against it, and with which version.
+
+**When it comes out:** in the next release of the eight packages. Until then,
+your users load the same file from their programs, and when the release comes
+they delete that line.
+
+A row is not taken away when a version of the product drops it: it gets an
+`until`. A structure that programs need often may also get a type of its own, by
+hand ([Vendor structures by name](#vendor-structures-by-name)): that is code, and
+another pull request.
 
 ### Defining your own vendor
 
-A Rust program can describe a vendor this library does not include, in its
-own code, with the same types the generated modules use
-([Rust vendors](rust/vendors.md#defining-your-own-vendor)).
+A program can use a product that KMIPKit does not have, or that may not be
+published, without waiting for anybody: it reads the same `vendor.yaml`, with the
+same checks, when it runs. The file goes with the program, or the program has its
+text inside.
+
+| | From a file | From its text |
+|---|---|---|
+| [Rust](rust/vendors.md#defining-your-own-vendor) (feature `profile-files`) | `vendors::load_file` | `vendors::load_str` |
+| [C](c/vendors.md#defining-your-own-vendor) | `kmip_vendor_load_file` | `kmip_vendor_load_text` |
+| [Java](java/vendors.md#defining-your-own-vendor) | `Kmip.loadVendor` | `Kmip.loadVendorText` |
+| [C#](csharp/vendors.md#defining-your-own-vendor) | `Kmip.LoadVendor` | `Kmip.LoadVendorText` |
+| [C++](cpp/vendors.md#defining-your-own-vendor) | `load_vendor` | `load_vendor_text` |
+| [Python](python/vendors.md#defining-your-own-vendor) | `load_vendor` | `load_vendor_text` |
+| [Go](go/vendors.md#defining-your-own-vendor) | `LoadVendor` | `ParseVendor` |
+| [Node.js](node/vendors.md#defining-your-own-vendor) | `loadVendor` | `loadVendorText` |
+
+It gives the name of the product, and from then on the library knows the product
+by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a
+message for a person, the check of the version. What the program does not get is
+constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or
+writes its own. A Rust program can also describe the product with the types of
+the library, in its own code.
 
 ## What is included
 
-| Vendor | Module | Tags | Enumeration values | Verified with |
-|---|---|---|---|---|
-| Cosmian KMS | `vendors::cosmian` | 1 | 26, in 7 enumerations | 5.30.0 (see [interop.md](interop.md)) |
+| Vendor | Module | Tags | Enumeration values | Vendor attributes | Verified with |
+|---|---|---|---|---|---|
+| Cosmian KMS | `vendors::cosmian` | 1 | 26, in 7 enumerations | 13 | 5.30.0 (see [interop.md](interop.md)) |
 
-Cosmian's rows are all `verified` in 5.30.0: they were read from its sources
-at that tag and no older version was checked.
+Cosmian's rows are `verified` in 5.30.0: they were read from its sources
+at that tag and no older version was checked. One vendor attribute, `hsm-label`,
+was `introduced` in 5.31.0.
 
 ## Limits
 
@@ -218,4 +415,12 @@ at that tag and no older version was checked.
   (1.4.0). It can be neither checked nor previewed without sending it.
 - The standard *Vendor Attribute* structure (`Attribute::Vendor`) and
   *Message Extension* are part of KMIP, not of this: they work without any
-  table.
+  table. The version of the product declared for a connection does not
+  refuse a vendor attribute that the version does not have.
+- `send_raw` and `send_operation` send the *Message Extensions* of their call, and
+  give the payload of the answer, without those of the answer. A critical one is
+  an error there too.
+- A `vendor.yaml` loaded by a program is known to the library that loaded it.
+  The library of [crypto-agility](agility.md) is another, with the tables built
+  into it only. The key `vendor` of a profile file takes only those too: the
+  program names a product it loaded in the vendors of the connection.

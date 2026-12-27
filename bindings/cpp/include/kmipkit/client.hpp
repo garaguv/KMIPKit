@@ -220,6 +220,10 @@ public:
         std::string_view id, Item attribute_reference);
     [[nodiscard]] OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> delete_attribute(
         Id id, Item attribute_reference);
+    [[nodiscard]] OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> delete_attribute(
+        std::string_view id, VendorAttributeName name);
+    [[nodiscard]] OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> delete_attribute(
+        Id id, VendorAttributeName name);
     [[nodiscard]] ReKeyCall<ReKeyResponse> re_key(std::string_view id);
     [[nodiscard]] ReKeyCall<ReKeyResponse> re_key(Id id);
     [[nodiscard]] OperationCall<ReKeyKeyPairRequest, ReKeyKeyPairResponse> re_key_key_pair(

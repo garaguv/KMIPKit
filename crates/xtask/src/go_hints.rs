@@ -338,15 +338,15 @@ impl C {
 /// The table, as Go source.
 pub(super) fn file(
     notice: &str,
-    header: &str,
-    operations_header: &str,
+    headers: &str,
     constants: &str,
     methods: &BTreeMap<String, String>,
     go_sources: &[String],
     shim: &str,
+    products: &[(String, Vec<String>)],
 ) -> String {
     let go = Go::read(go_sources, shim);
-    let c = C::read(&format!("{header}\n{operations_header}"), constants);
+    let c = C::read(headers, constants);
     let mut table: BTreeMap<String, String> = BTreeMap::new();
 
     // The per-operation functions of kmipkit_operations.h, by the Go names
@@ -374,6 +374,8 @@ pub(super) fn file(
         ("kmip_async_pool_get", "AsyncPool.Acquire"),
         ("kmip_async_client_pool", "AsyncClient"),
         ("kmip_async_client_free", "AsyncClient.Close"),
+        ("kmip_vendor_load_file", "LoadVendor"),
+        ("kmip_vendor_load_text", "ParseVendor"),
         ("kmip_vendor_tag_count", "VendorTags"),
         ("kmip_vendor_tag_at", "VendorTags"),
         ("kmip_vendor_value_count", "VendorValues"),
@@ -504,6 +506,52 @@ pub(super) fn file(
         let letters = constant["KMIP_".len()..].replace('_', "").to_lowercase();
         if let Some([name]) = by_letters.get(&letters).map(Vec::as_slice) {
             table.insert(constant.clone(), (*name).clone());
+        }
+    }
+
+    // The package of each product: its constants, the structures written by
+    // hand in it, and the `Item` that makes one
+    // (`kmip_item_cosmian_certificate_attributes`).
+    for (module, sources) in products {
+        let go = Go::read(sources, "");
+        let prefix = format!("KMIP_{}_", module.to_ascii_uppercase());
+        for constant in c.constants.iter().filter(|c| c.starts_with(&prefix)) {
+            let letters = constant[prefix.len()..].replace('_', "");
+            if let Some(name) = go
+                .constants
+                .iter()
+                .find(|name| name.eq_ignore_ascii_case(&letters))
+            {
+                table.insert(constant.clone(), format!("{module}.{name}"));
+            }
+        }
+        for (structure, fields) in &c.structures {
+            let Some(rest) = structure.strip_prefix(&format!("kmip_{module}_")) else {
+                continue;
+            };
+            let Some(go_type) = go
+                .structs
+                .iter()
+                .find(|name| name.eq_ignore_ascii_case(&camel(rest)))
+            else {
+                continue;
+            };
+            let whole = format!("{module}.{go_type}");
+            table.insert(structure.clone(), whole.clone());
+            table.insert(
+                format!("kmip_item_{module}_{rest}"),
+                format!("{whole}.Item"),
+            );
+            for field in fields {
+                if let Some(name) = go.field(go_type, &camel(field)) {
+                    table.insert(format!("{structure}.{field}"), format!("{whole}.{name}"));
+                    if field.contains('_') {
+                        table
+                            .entry(field.clone())
+                            .or_insert_with(|| format!("{whole}.{name}"));
+                    }
+                }
+            }
         }
     }
 

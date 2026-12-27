@@ -11,6 +11,7 @@
 
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/constants.hpp"
+#include "kmipkit/generated/message_extension.hpp"
 #include "kmipkit/item.hpp"
 #include "kmipkit/secret.hpp"
 
@@ -214,6 +215,10 @@ struct CallOptions {
     /// Other fields of the request header, before those of `ClientOptions::header_fields`, field
     /// by field. From 1.4.0 on; an older kmipkit_c refuses them.
     std::optional<HeaderFields> header_fields{};
+    /// The *Message Extensions* of the request: what a vendor lets a client say beside the
+    /// payload. A server that does not know a critical one refuses the request, and ignores one
+    /// that is not critical. From 1.5.0 on; an older kmipkit_c refuses them.
+    std::vector<types::MessageExtension> message_extensions{};
 
     CallOptions& with_settings(const Settings& s) noexcept {
         if (s.tag_names) tag_names = s.tag_names;
@@ -240,6 +245,9 @@ struct ResponseInfo {
     Secret raw_xml{};
     std::vector<Item> extensions{};
     std::vector<Item> unread_attributes{};
+    /// The *Message Extensions* of the answer that are not critical: what a vendor says beside
+    /// the payload. An answer with a critical one is an error.
+    std::vector<types::MessageExtension> message_extensions{};
 
     void wipe() noexcept;
 };

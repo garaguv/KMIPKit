@@ -12,6 +12,7 @@ use super::{Payload, Raw, RawMessages, Response};
 use crate::Version;
 use crate::protocol::fields::Result;
 use crate::protocol::layout::{ByteString, Required};
+use crate::protocol::message::MessageExtension;
 use crate::ttlv::Ttlv;
 
 payload! {
@@ -42,6 +43,10 @@ pub struct PollResponse {
     /// The attributes the server sent that could not be read, as they
     /// arrived, if the client was told to keep them instead of failing.
     pub unread_attributes: Vec<Ttlv>,
+    /// The *Message Extensions* of the answer that are not critical, what a
+    /// vendor says beside the payload. An answer with a critical one is an
+    /// error.
+    pub message_extensions: Vec<MessageExtension>,
 }
 
 impl fmt::Debug for PollResponse {
@@ -67,8 +72,8 @@ impl PollResponse {
 
     /// The answer as the response of the operation polled, with what the
     /// client would have put in it had the server answered at once: the fields
-    /// with a vendor's tag, the message as it arrived and the attributes that
-    /// were not read. `version` is that of the connection. From 1.5.0 on.
+    /// with a vendor's tag, the message as it arrived, the attributes that were
+    /// not read and the message extensions. `version` is that of the connection. From 1.5.0 on.
     ///
     /// ```no_run
     /// # fn f(client: &mut kmipkit::Client, value: Vec<u8>) -> Result<(), Box<dyn std::error::Error>> {
@@ -88,6 +93,7 @@ impl PollResponse {
             xml: self.raw_xml.clone(),
         });
         response.set_unread_attributes(self.unread_attributes.clone());
+        response.set_message_extensions(self.message_extensions.clone());
         Ok(response)
     }
 }
@@ -110,6 +116,10 @@ impl Response for PollResponse {
 
     fn set_unread_attributes(&mut self, attributes: Vec<Ttlv>) {
         self.unread_attributes = attributes;
+    }
+
+    fn set_message_extensions(&mut self, extensions: Vec<MessageExtension>) {
+        self.message_extensions = extensions;
     }
 }
 
@@ -135,6 +145,7 @@ impl Payload for PollResponse {
             raw_xml: Raw::default(),
             extensions,
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         })
     }
 }

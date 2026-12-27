@@ -197,8 +197,7 @@ Each still gives the library's version for information:
 [configuration](configuration.md#loading-the-library-bindings).
 
 To change the ABI: give `KMIP_ABI_VERSION` the next number in
-`crates/kmipkit-ffi/src/item.rs`, run `cargo xtask ffi` and the binding
-generators, and say so in the C changelog. Once per release is enough:
+`crates/kmipkit-ffi/src/item.rs`, run `cargo xtask generate`, and say so in the C changelog. Once per release is enough:
 several breaking commits between two releases share one new number.
 
 ### The ABI of the C library of crypto-agility

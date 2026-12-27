@@ -45,19 +45,16 @@ whose it is, a name and a value.
 static kmip_status note_ticket(kmip_client *client, const char *key, const char *ticket,
                                kmip_error **error)
 {
-    kmip_item *attribute = kmip_item_structure(KMIP_TAG_ATTRIBUTE);
-    bool built = kmip_item_add(
-        attribute, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, "example.com"));
-    built &= kmip_item_add(attribute, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, "ticket"));
     /* The value may have any type: a text, a number, a date... */
-    built &= kmip_item_add(attribute, kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE, ticket));
+    kmip_item *attribute = kmip_item_vendor_attribute(
+        "example.com", "ticket", kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE, ticket));
 
     kmip_add_attribute_request request = KMIP_ADD_ATTRIBUTE_REQUEST_INIT;
     request.unique_identifier.text = key;
     request.new_attribute = attribute;
     kmip_add_attribute_response added = KMIP_ADD_ATTRIBUTE_RESPONSE_INIT;
     kmip_status status = KMIP_STATUS_INVALID_ARGUMENT;
-    if (built) {
+    if (attribute != NULL) {
         status = kmip_add_attribute(client, &request, &added, error);
     }
     if (status == KMIP_STATUS_OK) {

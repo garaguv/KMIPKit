@@ -7,89 +7,170 @@ namespace KmipKit.Vendors;
 /// <summary>
 /// Vendor extensions of Cosmian KMS (vendors/cosmian): tags and enumeration values.
 /// </summary>
-public static class Cosmian
+public static partial class Cosmian
 {
-    /// <summary>The tag Certificate Attributes.</summary>
-    public const uint TagCertificateAttributes = 0x540001u;
-
-    /// <summary>GCM-SIV, a value of Block Cipher Mode.</summary>
-    public const uint BlockCipherModeGcmSiv = 0x80000002u;
-
-    /// <summary>Legacy NIST Key Wrap, a value of Block Cipher Mode.</summary>
-    public const uint BlockCipherModeLegacyNistKeyWrap = 0x8000000Du;
-
-    /// <summary>PKCS#7, a value of Certificate Type.</summary>
-    public const uint CertificateTypePkcs7 = 0x80000001u;
-
-    /// <summary>FPE-FF1, a value of Cryptographic Algorithm.</summary>
-    public const uint CryptographicAlgorithmFpeFf1 = 0x88800001u;
-
-    /// <summary>Configurable KEM, a value of Cryptographic Algorithm.</summary>
-    public const uint CryptographicAlgorithmConfigurableKem = 0x88800003u;
-
-    /// <summary>Covercrypt, a value of Cryptographic Algorithm.</summary>
-    public const uint CryptographicAlgorithmCovercrypt = 0x88800004u;
-
-    /// <summary>Covercrypt Bulk, a value of Cryptographic Algorithm.</summary>
-    public const uint CryptographicAlgorithmCovercryptBulk = 0x88800005u;
-
-    /// <summary>X25519 ML-KEM-768, a value of Cryptographic Algorithm.</summary>
-    public const uint CryptographicAlgorithmX25519MlKem768 = 0x88800006u;
-
-    /// <summary>X448 ML-KEM-1024, a value of Cryptographic Algorithm.</summary>
-    public const uint CryptographicAlgorithmX448MlKem1024 = 0x88800007u;
-
-    /// <summary>PKCS#12 Legacy, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypePkcs12Legacy = 0x88800001u;
-
-    /// <summary>PKCS#7, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypePkcs7 = 0x88800002u;
-
-    /// <summary>Configurable KEM Secret Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeConfigurableKemSecretKey = 0x88800003u;
-
-    /// <summary>Configurable KEM Public Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeConfigurableKemPublicKey = 0x88800004u;
-
-    /// <summary>Enclave EC Key Pair, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeEnclaveEcKeyPair = 0x88800005u;
-
-    /// <summary>Enclave EC Shared Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeEnclaveEcSharedKey = 0x88800006u;
-
-    /// <summary>OpenPGP Secret Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeOpenPGPSecretKey = 0x88800007u;
-
-    /// <summary>OpenPGP Public Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeOpenPGPPublicKey = 0x88800008u;
-
-    /// <summary>Covercrypt Secret Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeCovercryptSecretKey = 0x8880000Cu;
-
-    /// <summary>Covercrypt Public Key, a value of Key Format Type.</summary>
-    public const uint KeyFormatTypeCovercryptPublicKey = 0x8880000Du;
-
-    /// <summary>Unknown, a value of Opaque Data Type.</summary>
-    public const uint OpaqueDataTypeUnknown = 0x80000001u;
-
-    /// <summary>Vendor, a value of Opaque Data Type.</summary>
-    public const uint OpaqueDataTypeVendor = 0x80123456u;
-
-    /// <summary>Curve Ed25519, a value of Recommended Curve.</summary>
-    public const uint RecommendedCurveCurveEd25519 = 0x80000001u;
-
-    /// <summary>Curve Ed448, a value of Recommended Curve.</summary>
-    public const uint RecommendedCurveCurveEd448 = 0x80000002u;
-
-    /// <summary>Certificate Hold, a value of Revocation Reason Code.</summary>
-    public const uint RevocationReasonCodeCertificateHold = 0x80000001u;
-
-    /// <summary>Remove From CRL, a value of Revocation Reason Code.</summary>
-    public const uint RevocationReasonCodeRemoveFromCrl = 0x80000002u;
-
-    /// <summary>AA Compromise, a value of Revocation Reason Code.</summary>
-    public const uint RevocationReasonCodeAaCompromise = 0x80000003u;
-
     /// <summary>The product name as ClientOptions.Vendor takes it.</summary>
     public const string Product = "Cosmian KMS";
+
+    /// <summary>The names of the vendor attributes of Cosmian KMS, each with its vendor.</summary>
+    public static class Attribute
+    {
+        /// <summary>
+        /// The Vendor Identification of these attributes. For a server that was given another:
+        /// <c>("other", name.AttributeName)</c>.
+        /// </summary>
+        public const string VendorIdentification = "cosmian";
+
+        /// <summary><c>tag</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for.</summary>
+        public static readonly VendorAttributeName Tag = new(VendorIdentification, "tag");
+
+        /// <summary><c>x509-extension</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca.</summary>
+        public static readonly VendorAttributeName X509Extension = new(VendorIdentification, "x509-extension");
+
+        /// <summary><c>requested_validity_days</c>, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify.</summary>
+        public static readonly VendorAttributeName RequestedValidityDays = new(VendorIdentification, "requested_validity_days");
+
+        /// <summary><c>wrapping_key_id</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object.</summary>
+        public static readonly VendorAttributeName WrappingKeyId = new(VendorIdentification, "wrapping_key_id");
+
+        /// <summary><c>pgp-user-id</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName PgpUserId = new(VendorIdentification, "pgp-user-id");
+
+        /// <summary><c>cover_crypt_access_structure</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptAccessStructure = new(VendorIdentification, "cover_crypt_access_structure");
+
+        /// <summary><c>cover_crypt_access_policy</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptAccessPolicy = new(VendorIdentification, "cover_crypt_access_policy");
+
+        /// <summary><c>cover_crypt_attributes</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptAttributes = new(VendorIdentification, "cover_crypt_attributes");
+
+        /// <summary><c>cover_crypt_rekey_action</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptRekeyAction = new(VendorIdentification, "cover_crypt_rekey_action");
+
+        /// <summary><c>x-cosmian-crypto-officer-ceremony</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian.</summary>
+        public static readonly VendorAttributeName CryptoOfficerCeremony = new(VendorIdentification, "x-cosmian-crypto-officer-ceremony");
+
+        /// <summary><c>x-cosmian-split-key-source</c>, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.</summary>
+        public static readonly VendorAttributeName SplitKeySource = new(VendorIdentification, "x-cosmian-split-key-source");
+
+        /// <summary><c>x-cosmian-share-wrapping-key</c>, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.</summary>
+        public static readonly VendorAttributeName ShareWrappingKey = new(VendorIdentification, "x-cosmian-share-wrapping-key");
+
+        /// <summary><c>hsm-label</c>, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM.</summary>
+        public static readonly VendorAttributeName HsmLabel = new(VendorIdentification, "hsm-label");
+    }
+
+    /// <summary>The tags Cosmian KMS adds.</summary>
+    public static class Tag
+    {
+        /// <summary>The tag Certificate Attributes.</summary>
+        public const uint CertificateAttributes = 0x540001u;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Block Cipher Mode.</summary>
+    public static class BlockCipherMode
+    {
+        /// <summary>GCM-SIV, a value of Block Cipher Mode.</summary>
+        public const uint GcmSiv = 0x80000002u;
+
+        /// <summary>Legacy NIST Key Wrap, a value of Block Cipher Mode.</summary>
+        public const uint LegacyNistKeyWrap = 0x8000000Du;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Certificate Type.</summary>
+    public static class CertificateType
+    {
+        /// <summary>PKCS#7, a value of Certificate Type.</summary>
+        public const uint Pkcs7 = 0x80000001u;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Cryptographic Algorithm.</summary>
+    public static class CryptographicAlgorithm
+    {
+        /// <summary>FPE-FF1, a value of Cryptographic Algorithm.</summary>
+        public const uint FpeFf1 = 0x88800001u;
+
+        /// <summary>Configurable KEM, a value of Cryptographic Algorithm.</summary>
+        public const uint ConfigurableKem = 0x88800003u;
+
+        /// <summary>Covercrypt, a value of Cryptographic Algorithm.</summary>
+        public const uint Covercrypt = 0x88800004u;
+
+        /// <summary>Covercrypt Bulk, a value of Cryptographic Algorithm.</summary>
+        public const uint CovercryptBulk = 0x88800005u;
+
+        /// <summary>X25519 ML-KEM-768, a value of Cryptographic Algorithm.</summary>
+        public const uint X25519MlKem768 = 0x88800006u;
+
+        /// <summary>X448 ML-KEM-1024, a value of Cryptographic Algorithm.</summary>
+        public const uint X448MlKem1024 = 0x88800007u;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Key Format Type.</summary>
+    public static class KeyFormatType
+    {
+        /// <summary>PKCS#12 Legacy, a value of Key Format Type.</summary>
+        public const uint Pkcs12Legacy = 0x88800001u;
+
+        /// <summary>PKCS#7, a value of Key Format Type.</summary>
+        public const uint Pkcs7 = 0x88800002u;
+
+        /// <summary>Configurable KEM Secret Key, a value of Key Format Type.</summary>
+        public const uint ConfigurableKemSecretKey = 0x88800003u;
+
+        /// <summary>Configurable KEM Public Key, a value of Key Format Type.</summary>
+        public const uint ConfigurableKemPublicKey = 0x88800004u;
+
+        /// <summary>Enclave EC Key Pair, a value of Key Format Type.</summary>
+        public const uint EnclaveEcKeyPair = 0x88800005u;
+
+        /// <summary>Enclave EC Shared Key, a value of Key Format Type.</summary>
+        public const uint EnclaveEcSharedKey = 0x88800006u;
+
+        /// <summary>OpenPGP Secret Key, a value of Key Format Type.</summary>
+        public const uint OpenPGPSecretKey = 0x88800007u;
+
+        /// <summary>OpenPGP Public Key, a value of Key Format Type.</summary>
+        public const uint OpenPGPPublicKey = 0x88800008u;
+
+        /// <summary>Covercrypt Secret Key, a value of Key Format Type.</summary>
+        public const uint CovercryptSecretKey = 0x8880000Cu;
+
+        /// <summary>Covercrypt Public Key, a value of Key Format Type.</summary>
+        public const uint CovercryptPublicKey = 0x8880000Du;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Opaque Data Type.</summary>
+    public static class OpaqueDataType
+    {
+        /// <summary>Unknown, a value of Opaque Data Type.</summary>
+        public const uint Unknown = 0x80000001u;
+
+        /// <summary>Vendor, a value of Opaque Data Type.</summary>
+        public const uint Vendor = 0x80123456u;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Recommended Curve.</summary>
+    public static class RecommendedCurve
+    {
+        /// <summary>Curve Ed25519, a value of Recommended Curve.</summary>
+        public const uint CurveEd25519 = 0x80000001u;
+
+        /// <summary>Curve Ed448, a value of Recommended Curve.</summary>
+        public const uint CurveEd448 = 0x80000002u;
+    }
+
+    /// <summary>The values Cosmian KMS adds to Revocation Reason Code.</summary>
+    public static class RevocationReasonCode
+    {
+        /// <summary>Certificate Hold, a value of Revocation Reason Code.</summary>
+        public const uint CertificateHold = 0x80000001u;
+
+        /// <summary>Remove From CRL, a value of Revocation Reason Code.</summary>
+        public const uint RemoveFromCrl = 0x80000002u;
+
+        /// <summary>AA Compromise, a value of Revocation Reason Code.</summary>
+        public const uint AaCompromise = 0x80000003u;
+    }
 }

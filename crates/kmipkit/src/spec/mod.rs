@@ -33,6 +33,8 @@ mod generated {
     pub mod tags;
 }
 
+#[cfg(feature = "profile-files")]
+pub(crate) use generated::tag_values::EXTENSIBLE;
 pub(crate) use generated::tag_values::tag_values;
 
 pub use generated::enumerations::*;

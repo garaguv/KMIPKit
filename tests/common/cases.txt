@@ -103,6 +103,38 @@ data 420053010000001042005405000000040000000100000000 420055 missing
 data 420053010000001042005507000000016100000000000000 420054 missing
 data 420053010000003042005507000000016100000000000000420054050000000400000001000000004200fd07000000016200000000000000 4200fd unexpected
 
+case vendor_attribute_by_its_name
+row A vendor attribute, by its name
+server none
+do For each line, adds to a list of attributes one of the vendor `other` whose name is `tier` and whose value is the text `x`; and then, with the call that takes the name and the value, one of the vendor `example` whose name is `tier` and whose value is that of the line, given as the type of the language (that of `long`, as an item). Makes the same attribute as an item. Reads `example`, `tier` from the list, and `example`, `other`. Then sends, over a transport of the program, a Create with the attribute of the line `integer`, and a Get Attributes and a Delete Attribute of `example`, `tier`. Gives, as a value, an item whose tag is Comment.
+then The second attribute of the list, and the item, have the bytes of the line. The value that is read is the end of those bytes, and `example`, `other` is not there. The Create has the bytes of `integer`; the other two, those of `reference`. The last value is refused.
+data text 676f6c64 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b0700000004676f6c6400000000
+data integer 365 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b02000000040000016d00000000
+data boolean true 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b06000000080000000000000001
+data date 1767225600 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b0900000008000000006955b900
+data bytes 0102 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b08000000020102000000000000
+data long 1099511627776 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b03000000080000010000000000
+data reference - 42013b010000002042009d07000000076578616d706c650042000a07000000047469657200000000
+
+case message_extensions
+row A Message Extension of a request, and those of its answer
+server none
+do Over a transport of the program that answers with the bytes of the line, sends a Destroy of `key` in KMIP 2.1 with two Message Extensions: one of the vendor `example`, not critical, with the text `gold` of the tag 540001; and one of the vendor `acme`, critical, with the integer 7 of the tag 540002. Then a batch of two Destroys, where only the second has them.
+then Both messages that are sent end with the bytes of `request`, which are in them once. The answer `read` has one Message Extension, that of `example`; the answer `critical` is an error.
+data request 420051010000003842009d07000000076578616d706c65004200260600000008000000000000000042009c01000000105400010700000004676f6c6400000000420051010000003842009d070000000461636d65000000004200260600000008000000000000000142009c010000001054000202000000040000000700000000
+data read 42007b01000000d042007a0100000048420069010000002042006a0200000004000000020000000042006b020000000400000001000000004200920900000008000000006955b90042000d0200000004000000010000000042000f010000007842005c0500000004000000140000000042007f0500000004000000000000000042007c010000001042009407000000036b65790000000000420051010000003842009d07000000076578616d706c65004200260600000008000000000000000042009c01000000105400010700000004676f6c6400000000
+data critical 42007b01000000d042007a0100000048420069010000002042006a0200000004000000020000000042006b020000000400000001000000004200920900000008000000006955b90042000d0200000004000000010000000042000f010000007842005c0500000004000000140000000042007f0500000004000000000000000042007c010000001042009407000000036b65790000000000420051010000003842009d070000000461636d65000000004200260600000008000000000000000142009c010000001054000202000000040000000700000000
+
+case vendor_of_the_program
+row A vendor the library does not know, from its file
+server none
+do Loads vendors/example.yaml from its file. Writes the item of each line in JSON with the names of that product, and reads it back. Loads the text of the file, and then that text with another name for its tag.
+then Loading gives `Acme KMS`, each time that it is not refused, and it is among the products the library knows. The JSON has the word of the line, and gives the bytes of the line back. The last text is refused, with an error that says `something else`.
+data 54a00102000000040000000700000000 RackPosition
+data 42005705000000048000a00100000000 TokenVault
+data 42005c05000000048000a00100000000 Tokenize
+data 42002c02000000040100000400000000 Tokenize
+
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent
 server none
@@ -349,8 +381,8 @@ case envelope_time_under_a_millisecond
 row Envelope encryption: values
 server test
 except c,cpp 16
-do Seals 200 empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds.
-then It asks the server to encrypt less than 200 data keys: a short time is not none.
+do Seals empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds, until a data key is used twice, for 10 seconds at most.
+then A data key is used twice: a short time is not none.
 
 case envelope_time_that_is_negative
 row Envelope encryption: values

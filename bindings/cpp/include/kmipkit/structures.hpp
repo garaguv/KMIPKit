@@ -84,9 +84,11 @@ namespace Structures {
 
 [[nodiscard]] Item name(std::string_view value);
 [[nodiscard]] Item attribute_reference(Tag tag);
-/// Names a *Vendor Attribute* (`Attributes::custom`) by its *Vendor Identification* and name.
-[[nodiscard]] Item custom_attribute_reference(
-    std::string_view vendor, std::string_view name);
+/// The *Attribute Reference* of a vendor attribute.
+[[nodiscard]] Item attribute_reference(VendorAttributeName name);
+/// A vendor attribute, by its name and its value: the item that *Add Attribute*, *Set Attribute*
+/// and *Modify Attribute* take. `Structures::vendor_attribute({"example", "tier"}, "gold")`.
+[[nodiscard]] Item vendor_attribute(VendorAttributeName name, VendorAttributeValue value);
 [[nodiscard]] Item unique_identifier(
     std::string_view value, Version version = Version::V2_1);
 

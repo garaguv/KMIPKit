@@ -84,6 +84,7 @@ How `TimeSpan?` values are interpreted:
 | `Retry` / `WithRetry(Retry?)` | once, immediately, read-only operations | Retry policy when a connected client loses its connection. |
 | `ConnectRetry` / `WithConnectRetry(Retry?)` | `null` (single attempt) | Retry policy while establishing the initial connection ([connections.md](../connections.md#connecting-to-a-server-that-is-not-ready)). `Also` is ignored here. |
 | `HeaderFields` / `WithHeaderFields(HeaderFields?)` | `null`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `MessageExtensions` / `WithMessageExtension(MessageExtension)` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on. |
 
 `Retry` builders and methods:
 

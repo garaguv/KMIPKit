@@ -62,4 +62,36 @@ export const Cosmian = {
     REMOVE_FROM_CRL: 0x80000002,
     AA_COMPROMISE: 0x80000003,
   },
+  /** The names of the *Vendor Attributes* of Cosmian KMS, each with its vendor. */
+  Attribute: {
+    /** The *Vendor Identification* of these attributes. For a server that was given another:
+     * `['other', name[1]]`. */
+    VENDOR_IDENTIFICATION: 'cosmian',
+    /** `tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for. */
+    TAG: ['cosmian', 'tag'],
+    /** `x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca. */
+    X509_EXTENSION: ['cosmian', 'x509-extension'],
+    /** `requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify. */
+    REQUESTED_VALIDITY_DAYS: ['cosmian', 'requested_validity_days'],
+    /** `wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object. */
+    WRAPPING_KEY_ID: ['cosmian', 'wrapping_key_id'],
+    /** `pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server. */
+    PGP_USER_ID: ['cosmian', 'pgp-user-id'],
+    /** `cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server. */
+    COVERCRYPT_ACCESS_STRUCTURE: ['cosmian', 'cover_crypt_access_structure'],
+    /** `cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server. */
+    COVERCRYPT_ACCESS_POLICY: ['cosmian', 'cover_crypt_access_policy'],
+    /** `cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server. */
+    COVERCRYPT_ATTRIBUTES: ['cosmian', 'cover_crypt_attributes'],
+    /** `cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server. */
+    COVERCRYPT_REKEY_ACTION: ['cosmian', 'cover_crypt_rekey_action'],
+    /** `x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian. */
+    CRYPTO_OFFICER_CEREMONY: ['cosmian', 'x-cosmian-crypto-officer-ceremony'],
+    /** `x-cosmian-split-key-source`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+    SPLIT_KEY_SOURCE: ['cosmian', 'x-cosmian-split-key-source'],
+    /** `x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+    SHARE_WRAPPING_KEY: ['cosmian', 'x-cosmian-share-wrapping-key'],
+    /** `hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM. */
+    HSM_LABEL: ['cosmian', 'hsm-label'],
+  },
 } as const;

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace KmipKit;
@@ -225,6 +226,9 @@ internal static unsafe class NativeRead
 
     internal static Item? Item(nint ptr) =>
         ptr == 0 ? null : KmipKit.Item.FromNative(ptr);
+
+    internal static IReadOnlyList<Types.MessageExtension>? MessageExtensions(KmipItemList raw) =>
+        Items(raw)?.Select(Types.MessageExtension.Of).ToList();
 
     internal static IReadOnlyList<Item>? Items(KmipItemList raw)
     {

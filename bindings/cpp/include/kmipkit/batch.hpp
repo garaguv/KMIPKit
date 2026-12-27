@@ -170,8 +170,9 @@ public:
     Batch& asynchronous(spec::AsynchronousIndicator indicator);
 
     /// Sets per-batch call options (settings, timeout). `values_as_given`, from 1.5.0 on, is for
-    /// the requests added after; it was refused before. `extensions`, which are of one request
-    /// (`Batch::extensions`), throw `InvalidArgumentError`.
+    /// the requests added after; it was refused before. `extensions` and
+    /// `message_extensions`, which are of one request (`Batch::extensions`,
+    /// `Batch::message_extensions`), throw `InvalidArgumentError`.
     Batch& call_options(const CallOptions& call);
 
     /// Sets server-compatibility settings on this batch.
@@ -231,6 +232,17 @@ public:
         return set_extensions(own(receipt.index_, receipt.batch_), fields);
     }
 
+    /// Adds *Message Extensions* to the request `receipt` was given for: what
+    /// `CallOptions::message_extensions` is for a request sent alone, with the rules of
+    /// `extensions`. From 1.5.0 on.
+    ///
+    /// Throws `InvalidArgumentError` if `receipt` is not of a request of this batch.
+    template <typename Response>
+    Batch& message_extensions(
+        Receipt<Response> receipt, const std::vector<types::MessageExtension>& given) {
+        return set_message_extensions(own(receipt.index_, receipt.batch_), given);
+    }
+
     /// Sends the batch synchronously (for batches created from `Client::batch()`).
     [[nodiscard]] BatchResults send();
 
@@ -264,6 +276,8 @@ private:
     [[nodiscard]] std::size_t own(std::size_t index, std::uint64_t number) const;
     Batch& set_ephemeral(std::size_t receipt);
     Batch& set_extensions(std::size_t receipt, const std::vector<Item>& fields);
+    Batch& set_message_extensions(
+        std::size_t receipt, const std::vector<types::MessageExtension>& given);
     std::size_t add_c(std::uint32_t op, const void* c_request, Extractor extractor);
     template <typename Add>
     std::size_t add_with(Extractor extractor, Add add);

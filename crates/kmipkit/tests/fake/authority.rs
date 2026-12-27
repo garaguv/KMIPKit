@@ -281,6 +281,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }
@@ -334,6 +335,7 @@ impl FakeServer {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.encode(version).map_err(invalid)
     }

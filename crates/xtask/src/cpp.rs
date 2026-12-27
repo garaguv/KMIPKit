@@ -36,6 +36,7 @@ const ATTRIBUTES_CPP: &str = "bindings/cpp/src/generated/attributes.cpp";
 const CONSTANTS_CPP: &str = "bindings/cpp/src/generated/constants.cpp";
 const OPERATIONS_CPP: &str = "bindings/cpp/src/generated/operations.cpp";
 const TYPES_HPP: &str = "bindings/cpp/include/kmipkit/generated/types.hpp";
+const MESSAGE_EXTENSION_HPP: &str = "bindings/cpp/include/kmipkit/generated/message_extension.hpp";
 const TYPES_CPP: &str = "bindings/cpp/src/generated/types.cpp";
 const TYPES_FIELDS_HPP: &str = "bindings/cpp/tests/types_fields.hpp";
 const C_NAMES_CPP: &str = "bindings/cpp/src/generated/c_names.cpp";
@@ -84,6 +85,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (CONSTANTS_CPP, constants_cpp),
         (OPERATIONS_CPP, operations_cpp),
         (TYPES_HPP, types::header(&kmip_types, &names)?),
+        (MESSAGE_EXTENSION_HPP, types::alone(&kmip_types, &names)?),
         (TYPES_CPP, types::source(&kmip_types, &names)?),
         (TYPES_FIELDS_HPP, types::test_header(&kmip_types)),
         (C_NAMES_CPP, c_names_cpp),
@@ -587,7 +589,8 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
         "{NOTICE}\n\n\
          #pragma once\n\n\
          #include <cstdint>\n\
-         #include <string>\n\n\
+         #include <string>\n\
+         #include <string_view>\n\n\
          namespace kmipkit::spec {{\n\n"
     );
 
@@ -719,41 +722,78 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
         );
     }
 
-    out.push_str("\n} // namespace kmipkit::spec\n\nnamespace kmipkit {\n\nusing spec::Tag;\n\n} // namespace kmipkit\n");
+    out.push_str("\n} // namespace kmipkit::spec\n\nnamespace kmipkit {\n\nusing spec::Tag;\n\n\
+         /// The name of a vendor attribute: its *Vendor Identification* and its *Attribute Name*,\n\
+         /// `{\"example\", \"tier\"}`. The constants of a product are of this type\n\
+         /// (`vendors::cosmian::Attribute::Tag`). It views the texts it is made from.\n\
+         struct VendorAttributeName {\n    \
+         std::string_view vendor_identification;\n    std::string_view attribute_name;\n};\n\n\
+         } // namespace kmipkit\n");
 
     // Vendors
     for vendor in crate::vendors::constants(root, spec)? {
-        let crate::vendors::Constants {
-            module,
-            product,
-            tags,
-            values,
-        } = vendor;
+        let (module, product) = (&vendor.module, &vendor.product);
         let _ = writeln!(
             out,
-            "\n/// {product} vendor extension constants (`vendors/{module}`).\n\
-             namespace kmipkit::vendors::{module} {{\n"
+            "\n/// What {product} adds to KMIP (`vendors/{module}`).\n\
+             namespace kmipkit::vendors::{module} {{\n\n\
+             /// The name of the product, as `Vendor` takes it.\n\
+             inline constexpr const char* Product = {product:?};\n\n\
+             /// The tags {product} adds.\n\
+             namespace Tag {{"
         );
-        for (name, value) in tags {
-            let constant = format!("Tag{}", cpp_pascal(&name)?);
+        for (name, value) in &vendor.tags {
             let _ = writeln!(
                 out,
-                "/// Tag *{name}* of {product}.\n\
-                 inline constexpr spec::Tag {constant} = spec::tag_from_raw(0x{value:06X}u);"
+                "/// *{name}*.\n\
+                 inline constexpr spec::Tag {} = spec::tag_from_raw(0x{value:06X}u);",
+                cpp_pascal(name)?
             );
         }
-        for (enumeration, name, value) in values {
+        out.push_str("} // namespace Tag\n");
+        for (enumeration, values) in vendor.enumerations() {
             let enum_cpp = names
                 .by_spec_name
-                .get(&enumeration)
+                .get(enumeration)
                 .map(|e| format!("spec::{e}"))
                 .unwrap_or_else(|| "std::uint32_t".into());
-            let constant = format!("{}{}", cpp_pascal(&enumeration)?, cpp_pascal(&name)?);
+            let space = cpp_pascal(enumeration)?;
             let _ = writeln!(
                 out,
-                "/// *{name}*, a value of *{enumeration}* for {product}.\n\
-                 inline constexpr {enum_cpp} {constant} = static_cast<{enum_cpp}>(0x{value:08X}u);"
+                "\n/// The values {product} adds to *{enumeration}*.\nnamespace {space} {{"
             );
+            for (name, value) in values {
+                let _ = writeln!(
+                    out,
+                    "/// *{name}*.\n\
+                     inline constexpr {enum_cpp} {} = static_cast<{enum_cpp}>(0x{value:08X}u);",
+                    cpp_pascal(name)?
+                );
+            }
+            let _ = writeln!(out, "}} // namespace {space}");
+        }
+        if !vendor.attributes.is_empty() {
+            let _ = writeln!(
+                out,
+                "\n/// The names of the *Vendor Attributes* of {product}, each with its vendor.\n\
+                 namespace Attribute {{\n\
+                 /// The *Vendor Identification* of these attributes. For a server that was given\n\
+                 /// another: `{{\"other\", Attribute::{}.attribute_name}}`.\n\
+                 inline constexpr std::string_view VendorIdentification = {:?};",
+                cpp_pascal(&vendor.attributes[0].name)?,
+                vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let _ = writeln!(
+                    out,
+                    "/// {}\n\
+                     inline constexpr VendorAttributeName {}{{VendorIdentification, {:?}}};",
+                    one.doc,
+                    cpp_pascal(&one.name)?,
+                    one.attribute_name
+                );
+            }
+            out.push_str("} // namespace Attribute\n");
         }
         let _ = writeln!(out, "\n}} // namespace kmipkit::vendors::{module}");
     }
@@ -1106,7 +1146,8 @@ fn generate_operations_cpp(
         }
         out.push_str(
             "    out.info = detail::get_response_info(\n\
-             \x20       c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);\n\
+             \x20       c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,\n\
+             \x20       c.message_extensions);\n\
              \x20   return out;\n\
              }\n",
         );
@@ -1139,6 +1180,7 @@ fn generate_operations_cpp(
          \x20   given.fields = arena.items(polled.fields);\n\
          \x20   given.extensions = arena.items(polled.info.extensions);\n\
          \x20   given.unread_attributes = arena.items(polled.info.unread_attributes);\n\
+         \x20   given.message_extensions = arena.message_extensions(polled.info.message_extensions);\n\
          \x20   C response{};\n\
          \x20   response.size = sizeof(response);\n\
          \x20   const ResponseGuard guard(&response);\n\
@@ -1587,6 +1629,10 @@ fn generate_c_names_cpp(
         ("kmip_batch_set_asynchronous", "Batch::asynchronous"),
         ("kmip_batch_set_ephemeral", "Batch::ephemeral"),
         ("kmip_batch_set_extensions", "Batch::extensions"),
+        (
+            "kmip_batch_set_message_extensions",
+            "Batch::message_extensions",
+        ),
         ("kmip_listener_bind", "Listener::bind"),
         ("kmip_listener_accept", "Listener::accept"),
         ("kmip_listener_close", "Listener::close"),
@@ -1610,6 +1656,8 @@ fn generate_c_names_cpp(
         ("kmip_profile_identify", "Profile::identify"),
         ("kmip_profile_load_file", "Profile::from_file"),
         ("kmip_profile_load_text", "Profile::from_string"),
+        ("kmip_vendor_load_file", "load_vendor"),
+        ("kmip_vendor_load_text", "load_vendor_text"),
         ("kmip_profile_validate", "Profile::validate"),
         ("kmip_probe_run", "Probe::run"),
         ("kmip_probe_cleanup", "Probe::cleanup"),
@@ -1801,6 +1849,29 @@ fn generate_c_names_cpp(
                 spec_const_map.insert(
                     format!("KMIP_{mask_scream}_{bit_scream}"),
                     format!("spec::{mask_pascal}::{bit_pascal}"),
+                );
+            }
+        }
+        for vendor in crate::vendors::constants(root, spec)? {
+            let module = &vendor.module;
+            let tags = vendor.tags.iter().map(|(name, _)| ("Tag", name.as_str()));
+            let values = vendor
+                .values
+                .iter()
+                .map(|(e, name, _)| (e.as_str(), name.as_str()));
+            for (group, name) in tags.chain(values) {
+                spec_const_map.insert(
+                    format!(
+                        "KMIP_{}_{}_{}",
+                        c_upper(module),
+                        c_upper(group),
+                        c_upper(name)
+                    ),
+                    format!(
+                        "vendors::{module}::{}::{}",
+                        cpp_pascal(group)?,
+                        cpp_pascal(name)?
+                    ),
                 );
             }
         }

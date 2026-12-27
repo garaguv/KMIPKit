@@ -34,6 +34,7 @@ import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.spec.UniqueIdentifier;
+import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.verify.Area;
 import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
@@ -78,6 +79,41 @@ public final class Messages {
                 Session.ensure(answer.operations() != null && !answer.operations().isEmpty(),
                     "the answer has no operations");
             });
+        s.check(AREA, "Message Extension", "not critical",
+            "Query (Query Operations) with a Message Extension of an unknown vendor, which is "
+                + "not critical: the server may pass over it",
+            x -> messageExtension(x, false));
+        s.check(AREA, "Message Extension", "critical",
+            "Query (Query Operations) with a Message Extension of an unknown vendor, which is "
+                + "critical: the server must refuse the message",
+            x -> messageExtension(x, true));
+    }
+
+    /**
+     * A Message Extension of a vendor that no server knows. If it is critical
+     * the server has to reject the whole message; if it is not, KMIP says that
+     * it may go on as if it were not there, and does not oblige it (2.1, 9.13).
+     */
+    private static void messageExtension(Session s, boolean critical) throws Fail {
+        MessageExtension extension = new MessageExtension().vendorIdentification("kmipkit.interop")
+            .criticalityIndicator(critical)
+            .vendorExtension(List.of(Item.text(0x54F001, "kmipkit-interop")));
+        QueryRequest request = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS));
+        try {
+            s.client().send(request, new Call().messageExtension(extension));
+        } catch (KmipServerException e) {
+            s.note("the server refused the message: " + (e.resultReason() == 0
+                ? "no Result Reason" : Kit.enumName(Tag.RESULT_REASON, e.resultReason())));
+            return;
+        } catch (KmipException e) {
+            if (e.isConnectionFailure()) {
+                s.reconnect();
+            }
+            throw failAnswer("Query", new Answer(null, e));
+        }
+        Session.ensure(!critical,
+            "the server did what was asked, and did not refuse a critical extension that it does not know");
+        s.note("the server passed over the extension");
     }
 
     // ---- The answer to one request of a batch

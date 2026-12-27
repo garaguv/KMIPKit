@@ -127,6 +127,7 @@ an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
 |---|---|---|
 | `.name(text)` | `kmipkit.WithName(text)` | create, symmetric and AES key, key pair (both keys), register, locate, re-key, certify |
 | `.attribute(attribute)` | `kmipkit.WithAttribute(item)` | the same |
+| `.vendor_attribute(name, value)` | `kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `kmipkit.WithUsage(mask)` | create, symmetric and AES key, register |
 | `.usage(private, public)` | `kmipkit.WithKeyPairUsage(private, public)` | key pair |
 | `.private_key_attribute(a)` | `kmipkit.WithPrivateKeyAttribute(item)` | key pair |
@@ -221,10 +222,11 @@ Exactly what Rust's calls fill, listed in
 - `NewDeleteAttributeRequest(id, attribute)` and
   `WithAttributeReference(attribute)` take a `kmipkit.AttributeReference`,
   as Rust's take a `Tag` or an `AttributeReference`: a `Tag` (`TagState`,
-  or a tag of a vendor, `CosmianTagCertificateAttributes`), of which they
-  write the *Attribute Reference*, or an `*Item`, the *Attribute
-  Reference* itself, sent as it is: what names a vendor's attribute by its
-  vendor and name ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
+  or a tag of a vendor, `cosmian.TagCertificateAttributes`), of which they
+  write the *Attribute Reference*, a `VendorAttributeName`, a vendor
+  attribute by its vendor and name
+  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)), or an
+  `*Item`, the *Attribute Reference* itself, sent as it is.
   No other type is one, so a number written without a type does not
   compile there: `kmipkit.Tag(0x540001)`. A number that is not a tag is
   refused when the request is sent
@@ -236,13 +238,11 @@ Exactly what Rust's calls fill, listed in
   form: a *Locate* without options finds every object; a *Re-key* without
   them sends no attributes.
 
-A tag and an *Attribute Reference* item, in one request and the next:
+A tag and the name of a vendor attribute, in one request and the next:
 
 ```go
 func stateAndTier(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
-	tier := kmipkit.Structure(kmipkit.TagAttributeReference,
-		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-		kmipkit.Text(kmipkit.TagAttributeName, "tier"))
+	tier := kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
 	if _, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id,
 		kmipkit.WithAttributeReference(kmipkit.TagState), kmipkit.WithAttributeReference(tier))); err != nil {
 		return err

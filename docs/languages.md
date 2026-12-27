@@ -117,6 +117,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Client Correlation Value* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Fields of a vendor in any request, and those of a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A Message Extension of a request, and those of its answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -140,6 +141,7 @@ language have a type as objects.
 | A number KMIP does not define, sent and read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any attribute, of KMIP or of a vendor, by its tag | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A vendor attribute, by its name (its vendor and its name): set, asked for, read and deleted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A method of its own for each attribute | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any object or structure, as items [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -199,7 +201,8 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The settings of [server compatibility](configuration.md#server-compatibility), for a connection, a batch or one call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The tags and values of a vendor, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The tags, values, bits of masks and vendor attributes of a product, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A vendor the library does not know, from its file | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item as text for a person, with what is of a vendor by its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The list of them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Measuring what a server needs ([probe](probe.md)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -307,12 +310,14 @@ These hold these rows; what the others say, each language tests in its own way.
 - A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`.
 - A batch is sent once: `batch_is_sent_once`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
+- A Message Extension of a request, and those of its answer: `message_extensions`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.
 - The same with no limit given: `item_read_within_limits`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
 - A number KMIP does not define: `item_written_and_read`.
+- A vendor attribute, by its name: `vendor_attribute_by_its_name`.
 - Any object or structure, as items: `item_text_that_is_no_text`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`.
@@ -323,6 +328,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
+- A vendor the library does not know, from its file: `vendor_of_the_program`.
 - Measuring what a server needs: `probe_scenarios`.
 - The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.

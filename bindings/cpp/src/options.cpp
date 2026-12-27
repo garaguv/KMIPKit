@@ -56,6 +56,15 @@ const kmip_item* Arena::vendor_payload(const std::vector<Item>& payload) {
     return item(Item::structure(spec::Tag::RequestPayload, payload));
 }
 
+kmip_item_list Arena::message_extensions(const std::vector<types::MessageExtension>& given) {
+    std::vector<Item> list;
+    list.reserve(given.size());
+    for (const auto& extension : given) {
+        list.push_back(extension.to_item());
+    }
+    return items(list);
+}
+
 const kmip_call* Arena::call_options(const CallOptions& call) {
     auto* c = alloc<kmip_call>();
     c->size = sizeof(kmip_call);
@@ -98,6 +107,7 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
     }
     c->client_correlation_value = optional_text(call.client_correlation_value);
     c->header_fields = header_fields(call.header_fields);
+    c->message_extensions = message_extensions(call.message_extensions);
     return c;
 }
 

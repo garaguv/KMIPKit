@@ -78,7 +78,7 @@ public final class Catalogue {
             "nothing but KMIP", List.of("server-settings"),
             List.of(
                 new Part("operations", "Each operation of KMIP."),
-                new Part("messages", "Batches, the Asynchronous Indicator and the fields of a header."),
+                new Part("messages", "Batches, the Asynchronous Indicator, the fields of a header and Message Extensions."),
                 new Part("connection", "The versions of TLS, and IPv6."),
                 new Part("objects", "Each type of object, and each structure of the messages."),
                 new Part("formats", "The formats a key is registered in and read in."),
@@ -138,7 +138,7 @@ public final class Catalogue {
         new Suite("vendor", "What a product adds to KMIP: the one that --vendor names, and no other.",
             "to be that product", List.of(),
             List.of(
-                new Part("cosmian", "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures."),
+                new Part("cosmian", "Cosmian KMS: its algorithms, its attributes, its ways of wrapping a key and its own structures."),
                 new Part("cases", "Requests and right answers in files, without code. Only the program in Rust."))));
 
     /**
@@ -252,7 +252,8 @@ public final class Catalogue {
         "Asynchronous Indicator: Optional",
         "Asynchronous Indicator: Mandatory",
         "Maximum Response Size",
-        "Client Correlation Value");
+        "Client Correlation Value",
+        "Message Extension");
 
     private static final List<String> CONNECTION_ROWS = List.of(
         "TLS 1.2",
@@ -723,7 +724,10 @@ public final class Catalogue {
 
     private static final List<String> VENDOR_COSMIAN_ROWS = List.of(
         "Certify: the subject in its Certificate Attributes",
+        "Vendor Attribute: requested_validity_days",
+        "Vendor Attribute: x509-extension",
         "Import: a PKCS#12 with its password in the link",
+        "Vendor Attribute: tag",
         "Opaque Data Type: Vendor",
         "Recommended Curve: Curve Ed25519 and Curve Ed448",
         "AES-GCM-SIV",

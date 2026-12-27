@@ -225,6 +225,22 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
+     * Adds a vendor attribute, by its name and its value:
+     *
+     * <pre>{@code
+     * new Attributes().addVendorAttribute(VendorAttributeName.of("example", "tier"), "gold");
+     * new Attributes().addVendorAttribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365);
+     * }</pre>
+     *
+     * @param name the name
+     * @param value the value ({@link Item#vendorAttribute(VendorAttributeName, Object)} says what it can be)
+     * @return this list
+     */
+    public Attributes addVendorAttribute(VendorAttributeName name, Object value) {
+        return addItem(Item.vendorAttribute(name, value));
+    }
+
+    /**
      * Adds an attribute that is sent as it is: the library does not check it
      * against the specification, as it does every other. For what a server
      * accepts and KMIP does not say, and for testing servers; the standard
@@ -303,6 +319,28 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
         for (Item item : items()) {
             if (item.tag() == tag) {
                 return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The value of the first vendor attribute with this name, or null if it is
+     * not there: {@code attributes.vendorAttribute(name).textValue()}. Both
+     * parts of the name are compared exactly. Rust: {@code VendorAttribute::find}.
+     *
+     * @param name the name
+     * @return the value, or null
+     */
+    public Item vendorAttribute(VendorAttributeName name) {
+        for (Item item : all(Tag.ATTRIBUTE)) {
+            Item vendor = item.child(Tag.VENDOR_IDENTIFICATION);
+            Item attribute = item.child(Tag.ATTRIBUTE_NAME);
+            Item value = item.child(Tag.ATTRIBUTE_VALUE);
+            if (vendor != null && attribute != null && value != null
+                    && name.vendorIdentification().equals(vendor.textValue())
+                    && name.attributeName().equals(attribute.textValue())) {
+                return value;
             }
         }
         return null;

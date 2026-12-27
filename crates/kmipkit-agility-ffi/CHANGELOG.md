@@ -84,6 +84,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - `crl_pem`, in the options of a connection: the revocation lists in memory, as in
   `kmipkit_c`.
 
+### Changed
+
+- `options.vendors` with a product the library does not know is refused with the name as
+  the program wrote it, and not in lower case.
+
 ### Fixed
 
 - `kmip_agility_steps_next`, told that a request failed, ends with the error the

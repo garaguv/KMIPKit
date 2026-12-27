@@ -88,7 +88,7 @@ class AsyncChangesTest {
 
             // The names of a vendor are written once it is told.
             Call vendors = new Call().extensionNames(ExtensionNames.BY_NAME)
-                .extension(Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES));
+                .extension(Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES));
             assertFalse(written(pool, vendors).contains("CertificateAttributes"));
             pool.addVendor(Vendor.of(Cosmian.PRODUCT));
             assertTrue(written(pool, vendors).contains("CertificateAttributes"));

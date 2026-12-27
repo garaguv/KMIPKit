@@ -5,9 +5,11 @@
  * of, with its tags and the values it adds to the enumerations of the
  * standard, as {@code int} constants.
  *
- * <p>A tag is {@code TAG_...}; a value starts with the name of the enumeration
- * it extends ({@code CRYPTOGRAPHIC_ALGORITHM_...}). The constants go where the
- * standard ones do, in attributes, items and requests. Telling a client which
+ * <p>Inside it, {@code Tag} has its tags, and a class named as an enumeration
+ * of the standard ({@code CryptographicAlgorithm}) the values it adds to it;
+ * a structure the product reads in a form of its own is one more class. The
+ * constants go where the standard ones do, in attributes, items and requests.
+ * Telling a client which
  * product the server is ({@link io.github.kmipkit.ClientOptions#vendor}) lets
  * it check what the product's version has and read the product's names in
  * JSON and XML ({@link io.github.kmipkit.ClientOptions#extensionNames} writes
@@ -15,7 +17,5 @@
  * {@code vendors/} in the repository.
  *
  * <p>The products: {@link io.github.kmipkit.vendors.Cosmian}.
- *
- * <p>The structures a product reads in a form of its own, built from named fields (written by hand): {@link io.github.kmipkit.vendors.CosmianCertificateAttributes}.
  */
 package io.github.kmipkit.vendors;

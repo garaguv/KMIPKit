@@ -20,6 +20,7 @@ import {
   CertificateType,
   CertifyRequest,
   CheckRequest,
+  Cosmian,
   CreateRequest,
   CreateSplitKeyRequest,
   CredentialType,
@@ -95,7 +96,6 @@ import {
   ValidityIndicator,
   maskDescribe,
   tagName,
-  vendorTag,
   KmipError,
 } from 'kmipkit';
 import type { Client } from 'kmipkit';
@@ -113,7 +113,7 @@ const OP = Area.OPERATION;
 
 // ---- What the checks of this file share ------------------------------------
 /** The text of an identifier a server gave; null if it has none. */
-function text(identifier: string | Id | null): string | null {
+export function text(identifier: string | Id | null): string | null {
   if (identifier === null || typeof identifier === 'string') {
     return identifier;
   }
@@ -2485,46 +2485,12 @@ function addSubjectAttributes(attributes: Attributes, commonName: string): void 
  * Attributes, with the first extension tag after the reserved one. null if
  * the library does not know the tag.
  */
-function cosmianSubject(commonName: string): Item | null {
-  // Cosmian KMS 5.30.0, `crate/kmip/src/kmip21/kmipTypes.rs`: its own
-  // tag for the structure, the second of the extension range.
-  const tag = vendorTag('Cosmian KMS', 'CertificateAttributes');
-  if (tag === 0) {
-    return null;
-  }
-  const subject = Item.structure(
-    tag,
-    Item.text(Tag.CERTIFICATE_SUBJECT_CN, commonName),
-    Item.text(Tag.CERTIFICATE_SUBJECT_O, 'KMIPKit interoperability'),
-    Item.text(Tag.CERTIFICATE_SUBJECT_OU, ''),
-    Item.text(Tag.CERTIFICATE_SUBJECT_EMAIL, ''),
-    Item.text(Tag.CERTIFICATE_SUBJECT_C, 'ES'),
-  );
-  const empty = [
-    Tag.CERTIFICATE_SUBJECT_ST,
-    Tag.CERTIFICATE_SUBJECT_L,
-    Tag.CERTIFICATE_SUBJECT_UID,
-    Tag.CERTIFICATE_SUBJECT_SERIAL_NUMBER,
-    Tag.CERTIFICATE_SUBJECT_TITLE,
-    Tag.CERTIFICATE_SUBJECT_DC,
-    Tag.CERTIFICATE_SUBJECT_DN_QUALIFIER,
-    Tag.CERTIFICATE_ISSUER_CN,
-    Tag.CERTIFICATE_ISSUER_O,
-    Tag.CERTIFICATE_ISSUER_OU,
-    Tag.CERTIFICATE_ISSUER_EMAIL,
-    Tag.CERTIFICATE_ISSUER_C,
-    Tag.CERTIFICATE_ISSUER_ST,
-    Tag.CERTIFICATE_ISSUER_L,
-    Tag.CERTIFICATE_ISSUER_UID,
-    Tag.CERTIFICATE_ISSUER_SERIAL_NUMBER,
-    Tag.CERTIFICATE_ISSUER_TITLE,
-    Tag.CERTIFICATE_ISSUER_DC,
-    Tag.CERTIFICATE_ISSUER_DN_QUALIFIER,
-  ];
-  for (const one of empty) {
-    subject.add(Item.text(one, ''));
-  }
-  return subject;
+function cosmianSubject(commonName: string): Item {
+  return Cosmian.certificateAttributes({
+    subjectCn: commonName,
+    subjectO: 'KMIPKit interoperability',
+    subjectC: 'ES',
+  });
 }
 
 /** An RSA-2048 pair that can sign certificates, both keys Active. */
@@ -2614,12 +2580,7 @@ async function certifiedWith(
   const [privateId, publicId] = pair;
   const attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509);
   if (ofCosmian) {
-    const subject = cosmianSubject(commonName);
-    if (subject === null) {
-      s.failWrong("the library has no tag for Cosmian's Certificate Attributes");
-      return null;
-    }
-    attributes.addItem(subject);
+    attributes.addItem(cosmianSubject(commonName));
   } else {
     addSubjectAttributes(attributes, commonName);
   }
@@ -2783,6 +2744,44 @@ async function certifyCosmianSubject(s: Session): Promise<boolean> {
     (await expectCertificateOf(s, certificate, commonName, publicId)) &&
     (await expectLink(s, certificate, LinkType.PUBLIC_KEY_LINK, publicId)) &&
     (await expectLink(s, publicId, LinkType.CERTIFICATE_LINK, certificate))
+  );
+}
+
+/** The certificate that Certify of a new public key makes with one of Cosmian's vendor attributes. */
+async function certifiedByVendor(
+  s: Session,
+  name: readonly [string, string],
+  value: number | Buffer,
+): Promise<X509Certificate | null> {
+  const pair = await certifyingPair(s);
+  if (pair === null) return null;
+  const attributes = new Attributes()
+    .addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
+    .addItem(cosmianSubject(s.newName()))
+    .addVendorAttribute(name, value);
+  const certificate = await certify(s, 'Certify', pair[1], 0, null, attributes);
+  return certificate === null ? null : await getCertificate(s, certificate);
+}
+
+async function certifyForDays(s: Session): Promise<boolean> {
+  const made = await certifiedByVendor(s, Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 7);
+  if (made === null) return false;
+  const lasts = Date.parse(made.validTo) - Date.parse(made.validFrom);
+  const days = Math.floor(lasts / 86_400_000);
+  return s.ensure(days === 7, `the certificate lasts ${days} days`);
+}
+
+async function certifyWithExtension(s: Session): Promise<boolean> {
+  const asked = Buffer.from('[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n');
+  // Basic Constraints in DER: critical, an authority, with a path length of 0.
+  const wanted = Buffer.from('30120603551D130101FF040830060101FF020100', 'hex');
+  const made = await certifiedByVendor(s, Cosmian.Attribute.X509_EXTENSION, asked);
+  return (
+    made !== null &&
+    s.ensure(
+      made.raw.includes(wanted),
+      'the certificate does not have the Basic Constraints asked for',
+    )
   );
 }
 
@@ -3066,6 +3065,23 @@ async function certificates(s: Session): Promise<void> {
       "with Cosmian's extension tag); Get of the certificate and of the public key; " +
       'compare the subject and the key',
     certifyCosmianSubject,
+  );
+  await s.check(
+    Area.VENDOR_COSMIAN,
+    'Vendor Attribute: requested_validity_days',
+    '7 days',
+    'Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of ' +
+      'the certificate, which must last 7 days',
+    certifyForDays,
+  );
+  await s.check(
+    Area.VENDOR_COSMIAN,
+    'Vendor Attribute: x509-extension',
+    'Basic Constraints',
+    'Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a ' +
+      'Basic Constraints that is critical and has a path length of 0); Get of the ' +
+      'certificate, which must have it',
+    certifyWithExtension,
   );
   await s.check(
     OP,

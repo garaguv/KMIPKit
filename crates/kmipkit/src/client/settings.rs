@@ -21,6 +21,7 @@
 
 use crate::client::HeaderFields;
 use crate::codec::Naming;
+use crate::protocol::message::MessageExtension;
 use crate::spec::AsynchronousIndicator;
 use crate::ttlv::Ttlv;
 use crate::vendors::Product;
@@ -581,6 +582,9 @@ pub struct CallOptions {
     /// Fields of a vendor sent after those of the request
     /// ([`Call::extension_field`](super::Call::extension_field)).
     pub extensions: Vec<Ttlv>,
+    /// The *Message Extensions* of the request
+    /// ([`Call::message_extension`](super::Call::message_extension)).
+    pub message_extensions: Vec<MessageExtension>,
     /// The settings of this call, before those of the connection.
     pub settings: Settings,
     /// How long the exchange of this call may take, instead of the
@@ -615,6 +619,12 @@ impl CallOptions {
     /// Adds a field to [`extensions`](CallOptions::extensions).
     pub fn extension_field(mut self, item: Ttlv) -> CallOptions {
         self.extensions.push(item);
+        self
+    }
+
+    /// Adds one to [`message_extensions`](CallOptions::message_extensions).
+    pub fn message_extension(mut self, extension: MessageExtension) -> CallOptions {
+        self.message_extensions.push(extension);
         self
     }
 

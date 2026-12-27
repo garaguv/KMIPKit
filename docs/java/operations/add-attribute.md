@@ -37,10 +37,7 @@ whose it is, a name and a value. `x` is the one KMIP leaves for attributes
 of the client.
 
 ```java
-Item costCenter = Item.structure(Tag.ATTRIBUTE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "x"),
-    Item.text(Tag.ATTRIBUTE_NAME, "cost-center"),
-    Item.text(Tag.ATTRIBUTE_VALUE, "4711"));
+Item costCenter = Item.vendorAttribute(VendorAttributeName.of("example", "cost-center"), "4711");
 client.addAttribute(key, costCenter).send();
 
 // It serves to find objects too.

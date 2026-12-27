@@ -31,7 +31,7 @@ The task you have probably come for has its own page:
 |---|---|
 | Add or change a KMIP operation | [`docs/adding-an-operation.md`](docs/adding-an-operation.md) |
 | Add a tag, an enumeration value or a correction to the tables | [`docs/codegen.md`](docs/codegen.md) |
-| Add what a vendor's product adds to KMIP | [`docs/vendors.md`](docs/vendors.md) |
+| Add what your KMS, or another, adds to KMIP | [`docs/vendors.md`](docs/vendors.md#adding-a-vendor), from an empty machine to the pull request |
 | Record what a server does differently | [`docs/interop.md`](docs/interop.md) |
 | Contribute the profile of a server | [below](#contributing-a-server-profile), and [`docs/profiles.md`](docs/profiles.md#adding-a-profile) |
 | Add a check to the verification of a server | [`verifications/README.md`](verifications/README.md#adding-a-check) |
@@ -86,7 +86,8 @@ be accepted.
   its number. `cargo xtask check` enforces this for tags; reviewers
   enforce it for everything else.
 - **No generated code edited by hand.** Change the extracted tables in
-  `spec/` or the generator in `crates/xtask`, then regenerate.
+  `spec/` or the generator in `crates/xtask`, then run `cargo xtask generate`,
+  which writes all the generated code there is, in order.
 - **No `unsafe`** in the library (`unsafe_code` is denied), but in
   `crates/kmipkit/src/module.rs`, the few calls to OpenSSL that the crate `openssl` does not
   have ([why](docs/evaluating/security.md#unsafe-and-the-boundary-with-other-languages));
@@ -119,13 +120,12 @@ be accepted.
 - **What Rust can do, C can do.** The C ABI is the whole library
   ([docs/c-abi.md](docs/c-abi.md)). Something new in the public API is
   reachable from C in the same change: an operation, by running
-  `cargo xtask ffi`; a setting, a field in `kmip_options`; anything else,
+  `cargo xtask generate`; a setting, a field in `kmip_options`; anything else,
   a function in `crates/kmipkit-ffi` with its test in `tests/c/abi.c`. The
   headers are generated: never edited
   ([decision 0019](docs/decisions/0019-the-c-abi.md)).
-- **What C can do, the bindings can do.** After `cargo xtask ffi`, run
-  `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`: an operation
-  or a constant reaches the six without writing a line. A new function of the
+- **What C can do, the bindings can do.** `cargo xtask generate` takes an
+  operation or a constant to the six without writing a line. A new function of the
   ABI gets its wrapper in each runtime, with its test
   ([decision 0020](docs/decisions/0020-the-bindings.md)).
 - **Every language has everything.** [What each language
@@ -179,7 +179,7 @@ The whole way, from preparing the server to reading the results, is in
    one (an existing one, or one you add), beside the requests of the
    report. Check it on your own program first: every language loads the
    same file at run time.
-3. Run `cargo xtask codegen`: it checks the file with the library's loader
+3. Run `cargo xtask generate`: it checks the file with the library's loader
    and writes the profile into `crates/kmipkit/src/profiles/generated.rs`
    and the schema. Commit both.
 4. Add the product to the table of [profiles](docs/profiles.md#profiles)
@@ -223,26 +223,15 @@ cargo test -p kmipkit-agility --features tokio --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --features kmipkit/tokio --locked
 cargo xtask check
 cargo xtask changelog --since origin/main
-cargo xtask codegen --check
-cargo xtask ffi --check
+cargo xtask generate --check
 cargo xtask doc-examples --check
 cargo xtask operation-pages --check
 cargo xtask server-pages --check
 cargo xtask measured --check
 ```
 
-If the change reaches the C ABI, also the generated part of each binding,
-and the tests of the bindings it touches
-([`docs/testing.md`](docs/testing.md#the-bindings)):
-
-```bash
-cargo xtask java --check
-cargo xtask csharp --check
-cargo xtask cpp --check
-cargo xtask python --check
-cargo xtask go --check
-cargo xtask node --check
-```
+If the change reaches the C ABI, also the tests of the bindings it touches
+([`docs/testing.md`](docs/testing.md#the-bindings)).
 
 If the change touches a Markdown file, or moves or deletes a file one
 links to, also the website and its links (with
@@ -290,7 +279,7 @@ GitHub release, then publishes to the registries
    `pyproject.toml`, to the new version.
 3. For the C library, if its binary interface broke since its last
    release, give `KMIP_ABI_VERSION` (in `crates/kmipkit-ffi/src/item.rs`)
-   the next number and run `cargo xtask ffi`, `java`, `csharp`, `cpp`, `python`, `go` and `node`.
+   the next number and run `cargo xtask generate`.
    For that of crypto-agility, `KMIP_AGILITY_ABI_VERSION`
    ([where](docs/releases.md#the-abi-of-the-c-library-of-crypto-agility)).
    A fix of the core that Python users need is also a PATCH of the Python

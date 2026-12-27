@@ -34,7 +34,7 @@ import type { Answer, Call, DataSource, Identifier, Sent } from './core.ts';
 import { responseFromPoll } from './convert.ts';
 import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
-import type { Item } from './item.ts';
+import type { Item, VendorAttributeName } from './item.ts';
 import * as shortcuts from './shortcuts.ts';
 
 /** The fields of a request of *Activate*. */
@@ -4265,10 +4265,11 @@ export type DeleteAttributeOptions = Omit<DeleteAttributeFields, 'uniqueIdentifi
  *
  * Rust: `client.delete_attribute(id, tag)`.
  * `attributeReference` is an *Attribute Reference*, or the tag of an
- * attribute, standard (`Tag.STATE`) or a vendor's.
+ * attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+ * attribute, a pair of its vendor and its name.
  */
 export function deleteAttributeRequest(
-  uniqueIdentifier: Identifier, attributeReference: Item | number | null, options: DeleteAttributeOptions = {},
+  uniqueIdentifier: Identifier, attributeReference: Item | number | VendorAttributeName | null, options: DeleteAttributeOptions = {},
 ): DeleteAttributeRequest {
   return new DeleteAttributeRequest({
     ...options,
@@ -4330,14 +4331,15 @@ export function getRequest(
 }
 
 /** What `getAttributes` takes besides what goes before it. */
-export type GetAttributesOptions = Omit<GetAttributesFields, 'uniqueIdentifier' | 'attributeReferences'> & { attributeReferences?: readonly (Item | number)[] | null | undefined; };
+export type GetAttributesOptions = Omit<GetAttributesFields, 'uniqueIdentifier' | 'attributeReferences'> & { attributeReferences?: readonly (Item | number | VendorAttributeName)[] | null | undefined; };
 
 /**
  * The request of *Get Attributes* that `getAttributes` sends, without sending it.
  *
  * Rust: `client.get_attributes(id)`.
  * Each of `attributeReferences` is an *Attribute Reference*, or the tag of
- * an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+ * an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+ * attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
  */
 export function getAttributesRequest(
   uniqueIdentifier: Identifier, options: GetAttributesOptions = {},
@@ -4751,10 +4753,11 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    *
    * Rust: `client.delete_attribute(id, tag)`.
    * `attributeReference` is an *Attribute Reference*, or the tag of an
-   * attribute, standard (`Tag.STATE`) or a vendor's.
+   * attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+   * attribute, a pair of its vendor and its name.
    */
   deleteAttribute(
-    uniqueIdentifier: Identifier, attributeReference: Item | number | null, options?: DeleteAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, attributeReference: Item | number | VendorAttributeName | null, options?: DeleteAttributeOptions & Sent<M>,
   ): Answer<M, DeleteAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(deleteAttributeRequest(uniqueIdentifier, attributeReference, fields), call);
@@ -4831,7 +4834,8 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    *
    * Rust: `client.get_attributes(id)`.
    * Each of `attributeReferences` is an *Attribute Reference*, or the tag of
-   * an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+   * an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+   * attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
    */
   getAttributes(
     uniqueIdentifier: Identifier, options?: GetAttributesOptions & Sent<M>,

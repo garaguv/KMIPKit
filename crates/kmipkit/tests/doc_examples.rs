@@ -2242,27 +2242,13 @@ mod docs_rust_operations_add_attribute_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-        use kmipkit::protocol::operations::AttributeReference;
-        use kmipkit::ttlv::Value;
+        use kmipkit::protocol::attributes::VendorAttribute;
 
-        let cost_center = VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "Cost Center".into(),
-            attribute_value: Some(Value::TextString("4711".into())),
-        };
-        client.add_attribute(&key, Attribute::Vendor(cost_center)).send()?;
+        let cost_center = ("example", "Cost Center");
+        client.add_attribute(&key, VendorAttribute::new(cost_center, "4711")).send()?;
 
-        let reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "Cost Center".into(),
-        };
-        let answer = client.get_attributes(&key).attribute(reference).send()?;
-        for attribute in &answer.attributes {
-            if let Attribute::Vendor(vendor) = attribute {
-                println!("{}: {:?}", vendor.attribute_name, vendor.attribute_value);
-            }
-        }
+        let answer = client.get_attributes(&key).attribute(cost_center).send()?;
+        println!("{:?}", VendorAttribute::find(&answer.attributes, cost_center));
         Ok(())
     }
 }
@@ -3715,8 +3701,7 @@ mod docs_rust_operations_get_attributes_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::protocol::attributes::Attribute;
-        use kmipkit::protocol::operations::AttributeReference;
+        use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
 
         let all = client.get_attributes(&key).send()?.attributes;
         for attribute in &all {
@@ -3731,14 +3716,9 @@ mod docs_rust_operations_get_attributes_2 {
             }
         }
 
-        let cost_center = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "Cost Center".into(),
-        };
+        let cost_center = ("example", "Cost Center");
         let answer = client.get_attributes(&key).attribute(cost_center).send()?;
-        if let Some(Attribute::Vendor(vendor)) = answer.attributes.first() {
-            println!("cost center: {:?}", vendor.attribute_value);
-        }
+        println!("cost center: {:?}", VendorAttribute::find(&answer.attributes, cost_center));
         Ok(())
     }
 }
@@ -7456,23 +7436,15 @@ mod docs_rust_vendors_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-        use kmipkit::protocol::operations::AttributeReference;
-        use kmipkit::ttlv::Value;
+        use kmipkit::protocol::attributes::VendorAttribute;
 
-        let tier = VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-            attribute_value: Some(Value::TextString("gold".into())),
-        };
-        client.add_attribute(&key, Attribute::Vendor(tier)).send()?;
+        let tier = ("example", "tier");
+        client.add_attribute(&key, VendorAttribute::new(tier, "gold")).send()?;
 
-        let reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-        };
-        let read = client.get_attributes(&key).attribute(reference.clone()).send()?;
-        client.delete_attribute(&key, reference).send()?;
+        let read = client.get_attributes(&key).attribute(tier).send()?;
+        println!("{:?}", VendorAttribute::find(&read.attributes, tier));
+
+        client.delete_attribute(&key, tier).send()?;
         Ok(())
     }
 }
@@ -7480,6 +7452,25 @@ mod docs_rust_vendors_2 {
 /// `docs/rust/vendors.md`, example 3.
 #[rustfmt::skip]
 mod docs_rust_vendors_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::attributes::WithAttributes;
+        use kmipkit::vendors::cosmian;
+
+        client
+            .certify(&public_key)
+            .vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)
+            .send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/vendors.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_vendors_4 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7501,9 +7492,9 @@ mod docs_rust_vendors_3 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 4.
+/// `docs/rust/vendors.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_vendors_4 {
+mod docs_rust_vendors_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7522,9 +7513,9 @@ mod docs_rust_vendors_4 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 5.
+/// `docs/rust/vendors.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_vendors_5 {
+mod docs_rust_vendors_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7537,9 +7528,9 @@ mod docs_rust_vendors_5 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 6.
+/// `docs/rust/vendors.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_vendors_6 {
+mod docs_rust_vendors_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7563,9 +7554,32 @@ mod docs_rust_vendors_6 {
     }
 }
 
-/// `docs/rust/vendors.md`, example 7.
+/// `docs/rust/vendors.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_vendors_7 {
+mod docs_rust_vendors_8 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let host: &str = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::spec::Tag;
+        use kmipkit::vendors::{self, Product, ProductVersion};
+
+        let acme = vendors::load_file("vendor.yaml")?; // or `load_str`, from its text
+        let client = Client::builder(host)
+            .vendor(Product::at(acme, ProductVersion::new(2, 1, 0)))
+            .connect()?;
+        let rack = acme.tag_named("RackPosition").map(|tag| tag.id());
+        let tokenize = acme.value_named(Tag::Operation, "Tokenize").map(|value| value.value);
+        Ok(())
+    }
+}
+
+/// `docs/rust/vendors.md`, example 9.
+#[rustfmt::skip]
+mod docs_rust_vendors_9 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7580,6 +7594,35 @@ mod docs_rust_vendors_7 {
         let answer = client.send_operation(0x8000_0001, vec![asked], &CallOptions::new())?;
         for field in answer.children() {
             println!("{}", field.tag);
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/vendors.md`, example 10.
+#[rustfmt::skip]
+mod docs_rust_vendors_10 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::protocol::message::MessageExtension;
+        use kmipkit::ttlv::{TagId, Ttlv, Value};
+
+        // 0x540001 stands for a tag the vendor documents.
+        let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
+        let answer = client
+            .get("an-id")
+            .message_extension(MessageExtension {
+                vendor_identification: "example".into(),
+                criticality_indicator: false,
+                vendor_extension: vec![field],
+            })
+            .send()?;
+        for extension in &answer.message_extensions {
+            println!("{}", extension.vendor_identification);
         }
         Ok(())
     }

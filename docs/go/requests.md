@@ -319,7 +319,7 @@ ones used most there is a shorter way, an `Item` that gives no error (it is
 (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`,
 `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`,
 `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and
-Cosmian KMS's `CosmianCertificateAttributes`
+Cosmian KMS's `cosmian.CertificateAttributes`
 ([vendors](vendors.md#sending)). `Item.AsProtocolVersion` reads a *Protocol
 Version*:
 

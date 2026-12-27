@@ -171,7 +171,7 @@ int main() {
             // The names of a vendor are written once it is told.
             CallOptions call{};
             call.extension_names = ExtensionNames::ByName;
-            call.extensions = {Item::structure(vendors::cosmian::TagCertificateAttributes)};
+            call.extensions = {Item::structure(vendors::cosmian::Tag::CertificateAttributes)};
             KMIP_CHECK(!has(written(pool, call), "CertificateAttributes"));
             pool.add_vendor(Vendor::of("cosmian"));
             KMIP_CHECK(has(written(pool, call), "CertificateAttributes"));

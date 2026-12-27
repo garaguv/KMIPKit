@@ -83,6 +83,8 @@ internal static class ShortcutStarts
         return reference;
     }
 
+    internal static Item AttributeReference(VendorAttributeName name) => name.ToItem(Tag.AttributeReference);
+
     internal static ActivateRequest Activate(Id id) =>
         new ActivateRequest().WithUniqueIdentifier(RequireId(id));
 
@@ -308,6 +310,15 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
         return Self();
     }
 
+    /// <summary>
+    /// Appends a vendor attribute, by its name and its value: <c>WithVendorAttribute(("example", "tier"), "gold")</c>.
+    /// </summary>
+    public TSelf WithVendorAttribute(VendorAttributeName name, VendorAttributeValue value)
+    {
+        EnsureAttributes().AddVendorAttribute(name, value);
+        return Self();
+    }
+
     /// <summary>Appends an Uninterpreted Text String Name attribute.</summary>
     public TSelf WithName(string name)
     {
@@ -444,6 +455,10 @@ public sealed class GetAttributesCall<TResult> : Shortcut<GetAttributesRequest, 
     /// <summary>Requests the attribute identified by an Attribute Reference <see cref="Item"/>.</summary>
     public GetAttributesCall<TResult> WithAttribute(Item attributeReference) =>
         AddRef(ShortcutStarts.AttributeReference(attributeReference));
+
+    /// <summary>Requests the vendor attribute with this name: <c>WithAttribute(("example", "tier"))</c>.</summary>
+    public GetAttributesCall<TResult> WithAttribute(VendorAttributeName name) =>
+        AddRef(ShortcutStarts.AttributeReference(name));
 
     private GetAttributesCall<TResult> AddRef(Item reference)
     {
@@ -787,6 +802,8 @@ public interface IShortcuts
     OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(Id id, uint attributeTag);
     OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(string id, Item attributeReference);
     OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(Id id, Item attributeReference);
+    OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(string id, VendorAttributeName name);
+    OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(Id id, VendorAttributeName name);
     ReKeyCall<ReKeyResponse> ReKey(string id);
     ReKeyCall<ReKeyResponse> ReKey(Id id);
     OperationCall<ReKeyKeyPairRequest, ReKeyKeyPairResponse> ReKeyKeyPair(string privateKeyId);
@@ -902,6 +919,8 @@ public interface IAsyncShortcuts
     OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(Id id, uint attributeTag);
     OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(string id, Item attributeReference);
     OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(Id id, Item attributeReference);
+    OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(string id, VendorAttributeName name);
+    OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(Id id, VendorAttributeName name);
     ReKeyCall<Task<ReKeyResponse>> ReKey(string id);
     ReKeyCall<Task<ReKeyResponse>> ReKey(Id id);
     OperationCall<ReKeyKeyPairRequest, Task<ReKeyKeyPairResponse>> ReKeyKeyPair(string privateKeyId);
@@ -1049,6 +1068,10 @@ public sealed partial class Client
     public OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(string id, uint attributeTag) => DeleteAttribute(Id.Of(id), attributeTag);
     public OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(Id id, uint attributeTag) =>
         new(ShortcutStarts.DeleteAttribute(id, attributeTag), SyncVia<DeleteAttributeRequest, DeleteAttributeResponse, OperationCall<DeleteAttributeRequest, DeleteAttributeResponse>>());
+
+    public OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(string id, VendorAttributeName name) => DeleteAttribute(Id.Of(id), name);
+    public OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(Id id, VendorAttributeName name) =>
+        DeleteAttribute(id, ShortcutStarts.AttributeReference(name));
 
     public OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(string id, Item attributeReference) => DeleteAttribute(Id.Of(id), attributeReference);
     public OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> DeleteAttribute(Id id, Item attributeReference) =>
@@ -1206,6 +1229,10 @@ public partial class AsyncPool
     public OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(string id, uint attributeTag) => DeleteAttribute(Id.Of(id), attributeTag);
     public OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(Id id, uint attributeTag) =>
         new(ShortcutStarts.DeleteAttribute(id, attributeTag), AsyncVia<DeleteAttributeRequest, DeleteAttributeResponse, OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>>>());
+
+    public OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(string id, VendorAttributeName name) => DeleteAttribute(Id.Of(id), name);
+    public OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(Id id, VendorAttributeName name) =>
+        DeleteAttribute(id, ShortcutStarts.AttributeReference(name));
 
     public OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(string id, Item attributeReference) => DeleteAttribute(Id.Of(id), attributeReference);
     public OperationCall<DeleteAttributeRequest, Task<DeleteAttributeResponse>> DeleteAttribute(Id id, Item attributeReference) =>

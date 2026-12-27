@@ -346,15 +346,6 @@ func ExampleSymmetricKey() {
 	//     CryptographicLength: 256
 }
 
-// Cosmian KMS reads the subject of Certify from a structure of its own,
-// with every field.
-func ExampleCosmianCertificateAttributes() {
-	subject := kmipkit.CosmianCertificateAttributes{SubjectCN: "backup-signer", SubjectC: "ES"}.Item()
-	fmt.Println(len(subject.Items), subject.Child(kmipkit.TagCertificateSubjectCN).Text)
-	// Output:
-	// 24 backup-signer
-}
-
 // A version prints as people write it.
 func ExampleVersion_String() {
 	fmt.Println(kmipkit.Version21, kmipkit.Version(0x0104))

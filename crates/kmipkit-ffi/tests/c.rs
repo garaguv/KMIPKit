@@ -1057,6 +1057,10 @@ fn the_common_tests_pass_from_c() {
                 "KMIP_TEST_JWT",
                 root().join("docs/jwt").display().to_string(),
             ),
+            (
+                "KMIP_TEST_VENDOR",
+                root().join("vendors/example.yaml").display().to_string(),
+            ),
         ],
     );
     assert_eq!(printed, "ok\n");
@@ -1247,7 +1251,13 @@ fn has_text(item: &kmipkit::ttlv::Ttlv, text: &str) -> bool {
 #[test]
 fn the_programs_run_and_print_what_the_guide_shows() {
     let ground = Ground::new("c-guide-run");
-    let guide = ground.run_test_program("guide");
+    let guide = ground.run_test_program_with(
+        "guide",
+        &[(
+            "KMIP_TEST_VENDOR",
+            root().join("vendors/example.yaml").display().to_string(),
+        )],
+    );
     assert_eq!(ground.stored(), 0, "guide.c left objects behind");
 
     let printed = |name: &str| {

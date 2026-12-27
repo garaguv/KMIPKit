@@ -25,6 +25,7 @@ import (
 	"testing"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 const (
@@ -146,9 +147,9 @@ func shortcutCases() []shortcutCase {
 			&kmipkit.GetAttributesRequest{UniqueIdentifier: id,
 				AttributeReferences: []*kmipkit.Item{reference(kmipkit.TagState), reference(kmipkit.TagCryptographicLength)}}},
 		{"get_attributes of a vendor's attributes", kmipkit.NewGetAttributesRequest(id,
-			kmipkit.WithAttributeReference(kmipkit.CosmianTagCertificateAttributes), kmipkit.WithAttributeReference(tierReference())),
+			kmipkit.WithAttributeReference(cosmian.TagCertificateAttributes), kmipkit.WithAttributeReference(tierReference())),
 			&kmipkit.GetAttributesRequest{UniqueIdentifier: id,
-				AttributeReferences: []*kmipkit.Item{reference(kmipkit.CosmianTagCertificateAttributes), tierReference()}}},
+				AttributeReferences: []*kmipkit.Item{reference(cosmian.TagCertificateAttributes), tierReference()}}},
 		{"activate", kmipkit.NewActivateRequest(id), &kmipkit.ActivateRequest{UniqueIdentifier: id}},
 		{"revoke", kmipkit.NewRevokeRequest(id, reason), &kmipkit.RevokeRequest{UniqueIdentifier: id, RevocationReason: reason}},
 		{"revoke compromised_at", kmipkit.NewRevokeRequest(id, reason, kmipkit.WithCompromisedAt(1700000000)),

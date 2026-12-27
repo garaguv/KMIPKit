@@ -87,6 +87,7 @@ An identifier is `request.unique_identifier.text = id` (a `kmip_id`,
 |---|---|
 | `.name(text)` | `kmip_attributes_add_name(attributes, text, 0)` on the list the request points to (the common attributes of a key pair) |
 | `.attribute(attribute)` | `kmip_attributes_add_item(attributes, item)`, or a `kmip_attributes_add_*` by tag |
+| `.vendor_attribute(name, value)` | `kmip_attributes_add_item` with a `kmip_item_vendor_attribute` ([vendor attributes](vendors.md)) |
 | `.usage(mask)` | `kmip_attributes_add_usage(attributes, mask)` |
 | `.usage(private, public)` | `kmip_attributes_add_usage` on two more lists, `private_key_attributes` and `public_key_attributes` of the request |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `kmip_attributes_add_item` on those lists |

@@ -37,27 +37,13 @@ identification of who defines it, a name and a value. This adds one and reads
 it back.
 
 ```rust
-use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-use kmipkit::protocol::operations::AttributeReference;
-use kmipkit::ttlv::Value;
+use kmipkit::protocol::attributes::VendorAttribute;
 
-let cost_center = VendorAttribute {
-    vendor_identification: "example".into(),
-    attribute_name: "Cost Center".into(),
-    attribute_value: Some(Value::TextString("4711".into())),
-};
-client.add_attribute(&key, Attribute::Vendor(cost_center)).send()?;
+let cost_center = ("example", "Cost Center");
+client.add_attribute(&key, VendorAttribute::new(cost_center, "4711")).send()?;
 
-let reference = AttributeReference::Vendor {
-    vendor_identification: "example".into(),
-    attribute_name: "Cost Center".into(),
-};
-let answer = client.get_attributes(&key).attribute(reference).send()?;
-for attribute in &answer.attributes {
-    if let Attribute::Vendor(vendor) = attribute {
-        println!("{}: {:?}", vendor.attribute_name, vendor.attribute_value);
-    }
-}
+let answer = client.get_attributes(&key).attribute(cost_center).send()?;
+println!("{:?}", VendorAttribute::find(&answer.attributes, cost_center));
 ```
 
 Use the same identification in all your programs, for example the name of your

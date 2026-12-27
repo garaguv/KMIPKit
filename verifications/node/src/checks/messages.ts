@@ -548,6 +548,43 @@ async function clientCorrelationValue(s: Session): Promise<boolean> {
   );
 }
 
+/**
+ * A Message Extension of a vendor that no server knows. If it is critical the server has to
+ * reject the whole message; if it is not, KMIP says that it may go on as if it were not there,
+ * and does not oblige it (2.1, 9.13).
+ */
+async function messageExtension(s: Session, critical: boolean): Promise<boolean> {
+  const client = await s.client();
+  if (client === null) return false;
+  const extension = {
+    vendorIdentification: 'kmipkit.interop',
+    criticalityIndicator: critical,
+    vendorExtension: [Item.text(0x54f001, 'kmipkit-interop')],
+  };
+  const request = new QueryRequest({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] });
+  try {
+    await client.send(request, { messageExtensions: [extension] });
+  } catch (error) {
+    if (!(error instanceof KmipError)) throw error;
+    if (refused(error)) {
+      const reason = error.resultReason
+        ? s.enumName(Tag.RESULT_REASON, error.resultReason)
+        : 'no Result Reason';
+      s.note(`the server refused the message: ${reason}`);
+      return true;
+    }
+    if (error.isConnectionFailure) await s.reconnect();
+    return failAnswer(s, 'Query', error);
+  }
+  if (critical) {
+    return s.failWrong(
+      'the server did what was asked, and did not refuse a critical extension that it does not know',
+    );
+  }
+  s.note('the server passed over the extension');
+  return true;
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 async function asynchronousCreate(s: Session, indicator: AsynchronousIndicator): Promise<boolean> {
   const client = await s.client();
@@ -635,5 +672,23 @@ export async function run(s: Session): Promise<void> {
     'on a Query',
     'Query (Query Operations) with a Client Correlation Value',
     clientCorrelationValue,
+  );
+  await s.check(
+    AREA,
+    'Message Extension',
+    'not critical',
+    'Query (Query Operations) with a Message Extension of an unknown vendor, which is ' +
+      'not critical: the server may pass over it',
+    messageExtension,
+    false,
+  );
+  await s.check(
+    AREA,
+    'Message Extension',
+    'critical',
+    'Query (Query Operations) with a Message Extension of an unknown vendor, which is ' +
+      'critical: the server must refuse the message',
+    messageExtension,
+    true,
   );
 }

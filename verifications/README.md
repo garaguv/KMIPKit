@@ -111,7 +111,7 @@ published as sources, which are those of this folder; CMake downloads the C libr
 
 ```bash
 cmake -S cpp -B build -DKMIPKIT_AGILITY_CPP_FETCH_C=ON
-cmake --build build --parallel
+cmake --build build --parallel 4
 build/kmipkit-verify-cpp OPTIONS
 ```
 

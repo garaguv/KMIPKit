@@ -50,8 +50,6 @@ Reads all of them, for an inventory, and then one attribute of your own (a
 vendor attribute), which is asked for by its vendor and its name.
 
 ```ts
-import { Item, Tag } from 'kmipkit';
-
 // Without references, the answer has every attribute.
 const everything = (await client.getAttributes(key)).attributes;
 console.log(everything.length, 'attributes');
@@ -59,15 +57,9 @@ for (const attribute of everything) {
   console.log(attribute.describe());
 }
 
-const costCenter = Item.structure(
-  Tag.ATTRIBUTE_REFERENCE,
-  Item.text(Tag.VENDOR_IDENTIFICATION, 'example'),
-  Item.text(Tag.ATTRIBUTE_NAME, 'Cost Center'),
-);
+const costCenter = ['example', 'Cost Center'] as const;
 const answer = await client.getAttributes(key, { attributeReferences: [costCenter] });
-const own = answer.attributes.get(Tag.ATTRIBUTE);
-const value = own !== null ? own.child(Tag.ATTRIBUTE_VALUE) : null;
-console.log('cost center:', value !== null ? value.value : 'not given');
+console.log('cost center:', answer.attributes.vendorAttribute(costCenter)?.value ?? 'not given');
 ```
 
 <!-- generated: reference -->

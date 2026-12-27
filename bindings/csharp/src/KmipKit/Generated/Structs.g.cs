@@ -413,6 +413,7 @@ internal unsafe struct KmipCall
     public long ExchangeTimeoutMs;
     public nint ClientCorrelationValue;
     public nint HeaderFields;
+    public KmipItemList MessageExtensions;
 }
 
 [StructLayout(LayoutKind.Sequential)]

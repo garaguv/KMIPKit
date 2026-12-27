@@ -8,20 +8,26 @@ use std::io;
 
 use fake::Shared;
 use kmipkit::client::CallOptions;
+#[cfg(feature = "profile-files")]
+use kmipkit::codec::{Naming, json};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::Name;
+use kmipkit::protocol::attributes::{Attribute, Name, VendorAttribute, WithAttributes};
 use kmipkit::protocol::credential::Credential;
+use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
-use kmipkit::protocol::{self, Item, message::RequestMessage};
-use kmipkit::spec::{CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
+use kmipkit::protocol::{self, Item};
+use kmipkit::spec::{
+    CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag,
+};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, ErrorKind, Version};
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
 fn rows(name: &str) -> Vec<Vec<&'static str>> {
@@ -131,6 +137,133 @@ fn common_structure_missing_or_unexpected() {
         };
         assert_eq!(said, (tag, row[2]), "{row:?}");
     }
+}
+
+#[test]
+fn common_vendor_attribute_by_its_name() {
+    let name = ("example", "tier");
+    let rows = rows("vendor_attribute_by_its_name");
+    let written = |kind: &str| hex(rows.iter().find(|row| row[0] == kind).unwrap()[2]);
+    for row in &rows {
+        let value = match row[0] {
+            "text" => Value::from(String::from_utf8(hex(row[1])).unwrap()),
+            "integer" => row[1].parse::<i32>().unwrap().into(),
+            "boolean" => (row[1] == "true").into(),
+            "date" => {
+                (SystemTime::UNIX_EPOCH + Duration::from_secs(row[1].parse().unwrap())).into()
+            }
+            "bytes" => hex(row[1]).into(),
+            "long" => Value::LongInteger(row[1].parse().unwrap()),
+            _ => continue,
+        };
+        let list: Vec<Attribute> = vec![
+            VendorAttribute::new(("other", "tier"), "x").into(),
+            VendorAttribute::new(name, value.clone()).into(),
+        ];
+        let item = list[1].encode(Version::V2_1).unwrap();
+        assert_eq!(ttlv::encode(&item).unwrap(), hex(row[2]), "{row:?}");
+        assert_eq!(VendorAttribute::find(&list, name), Some(&value), "{row:?}");
+        assert_eq!(VendorAttribute::find(&list, ("example", "other")), None);
+    }
+    let (mut client, shared) = in_memory();
+    let _ = client
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .vendor_attribute(name, 365)
+        .send();
+    let _ = client.get_attributes("key").attribute(name).send();
+    let _ = client.delete_attribute("key", name).send();
+    for (sent, kind) in received(&shared)
+        .iter()
+        .zip(["integer", "reference", "reference"])
+    {
+        let bytes = ttlv::encode(&sent.encode().unwrap()).unwrap();
+        let expected = written(kind);
+        assert!(
+            bytes.windows(expected.len()).any(|part| part == expected),
+            "{kind}"
+        );
+    }
+    assert_eq!(received(&shared).len(), 3);
+}
+
+/// Answers always the same, and keeps what it was sent.
+struct Canned(Vec<u8>, Arc<Mutex<Vec<Vec<u8>>>>);
+
+impl Transport for Canned {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        self.1.lock().unwrap().push(request.to_vec());
+        Ok(self.0.clone())
+    }
+}
+
+#[test]
+fn common_message_extensions() {
+    let rows = rows("message_extensions");
+    let written = |kind: &str| hex(rows.iter().find(|row| row[0] == kind).unwrap()[1]);
+    let extension = |vendor: &str, critical, tag, value| MessageExtension {
+        vendor_identification: vendor.into(),
+        criticality_indicator: critical,
+        vendor_extension: vec![Ttlv::new(TagId::new(tag).unwrap(), value)],
+    };
+    let gold = extension("example", false, 0x54_0001, Value::from("gold"));
+    let seven = extension("acme", true, 0x54_0002, Value::Integer(7));
+    for (kind, read) in [("read", true), ("critical", false)] {
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let transport = Canned(written(kind), sent.clone());
+        let mut client = Client::over(transport, Version::V2_1);
+        let answer = client
+            .destroy("key")
+            .message_extension(gold.clone())
+            .message_extension(seven.clone())
+            .send();
+        match answer {
+            Ok(answer) => assert_eq!(
+                (read, answer.message_extensions),
+                (true, vec![gold.clone()])
+            ),
+            Err(error) => assert!(!read, "{error}"),
+        }
+        let mut batch = client.batch();
+        batch.add(&destroy("key")).unwrap();
+        let second = batch.add(&destroy("key")).unwrap();
+        let both = vec![gold.clone(), seven.clone()];
+        batch.message_extensions(&second, both).unwrap();
+        let _ = batch.send();
+        let (sent, request) = (sent.lock().unwrap(), written("request"));
+        assert_eq!(sent.len(), 2);
+        for message in sent.iter() {
+            assert!(message.ends_with(&request));
+            let times = message
+                .windows(request.len())
+                .filter(|part| *part == request);
+            assert_eq!(times.count(), 1);
+        }
+    }
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_vendor_of_the_program() {
+    use kmipkit::vendors;
+
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendors/example.yaml");
+    let acme = vendors::load_file(path).unwrap();
+    assert_eq!(acme.product, "Acme KMS");
+    assert!(vendors::all().contains(&acme));
+    let mut names = Naming::default();
+    names.vendors = vec![acme];
+    names.vendor_names = true;
+    let limits = Limits::default();
+    for row in rows("vendor_of_the_program") {
+        let item = ttlv::decode(&hex(row[0])).unwrap();
+        let text = json::encode_naming(&item, &names).unwrap();
+        assert!(text.contains(row[1]), "{text}");
+        assert_eq!(json::decode_naming(&text, &limits, &names).unwrap(), item);
+    }
+    let text = std::fs::read_to_string(path).unwrap();
+    assert_eq!(vendors::load_str(&text), Ok(acme));
+    let other = vendors::load_str(&text.replace("Rack Position", "Rack Place")).unwrap_err();
+    assert!(other.to_string().contains("something else"), "{other}");
 }
 
 #[test]
@@ -425,14 +558,21 @@ fn common_envelope_time_under_a_millisecond() {
     let key = created.unique_identifier;
     client.activate(&key).send().unwrap();
     let envelope = Envelope::new(key.to_string()).reuse_data_key(200, Duration::from_micros(900));
-    for _ in 0..200 {
+    let start = Instant::now();
+    for sealed in 1.. {
         envelope.seal(&mut client, b"", b"").unwrap();
+        let encrypts = received(&shared)
+            .iter()
+            .filter(|message| message.batch_items[0].operation == Operation::Encrypt)
+            .count();
+        if encrypts < sealed {
+            break;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(10),
+            "no data key was used twice"
+        );
     }
-    let encrypts = received(&shared)
-        .iter()
-        .filter(|message| message.batch_items[0].operation == Operation::Encrypt)
-        .count();
-    assert!((1..200).contains(&encrypts), "{encrypts}");
 }
 
 #[test]

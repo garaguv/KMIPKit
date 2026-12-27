@@ -97,6 +97,28 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- *Message Extensions*: `Call.WithMessageExtension`
+  send them with a request, `Batch.MessageExtensions` with one request of a batch, and
+  `Response.MessageExtensions` has those of the answer that are not critical
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#message-extensions)).
+- `Kmip.LoadVendor` and `Kmip.LoadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.VendorAttribute`,
+  `Attributes.AddVendorAttribute` and `WithVendorAttribute` of a call set one,
+  `("example", "tier")` in
+  `GetAttributes(id).WithAttribute(..)` and `DeleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.VendorAttribute` reads its value. The value is a C#
+  value
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.RequestedValidityDays`.
+- The example `ConfigSecretExample`: a function to copy that reads a password of the
+  program's settings from the KMS when it starts, without the package `KmipKit.AspNetCore`
+  ([docs/csharp/keys.md](../../docs/csharp/keys.md#a-secret-for-the-programs-settings)).
 - `BatchResults.Error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
@@ -211,6 +233,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CertificateAttributes` and `Cosmian.CryptographicAlgorithm.Covercrypt`, where they were
+  `Cosmian.TagCertificateAttributes` and `Cosmian.CryptographicAlgorithmCovercrypt`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/csharp/vendors.md)).
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says

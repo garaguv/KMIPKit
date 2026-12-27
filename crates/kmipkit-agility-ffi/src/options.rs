@@ -432,24 +432,17 @@ unsafe fn products_of(vendors: &kmip_list<kmip_vendor>) -> Result<Vec<Product>, 
         }
         // SAFETY: null or C text.
         let name = unsafe { text(vendor.product, "vendors.product") }?
-            .ok_or_else(|| Failure::argument("options.vendors.product is null"))?
-            .to_lowercase();
-        let known = vendors::ALL
-            .iter()
-            .find(|known| {
-                let product = known.product.to_lowercase();
-                product == name || product.split(' ').next() == Some(&name)
-            })
-            .ok_or_else(|| {
-                Failure::argument(format!("the library knows no product called `{name}`"))
-            })?;
+            .ok_or_else(|| Failure::argument("options.vendors.product is null"))?;
+        let known = vendors::find(&name).ok_or_else(|| {
+            Failure::argument(format!("the library knows no product called `{name}`"))
+        })?;
         products.push(if vendor.versioned {
             Product::at(
                 known,
                 ProductVersion::new(vendor.major, vendor.minor, vendor.patch),
             )
         } else {
-            Product::from(*known)
+            Product::from(known)
         });
     }
     Ok(products)

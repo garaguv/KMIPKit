@@ -1,6 +1,7 @@
 # 0012. Vendor extensions are tables per vendor, named by type
 
-**Status:** Accepted · 2026-12-08
+**Status:** Accepted · 2026-12-08. Amended 2026-12-27: the tables of a vendor are one YAML
+file ([below](#amendment-2026-12-27-one-yaml-file-for-each-vendor)).
 
 ## Context
 
@@ -66,3 +67,23 @@ not say whose its items are.
 - A response has one more field, and its `==` counts it.
 - Decision 0005 said vendor tags are passed in by applications at run time.
   They still can be; those of the vendors in `vendors/` are now generated.
+
+## Amendment, 2026-12-27: one YAML file for each vendor
+
+The tables of a vendor were three CSV files, "in the same form as `spec/`". They are now
+one, `vendors/<vendor>/vendor.yaml`, in the style of the server profiles
+([decision 0031](0031-discovering-and-loading-server-profiles.md)) and read with the same
+reader. The tables of the standard (`spec/`) stay in CSV: they are extracted from the
+specification by a program, and people do not write them.
+
+- **People write these.** A vendor's table is copied by hand from a page or from sources,
+  and needs a comment here and there; CSV has none.
+- **What is the same for every row is said once**: the version, and the source of a whole
+  table. Each of 27 rows repeated both.
+- **One file is one product**: what it adds is read, and reviewed, in one place.
+- What is generated from it did not change.
+- **A program reads the same file at run time** (`vendors::load_file`,
+  `kmip_vendor_load_file` and one function of each binding), with the same reader and the
+  same checks: for a product that is not here yet, or that may not be. A second way of
+  describing a vendor, in structures of C, would have been one more format for the same
+  thing. What is loaded is never freed nor replaced, as a loaded profile is not.

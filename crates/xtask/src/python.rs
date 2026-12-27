@@ -586,9 +586,13 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         doc: &[
             "Each of `attribute_references` is an *Attribute Reference*, or the tag of",
-            "an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.",
+            "an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor",
+            "attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.",
         ],
-        accepts: &[("attribute_references", "Sequence[Item | int] | None")],
+        accepts: &[(
+            "attribute_references",
+            "Sequence[Item | int | tuple[str, str]] | None",
+        )],
         fills: &[(
             "attribute_references",
             "_shortcuts.references(attribute_references)",
@@ -620,9 +624,10 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         doc: &[
             "`attribute_reference` is an *Attribute Reference*, or the tag of an",
-            "attribute, standard (`Tag.STATE`) or a vendor's.",
+            "attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor",
+            "attribute, a pair of its vendor and its name.",
         ],
-        accepts: &[("attribute_reference", "Item | int | None")],
+        accepts: &[("attribute_reference", "Item | int | tuple[str, str] | None")],
         fills: &[(
             "attribute_reference",
             "_shortcuts.reference(attribute_reference)",
@@ -1257,10 +1262,13 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
          enumerations of the standard, in a class named after that enumeration:\n\
          `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`, `Cosmian.BlockCipherMode.GCM_SIV`.\n\
          And the structures it adds, built from named fields:\n\
-         `Cosmian.CertificateAttributes(subject_cn=\"payments\").to_item()`.\n\"\"\"\n\n\
+         `Cosmian.CertificateAttributes(subject_cn=\"payments\").to_item()`, and the\n\
+         names of its vendor attributes: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.\n\"\"\"\n\n\
          # ruff: noqa\n\n\
          from __future__ import annotations\n\n\
-         from enum import IntEnum\n\n"
+         from enum import IntEnum\n\
+         from typing import Final\n\n\
+         from .item import VendorAttributeName\n"
     );
     let mut names = Vec::new();
     let mut imports = String::new();
@@ -1316,6 +1324,27 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
                 let _ = writeln!(body, "        {} = 0x{value:08X}", python_member(name)?);
             }
         }
+        if !vendor.attributes.is_empty() {
+            let _ = writeln!(
+                body,
+                "\n    class Attribute:\n        \"\"\"The names of the *Vendor Attributes* of {}, \
+                 each with its vendor.\"\"\"\n\n        \
+                 VENDOR_IDENTIFICATION: Final = {:?}\n        \
+                 \"\"\"The *Vendor Identification* of these attributes. For a server that was \
+                 given\n        another: `(\"other\", name.attribute_name)`.\"\"\"\n",
+                vendor.product, vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let _ = writeln!(
+                    body,
+                    "        {}: Final = VendorAttributeName(\n            {:?}, {:?}\n        )",
+                    python_member(&one.name)?,
+                    vendor.vendor_identification,
+                    one.attribute_name
+                );
+                let _ = writeln!(body, "{}", python_doc(&one.doc, "        "));
+            }
+        }
     }
     if !imports.is_empty() {
         let _ = writeln!(out, "{imports}");
@@ -1330,6 +1359,23 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             .join(", ")
     );
     Ok(out)
+}
+
+/// A documentation string after a name, in lines of 100 columns.
+fn python_doc(doc: &str, indent: &str) -> String {
+    let mut lines = vec![format!("{indent}\"\"\"")];
+    for word in doc.split(' ') {
+        let line = lines.last_mut().expect("one");
+        if line.len() + word.len() + 4 > 100 {
+            lines.push(format!("{indent}{word}"));
+        } else {
+            if !line.ends_with("\"\"\"") {
+                line.push(' ');
+            }
+            line.push_str(word);
+        }
+    }
+    lines.join("\n") + "\"\"\""
 }
 
 fn python_member(name: &str) -> Result<String, String> {
@@ -1396,6 +1442,7 @@ pub(crate) fn operations(
                     "raw_xml",
                     "extensions",
                     "unread_attributes",
+                    "message_extensions",
                 ];
                 if common.contains(&field.name.as_str()) {
                     continue;

@@ -63,6 +63,28 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- *Message Extensions*: `Call::message_extension` and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#message-extensions)).
+- `vendors::load_file` and `vendors::load_str` (feature `profile-files`): a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#defining-your-own-vendor)).
+- The bits a vendor adds to a mask have names, as its tags and the values it adds
+  to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
+- `vendors::all` and `vendors::find`: the products the library has the tables of,
+  and one by its name.
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttribute::new` and
+  `WithAttributes::vendor_attribute` set one,
+  `("example", "tier")` in `get_attributes(..).attribute(..)` and `delete_attribute`
+  ask for it and delete it, and
+  `VendorAttribute::find` reads its value. A text, a
+  number, a `bool`, a `SystemTime` and bytes convert into a `ttlv::Value`
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
 - `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values
   of enumerations go as the numbers given, without checking that the KMIP
   version in use defines them. Only `protocol::as_received` did it before, and

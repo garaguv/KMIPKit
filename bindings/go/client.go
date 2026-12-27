@@ -53,6 +53,11 @@ type CallOptions struct {
 	// request: items built from a tag of the vendor (VendorTag). For a
 	// vendor's attribute, Attributes.Add instead.
 	Extensions []*Item
+	// MessageExtensions are the Message Extensions of the request: what a
+	// vendor lets a client say beside the payload. A server that does not
+	// know a critical one refuses the request, and ignores one that is not
+	// critical. From 1.5.0 on; an older kmipkit_c refuses them.
+	MessageExtensions []MessageExtension
 	// ValuesAsGiven sends the values of enumerations as the numbers given,
 	// without checking that the version of KMIP in use defines them,
 	// wherever they are in the request. For what a server accepts and KMIP
@@ -174,6 +179,7 @@ func (a *arena) call(options *CallOptions) *C.kmip_call {
 	c.size = C.sizeof_kmip_call
 	c.asynchronous = C.uint32_t(options.Asynchronous)
 	c.extensions = a.items(options.Extensions)
+	c.message_extensions = a.messageExtensions(options.MessageExtensions, "CallOptions.MessageExtensions")
 	c.values_as_given = C.bool(options.ValuesAsGiven)
 	options.settings().write(a, c)
 	return c
@@ -1031,6 +1037,48 @@ func VendorProduct(name string) (string, bool) {
 		return "", false
 	}
 	return C.GoString(product), true
+}
+
+// LoadVendor loads what a vendor's product adds to KMIP from the file at path,
+// a vendor.yaml (vendors/README.md in the repository), for the rest of the
+// program: for a product the library does not have. It gives the name of the
+// product, which from then on goes wherever the library takes one
+// (Vendor.Product, Naming.Vendors, VendorTag).
+//
+// The same table loaded again is the one loaded first. The file is refused,
+// with its line and key in the error (StatusInvalidArgument), if it is not in
+// the format, if it uses a number or a name KMIP does not leave to vendors, if
+// it says something else than the table the library has of that product, or
+// once the program has loaded 256. Its attributes are checked and not kept: a
+// vendor attribute is asked for with its two texts. Safe from any goroutine.
+// From 1.5.0 on.
+func LoadVendor(path string) (string, error) {
+	return loadVendor(path, func(path *C.char, product **C.char, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_vendor_load_file(path, product, failure)
+	})
+}
+
+// ParseVendor loads what a vendor's product adds to KMIP from the text of a
+// vendor.yaml, as LoadVendor does from a file. From 1.5.0 on.
+func ParseVendor(text string) (string, error) {
+	return loadVendor(text, func(text *C.char, product **C.char, failure **C.kmip_error) C.kmip_status {
+		return C.kmip_vendor_load_text(text, product, failure)
+	})
+}
+
+func loadVendor(given string, load func(*C.char, **C.char, **C.kmip_error) C.kmip_status) (string, error) {
+	a := newArena()
+	defer a.free()
+	c := a.cText(given)
+	if a.err != nil {
+		return "", a.err
+	}
+	var product *C.char
+	var failure *C.kmip_error
+	if status := load(c, &product, &failure); status != C.KMIP_STATUS_OK {
+		return "", newError(status, failure)
+	}
+	return C.GoString(product), nil
 }
 
 // VendorProducts are the full names of the products the library has the

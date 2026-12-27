@@ -175,9 +175,6 @@ public final class Handler {
         // The functions it has now: one changed while it serves is not used.
         Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery).onMessage(onMessage)
             .onMessageExtensions(onMessageExtensions);
-        if (set.onMessageExtensions != null) {
-            Library.needs150("not call onMessageExtensions");
-        }
         Session session = new Session(set);
         MemorySegment user = Upcalls.register(session);
         try (Marshal marshal = new Marshal()) {

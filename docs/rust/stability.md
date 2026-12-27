@@ -130,7 +130,7 @@ ErrorKind::ALL`, and do not write their length in a type.
 | Feature | Default | What it adds |
 |---|---|---|
 | `tokio` | off | The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency. |
-| `profile-files` | off | Loading server profiles from files at run time (`profiles::load_file`), and the crate `saphyr-parser`. |
+| `profile-files` | off | Loading server profiles and the tables of vendors from files at run time (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`. |
 | `opentelemetry` | off | Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on. |
 
 There is no other feature. The three encodings and both transports are

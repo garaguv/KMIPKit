@@ -116,6 +116,18 @@ Batch& Batch::set_extensions(std::size_t receipt, const std::vector<Item>& field
     return *this;
 }
 
+Batch& Batch::set_message_extensions(
+    std::size_t receipt, const std::vector<types::MessageExtension>& given) {
+    auto* batch = state().handle;
+    detail::Arena arena;
+    const kmip_item_list items = arena.message_extensions(given);
+    kmip_error* err = nullptr;
+    const kmip_status st =
+        kmip_batch_set_message_extensions(batch, receipt, items.items, items.count, &err);
+    detail::check(st, &err);
+    return *this;
+}
+
 Batch& Batch::any_order() {
     auto* batch = state().handle;
     kmip_error* err = nullptr;

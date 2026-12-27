@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
@@ -16,17 +18,24 @@ import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
+import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 
@@ -151,6 +160,107 @@ class CommonCasesTest {
             assertEquals(row[2].equals("missing"), values.missing(), row[0]);
             assertEquals(row[2].equals("unexpected"), values.unexpected(), row[0]);
         }
+    }
+
+    @Test
+    void commonVendorAttributeByItsName() {
+        VendorAttributeName name = VendorAttributeName.of("example", "tier");
+        Map<String, String> written = new HashMap<>();
+        for (String[] row : rows("vendor_attribute_by_its_name")) {
+            written.put(row[0], row[2]);
+            Object value = switch (row[0]) {
+                case "text" -> utf8(row[1]);
+                case "integer" -> Integer.valueOf(row[1]);
+                case "boolean" -> Boolean.valueOf(row[1]);
+                case "date" -> Instant.ofEpochSecond(Long.parseLong(row[1]));
+                case "bytes" -> unhex(row[1]);
+                case "long" -> Item.longInteger(Tag.ATTRIBUTE_VALUE, Long.parseLong(row[1]));
+                default -> null;
+            };
+            if (value == null) {
+                continue;
+            }
+            Attributes list = new Attributes().addVendorAttribute(VendorAttributeName.of("other", "tier"), "x")
+                .addVendorAttribute(name, value);
+            assertEquals(row[2], hex(list.at(1)));
+            assertEquals(row[2], hex(Item.vendorAttribute(name, value)));
+            assertTrue(row[2].endsWith(hex(list.vendorAttribute(name))), row[2]);
+            assertNull(list.vendorAttribute(VendorAttributeName.of("example", "other")));
+        }
+        try (InMemory on = new InMemory()) {
+            assertThrows(KmipException.class, () -> on.client.createSymmetricKey(CryptographicAlgorithm.AES, 256)
+                .vendorAttribute(name, 365).send());
+            assertThrows(KmipException.class, () -> on.client.getAttributes("key").attribute(name).send());
+            assertThrows(KmipException.class, () -> on.client.deleteAttribute("key", name).send());
+            assertEquals(3, on.sent.size());
+            assertTrue(hex(on.sent.get(0)).contains(written.get("integer")));
+            assertTrue(hex(on.sent.get(1)).contains(written.get("reference")));
+            assertTrue(hex(on.sent.get(2)).contains(written.get("reference")));
+        }
+        fails(ErrorKind.INVALID_ARGUMENT, () -> Item.vendorAttribute(name, Item.integer(Tag.COMMENT, 1)));
+    }
+
+    private static String hex(Item item) {
+        return HexFormat.of().formatHex(item.encode(Encoding.TTLV));
+    }
+
+    @Test
+    void commonMessageExtensions() {
+        Map<String, String> written = new HashMap<>();
+        rows("message_extensions").forEach(row -> written.put(row[0], row[1]));
+        MessageExtension gold = new MessageExtension().vendorIdentification("example")
+            .criticalityIndicator(false).vendorExtension(List.of(Item.text(0x540001, "gold")));
+        MessageExtension seven = new MessageExtension().vendorIdentification("acme")
+            .criticalityIndicator(true).vendorExtension(List.of(Item.integer(0x540002, 7)));
+        DestroyRequest destroy = new DestroyRequest().uniqueIdentifier("key");
+        for (String kind : List.of("read", "critical")) {
+            List<String> sent = new ArrayList<>();
+            Transport transport = request -> {
+                sent.add(HexFormat.of().formatHex(request));
+                return unhex(written.get(kind));
+            };
+            try (Client client = Client.over(transport, KmipVersion.V2_1); Batch batch = client.batch()) {
+                Call call = new Call().messageExtension(gold).messageExtension(seven);
+                if (kind.equals("read")) {
+                    assertEquals(List.of(gold.item()), client.send(destroy, call).messageExtensions().stream()
+                        .map(MessageExtension::item).toList());
+                } else {
+                    assertThrows(KmipException.class, () -> client.send(destroy, call));
+                }
+                batch.add(destroy);
+                batch.messageExtensions(batch.add(destroy), List.of(gold, seven));
+                try {
+                    batch.send();
+                } catch (KmipException one) {
+                    // The answer has one item: only what was sent matters.
+                }
+            }
+            assertEquals(2, sent.size());
+            for (String message : sent) {
+                assertEquals(message.length() - written.get("request").length(),
+                    message.indexOf(written.get("request")));
+            }
+        }
+    }
+
+    @Test
+    void commonVendorOfTheProgram() throws IOException {
+        Path path = TestServer.repository().resolve("vendors/example.yaml");
+        String acme = Kmip.loadVendor(path);
+        assertEquals("Acme KMS", acme);
+        assertTrue(Kmip.vendorProducts().contains(acme));
+        Naming names = new Naming().vendor(acme).vendorNames(true);
+        rows("vendor_of_the_program").forEach(row -> {
+            byte[] json = Item.decode(Encoding.TTLV, unhex(row[0])).encode(Encoding.JSON, names);
+            assertTrue(new String(json, StandardCharsets.UTF_8).contains(row[1]));
+            assertEquals(row[0], hex(Item.decode(Encoding.JSON, json, names)));
+        });
+        String text = Files.readString(path);
+        assertEquals(acme, Kmip.loadVendorText(text));
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Kmip.loadVendorText(text.replace("Rack Position", "Rack Place")));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, refused.kind());
+        assertTrue(refused.getMessage().contains("something else"), refused.getMessage());
     }
 
     @Test

@@ -39,11 +39,11 @@ for_both_clients! {
     pub fn add_attribute(
         &mut self,
         unique_identifier: impl Into<Identifier>,
-        attribute: Attribute,
+        attribute: impl Into<Attribute>,
     ) -> Call<'_, AddAttributeRequest, Self> {
         Call::new(self, AddAttributeRequest {
             unique_identifier: Some(unique_identifier.into()),
-            new_attribute: attribute,
+            new_attribute: attribute.into(),
         })
     }
 
@@ -52,11 +52,11 @@ for_both_clients! {
     pub fn set_attribute(
         &mut self,
         unique_identifier: impl Into<Identifier>,
-        attribute: Attribute,
+        attribute: impl Into<Attribute>,
     ) -> Call<'_, SetAttributeRequest, Self> {
         Call::new(self, SetAttributeRequest {
             unique_identifier: Some(unique_identifier.into()),
-            new_attribute: attribute,
+            new_attribute: attribute.into(),
         })
     }
 
@@ -64,12 +64,12 @@ for_both_clients! {
     pub fn modify_attribute(
         &mut self,
         unique_identifier: impl Into<Identifier>,
-        attribute: Attribute,
+        attribute: impl Into<Attribute>,
     ) -> Call<'_, ModifyAttributeRequest, Self> {
         Call::new(self, ModifyAttributeRequest {
             unique_identifier: Some(unique_identifier.into()),
             current_attribute: None,
-            new_attribute: attribute,
+            new_attribute: attribute.into(),
         })
     }
 

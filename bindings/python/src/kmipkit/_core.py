@@ -29,6 +29,7 @@ from .constants import (
 if TYPE_CHECKING:
     from .item import Item
     from .operations import PollResponse
+    from .structures import MessageExtension
 
 #: Bytes given to the library: any of the three forms, copied once into C and
 #: erased there after the call.
@@ -160,6 +161,11 @@ class Call:
         extensions: Fields of a vendor to send after those of the request:
             items built from a tag of the vendor. A vendor's *attribute* goes
             in the attributes instead.
+        message_extensions: The *Message Extensions* of the request
+            (`structures.MessageExtension`): what a vendor lets a client say
+            beside the payload. A server that does not know a critical one
+            refuses the request, and ignores one that is not critical. From
+            1.5.0 on; an older kmipkit_c refuses them.
         values_as_given: Send the values of enumerations as the numbers
             given, without checking that the KMIP version in use defines
             them (off: everything that is not strictly the standard is
@@ -209,6 +215,7 @@ class Call:
 
     asynchronous: int = 0
     extensions: Sequence[Item] = field(default_factory=tuple)
+    message_extensions: Sequence[MessageExtension] = field(default_factory=tuple)
     values_as_given: bool = False
     tag_names: int = 0
     enumeration_names: int = 0
@@ -389,6 +396,8 @@ class Response:
         extensions: The fields with a vendor's tag.
         unread_attributes: The attributes the library could not read, kept
             apart when the client is told so (`UnreadableAttributes.KEEP`).
+        message_extensions: The *Message Extensions* of the answer that are not
+            critical. An answer with a critical one is an error.
     """
 
     _C: ClassVar[Any]
@@ -399,6 +408,7 @@ class Response:
     raw_xml: bytes | None = field(default=None, repr=False)
     extensions: tuple[Item, ...] = field(default=(), repr=False)
     unread_attributes: tuple[Item, ...] = field(default=(), repr=False)
+    message_extensions: tuple[MessageExtension, ...] = field(default=(), repr=False)
 
     @classmethod
     def from_poll(cls: type[_R], polled: PollResponse, version: int) -> _R:

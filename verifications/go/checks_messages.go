@@ -460,6 +460,47 @@ func maximumResponseSize(s *session) bool {
 	return s.failStep("Query", err)
 }
 
+// messageExtension sends a Message Extension of a vendor that no server knows.
+// If it is critical the server has to reject the whole message; if it is not,
+// KMIP says that it may go on as if it were not there, and does not oblige it
+// (2.1, 9.13).
+func messageExtension(critical bool) checkBody {
+	return func(s *session) bool {
+		client := s.connection()
+		if client == nil {
+			return false
+		}
+		extension := kmipkit.MessageExtension{
+			VendorIdentification: "kmipkit.interop",
+			CriticalityIndicator: critical,
+			VendorExtension:      []*kmipkit.Item{kmipkit.Text(0x54F001, "kmipkit-interop")},
+		}
+		request := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+		err := client.SendWith(ctx, request, nil,
+			&kmipkit.CallOptions{MessageExtensions: []kmipkit.MessageExtension{extension}})
+		if err == nil {
+			if critical {
+				return s.failWrong("the server did what was asked, and did not refuse a critical extension " +
+					"that it does not know")
+			}
+			s.note("the server passed over the extension")
+			return true
+		}
+		if failure(err).Kind == kmipkit.StatusServer {
+			reason := "no Result Reason"
+			if failure(err).ResultReason != 0 {
+				reason = enumName(kmipkit.TagResultReason, uint32(failure(err).ResultReason))
+			}
+			s.note("the server refused the message: %s", reason)
+			return true
+		}
+		if failure(err).ConnectionFailure {
+			s.reconnect()
+		}
+		return s.failStep("Query", err)
+	}
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 
 func asynchronousCreate(indicator kmipkit.AsynchronousIndicator) checkBody {
@@ -526,4 +567,12 @@ func checksMessages(s *session) {
 		maximumResponseSize)
 	s.check(areaMessage, "Client Correlation Value", "on a Query",
 		"Query (Query Operations) with a Client Correlation Value", clientCorrelationValue)
+	s.check(areaMessage, "Message Extension", "not critical",
+		"Query (Query Operations) with a Message Extension of an unknown vendor, which is not "+
+			"critical: the server may pass over it",
+		messageExtension(false))
+	s.check(areaMessage, "Message Extension", "critical",
+		"Query (Query Operations) with a Message Extension of an unknown vendor, which is "+
+			"critical: the server must refuse the message",
+		messageExtension(true))
 }

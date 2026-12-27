@@ -423,6 +423,9 @@ void ResponseInfo::wipe() noexcept {
     for (auto& attr : unread_attributes) {
         attr.wipe();
     }
+    for (auto& extension : message_extensions) {
+        extension.wipe();
+    }
 }
 
 namespace detail {
@@ -611,13 +614,17 @@ ResponseInfo get_response_info(
     kmip_bytes raw_json,
     kmip_bytes raw_xml,
     kmip_item_list extensions,
-    kmip_item_list unread_attributes) {
+    kmip_item_list unread_attributes,
+    kmip_item_list message_extensions) {
     ResponseInfo info{};
     info.raw_ttlv = get_secret(raw_ttlv);
     info.raw_json = get_secret(raw_json);
     info.raw_xml = get_secret(raw_xml);
     info.extensions = get_items(extensions);
     info.unread_attributes = get_items(unread_attributes);
+    for (const Item& extension : get_items(message_extensions)) {
+        info.message_extensions.push_back(types::MessageExtension::from_item(extension));
+    }
     return info;
 }
 

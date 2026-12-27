@@ -53,6 +53,20 @@ public abstract class AttributesCall<Q extends Request<?>, T, S extends Attribut
     }
 
     /**
+     * Adds a vendor attribute, by its name and its value
+     * ({@link Attributes#addVendorAttribute(VendorAttributeName, Object)}).
+     * Rust: {@code .vendor_attribute(name, value)}.
+     *
+     * @param name the name ({@code VendorAttributeName.of("example", "tier")}, or a constant of a product)
+     * @param value the value ({@link Item#vendorAttribute(VendorAttributeName, Object)} says what it can be)
+     * @return this shortcut
+     */
+    public S vendorAttribute(VendorAttributeName name, Object value) {
+        attributes().addVendorAttribute(name, value);
+        return self();
+    }
+
+    /**
      * Adds the attribute <em>Name</em>, of type <em>Uninterpreted Text
      * String</em> ({@link Attributes#addName(String)}): the name of the new
      * object, or the name to look for. Rust: {@code .name(text)}.

@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -174,8 +175,14 @@ public sealed class ProcessTest
         Assert.Equal(0, server.Stored());
     }
 
+    [DllImport("libc", EntryPoint = "signal")]
+    private static extern IntPtr SetSignal(int number, IntPtr handler);
+
     private static Process ProbeWithAnObject(TestServer server, string handler)
     {
+        // What a shell starts in the background ignores SIGINT (2), and so do its children:
+        // here it is as it was, SIG_DFL (0).
+        SetSignal(2, IntPtr.Zero);
         var probe = ChildProgram.Start(
             new Dictionary<string, string?>(),
             "probe", server.Port.ToString(CultureInfo.InvariantCulture), server.DirectoryPath, handler);

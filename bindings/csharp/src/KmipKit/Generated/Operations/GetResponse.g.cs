@@ -28,6 +28,7 @@ public sealed class GetResponse : Response, IEquatable<GetResponse>
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -56,8 +57,9 @@ public sealed class GetResponse : Response, IEquatable<GetResponse>
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         ObjectType = objectType;
         UniqueIdentifier = uniqueIdentifier;
@@ -85,7 +87,8 @@ public sealed class GetResponse : Response, IEquatable<GetResponse>
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -98,13 +101,13 @@ public sealed class GetResponse : Response, IEquatable<GetResponse>
     }
 
     /// <summary>Returns a copy of this response with <see cref="ObjectType"/> replaced.</summary>
-    public GetResponse WithObjectType(uint value) => new(value, UniqueIdentifier, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public GetResponse WithObjectType(uint value) => new(value, UniqueIdentifier, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public GetResponse WithUniqueIdentifier(Id? value) => new(ObjectType, value, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public GetResponse WithUniqueIdentifier(Id? value) => new(ObjectType, value, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Object"/> replaced.</summary>
-    public GetResponse WithObject(Item? value) => new(ObjectType, UniqueIdentifier, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public GetResponse WithObject(Item? value) => new(ObjectType, UniqueIdentifier, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(GetResponse? other) => other is not null
@@ -115,13 +118,14 @@ public sealed class GetResponse : Response, IEquatable<GetResponse>
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is GetResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(ObjectType, UniqueIdentifier, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(ObjectType, UniqueIdentifier, Object, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("GetResponse", "ObjectType", ObjectType, "UniqueIdentifier", UniqueIdentifier, "Object", Object);

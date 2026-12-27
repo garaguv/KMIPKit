@@ -163,6 +163,7 @@ fn role_accepted(request: &[u8], expected: EndpointRole) -> Vec<u8> {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     let payload = accepted.encode(version).unwrap();
     let response = ResponseMessage {

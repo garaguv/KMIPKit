@@ -284,6 +284,260 @@ static void common_structure_missing_or_unexpected(void)
     rows("structure_missing_or_unexpected", missing_or_unexpected);
 }
 
+/* Whether the item, written, has these bytes. */
+static bool has_bytes(const kmip_item *item, const char *digits)
+{
+    uint8_t bytes[FIELD];
+    const size_t len = unhex(digits, bytes);
+    kmip_buffer written = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(item, KMIP_ENCODING_TTLV, &written, &error));
+    bool found = false;
+    for (size_t at = 0; !found && at + len <= written.len; at++) {
+        found = memcmp(written.data + at, bytes, len) == 0;
+    }
+    kmip_buffer_free(&written);
+    return found;
+}
+
+static kmip_status send_vendor_attribute(kmip_client *client, int step, kmip_error **error)
+{
+    kmip_status status;
+    if (step == 0) {
+        kmip_attributes *attributes = kmip_attributes_new();
+        CHECK(kmip_attributes_add_vendor_attribute(
+            attributes, "example", "tier", kmip_item_integer(KMIP_TAG_ATTRIBUTE_VALUE, 365)));
+        kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
+        request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
+        request.attributes = attributes;
+        kmip_create_response response = KMIP_CREATE_RESPONSE_INIT;
+        status = kmip_create(client, &request, &response, error);
+        kmip_response_free(&response);
+        kmip_attributes_free(attributes);
+        return status;
+    }
+    kmip_item *reference = kmip_item_vendor_attribute_reference("example", "tier");
+    if (step == 1) {
+        const kmip_item *references[] = {reference};
+        kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
+        request.unique_identifier.text = "key";
+        request.attribute_references = (kmip_item_list){references, 1};
+        kmip_get_attributes_response response = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
+        status = kmip_get_attributes(client, &request, &response, error);
+        kmip_response_free(&response);
+    } else {
+        kmip_delete_attribute_request request = KMIP_DELETE_ATTRIBUTE_REQUEST_INIT;
+        request.unique_identifier.text = "key";
+        request.attribute_reference = reference;
+        kmip_delete_attribute_response response = KMIP_DELETE_ATTRIBUTE_RESPONSE_INIT;
+        status = kmip_delete_attribute(client, &request, &response, error);
+        kmip_response_free(&response);
+    }
+    kmip_item_free(reference);
+    return status;
+}
+
+static void vendor_attribute(const row *row)
+{
+    const char *kind = row->field[0];
+    const char *digits = row->field[2];
+    const int steps = strcmp(kind, "integer") == 0 ? 1 : 3;
+    if (strcmp(kind, "integer") == 0 || strcmp(kind, "reference") == 0) {
+        for (int step = steps == 1 ? 0 : 1; step < steps; step++) {
+            struct in_memory on = {0};
+            open_in_memory(&on);
+            kmip_error *error = NULL;
+            /* The server of the test does no operation. */
+            CHECK(send_vendor_attribute(on.client, step, &error) != KMIP_STATUS_OK);
+            kmip_error_free(error);
+            CHECK(on.sent == 1 && has_bytes(on.first, digits));
+            close_in_memory(&on);
+        }
+    }
+    if (strcmp(kind, "reference") == 0) {
+        return;
+    }
+    const uint32_t tag = KMIP_TAG_ATTRIBUTE_VALUE;
+    uint8_t bytes[FIELD];
+    kmip_item *values[2];
+    for (int each = 0; each < 2; each++) {
+        const char *value = row->field[1];
+        const size_t len = unhex(strcmp(kind, "text") == 0 || strcmp(kind, "bytes") == 0 ? value : "-",
+                                 bytes);
+        values[each] = strcmp(kind, "text") == 0 ? kmip_item_text_of(tag, KMIP_ITEM_TYPE_TEXT_STRING,
+                                                                     (const char *)bytes, len)
+                       : strcmp(kind, "integer") == 0
+                           ? kmip_item_integer(tag, (int32_t)strtol(value, NULL, 10))
+                       : strcmp(kind, "boolean") == 0 ? kmip_item_boolean(tag, true)
+                       : strcmp(kind, "date") == 0
+                           ? kmip_item_date_time(tag, strtoll(value, NULL, 10))
+                       : strcmp(kind, "bytes") == 0 ? kmip_item_bytes(tag, bytes, len)
+                                                    : kmip_item_long_integer(tag, strtoll(value, NULL, 10));
+    }
+    kmip_attributes *list = kmip_attributes_new();
+    CHECK(kmip_attributes_add_vendor_attribute(list, "other", "tier", kmip_item_text(tag, "x")));
+    CHECK(kmip_attributes_add_vendor_attribute(list, "example", "tier", values[0]));
+    CHECK(encodes(kmip_attributes_at(list, 1), digits));
+    kmip_item *item = kmip_item_vendor_attribute("example", "tier", values[1]);
+    CHECK(encodes(item, digits));
+    const kmip_item *read = kmip_attributes_get_vendor_attribute(list, "example", "tier");
+    CHECK(read != NULL && kmip_item_tag(read) == tag);
+    CHECK(read == kmip_item_child(kmip_attributes_at(list, 1), tag));
+    CHECK(kmip_attributes_get_vendor_attribute(list, "example", "other") == NULL);
+    kmip_item_free(item);
+    CHECK(kmip_item_vendor_attribute("example", "tier", kmip_item_integer(KMIP_TAG_COMMENT, 1)) == NULL);
+    CHECK(!kmip_attributes_add_vendor_attribute(list, "example", "tier", NULL));
+    kmip_attributes_free(list);
+}
+
+static void common_vendor_attribute_by_its_name(void)
+{
+    rows("vendor_attribute_by_its_name", vendor_attribute);
+}
+
+/* The bytes of `request`, and how many messages ended with them, once. */
+static uint8_t extended[FIELD];
+static size_t extended_len = 0;
+
+struct canned {
+    uint8_t answer[FIELD];
+    size_t len;
+    int sent;
+};
+
+static void answer_canned(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    struct canned *with = user;
+    size_t first = 0;
+    while (first + extended_len <= len && memcmp(request + first, extended, extended_len) != 0) {
+        first++;
+    }
+    CHECK(first + extended_len == len);
+    with->sent++;
+    kmip_reply_set(reply, with->answer, with->len);
+}
+
+static kmip_item *message_extension(const char *vendor, bool critical, kmip_item *field)
+{
+    const kmip_item *fields[] = {field};
+    kmip_message_extension extension = KMIP_MESSAGE_EXTENSION_INIT;
+    extension.vendor_identification = vendor;
+    extension.criticality_indicator = critical;
+    extension.vendor_extension = (kmip_item_list){fields, 1};
+    kmip_item *item = NULL;
+    OK(kmip_message_extension_to_item(&extension, &item, &error));
+    kmip_item_free(field);
+    return item;
+}
+
+static void message_extensions(const row *row)
+{
+    if (strcmp(row->field[0], "request") == 0) {
+        extended_len = unhex(row->field[1], extended);
+        return;
+    }
+    struct canned with = {.sent = 0};
+    with.len = unhex(row->field[1], with.answer);
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &with;
+    transport.exchange = answer_canned;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    kmip_item *gold = message_extension("example", false, kmip_item_text(0x540001, "gold"));
+    kmip_item *seven = message_extension("acme", true, kmip_item_integer(0x540002, 7));
+    const kmip_item *both[] = {gold, seven};
+
+    kmip_call call = KMIP_CALL_INIT;
+    call.message_extensions = (kmip_item_list){both, 2};
+    kmip_destroy_request request = KMIP_DESTROY_REQUEST_INIT;
+    request.unique_identifier.text = "key";
+    kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    const kmip_status status =
+        kmip_send_with(client, KMIP_OPERATION_DESTROY, &request, &call, &response, &error);
+    kmip_error_free(error);
+    error = NULL;
+    if (strcmp(row->field[0], "read") == 0) {
+        CHECK(status == KMIP_STATUS_OK && response.message_extensions.count == 1);
+        kmip_buffer read = KMIP_BUFFER_INIT, expected = KMIP_BUFFER_INIT;
+        OK(kmip_item_encode(response.message_extensions.items[0], KMIP_ENCODING_TTLV, &read, &error));
+        OK(kmip_item_encode(gold, KMIP_ENCODING_TTLV, &expected, &error));
+        CHECK(read.len == expected.len && memcmp(read.data, expected.data, read.len) == 0);
+        kmip_buffer_free(&read);
+        kmip_buffer_free(&expected);
+    } else {
+        CHECK(status != KMIP_STATUS_OK);
+    }
+    kmip_response_free(&response);
+
+    kmip_batch *batch = kmip_batch_new(client);
+    add(batch, KMIP_OPERATION_DESTROY, &request);
+    const size_t second = add(batch, KMIP_OPERATION_DESTROY, &request);
+    OK(kmip_batch_set_message_extensions(batch, second, both, 2, &error));
+    kmip_batch_results *results = NULL;
+    /* The answer has one item: only what was sent matters. */
+    (void)kmip_batch_send(batch, &results, &error);
+    kmip_error_free(error);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    CHECK(with.sent == 2);
+    kmip_item_free(gold);
+    kmip_item_free(seven);
+    kmip_client_free(client);
+}
+
+static void common_message_extensions(void)
+{
+    rows("message_extensions", message_extensions);
+}
+
+static void vendor_of_the_program(const row *row)
+{
+    static const char *const products[] = {"Acme KMS"};
+    kmip_naming names = KMIP_NAMING_INIT;
+    names.vendors = (kmip_text_list){products, 1};
+    names.vendor_names = true;
+    uint8_t bytes[FIELD];
+    const size_t len = unhex(row->field[0], bytes);
+    kmip_item *item = NULL, *back = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, len, &item, &error));
+    kmip_buffer json = KMIP_BUFFER_INIT, again = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode_naming(item, KMIP_ENCODING_JSON, &names, &json, &error));
+    char text[FIELD] = "";
+    snprintf(text, sizeof text, "%.*s", (int)json.len, (const char *)json.data);
+    CHECK(strstr(text, row->field[1]) != NULL);
+    OK(kmip_item_decode_naming(KMIP_ENCODING_JSON, json.data, json.len, &names, &back, &error));
+    OK(kmip_item_encode(back, KMIP_ENCODING_TTLV, &again, &error));
+    CHECK(again.len == len && memcmp(again.data, bytes, len) == 0);
+    kmip_buffer_free(&json);
+    kmip_buffer_free(&again);
+    kmip_item_free(item);
+    kmip_item_free(back);
+}
+
+static void common_vendor_of_the_program(void)
+{
+    const char *path = getenv("KMIP_TEST_VENDOR");
+    const char *product = NULL;
+    OK(kmip_vendor_load_file(path, &product, &error));
+    CHECK(strcmp(product, "Acme KMS") == 0);
+    CHECK(kmip_vendor_product_at(kmip_vendor_product_count() - 1) == product);
+    rows("vendor_of_the_program", vendor_of_the_program);
+
+    static char text[8192];
+    FILE *file = fopen(path, "r");
+    CHECK(file != NULL);
+    text[fread(text, 1, sizeof text - 1, file)] = '\0';
+    fclose(file);
+    const char *again = NULL;
+    OK(kmip_vendor_load_text(text, &again, &error));
+    CHECK(again == product);
+    memcpy(strstr(text, "Rack Position"), "Rack Placemat", 13);
+    kmip_error *error = NULL;
+    CHECK(kmip_vendor_load_text(text, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "something else") != NULL);
+    kmip_error_free(error);
+}
+
 static void common_request_with_an_empty_identifier(void)
 {
     struct in_memory on = {0};
@@ -712,6 +966,9 @@ int main(void)
     common_item_read_within_limits();
     common_item_text_that_is_no_text();
     common_structure_missing_or_unexpected();
+    common_vendor_attribute_by_its_name();
+    common_message_extensions();
+    common_vendor_of_the_program();
     common_request_with_an_empty_identifier();
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();

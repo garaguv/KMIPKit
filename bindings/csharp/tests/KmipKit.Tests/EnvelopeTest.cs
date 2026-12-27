@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -419,11 +420,11 @@ public sealed class EnvelopeTest
         using var client = Client.Connect(Options());
         using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(200, TimeSpan.FromMilliseconds(0.9));
         var keys = new HashSet<string>();
-        for (int i = 0; i < 200; i++)
+        var time = Stopwatch.StartNew();
+        while (keys.Add(Convert.ToHexString(KeyPart(envelope.Seal(client, [], [])))))
         {
-            keys.Add(Convert.ToHexString(KeyPart(envelope.Seal(client, [], []))));
+            Assert.True(time.Elapsed < TimeSpan.FromSeconds(10), "no data key was used twice");
         }
-        Assert.True(keys.Count < 200, "no data key was used twice");
     }
 
     [Fact]

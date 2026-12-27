@@ -12,7 +12,7 @@ product, Cosmian KMS. This page is how Java spells it.
 | `io.github.kmipkit.vendors.Cosmian` | The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's. |
 | `Vendor.of(Cosmian.PRODUCT)`, `Vendor.of(Cosmian.PRODUCT, 5, 30, 0)` | "The server is this product", in any version or in that one. |
 | `ClientOptions.vendor(vendor)`, `client.addVendor(vendor)` | Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](#json-and-xml)). |
-| `io.github.kmipkit.vendors.CosmianCertificateAttributes` | Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
+| `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` | Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
 | `Attributes.addItem(item)` | A vendor's attribute, sent among the others. |
 | `getAttributes(id).attribute(reference)`, `deleteAttribute(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.extension(item)` | A vendor's field of a request, sent after the request's own. |
@@ -30,10 +30,10 @@ the standard one would, with nothing to convert:
 ```java
 // A value the vendor adds to an enumeration of KMIP.
 Attributes covercrypt = new Attributes()
-    .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT);
+    .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, Cosmian.CryptographicAlgorithm.COVERCRYPT);
 
 // An attribute with a tag of the vendor: a structure, as an item.
-Item subject = CosmianCertificateAttributes.subject("service.example.com").item();
+Item subject = Cosmian.CertificateAttributes.subject("service.example.com").item();
 CertifyRequest request = new CertifyRequest()
     .uniqueIdentifier(publicKey)
     .attributes(new Attributes().addItem(subject));
@@ -47,34 +47,48 @@ whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0
 
 ## Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`Cosmian.TAG_CERTIFICATE_ATTRIBUTES`): it is asked for and deleted by that
-tag, as a standard attribute is, `client.getAttributes(key).attribute(Cosmian.TAG_CERTIFICATE_ATTRIBUTES)`.
-The other is a *Vendor Attribute*, an *Attribute* structure that names
-itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
-Reference* is a structure with those two, given to the shortcuts as an
-`Item` and sent as it is
-([shortcuts](shortcuts.md#starting-calls)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). Its name
+is a `VendorAttributeName`:
 
 ```java
-// The attribute: its vendor, its name and its value.
-Item tier = Item.structure(Tag.ATTRIBUTE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"),
-    Item.text(Tag.ATTRIBUTE_VALUE, "gold"));
-client.addAttribute(key, tier).send();
+VendorAttributeName tier = VendorAttributeName.of("example", "tier");
+client.addAttribute(key, Item.vendorAttribute(tier, "gold")).send();
 
-// Its Attribute Reference: the vendor and the name.
-Item tierReference = Item.structure(Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"));
-Attributes read = client.getAttributes(key).attribute(tierReference).send().attributes();
-client.deleteAttribute(key, tierReference).send();
+Attributes read = client.getAttributes(key).attribute(tier).send().attributes();
+Item value = read.vendorAttribute(tier);
+System.out.println(value == null ? "no tier" : value.textValue());
+
+client.deleteAttribute(key, tier).send();
 ```
 
-It is Rust's `AttributeReference::Vendor { vendor_identification, attribute_name }`.
-The request form takes the same item (`new GetAttributesRequest().attributeReferences(...)`,
-`new DeleteAttributeRequest().attributeReference(...)`).
+A request with a list of attributes takes one with
+`.vendorAttribute(name, value)`, and `Attributes` with
+`addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid
+for a year:
+
+```java
+client.certify(publicKey)
+    .vendorAttribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365)
+    .send();
+```
+
+The value is one of these; anything else is refused:
+
+| Value | Type of KMIP |
+|---|---|
+| `String` | Text String |
+| `Integer` | Integer |
+| `Long` | Long Integer |
+| `Boolean` | Boolean |
+| `Instant` | Date Time, to the second |
+| `byte[]` | Byte String |
+| `Item` with the tag `Tag.ATTRIBUTE_VALUE` | that of the item |
+
+For a server that was given another vendor, write the pair:
+`VendorAttributeName.of("other", Cosmian.Attribute.TAG.attributeName())`.
 
 ## Cosmian KMS: Certificate Attributes
 
@@ -83,16 +97,16 @@ one attribute per field: *Certificate Subject CN*, *Certificate Subject O*...
 (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](keys.md)). Cosmian KMS
 5.30.0 refuses them ("Certify from Subject: the subject name is not found in
 the attributes") and reads the subject only from a structure of its own,
-*Certificate Attributes* (`Cosmian.TAG_CERTIFICATE_ATTRIBUTES`), with all of
+*Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of
 its 24 fields, the empty ones too
-([interop.md](../interop.md#cosmian-kms-5300)). `CosmianCertificateAttributes`
+([interop.md](../interop.md#cosmian-kms-5300)). `Cosmian.CertificateAttributes`
 builds it: one setter per field, named as the KMIP attribute
 (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is
 *Certificate Issuer DN Qualifier*), every field empty until set, and `item()`
 for the request:
 
 ```java
-Item subject = new CosmianCertificateAttributes()
+Item subject = new Cosmian.CertificateAttributes()
     .subjectCn("backup-signer")
     .subjectO("Example")
     .subjectC("ES")
@@ -103,7 +117,7 @@ String issued = client.certify(new CertifyRequest()
     .uniqueIdentifier().text();
 ```
 
-`CosmianCertificateAttributes.subject(commonName)` is the common name alone.
+`Cosmian.CertificateAttributes.subject(commonName)` is the common name alone.
 It is the structure of the Rust `vendors::cosmian::CertificateAttributes` and
 of C's `kmip_item_cosmian_certificate_attributes`, item for item. Nothing sends it
 unless the program does: to a server that follows KMIP, send the standard
@@ -135,7 +149,7 @@ among the others, as the item it is; a vendor's field of a response is in
 
 ```java
 Attributes read = client.getAttributes(new GetAttributesRequest().uniqueIdentifier(key)).attributes();
-Item fromVendor = read.first(Cosmian.TAG_CERTIFICATE_ATTRIBUTES);
+Item fromVendor = read.first(Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
 if (fromVendor != null) {
     System.out.println(fromVendor.describe());
 }
@@ -145,8 +159,8 @@ if (fromVendor != null) {
 
 ```java
 System.out.println(Kmip.vendorProducts());                                    // [Cosmian KMS]
-int tag = Kmip.vendorTag(Cosmian.PRODUCT, "CertificateAttributes");           // Cosmian.TAG_CERTIFICATE_ATTRIBUTES
-int value = Kmip.vendorValue(Cosmian.PRODUCT, Tag.RECOMMENDED_CURVE, "CURVEED25519");   // Cosmian.RECOMMENDED_CURVE_CURVE_ED25519
+int tag = Kmip.vendorTag(Cosmian.PRODUCT, "CertificateAttributes");           // Cosmian.Tag.CERTIFICATE_ATTRIBUTES
+int value = Kmip.vendorValue(Cosmian.PRODUCT, Tag.RECOMMENDED_CURVE, "CURVEED25519");   // Cosmian.RecommendedCurve.CURVE_ED25519
 ```
 
 The names are the ones the product writes in JSON and XML
@@ -162,11 +176,37 @@ otherwise, since KMIP gives them no names
 by hand it is a `Naming`:
 
 ```java
-Item item = CosmianCertificateAttributes.subject("a name").item();
+Item item = Cosmian.CertificateAttributes.subject("a name").item();
 Naming cosmian = new Naming().vendor(Cosmian.PRODUCT).vendorNames(true);
 byte[] json = item.encode(Encoding.JSON, cosmian);
 Item back = Item.decode(Encoding.JSON, json, cosmian);
 ```
+
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `Kmip.loadVendor`
+reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```java
+static Client toAcme(ClientOptions options) {
+    String acme = Kmip.loadVendor(Path.of("vendor.yaml"));    // "Acme KMS"
+    int rack = Kmip.vendorTag(acme, "RackPosition");
+    int tokenize = Kmip.vendorValue(acme, Tag.OPERATION, "Tokenize");
+    System.out.printf("%06X %08X%n", rack, tokenize);
+    return Client.connect(options.vendor(Vendor.of(acme, 2, 1, 0)));
+}
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor
 
@@ -190,6 +230,31 @@ sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload`
 gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a
 payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
+
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the whole message, and may go
+on without one that is not critical.
+
+```java
+static List<MessageExtension> askWithATier(Client client) {
+    // 0x540001 stands for a tag the vendor documents.
+    MessageExtension tier = new MessageExtension().vendorIdentification("example")
+        .criticalityIndicator(false).vendorExtension(List.of(Item.text(0x540001, "gold")));
+    GetResponse answer = client.send(new GetRequest().uniqueIdentifier("an-id"),
+        new Call().messageExtension(tier));
+    return answer.messageExtensions();
+}
+```
+
+The extensions of the answer that are not critical come in
+`messageExtensions()` of the response, for the program to look at. The library
+knows none, so an answer with a critical one is an error, as KMIP says. In a
+batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and
+`sendOperation` send them and give only the payload of the answer. From 1.5.0
+on.
 
 ## Limits
 

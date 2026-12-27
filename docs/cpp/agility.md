@@ -41,7 +41,7 @@ cmake -S kmipkit-agility-cpp-X.Y.Z -B build-agility \
     -DKMIPKIT_C_LIBRARY=$core/lib/libkmipkit_c.so \
     -DKMIPKIT_AGILITY_C_INCLUDE_DIR=$agility/include \
     -DKMIPKIT_AGILITY_C_LIBRARY=$agility/lib/libkmipkit_agility_c.so
-cmake --build build-agility --parallel
+cmake --build build-agility --parallel 4
 cmake --install build-agility --prefix /usr/local
 ```
 
@@ -53,7 +53,7 @@ later). It builds the core's binding too, and the tests and the examples:
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server
 cmake -S bindings/cpp-agility -B bindings/cpp-agility/build
-cmake --build bindings/cpp-agility/build --parallel
+cmake --build bindings/cpp-agility/build --parallel 4
 ctest --test-dir bindings/cpp-agility/build --output-on-failure
 cmake --install bindings/cpp-agility/build --prefix /usr/local
 ```

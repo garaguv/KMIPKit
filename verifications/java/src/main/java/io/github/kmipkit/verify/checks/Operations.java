@@ -78,6 +78,7 @@ import io.github.kmipkit.SignatureVerifyRequest;
 import io.github.kmipkit.SignatureVerifyResponse;
 import io.github.kmipkit.ValidateRequest;
 import io.github.kmipkit.ValidateResponse;
+import io.github.kmipkit.VendorAttributeName;
 import io.github.kmipkit.spec.AdjustmentType;
 import io.github.kmipkit.spec.AlternativeNameType;
 import io.github.kmipkit.spec.CertificateRequestType;
@@ -103,6 +104,7 @@ import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.spec.UsageLimitsUnit;
 import io.github.kmipkit.spec.ValidityIndicator;
+import io.github.kmipkit.vendors.Cosmian;
 import io.github.kmipkit.verify.Area;
 import io.github.kmipkit.verify.Ec;
 import io.github.kmipkit.verify.Fail;
@@ -113,14 +115,17 @@ import io.github.kmipkit.verify.Session;
 import io.github.kmipkit.verify.Settings;
 import io.github.kmipkit.verify.Way;
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.PublicKey;
 import java.security.SignatureException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -1413,35 +1418,10 @@ public final class Operations {
             .addText(Tag.CERTIFICATE_SUBJECT_C, "ES");
     }
 
-    /**
-     * The same subject inside the structure Cosmian KMS reads: Certificate
-     * Attributes, with the first extension tag after the reserved one. Null
-     * if the library does not know the tag.
-     */
+    /** The same subject inside the structure Cosmian KMS reads, Certificate Attributes. */
     private static Item cosmianSubject(String commonName) {
-        // Cosmian KMS 5.30.0, `crate/kmip/src/kmip_2_1/kmip_types.rs`: its own
-        // tag for the structure, the second of the extension range.
-        int tag = Kmip.vendorTag("Cosmian KMS", "CertificateAttributes");
-        if (tag == 0) {
-            return null;
-        }
-        List<Item> fields = new ArrayList<>(List.of(
-            Item.text(Tag.CERTIFICATE_SUBJECT_CN, commonName),
-            Item.text(Tag.CERTIFICATE_SUBJECT_O, "KMIPKit interoperability"),
-            Item.text(Tag.CERTIFICATE_SUBJECT_OU, ""),
-            Item.text(Tag.CERTIFICATE_SUBJECT_EMAIL, ""),
-            Item.text(Tag.CERTIFICATE_SUBJECT_C, "ES")));
-        int[] empty = {Tag.CERTIFICATE_SUBJECT_ST, Tag.CERTIFICATE_SUBJECT_L, Tag.CERTIFICATE_SUBJECT_UID,
-            Tag.CERTIFICATE_SUBJECT_SERIAL_NUMBER, Tag.CERTIFICATE_SUBJECT_TITLE, Tag.CERTIFICATE_SUBJECT_DC,
-            Tag.CERTIFICATE_SUBJECT_DN_QUALIFIER, Tag.CERTIFICATE_ISSUER_CN, Tag.CERTIFICATE_ISSUER_O,
-            Tag.CERTIFICATE_ISSUER_OU, Tag.CERTIFICATE_ISSUER_EMAIL, Tag.CERTIFICATE_ISSUER_C,
-            Tag.CERTIFICATE_ISSUER_ST, Tag.CERTIFICATE_ISSUER_L, Tag.CERTIFICATE_ISSUER_UID,
-            Tag.CERTIFICATE_ISSUER_SERIAL_NUMBER, Tag.CERTIFICATE_ISSUER_TITLE, Tag.CERTIFICATE_ISSUER_DC,
-            Tag.CERTIFICATE_ISSUER_DN_QUALIFIER};
-        for (int field : empty) {
-            fields.add(Item.text(field, ""));
-        }
-        return Item.structure(tag, fields);
+        return new Cosmian.CertificateAttributes().subjectCn(commonName).subjectO("KMIPKit interoperability")
+            .subjectC("ES").item();
     }
 
     /** An RSA-2048 pair that can sign certificates, both keys Active. */
@@ -1512,16 +1492,42 @@ public final class Operations {
         Kit.Pair pair = certifyingPair(s);
         Attributes attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509);
         if (ofCosmian) {
-            Item subject = cosmianSubject(commonName);
-            if (subject == null) {
-                throw Fail.wrong("the library has no tag for Cosmian's Certificate Attributes");
-            }
-            attributes.addItem(subject);
+            attributes.addItem(cosmianSubject(commonName));
         } else {
             addSubjectAttributes(attributes, commonName);
         }
         String certificate = certify(s, "Certify", pair.publicId(), 0, null, attributes);
         return new Certified(certificate, pair.privateId(), pair.publicId());
+    }
+
+    /** The certificate that Certify of a new public key makes with one of Cosmian's vendor attributes. */
+    private static byte[] certifiedByVendor(Session s, VendorAttributeName name, Object value) throws Fail {
+        Kit.Pair pair = certifyingPair(s);
+        Attributes attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
+            .addItem(cosmianSubject(s.name())).addVendorAttribute(name, value);
+        return getCertificate(s, certify(s, "Certify", pair.publicId(), 0, null, attributes)).der();
+    }
+
+    private static void certifyForDays(Session s) throws Fail {
+        byte[] der = certifiedByVendor(s, Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 7);
+        X509Certificate certificate;
+        try {
+            certificate = (X509Certificate) CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(der));
+        } catch (GeneralSecurityException e) {
+            throw Fail.wrong("the certificate cannot be read: " + e.getMessage());
+        }
+        long days = Duration.between(certificate.getNotBefore().toInstant(),
+            certificate.getNotAfter().toInstant()).toDays();
+        Session.ensure(days == 7, () -> "the certificate lasts " + days + " days");
+    }
+
+    private static void certifyWithExtension(Session s) throws Fail {
+        byte[] der = certifiedByVendor(s, Cosmian.Attribute.X509_EXTENSION,
+            "[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n".getBytes(StandardCharsets.US_ASCII));
+        // Basic Constraints in DER: critical, an authority, with a path length of 0.
+        Session.ensure(HexFormat.of().formatHex(der).contains("30120603551d130101ff040830060101ff020100"),
+            "the certificate does not have the Basic Constraints asked for");
     }
 
     /**
@@ -1789,6 +1795,15 @@ public final class Operations {
             "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
                 + "tag); Get of the certificate and of the public key; compare the subject and the key",
             Operations::certifyCosmianSubject);
+        s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
+            "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of the "
+                + "certificate, which must last 7 days",
+            Operations::certifyForDays);
+        s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
+            "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a Basic "
+                + "Constraints that is critical and has a path length of 0); Get of the certificate, "
+                + "which must have it",
+            Operations::certifyWithExtension);
         s.check(OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
             "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate Request Value; Link "
                 + "to the issuer's private key); Get; the subject and the public key are those of the request; verify "

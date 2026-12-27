@@ -92,6 +92,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- *Message Extensions*: `.message_extension` of a call and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `info.message_extensions` of the response has those of the answer that are not critical
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Structures::vendor_attribute`,
+  `Attributes::vendor_attribute` and that of a call set one,
+  `{"example", "tier"}` in
+  `get_attributes(id).attribute(..)` and `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes::vendor_attribute` reads its value. The value is a C++
+  value of any type of KMIP
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
 - `BatchResults::error(receipt)`: the error of one request as a
   `std::optional<Error>`, without throwing it.
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
@@ -207,6 +226,17 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 ### Changed
 
+- Breaking: `Attributes::custom(vendor, name, text)` is
+  `Attributes::vendor_attribute({vendor, name}, value)`,
+  `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and
+  `Structures::custom_attribute_reference(vendor, name)` is
+  `Structures::attribute_reference({vendor, name})`.
+- Breaking: the names of a product are in its namespace by kind:
+  `vendors::cosmian::Tag::CertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithm::Covercrypt`, where they were
+  `vendors::cosmian::TagCertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithmCovercrypt`. `vendors::cosmian::Product` is the name of
+  the product ([vendors](../../docs/cpp/vendors.md)).
 - `InvalidArgumentError` derives from `LibraryError`, and is what every mistake of a
   program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
   that of `InvalidArgumentError` first, as the compiler warns.

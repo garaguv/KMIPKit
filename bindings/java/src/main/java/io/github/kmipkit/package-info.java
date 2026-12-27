@@ -69,7 +69,7 @@
  *       will not read, as the server sent it.
  *   <li><b>Vendors:</b> {@link Vendor}, {@link Naming}, the constants of
  *       {@link io.github.kmipkit.vendors} and its structures
- *       ({@link io.github.kmipkit.vendors.CosmianCertificateAttributes}).
+ *       ({@link io.github.kmipkit.vendors.Cosmian.CertificateAttributes}).
  *   <li><b>Servers that are not strict:</b> a server's {@link Profile}, and
  *       the settings of the connection ({@link ClientOptions#maskNames}...),
  *       of a {@link Call} and of a {@link Batch}, the most specific first

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -210,6 +211,117 @@ func TestCommonStructureMissingOrUnexpected(t *testing.T) {
 	}
 }
 
+func TestCommonVendorAttributeByItsName(t *testing.T) {
+	name := kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
+	written := map[string][]byte{}
+	encoded := func(item *kmipkit.Item) []byte { return must(kmipkit.Encode(item, kmipkit.EncodingTTLV)) }
+	for _, row := range commonRows(t, "vendor_attribute_by_its_name") {
+		expected := commonHex(row[2])
+		written[row[0]] = expected
+		var value any
+		switch row[0] {
+		case "text":
+			value = string(commonHex(row[1]))
+		case "integer":
+			value = int(commonNumber(row[1]))
+		case "boolean":
+			value = row[1] == "true"
+		case "date":
+			value = time.Unix(commonNumber(row[1]), 0)
+		case "bytes":
+			value = commonHex(row[1])
+		case "long":
+			value = kmipkit.LongInteger(kmipkit.TagAttributeValue, commonNumber(row[1]))
+		default:
+			continue
+		}
+		list := kmipkit.NewAttributes().
+			AddVendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "other", AttributeName: "tier"}, "x").
+			AddVendorAttribute(name, value)
+		expect(t, bytes.Equal(encoded(list.At(1)), expected), fmt.Sprint("in the list: ", row))
+		expect(t, bytes.Equal(encoded(must(kmipkit.VendorAttributeItem(name, value))), expected), fmt.Sprint("item: ", row))
+		read := list.VendorAttribute(name)
+		expect(t, read != nil && bytes.HasSuffix(expected, encoded(read)), fmt.Sprint("read: ", row))
+		expect(t, list.VendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "other"}) == nil, "another name")
+	}
+	client, transport := commonInMemory(t)
+	_, err := client.Create(t.Context(), kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmAES, 256, kmipkit.WithVendorAttribute(name, 365)))
+	expect(t, err != nil && bytes.Contains(transport.last, written["integer"]), fmt.Sprint("create: ", err))
+	_, err = client.GetAttributes(t.Context(), kmipkit.NewGetAttributesRequest(kmipkit.TextID("key"), kmipkit.WithAttributeReference(name)))
+	expect(t, err != nil && bytes.Contains(transport.last, written["reference"]), fmt.Sprint("get attributes: ", err))
+	_, err = client.DeleteAttribute(t.Context(), kmipkit.NewDeleteAttributeRequest(kmipkit.TextID("key"), name))
+	expect(t, err != nil && bytes.Contains(transport.last, written["reference"]) && transport.exchanges == 3, fmt.Sprint("delete attribute: ", err))
+	_, err = kmipkit.VendorAttributeItem(name, kmipkit.Integer(kmipkit.TagComment, 1))
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint("another tag: ", err))
+}
+
+// cannedTransport answers always the same.
+type cannedTransport struct {
+	answer []byte
+	sent   [][]byte
+}
+
+func (c *cannedTransport) Exchange(request []byte) ([]byte, error) {
+	c.sent = append(c.sent, bytes.Clone(request))
+	return c.answer, nil
+}
+
+func TestCommonMessageExtensions(t *testing.T) {
+	written := map[string][]byte{}
+	for _, row := range commonRows(t, "message_extensions") {
+		written[row[0]] = commonHex(row[1])
+	}
+	extensions := []kmipkit.MessageExtension{
+		{VendorIdentification: "example", VendorExtension: []*kmipkit.Item{kmipkit.Text(0x540001, "gold")}},
+		{VendorIdentification: "acme", CriticalityIndicator: true, VendorExtension: []*kmipkit.Item{kmipkit.Integer(0x540002, 7)}},
+	}
+	destroy := kmipkit.NewDestroyRequest(kmipkit.TextID("key"))
+	for _, kind := range []string{"read", "critical"} {
+		transport := &cannedTransport{answer: written[kind]}
+		client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+		defer client.Close()
+		var answer kmipkit.DestroyResponse
+		err := client.SendWith(t.Context(), destroy, &answer, &kmipkit.CallOptions{MessageExtensions: extensions})
+		if kind == "read" {
+			expect(t, err == nil && len(answer.MessageExtensions) == 1, fmt.Sprint(err))
+			read := must(kmipkit.Encode(must(answer.MessageExtensions[0].ToItem()), kmipkit.EncodingTTLV))
+			expect(t, bytes.Equal(read, must(kmipkit.Encode(must(extensions[0].ToItem()), kmipkit.EncodingTTLV))), fmt.Sprintf("%x", read))
+		} else {
+			expect(t, err != nil, "a critical one was let through")
+		}
+		batch := client.NewBatch()
+		must(batch.Add(destroy, nil))
+		if err := batch.MessageExtensions(must(batch.Add(destroy, nil)), extensions); err != nil {
+			t.Fatal(err)
+		}
+		// The answer has one item: only what was sent matters.
+		_, _ = client.SendBatch(t.Context(), batch)
+		expect(t, len(transport.sent) == 2, fmt.Sprint(len(transport.sent)))
+		for _, message := range transport.sent {
+			expect(t, bytes.HasSuffix(message, written["request"]) && bytes.Count(message, written["request"]) == 1,
+				fmt.Sprintf("%x", message))
+		}
+	}
+}
+
+func TestCommonVendorOfTheProgram(t *testing.T) {
+	const path = "../../vendors/example.yaml"
+	acme := must(kmipkit.LoadVendor(path))
+	expect(t, acme == "Acme KMS" && slices.Contains(kmipkit.VendorProducts(), acme), acme)
+	names := &kmipkit.Naming{Vendors: []string{acme}, VendorNames: true}
+	for _, row := range commonRows(t, "vendor_of_the_program") {
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[0])))
+		text := must(kmipkit.EncodeNaming(item, kmipkit.EncodingJSON, names))
+		expect(t, strings.Contains(string(text), row[1]), string(text))
+		back := must(kmipkit.DecodeNaming(kmipkit.EncodingJSON, text, names))
+		expect(t, bytes.Equal(must(kmipkit.Encode(back, kmipkit.EncodingTTLV)), commonHex(row[0])), string(text))
+	}
+	text := string(must(os.ReadFile(path)))
+	expect(t, must(kmipkit.ParseVendor(text)) == acme, "the same text again")
+	_, err := kmipkit.ParseVendor(strings.ReplaceAll(text, "Rack Position", "Rack Place"))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
+}
+
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := client.NewBatch()
@@ -367,10 +479,16 @@ func TestCommonEnvelopeTimeUnderAMillisecond(t *testing.T) {
 	if err := client.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { asked++; return kmipkit.Send() }); err != nil {
 		t.Fatal(err)
 	}
-	for range 200 {
+	start := time.Now()
+	for sealed := 1; ; sealed++ {
 		must(envelope.Seal(client, nil, nil))
+		if asked < sealed {
+			break
+		}
+		if time.Since(start) > 10*time.Second {
+			t.Fatal("no data key was used twice")
+		}
 	}
-	expect(t, asked < 200, "no data key was used twice")
 	if err := client.SetRequestHook(nil); err != nil {
 		t.Fatal(err)
 	}

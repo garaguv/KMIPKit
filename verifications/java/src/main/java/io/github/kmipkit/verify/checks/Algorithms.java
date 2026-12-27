@@ -515,7 +515,7 @@ public final class Algorithms {
      * INTEROP (2026-12-08, Cosmian KMS 5.30.0)
      * Change: a Block Cipher Mode value outside the standard, a row of the suite
      *   vendor (--vendor cosmian).
-     *   It is Cosmian.BLOCK_CIPHER_MODE_GCM_SIV in the table below.
+     *   It is Cosmian.BlockCipherMode.GCM_SIV in the table below.
      * Reason: KMIP has no Block Cipher Mode for AES-GCM-SIV; this is the value
      *   Cosmian KMS adds for it.
      * Standard: KMIP 2.1 section 11.3 (Block Cipher Mode Enumeration); values
@@ -554,7 +554,7 @@ public final class Algorithms {
         new Symmetric("AES-XTS", "a 256-bit key", AES, 32, AES, BlockCipherMode.XTS, 0, 16, 48,
             Local.Ciphers.AES_128_XTS, false, false),
         new Symmetric("AES-GCM-SIV", "AES-256, Cosmian's Block Cipher Mode 0x80000002", AES, 32, AES,
-            Cosmian.BLOCK_CIPHER_MODE_GCM_SIV, 0, 12, 45, null, false, true),
+            Cosmian.BlockCipherMode.GCM_SIV, 0, 12, 45, null, false, true),
         new Symmetric("AES Key Wrap (RFC 3394) as a mode of Encrypt", "AES-256", AES, 32, AES,
             BlockCipherMode.NISTKEYWRAP, 0, 0, 32, null, false, false),
         new Symmetric("AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt", "AES-256", AES, 32, AES,

@@ -6,7 +6,7 @@
 //
 // The first form is KMIP and nothing else. With the profile of Cosmian KMS,
 // which reads the subject only from a structure of its own
-// (kmipkit.CosmianCertificateAttributes), the example sends that structure
+// (cosmian.CertificateAttributes), the example sends that structure
 // instead: it shows how a vendor's extension is used with the same
 // functions as everything else.
 package main
@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
@@ -31,9 +32,9 @@ func forCosmian() bool {
 
 // cosmianSubject is the subject as Cosmian KMS 5.30.0 reads it: its
 // Certificate Attributes structure, every field of it, the empty ones too.
-// CosmianCertificateAttributes writes it, with the vendor's tag.
+// cosmian.CertificateAttributes writes it, with the vendor's tag.
 func cosmianSubject(commonName string) *kmipkit.Item {
-	return kmipkit.CosmianCertificateAttributes{
+	return cosmian.CertificateAttributes{
 		SubjectCN: commonName,
 		SubjectO:  "Example",
 		SubjectC:  "ES",

@@ -117,6 +117,25 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- *Message Extensions*: `CallOptions.MessageExtensions`
+  send them with a request, `Batch.MessageExtensions` with one request of a batch, and
+  `MessageExtensions` of the response has those of the answer that are not critical
+  ([docs/go/vendors.md](../../docs/go/vendors.md#message-extensions)).
+- `LoadVendor` and `ParseVendor`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/go/vendors.md](../../docs/go/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttributeItem`,
+  `Attributes.AddVendorAttribute` and the option `WithVendorAttribute` set one,
+  a `VendorAttributeName`
+  in `WithAttributeReference` and `NewDeleteAttributeRequest` serves to
+  ask for it and delete it, and
+  `Attributes.VendorAttribute` reads its value. The value is a Go
+  value
+  ([docs/go/vendors.md](../../docs/go/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `cosmian.AttributeRequestedValidityDays`.
 - `Batch.ValuesAsGiven`: that of `CallOptions`, for every request of a batch.
 - `EmptyText`: an empty text that is given, where "" means "not given".
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
@@ -224,6 +243,12 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
+- Breaking: the names of a product are in a package of its own,
+  `github.com/garaguv/KMIPKit/bindings/go/cosmian`: `cosmian.TagCertificateAttributes`,
+  `cosmian.CryptographicAlgorithmCovercrypt` and `cosmian.CertificateAttributes`, where they were
+  `kmipkit.CosmianTagCertificateAttributes`, `kmipkit.CosmianCryptographicAlgorithmCovercrypt` and
+  `kmipkit.CosmianCertificateAttributes`. `cosmian.Product` is the name of the product
+  ([vendors](../../docs/go/vendors.md)).
 - A batch with no request fails with `StatusInvalidRequest`, as in the other
   languages, and the trace tells it. `errors.Is` still says that it is a
   `StatusInvalidArgument` too. With `AsyncPool.GoBatch` it is the error of the

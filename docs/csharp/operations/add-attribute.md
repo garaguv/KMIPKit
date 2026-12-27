@@ -37,10 +37,7 @@ whose it is, a name and a value. `x` is the one KMIP leaves for attributes
 of the client.
 
 ```csharp
-Item costCenter = Item.Structure(Tag.Attribute,
-    Item.Text(Tag.VendorIdentification, "x"),
-    Item.Text(Tag.AttributeName, "cost-center"),
-    Item.Text(Tag.AttributeValue, "4711"));
+Item costCenter = Item.VendorAttribute(("example", "cost-center"), "4711");
 client.AddAttribute(key, costCenter).Send();
 
 // It serves to find objects too.

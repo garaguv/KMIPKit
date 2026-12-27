@@ -2275,6 +2275,7 @@ fn result<O: Operation>(
         }
     };
     response.set_raw(raw.clone());
+    response.set_message_extensions(item.message_extensions.clone());
     Ok(response)
 }
 

@@ -95,6 +95,7 @@ static const char *const MESSAGE_ROWS[] = {
     "Asynchronous Indicator: Mandatory",
     "Maximum Response Size",
     "Client Correlation Value",
+    "Message Extension",
     NULL,
 };
 
@@ -655,7 +656,10 @@ static const char *const PROFILE_ROWS[] = {
 /* Every table, in the order of the report. */
 static const char *const VENDOR_COSMIAN_ROWS[] = {
     "Certify: the subject in its Certificate Attributes",
+    "Vendor Attribute: requested_validity_days",
+    "Vendor Attribute: x509-extension",
     "Import: a PKCS#12 with its password in the link",
+    "Vendor Attribute: tag",
     "Opaque Data Type: Vendor",
     "Recommended Curve: Curve Ed25519 and Curve Ed448",
     "AES-GCM-SIV",
@@ -772,7 +776,7 @@ const size_t TABLE_COUNT = sizeof TABLES / sizeof TABLES[0];
 static const char *const KMIP_OPTIONS[] = {"server-settings", NULL};
 static const suite_part KMIP_PARTS[] = {
     {"operations", "Each operation of KMIP."},
-    {"messages", "Batches, the Asynchronous Indicator and the fields of a header."},
+    {"messages", "Batches, the Asynchronous Indicator, the fields of a header and Message Extensions."},
     {"connection", "The versions of TLS, and IPv6."},
     {"objects", "Each type of object, and each structure of the messages."},
     {"formats", "The formats a key is registered in and read in."},
@@ -846,7 +850,7 @@ static const suite_part CLIENT_PARTS[] = {
 
 static const char *const VENDOR_OPTIONS[] = {NULL};
 static const suite_part VENDOR_PARTS[] = {
-    {"cosmian", "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures."},
+    {"cosmian", "Cosmian KMS: its algorithms, its attributes, its ways of wrapping a key and its own structures."},
     {"cases", "Requests and right answers in files, without code. Only the program in Rust."},
     {NULL, NULL},
 };

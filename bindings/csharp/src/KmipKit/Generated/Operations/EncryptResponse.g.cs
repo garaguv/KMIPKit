@@ -30,6 +30,7 @@ public sealed class EncryptResponse : Response, IEquatable<EncryptResponse>
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -75,8 +76,9 @@ public sealed class EncryptResponse : Response, IEquatable<EncryptResponse>
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         UniqueIdentifier = uniqueIdentifier;
         Data = data;
@@ -108,7 +110,8 @@ public sealed class EncryptResponse : Response, IEquatable<EncryptResponse>
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -123,19 +126,19 @@ public sealed class EncryptResponse : Response, IEquatable<EncryptResponse>
     }
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public EncryptResponse WithUniqueIdentifier(Id? value) => new(value, Data, IvCounterNonce, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncryptResponse WithUniqueIdentifier(Id? value) => new(value, Data, IvCounterNonce, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Data"/> replaced.</summary>
-    public EncryptResponse WithData(byte[]? value) => new(UniqueIdentifier, value, IvCounterNonce, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncryptResponse WithData(byte[]? value) => new(UniqueIdentifier, value, IvCounterNonce, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="IvCounterNonce"/> replaced.</summary>
-    public EncryptResponse WithIvCounterNonce(byte[]? value) => new(UniqueIdentifier, Data, value, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncryptResponse WithIvCounterNonce(byte[]? value) => new(UniqueIdentifier, Data, value, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="CorrelationValue"/> replaced.</summary>
-    public EncryptResponse WithCorrelationValue(byte[]? value) => new(UniqueIdentifier, Data, IvCounterNonce, value, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncryptResponse WithCorrelationValue(byte[]? value) => new(UniqueIdentifier, Data, IvCounterNonce, value, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="AuthenticatedEncryptionTag"/> replaced.</summary>
-    public EncryptResponse WithAuthenticatedEncryptionTag(byte[]? value) => new(UniqueIdentifier, Data, IvCounterNonce, CorrelationValue, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncryptResponse WithAuthenticatedEncryptionTag(byte[]? value) => new(UniqueIdentifier, Data, IvCounterNonce, CorrelationValue, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(EncryptResponse? other) => other is not null
@@ -148,13 +151,14 @@ public sealed class EncryptResponse : Response, IEquatable<EncryptResponse>
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is EncryptResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(UniqueIdentifier, Data, IvCounterNonce, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(UniqueIdentifier, Data, IvCounterNonce, CorrelationValue, AuthenticatedEncryptionTag, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("EncryptResponse", "UniqueIdentifier", UniqueIdentifier, "Data", Data, "IvCounterNonce", IvCounterNonce, "CorrelationValue", CorrelationValue, "AuthenticatedEncryptionTag", AuthenticatedEncryptionTag);
