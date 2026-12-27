@@ -152,8 +152,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Breaking: `ListenerOptions::address` has no value of its own: write `options.address =
   "127.0.0.1:0"` for the one it had.
 - Breaking: a negative `keep_unread_answer` is refused; zero keeps nothing.
-- Breaking: a `client_correlation_value` with a `kmipkit_c` older than 1.2.0, which
-  would not send it, is a `LibraryError`.
 - `version` of a client and of an asynchronous pool, and `port` and `address` of a
   listener, are given after it is closed too.
 - Breaking: `from_poll` of a response takes the version of the connection too, and reads

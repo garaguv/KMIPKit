@@ -147,8 +147,6 @@ its shared library: the notes of each release say which release of
   kmipkit.Version21`.
 - Breaking: a `Retry` with `Attempts` at 0 that says anything else is refused
   (`StatusInvalidArgument`).
-- Breaking: `CallOptions.ClientCorrelationValue` with a kmipkit_c older than 1.2.0,
-  which would not send it, is an error of kind `StatusConfiguration`.
 - Breaking: `Pool.Close` closes the clients the pool lent, waiting for the call each is
   in. They went on working. Close the pool when their work is done.
 - `Pool.ValidateRequest` and `PreviewRequest` need no connection: they neither open one

@@ -136,11 +136,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - Breaking: `Retry.Backoff` is 2 by default, and `WithBackoff(0)` is refused.
   `Retry.MaxDelayMs` is a `ulong?`, null by default, and `MaxDelay(TimeSpan.Zero)` is no
   wait. A `Retry` without attempts that says anything else is refused when connecting.
-- Breaking: a `ClientCorrelationValue` with a kmipkit_c older than 1.2.0, which would
-  not send it, is a `NotSupportedException`.
 - `Client.Version`, `AsyncPool.Version`, `Listener.Port` and `Listener.Address` are
-  given after closing too. `Listener.Address` is null, and not an error, with a
-  kmipkit_c older than 1.4.0.
+  given after closing too.
 - Breaking: `FromPoll` of a response takes the version of the connection too, and reads
   the answer of a *Poll* in that version and in no other: write
   `CreateResponse.FromPoll(client.Poll(request), client.Version)`. It needs `kmipkit_c`

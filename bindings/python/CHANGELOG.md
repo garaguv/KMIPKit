@@ -146,11 +146,8 @@ of the package (docs/releases.md).
   for the version.
 - Breaking: `KeyBlock.cryptographic_length` and `CryptographicDomainParameters.qlength` are
   `None` if absent, and a 0 is sent and read as a 0.
-- Breaking: a `client_correlation_value` with a kmipkit_c older than 1.2.0, which would
-  not send it, is a `NotImplementedError`.
 - `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
-  given after closing too. `Listener.address` is `None`, and not an error, with a
-  kmipkit_c older than 1.4.0.
+  given after closing too.
 - Breaking: `None` as the identifier of a shortcut (`client.destroy(None)`), and as its
   data unless the call gives a digest or says that it is a part, is a `TypeError`: it
   was sent without it, with a `DeprecationWarning`, and in a batch the server took the

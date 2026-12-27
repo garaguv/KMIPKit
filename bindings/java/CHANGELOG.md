@@ -143,11 +143,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   `version(KmipVersion.V2_1)`.
 - Breaking: a `Retry` with a `backoff` of 0 is refused: write 2, which it meant, or
   `Retry.of`. So is one without `attempts` that says anything else.
-- Breaking: a `clientCorrelationValue` with a kmipkit_c older than 1.2.0, which would
-  not send it, is an `UnsupportedOperationException`.
 - `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
-  given after closing too. `Listener.address` is null, and not an error, with a
-  kmipkit_c older than 1.4.0.
+  given after closing too.
 - Breaking: `fromPoll` of a response takes the version of the connection too, and reads
   the answer of a *Poll* in that version and in no other: write
   `CreateResponse.fromPoll(client.poll(request), client.version())`. It needs

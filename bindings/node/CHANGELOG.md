@@ -125,8 +125,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   Version.V2_1`.
 - Breaking: `Client.over` and `AsyncPool.over` refuse a version of 0: leave it out to
   ask the server.
-- `Listener.address` is given after closing too. It is null, and not an error, with a
-  kmipkit_c older than 1.4.0.
+- `Listener.address` is given after closing too.
 - Breaking: `null` or `undefined` as the identifier of a shortcut
   (`client.destroy(null)`), and as its data unless the call gives a digest or says that
   it is a part, is a `TypeError`: it was sent without it, with a `DeprecationWarning`,
