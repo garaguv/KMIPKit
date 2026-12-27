@@ -50,7 +50,7 @@ TLS is done by OpenSSL inside the native library, not by .NET's `SslStream`,
 ## In a .NET project
 
 The NuGet package ID is **`KmipKit`**, published to NuGet by the release
-workflow with the release `csharp-vX.Y.Z` ([releases](../releases.md#nuget)). The latest is 1.3.0.
+workflow with the release `csharp-vX.Y.Z` ([releases](../releases.md#nuget)). The latest is 1.4.0.
 
 ```bash
 dotnet add package KmipKit
@@ -66,7 +66,7 @@ Or in your `.csproj`:
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="KmipKit" Version="1.3.0" />
+    <PackageReference Include="KmipKit" Version="1.4.0" />
   </ItemGroup>
 </Project>
 ```
@@ -98,7 +98,7 @@ first ([checking a download](../releases.md#checking-a-download)).
 needed only for [a library of your own](#a-library-of-your-own) (and for
 1.0.0). It is the one in the same release, or a newer
 one of its ABI. For
-`KmipKit` 1.3.0 it is `c-v1.3.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
+`KmipKit` 1.4.0 it is `c-v1.4.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
 Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or
 `windows-x86_64`:
 

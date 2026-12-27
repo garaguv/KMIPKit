@@ -1,4 +1,4 @@
-"""Writes to the file given the licence of every Go module inside the
+"""Writes to its output the licence of every Go module inside the
 provider's program, for the platform of GOOS and GOARCH, and where its source
 is. Run it after a build, which leaves the modules in Go's cache."""
 
@@ -14,7 +14,8 @@ modules = subprocess.run(
      "-f", "{{with .Module}}{{if not (or .Main .Replace)}}[\"{{.Path}}\", \"{{.Version}}\", {{printf \"%q\" .Dir}}]{{end}}{{end}}", "."],
     cwd=Path(__file__).parent, check=True, capture_output=True, text=True,
 ).stdout.splitlines()
-with open(sys.argv[1], "w", encoding="utf-8") as out:
+sys.stdout.reconfigure(encoding="utf-8")
+with sys.stdout as out:
     out.write(
         "The Go modules inside this program that are not KMIPKit's, unchanged, each with its\n"
         "licence. The source code of each is at the address beside its name, at no charge. That of\n"

@@ -991,6 +991,19 @@ mod shared {
                 .unwrap_err();
         assert!(error.message.contains("\"twelve\""), "{error}");
     }
+
+    #[test]
+    fn the_shape_of_an_xml_is_looked_at_before_it_is_parsed() {
+        let began = std::time::Instant::now();
+        let numbered = |piece: &dyn Fn(usize) -> String| (0..40_000).map(piece).collect::<String>();
+        let refused = |text: &str| xml::decode(text).unwrap_err().message;
+        let deep = numbered(&|n| format!("<a xmlns:b{n}='c{n}'>"));
+        assert!(refused(&deep).contains("deeper than 64"));
+        let wide = format!("<a {}/>", numbered(&|n| format!("xmlns:b{n}='c{n}' ")));
+        assert!(refused(&wide).contains("more than 16 attributes"));
+        let took = began.elapsed();
+        assert!(took < std::time::Duration::from_secs(5), "{took:?}");
+    }
 }
 
 #[test]

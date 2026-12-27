@@ -10,6 +10,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The function `identifier_kind` says what an identifier is as the C library does, and the
+  JSON of `Steps` has it next to each identifier (`unique_identifier_kind`).
+
 ### Changed
 
 - Breaking: a `Store` that is dropped goes on while one of its guards, a clone of it
@@ -17,11 +22,26 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   Before, it stopped at once, and its guards kept a policy that nobody read again. To
   stop it with guards in use, write `store.close()`, which is new; a listener of the
   store may call it.
+- It needs the `kmipkit` of the same release, whose responses have one more field,
+  `message_extensions`.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- A central server is no longer told why a program cannot read its policies, only that it
+  cannot: the reason may be a text of the program's own, or name a file or a host of it.
+  It is still in the program's error and in its logs.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
+## [1.3.0] - 2026-12-27
 
 ### Added
 
-- The function `identifier_kind` says what an identifier is as the C library does, and the
-  JSON of `Steps` has it next to each identifier (`unique_identifier_kind`).
 - `Inventory::cbom_with` writes the CBOM with the certificates that `certificates` gave,
   each with its subject, issuer, dates, the algorithm of its signature and its public
   key (docs/agility.md, "The certificates in the CBOM"). `Inventory::cbom` is as before.
@@ -36,18 +56,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- It needs the `kmipkit` of the same release, whose responses have one more field,
-  `message_extensions`.
+- The policies for NIST SP 800-57 and PCI DSS of the repository refuse new DSA keys: FIPS
+  186-5 approves DSA only to verify what was signed before. To register an old DSA public
+  key, add DSA to your copy (docs/agility/packs.md).
 
 ### Fixed
 
-- A limit of 0 in the `ListenerConfig` of a central server is its default, as in the
-  options of a `Client`: it refused every message.
-- Zero is the default of each time and number, as in the other languages, and not the smallest
-  value: `StoreBuilder::every` (no periodic refresh; it was one every 10 ms) and
-  `reconnect_between`, `CentralBuilder::every`, `ping_every`, `handshakes`,
-  `handshakes_per_address`, `handshake_timeout` and `max_connections`, and
-  `InventoryOptions::page_size` (500; it was 1).
 - The limit of TLS handshakes from one address of a central server counts an IPv6 one by
   its network of 64 bits: a machine has all the addresses of its own, and with them could
   take every handshake.
@@ -78,10 +92,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   the request goes on`, and that is what the request does: the panic went on to the program that
   sent it. One of changes was logged already, and now is as `a listener of changes failed; the
   store goes on`.
-- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
-  nothing else back, can be rotated, migrated and verified, and their certificates
-  renewed. It failed, with no key made: the other key of the pair is found by a link, and
-  was asked for with an *Identifier*. It is named as the key that has the link is.
+- A limit of 0 in the `ListenerConfig` of a central server is its default, as in the
+  options of a `Client`: it refused every message.
+- Zero is the default of each time and number, as in the other languages, and not the smallest
+  value: `StoreBuilder::every` (no periodic refresh; it was one every 10 ms) and
+  `reconnect_between`, `CentralBuilder::every`, `ping_every`, `handshakes`,
+  `handshakes_per_address`, `handshake_timeout` and `max_connections`, and
+  `InventoryOptions::page_size` (500; it was 1).
 
 ## [1.2.0] - 2026-12-24
 
@@ -196,7 +213,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.1.0
 [1.0.2]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.2

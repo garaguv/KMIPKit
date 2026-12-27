@@ -32,7 +32,8 @@ server prefers of those both speak, a connection that stays open and is opened a
 lost, a 30-second timeout, and one retry of read-only requests.
 
 **The zero value of every field is the library's default**: `Options` is a
-plain struct, and what is left out is not said. The options are read when a
+plain struct, and what is left out is not said. An empty text is one left out: to
+give one, as an empty password, write `kmipkit.EmptyText`. The options are read when a
 `Client`, `Pool` or `AsyncPool` is made from them, and copied into C for
 that call only: changing the struct afterwards changes nothing in what was
 made, and one `Options` can make several.
@@ -43,7 +44,7 @@ made, and one `Options` can make several.
 |---|---|---|
 | `Host` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`. |
 | `Port` | 5696 | The server's port. |
-| `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. |
+| `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. |
 | `CAFiles` | `nil`: none | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `CertificateFile` | none | The certificate the client presents (with its chain), a PEM file. |

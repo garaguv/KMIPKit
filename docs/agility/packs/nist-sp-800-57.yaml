@@ -42,7 +42,7 @@
 #   Locate for old keys.
 format: 1
 name: nist-sp-800-57
-serial: 2
+serial: 3
 
 recipes:
   # The cryptoperiods are in rotate_every. Table 1 (section 5.3.6) suggests

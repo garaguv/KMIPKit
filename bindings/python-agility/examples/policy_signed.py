@@ -84,8 +84,9 @@ def main() -> int:
     if len(sys.argv) != 3:
         sys.exit("usage: policy_signed.py <signing.pem> <trusted.pem>")
     with (
-        SigningKey(Path(sys.argv[1]).read_bytes()) as signing,
-        TrustedKey(Path(sys.argv[2]).read_bytes()) as trusted,
+        # Whoever runs the example names two files of their own.
+        SigningKey(Path(sys.argv[1]).read_bytes()) as signing,  # NOSONAR
+        TrustedKey(Path(sys.argv[2]).read_bytes()) as trusted,  # NOSONAR
         tempfile.TemporaryDirectory(prefix="kmipkit-example-signed") as folder,
     ):
         return run(Path(folder), signing, trusted)

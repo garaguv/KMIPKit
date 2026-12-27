@@ -10,6 +10,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- A policy store takes a function that gives its connection: `Source::kmip`,
+  `Source::central` and `Store::check_with` take a `ConnectionFunction` besides a
+  `Connection`. The store calls it for each connection it opens, so a password, a
+  certificate in memory or a host can change while the store lives. It needs
+  `kmipkit_agility_c` 1.5.0.
+
 ### Changed
 
 - Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
@@ -26,15 +34,24 @@ A change to the package adds a line under **Unreleased** in the same commit.
   (`key_async`, `inventory_async`, `certificates_async`, `reencrypt_async`,
   `sign_dual_async`, `verify_dual_async`) abandons the request under way too. Before,
   its answer was waited for. A program has nothing to write.
-- The option of CMake that downloads the C library looks for it in the release of KMIPKit that
-  has it, `KMIPKIT_AGILITY_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
-  [one release for every package](../../docs/releases.md#one-release-for-every-package).
 - Breaking: `certificate_pem`, `key_pem`, `pkcs12` and `ca_pem` of `CentralOptions` are
   `std::optional`, and empty bytes are an error of `CentralServer::start`: they were one
   not set. `CancelledError` of the core, which a task that is stopped throws, is not a
   `TimeoutError`.
 - Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their `LibraryError`: the
   binding needs ABI 2, which no earlier library has. A program that caught it takes that out.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
+## [1.4.0] - 2026-12-27
 
 ### Added
 
@@ -80,6 +97,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `RenewOptions::public_key_reference`, and a `renew_certificate` that takes an `Id`), and
   what a task gives says whether it is one. It needs `kmipkit_agility_c` 1.3.0.
 
+### Changed
+
+- The option of CMake that downloads the C library looks for it in the release of KMIPKit that
+  has it, `KMIPKIT_AGILITY_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
+  [one release for every package](../../docs/releases.md#one-release-for-every-package).
+
 ### Fixed
 
 - What a listener of findings or of changes throws is given to the logger, as `a
@@ -107,15 +130,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `Policy::check` of a policy that was moved from throws before it asks the server anything.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+  With `kmipkit_agility_c` 1.3.0.
 - `Inventory::csv` and `cbom` write the keys, and the certificates, there are when they are
   called: what a program left out or changed was written as the server had said it, and an
   inventory without its `json` was an error.
 - `CentralServer::address` and `port` of a server that was closed give those it had. They
   threw.
-- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
-  nothing else back, can be rotated, migrated and verified, and their certificates
-  renewed. It failed, with no key made: the other key of the pair is found by a link, and
-  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.3.0] - 2026-12-24
 
@@ -217,7 +240,8 @@ source package for CMake (`find_package(kmipkit-agility-cpp)`), and needs
   `Policy::check`, `Store::check_with` and `CentralServer::check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.1.0

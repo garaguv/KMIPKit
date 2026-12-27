@@ -10,6 +10,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- A policy store takes a function that gives its connection: `Source.kmip`,
+  `Source.central` and `Store.check_with` take a callable that returns a `Connection` or
+  an `Options`, besides one of them. The store calls it for each connection it opens, so
+  a password, a certificate in memory or a host can change while the store lives. It
+  needs `kmipkit_agility_c` 1.5.0.
+
 ### Changed
 
 - Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
@@ -41,6 +49,18 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: `status_has_trouble` is gone: write `CentralStatus.of(text).has_trouble`.
 - Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their `NotImplementedError`:
   the package needs ABI 2, which no earlier library has. A program that caught it takes that out.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
+## [1.4.0] - 2026-12-27
 
 ### Added
 
@@ -88,10 +108,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
-  they are called: what a program left out or changed was written as the server had said it,
-  and an inventory without its `json` was a `ValueError`.
-- `CentralServer.address` and `port` are read after `close()` too: they raised `ValueError`.
 - A migration or a renewal that is stopped once the new key or certificate was made
   (Ctrl+C) does not say, one by one, what it did not read after that: it has one problem
   for it.
@@ -127,10 +143,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 - A duration of a store or of a central server that is a whole number of milliseconds is that
   number: now and then it was one less (1.001 seconds, 1000).
-- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
-  nothing else back, can be rotated, migrated and verified, and their certificates
-  renewed. It failed, with no key made: the other key of the pair is found by a link, and
-  was asked for with an *Identifier*. It is named as the key that has the link is.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `json` was a `ValueError`.
+- `CentralServer.address` and `port` are read after `close()` too: they raised `ValueError`.
 
 ## [1.3.0] - 2026-12-24
 
@@ -239,7 +258,8 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.1.0

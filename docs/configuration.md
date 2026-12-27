@@ -88,7 +88,8 @@ is one not given, and another value says "no wait":
 | `keep_unread_answer` | That of the connection; of the connection, nothing is kept | Keeps nothing. In C and Go, not given: there a negative number keeps nothing | |
 
 A negative number is refused where the table gives it no meaning. To not wait
-for a connection, every language has `try_get` too (`tryGet`, `TryGet`).
+for a connection of the blocking pool, every language has `try_get` (`tryGet`,
+`TryGet`); with the asynchronous one, give a `pool_wait` that does not wait.
 
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.

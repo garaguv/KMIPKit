@@ -13,13 +13,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- `kmipkit inventory`: the keys of the server, compared with no policies, as text, JSON,
-  CSV or a CycloneDX CBOM (`--format`). `kmipkit policy inventory PATH` compares them
-  with policies, as before.
-- `--certificates`, with `--format cbom`, of `kmipkit inventory` and of
-  `kmipkit policy inventory`: the CBOM has the certificates of the server too (docs/cli.md).
-- The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
-  `key_algorithm` and `key_length` of each certificate.
 - What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
   `--cipher-list`, `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the
   revocation lists of the server's certificate; with their `KMIP_` variables and in the
@@ -33,6 +26,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `network-identifier`, `machine-identifier`, `media-identifier`): as flags, as `KMIP_` variables
   and in the configuration file. `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`
   have the secrets themselves (docs/cli.md).
+- `kmipkit fips-state`: whether OpenSSL's FIPS module is in use by the command line, and which
+  ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `kmipkit encrypt --suite 2`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
 
 ### Changed
 
@@ -43,6 +43,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: over HTTPS the port is 5696 if it is not said, as over TLS. It was 9998: for
   Cosmian KMS write `--port 9998`, `KMIP_PORT=9998` or `port: 9998`.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- The policies for CNSA 2.0, NIST SP 800-57 and PCI DSS of the archives (`policies/`) say what they
+  were checked against on 2026-12-26, and have the next serial: 2 that for CNSA 2.0, and 3 the other
+  two. **They refuse and report the same as in 1.4.0.** That for CNSA 2.0 now rests on two drafts of
+  the NSA, and says that the edition of the NSA's FAQ, given before as 2.2, was not confirmed
+  (docs/agility/packs/cnsa-2.0.md).
 
 ### Fixed
 
@@ -61,7 +66,33 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   An object whose answer cannot be read no longer stops the transfer of the others: a note of
   the report says how many there are
   ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
-- `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
+- `kmipkit decrypt` with an OpenSSL that cannot decrypt says so. It said that the data had been
+  changed.
+- When `encrypt`, `decrypt` or `rewrap-all` replaced a file and only writing the rename to the disk
+  fails (Unix), the error says that the file was replaced. It said that it cannot be written.
+- If OpenSSL fails to make a SHA-256 that tells one policy from another, the `policy` commands say
+  so. The failure was ignored, and a new version could pass for the old one.
+
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- `kmipkit inventory`: the keys of the server, compared with no policies, as text, JSON,
+  CSV or a CycloneDX CBOM (`--format`). `kmipkit policy inventory PATH` compares them
+  with policies, as before.
+- `--certificates`, with `--format cbom`, of `kmipkit inventory` and of
+  `kmipkit policy inventory`: the CBOM has the certificates of the server too (docs/cli.md).
+- The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
+  `key_algorithm` and `key_length` of each certificate.
+
+### Changed
+
+- The policies for NIST SP 800-57 and PCI DSS of the archives (`policies/`) refuse new DSA
+  keys: FIPS 186-5 approves DSA only to verify what was signed before. To register an old
+  DSA public key, add DSA to your copy (docs/agility/packs.md).
+
+### Fixed
+
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
   printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,
   where the plaintext goes only to the file, a line on standard error says so.
@@ -71,14 +102,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   configuration file.
 - The text of `kmipkit policy inventory` writes a line break in the name of a key as `\n`:
   a name could look like the line of another key.
-- The `serial` of the policies for NIST SP 800-57 and PCI DSS is 2. What they refuse has changed
-  since 1.3.0, and a store that asks for signed policies takes a new version only with a higher
-  serial.
 - `kmipkit key create` and `kmipkit key import` with an algorithm of key pairs that they do
   not make (`Ed25519`, `ML-DSA-65`) are wrong usage (exit status 2). They asked the server
   for a symmetric key of it.
-- The policies for NIST SP 800-57 and PCI DSS refuse new DSA keys: FIPS 186-5 no longer
-  approves DSA to sign (docs/agility/packs.md).
+- `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
+- The `serial` of the policies for NIST SP 800-57 and PCI DSS is 2. What they refuse has changed
+  since 1.3.0, and a store that asks for signed policies takes a new version only with a higher
+  serial.
 
 ## [1.3.0] - 2026-12-24
 
@@ -180,7 +210,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.1.0

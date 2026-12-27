@@ -10,6 +10,13 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- A policy store takes a function that gives its connection: `SourceKMIPFunc`,
+  `SourceCentralFunc` and `Store.CheckWithFunc` take a `func() (Connection, error)`. The
+  store calls it for each connection it opens, so a password, a certificate in memory or
+  a host can change while the store lives. It needs `kmipkit_agility_c` 1.5.0.
+
 ### Changed
 
 - Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
@@ -42,6 +49,20 @@ A change to the module adds a line under **Unreleased** in the same commit.
   guard, as its other methods: write `mode, err := guard.Mode()`.
 - Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their errors: the module needs
   ABI 2, which no earlier library has.
+
+### Fixed
+
+- `CentralServer.Address` and `CentralServer.Port` of a closed server are those it had, and not
+  empty.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
+## [1.3.0] - 2026-12-27
 
 ### Added
 
@@ -124,8 +145,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - An empty recipe, name of a key, name of a policy in a KMS or folder is an empty text and not a
   missing one, as in the other languages: `KeyRequest` and the tasks of a recipe `""` fail with
   `StatusRefused` and not with `StatusInvalidArgument`.
-- `CentralServer.Address` and `CentralServer.Port` of a closed server are those it had, and not
-  empty.
+- `Guard.Mode` and `Guard.Tag` of a closed guard are those it had, and not off, which is a mode
+  of a guard that lets everything through; `CentralServer.Address` and `CentralServer.Port` too,
+  and not empty.
 - `InventoryOptions.PageSize` takes what the C library does, up to 4,294,967,295: one above
   2,147,483,647 was refused.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
@@ -133,13 +155,13 @@ A change to the module adds a line under **Unreleased** in the same commit.
   of another recipe.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+  With `kmipkit_agility_c` 1.3.0.
 - `Inventory.CSV`, `CBOM` and `CBOMWith` write the keys, and the certificates, there are when
   they are called: what a program left out or changed was written as the server had said it,
   and an inventory without its `JSON` was an error.
-- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
-  nothing else back, can be rotated, migrated and verified, and their certificates
-  renewed. It failed, with no key made: the other key of the pair is found by a link, and
-  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.2.0] - 2026-12-24
 
@@ -237,7 +259,8 @@ of those ABIs.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `*Error`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.0.1

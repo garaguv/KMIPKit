@@ -558,7 +558,7 @@ async def answered(
     while not answer.done():
         try:
             await asyncio.wait([answer])
-        except asyncio.CancelledError as why:
+        except asyncio.CancelledError as why:  # NOSONAR: `run` raises it, once the answer is kept.
             stops.append(why)
     return answer.result()
 
