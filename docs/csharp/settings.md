@@ -45,7 +45,7 @@ called.
 |---|---|---|
 | `Host` / `WithHost(string)` | required | Hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`). Never include a port or brackets; invalid hosts fail with `ErrorKind.Configuration`. |
 | `Port` / `WithPort(int)` | `5696` (`0` = default) | Server TCP port (`0..65535`; out-of-range throws `ArgumentOutOfRangeException`). |
-| `CaFile` / `WithCaFile(string?)` | OpenSSL system CAs | Path to a PEM file of trusted CA certificates. Replaces system CAs when set. |
+| `CaFile` / `WithCaFile(string?)` | OpenSSL system CAs | Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another. |
 | `CaPem` / `WithCaPem(byte[]?)` | `null` | Trusted CA certificates in PEM format in memory. |
 | `CertificateFile` / `WithCertificateFile(string?)`, `KeyFile` / `WithKeyFile(string?)` | `null` | Paths to client certificate chain and private key PEM files. |
 | `CertificatePem` / `WithCertificatePem(byte[]?)`, `KeyPem` / `WithKeyPem(byte[]?)` | `null` | Client certificate chain and private key PEM bytes in memory. |

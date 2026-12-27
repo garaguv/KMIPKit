@@ -1650,7 +1650,8 @@ its change by a client. A server may also change that date (§4.18).
 
 **Verdict: Ambiguous.** The library says it as a problem of the renewal, since
 who uses the certificate through the KMS has to change at once. It is the
-behaviour of its *Re-key* too.
+behaviour of its *Re-key* too. Cosmian says that it is deliberate
+([Cosmian/kms#1676](https://github.com/Cosmian/kms/issues/1676)).
 
 #### D33. The *Digest* of some keys is not of their *Key Material*
 
@@ -1671,7 +1672,10 @@ structure.
 
 **Verdict: Cosmian KMS.** It is seen when keys are [moved to another
 server](../transfer.md): the *Digest* cannot say that it is the same key, and
-its use can (`--check-use`).
+its use can (`--check-use`). Cosmian has confirmed it
+([Cosmian/kms#1865](https://github.com/Cosmian/kms/issues/1865)). A key made
+before the correction keeps the *Digest* it has, so `--check-use` is still
+needed for it in a corrected version.
 
 ### Known before this work
 

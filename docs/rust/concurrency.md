@@ -90,7 +90,9 @@ what it never does, connections per request, the trace. What differs:
 | Answering the server's requests (`serve`, `s2c`) | yes | not yet |
 
 A client serves one request at a time; tasks that talk to the server at once
-share an `aio::Pool`.
+share an `aio::Pool`. `pool_async` opens no connection: the first `get` does, so
+a server that cannot be reached fails there. Before it, `version` is the newest
+of those the builder allows.
 
 ### Changing the pool
 
@@ -132,7 +134,8 @@ clients goes back.
 server for the version. The tasks take turns. The pool cannot open the
 transport again: after a failure that leaves it in an unknown state, or a
 cancelled call, every later call fails with a connection error, as with
-`aio::Client::over` ([custom transports](connecting.md#custom-transports)).
+`aio::Client::over` ([custom transports](connecting.md#custom-transports)). The
+library sets no time limit to an exchange of such a transport: it keeps its own.
 
 ### Cancelling a call
 

@@ -27,7 +27,7 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
 ```
 
 - **`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`).
-  After `Send()`, the batch is emptied and can be populated and sent again. It keeps its
+  After `Send()`, also if it fails, the batch is emptied and can be populated and sent again. It keeps its
   options (what to do after an error, the settings...) for the next one: for others, make
   another batch.
 - **`batch.Add(request)`** returns a `Receipt<TResponse>` typed by the
