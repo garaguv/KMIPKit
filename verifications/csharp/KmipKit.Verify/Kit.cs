@@ -732,7 +732,8 @@ public static class Kit
         }
         uint format = ChildEnumeration(block, Tag.KeyFormatType);
         s.Note($"the server refuses the public key in X.509: read as it gives it, {EnumName(Tag.KeyFormatType, format)}");
-        return format == KeyFormatType.Raw ? Checks.Algorithms.PublicKeyInfo(BlockBytes(block))
+        return format == KeyFormatType.Raw ? Checks.Algorithms.PublicKeyInfo(
+                ChildEnumeration(block, Tag.CryptographicAlgorithm), BlockBytes(block))
             : Local.PublicKeyToDer(Checks.Objects.PublicOf(s, block));
     }
 

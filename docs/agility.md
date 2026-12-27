@@ -572,7 +572,7 @@ in one message, and the server gives only the second answer. A server may
 not do it: PQCToday KMIP 0.17.0 does not
 ([P32](interop/pqctoday-kmip-0.17.0.md#p32-ephemeral-is-not-followed)), and
 Cosmian KMS 5.30.0 says it did and encrypts something else
-([D27](interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)). So each call first tries it with
+([D27](interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)). So each call first tries it with
 random data and reads that back. If it is not the same, the call fails with
 an error of its own kind, and the program's data was not sent. The message of
 the program's data has the random data once more, in case another server

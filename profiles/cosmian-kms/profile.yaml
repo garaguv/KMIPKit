@@ -14,7 +14,7 @@ identifies:
   version_from: server_version
 versions: ["5.30.0"]
 source: >-
-  docs/interop/cosmian-kms-5.30.0.md: the complete verification of
+  docs/interop/cosmian-kms-5.31.0.md: the complete verification of
   2026-12-08, Docker image 5.30.0 (non-FIPS), TTLV over TLS and TTLV and
   JSON over HTTPS
 settings:

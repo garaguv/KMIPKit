@@ -63,7 +63,7 @@ java -Dkmipkit.library.path=target/debug/libkmipkit_c.so \
     --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian \
     --claims verifications/claims/cosmian-kms-5.30.0.claims \
-    --name cosmian-kms-5.30.0 --output reports
+    --name cosmian-kms-5.31.0 --output reports
 ```
 
 `--help` lists every option; they are those of the Rust battery but for what

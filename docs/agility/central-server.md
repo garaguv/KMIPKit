@@ -161,9 +161,9 @@ folder, nor signed. No program applies it, and nothing is made on a KMS
 
 ```text
 pay-01  connection 2
-  main: Cosmian KMS 5.30.0, KMIP 2.1, compared with Cosmian KMS 5.30.0
-    next-dek      yes      verified on Cosmian KMS 5.30.0 over KMIP 2.1
-    next-legacy   no       Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+  main: Cosmian KMS 5.31.0, KMIP 2.1, compared with Cosmian KMS 5.31.0
+    next-dek      yes      verified on Cosmian KMS 5.31.0 over KMIP 2.1
+    next-legacy   no       Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
     next-signing  no       KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
 pay-02  connection 5  registers no KMS to check
 pay-07  not connected

@@ -36,7 +36,7 @@ reason (§6.1.51). To end the use of a key that is not compromised there is
 
 Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key
 after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```csharp
 // 1. Create. The server makes the key; it never has to leave it. The usage

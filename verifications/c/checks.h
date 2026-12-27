@@ -128,7 +128,7 @@ extern const spki *const ML_KEM_768_SPKI;
 extern const spki *const ML_DSA_65_SPKI;
 /* The SubjectPublicKeyInfo of a post-quantum public key that came as its
  * bytes, told by how many there are. */
-bool post_quantum_info(session *s, kmip_bytes raw, kmip_bytes *der);
+bool raw_public_info(session *s, uint32_t algorithm, kmip_bytes raw, kmip_bytes *der);
 /* Signs and verifies on the server with a key pair; with `here`, OpenSSL
  * verifies the signature too, with the public key the server returns.
  * `parameters` may be NULL. */

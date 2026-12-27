@@ -768,7 +768,8 @@ def public_key_info(s: Session, identifier: str) -> bytes | None:
     )
     if came == KeyFormatType.RAW:
         raw = block_bytes(s, block)
-        return None if raw is None else algorithms.public_key_info(s, raw)
+        algorithm = child_enumeration(block, Tag.CRYPTOGRAPHIC_ALGORITHM)
+        return None if raw is None else algorithms.public_key_info(s, algorithm, raw)
     key = objects.public_of(s, block)
     return None if key is None else local.ok(s, local.public_key_to_der(key))
 

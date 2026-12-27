@@ -26,6 +26,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - The connection of a store and of the reading of a server takes `kmip_options.signature_algorithms`
   and `kmip_options.crl_file` (kmipkit_c 1.5.0): the signature algorithms of TLS, and the lists that say
   whether the server's certificate was revoked.
+- The check of a policy against a server knows what Cosmian KMS 5.31.0 makes: what it did
+  with 5.30.0, and ML-KEM-512, ML-KEM-1024, ML-DSA-44 and ML-DSA-87. Of the PQCToday KMIP
+  server it knows the pairs of Ed25519, Ed448, X448, ML-KEM, ML-DSA and SLH-DSA too.
 
 ### Changed
 

@@ -44,7 +44,7 @@ enable = true
 
 # The page of a verified server has thousands of lines of results, which
 # would fill every search with hits; it is read by browsing.
-[output.html.search.chapter."docs/interop/cosmian-kms-5.30.0.md"]
+[output.html.search.chapter."docs/interop/cosmian-kms-5.31.0.md"]
 enable = false
 
 [output.html.search.chapter."docs/interop/utimaco-eskm-8.54.9.md"]

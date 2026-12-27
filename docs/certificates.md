@@ -222,7 +222,7 @@ off until its administrator turns it on. What the reports of [`docs/interop/`](i
 
 | Server | The list | *Re-certify* | *Certify* for a new public key |
 |---|---|---|---|
-| Cosmian KMS 5.30.0 | Yes | Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](interop/cosmian-kms-5.30.0.md#d32-re-certify-deactivates-the-old-certificate)) | Only with the subject in [a structure of its own](vendors.md) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer. |
+| Cosmian KMS 5.30.0 | Yes | Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](interop/cosmian-kms-5.31.0.md#d32-re-certify-deactivates-the-old-certificate)) | Only with the subject in [a structure of its own](vendors.md) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer. |
 | Utimaco ESKM 8.54.9 | Yes | Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled` | No: it takes only a PKCS#10 request |
 | PQCToday 0.17.0 | It gives a certificate inside a structure of another type: every one is not known | No | No |
 

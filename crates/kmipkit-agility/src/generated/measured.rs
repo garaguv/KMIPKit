@@ -9,7 +9,7 @@ use crate::check::{KEY, Measured, PAIR, SECRET};
 pub(crate) const MEASURED: &[Measured] = &[
     Measured {
         product: "Cosmian KMS",
-        version: "5.30.0",
+        version: "5.31.0",
         kmip: &[Version::V2_0, Version::V2_1],
         makes: &[
             (KEY, Some(A::Aes), Some(128), None),
@@ -41,8 +41,12 @@ pub(crate) const MEASURED: &[Measured] = &[
             (PAIR, Some(A::Ed25519), Some(256), None),
             (PAIR, Some(A::Ed25519), Some(256), Some(C::Curve25519)),
             (PAIR, Some(A::Ed448), Some(456), None),
+            (PAIR, Some(A::MlKem512), None, None),
             (PAIR, Some(A::MlKem768), None, None),
+            (PAIR, Some(A::MlKem1024), None, None),
+            (PAIR, Some(A::MlDsa44), None, None),
             (PAIR, Some(A::MlDsa65), None, None),
+            (PAIR, Some(A::MlDsa87), None, None),
             (PAIR, Some(A::SlhDsaSha2_128s), None, None),
         ],
         refuses: &[
@@ -66,6 +70,17 @@ pub(crate) const MEASURED: &[Measured] = &[
             (KEY, Some(A::HmacSha256), Some(256), None),
             (KEY, Some(A::HmacSha384), Some(384), None),
             (KEY, Some(A::HmacSha512), Some(512), None),
+            (PAIR, Some(A::Ecdh), Some(448), Some(C::Curve448)),
+            (PAIR, Some(A::Ed25519), Some(256), None),
+            (PAIR, Some(A::Ed25519), Some(256), Some(C::Curve25519)),
+            (PAIR, Some(A::Ed448), Some(456), None),
+            (PAIR, Some(A::MlKem512), None, None),
+            (PAIR, Some(A::MlKem768), None, None),
+            (PAIR, Some(A::MlKem1024), None, None),
+            (PAIR, Some(A::MlDsa44), None, None),
+            (PAIR, Some(A::MlDsa65), None, None),
+            (PAIR, Some(A::MlDsa87), None, None),
+            (PAIR, Some(A::SlhDsaSha2_128s), None, None),
         ],
         refuses: &[
             (KEY, Some(A::Aes), Some(512), None),

@@ -49,7 +49,7 @@ Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the
 old key after every Re-key: *Permission Denied*, `DENIED`. It is the
 server's policy, not the client's identity, and the error's hint says
 both; `client.export(&key)` gives the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```mermaid
 stateDiagram-v2

@@ -152,7 +152,7 @@ the new key opens it: the payroll of December
 **Try it against each server with a test key first.** One that ignores
 *Ephemeral* returns the plaintext anyway, and one may encrypt something else,
 as Cosmian KMS 5.30.0 does
-([D27](../interop/cosmian-kms-5.30.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
+([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
 
 ### Requests that do not depend on one another
 

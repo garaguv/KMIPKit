@@ -1021,7 +1021,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 # Tested KMS servers
 
 - [The servers, at a glance](../interop/README.md)
-- [Cosmian KMS 5.30.0](../interop/cosmian-kms-5.30.0.md)
+- [Cosmian KMS 5.31.0](../interop/cosmian-kms-5.31.0.md)
 - [Utimaco ESKM 8.54.9](../interop/utimaco-eskm-8.54.9.md)
 - [PQCToday KMIP server 0.17.0](../interop/pqctoday-kmip-0.17.0.md)
 

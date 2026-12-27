@@ -842,7 +842,8 @@ export async function publicKeyInfo(s: Session, identifier: string): Promise<Buf
   // Not at the top: these modules import this one.
   if (came === KeyFormatType.RAW) {
     const raw = blockBytes(s, block);
-    return raw && (await import('./checks/algorithms.ts')).publicKeyInfo(s, raw);
+    const algorithm = childEnumeration(block, Tag.CRYPTOGRAPHIC_ALGORITHM);
+    return raw && (await import('./checks/algorithms.ts')).publicKeyInfo(s, algorithm, raw);
   }
   const key = (await import('./checks/objects.ts')).publicOf(s, block);
   return key && ok(s, publicKeyToDer(key));

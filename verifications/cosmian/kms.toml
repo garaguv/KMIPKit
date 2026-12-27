@@ -1,4 +1,4 @@
-# Cosmian KMS 5.30.0 for the verification battery: mounted at
+# Cosmian KMS 5.31.0 for the verification battery: mounted at
 # /etc/cosmian/kms.toml (the path COSMIAN_KMS_CONF gives). The certificates
 # are those certs.sh makes, mounted at /etc/cosmian/certs.
 

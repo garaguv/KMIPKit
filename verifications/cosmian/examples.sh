@@ -13,7 +13,7 @@
 # Not here: post_quantum (KMIP 3.0), listener and transfer (a second server),
 # byok (the public key of a cloud), the probe, whose own job is the
 # verification, and reencrypt: this server encrypts the name of an earlier
-# output instead of the output (D27 of docs/interop/cosmian-kms-5.30.0.md).
+# output instead of the output (D27 of docs/interop/cosmian-kms-5.31.0.md).
 set -u
 certs=$1
 shift

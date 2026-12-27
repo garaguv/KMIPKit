@@ -12,7 +12,7 @@ import { rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { Attributes, DestroyRequest, Item, Tag } from 'kmipkit';
+import { Attributes, DestroyRequest, Item, ObjectType, RegisterRequest, Tag } from 'kmipkit';
 import type { Change, Guard } from 'kmipkit-agility';
 import {
   AgilityError,
@@ -119,7 +119,19 @@ async function publish(s: Session, name: string, text: string): Promise<string> 
     Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
     Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
   );
-  return need(await kit.register(s, policy, new Attributes().addName(name)));
+  // Not kit.register, which adds a name of its own.
+  const kept = need(
+    await s.go(
+      'Register a policy',
+      new RegisterRequest({
+        objectType: ObjectType.OPAQUE_OBJECT,
+        attributes: new Attributes().addName(name),
+        object: policy,
+      }),
+    ),
+  );
+  s.track(kept.uniqueIdentifier);
+  return String(kept.uniqueIdentifier);
 }
 
 // ---- Signed ------------------------------------------------------------------------

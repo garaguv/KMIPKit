@@ -817,7 +817,8 @@ public final class Kit {
         int format = childEnumeration(block, Tag.KEY_FORMAT_TYPE);
         s.note("the server refuses the public key in X.509: read as it gives it, "
             + enumName(Tag.KEY_FORMAT_TYPE, format));
-        return format == KeyFormatType.RAW ? Algorithms.publicKeyInfo(blockBytes(block))
+        return format == KeyFormatType.RAW ? Algorithms.publicKeyInfo(
+            childEnumeration(block, Tag.CRYPTOGRAPHIC_ALGORITHM), blockBytes(block))
             : Local.publicKeyToDer(Objects.publicOf(s, block));
     }
 

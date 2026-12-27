@@ -66,7 +66,7 @@ Pre-Active key unless the reason is a compromise, leaves the old key of a
 *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a
 *Get* of a Deactivated key with *Permission Denied*: `client.export({
 uniqueIdentifier: key })` gives it
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ### Other key types
 

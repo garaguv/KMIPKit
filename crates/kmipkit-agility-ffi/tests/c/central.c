@@ -197,7 +197,7 @@ static void what_the_kmss_can_do(const kmip_agility_central *central,
     static const char *const report[] = {
         "\"can\":\"yes\"", "\"can\":\"no\"", "\"can\":\"unknown\"",
         "\"server\":\"Cosmian KMS\"", "\"kmip\":\"2.1\"", "\"product\":null",
-        "\"measured\":{\"product\":\"Cosmian KMS\",\"version\":\"5.30.0\"}",
+        "\"measured\":{\"product\":\"Cosmian KMS\",\"version\":\"5.31.0\"}",
     };
     static const char *const none[] = {"\"state\":\"no connections\"", "\"trouble\":false"};
     static const char *const both[] = {

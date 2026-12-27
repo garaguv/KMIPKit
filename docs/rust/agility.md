@@ -2217,20 +2217,20 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-What it prints against Cosmian KMS 5.30.0:
+What it prints against Cosmian KMS 5.31.0:
 
 ```text
-next-dek: yes, verified on Cosmian KMS 5.30.0 over KMIP 2.1
-next-legacy: no, Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+next-dek: yes, verified on Cosmian KMS 5.31.0 over KMIP 2.1
+next-legacy: no, Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
 next-signing: no, KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
 kmipkit  connection 2
-  main: Cosmian KMS 5.30.0, KMIP 2.1, compared with Cosmian KMS 5.30.0
-    next-dek      yes      verified on Cosmian KMS 5.30.0 over KMIP 2.1
-    next-legacy   no       Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+  main: Cosmian KMS 5.31.0, KMIP 2.1, compared with Cosmian KMS 5.31.0
+    next-dek      yes      verified on Cosmian KMS 5.31.0 over KMIP 2.1
+    next-legacy   no       Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
     next-signing  no       KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
-  backup: Cosmian KMS 5.30.0, KMIP 2.1, compared with Cosmian KMS 5.30.0
-    next-dek      yes      verified on Cosmian KMS 5.30.0 over KMIP 2.1
-    next-legacy   no       Cosmian KMS 5.30.0 over KMIP 2.1 refused it when verified
+  backup: Cosmian KMS 5.31.0, KMIP 2.1, compared with Cosmian KMS 5.31.0
+    next-dek      yes      verified on Cosmian KMS 5.31.0 over KMIP 2.1
+    next-legacy   no       Cosmian KMS 5.31.0 over KMIP 2.1 refused it when verified
     next-signing  no       KMIP 2.1 does not have Cryptographic Algorithm ML-DSA-65: the library does not send it
 trouble: true
 in force: ["payments"]

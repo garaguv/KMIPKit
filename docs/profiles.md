@@ -174,7 +174,7 @@ The profiles built into the library:
 
 | Function | Product | Versions known | Vendor tables | What it sets, and the server measured |
 |---|---|---|---|---|
-| `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Cosmian KMS 5.30.0](interop/cosmian-kms-5.30.0.md#its-profile) |
+| `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Cosmian KMS](interop/cosmian-kms-5.31.0.md#its-profile); 5.31.0 needs the same |
 | `profiles::utimaco_eskm(version)` | Utimaco ESKM | 8.50.0, 8.54.9 | none | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md#its-profile) |
 
 A server that is not in the table gets its profile from a file
@@ -499,7 +499,7 @@ it at run time and, once contributed, the library, which builds it in.
    it uses that run without the server, if the existing ones do not cover
    them; the table of [Profiles](#profiles); the page of the server among
    the [tested KMS servers](interop/README.md), with what the profile sets
-   ([an example](interop/cosmian-kms-5.30.0.md#its-profile)); and the rows
+   ([an example](interop/cosmian-kms-5.31.0.md#its-profile)); and the rows
    of [interop.md](interop.md#servers-tested).
 
 A server that needs something no setting does is a reason for a new

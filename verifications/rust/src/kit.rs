@@ -374,7 +374,10 @@ pub fn public_key_info(s: &mut Session, id: &Identifier) -> Checked<Vec<u8>> {
         block.key_format_type
     ));
     if block.key_format_type == KeyFormatType::Raw {
-        return checks::algorithms::public_key_info(&block_bytes(&block)?);
+        return checks::algorithms::public_key_info(
+            block.cryptographic_algorithm,
+            &block_bytes(&block)?,
+        );
     }
     local::ok(checks::objects::public_of(&block)?.public_key_to_der())
 }

@@ -53,7 +53,7 @@ and sends nothing. The error says why:
 
 > INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that
 > KMIP 3.0 gives these algorithms, as an extension of its own (D22 of
-> [its report](interop/cosmian-kms-5.30.0.md)). The library lets a program
+> [its report](interop/cosmian-kms-5.31.0.md)). The library lets a program
 > send an algorithm as a bare number. That server has no *Encapsulate*. It
 > is not KMIP 2.1, and another server may refuse it.
 

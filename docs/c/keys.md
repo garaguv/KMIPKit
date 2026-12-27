@@ -111,7 +111,7 @@ kmip_response_free(&replaced);
 Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the
 Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the
 client's identity; *Export* (`kmip_export`) gives the key
-([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
+([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 **Retire.** KMIP destroys an object only in the Pre-Active or Deactivated
 state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed
