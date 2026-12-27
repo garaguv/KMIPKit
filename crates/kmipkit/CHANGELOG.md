@@ -40,6 +40,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   down to the last structure, enumeration, mask and attribute, so a program that shows
   messages or draws a form for them needs no operation written by hand
   ([docs/rust/requests.md](../../docs/rust/requests.md#what-a-message-is-made-of)).
+- `listener::Connection::receive_http` and `reply_http`: any request of HTTP that comes to a
+  listener, and its answer, for a program that serves something else than KMIP over the same TLS,
+  such as a page. Rust alone has them.
 
 ### Changed
 

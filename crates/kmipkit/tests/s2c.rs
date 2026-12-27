@@ -1214,6 +1214,245 @@ fn a_client_comes_back_to_the_servers_of_the_tests() {
     );
 }
 
+/// The status, the headers and the body of an answer of HTTP. `HEAD` has no
+/// body, whatever the length says.
+fn answer(peer: &mut SslStream<Trickling>, head_alone: bool) -> (u16, String, Vec<u8>) {
+    let mut head = Vec::new();
+    while !head.ends_with(b"\r\n\r\n") {
+        let mut byte = [0];
+        peer.read_exact(&mut byte).unwrap();
+        head.push(byte[0]);
+    }
+    let head = String::from_utf8(head).unwrap();
+    let status = head["HTTP/1.1 ".len()..][..3].parse().unwrap();
+    let length = head
+        .lines()
+        .find_map(|line| line.strip_prefix("Content-Length: "))
+        .map_or(0, |length| length.parse().unwrap());
+    let mut body = vec![0; if head_alone { 0 } else { length }];
+    peer.read_exact(&mut body).unwrap();
+    (status, head, body)
+}
+
+/// A program that serves something else than KMIP is given each request as it
+/// came, and writes the whole answer.
+#[test]
+fn a_program_answers_requests_of_http_that_are_not_of_kmip() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates).https();
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    // Three at once: each is answered before the next is read.
+    let sent = concat!(
+        "GET /a%2Fb/../c?token=x HTTP/1.1\r\nHost: localhost\r\nX-Twice: 1\r\nx-twice:  2 \r\n\r\n",
+        "HEAD / HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        "PUT /kmip HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: 4\r\n\r\nbody",
+    );
+    peer.write_all(sent.as_bytes()).unwrap();
+
+    let request = connection.receive_http().unwrap().unwrap().unwrap();
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.target, "/a%2Fb/../c?token=x");
+    let headers: Vec<_> = request
+        .headers
+        .iter()
+        .map(|(name, value)| (name.as_str(), value.as_str()))
+        .collect();
+    let expected = [("host", "localhost"), ("x-twice", "1"), ("x-twice", "2")];
+    assert_eq!(headers, expected);
+    assert!(request.body.is_empty());
+    let shown = format!("{request:?}");
+    assert!(
+        !shown.contains("token") && !shown.contains("localhost"),
+        "{shown}"
+    );
+    // Not the next before its answer.
+    assert!(matches!(
+        connection.receive_http(),
+        Err(transport::Error::Http(_))
+    ));
+
+    // What could be read as another header, or as the end of the answer, is
+    // refused, and the request is still there to answer.
+    for (name, value) in [
+        ("X-A", "b\r\nX-B: c"),
+        ("X-A", "b\nc"),
+        ("X-A", "b\rc"),
+        ("X-A", "b\0c"),
+        ("X-A", "\u{7f}"),
+        ("X-A", "\u{e9}"),
+        ("X A", "b"),
+        ("X-A:", "b"),
+        ("X-A\r\nX-B", "b"),
+        ("", "b"),
+        ("content-length", "0"),
+        ("Transfer-Encoding", "chunked"),
+        ("CONNECTION", "close"),
+    ] {
+        let refused = connection.reply_http(200, &[(name, value)], b"", true);
+        let Err(transport::Error::Configuration(why)) = refused else {
+            panic!("{name:?}: {value:?} was sent");
+        };
+        assert!(value.len() < 3 || !why.contains(value), "{why}");
+    }
+    for (status, body) in [
+        (0, ""),
+        (99, ""),
+        (100, ""),
+        (600, ""),
+        (204, "x"),
+        (304, "x"),
+    ] {
+        let refused = connection.reply_http(status, &[], body.as_bytes(), true);
+        assert!(
+            matches!(refused, Err(transport::Error::Configuration(_))),
+            "{status}"
+        );
+    }
+    let headers = [("Content-Type", "text/plain"), ("X-A", "b\tc d")];
+    connection
+        .reply_http(200, &headers, b"hello", true)
+        .unwrap();
+    let (status, head, body) = answer(&mut peer, false);
+    assert_eq!((status, &body[..]), (200, &b"hello"[..]));
+    assert_eq!(
+        head,
+        "HTTP/1.1 200 \r\nContent-Type: text/plain\r\nX-A: b\tc d\r\nContent-Length: 5\r\n\
+         Connection: keep-alive\r\n\r\n"
+    );
+    // One answer for each.
+    assert!(matches!(
+        connection.reply_http(200, &[], b"", true),
+        Err(transport::Error::Http(_))
+    ));
+
+    // The length of what a GET would have, and nothing after it: the next
+    // answer starts there.
+    let request = connection.receive_http().unwrap().unwrap().unwrap();
+    assert_eq!(request.method, "HEAD");
+    connection.reply_http(200, &[], b"hello", true).unwrap();
+    let (_, head, _) = answer(&mut peer, true);
+    assert!(head.contains("\r\nContent-Length: 5\r\n"), "{head}");
+
+    let request = connection.receive_http().unwrap().unwrap().unwrap();
+    assert_eq!(request.body.as_slice(), b"body");
+    // Without a length, as HTTP has it, and the last.
+    connection.reply_http(204, &[], b"", false).unwrap();
+    let (status, head, _) = answer(&mut peer, false);
+    assert_eq!(status, 204);
+    assert_eq!(head, "HTTP/1.1 204 \r\nConnection: close\r\n\r\n");
+    assert!(connection.receive_http().unwrap().is_none());
+}
+
+/// What the listener refuses for KMIP is refused here for the same reasons,
+/// and the program writes that answer too, which is the last.
+#[test]
+fn what_is_not_a_request_of_http_is_given_with_its_status() {
+    let certificates = Certificates::new();
+    let mut small = ttlv::Limits::default();
+    small.max_message_size = 8;
+    let config = listener_config(&certificates).https().limits(small);
+    let long = format!("GET /{} HTTP/1.1\r\n\r\n", "a".repeat(9000));
+    let many = format!("GET / HTTP/1.1\r\n{}\r\n", "X: y\r\n".repeat(101));
+    for (sent, status) in [
+        ("GET /\r\n\r\n", 400),
+        ("GET  / HTTP/1.1\r\n\r\n", 400),
+        ("GET / HTTP/2\r\n\r\n", 400),
+        ("GET / HTTP/1.1\r\nHost : a\r\n\r\n", 400),
+        ("GET / HTTP/1.1\r\nX: a\r\n folded\r\n\r\n", 400),
+        (
+            "POST / HTTP/1.1\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nab",
+            400,
+        ),
+        (
+            "POST / HTTP/1.1\r\nContent-Length: 1\r\nTransfer-Encoding: chunked\r\n\r\na",
+            400,
+        ),
+        ("POST / HTTP/1.1\r\nTransfer-Encoding: gzip\r\n\r\n", 400),
+        (&long, 400),
+        (&many, 400),
+        ("POST / HTTP/1.1\r\nContent-Length: 9\r\n\r\n", 413),
+        (
+            "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n9\r\n",
+            413,
+        ),
+    ] {
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        peer.write_all(sent.as_bytes()).unwrap();
+        let unreadable = connection.receive_http().unwrap().unwrap().unwrap_err();
+        assert_eq!(unreadable.status, status, "{sent:.60?}");
+        assert!(matches!(unreadable.error, transport::Error::Http(_)));
+        let headers = [("X-Ours", "1")];
+        connection
+            .reply_http(unreadable.status, &headers, b"", true)
+            .unwrap();
+        let (said, head, _) = answer(&mut peer, false);
+        assert_eq!(said, status);
+        assert!(head.contains("X-Ours: 1\r\n"), "{head}");
+        // Whatever the program asked for.
+        assert!(head.contains("Connection: close\r\n"), "{head}");
+        assert!(connection.receive_http().unwrap().is_none());
+    }
+
+    // Who asks before it sends the body is told to go on.
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    let asks = "POST / HTTP/1.1\r\nContent-Length: 4\r\nExpect: 100-continue\r\n\r\n";
+    let sending = thread::spawn(move || {
+        peer.write_all(asks.as_bytes()).unwrap();
+        let (status, _, _) = answer(&mut peer, false);
+        assert_eq!(status, 100);
+        peer.write_all(b"body").unwrap();
+        peer
+    });
+    let request = connection.receive_http().unwrap().unwrap().unwrap();
+    assert_eq!(request.body.as_slice(), b"body");
+    connection.reply_http(200, &[], b"", true).unwrap();
+    let mut peer = sending.join().unwrap();
+    assert_eq!(answer(&mut peer, false).0, 200);
+    // And the end of the other side is the end.
+    drop(peer);
+    assert!(connection.receive_http().unwrap().is_none());
+}
+
+/// The time between two requests and the time of one are two: who says nothing
+/// is cut by the first, and who says a byte now and then by the second.
+#[test]
+fn a_request_of_http_has_its_time_and_the_silence_before_it_another() {
+    let certificates = Certificates::new();
+    let (short, long) = (Duration::from_secs(1), Duration::from_secs(60));
+    let config = |timeout, message| {
+        listener_config(&certificates)
+            .https()
+            .timeout(Some(timeout))
+            .message_timeout(Some(message))
+    };
+    let (mut silent, _peer) = connected(&certificates, &config(short, long));
+    let started = Instant::now();
+    assert!(matches!(
+        silent.receive_http(),
+        Err(transport::Error::Io(_))
+    ));
+    assert!(started.elapsed() < Duration::from_secs(15));
+
+    let (mut connection, mut peer) = connected(&certificates, &config(long, short));
+    let sending = thread::spawn(move || {
+        for byte in b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n" {
+            if peer.write_all(&[*byte]).is_err() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+    });
+    let error = connection.receive_http().unwrap_err();
+    assert!(is_too_slow(&error), "{error:?}");
+    sending.join().unwrap();
+
+    // One that was closed by this program says so.
+    let (mut connection, _peer) = connected(&certificates, &config(long, long));
+    connection.closer().close();
+    let error = connection.receive_http().unwrap_err();
+    assert!(listener::is_closed_here(&error), "{error:?}");
+}
+
 /// A connection to a listener with `config`, from both ends.
 fn connected(
     certificates: &Certificates,

@@ -225,6 +225,7 @@ language have a type as objects.
 | A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Receiving and answering them one by one; the time and the limits of an answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a connection from its own handler, and whether it ended because the program closed it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Answering requests of HTTP that are not of KMIP on a listener [(25)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether the options of a listener ask whoever connects for a certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -422,6 +423,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](rust/agility.md#with-a-pool-and-with-the-asynchronous-client), and the key is looked for by its name.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 - **(24)** In Rust it is `protocol::description` ([requests](rust/requests.md#what-a-message-is-made-of)). The others have the tags, the enumerations and the masks with their names, and the types of each request and response, which a program that runs cannot list.
+- **(25)** `Connection::receive_http` and `Connection::reply_http`, for a server written with the library that has a page or an API of its own. A listener of the other languages answers KMIP alone.
 
 ## How it is known
 
