@@ -478,9 +478,53 @@ int main() {
             }
             KMIP_CHECK_EQ(answering.get(), 2);
         }},
+        // The header of a balancer, before the TLS handshake.
+        {"common_listener_behind_a_balancer", [&] {
+            for (const std::string what : {"balanced", "cut", "slow"}) {
+                auto options = listening(server);
+                options.https = true;
+                if (what == "slow") {
+                    options.handshake_timeout = std::chrono::milliseconds(300);
+                }
+                auto listener = Listener::bind(options);
+                auto posting = std::async(std::launch::async, [&] {
+                    return server.ask_server(
+                        "posts " + std::to_string(listener.port()) + " " + what);
+                });
+                auto incoming = listener.incoming();
+                KMIP_CHECK(incoming.read_exactly(0).empty());
+                const auto start = [&] { return incoming.read_exactly(16); };
+                if (what == "balanced") {
+                    const auto first = start();
+                    KMIP_CHECK_EQ(std::string(first.begin(), first.end()),
+                                  std::string("\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c", 16));
+                    const auto rest = incoming.read_exactly(first[14] * 256U + first[15]);
+                    KMIP_CHECK_EQ(std::string(rest.begin(), rest.end()),
+                                  std::string("\xc0\0\x02\x07\xc0\0\x02\x01\x9d\x78\x16\x40", 12));
+                    auto connection = incoming.handshake();
+                    KMIP_CHECK(connection.serve(Handler{}) == ServeEnd::Closed);
+                } else if (what == "cut") {
+                    (void)error_of<ConnectionError>([&] { (void)start(); }, ErrorKind::Connection);
+                    incoming.close();
+                } else {
+                    (void)error_of<TimeoutError>([&] { (void)start(); }, ErrorKind::Timeout);
+                    incoming.close();
+                }
+                bool closed = false;
+                try {
+                    (void)start();
+                } catch (const LibraryError&) {
+                    closed = true;
+                }
+                KMIP_CHECK(closed);
+                KMIP_CHECK_EQ(posting.get(), what == "balanced"
+                                                 ? "posts 200:application/octet-stream"
+                                                 : "posts closed");
+            }
+        }},
         // What a listener over HTTPS answers to requests that cannot be read, and what the program
         // is told.
-        {"what_cannot_be_read_over_https", [&] {
+        {"common_listener_that_reads_what_it_cannot", [&] {
             struct Case {
                 const char* what;
                 const char* answers;

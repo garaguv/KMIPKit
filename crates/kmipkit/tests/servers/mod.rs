@@ -482,11 +482,19 @@ pub fn serve_https_as(
     (port, seen)
 }
 
+/// The header of version 2 of the PROXY protocol: from 192.0.2.7:40312 to 192.0.2.1:5696.
+/// Its first 16 bytes end with the length of the rest, 12.
+pub const PROXY_HEADER: [u8; 28] = *b"\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c\
+    \xc0\0\x02\x07\xc0\0\x02\x01\x9d\x78\x16\x40";
+
 /// Posts to a listener over HTTPS on `port` what `what` says, one request after the
 /// answer to another on one connection, and gives those answers, `<status>:<Content-Type>`
 /// with a space between two. `unreadable`: a JSON and an XML that cannot be read, and a
 /// *Query* in TTLV. `head`: a header with a space before its colon. `large`: the head of a
-/// request of more bytes than anything may have. What every language tests its listener with.
+/// request of more bytes than anything may have. `balanced`: the *Query* in TTLV, over a
+/// connection that starts, before the TLS, with the header of a balancer ([`PROXY_HEADER`]);
+/// `cut`: four bytes of that header, and the end; `slow`: that header, a byte each 50
+/// milliseconds. The two are `closed`. What every language tests its listener with.
 pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
     let post = |media: &str, body: &[u8]| {
         let head = format!(
@@ -513,16 +521,34 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             );
             vec![head.into_bytes()]
         }
-        _ => panic!("unreadable, head or large, not {what}"),
+        "balanced" => vec![post("application/octet-stream", &query)],
+        "cut" | "slow" => {
+            let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            if what == "cut" {
+                tcp.write_all(&PROXY_HEADER[..4]).unwrap();
+            } else {
+                for byte in PROXY_HEADER {
+                    if tcp.write_all(&[byte]).is_err() {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+            }
+            return "closed".into();
+        }
+        _ => panic!("unreadable, head, large, balanced, cut or slow, not {what}"),
     };
     let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
     tls.set_verify(SslVerifyMode::NONE);
     tls.set_certificate(&certificates.client.certificate)
         .unwrap();
     tls.set_private_key(&certificates.client.key).unwrap();
-    let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
     tcp.set_read_timeout(Some(std::time::Duration::from_secs(20)))
         .unwrap();
+    if what == "balanced" {
+        tcp.write_all(&PROXY_HEADER).unwrap();
+    }
     let mut stream = BufReader::new(tls.build().connect("localhost", tcp).unwrap());
     let mut answers = Vec::new();
     for request in requests {

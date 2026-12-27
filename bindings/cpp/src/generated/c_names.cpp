@@ -1269,6 +1269,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_derivation_parameters", "types::DerivationParameters"},
     {"kmip_envelope_rewrap_files", "Envelope::rewrap_files"},
     {"kmip_extension_information", "types::ExtensionInformation"},
+    {"kmip_incoming_read_exactly", "Incoming::read_exactly"},
     {"kmip_object_groups_to_item", "types::ObjectGroups::to_item"},
     {"kmip_obtain_lease_response", "ObtainLeaseResponse"},
     {"kmip_opaque_object_to_item", "types::OpaqueObject::to_item"},

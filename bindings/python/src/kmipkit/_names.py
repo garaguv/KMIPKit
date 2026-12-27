@@ -563,6 +563,7 @@ NAMES: dict[str, str] = {
     "kmip_import": "Client.import_",
     "kmip_incoming": "Incoming",
     "kmip_incoming_handshake": "Incoming.handshake",
+    "kmip_incoming_read_exactly": "Incoming.read_exactly",
     "kmip_interop": "Client.interop",
     "kmip_item": "Item",
     "kmip_item_add": "Item.add",

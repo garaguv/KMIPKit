@@ -667,7 +667,8 @@ struct Ground {
     other_identifier: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
-    /// The one that posts to the listener of the program what cannot be read.
+    /// The one that posts to the listener of the program what cannot be read, or
+    /// what comes after the header of a balancer.
     posting_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.

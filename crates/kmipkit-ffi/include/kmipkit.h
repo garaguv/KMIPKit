@@ -5417,6 +5417,26 @@ kmip_status kmip_listener_incoming(
 char *kmip_incoming_peer(const kmip_incoming *incoming);
 
 /**
+ * Fills `data` with the next `length` bytes of what comes before the TLS
+ * handshake: the header by which a balancer tells who connected (the PROXY
+ * protocol). It takes that many from the connection, and none beyond; 0 does
+ * nothing. Call it as many times as the header needs, and ask for no byte that
+ * is not of it: ONE BYTE TOO MANY AND THE HANDSHAKE FAILS. A length that comes
+ * in the header is of whoever sent it: put a bound on it first.
+ *
+ * The first of these reads starts the time of the handshake
+ * (`handshake_timeout_ms` of the listener's options), which is for all of them
+ * and the handshake together: past it, this is `KMIP_STATUS_TIMEOUT`. If the
+ * other end closes the connection before, it is `KMIP_STATUS_CONNECTION`. After
+ * either the connection is of no use: `kmip_incoming_free`. From 1.5.0 on.
+ */
+kmip_status kmip_incoming_read_exactly(
+    kmip_incoming *incoming,
+    uint8_t *data,
+    size_t length,
+    kmip_error **error);
+
+/**
  * Makes the TLS handshake with a server that connected, within the
  * `handshake_timeout_ms` of the listener's options. `connection` receives
  * the connection, to free with `kmip_connection_free`. It takes `incoming`,

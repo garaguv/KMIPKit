@@ -421,6 +421,9 @@ fn io_summary(error: &io::Error) -> String {
     if listener::is_message_too_slow(error) {
         return "a message did not pass whole in time".to_string();
     }
+    if listener::is_not_before_tls(error) {
+        return "what comes before the TLS handshake did not arrive whole".to_string();
+    }
     if listener::is_accept_timeout_io(error) {
         return "no server connected to the listener in time".to_string();
     }

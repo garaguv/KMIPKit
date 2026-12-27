@@ -11,7 +11,7 @@ import * as k from '../src/index.ts';
 import * as ffi from '../src/ffi.ts';
 import { hintInNode, inNode } from '../src/errors.ts';
 import { NAMES } from '../src/names.ts';
-import { AcceptedConnection } from '../src/serve.ts';
+import { AcceptedConnection, Incoming } from '../src/serve.ts';
 import { camel } from '../src/values.ts';
 
 const HINTS = readFileSync(join(ROOT, 'crates/kmipkit-ffi/tests/hints.txt'), 'utf8')
@@ -35,6 +35,7 @@ const MEMBERS: Readonly<Record<string, ReadonlySet<string>>> = {
   Attributes: new Set(Object.getOwnPropertyNames(k.Attributes.prototype)),
   KmipError: ERROR_FIELDS,
   AcceptedConnection: new Set(Object.getOwnPropertyNames(AcceptedConnection.prototype)),
+  Incoming: new Set(Object.getOwnPropertyNames(Incoming.prototype)),
 };
 
 function has(owner: string, member: string): boolean {

@@ -1593,6 +1593,7 @@ fn generate_c_names_cpp(
         ("kmip_listener_address", "Listener::address"),
         ("kmip_listener_incoming", "Listener::incoming"),
         ("kmip_incoming_peer", "Incoming::peer"),
+        ("kmip_incoming_read_exactly", "Incoming::read_exactly"),
         ("kmip_incoming_handshake", "Incoming::handshake"),
         ("kmip_incoming_free", "~Incoming"),
         ("kmip_listener_free", "~Listener"),

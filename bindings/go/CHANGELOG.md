@@ -215,6 +215,9 @@ its shared library: the notes of each release say which release of
   HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
   of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
   Both need `kmipkit_c` 1.5.0.
+- `Incoming.ReadExactly`: reads what comes before the TLS handshake of a server that
+  connected, the header of a balancer that says who it is, within the time of the handshake
+  ([docs/go/server-requests.md](../../docs/go/server-requests.md#behind-a-balancer)).
 - `Options.CRLPEM`: the revocation lists in memory, beside `CRLFile`, which takes them from a file. A
   text or a file with no list, or with something in PEM that is not one, is refused.
 - `Options.CheckTLS`: checks the settings of TLS without connecting. It reads the files and

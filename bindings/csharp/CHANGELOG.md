@@ -202,6 +202,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
   of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
   Both need `kmipkit_c` 1.5.0.
+- `Incoming.ReadExactly(length)`: reads what comes before the TLS handshake of a server that
+  connected, the header of a balancer that says who it is, within the time of the handshake
+  ([docs/csharp/server-requests.md](../../docs/csharp/server-requests.md#behind-a-balancer)).
 - `ClientOptions.CrlPem`: the revocation lists in memory, beside `CrlFile`, which takes them from a file. A
   text or a file with no list, or with something in PEM that is not one, is refused.
 - `ClientOptions.CheckTls`: checks the settings of TLS without connecting. It reads the files and

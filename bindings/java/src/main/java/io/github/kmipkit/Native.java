@@ -4432,6 +4432,31 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_INCOMING_READ_EXACTLY =
+        Library.function("kmip_incoming_read_exactly", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Fills {@code data} with the next {@code length} bytes of what comes before the TLS
+     * handshake: the header by which a balancer tells who connected (the PROXY
+     * protocol). It takes that many from the connection, and none beyond; 0 does
+     * nothing. Call it as many times as the header needs, and ask for no byte that
+     * is not of it: ONE BYTE TOO MANY AND THE HANDSHAKE FAILS. A length that comes
+     * in the header is of whoever sent it: put a bound on it first.
+     *
+     * The first of these reads starts the time of the handshake
+     * ({@code handshake_timeout_ms} of the listener's options), which is for all of them
+     * and the handshake together: past it, this is {@code KMIP_STATUS_TIMEOUT}. If the
+     * other end closes the connection before, it is {@code KMIP_STATUS_CONNECTION}. After
+     * either the connection is of no use: {@code kmip_incoming_free}. From 1.5.0 on.
+     */
+    static int kmip_incoming_read_exactly(MemorySegment incoming, MemorySegment data, long length, MemorySegment error) {
+        try {
+            return (int) KMIP_INCOMING_READ_EXACTLY.invokeExact(incoming, data, length, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_INCOMING_HANDSHAKE =
         Library.function("kmip_incoming_handshake", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -7084,6 +7109,7 @@ final class Native {
         "kmip_listener_options_verifies_clients",
         "kmip_listener_incoming",
         "kmip_incoming_peer",
+        "kmip_incoming_read_exactly",
         "kmip_incoming_handshake",
         "kmip_incoming_free",
         "kmip_listener_accept",

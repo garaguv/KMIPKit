@@ -277,6 +277,47 @@ static void ServeNext(Listener listener, Handler handler)
 `Incoming` whose handshake was not made closes its connection, and
 `IsClosed` says whether the handshake can no longer be made.
 
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.ReadExactly(length)` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```csharp
+using KmipKit;
+
+/// <summary>The next server, or null if it did not come through the balancer.</summary>
+static Connection? Balanced(Listener listener)
+{
+    using Incoming incoming = listener.Incoming();
+    byte[] start = incoming.ReadExactly(16);
+    int length = (start[14] << 8) | start[15];
+    if (!start.AsSpan(0, 12).SequenceEqual("\r\n\r\n\0\r\nQUIT\n"u8) || length > 512)
+    {
+        return null;
+    }
+    byte[] rest = incoming.ReadExactly(length); // the addresses are here
+    return incoming.Handshake();
+}
+```
+
+The first of these reads starts the time of the handshake (`HandshakeTimeout`),
+which is for all of them and the handshake together. Past it, the read fails
+with a
+`KmipException` of kind `Timeout`; if the other end closes the connection before, with
+one of kind
+`Connection`. After either the connection is of no use: dispose of it.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
 ### Stopping
 
 Calling `listener.Dispose()` from another thread signals `kmip_listener_close`

@@ -324,6 +324,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
 - Measuring what a server needs: `probe_scenarios`.
+- The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
+- Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
 - The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.

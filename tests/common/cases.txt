@@ -217,6 +217,20 @@ server test
 do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
 then The first two connect. The last is a TLS error that says `certificate revoked`.
 
+# Listeners.
+
+case listener_that_reads_what_it_cannot
+row The encoding of each request of a listener over HTTPS
+server test
+do Posts to a listener over HTTPS a JSON and an XML that cannot be read and a request in TTLV, once with the option that gives them to the program and once without; then a request with a head that cannot be read, and one that is too large.
+then With the option each of the first two is an error for the program, which reads its encoding and answers in it; without, the library answers 400 and the program hears of neither. The one in TTLV is answered both times. The last two are answered 400 and 413, and are an error for the program.
+
+case listener_behind_a_balancer
+row Reading what comes before the TLS handshake
+server test
+do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
+then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The second is a lost connection, and the third a time that is over.
+
 # Pools.
 
 case pool_of_size_zero

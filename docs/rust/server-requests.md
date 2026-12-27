@@ -205,9 +205,52 @@ holds that thread for up to the `handshake_timeout`. To keep accepting
 meanwhile, take the connection before its handshake with
 `listener.incoming()`, which also tells where it came from
 (`incoming.peer_addr()`), and make the handshake on the connection's
-thread with `incoming.handshake()`. Behind a balancer that sends the PROXY
-protocol, read its header from `incoming.stream()` before the handshake, and
-not one byte more: the library does not read it.
+thread with `incoming.handshake()`.
+
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```rust
+use kmipkit::transport::Error;
+use kmipkit::transport::listener::{Connection, Listener};
+
+/// The next server, and the header that the balancer sent.
+fn balanced(listener: &Listener) -> Result<Option<(Connection, Vec<u8>)>, Error> {
+    let mut incoming = listener.incoming()?;
+    let mut start = [0; 16];
+    incoming.read_exact(&mut start)?;
+    let length = usize::from(u16::from_be_bytes([start[14], start[15]]));
+    if start[..12] != *b"\r\n\r\n\0\r\nQUIT\n" || length > 512 {
+        return Ok(None); // not the balancer: the connection is closed
+    }
+    let mut rest = vec![0; length];
+    incoming.read_exact(&mut rest)?;
+    Ok(Some((incoming.handshake()?, rest)))
+}
+```
+
+The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`),
+which is for all of them and the handshake together. Past it, the read fails
+with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with
+one of kind
+`UnexpectedEof`. After either the connection is of no use: drop it.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
+`incoming.stream()` is the connection itself, a `TcpStream`, for a program that
+needs more than that. What it reads there has the same rule, and not the time of
+the handshake.
 
 ### Stopping
 

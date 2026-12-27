@@ -6,7 +6,9 @@
 //! server that sends requests is a client for as long as it does.
 
 mod certificates;
+mod fake;
 mod fips;
+mod servers;
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -653,7 +655,7 @@ fn a_client_that_expects_100_continue_is_told() {
 /// asks to, an error it answers in the encoding of the request. The connection
 /// goes on after both.
 #[test]
-fn a_text_that_cannot_be_read_is_refused_or_handed_over() {
+fn common_listener_that_reads_what_it_cannot() {
     let certificates = Certificates::new();
     let post = |media: &str, body: &[u8]| {
         let length = body.len();
@@ -711,7 +713,8 @@ fn a_text_that_cannot_be_read_is_refused_or_handed_over() {
         let mut read = Vec::new();
         let _ = peer.read_to_end(&mut read);
         let read = String::from_utf8(read).unwrap();
-        let heads: Vec<_> = read.split("HTTP/1.1 ").skip(1).collect();
+        let read = read.strip_prefix("HTTP/1.1 ").expect("an answer");
+        let heads: Vec<_> = read.split("HTTP/1.1 ").collect();
         assert_eq!(heads.len(), 2, "{read}");
         for (head, answer) in heads.iter().zip(&answers) {
             assert!(head.starts_with(answer.as_str()), "{head}");
@@ -1062,6 +1065,76 @@ impl Write for Trickling {
     fn flush(&mut self) -> std::io::Result<()> {
         self.tcp.flush()
     }
+}
+
+/// The header of a balancer is read before the handshake, which goes on from the
+/// next byte; one that does not come whole, or in time, is an error.
+#[test]
+fn common_listener_behind_a_balancer() {
+    let certificates = Certificates::new();
+    for (what, answers) in [
+        ("balanced", "200:application/octet-stream"),
+        ("cut", "closed"),
+        ("slow", "closed"),
+    ] {
+        let mut config = listener_config(&certificates).https();
+        if what == "slow" {
+            config = config.handshake_timeout(Some(Duration::from_millis(300)));
+        }
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let its = certificates.clone();
+        let posting = thread::spawn(move || servers::post_to(&its, port, what));
+        let mut incoming = listener.incoming().unwrap();
+        incoming.read_exact(&mut []).unwrap();
+        let mut start = [0; 16];
+        let read = incoming.read_exact(&mut start);
+        if what == "balanced" {
+            read.unwrap();
+            assert_eq!(start, servers::PROXY_HEADER[..16]);
+            let mut rest = vec![0; usize::from(u16::from_be_bytes([start[14], start[15]]))];
+            incoming.read_exact(&mut rest).unwrap();
+            assert_eq!(rest, servers::PROXY_HEADER[16..]);
+            let mut connection = incoming.handshake().unwrap();
+            let end = s2c::serve(&mut connection, &mut Recorder::default()).unwrap();
+            assert_eq!(end, End::Closed);
+        } else {
+            let error = read.unwrap_err();
+            let kind = match what {
+                "cut" => std::io::ErrorKind::UnexpectedEof,
+                _ => std::io::ErrorKind::TimedOut,
+            };
+            assert!(
+                matches!(&error, transport::Error::Io(error) if error.kind() == kind),
+                "{error:?}"
+            );
+            assert!(!listener::is_accept_timeout(&error));
+            drop(incoming);
+        }
+        assert_eq!(posting.join().unwrap(), answers);
+    }
+}
+
+/// The time of the handshake is one for what is read before it and for itself.
+#[test]
+fn what_is_read_before_the_tls_takes_the_time_of_the_handshake() {
+    let certificates = Certificates::new();
+    let limit = Duration::from_millis(600);
+    let config = listener_config(&certificates).handshake_timeout(Some(limit));
+    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let mut silent = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let mut incoming = listener.incoming().unwrap();
+    let started = Instant::now();
+    let sending = thread::spawn(move || {
+        thread::sleep(limit / 2);
+        silent.write_all(b"b").unwrap();
+        silent
+    });
+    incoming.read_exact(&mut [0]).unwrap();
+    let error = incoming.handshake().unwrap_err();
+    assert!(matches!(error, transport::Error::Handshake(_)), "{error:?}");
+    assert!(started.elapsed() < limit * 3 / 2, "{:?}", started.elapsed());
+    drop(sending.join().unwrap());
 }
 
 /// What a balancer sends before the TLS is read from the connection, and the

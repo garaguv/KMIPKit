@@ -1059,7 +1059,7 @@ def test_receive_and_reply_one_by_one(servers: Servers) -> None:
         ("large", "413:text/plain", False),
     ],
 )
-def test_what_cannot_be_read_over_https(
+def test_common_listener_that_reads_what_it_cannot(
     servers: Servers, what: str, answers: str, hand_over: bool
 ) -> None:
     """What a listener over HTTPS answers, and what the program is told."""
@@ -1105,6 +1105,45 @@ def test_what_cannot_be_read_over_https(
         connection.close()
         with pytest.raises(kmipkit.ClosedError):
             _ = connection.encoding
+
+
+@pytest.mark.parametrize(
+    ("what", "answers", "failure"),
+    [
+        ("balanced", "200:application/octet-stream", None),
+        ("cut", "closed", kmipkit.ConnectionFailure),
+        ("slow", "closed", kmipkit.TimeoutFailure),
+    ],
+)
+def test_common_listener_behind_a_balancer(
+    servers: Servers, what: str, answers: str, failure: type[Exception] | None
+) -> None:
+    """The header of a balancer, before the TLS handshake."""
+    options = listening(servers, https=True, handshake_timeout_ms=300 if what == "slow" else None)
+    said: list[str] = []
+    with Listener(options) as listener:
+        port = listener.port
+        posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
+        posting.start()
+        incoming = listener.incoming()
+        assert incoming.read_exactly(0) == b""
+        with pytest.raises((ValueError, OverflowError)):
+            incoming.read_exactly(-1)
+        if failure is None:
+            start = incoming.read_exactly(16)
+            assert start == b"\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c"
+            rest = incoming.read_exactly(int.from_bytes(start[14:], "big"))
+            assert rest == bytes([192, 0, 2, 7, 192, 0, 2, 1, 0x9D, 0x78, 0x16, 0x40])
+            with incoming.handshake() as connection:
+                assert connection.serve(Handler()) == ServeEnd.CLOSED
+        else:
+            with pytest.raises(failure):
+                incoming.read_exactly(16)
+            incoming.close()
+        with pytest.raises(kmipkit.ClosedError):
+            incoming.read_exactly(1)
+        posting.join(30)
+        assert said == [answers]
 
 
 def test_a_handler_closes_its_connection(servers: Servers) -> None:

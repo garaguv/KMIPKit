@@ -887,7 +887,7 @@ class Options:
     header_fields: HeaderFields | None = None
     signature_algorithms: str | None = None
     crl_file: str | os.PathLike[str] | None = None
-    crl_pem: Buffer | None = None
+    crl_pem: bytes | None = None
     version: int | None = None
 
     def with_settings(self, settings: Settings) -> Options:
@@ -1139,7 +1139,8 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         # It passes over what it does not know, and says nothing.
         raise NotImplementedError(
             "the kmipkit_c library is older than Options.signature_algorithms, Options.crl_file, "
-            "Options.crl_pem and Options.ca_files, and would ignore them: use kmipkit_c 1.5.0 or later"
+            "Options.crl_pem and Options.ca_files, and would ignore them: use kmipkit_c 1.5.0 or "
+            "later"
         )
     for name in ("ca_file", "certificate_file", "key_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"Options.{name}"))

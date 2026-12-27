@@ -505,6 +505,8 @@ public sealed class Listener : IDisposable
 public sealed class Incoming : IDisposable
 {
     private nint _handle;
+    /// <summary>Held while the library reads: it is not freed, nor its handshake made, meanwhile.</summary>
+    private readonly object _reading = new();
 
     internal Incoming(nint handle)
     {
@@ -520,6 +522,39 @@ public sealed class Incoming : IDisposable
     public string? Peer { get; }
 
     /// <summary>
+    /// Reads the next <paramref name="length"/> bytes of what comes before the TLS handshake: the header by which a
+    /// balancer tells who connected (the PROXY protocol). It takes that many from the connection, and none beyond. Call
+    /// it as many times as the header needs, and ask for no byte that is not of it: ONE BYTE TOO MANY AND THE HANDSHAKE
+    /// FAILS. A length that comes in the header is of whoever sent it: put a bound on it first.
+    /// </summary>
+    /// <remarks>
+    /// The first of these reads starts the time of the handshake (<see cref="ListenerOptions.HandshakeTimeout"/>), which
+    /// is for all of them and the handshake together: past it, this throws <see cref="KmipException"/> with
+    /// <see cref="ErrorKind.Timeout"/>. If the other end closes the connection before, it is
+    /// <see cref="ErrorKind.Connection"/>. After either the connection is of no use: dispose of this, which in another
+    /// thread waits for the read. From 1.5.0 on: with an older kmipkit_c it is a <see cref="NotSupportedException"/>.
+    /// </remarks>
+    public unsafe byte[] ReadExactly(int length)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        Library.Require("kmip_incoming_read_exactly", "kmipkit_c 1.5.0");
+        lock (_reading)
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0, this);
+            byte[] data = new byte[length];
+            nint error = 0;
+            fixed (byte* at = data)
+            {
+                KmipException.Check(
+                    Native.kmip_incoming_read_exactly(_handle, (nint)at, (nuint)length, (nint)(&error)),
+                    (nint)(&error));
+            }
+            GC.KeepAlive(this);
+            return data;
+        }
+    }
+
+    /// <summary>
     /// Makes the TLS handshake, within <see cref="ListenerOptions.HandshakeTimeout"/>; the listener may be closed
     /// meanwhile. This is disposed from then on, whether it fails or not. Throws <see cref="KmipException"/> with
     /// <see cref="ErrorKind.Tls"/> if the server is not accepted, or not in time.
@@ -529,7 +564,7 @@ public sealed class Incoming : IDisposable
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
-        nint handle = Interlocked.Exchange(ref _handle, 0);
+        nint handle = Take();
         ObjectDisposedException.ThrowIf(handle == 0, this);
         GC.SuppressFinalize(this);
         KmipException.Check(Native.kmip_incoming_handshake(handle, outPtr, errPtr), errPtr);
@@ -542,8 +577,17 @@ public sealed class Incoming : IDisposable
     /// <summary>Closes the connection if its handshake was not made; nothing otherwise.</summary>
     public void Dispose()
     {
-        Native.kmip_incoming_free(Interlocked.Exchange(ref _handle, 0));
+        Native.kmip_incoming_free(Take());
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>The handle, of whoever takes it from now on; 0 if it was taken.</summary>
+    private nint Take()
+    {
+        lock (_reading)
+        {
+            return Interlocked.Exchange(ref _handle, 0);
+        }
     }
 }
 

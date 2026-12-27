@@ -2822,6 +2822,10 @@ static void call_kmip_incoming_peer(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((char * (*)(const kmip_incoming *))f)(a[0].p);
 }
+static void call_kmip_incoming_read_exactly(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_incoming *, uint8_t *, size_t, kmip_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p);
+}
 static void call_kmip_incoming_handshake(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_incoming *, kmip_connection **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4197,6 +4201,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_listener_options_verifies_clients", call_kmip_listener_options_verifies_clients, "p", 'b'},
     {"kmip_listener_incoming", call_kmip_listener_incoming, "ppp", 'u'},
     {"kmip_incoming_peer", call_kmip_incoming_peer, "p", 'p'},
+    {"kmip_incoming_read_exactly", call_kmip_incoming_read_exactly, "ppzp", 'u'},
     {"kmip_incoming_handshake", call_kmip_incoming_handshake, "ppp", 'u'},
     {"kmip_incoming_free", call_kmip_incoming_free, "p", 'v'},
     {"kmip_listener_accept", call_kmip_listener_accept, "ppp", 'u'},

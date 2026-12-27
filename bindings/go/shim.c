@@ -480,6 +480,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_listener_incoming
 #pragma weak kmip_message_length
 #pragma weak kmip_incoming_peer
+#pragma weak kmip_incoming_read_exactly
 #pragma weak kmip_incoming_handshake
 #pragma weak kmip_incoming_free
 #pragma weak kmip_send_operation
@@ -953,6 +954,12 @@ void kmipkit_go_connection_close(const kmip_connection *connection)
 int kmipkit_go_since_1_5(void)
 {
     return KMIPKIT_GO_C(kmip_connection_receive) != NULL;
+}
+
+kmip_status kmipkit_go_incoming_read_exactly(kmip_incoming *incoming, uint8_t *data, size_t length,
+                                             kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_incoming_read_exactly)(incoming, data, length, error);
 }
 
 uint32_t kmipkit_go_connection_encoding(const kmip_connection *connection)

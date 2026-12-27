@@ -107,6 +107,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
   with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
   program does not hear of it.
+- `listener::Incoming::read_exact`: reads what comes before the TLS handshake, the header of
+  a balancer that says who connected, within the time of the handshake. `Incoming::stream`
+  is the connection itself, for a program that needs more
+  ([docs/rust/server-requests.md](../../docs/rust/server-requests.md#behind-a-balancer)).
 - The example `config_secret`: a function to copy that reads a password of the program's
   settings from the KMS when it starts
   ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).

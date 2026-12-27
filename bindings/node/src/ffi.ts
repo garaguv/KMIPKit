@@ -3386,6 +3386,7 @@ export interface Functions {
   kmip_listener_options_verifies_clients(options: Memory): boolean;
   kmip_listener_incoming(listenerPointer: Memory, incoming: Memory, error: Memory): number;
   kmip_incoming_peer(incoming: Memory): Pointer | null;
+  kmip_incoming_read_exactly(incoming: Memory, data: Memory, length: number, error: Memory): number;
   kmip_incoming_handshake(incoming: Memory, connection: Memory, error: Memory): number;
   kmip_incoming_free(incoming: Memory): undefined;
   kmip_listener_accept(listenerPointer: Memory, connection: Memory, error: Memory): number;
@@ -3580,6 +3581,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_listener_options_verifies_clients: '1.4.0',
   kmip_listener_incoming: '1.4.0',
   kmip_incoming_peer: '1.4.0',
+  kmip_incoming_read_exactly: '1.5.0',
   kmip_incoming_handshake: '1.4.0',
   kmip_incoming_free: '1.4.0',
   kmip_connection_close: '1.2.0',

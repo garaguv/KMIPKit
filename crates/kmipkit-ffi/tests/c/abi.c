@@ -21,7 +21,8 @@
  * KMIP_TEST_TRICKLING_PORT is one that answers a byte at a time, 20 ms
  * apart: what the test of `exchange_timeout_ms` looks at.
  * KMIP_TEST_POSTING_PORT takes a line, `<port> <what>`, posts to the listener
- * over HTTPS at that port what cannot be read, and gives back the answers.
+ * over HTTPS at that port what cannot be read, or what comes after the header of
+ * a balancer, and gives back the answers.
  * KMIP_TEST_COSMIAN_PORT, KMIP_TEST_COSMIAN_NEXT_PORT and
  * KMIP_TEST_EXAMPLE_PORT answer Query Server Information as Cosmian KMS
  * 5.30.0, Cosmian KMS 5.31.0 and Example KMS 1.2.0, the product of the
@@ -2664,7 +2665,7 @@ static uint32_t ask_the_encoding(void *user, const kmip_query_request *request, 
     return 0;
 }
 
-static void test_unreadable(void)
+static void common_listener_that_reads_what_it_cannot(void)
 {
     static const struct {
         const char *what, *answers;
@@ -2727,6 +2728,58 @@ static void test_unreadable(void)
         CHECK(strcmp(posting.answers, cases[i].answers) == 0);
         kmip_buffer_free(&failure);
         kmip_connection_free(connection);
+        kmip_listener_free(listener);
+    }
+}
+
+/* The header of a balancer, before the TLS handshake. */
+static void common_listener_behind_a_balancer(void)
+{
+    static const struct {
+        const char *what, *answers;
+        kmip_status status;
+    } cases[] = {
+        {"balanced", "200:application/octet-stream", KMIP_STATUS_OK},
+        {"cut", "closed", KMIP_STATUS_CONNECTION},
+        {"slow", "closed", KMIP_STATUS_TIMEOUT},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        kmip_error *error = NULL;
+        kmip_listener_options listen = listener_options();
+        listen.https = true;
+        listen.timeout_ms = 10000;
+        if (strcmp(cases[i].what, "slow") == 0) {
+            listen.handshake_timeout_ms = 300;
+        }
+        kmip_listener *listener = NULL;
+        OK(kmip_listener_bind(&listen, &listener, &error));
+        struct posting posting = {kmip_listener_port(listener), cases[i].what, {0}};
+        pthread_t thread;
+        pthread_create(&thread, NULL, post, &posting);
+        kmip_incoming *incoming = NULL;
+        OK(kmip_listener_incoming(listener, &incoming, &error));
+        uint8_t header[28];
+        OK(kmip_incoming_read_exactly(incoming, NULL, 0, &error));
+        CHECK(kmip_incoming_read_exactly(NULL, header, 16, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(kmip_incoming_read_exactly(incoming, NULL, 16, NULL) ==
+              KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(kmip_incoming_read_exactly(incoming, header, 16, &error) == cases[i].status);
+        if (cases[i].status == KMIP_STATUS_OK) {
+            CHECK(memcmp(header, "\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c", 16) == 0);
+            OK(kmip_incoming_read_exactly(incoming, header + 16, header[15], &error));
+            CHECK(memcmp(header + 16, "\xc0\0\x02\x07", 4) == 0);
+            kmip_connection *connection = NULL;
+            OK(kmip_incoming_handshake(incoming, &connection, &error));
+            kmip_handler handler = KMIP_HANDLER_INIT;
+            OK(kmip_connection_serve(connection, &handler, NULL, &error));
+            kmip_connection_free(connection);
+        } else {
+            CHECK(error != NULL);
+            kmip_error_free(error);
+            kmip_incoming_free(incoming);
+        }
+        pthread_join(thread, NULL);
+        CHECK(strcmp(posting.answers, cases[i].answers) == 0);
         kmip_listener_free(listener);
     }
 }
@@ -6917,7 +6970,8 @@ int main(void)
     test_from_poll();
     test_listener();
     test_one_by_one();
-    test_unreadable();
+    common_listener_that_reads_what_it_cannot();
+    common_listener_behind_a_balancer();
     test_incoming();
     test_listener_close();
     test_listener_handshake_timeout();
