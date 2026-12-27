@@ -18,7 +18,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   a password, a certificate in memory or a host can change while the store lives. It
   needs `kmipkit_agility_c` 1.5.0.
 - The check of a policy against a server knows what Cosmian KMS 5.31.0 makes: what it did
-  with 5.30.0, and ML-KEM-512, ML-KEM-1024, ML-DSA-44 and ML-DSA-87.
+  with 5.30.0, and ML-KEM-512, ML-KEM-1024, ML-DSA-44 and ML-DSA-87. Of the PQCToday KMIP
+  server it knows the pairs of Ed25519, Ed448, X448, ML-KEM, ML-DSA and SLH-DSA too.
 
 ### Changed
 

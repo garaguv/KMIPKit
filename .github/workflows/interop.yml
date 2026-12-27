@@ -156,7 +156,7 @@ jobs:
           target/debug/kmipkit-verify --output "$RUNNER_TEMP/verify" \
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
             --transports ttlv-tls --versions 3.0 --connection per-request --name pqctoday-kmip-0.17.0
-      # On 2026-12-27, 309 of 616 pass with OpenSSL 3.5, and there are 9 answers
+      # On 2026-12-27, 317 of 610 pass with OpenSSL 3.5, and there are 9 answers
       # the library cannot read, each of them against KMIP. The runner may have an
       # OpenSSL without the post-quantum algorithms, so fewer pass here.
       - name: No worse than before

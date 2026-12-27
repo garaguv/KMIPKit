@@ -597,8 +597,8 @@ where the eight said the same on 2026-12-26.
   errors, 64 wrong results, 111 not in the version and 6 transport errors
   (TLS 1.3, which the server refuses)
   ([the analysis](../docs/interop/utimaco-eskm-8.54.9.md#the-differences)).
-- **PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 619 checks,
-  300 pass, all the standard way
+- **PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks,
+  319 pass, all the standard way
   ([the analysis](../docs/interop/pqctoday-kmip-0.17.0.md#the-differences)).
 
 XML is accepted by the programs and has not met a server yet. What another

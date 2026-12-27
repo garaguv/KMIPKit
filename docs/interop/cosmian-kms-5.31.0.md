@@ -41,7 +41,7 @@ What this says about the library, and what it does not:
 - It is one server, one version, one configuration. Another server is
   another report.
 
-The same verification written in C, Java, Python and Go gives the same
+The same verification written in the other seven languages gives the same
 report against this server, line for line but for the notes
 ([interop.md](../interop.md#the-complete-verification)).
 
@@ -70,7 +70,7 @@ day in the six configurations:
 | `signing` | 78 of 78 | |
 | `client` | 108 of 108 | |
 | `transfer` | 76 of 78 | In JSON, a key that goes wrapped to the second server, KMIPKit's test server: the flexible way registers it, and that server keeps it wrapped and does not use it. With Cosmian KMS as the second server it passes, and a pair of P-256 does not: it says ECDH ([D34](#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)) |
-| `tools` | 52 of 54 | `kmipkit-probe` over JSON alone, which has nothing in TTLV to compare with and settles no setting. The others over JSON need the server's profile (`--profile`) |
+| `tools` | 52 of 54 | `kmipkit-probe` over JSON alone, which has nothing in TTLV to compare with and settles no setting. The others over JSON need the server's profile (`--profile`). The operator of Kubernetes was not tried |
 | `oasis` | 421 of 979 | Many begin with *Interop*, which is disabled in the server; others expect an asynchronous answer, or the exact reason of a refusal |
 
 `kmipkit-probe` over TTLV and JSON finds the five settings of [the profile](#its-profile)
