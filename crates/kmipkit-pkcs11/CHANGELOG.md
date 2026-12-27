@@ -30,6 +30,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `network-identifier`, `machine-identifier`, `media-identifier`), as in the command line.
 
 - `pool-wait`: how long a thread waits for a connection when all of `pool` are in use.
+- `C_GenerateRandom`, with the random bytes of the module's OpenSSL and not of the KMS. A token
+  says that it has it (`CKF_RNG`). `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`: it was
+  `CKR_FUNCTION_NOT_SUPPORTED`. With it, AWS's sample proxy for external key stores works with
+  the module (docs/aws-external-key-store.md).
 
 ### Fixed
 

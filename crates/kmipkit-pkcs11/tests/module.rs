@@ -448,10 +448,27 @@ fn no_secret_is_given_nor_anything_made() {
     }
     let made = session.generate_key(&Mechanism::AesKeyGen, &[Attribute::ValueLen(32.into())]);
     assert_eq!(code(made), RvError::FunctionNotSupported);
+}
+
+#[test]
+fn it_gives_random_bytes() {
+    let world = world();
+    let session = world.session("default");
+    // Whoever has no key asks too: it is not of the KMS.
+    let one = session.generate_random_vec(1000).unwrap();
+    assert_eq!(one.len(), 1000);
+    // None of its parts is left as it was, nor is one as another.
+    let mut parts: Vec<_> = one.chunks(8).collect();
+    parts.push(&[0; 8]);
+    parts.sort_unstable();
+    parts.dedup();
+    assert_eq!(parts.len(), 126);
     assert_eq!(
-        code(session.generate_random_vec(8)),
-        RvError::FunctionNotSupported
+        code(session.seed_random(&[1; 8])),
+        RvError::RandomSeedNotSupported
     );
+    let slot = world.slot("default");
+    assert!(world.pkcs11.get_token_info(slot).unwrap().rng());
 }
 
 #[test]
