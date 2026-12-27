@@ -885,7 +885,7 @@ func objCredentialInHeader(s *session) bool {
 	credential := kmipkit.Structure(kmipkit.TagCredential,
 		kmipkit.Enumeration(kmipkit.TagCredentialType, kmipkit.CredentialTypeUsernameAndPassword),
 		kmipkit.Structure(kmipkit.TagCredentialValue,
-			kmipkit.Text(kmipkit.TagUsername, "kmipkit"),
+			kmipkit.Text(kmipkit.TagUsername, "kmipkit-interop-user"),
 			kmipkit.Text(kmipkit.TagPassword, "not checked by a server that trusts the certificate")))
 	if !s.withCredential(credential) {
 		return false

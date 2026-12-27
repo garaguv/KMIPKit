@@ -500,7 +500,7 @@ public static class Objects
     {
         Item credential = Item.Structure(Tag.Credential,
             Item.Enumeration(Tag.CredentialType, CredentialType.UsernameAndPassword),
-            Item.Structure(Tag.CredentialValue, Item.Text(Tag.Username, "kmipkit"),
+            Item.Structure(Tag.CredentialValue, Item.Text(Tag.Username, "kmipkit-interop-user"),
                 Item.Text(Tag.Password, "not checked by a server that trusts the certificate")));
         try
         {

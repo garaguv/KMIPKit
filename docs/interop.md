@@ -293,8 +293,8 @@ C=~/.cache/kmipkit-cosmian-certs
 verifications/cosmian/start.sh $C
 cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost \
     --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
-    --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
-    --vendor cosmian --claims verifications/claims/cosmian-kms-5.30.0.claims \
+    --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --server-settings --vendor cosmian --claims verifications/claims/cosmian-kms-5.30.0.claims \
     --name cosmian-kms-5.30.0 --output docs/interop
 ```
 

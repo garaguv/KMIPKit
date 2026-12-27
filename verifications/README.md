@@ -260,7 +260,7 @@ is not named does as Rust:
 | *Envelope: a writer that takes a part each time* | The rest is written | **C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so |
 | *Platform key: a TLS server* | Run | **C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8 |
 | *Platform key: a certificate request* | The request is read, and its signature verified | **Node.js**: only its signature is verified, since `node:crypto` reads no request |
-| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | **Go**: the package `sqlfield`; a moved value is written again under the new key. **Java**: the function of [the guide](../docs/java/envelope.md), to copy |
+| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | **Go**: the package `sqlfield`; a moved value is written again under the new key |
 
 ### The eight at once
 

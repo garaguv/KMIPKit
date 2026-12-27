@@ -65,8 +65,8 @@ kmipkit-probe --host kms.example.com \
 
 It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too,
 path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out
-what the server does not answer. Against Cosmian KMS 5.30.0 it takes some
-20 seconds and 250 requests:
+what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another
+port (`--https-port 9998`), it takes some 20 seconds and 250 requests:
 
 ```text
 kmipkit-probe: run 3f09c2b7 against kms.example.com
