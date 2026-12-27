@@ -49,7 +49,7 @@ const EXACT_LIMIT: i64 = 1 << 52;
 
 /// Writes one item (usually a whole message) as a JSON document.
 ///
-/// Fails only if the tree is deeper than [`Limits::default`] allows.
+/// Fails only if the tree is deeper than [`Limits::default`] allows, or a tag is none.
 pub fn encode(item: &Ttlv) -> Result<String, Error> {
     encode_naming(item, &Naming::default())
 }
@@ -163,6 +163,7 @@ fn write_item(
             format!("structures are nested deeper than {max_depth} levels"),
         ));
     }
+    TagId::new(item.tag.raw()).map_err(|none| Error::new(&path, none.to_string()))?;
     let tag = tag_name(item.tag, names).map_or_else(|| tag_hex(item.tag), str::to_string);
     out.push_str("{\"tag\":");
     out.push_str(&string(&tag));

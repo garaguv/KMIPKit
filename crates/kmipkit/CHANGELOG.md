@@ -20,6 +20,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   parser of JSON gives to numbers of its own.
 - The documentation of `VendorAttribute::find` says what it does: it gives the value of the first
   attribute with that name that has one, and not that of the first.
+- `ttlv::encode`, and the encoders of JSON and XML, refuse an item whose tag is none of KMIP, with the
+  new `EncodeError::InvalidTag`: one could be made, of a constant that is not in the documentation, and
+  what was written could not be read.
 
 ## [1.5.0] - 2026-12-27
 
