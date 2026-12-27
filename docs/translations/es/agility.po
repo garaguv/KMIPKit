@@ -4319,511 +4319,511 @@ msgstr "**Una versión anterior no puede volver** a un almacén que pide firmas:
 
 #: docs/agility.md
 msgid "**Before a policy is published**, a check says whether each KMS can make the keys of its recipes ([can the KMS do it](1))."
-msgstr ""
+msgstr "**Antes de publicar una política**, una comprobación dice si cada KMS puede crear las claves de sus recetas ([¿puede hacerlo el KMS?](1))."
 
 #: docs/agility.md
 msgid "**Keys are made by recipe**, and marked with the policies they were made under ([the mark](1)). The **inventory** then says, of each key, which policies made it and whether today's rules would allow it ([the inventory](2))."
-msgstr ""
+msgstr "**Las claves se crean por receta**, y se marcan con las políticas bajo las que se crearon ([la marca](1)). El **inventario** dice después, de cada clave, qué políticas la crearon y si las reglas de hoy la permitirían ([el inventario](2))."
 
 #: docs/agility.md
 msgid "**When a recipe says `rotate_every`**, the program rotates the key when it is due: new material, the same algorithm ([rotating a key](1))."
-msgstr ""
+msgstr "**Cuando una receta dice `rotate_every`**, el programa rota la clave cuando le toca: material nuevo, el mismo algoritmo ([rotar una clave](1))."
 
 #: docs/agility.md
 msgid "**When a recipe changes its algorithm or its length**, the program migrates the key: a new key takes the name ([replacing a key](1)); then it re-encrypts what the old key encrypted ([re-encrypting](2)), and signs with two keys while verifiers learn the new algorithm ([two signatures](3)). A deadline is a later version of the policy, which refuses what the earlier one reported ([a sample](4))."
-msgstr ""
+msgstr "**Cuando una receta cambia de algoritmo o de longitud**, el programa migra la clave: una clave nueva toma el nombre ([sustituir una clave](1)); después vuelve a cifrar lo que cifró la clave vieja ([volver a cifrar](2)), y firma con dos claves mientras los que verifican aprenden el algoritmo nuevo ([dos firmas](3)). Un plazo es una versión posterior de la política, que rechaza aquello de lo que la anterior informaba ([una muestra](4))."
 
 #: docs/agility.md
 msgid "The library starts nothing by itself in steps 9 to 11: the program calls each, when it decides ([what it is not](1))."
-msgstr ""
+msgstr "La biblioteca no empieza nada por su cuenta en los pasos 9 a 11: el programa llama a cada uno, cuando lo decide ([qué no es](1))."
 
 #: docs/agility.md
 msgid "How it is applied"
-msgstr ""
+msgstr "Cómo se aplica"
 
 #: docs/agility.md
 msgid "A **guard** holds a policy and a mode, and gives the client a [request hook](1): every request the client sends, single or in a batch, from the synchronous or the asynchronous client, from every client of a pool, goes through the policy before it leaves."
-msgstr ""
+msgstr "Una **guarda** tiene una política y un modo, y da al cliente un [hook de peticiones](1): todas las peticiones que envía el cliente, solas o en un lote, desde el cliente síncrono o el asíncrono, desde cualquier cliente de un pool, pasan por la política antes de salir."
 
 #: docs/agility.md
 msgid "Mode"
-msgstr ""
+msgstr "Modo"
 
 #: docs/agility.md
 msgid "Enforce"
-msgstr ""
+msgstr "Enforce"
 
 #: docs/agility.md
 msgid "What the policy refuses is not sent: the call fails with the error *Refused*, whose message names the policy, the rule and why. Fields the policy fills in are added."
-msgstr ""
+msgstr "Lo que rechaza la política no se envía: la llamada falla con el error *Refused*, cuyo mensaje nombra la política, la regla y el porqué. Se añaden los campos que completa la política."
 
 #: docs/agility.md
 msgid "Warn"
-msgstr ""
+msgstr "Warn"
 
 #: docs/agility.md
 msgid "Everything is sent as the program wrote it, and what the policy would have refused or filled in is reported, every rule of it: to try a policy before enforcing it."
-msgstr ""
+msgstr "Todo se envía como lo escribió el programa, y se informa de lo que la política habría rechazado o completado, con todas sus reglas: sirve para probar una política antes de imponerla."
 
 #: docs/agility.md
 msgid "Nothing: for a program that turns the layer on and off from its own configuration."
-msgstr ""
+msgstr "Nada: es para un programa que activa y desactiva esta capa desde su propia configuración."
 
 #: docs/agility.md
 msgid "The default mode is Off ([decision 0036](1)), but making a guard asks for one all the same, so that a program says what it is for. What the policy does is logged under the target `kmipkit::agility`, which starts with `kmipkit` like [the library's own lines](2), and given to a function of the program's, if it gives one. A rule that warns is reported in Warn and Enforce modes; Off reports nothing."
-msgstr ""
+msgstr "El modo por defecto es Off ([decisión 0036](1)), pero para crear una guarda se pide uno igualmente, para que el programa diga para qué la quiere. Lo que hace la política se registra en el target `kmipkit::agility`, que empieza por `kmipkit` como [las líneas de la propia biblioteca](2), y se da a una función del programa, si este da una. De una regla que avisa se informa en los modos Warn y Enforce; Off no informa de nada."
 
 #: docs/agility.md
 msgid "A new policy can be put in force while the program runs; the requests sent from then on follow it, and a request already on its way finishes under the one it started with."
-msgstr ""
+msgstr "Se puede poner en vigor una política nueva mientras el programa se ejecuta; las peticiones que se envían desde entonces la siguen, y una petición que ya estaba en camino termina con la política con la que empezó."
 
 #: docs/agility.md
 msgid "Which policies each object was made under"
-msgstr ""
+msgstr "Bajo qué políticas se creó cada objeto"
 
 #: docs/agility.md
 msgid "The guard writes in each object made under its policies which ones they were, in which version and serial, and, for a key made by recipe, which recipe: an attribute of the object, so that it stays with it on the server. By default it is *Application Specific Information*, the attribute KMIP has for what an application attaches to an object, with its own namespace, `kmipkit-agility`, and a short JSON text written the same way every time:"
-msgstr ""
+msgstr "La guarda escribe en cada objeto creado bajo sus políticas cuáles eran, en qué versión y con qué número de serie y, si la clave se creó por receta, qué receta: es un atributo del objeto, para que se quede con él en el servidor. Por defecto es *Application Specific Information*, el atributo que tiene KMIP para lo que una aplicación añade a un objeto, con un espacio de nombres propio, `kmipkit-agility`, y un texto JSON corto que se escribe siempre de la misma manera:"
 
 #: docs/agility.md
 msgid "The version is the first 16 digits of the SHA-256 of the policy's file: the central server names a version `<name>-<those digits>` in its history. A *Locate* with that namespace and that text finds every object made under the same versions the same way: a key made by recipe says the recipe too, so its text is not that of an object made through the hook."
-msgstr ""
+msgstr "La versión son los 16 primeros dígitos del SHA-256 del fichero de la política: el servidor central llama a una versión, en su historial, `<name>-<those digits>`. Un *Locate* con ese espacio de nombres y ese texto encuentra todos los objetos creados bajo las mismas versiones y de la misma manera: una clave creada por receta dice también la receta, así que su texto no es el de un objeto creado a través del hook."
 
 #: docs/agility.md
 msgid "**What it names.** The policies of the set, not the program's local floor. A policy signed again with the same text is not a new version for a store that already has it (the rules are the same), so its guards keep marking the version they took, while a program that starts afterwards marks the new file's digits: the server's history keeps both."
-msgstr ""
+msgstr "**Qué nombra.** Las políticas del conjunto, no la política mínima local del programa. Una política firmada otra vez con el mismo texto no es una versión nueva para un almacén que ya la tiene (las reglas son las mismas), así que sus guardas siguen marcando la versión que tomaron, mientras que un programa que arranca después marca los dígitos del fichero nuevo: el historial del servidor conserva las dos."
 
 #: docs/agility.md
 msgid "**When.** In Enforce mode, in every request that makes an object (*Create*, *Create Key Pair*, in its common attributes, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*) and has attributes; in Warn mode, never, because the policies were not applied. A key made by recipe is marked in any mode: it was made as the recipe says. Never in a *Locate*, which it would narrow."
-msgstr ""
+msgstr "**Cuándo.** En modo Enforce, en cada petición que crea un objeto (*Create*, *Create Key Pair*, en sus atributos comunes, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*) y que lleva atributos; en modo Warn, nunca, porque las políticas no se aplicaron. Una clave creada por receta se marca en cualquier modo: se creó como dice la receta. Nunca en un *Locate*, porque lo limitaría."
 
 #: docs/agility.md
 msgid "**Never over the program's.** A request that has a mark of this namespace already, in any of its lists of attributes, keeps it. A *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
-msgstr ""
+msgstr "**Nunca encima de la del programa.** Una petición que ya tiene una marca de este espacio de nombres, en cualquiera de sus listas de atributos, la conserva. Una *Description* solo es una marca si es exactamente el objeto JSON de arriba. Las reglas no ven la marca: una regla sobre *Application Specific Information* solo se aplica a la del programa."
 
 #: docs/agility.md
 msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own (another namespace), or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
-msgstr ""
+msgstr "**Sin marca si el atributo lo escribió el programa.** Una petición que crea un objeto con una *Application Specific Information* del propio programa (otro espacio de nombres) o, cuando la marca va en un *Vendor Attribute*, con un atributo de fabricante suyo, se envía sin marcar: un hook de peticiones puede añadir campos, nunca un segundo de un campo que escribió el programa, y KMIPKit rechaza un hook que lo haga. Ni se rechaza ni se cambia, y la guarda informa de un hallazgo de tipo `NotMarked` que dice por qué."
 
 #: docs/agility.md
 msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark can go in a *Vendor Attribute* (`kmipkit`, `agility-policy`), in the *Description* (only if the request has none), or nowhere. The creation fails with the server's error otherwise: nothing is retried without it."
-msgstr ""
+msgstr "**En otro sitio, o desactivada.** Para un servidor que rechaza el atributo, la marca puede ir en un *Vendor Attribute* (`kmipkit`, `agility-policy`), en la *Description* (solo si la petición no tiene una), o en ningún sitio. Si no se cambia, la creación falla con el error del servidor: no se reintenta nada sin ella."
 
 #: docs/agility.md
 msgid "Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](1) run against it every night ([`agility-examples.sh`](2)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one."
-msgstr ""
+msgstr "Funciona: la escriben *Create*, *Create Key Pair* (en las dos claves) y *Register*, se vuelve a leer, la encuentra *Locate*, y *Re-key* se la da a la clave nueva (2026-12-13). Los [ejemplos de todos los lenguajes](1) se ejecutan contra él cada noche ([`agility-examples.sh`](2)). Pero rechaza **dos** instancias en una misma petición (`duplicate field`), que KMIP permite. La guarda nunca envía dos: un programa que escribe la suya no recibe marca (véase arriba), y una política no puede completar una con `fill`."
 
 #: docs/agility.md
 msgid "Works: written by the guard, read back, found by *Locate*, kept by *Register* and given by *Re-key* to the new key, in KMIP 2.0, 2.1 and 3.0 ([2026-12-16](1)). It takes two instances in one request."
-msgstr ""
+msgstr "Funciona: la escribe la guarda, se vuelve a leer, la encuentra *Locate*, la conserva *Register*, y *Re-key* se la da a la clave nueva, en KMIP 2.0, 2.1 y 3.0 ([2026-12-16](1)). Acepta dos instancias en una misma petición."
 
 #: docs/agility.md
 msgid "The calls are in the page of each language ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)), and why they are so in [decision 0039](9)."
-msgstr ""
+msgstr "Las llamadas están en la página de cada lenguaje ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)), y por qué son así, en la [decisión 0039](9)."
 
 #: docs/agility.md
 msgid "The key in use, by its name"
-msgstr ""
+msgstr "La clave en uso, por su nombre"
 
 #: docs/agility.md
 msgid "A program asks for a key by its *Name*, and gets the identifier of the one that is *Active*. If none is, or more than one is, that is an error: the library does not choose. The two keys of a pair have a name each."
-msgstr ""
+msgstr "Un programa pide una clave por su *Name*, y recibe el identificador de la que está *Active*. Si no lo está ninguna, o lo está más de una, es un error: la biblioteca no elige. Las dos claves de un par tienen un nombre cada una."
 
 #: docs/agility.md
 msgid "A key just made is *Pre-Active*: the program activates it (*Activate*), each key of a pair, before it is found by name. Nothing is remembered: a program that asks again after a rotation gets the new key."
-msgstr ""
+msgstr "Una clave recién creada está *Pre-Active*: el programa la activa (*Activate*), y en un par activa cada clave, antes de que se la encuentre por su nombre. No se recuerda nada: un programa que pregunta otra vez después de una rotación recibe la clave nueva."
 
 #: docs/agility.md
 msgid "**Keep the identifier of the key with the data it encrypts**, not its name. After a rotation the name leads to the new key, and the old data needs the old one."
-msgstr ""
+msgstr "**Guarda el identificador de la clave junto a los datos que cifra**, no su nombre. Después de una rotación el nombre lleva a la clave nueva, y los datos viejos necesitan la vieja."
 
 #: docs/agility.md
 msgid "Rotating a key"
-msgstr ""
+msgstr "Rotar una clave"
 
 #: docs/agility.md
 msgid "A rotation gives the key new material: a *Re-key*, or a *Re-key Key Pair*. The server makes a new key with the same attributes and moves the name to it in one step."
-msgstr ""
+msgstr "Una rotación da material nuevo a la clave: un *Re-key*, o un *Re-key Key Pair*. El servidor crea una clave nueva con los mismos atributos y le pasa el nombre, en un solo paso."
 
 #: docs/agility.md
 msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them."
-msgstr ""
+msgstr "Antes de enviar el *Re-key*, la clave en uso se compara con la receta. Si su tipo, su algoritmo, su longitud o su máscara de uso son otros, la rotación se rechaza y el error dice los dos valores: *Re-key* no los cambia. Lo mismo ocurre si el servidor no dice alguno de ellos."
 
 #: docs/agility.md
 msgid "If its mark names another recipe, the rotation is refused too. A key without a mark, or whose mark names no recipe, is compared only by its attributes. So keep the name of a recipe while there are keys made by it."
-msgstr ""
+msgstr "Si su marca nombra otra receta, la rotación también se rechaza. Una clave sin marca, o cuya marca no nombra ninguna receta, se compara solo por sus atributos. Por eso, conserva el nombre de una receta mientras haya claves creadas con ella."
 
 #: docs/agility.md
 msgid "*Re-key* gives the new key the *Protect Stop Date* and the *Deactivation Date* of the old one. If one has passed, the new key could not protect data, and the rotation is refused. The way out is a new key, made by the recipe."
-msgstr ""
+msgstr "*Re-key* da a la clave nueva la *Protect Stop Date* y la *Deactivation Date* de la vieja. Si una de ellas ya ha pasado, la clave nueva no podría proteger datos, y la rotación se rechaza. La salida es una clave nueva, creada con la receta."
 
 #: docs/agility.md
 msgid "The new key ends *Active*, so the next program that asks by name uses it."
-msgstr ""
+msgstr "La clave nueva termina *Active*, así que la usa el siguiente programa que pregunte por el nombre."
 
 #: docs/agility.md
 msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
-msgstr ""
+msgstr "La clave vieja se queda como la deja el servidor. La biblioteca no destruye ni revoca nada. KMIP la deja como estaba; Cosmian KMS 5.30.0 la desactiva enseguida, y sigue descifrando."
 
 #: docs/agility.md
 msgid "The [mark](1) is written again on the new key, with the policies in force now."
-msgstr ""
+msgstr "La [marca](1) se escribe de nuevo en la clave nueva, con las políticas que están en vigor ahora."
 
 #: docs/agility.md
 msgid "The answer has the identifiers of both keys, the state of each as read afterwards, and the problems. Once the server has made the new key the rotation does not fail: if something is not as it should be, the answer says what, with the identifier of the new key. **Look at the problems.**"
-msgstr ""
+msgstr "La respuesta tiene los identificadores de las dos claves, el estado de cada una leído después, y los problemas. Una vez que el servidor ha creado la clave nueva la rotación no falla: si algo no está como debería, la respuesta dice qué, con el identificador de la clave nueva. **Mira los problemas.**"
 
 #: docs/agility.md
 msgid "Each problem has a kind and a text:"
-msgstr ""
+msgstr "Cada problema tiene un tipo y un texto:"
 
 #: docs/agility.md
 msgid "The problem"
-msgstr ""
+msgstr "El problema"
 
 #: docs/agility.md
 msgid "A new key does not have the name"
-msgstr ""
+msgstr "Una clave nueva no tiene el nombre"
 
 #: docs/agility.md
 msgid "Another program rotated the key first, or the server does not move names. Ask for the key by name, and use that one; nothing uses the new key."
-msgstr ""
+msgstr "Otro programa rotó antes la clave, o el servidor no mueve los nombres. Pregunta por la clave por su nombre, y usa esa; la nueva no la usa nada."
 
 #: docs/agility.md
 msgid "A new key is not *Active*"
-msgstr ""
+msgstr "Una clave nueva no está *Active*"
 
 #: docs/agility.md
 msgid "Activate it, by the identifier in the answer."
-msgstr ""
+msgstr "Actívala, por el identificador de la respuesta."
 
 #: docs/agility.md
 msgid "The dates"
-msgstr ""
+msgstr "Las fechas"
 
 #: docs/agility.md
 msgid "The new key cannot protect data, or stops before its next rotation. Make a new key."
-msgstr ""
+msgstr "La clave nueva no puede proteger datos, o deja de poder antes de su siguiente rotación. Crea una clave nueva."
 
 #: docs/agility.md
 msgid "A new key is not as the recipe says"
-msgstr ""
+msgstr "Una clave nueva no es como dice la receta"
 
 #: docs/agility.md
 msgid "The server made another key than the one it replaces, or answered with that one. The library neither activated nor marked it. Do not use it, and look at the server: the name may lead to it."
-msgstr ""
+msgstr "El servidor creó una clave distinta de la que sustituye, o respondió con esa misma. La biblioteca ni la activó ni la marcó. No la uses, y mira el servidor: el nombre puede llevar a ella."
 
 #: docs/agility.md
 msgid "A replaced key is not *Active*, with an *Offset*"
-msgstr ""
+msgstr "Una clave sustituida no está *Active*, con un *Offset*"
 
 #: docs/agility.md
 msgid "Nothing protects data until the offset passes."
-msgstr ""
+msgstr "Nada protege datos hasta que pasa el *Offset*."
 
 #: docs/agility.md
 msgid "The mark was not written"
-msgstr ""
+msgstr "No se escribió la marca"
 
 #: docs/agility.md
 msgid "The key is in use; the inventory says it was made under other policies."
-msgstr ""
+msgstr "La clave está en uso; el inventario dice que se creó bajo otras políticas."
 
 #: docs/agility.md
 msgid "Something could not be read"
-msgstr ""
+msgstr "No se pudo leer algo"
 
 #: docs/agility.md
 msgid "It may be right or not. Look at the key."
-msgstr ""
+msgstr "Puede estar bien o no. Mira la clave."
 
 #: docs/agility.md
 msgid "Two cases stay open. If *Re-key* itself fails, and not because the server or the request hook refused it, nobody knows whether it was done: the connection was lost, the time ran out, or the answer says it is pending or cannot be read. Before trying again, ask for the key by name and compare the identifier. And if the program stops between *Re-key* and *Activate*, on a server that leaves the new key *Pre-Active*, no *Active* key has the name: the error of asking by name has the identifier of the new key, and the program activates it. The library does not do it by itself there, since a key that waits for its *Offset* looks the same."
-msgstr ""
+msgstr "Quedan abiertos dos casos. Si falla el propio *Re-key*, y no porque lo rechazara el servidor o el hook de peticiones, nadie sabe si se hizo: se perdió la conexión, se acabó el tiempo, o la respuesta dice que está pendiente o no se puede leer. Antes de intentarlo otra vez, pregunta por la clave por su nombre y compara el identificador. Y si el programa se detiene entre *Re-key* y *Activate*, en un servidor que deja la clave nueva *Pre-Active*, ninguna clave *Active* tiene el nombre: el error de preguntar por el nombre lleva el identificador de la clave nueva, y el programa la activa. Ahí la biblioteca no lo hace por su cuenta, porque una clave que espera su *Offset* tiene el mismo aspecto."
 
 #: docs/agility.md
 msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
-msgstr ""
+msgstr "**Un solapamiento.** Con un *Offset*, en segundos, la clave nueva solo pasa a estar *Active* cuando este pasa. El nombre se mueve enseguida igualmente, así que hasta entonces ninguna clave *Active* tiene el nombre, y preguntar por él es un error: sigue con el identificador de la clave vieja. Cosmian KMS 5.30.0 desactiva la clave vieja enseguida incluso así, lo que deja **sin ninguna clave que cifre** hasta que pasa el *Offset*. No uses un *Offset* ahí. La respuesta lo dice como un problema."
 
 #: docs/agility.md
 msgid "**When it is due.** A recipe may say [`rotate_every`](1) (`90 days`), and the program asks to rotate the key if it is due. The age counts from the later of the key's *Initial Date* and *Activation Date*, which the server says, to the clock of the program's machine: a wrong clock rotates early or late. A recipe without `rotate_every` means never due. If the server does not say the dates, or one is more than five minutes in the future, that is an error and nothing is rotated."
-msgstr ""
+msgstr "**Cuándo le toca.** Una receta puede decir [`rotate_every`](1) (`90 days`), y el programa pide que se rote la clave si le toca. La edad se cuenta desde la más tardía entre la *Initial Date* y la *Activation Date* de la clave, que dice el servidor, hasta el reloj de la máquina del programa: con un reloj mal puesto se rota antes o después de tiempo. Una receta sin `rotate_every` significa que no le toca nunca. Si el servidor no dice las fechas, o una está más de cinco minutos en el futuro, es un error y no se rota nada."
 
 #: docs/agility.md
 msgid "**Rotate from one place.** KMIP has no \"re-key only if nobody did\": two programs that rotate the same key at the same time may both do it. No key is lost, but one of the two new keys has no name, and its program is told so as a problem. The library starts no thread for it: call it from one program, or one scheduled task."
-msgstr ""
+msgstr "**Rota desde un solo sitio.** KMIP no tiene un «re-key solo si no lo ha hecho nadie»: dos programas que rotan la misma clave a la vez pueden hacerlo los dos. No se pierde ninguna clave, pero una de las dos nuevas no tiene nombre, y a su programa se le dice como un problema. La biblioteca no arranca ningún hilo para esto: llámala desde un solo programa, o desde una sola tarea programada."
 
 #: docs/agility.md
 msgid "The inventory"
-msgstr ""
+msgstr "El inventario"
 
 #: docs/agility.md
 msgid "The inventory lists the keys the client can see: symmetric keys, private and public keys, and secret data. It only reads. Of each key it says:"
-msgstr ""
+msgstr "El inventario lista las claves que puede ver el cliente: claves simétricas, claves privadas y públicas, y datos secretos. Solo lee. De cada clave dice:"
 
 #: docs/agility.md
 msgid "Which policies it was made under, from its mark"
-msgstr ""
+msgstr "Bajo qué políticas se creó, según su marca"
 
 #: docs/agility.md
 msgid "Those in force; others (another version, usually older, or another set of policies); none, if it has no mark; unknown, if the mark cannot be read."
-msgstr ""
+msgstr "Las que están en vigor; otras (otra versión, normalmente anterior, u otro conjunto de políticas); ninguna, si no tiene marca; no se sabe, si la marca no se puede leer."
 
 #: docs/agility.md
 msgid "Whether the rules would allow it to be made today"
-msgstr ""
+msgstr "Si las reglas permitirían crearla hoy"
 
 #: docs/agility.md
 msgid "Allowed; refused, by which rule and why; unknown, and what was missing, or that no policy is in force."
-msgstr ""
+msgstr "Permitida; rechazada, por qué regla y por qué; no se sabe, y qué faltaba, o que no hay ninguna política en vigor."
 
 #: docs/agility.md
 msgid "Whether it resists a quantum computer (from 1.2.0 on, 1.1.0 of Rust, C and Go)"
-msgstr ""
+msgstr "Si resiste a un ordenador cuántico (desde la 1.2.0; en Rust, C y Go, desde la 1.1.0)"
 
 #: docs/agility.md
 msgid "Yes, no, or unknown, from its algorithm and length only. A key of a symmetric cipher (AES, ChaCha20, Camellia, ARIA...) of 128 bits or more does; DES and Triple DES keys do not. RSA, DSA, Diffie-Hellman and elliptic curve keys never do. ML-KEM, ML-DSA, SLH-DSA and XMSS keys do, and so do the hybrids of ML-KEM with a curve. This is how NIST reads it: AES-128 defines its security category 1. The NSA's CNSA 2.0 asks for 256 bits: whoever follows it says so in a policy ([a rule](1) of *Cryptographic Length* with `allow: {at_least: 256}`), and `today` then tells the shorter keys. Any other algorithm, or one the server did not say, is unknown: it is never guessed."
-msgstr ""
+msgstr "Sí, no, o no se sabe, solo según su algoritmo y su longitud. Una clave de un cifrado simétrico (AES, ChaCha20, Camellia, ARIA...) de 128 bits o más resiste; las de DES y Triple DES, no. Las de RSA, DSA, Diffie-Hellman y curva elíptica no resisten nunca. Las de ML-KEM, ML-DSA, SLH-DSA y XMSS resisten, y también los híbridos de ML-KEM con una curva. Así lo entiende el NIST: AES-128 define su categoría de seguridad 1. El CNSA 2.0 de la NSA pide 256 bits: quien lo sigue lo dice en una política ([una regla](1) de *Cryptographic Length* con `allow: {at_least: 256}`), y `today` señala entonces las claves más cortas. De cualquier otro algoritmo, o de uno que no dijo el servidor, no se sabe: nunca se adivina."
 
 #: docs/agility.md
 msgid "Whether it is due to rotate"
-msgstr ""
+msgstr "Si le toca rotarla"
 
 #: docs/agility.md
 msgid "Yes; no; or not known. Only an *Active* key with a name is due, and a public key never is: it rotates with its private key. A key a rotation would refuse is not due, however old: one that is not what its recipe says now needs a new key, not a rotation. Of a pair only the private key is looked at here; the rotation looks at both."
-msgstr ""
+msgstr "Sí; no; o no se sabe. Solo le toca a una clave *Active* con un nombre, y a una pública no le toca nunca: rota con su clave privada. A una clave que una rotación rechazaría no le toca, por antigua que sea: una que no es lo que su receta dice ahora necesita una clave nueva, no una rotación. De un par, aquí solo se mira la clave privada; la rotación mira las dos."
 
 #: docs/agility.md
 msgid "The rules are the same engine that judges a request: the key is put as the *Create*, or the *Create Key Pair*, that would make it. What the server did not say is never taken for right: the answer is then \"unknown\". That is so for what KMIP says every key has (*Extractable*, *Sensitive*, the usage mask) and for the curve of an elliptic curve key. So is a rule on a field only a request has (*Protection Storage Masks*), since a key does not show whether it was there. Some things to know when reading it:"
-msgstr ""
+msgstr "Las reglas son el mismo motor que juzga una petición: la clave se plantea como el *Create*, o el *Create Key Pair*, que la crearía. Lo que no dijo el servidor nunca se da por bueno: la respuesta es entonces «no se sabe». Eso vale para lo que KMIP dice que tiene toda clave (*Extractable*, *Sensitive*, la máscara de uso) y para la curva de una clave de curva elíptica. También para una regla sobre un campo que solo tiene una petición (*Protection Storage Masks*), porque una clave no muestra si estaba. Algunas cosas que conviene saber al leerlo:"
 
 #: docs/agility.md
 msgid "The `fill` rules are run too: a rule that requires a field another one fills in does not refuse the key, although the key does not have it."
-msgstr ""
+msgstr "Las reglas `fill` también se ejecutan: una regla que exige un campo que otra completa no rechaza la clave, aunque la clave no lo tenga."
 
 #: docs/agility.md
 msgid "A rule limited by `names` looks at the names the key has. It does not apply to a replaced key, which has none, nor to the public key of a pair, unless a name of the rule is also its own (`orders-*`, or `orders-public`)."
-msgstr ""
+msgstr "Una regla limitada con `names` mira los nombres que tiene la clave. No se aplica a una clave sustituida, que no tiene ninguno, ni a la clave pública de un par, salvo que un nombre de la regla sea también el suyo (`orders-*`, u `orders-public`)."
 
 #: docs/agility.md
 msgid "A new version of a policy, even with one comment changed, turns the keys made before into \"made under others\". That alone is no reason to rotate."
-msgstr ""
+msgstr "Una versión nueva de una política, aunque solo cambie un comentario, hace que las claves creadas antes pasen a estar «creadas bajo otras». Eso solo no es motivo para rotar."
 
 #: docs/agility.md
 msgid "A key that cannot be read is listed with its error, and the others go on; if the connection is lost half way, or the client closed, each key left has that error. The inventory says it is not complete if it got fewer keys than the server says it has, or the same page again and again. A key others destroy between two pages may hide another: on a server that does not say how many keys it has, that is not seen. Archived keys are not listed. A large server takes one request for each key. More than 1,048,576 objects of one type are an error (from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end."
-msgstr ""
+msgstr "Una clave que no se puede leer se lista con su error, y las demás siguen; si se pierde la conexión a medias, o se cierra el cliente, cada clave que quedaba tiene ese error. El inventario dice que no está completo si recibió menos claves de las que el servidor dice tener, o la misma página una y otra vez. Una clave que otros destruyen entre dos páginas puede ocultar otra: en un servidor que no dice cuántas claves tiene, eso no se ve. Las claves archivadas no se listan. Un servidor grande necesita una petición por cada clave. Más de 1.048.576 objetos de un mismo tipo son un error (desde la 1.3.0; en Rust, C y Go, desde la 1.2.0), porque un servidor que da otros en cada página no terminaría nunca."
 
 #: docs/agility.md
 msgid "From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in two formats, for a spreadsheet or for tools that read a bill of materials:"
-msgstr ""
+msgstr "Desde la 1.2.0 (en Rust, C y Go, desde la 1.1.0), un inventario se puede escribir en dos formatos, para una hoja de cálculo o para herramientas que leen una lista de materiales:"
 
 #: docs/agility.md
 msgid "**CSV** (RFC 4180): a header, then one row per key, with the columns `unique_identifier`, `object_type`, `names` (joined by `;`), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due` and `error`. Rows end with CRLF. A cell that a spreadsheet would run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front. `made_under` is `in-force`, `other`, `unmarked` or `unknown`. An inventory that is not complete looks like any other here: ask the inventory itself, or write the CBOM, which says it."
-msgstr ""
+msgstr "**CSV** (RFC 4180): una cabecera, y después una fila por clave, con las columnas `unique_identifier`, `object_type`, `names` (unidos con `;`), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due` y `error`. Las filas terminan en CRLF. A una celda que una hoja de cálculo ejecutaría como una fórmula (empieza por `=`, `+`, `-` o `@`) se le pone una `'` delante. `made_under` es `in-force`, `other`, `unmarked` o `unknown`. Un inventario que no está completo tiene aquí el mismo aspecto que cualquier otro: pregúntaselo al propio inventario, o escribe el CBOM, que lo dice."
 
 #: docs/agility.md
 msgid "**CBOM**: a [CycloneDX 1.6](1) document in JSON. Each key is a `cryptographic-asset` component of type `related-crypto-material`, with its type, state, size and a reference to its algorithm. Each algorithm is also a component. The rest of what the inventory says is kept in properties named `kmipkit:quantum-safe`, `kmipkit:made-under`, `kmipkit:rules-today`, `kmipkit:due`, `kmipkit:state` (KMIP's state: CycloneDX has none for *Destroyed Compromised*, whose component says `compromised`), `kmipkit:recipe` and `kmipkit:error`. `kmipkit:complete` in the metadata says whether every key was listed."
-msgstr ""
+msgstr "**CBOM**: un documento de [CycloneDX 1.6](1) en JSON. Cada clave es un componente `cryptographic-asset` de tipo `related-crypto-material`, con su tipo, su estado, su tamaño y una referencia a su algoritmo. Cada algoritmo es también un componente. El resto de lo que dice el inventario se conserva en propiedades que se llaman `kmipkit:quantum-safe`, `kmipkit:made-under`, `kmipkit:rules-today`, `kmipkit:due`, `kmipkit:state` (el estado de KMIP: CycloneDX no tiene ninguno para *Destroyed Compromised*, cuyo componente dice `compromised`), `kmipkit:recipe` y `kmipkit:error`. En los metadatos, `kmipkit:complete` dice si se listaron todas las claves."
 
 #: docs/agility.md
 msgid "Both are written by the library from the inventory already read: no new request is sent."
-msgstr ""
+msgstr "Los dos los escribe la biblioteca a partir del inventario ya leído: no se envía ninguna petición nueva."
 
 #: docs/agility.md
 msgid "The certificates in the CBOM"
-msgstr ""
+msgstr "Los certificados en el CBOM"
 
 #: docs/agility.md
 msgid "Certificates have a list of their own, with the date each one ends, and are renewed in another way: [Certificates](1), which says from which version. From 1.4.0 on (1.3.0 of Rust, C and Go) the CBOM can have them too. The program reads the list and gives it to the inventory, which writes both; if it does not, the CBOM has the keys only, as before:"
-msgstr ""
+msgstr "Los certificados tienen una lista propia, con la fecha en la que termina cada uno, y se renuevan de otra manera: [Certificados](1), que dice desde qué versión. Desde la 1.4.0 (en Rust, C y Go, desde la 1.3.0), el CBOM también puede tenerlos. El programa lee la lista y se la da al inventario, que escribe las dos cosas; si no lo hace, el CBOM solo tiene las claves, como antes:"
 
 #: docs/agility.md
 msgid "The CBOM with the certificates"
-msgstr ""
+msgstr "El CBOM con los certificados"
 
 #: docs/agility.md
 msgid "The inventory without policies"
-msgstr ""
+msgstr "El inventario sin políticas"
 
 #: docs/agility.md
 msgid "Each certificate is a `cryptographic-asset` of type `certificate`:"
-msgstr ""
+msgstr "Cada certificado es un `cryptographic-asset` de tipo `certificate`:"
 
 #: docs/agility.md
 msgid "`subjectPublicKeyRef` is the public key of the server the certificate is linked to. If it has no such link, or the inventory has not got that key, the key is a component of its own, `certificate-key:` and the identifier of the certificate, with the algorithm and the size the certificate says and whether it resists a quantum computer; and `kmipkit:public-key` is the link, if there is one."
-msgstr ""
+msgstr "`subjectPublicKeyRef` es la clave pública del servidor a la que está enlazado el certificado. Si no tiene ese enlace, o el inventario no tiene esa clave, la clave es un componente propio, `certificate-key:` seguido del identificador del certificado, con el algoritmo y el tamaño que dice el certificado y si resiste a un ordenador cuántico; y `kmipkit:public-key` es el enlace, si lo hay."
 
 #: docs/agility.md
 msgid "The algorithm of the signature has its name in OpenSSL. It is that of the authority's key, not of the certificate's."
-msgstr ""
+msgstr "El algoritmo de la firma tiene su nombre en OpenSSL. Es el de la clave de la autoridad, no el de la del certificado."
 
 #: docs/agility.md
 msgid "`kmipkit:alternative-name` is there once for each name, and `kmipkit:replaced-by` is the certificate that replaces it."
-msgstr ""
+msgstr "`kmipkit:alternative-name` está una vez por cada nombre, y `kmipkit:replaced-by` es el certificado que lo sustituye."
 
 #: docs/agility.md
 msgid "One that could not be read, or is not X.509, has `kmipkit:error`, which says why, and only what is known."
-msgstr ""
+msgstr "Uno que no se pudo leer, o que no es X.509, tiene `kmipkit:error`, que dice por qué, y solo lo que se sabe."
 
 #: docs/agility.md
 msgid "`kmipkit:complete` is `true` only if every key and every certificate was listed."
-msgstr ""
+msgstr "`kmipkit:complete` es `true` solo si se listaron todas las claves y todos los certificados."
 
 #: docs/agility.md
 msgid "Whether it ends soon is not there: it depends on the day somebody asks. The date is."
-msgstr ""
+msgstr "Si termina pronto no está: depende del día en que alguien pregunte. La fecha sí está."
 
 #: docs/agility.md
 msgid "The document follows the schema of CycloneDX 1.6 as we read it; the tests of the repository do not validate it against the schema."
-msgstr ""
+msgstr "El documento sigue el esquema de CycloneDX 1.6 tal como lo entendemos; las pruebas del repositorio no lo validan con el esquema."
 
 #: docs/agility.md
 msgid "Without policies"
-msgstr ""
+msgstr "Sin políticas"
 
 #: docs/agility.md
 msgid "A program that has no policies can make the inventory too, from 1.4.0 on (1.3.0 of Rust, C and Go), with a client and no guard: to know what is in the KMS, or to write the CBOM. Of each key it says its type, names, state, algorithm and length, and whether it resists a quantum computer. **It says nothing of the policies**: not that a key is allowed, nor that it is not due. In the answer those fields say that it was not asked; the CBOM has not got them, and in the CSV, whose columns are always the same, they are empty."
-msgstr ""
+msgstr "Un programa que no tiene políticas también puede hacer el inventario, desde la 1.4.0 (en Rust, C y Go, desde la 1.3.0), con un cliente y sin guarda: para saber qué hay en el KMS, o para escribir el CBOM. De cada clave dice su tipo, sus nombres, su estado, su algoritmo y su longitud, y si resiste a un ordenador cuántico. **No dice nada de las políticas**: ni que una clave esté permitida, ni que no le toque rotar. En la respuesta, esos campos dicen que no se preguntó; el CBOM no los tiene, y en el CSV, cuyas columnas son siempre las mismas, están vacíos."
 
 #: docs/agility.md
 msgid "It asks for fewer attributes, and the rest is as above: every page, one request for each key, and a key that cannot be read is listed with its error. That error also says if the server gave one of those attributes in a way that cannot be read (`its State cannot be read`): a key whose state is not known may be a compromised one."
-msgstr ""
+msgstr "Pide menos atributos, y lo demás es como arriba: todas las páginas, una petición por cada clave, y una clave que no se puede leer se lista con su error. Ese error dice también si el servidor dio uno de esos atributos de una forma que no se puede leer (`its State cannot be read`): una clave cuyo estado no se sabe puede estar comprometida."
 
 #: docs/agility.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) runs the same checks with no program to write: `policy validate` offline, `policy check` against the KMS, `policy inventory` (exit status 3 when a key breaks the policies; [`kmipkit inventory`](2) is the one without policies) and `policy rotate` of the keys that are due; `--policy` makes what any of its commands creates follow the policies."
-msgstr ""
+msgstr "La línea de comandos [`kmipkit`](1) (desde la 1.1.0) hace las mismas comprobaciones sin tener que escribir un programa: `policy validate`, sin conexión; `policy check`, contra el KMS; `policy inventory` (código de salida 3 cuando una clave incumple las políticas; [`kmipkit inventory`](2) es el que no usa políticas), y `policy rotate`, de las claves a las que les toca; `--policy` hace que siga las políticas lo que crea cualquiera de sus comandos."
 
 #: docs/agility.md
 msgid "Another algorithm: migration"
-msgstr ""
+msgstr "Otro algoritmo: migración"
 
 #: docs/agility.md
 msgid "In [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). Why it is so: [decision 0040](9)."
-msgstr ""
+msgstr "En [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) y [Node.js](8). Por qué es así: [decisión 0040](9)."
 
 #: docs/agility.md
 msgid "This migration stays in one server: a new key takes the place of an old one, and the data is moved to it. Moving the keys themselves to another server, with no new key and no data touched, is [a transfer](1)."
-msgstr ""
+msgstr "Esta migración se queda en un mismo servidor: una clave nueva ocupa el lugar de una vieja, y los datos se pasan a ella. Llevar las propias claves a otro servidor, sin ninguna clave nueva y sin tocar ningún dato, es [un traslado](1)."
 
 #: docs/agility.md
 msgid "Replacing a key"
-msgstr ""
+msgstr "Sustituir una clave"
 
 #: docs/agility.md
 msgid "A rotation does not change the algorithm of a key, nor its length. When the recipe changes, a migration replaces the key:"
-msgstr ""
+msgstr "Una rotación no cambia el algoritmo de una clave, ni su longitud. Cuando cambia la receta, una migración sustituye la clave:"
 
 #: docs/agility.md
 msgid "It makes a new key by the recipe, with the name of the key and `-migrating`, links it to the old one both ways and activates it."
-msgstr ""
+msgstr "Crea una clave nueva con la receta, con el nombre de la clave seguido de `-migrating`, la enlaza con la vieja en los dos sentidos y la activa."
 
 #: docs/agility.md
 msgid "It reads both keys again. If anything is not as it should be, it stops, and the old key is still the one in use."
-msgstr ""
+msgstr "Lee otra vez las dos claves. Si algo no está como debería, se detiene, y la clave vieja sigue siendo la que está en uso."
 
 #: docs/agility.md
 msgid "It takes the name from the old key and gives it to the new one."
-msgstr ""
+msgstr "Quita el nombre a la clave vieja y se lo da a la nueva."
 
 #: docs/agility.md
 msgid "**The old key has the data: do not destroy it** while anything is under it. The migration does not touch the data, nor destroys, revokes or deactivates the old key."
-msgstr ""
+msgstr "**La clave vieja tiene los datos: no la destruyas** mientras quede algo cifrado con ella. La migración no toca los datos, ni destruye, revoca o desactiva la clave vieja."
 
 #: docs/agility.md
 msgid "If the key is what the recipe says already, nothing is done. Of a pair, both keys are looked at, and both are replaced: each has to lead to the other by its link. An object of another type, or a key whose mark names another recipe in force, is refused."
-msgstr ""
+msgstr "Si la clave ya es lo que dice la receta, no se hace nada. De un par se miran las dos claves, y se sustituyen las dos: cada una tiene que llevar a la otra por su enlace. Un objeto de otro tipo, o una clave cuya marca nombra otra receta en vigor, se rechaza."
 
 #: docs/agility.md
 msgid "**Look at the problems of the answer**, as after a rotation. Once there is a new key, the migration does not fail: it says here what went wrong. The kinds are the same, and two more, the last ones:"
-msgstr ""
+msgstr "**Mira los problemas de la respuesta**, como después de una rotación. Una vez que hay una clave nueva, la migración no falla: dice ahí qué salió mal. Los tipos son los mismos, y dos más, los últimos:"
 
 #: docs/agility.md
 msgid "The migration stopped: the text says why, and which key has the name. Migrate again: it goes on with the same key, if the policies still let that name have such a key."
-msgstr ""
+msgstr "La migración se detuvo: el texto dice por qué, y qué clave tiene el nombre. Migra otra vez: sigue con la misma clave, si las políticas todavía permiten que ese nombre tenga una clave así."
 
 #: docs/agility.md
 msgid "The server made another key than it was asked for. Nothing uses it."
-msgstr ""
+msgstr "El servidor creó una clave distinta de la que se le pidió. No la usa nada."
 
 #: docs/agility.md
 msgid "The keys are not linked"
-msgstr ""
+msgstr "Las claves no están enlazadas"
 
 #: docs/agility.md
 msgid "The server did not keep the link, or another program rotated or migrated the key. Ask for the key by name."
-msgstr ""
+msgstr "El servidor no conservó el enlace, u otro programa rotó o migró la clave. Pregunta por la clave por su nombre."
 
 #: docs/agility.md
 msgid "The replaced key has other names"
-msgstr ""
+msgstr "La clave sustituida tiene otros nombres"
 
 #: docs/agility.md
 msgid "They still lead to the old key. Move them if a program asks by them."
-msgstr ""
+msgstr "Siguen llevando a la clave vieja. Muévelos si algún programa pregunta por ellos."
 
 #: docs/agility.md
 msgid "Things to know:"
-msgstr ""
+msgstr "Cosas que hay que saber:"
 
 #: docs/agility.md
 msgid "**For a moment no key has the name**: KMIP moves a name in two requests. A program that asks by name then gets the error that there is none, and tries again. One that keeps identifiers does not notice. If the program stops just there, or an asynchronous call is dropped there (a timeout), no key has the name **until somebody migrates again**."
-msgstr ""
+msgstr "**Durante un momento ninguna clave tiene el nombre**: KMIP mueve un nombre en dos peticiones. Un programa que pregunta entonces por el nombre recibe el error de que no hay ninguna, y lo intenta otra vez. Uno que guarda identificadores no lo nota. Si el programa se detiene justo ahí, o se suelta ahí una llamada asíncrona (por un tiempo límite), ninguna clave tiene el nombre **hasta que alguien migra otra vez**."
 
 #: docs/agility.md
 msgid "**Who has the name is read each time**, whatever the server answered. If the new key did not get it, the old one gets it back."
-msgstr ""
+msgstr "**Quién tiene el nombre se lee cada vez**, diga lo que diga la respuesta del servidor. Si la clave nueva no lo recibió, se le devuelve a la vieja."
 
 #: docs/agility.md
 msgid "**Calling it again is safe.** It goes on only with a key that is proved to be the replacement: what the recipe says now, and linked both ways. If not, it changes nothing and fails as *unfinished*. That happens if the connection was lost before both keys were linked, or if the recipe changed or went back before the end."
-msgstr ""
+msgstr "**Llamarla otra vez no tiene riesgo.** Solo sigue con una clave de la que se comprueba que es la sustituta: lo que dice la receta ahora, y enlazada en los dos sentidos. Si no lo es, no cambia nada y falla como *sin terminar*. Eso ocurre si se perdió la conexión antes de que las dos claves estuvieran enlazadas, o si la receta cambió o volvió atrás antes del final."
 
 #: docs/agility.md
 msgid "**Unfinished has the keys apart**: the one with the name, the old one and the new one. **The old one has the data: never destroy it.** If the recipe changed, put the one of the new key back and migrate again. If not, and no other program is at it, look at whether something was encrypted or signed with the new key. If nothing was, take it away, with the links to it; if no key has the name, give it back to the old one; and migrate again."
-msgstr ""
+msgstr "**Sin terminar da las claves por separado**: la que tiene el nombre, la vieja y la nueva. **La vieja tiene los datos: no la destruyas nunca.** Si cambió la receta, vuelve a poner la de la clave nueva y migra otra vez. Si no, y no hay otro programa haciéndolo, mira si se cifró o se firmó algo con la clave nueva. Si no se hizo nada, quítala, junto con los enlaces a ella; si ninguna clave tiene el nombre, devuélveselo a la vieja; y migra otra vez."
 
 #: docs/agility.md
 msgid "**A rule on the names.** The new key is asked for as `<name>-migrating`, so a policy that allows only some exact names refuses it before it is made. Allow `<name>*`. The rules are asked about the final name too, so one that warns may be reported twice, once for each name."
-msgstr ""
+msgstr "**Una regla sobre los nombres.** La clave nueva se pide como `<name>-migrating`, así que una política que solo permite algunos nombres exactos la rechaza antes de que se cree. Permite `<name>*`. A las reglas se les pregunta también por el nombre final, así que de una que avisa se puede informar dos veces, una por cada nombre."
 
 #: docs/agility.md
 msgid "**A server that does not delete a name.** If *Delete Attribute* does not take the name from the old key, *Modify Attribute* changes it to `<name>-replaced-<identifier>`. Utimaco ESKM 8.54.9 needs it, by [what was measured on it](1). The migration was run on it on 2026-12-16, in KMIP 2.0, 2.1 and 3.0."
-msgstr ""
+msgstr "**Un servidor que no borra un nombre.** Si *Delete Attribute* no quita el nombre a la clave vieja, *Modify Attribute* lo cambia por `<name>-replaced-<identifier>`. Utimaco ESKM 8.54.9 lo necesita, según [lo que se midió en él](1). La migración se ejecutó en él el 2026-12-16, en KMIP 2.0, 2.1 y 3.0."
 
 #: docs/agility.md
 msgid "**The old key is left *Active***, without the name. What it encrypted needs it. Nothing is destroyed, revoked or deactivated."
-msgstr ""
+msgstr "**La clave vieja se queda *Active***, sin el nombre. Lo que cifró la necesita. No se destruye, revoca ni desactiva nada."
 
 #: docs/agility.md
 msgid "**Migrate from one place**, as with a rotation. Two programs at once do not lose the key, but one of them is told to stop, or both: then the old key is still in use, and the next call says which keys there are."
-msgstr ""
+msgstr "**Migra desde un solo sitio**, como con una rotación. Dos programas a la vez no pierden la clave, pero a uno de ellos se le dice que pare, o a los dos: entonces la clave vieja sigue en uso, y la siguiente llamada dice qué claves hay."
 
 #: docs/agility.md
 msgid "Re-encrypting what the old key encrypted"
-msgstr ""
+msgstr "Volver a cifrar lo que cifró la clave vieja"
 
 #: docs/agility.md
 msgid "The program gives what it keeps (the data, the identifier of its key, the IV, the tag, the additional data and the parameters) and gets the same under the key in use. The library does not know where the data is: the program goes through it, and the inventory says which keys are old."
-msgstr ""
+msgstr "El programa da lo que guarda (los datos, el identificador de su clave, el IV, la etiqueta, los datos adicionales y los parámetros) y recibe lo mismo cifrado con la clave en uso. La biblioteca no sabe dónde están los datos: es el programa quien los recorre, y el inventario dice qué claves son viejas."
 
 #: docs/agility.md
 msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
-msgstr ""
+msgstr "**El texto en claro se queda en el servidor** por defecto: *Decrypt* y *Encrypt* van en un solo mensaje, y el servidor solo da la segunda respuesta. Un servidor puede no hacerlo: PQCToday KMIP 0.17.0 no lo hace ([P32](1)), y Cosmian KMS 5.30.0 dice que lo hizo y cifra otra cosa ([D27](2)). Por eso cada llamada lo prueba primero con datos al azar y los lee de vuelta. Si no son los mismos, la llamada falla con un error de un tipo propio, y los datos del programa no se enviaron. El mensaje con los datos del programa lleva otra vez los datos al azar, por si en la misma dirección responde otro servidor."
 
 #: docs/agility.md
 msgid "**Store the new data whole before you let go of the old**, and keep the old key while any data is under it. What was under a key that is destroyed never opens again."
-msgstr ""
+msgstr "**Guarda enteros los datos nuevos antes de deshacerte de los viejos**, y conserva la clave vieja mientras haya algún dato cifrado con ella. Lo que estaba cifrado con una clave destruida no se vuelve a abrir nunca."
 
 #: docs/agility.md
 msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
-msgstr ""
+msgstr "**O llega al programa, si el programa lo permite**: se descifra, se cifra de nuevo, se descifra una vez más y se compara, y se borra. Es la única manera con Cosmian KMS 5.30.0."
 
 #: docs/agility.md
 msgid "What is given was opened by the server with the new key. If it could not be, the call fails, and the old data is as good as before."
-msgstr ""
+msgstr "Lo que se da lo ha abierto el servidor con la clave nueva. Si no se pudo abrir, la llamada falla, y los datos viejos valen lo mismo que antes."
 
 #: docs/agility.md
 msgid "Additional data is kept, and needs a mode that authenticates: if the server gives no tag, or opens the new data with other additional data, it is an error."
-msgstr ""
+msgstr "Los datos adicionales se conservan, y necesitan un modo que autentique: si el servidor no da etiqueta, o abre los datos nuevos con otros datos adicionales, es un error."
 
 #: docs/agility.md
 msgid "GCM, CCM, CTR and ChaCha20 need an IV that is never used twice with a key. If the server does not give the one it used, it is an error: ask for *Random IV* in the parameters, and with GCM say the *Tag Length* too, which KMIP demands."
