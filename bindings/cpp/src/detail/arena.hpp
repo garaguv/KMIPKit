@@ -113,8 +113,8 @@ public:
         kmip_id out{};
         out.kind = static_cast<std::uint32_t>(value.kind);
         out.number = value.number;
-        // No text is no identifier; an empty reference or name is one, for the server to refuse.
-        if (!value.empty()) {
+        // An empty text, reference or name is an identifier, for the server to refuse.
+        if (value != Id{}) {
             out.text = c_str(value.text);
         }
         return out;

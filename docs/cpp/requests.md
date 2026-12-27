@@ -44,8 +44,8 @@ auto by_index = kmipkit::Id::at_index(0);
 
 An identifier that is missing cannot be written in a shortcut, and is never
 taken for the placeholder, which is said with `Id::placeholder()`; an empty text
-is sent as it is, and the server says that there is no such object. In a request
-written with its fields, a field that needs an `Id` and has an empty one
+(`Id::of("")`) is sent as it is, and the server says that there is no such object. In
+a request written with its fields, a field that needs an `Id` and has none
 (`Id{}`) is refused before it is sent.
 
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the

@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `Id::of("")`, an empty text, is sent in every request, for the server to
+  refuse, and is not equal to `Id{}`, which is no identifier. Before, *Deactivate*,
+  *Decapsulate*, *Encapsulate*, *Import*, *Notify*, *Obliterate*, *Put*, and the lists of
+  *Derive Key*, *Join Split Key* and *Validate*, failed with `InvalidArgumentError`
+  before sending it. A program that counted on that error looks at `id.empty()`.
+
 ### Fixed
 
 - `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
