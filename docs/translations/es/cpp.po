@@ -2215,7 +2215,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un servidor ejecuta las peticiones en el orden en que se añadieron. `Batch::any_order` le deja elegir el orden (el *Batch Order Option*, a falso), cuando ninguna nombra el objeto de otra. Solo en KMIP 2.0 y 2.1: 3.0 no tiene ese campo, y enviar el lote es un `ErrorKind::InvalidRequest`, sin que se envíe nada. Desde la 1.4.0."
 
 #: docs/cpp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind::InvalidResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."

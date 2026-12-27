@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un servidor ejecuta las peticiones en el orden en que se añadieron. `Batch(client, any_order=True)` le deja elegir el orden (el *Batch Order Option*, a falso), cuando ninguna nombra el objeto de otra. Solo en KMIP 2.0 y 2.1: 3.0 no tiene ese campo, y enviar el lote es un `InvalidRequest`, sin que se envíe nada. Desde la 1.4.0."
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1) es un programa completo."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
@@ -4443,7 +4443,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.probe.run`](1), para medir desde el código del propio programa."
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."
@@ -4471,11 +4471,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it."
-msgstr ""
+msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Deja una en TTLV: JSON y XML se comparan con ella."
 
 #: docs/python/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExit.FAILED`."
-msgstr ""
+msgstr "Lo que dice el servidor. [Si no lo dice](1), la ejecución no mide nada y termina con `ProbeExit.FAILED`."
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
@@ -4499,7 +4499,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) or `ProbeExit.NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) o `ProbeExit.NEEDS_PERSON` (2): [los códigos de salida del comando](1)."
 
 #: docs/python/probe.md
 msgid "What the server said of itself, or `None`."
@@ -4543,7 +4543,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `probe.cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Con `ledger`, la ejecución escribe en ese fichero el nombre de cada objeto antes de pedirlo, y su identificador cuando lo tiene. Si se mató el proceso, `probe.cleanup` destruye después lo que lista el fichero, y nada más:"
 
 #: docs/python/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it."
@@ -4551,11 +4551,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sin ese registro**, un proceso al que se mata no deja nada que diga lo que había creado. Si el programa conoce el identificador de la ejecución (puso él mismo `run`), `probe.cleanup` con `run` busca los objetos por sus nombres, y eso solo funciona en un servidor que busque objetos por nombre y diga el *Name* de cada uno. Sin ninguno de los dos, hay que encontrar los objetos con las herramientas del servidor: sus nombres empiezan por `kmipkit-probe-`."
 
 #: docs/python/probe.md
 msgid "The ledger is the only file `run` and `cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "El registro de lo creado es el único fichero que escriben `run` y `cleanup`. La ejecución necesita una ruta donde todavía no haya un fichero: si no puede crearlo, no mide nada y termina con `ProbeExit.FAILED`. Cuando ya no queda nada se puede borrar el fichero; la biblioteca no lo hace."
 
 #: docs/python/vendors.md
 msgid "KMIP lets a product add tags of its own (`0x540000` to `0x54FFFF`) and values to the enumerations of the standard (from `0x80000000`). Two products may give one number different meanings, so the library never takes a vendor's number for anything until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. How it is designed, and how a vendor's tables are added, is the same in every language: [vendors.md](1)."

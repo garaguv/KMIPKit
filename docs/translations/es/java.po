@@ -2175,11 +2175,11 @@ msgstr "Todas las conexiones del pool estuvieron en uso durante todo el tiempo q
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`listener.accept()` o `listener.incoming()` en un listener que se cerró (`listener.close()`), antes o mientras esperaba. No es un fallo: es el final de aceptar conexiones."
 
 #: docs/java/errors.md
 msgid "The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "El hook de peticiones (`ClientOptions.requestHook`) rechazó la petición, o devolvió una que cambia lo que escribió el programa; su motivo está en el mensaje ([comprobar peticiones](1))."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
@@ -3491,7 +3491,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un servidor ejecuta las peticiones en el orden en que se añadieron. `Batch.anyOrder` le deja elegir el orden (el *Batch Order Option*, a falso), cuando ninguna nombra el objeto de otra. Solo en KMIP 2.0 y 2.1: 3.0 no tiene ese campo, y enviar el lote es un `ErrorKind.INVALID_REQUEST`, sin que se envíe nada. Desde la 1.4.0."
 
 #: docs/java/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
@@ -3503,7 +3503,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
-msgstr ""
+msgstr "sin decir nada, o `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
@@ -3911,15 +3911,15 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onPut`."
-msgstr ""
+msgstr "Tu `Handler.onPut`."
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onNotify`."
-msgstr ""
+msgstr "Tu `Handler.onNotify`."
 
 #: docs/java/server-requests.md
 msgid "The library; `Handler.onQuery` to say more."
-msgstr ""
+msgstr "La biblioteca; `Handler.onQuery` para decir más."
 
 #: docs/java/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4035,7 +4035,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Un servidor también puede enviar sus peticiones por una conexión que abrió el cliente, después de que los dos intercambien sus papeles con *Set Endpoint Role*. `client.serve` pide el intercambio y responde hasta que el servidor devuelve el papel o cierra:"
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
@@ -4079,7 +4079,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`Probe.run`](1), para medir desde el código del propio programa."
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
@@ -4115,11 +4115,11 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it."
-msgstr ""
+msgstr "Qué maneras de hablar con el servidor se miden: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Deja una en TTLV: JSON y XML se comparan con ella."
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."
-msgstr ""
+msgstr "Lo que dice el servidor. [Si no lo dice](1), la ejecución no mide nada y termina con `FAILED`."
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
@@ -4187,7 +4187,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "El registro de lo creado es el único fichero que escriben `Probe.run` y `Probe.cleanup`. La ejecución necesita una ruta donde todavía no haya un fichero: si no puede crearlo, no mide nada y termina con `ProbeExit.FAILED`. Cuando ya no queda nada se puede borrar el fichero; la biblioteca no lo hace."
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."

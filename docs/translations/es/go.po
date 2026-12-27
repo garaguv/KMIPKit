@@ -2415,11 +2415,11 @@ msgstr "Todas las conexiones del pool estuvieron en uso durante todo el tiempo q
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`listener.Accept()` o `listener.Incoming()` en un listener que se cerró (`listener.Close()`), antes o mientras esperaba. No es un fallo: es el final de aceptar conexiones."
 
 #: docs/go/errors.md
 msgid "The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "El hook de peticiones (`Options.RequestHook`) rechazó la petición, o devolvió una que cambia lo que escribió el programa; su motivo está en el mensaje ([comprobar peticiones](1))."
 
 #: docs/go/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on."
@@ -2795,7 +2795,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
-msgstr ""
+msgstr "El host es solo un nombre o una dirección. Si lleva un puerto, o es una dirección IPv6 entre corchetes, se rechaza antes de resolver nada, con `StatusConfiguration`: no se envió nada."
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -4351,15 +4351,15 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
-msgstr ""
+msgstr "Tu `Handler.OnPut`."
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnNotify`."
-msgstr ""
+msgstr "Tu `Handler.OnNotify`."
 
 #: docs/go/server-requests.md
 msgid "The library; `Handler.OnQuery` to say more."
-msgstr ""
+msgstr "La biblioteca; `Handler.OnQuery` para decir más."
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4479,7 +4479,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Un servidor también puede enviar sus peticiones por una conexión que abrió el cliente, después de que los dos intercambien sus papeles con *Set Endpoint Role*. `client.Serve` pide el intercambio y responde hasta que el servidor devuelve el papel o cierra:"
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
@@ -4527,7 +4527,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.Probe`](1), para medir desde el código del propio programa."
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."
@@ -4567,7 +4567,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
-msgstr ""
+msgstr "Lo que dice el servidor. [Si no lo dice](1), la ejecución no mide nada y termina con `ProbeExitFailed`."
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
@@ -4647,7 +4647,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Con `Ledger`, la ejecución escribe en ese fichero el nombre de cada objeto antes de pedirlo, y su identificador cuando lo tiene. Si se mató el proceso, `kmipkit.ProbeCleanup` destruye después lo que lista el fichero, y nada más:"
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
@@ -4655,11 +4655,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sin ese registro**, un proceso al que se mata no deja nada que diga lo que había creado. Si el programa conoce el identificador de la ejecución (puso él mismo `Run`), `ProbeCleanup` con `Run` busca los objetos por sus nombres, y eso solo funciona en un servidor que busque objetos por nombre y diga el *Name* de cada uno. Sin ninguno de los dos, hay que encontrar los objetos con las herramientas del servidor: sus nombres empiezan por `kmipkit-probe-`."
 
 #: docs/go/probe.md
 msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExitFailed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "El registro de lo creado es el único fichero que escriben `Probe` y `ProbeCleanup`. La ejecución necesita una ruta donde todavía no haya un fichero: si no puede crearlo, no mide nada y termina con `ProbeExitFailed`. Cuando ya no queda nada se puede borrar el fichero; la biblioteca no lo hace."
 
 #: docs/go/vendors.md
 msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."
