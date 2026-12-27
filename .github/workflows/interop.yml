@@ -9,6 +9,9 @@ name: Interop
 # (verifications/cosmian/README.md). The reports are an artifact of the run.
 # A second job runs the examples of crypto-agility of every language
 # against the same server (verifications/cosmian/agility-examples.sh).
+# A third job runs the Rust program against the KMIP 3.0 server of PQCToday,
+# built from its sources at the commit of the published report
+# (verifications/pqctoday/README.md).
 
 on:
   workflow_dispatch:
@@ -102,9 +105,75 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+  # KMIP 3.0, which Cosmian KMS does not speak. In Rust alone: that the eight
+  # programs say the same is what the job before looks at. The server is always
+  # the same commit, so a worse result is a change of the library, of the program
+  # or of the runner. The report is an artifact of the run.
+  pqctoday:
+    name: Rust battery / PQCToday KMIP 0.17.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Build the server
+        env:
+          COMMIT: e8ee385b6f5587ebc261633f15644527188dc204
+        run: |
+          git init -q "$RUNNER_TEMP/pqctoday-hsm"
+          cd "$RUNNER_TEMP/pqctoday-hsm"
+          git remote add origin https://github.com/pqctoday-org/pqctoday-hsm.git
+          git sparse-checkout set kmip rust
+          git fetch -q --depth 1 --filter=blob:none origin "$COMMIT"
+          git checkout -q FETCH_HEAD
+          cd kmip
+          cargo build --release --locked --bin pqctoday-kmip
+      - name: Build the program
+        run: cargo build -p kmipkit-verify --locked
+      - name: Start the server
+        run: |
+          PQCTODAY_KMIP="$RUNNER_TEMP/pqctoday-hsm/kmip/target/release/pqctoday-kmip" \
+            verifications/pqctoday/start.sh "$RUNNER_TEMP/certs"
+      - name: Run the program
+        run: |
+          certs="$RUNNER_TEMP/certs"
+          target/debug/kmipkit-verify --output "$RUNNER_TEMP/verify" \
+            --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
+            --transports ttlv-tls --versions 3.0 --connection per-request --name pqctoday-kmip-0.17.0
+      # On 2026-12-27, 309 of 616 pass with OpenSSL 3.5, and there are 9 answers
+      # the library cannot read, each of them against KMIP. The runner may have an
+      # OpenSSL without the post-quantum algorithms, so fewer pass here.
+      - name: No worse than before
+        env:
+          MOST_ERRORS: 9
+          LEAST_PASSES: 250
+        run: |
+          report="$RUNNER_TEMP/verify/pqctoday-kmip-0.17.0-results.md"
+          read -r passed errors <<< "$(awk -F'|' '/^\| 3\.0 TTLV\/TLS \|/ { print $3 + 0, $6 + 0; exit }' "$report")"
+          echo "$passed checks pass, and $errors are errors of the library"
+          if [ -z "$errors" ] || [ "$errors" -gt "$MOST_ERRORS" ] || [ "$passed" -lt "$LEAST_PASSES" ]; then
+            echo "::error::worse than before: compare the report with docs/interop/pqctoday-kmip-0.17.0.md"
+            exit 1
+          fi
+      - name: The server's log
+        if: failure()
+        run: tail -200 "$RUNNER_TEMP/certs/server.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: interop-pqctoday-kmip-0.17.0
+          path: ${{ runner.temp }}/verify
+          if-no-files-found: ignore
+          retention-days: 30
+
   # The examples of crypto-agility of every language against the same
-  # server: each package makes its keys there as the policy says, refuses
-  # what it forbids and follows a new version
+  # server as the first job: each package makes its keys there as the policy
+  # says, refuses what it forbids and follows a new version
   # (verifications/cosmian/agility-examples.sh).
   agility:
     name: crypto-agility examples / Cosmian KMS 5.30.0
