@@ -386,7 +386,7 @@ pub fn parse(
     }
     options.tls = tls;
     if let Some(username) = option("username") {
-        options.credential = Some(Credential::UsernameAndPassword {
+        options.credentials.push(Credential::UsernameAndPassword {
             username,
             password: secret("password"),
         });
@@ -584,7 +584,7 @@ mod tests {
         let Ok(Command::Probe(cli)) = parse(args(password), |_| None) else {
             panic!("a probe");
         };
-        assert!(cli.options.read_only && cli.options.credential.is_some());
+        assert!(cli.options.read_only && !cli.options.credentials.is_empty());
     }
 
     /// A variable with a name of no option, or that is not a text, is said,
@@ -647,7 +647,7 @@ mod tests {
             panic!("a probe");
         };
         assert!(!cli.options.command.contains("hunter2"));
-        assert!(!format!("{:?}", cli.options.credential).contains("hunter2"));
+        assert!(!format!("{:?}", cli.options.credentials).contains("hunter2"));
     }
 
     #[test]

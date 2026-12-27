@@ -1163,3 +1163,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0079. The connection of a store is asked for, each time](../decisions/0079-the-connection-of-a-store-is-asked-for.md)
   - [0080. The safe way beside the old one, until the next major version](../decisions/0080-the-safe-way-beside-the-old-one.md)
   - [0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](../decisions/0084-one-way-in-the-eight-languages.md)
+  - [0085. Revocation lists from memory, and the settings of TLS checked before connecting](../decisions/0085-revocation-lists-from-memory.md)

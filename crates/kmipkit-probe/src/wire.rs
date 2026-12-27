@@ -672,7 +672,10 @@ pub(crate) fn without_quotes(about: &str, said: &str) -> String {
 
 fn error_to_json(error: &transport::Error) -> Json {
     match error {
-        transport::Error::Configuration(message) => {
+        transport::Error::Configuration(message)
+        | transport::Error::Setting {
+            reason: message, ..
+        } => {
             json!({ "kind": "configuration", "message": message })
         }
         transport::Error::Io(error) => {

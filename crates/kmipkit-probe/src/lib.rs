@@ -111,8 +111,9 @@ pub struct Options {
     pub https_path: String,
     /// TLS: the CA, the client's identity, the timeouts.
     pub tls: TlsConfig,
-    /// A credential for every request, if the server wants one.
-    pub credential: Option<Credential>,
+    /// The credentials of every request, in this order, if the server wants
+    /// them.
+    pub credentials: Vec<Credential>,
     /// The vendor tables of the product, by the name of their directory in
     /// `vendors/` (`cosmian`): its items are declared on every connection,
     /// `extension_names` is measured with them when the probe knows how,
@@ -164,7 +165,7 @@ impl Options {
             https_port: 9998,
             https_path: "/kmip".into(),
             tls: TlsConfig::new().timeout(Some(Duration::from_secs(30))),
-            credential: None,
+            credentials: Vec::new(),
             vendor: None,
             read_only: false,
             product: None,
@@ -410,7 +411,7 @@ pub fn run(options: &Options) -> Probe {
     let link = link(options);
     let mut session = Session::new(
         link.clone(),
-        options.credential.clone(),
+        options.credentials.clone(),
         vendor,
         options.stop.clone(),
         options.progress.clone(),
@@ -1190,10 +1191,9 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
             problems: vec![problem],
         };
     }
-    let credential = options.credential.clone();
     let mut session = Session::new(
         link(options),
-        credential,
+        options.credentials.clone(),
         vendor.unwrap_or(None),
         None,
         None,

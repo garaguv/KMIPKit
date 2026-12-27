@@ -409,7 +409,9 @@ fn the_listener_accepts_only_servers_it_can_authenticate() {
 fn a_listener_needs_a_certificate_and_an_authority() {
     let certificates = Certificates::new();
     let bind = |config: ListenerConfig| match Listener::bind("127.0.0.1:0", &config) {
-        Err(transport::Error::Configuration(reason)) => reason,
+        Err(transport::Error::Configuration(reason) | transport::Error::Setting { reason, .. }) => {
+            reason
+        }
         other => panic!("{other:?}"),
     };
     assert_eq!(
@@ -469,7 +471,8 @@ fn a_listener_key_can_be_encrypted() {
             .ca_pem(certificates.authority.certificate_pem())
     };
     match Listener::bind("127.0.0.1:0", &encrypted()) {
-        Err(transport::Error::Configuration(reason)) => {
+        Err(transport::Error::Setting { setting, reason }) => {
+            assert_eq!(setting, "key_passphrase");
             assert!(reason.contains("encrypted"), "{reason}");
         }
         other => panic!("{other:?}"),
@@ -820,7 +823,8 @@ fn a_listener_with_a_cipher_list_refuses_a_client_that_shares_none() {
     )
     .unwrap_err();
     assert!(
-        matches!(&error, transport::Error::Configuration(why) if why.contains("cipher list")),
+        matches!(&error, transport::Error::Setting { setting: "cipher_list", reason }
+            if reason.contains("cipher list")),
         "{error:?}"
     );
 }

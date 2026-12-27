@@ -10,6 +10,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `Options::credential` is `credentials`, a `Vec`: write
+  `options.credentials = vec![credential]`. Each goes in every request, as those of a
+  client do.
+
 ### Fixed
 
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS

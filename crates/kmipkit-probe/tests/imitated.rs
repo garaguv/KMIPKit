@@ -23,6 +23,7 @@ use std::{env, fs, thread};
 
 use certificates::Certificates;
 use deviant::{Deviant, Deviation, Fault};
+use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::Operation;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit_probe::{Exit, Options, Outcome, Probe, Progress, Remains, Verdict};
@@ -97,6 +98,31 @@ const READING: [Operation; 19] = [
     Operation::Ping,
     Operation::GetConstraints,
 ];
+
+/// Every credential goes in every request: the server looks at the second.
+#[test]
+fn a_probe_sends_every_credential() {
+    let (server, mut options, _) = started(Deviation::COSMIAN);
+    server.state().password = Some(("alice".into(), "hunter2".into()));
+    options.read_only = true;
+    options.credentials = vec![Credential::Device {
+        device_serial_number: Some("serial-1".into()),
+        password: None,
+        device_identifier: None,
+        network_identifier: None,
+        machine_identifier: None,
+        media_identifier: None,
+    }];
+    let refused = kmipkit_probe::run(&options);
+    assert_eq!(refused.exit, Exit::Failed, "{}", refused.report);
+    options.credentials.push(Credential::UsernameAndPassword {
+        username: "alice".into(),
+        password: Some("hunter2".to_string().into()),
+    });
+    let probe = kmipkit_probe::run(&options);
+    assert_eq!(probe.exit, Exit::Done, "{:?}", probe.problems);
+    assert!(!probe.report.contains("hunter2"));
+}
 
 /// The profile of Cosmian KMS comes out of a server that does what Cosmian
 /// KMS does, but for `extension_names`, whose measure needs Cosmian's own

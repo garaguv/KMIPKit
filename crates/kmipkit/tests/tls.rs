@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use certificates::Certificates;
 use fake::FakeServer;
 use kmipkit::transport::https::HttpsTransport;
-use kmipkit::transport::tls::{TlsConfig, TlsTransport};
+use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
 use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version, ttlv};
 use openssl::pkcs12::Pkcs12;
@@ -152,7 +152,7 @@ fn the_client_identity_can_be_a_pkcs12_archive_or_files() {
         connect(trust().identity_pkcs12(archive.clone(), "password")).unwrap();
         let wrong = connect(trust().identity_pkcs12(archive, "wrong")).unwrap_err();
         assert!(
-            matches!(&wrong, Error::Transport(transport::Error::Configuration(reason))
+            matches!(&wrong, Error::Transport(transport::Error::Setting { reason, .. })
                 if reason.contains("its password is not the right one")),
             "{wrong:?}"
         );
@@ -187,7 +187,10 @@ fn the_client_identity_can_be_a_pkcs12_archive_or_files() {
     );
     assert!(matches!(
         connect(mismatched),
-        Err(Error::Transport(transport::Error::Configuration(_)))
+        Err(Error::Transport(transport::Error::Setting {
+            setting: "key_pem",
+            ..
+        }))
     ));
 }
 
@@ -200,7 +203,7 @@ fn the_reason_of_a_transports_error_is_one_line_that_says_everything() {
     let port = serve(&certificates, SslVersion::TLS1_3);
     let reason = |config: &TlsConfig| {
         let error = TlsTransport::connect("localhost", port, config).unwrap_err();
-        let (transport::Error::Configuration(reason) | transport::Error::Handshake(reason)) =
+        let (transport::Error::Setting { reason, .. } | transport::Error::Handshake(reason)) =
             &error
         else {
             panic!("{error:?}");
@@ -313,6 +316,221 @@ fn the_server_certificate_must_be_trusted_and_match_the_name() {
 
     // Verification can be turned off, explicitly.
     assert!(connect("127.0.0.1", system.insecure_skip_verification()).is_ok());
+}
+
+/// [`TlsConfig::check`] says which setting is wrong, by its name and with no
+/// secret, and connecting fails with the same.
+#[test]
+fn checks_the_tls_settings_without_connecting() {
+    const SECRET: &str = "hunter2";
+    let certificates = Certificates::new();
+    let (certificate, key) = (
+        certificates.client.certificate_pem(),
+        certificates.client.key_pem(),
+    );
+    let encrypted = certificates.client.encrypted_key_pem();
+    let identity = |key: &[u8]| TlsConfig::new().identity_pem(certificate.clone(), key);
+    let new = TlsConfig::new;
+    let mut wrong = vec![
+        ("ca_file", new().ca_file("no-such-file.pem")),
+        ("ca_file", new().ca_file(file!())),
+        ("ca_pem", new().ca_pem("not a certificate")),
+        (
+            "certificate_file",
+            new().identity_files("no-such-file.pem", file!()),
+        ),
+        ("certificate_pem", new().identity_pem("no", key.clone())),
+        ("key_pem", identity(b"no")),
+        ("key_pem", identity(&certificates.server.key_pem())),
+        ("key_passphrase", identity(&encrypted)),
+        (
+            "key_passphrase",
+            identity(&encrypted).key_passphrase(SECRET),
+        ),
+        (
+            "key_passphrase",
+            identity(&encrypted).key_passphrase(format!("{SECRET}\0")),
+        ),
+        ("pkcs12", new().identity_pkcs12(vec![1, 2, 3], SECRET)),
+        ("server_name", new().server_name("")),
+        ("server_name", new().server_name("kms\0.example.com")),
+        ("cipher_list", new().cipher_list("NO-SUCH-CIPHER")),
+        ("cipher_list", new().cipher_list("ALL\0")),
+        ("cipher_suites", new().cipher_suites("NO-SUCH-SUITE")),
+        ("cipher_suites", new().cipher_suites("\0")),
+        ("groups", new().groups("NO-SUCH-GROUP")),
+        ("groups", new().groups("P-256\0")),
+        (
+            "signature_algorithms",
+            new().signature_algorithms("ed25519\0"),
+        ),
+        (
+            "maximum_tls_version",
+            new()
+                .minimum_version(TlsVersion::Tls13)
+                .maximum_version(TlsVersion::Tls12),
+        ),
+        ("crl_file", new().crl_file("no-such-file.crl")),
+        ("crl_file", new().crl_file(file!())),
+        ("crl_pem", new().crl_pem("")),
+        ("timeout", new().timeout(Some(Duration::ZERO))),
+        (
+            "connect_timeout",
+            new().connect_timeout(Some(Duration::ZERO)),
+        ),
+        (
+            "exchange_timeout",
+            new().exchange_timeout(Some(Duration::ZERO)),
+        ),
+    ];
+    // Which of the names it is, first, last or alone.
+    for names in [
+        "NO-SUCH-NAME",
+        "ecdsa_secp384r1_sha384:NO-SUCH-NAME",
+        "NO-SUCH-NAME:ecdsa_secp384r1_sha384",
+    ] {
+        let config = new().signature_algorithms(names);
+        let refused = config.check().unwrap_err().to_string();
+        assert!(
+            refused.contains("the signature algorithm \"NO-SUCH-NAME\" is not one"),
+            "{refused}"
+        );
+        wrong.push(("signature_algorithms", config));
+    }
+    if !fips::refuses("a PKCS#12 archive without PBMAC1") {
+        let archive = Pkcs12::builder()
+            .pkey(&certificates.client.key)
+            .cert(&certificates.client.certificate)
+            .build2("password")
+            .unwrap()
+            .to_der()
+            .unwrap();
+        wrong.push(("pkcs12_password", new().identity_pkcs12(archive, SECRET)));
+    }
+    let written = |error: transport::Error| {
+        let transport::Error::Setting { setting, .. } = &error else {
+            panic!("{error:?}");
+        };
+        let setting = *setting;
+        let error = Error::Transport(error);
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
+        assert!(error.nothing_was_sent());
+        let all = format!("{error:?} {error} {:?} {:?}", error.detail(), error.hint());
+        assert!(!all.contains(SECRET), "{all}");
+        (setting, error.to_string())
+    };
+    for (setting, config) in wrong {
+        let checked = written(config.check().unwrap_err());
+        assert_eq!(checked.0, setting, "{}", checked.1);
+        // Port 9 would refuse the connection; the setting fails first.
+        let refused = TlsTransport::connect("localhost", 9, &config).unwrap_err();
+        assert_eq!(written(refused), checked);
+    }
+
+    // What is right passes: only the server could say more.
+    new().check().unwrap();
+    certificates
+        .config()
+        .server_name("kms.example.com")
+        .crl_pem(certificates.authority.revocation_list(&[], 7))
+        .check()
+        .unwrap();
+    identity(&encrypted)
+        .key_passphrase(certificates::KEY_PASSPHRASE)
+        .check()
+        .unwrap();
+}
+
+/// The lists given as text are as those of a file, every one of them counts,
+/// and what is not a list is refused, not passed over.
+#[test]
+fn the_revocation_lists_can_be_text() {
+    let certificates = Certificates::rsa_chain();
+    let (root, server) = (&certificates.authority, &certificates.server);
+    let between = certificates.intermediate.as_ref().unwrap();
+    let port = serve(&certificates, SslVersion::TLS1_3);
+    let connect = |config: TlsConfig| TlsTransport::connect("localhost", port, &config);
+    let revoked = |connected: Result<TlsTransport, transport::Error>| {
+        matches!(connected, Err(transport::Error::Handshake(why))
+            if why.contains("certificate revoked"))
+    };
+
+    let of_root = root.revocation_list(&[], 7);
+    let of_between = between.revocation_list(&[], 7);
+    let with_server = between.revocation_list(&[server], 7);
+    let with_between = root.revocation_list(&[between], 7);
+    let config = || certificates.config();
+    connect(config()).unwrap();
+    connect(config().crl_pem([&of_root[..], &of_between].concat())).unwrap();
+    // The last of the text, and the first.
+    assert!(revoked(connect(
+        config().crl_pem([&of_root[..], &with_server].concat())
+    )));
+    assert!(revoked(connect(
+        config().crl_pem([&with_between[..], &of_between].concat())
+    )));
+    // One call for each, and what `openssl crl -text` writes before it.
+    let commented = [b"Certificate Revocation List (CRL):\n", &of_between[..]].concat();
+    connect(config().crl_pem(of_root.clone()).crl_pem(commented)).unwrap();
+    // One of them is missing.
+    let missing = connect(config().crl_pem(of_root.clone()));
+    assert!(
+        matches!(&missing, Err(transport::Error::Handshake(why))
+            if why.contains("unable to get certificate CRL")),
+        "{missing:?}"
+    );
+    // Beside a file.
+    let file = std::env::temp_dir().join(format!("kmipkit-text-{}.crl", std::process::id()));
+    fs::write(&file, &of_root).unwrap();
+    connect(config().crl_file(&file).crl_pem(of_between.clone())).unwrap();
+    assert!(revoked(connect(
+        config().crl_file(&file).crl_pem(with_server.clone())
+    )));
+
+    // The clients of a builder share it.
+    let builder = Client::builder("localhost").port(port);
+    let builder = builder.tls(config().crl_pem([&of_root[..], &with_server].concat()));
+    for _ in 0..2 {
+        let refused = builder.clone().connect().unwrap_err().to_string();
+        assert!(refused.contains("certificate revoked"), "{refused}");
+    }
+
+    // Not a list, or not whole: in a text and in a file.
+    let cut = String::from_utf8(of_between.clone()).unwrap();
+    for (wrong, why) in [
+        (vec![], "there is no list in PEM"),
+        (b"0\x82\x01".to_vec(), "there is no list in PEM"),
+        (
+            [&of_root[..], &server.certificate_pem()].concat(),
+            "is not a revocation list",
+        ),
+        (
+            [&of_root[..], &cut.as_bytes()[..cut.len() / 2]].concat(),
+            "no beginning or no end",
+        ),
+        (
+            [&of_root[..], &cut.as_bytes()[1..]].concat(),
+            "no beginning or no end",
+        ),
+        (
+            [&of_root[..], cut.replace("\nMII", "\nMIA").as_bytes()].concat(),
+            "is not a revocation list",
+        ),
+    ] {
+        fs::write(&file, &wrong).unwrap();
+        for (setting, config) in [
+            ("crl_pem", config().crl_pem(wrong)),
+            ("crl_file", config().crl_file(&file)),
+        ] {
+            let refused = config.check().unwrap_err();
+            assert!(
+                matches!(&refused, transport::Error::Setting { setting: name, reason }
+                    if *name == setting && reason.contains(why)),
+                "{why}: {refused:?}"
+            );
+        }
+    }
+    fs::remove_file(&file).unwrap();
 }
 
 /// Each list of the file is used, and one that is missing, old or of somebody
@@ -482,7 +700,7 @@ fn an_encrypted_private_key_needs_its_passphrase() {
         // the terminal.
         let error = connect(encrypted.clone()).unwrap_err();
         assert!(
-            matches!(&error, Error::Transport(transport::Error::Configuration(reason))
+            matches!(&error, Error::Transport(transport::Error::Setting { reason, .. })
                 if reason.contains("encrypted")),
             "{error:?}"
         );
@@ -491,7 +709,7 @@ fn an_encrypted_private_key_needs_its_passphrase() {
 
         let wrong = connect(encrypted.key_passphrase("wrong")).unwrap_err();
         assert!(
-            matches!(&wrong, Error::Transport(transport::Error::Configuration(reason))
+            matches!(&wrong, Error::Transport(transport::Error::Setting { reason, .. })
                 if reason.contains("passphrase")),
             "{wrong:?}"
         );
@@ -612,34 +830,11 @@ fn no_server_listens_on_port_0() {
 fn invalid_settings_are_reported_before_connecting() {
     // Port 9 would refuse the connection; the settings fail first.
     let connect = |config: TlsConfig| TlsTransport::connect("localhost", 9, &config);
-    for config in [
-        TlsConfig::new().ca_pem("not a certificate"),
-        TlsConfig::new().ca_file("/nonexistent/ca.pem"),
-        TlsConfig::new().cipher_list("NO-SUCH-CIPHER"),
-        TlsConfig::new().groups("NO-SUCH-GROUP"),
-        TlsConfig::new().crl_file("/nonexistent/ca.crl"),
-        TlsConfig::new().crl_file(file!()),
-        TlsConfig::new().identity_pkcs12(vec![1, 2, 3], ""),
-    ] {
-        let result = connect(config);
-        assert!(
-            matches!(result, Err(transport::Error::Configuration(_))),
-            "{result:?}"
-        );
-    }
-    // Which of the names it is, first, last or alone.
-    for names in [
-        "NO-SUCH-NAME",
-        "ecdsa_secp384r1_sha384:NO-SUCH-NAME",
-        "NO-SUCH-NAME:ecdsa_secp384r1_sha384",
-    ] {
-        let refused = connect(TlsConfig::new().signature_algorithms(names)).unwrap_err();
-        assert!(
-            matches!(&refused, transport::Error::Configuration(why)
-                if why.starts_with("the signature algorithm \"NO-SUCH-NAME\" is not one")),
-            "{refused:?}"
-        );
-    }
+    let refused = connect(TlsConfig::new().ca_pem("not a certificate"));
+    assert!(
+        matches!(refused, Err(transport::Error::Setting { .. })),
+        "{refused:?}"
+    );
     let refused = connect(TlsConfig::new());
     assert!(
         matches!(refused, Err(transport::Error::Io(_))),

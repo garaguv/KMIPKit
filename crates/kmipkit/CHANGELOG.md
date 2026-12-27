@@ -38,6 +38,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   from the pool, and those waiting for a connection, as in the other languages.
 - Breaking: `aio::Pool::tls_details` gives what TLS agreed on for the last connection
   opened, also when none is free: it was `None` then.
+- Breaking: a setting of TLS that cannot be used (a file, a key, a cipher) is
+  `transport::Error::Setting { setting, reason }`. It was `transport::Error::Configuration`,
+  which is now for the other settings: a `match` on it has to name both. The kind of the
+  client's error is the same, `ErrorKind::Configuration`.
 
 ### Added
 
@@ -87,6 +91,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   (`Transport::tls_details`), with the fields it knows set after.
 - `Ttlv::find`: the first item with a tag in an item, itself or at any depth, as the
   other languages have it ([items](../../docs/rust/requests.md)).
+- `TlsConfig::crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `TlsConfig::check`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `transport::Error::Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
 
 ### Fixed
 

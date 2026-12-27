@@ -87,7 +87,7 @@ accepted**, because the client offers all those of its OpenSSL.
 
 The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With
 the setting `crl_file` (from 1.5.0 on; [its names](#its-names-in-each-language)) it looks in the lists (CRL)
-of a file, for the certificate of the KMS and for each one of its chain.
+of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain.
 
 - **What the file has**: the list of every authority of the chain, the root's included, in PEM, one
   after another. With one authority it is one list. Authorities usually publish them in DER:
@@ -95,6 +95,8 @@ of a file, for the certificate of the KMS and for each one of its chain.
   ```sh
   openssl crl -inform DER -in ca.crl.der -out ca.crl
   ```
+
+  A file or a text with no list, or with something in PEM that is not one, is refused.
 
 - **What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an
   authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which.
@@ -107,8 +109,10 @@ of a file, for the certificate of the KMS and for each one of its chain.
     mv ca.crl.new ca.crl
   ```
 
-- **It is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A
+- **The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A
   connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool.
+- **Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make
+  another client. With both settings, the lists of both count.
 - **Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout
   -nextupdate` says when.
 - OCSP is not used, stapled or not ([decision 0077](decisions/0077-revocation-of-the-servers-certificate.md)).
@@ -118,6 +122,53 @@ of a file, for the certificate of the KMS and for each one of its chain.
 | Rust, C, C++, Python | Java, Node.js | C# | Go |
 |---|---|---|---|
 | `crl_file` | `crlFile` | `CrlFile` | `CRLFile` |
+| `crl_pem` | `crlPem` | `CrlPem` | `CRLPEM` |
+
+## Which setting is wrong
+
+A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when
+your program starts or reads its configuration, there is a function that checks the settings of TLS and
+connects to nothing (from 1.5.0 on):
+
+| Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|---|---|---|---|---|---|---|
+| `TlsConfig::check` | `kmip_options_check_tls` | `ClientOptions.checkTls` | `ClientOptions.CheckTls` | `ClientOptions::check_tls` | `Options.check_tls` | `Options.CheckTLS` | `checkTls(options)` |
+
+- It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS
+  and no name is looked up.
+- **With a private key in an HSM**, which OpenSSL reads with a provider of its own, checking does what connecting does: it
+  may load the module of the HSM and log in to the token.
+- What only the KMS can tell is not checked: whether its certificate is of your authorities or is revoked, and
+  whether it accepts yours.
+
+The error is of the kind *configuration*. Its message says what is wrong, never with a secret in it, and its value
+`setting` says which setting it is, for a program: the name of the field in C, the same word in the eight languages.
+In Rust it is in `transport::Error::Setting`; in C in `kmip_error_values`; in the others, in the values of the
+error. Connecting fails with the same error.
+
+| `setting` | In Rust | What may be wrong |
+|---|---|---|
+| `ca_file` | `ca_file` | The file cannot be read, or has no certificate in PEM |
+| `ca_pem` | `ca_pem` | There is no certificate in PEM |
+| `certificate_file` | `identity_files` | The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it |
+| `certificate_pem` | `identity_pem` | The same, of the text |
+| `key_file` | `identity_files` | The file cannot be read or is not a private key in PEM, or the key is of another certificate |
+| `key_pem` | `identity_pem` | The same, of the text |
+| `key_passphrase` | `key_passphrase` | The key is encrypted, and the passphrase is missing or wrong |
+| `pkcs12` | `identity_pkcs12` | It is not a PKCS#12 archive, or has no private key, or not that of its certificate |
+| `pkcs12_password` | `identity_pkcs12` | The password does not open the archive |
+| `server_name` | `server_name` | It is empty, or not a name a certificate can have |
+| `cipher_list` | `cipher_list` | OpenSSL has none of those cipher suites |
+| `cipher_suites` | `cipher_suites` | One is not a cipher suite of TLS 1.3 that OpenSSL has |
+| `groups` | `groups` | OpenSSL does not have one of the groups |
+| `signature_algorithms` | `signature_algorithms` | OpenSSL does not have one of them: the message says which |
+| `minimum_tls_version` | `minimum_version` | OpenSSL refuses that version |
+| `maximum_tls_version` | `maximum_version` | It is older than the minimum |
+| `crl_file` | `crl_file` | The file cannot be read, has no revocation list, or has something else in PEM |
+| `crl_pem` | `crl_pem` | The same, of the text |
+| `timeout` | `timeout` | It is zero (the languages that refuse a zero say it with an error of their own) |
+| `connect_timeout` | `connect_timeout` | The same |
+| `exchange_timeout` | `exchange_timeout` | The same |
 
 ## What to show
 

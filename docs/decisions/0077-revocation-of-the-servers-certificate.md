@@ -1,6 +1,7 @@
 # 0077. Whether the KMS's certificate was revoked: a list the program gives
 
 **Status:** Accepted · 2026-12-26. Adds to [0008](0008-tls-with-openssl.md).
+[0085](0085-revocation-lists-from-memory.md) replaced its point 6 on 2026-12-27.
 
 ## Context
 
@@ -36,7 +37,7 @@ What the safe interface of the crate `openssl` gives:
    what to do when the network fails. It connects to the server it is told and to nothing else
    ([security](../evaluating/security.md)). A task of the system does it better
    ([how](../tls-recipes.md#revoked-certificates)).
-6. **No list from memory.** There is no safe call for it, and writing a temporary file would hide a file in the program's disk. Who
+6. **No list from memory.** (Replaced: [0085](0085-revocation-lists-from-memory.md).) There is no safe call for it, and writing a temporary file would hide a file in the program's disk. Who
    has the list in memory writes the file.
 7. **With verification off nothing is checked**, as with the authorities.
 

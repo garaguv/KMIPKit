@@ -116,7 +116,9 @@ pub(crate) fn answer_of(error: &Error) -> Answer {
         },
         Error::Transport(transport::Error::Http(what)) => Answer::Http(short(what)),
         Error::Transport(
-            other @ (transport::Error::Configuration(_) | transport::Error::Encoding(_)),
+            other @ (transport::Error::Configuration(_)
+            | transport::Error::Setting { .. }
+            | transport::Error::Encoding(_)),
         ) => Answer::NotSent(short(&other.to_string())),
         // Without the detail, which is the system's or OpenSSL's word for the
         // same thing: a report says the same on every system.
@@ -191,7 +193,7 @@ pub(crate) struct Logged {
 /// The connections of a run, and the requests sent.
 pub(crate) struct Session {
     link: Link,
-    credential: Option<Credential>,
+    credentials: Vec<Credential>,
     vendor: Option<&'static Vendor>,
     clients: BTreeMap<(Channel, Version), Client>,
     pub log: Vec<Logged>,
@@ -205,14 +207,14 @@ pub(crate) struct Session {
 impl Session {
     pub fn new(
         link: Link,
-        credential: Option<Credential>,
+        credentials: Vec<Credential>,
         vendor: Option<&'static Vendor>,
         stop: Option<Arc<AtomicBool>>,
         progress: Option<Progress>,
     ) -> Session {
         Session {
             link,
-            credential,
+            credentials,
             vendor,
             clients: BTreeMap::new(),
             log: Vec::new(),
@@ -370,7 +372,7 @@ impl Session {
             if let Some(vendor) = self.vendor {
                 client.add_vendor(vendor);
             }
-            if let Some(credential) = &self.credential {
+            for credential in &self.credentials {
                 client.add_credential(credential.clone());
             }
             self.clients.insert(key, client);

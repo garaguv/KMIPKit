@@ -27,7 +27,7 @@ use std::fmt;
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::ops::Deref;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
@@ -35,17 +35,18 @@ use openssl::error::ErrorStack;
 use openssl::pkcs12::Pkcs12;
 use openssl::pkey::{PKey, Private};
 use openssl::ssl::{
-    HandshakeError, SslConnector, SslContextBuilder, SslFiletype, SslMethod, SslRef, SslStream,
+    HandshakeError, Ssl, SslConnector, SslContextBuilder, SslMethod, SslRef, SslStream,
     SslVerifyMode, SslVersion,
 };
-use openssl::x509::store::{X509Lookup, X509Store, X509StoreBuilder, X509StoreBuilderRef};
+use openssl::x509::store::{X509Store, X509StoreBuilder, X509StoreBuilderRef};
 use openssl::x509::verify::X509VerifyFlags;
-use openssl::x509::{X509, X509VerifyResult};
+use openssl::x509::{X509, X509Crl, X509VerifyResult};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
 use super::{Encoding, Error, Received, Responder, Transport, lines};
 use crate::codec::Naming;
+use crate::module;
 use crate::ttlv::Limits;
 
 /// The port KMIP servers listen on.
@@ -60,6 +61,33 @@ pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 /// [`DEFAULT_TIMEOUT`]. A server that answers a few bytes at a time cannot
 /// hold a call for longer.
 pub const DEFAULT_EXCHANGE_TIMEOUT: Duration = Duration::from_secs(4 * DEFAULT_TIMEOUT.as_secs());
+
+/// Every setting an [`Error::Setting`] can name: the options of the eight
+/// languages, by their names in C (without `_ms`). `docs/tls-recipes.md` has the
+/// same list.
+pub(super) const SETTINGS: [&str; 21] = [
+    "ca_file",
+    "ca_pem",
+    "certificate_file",
+    "certificate_pem",
+    "key_file",
+    "key_pem",
+    "key_passphrase",
+    "pkcs12",
+    "pkcs12_password",
+    "server_name",
+    "cipher_list",
+    "cipher_suites",
+    "groups",
+    "signature_algorithms",
+    "minimum_tls_version",
+    "maximum_tls_version",
+    "crl_file",
+    "crl_pem",
+    "timeout",
+    "connect_timeout",
+    "exchange_timeout",
+];
 
 /// PEM data, or the file to read it from when connecting.
 ///
@@ -76,12 +104,22 @@ impl Pem {
         Pem::Bytes(Zeroizing::new(pem.into()))
     }
 
-    pub(super) fn read(&self) -> Result<Zeroizing<Vec<u8>>, Error> {
+    /// The setting it was given with: `file` or `pem`.
+    fn setting(&self, file: &'static str, pem: &'static str) -> &'static str {
+        match self {
+            Pem::File(_) => file,
+            Pem::Bytes(_) => pem,
+        }
+    }
+
+    /// The data, read now if it is in a file. `setting` is what a file that
+    /// cannot be read is said to be.
+    fn read(&self, setting: &'static str) -> Result<Zeroizing<Vec<u8>>, Error> {
         match self {
             Pem::Bytes(bytes) => Ok(bytes.clone()),
             Pem::File(path) => std::fs::read(path)
                 .map(Zeroizing::new)
-                .map_err(|e| Error::Configuration(unreadable_file(path, &e))),
+                .map_err(|e| Error::setting(setting, unreadable_file(path, &e))),
         }
     }
 }
@@ -123,7 +161,8 @@ pub(super) enum Identity {
 /// ```
 ///
 /// The files are read when connecting, not here: a file that is missing or
-/// is not PEM is an error of `connect()`. A PEM private key that is
+/// is not PEM is an error of `connect()`, and of
+/// [`check`](TlsConfig::check), which connects to nothing. A PEM private key that is
 /// encrypted needs its passphrase
 /// ([`key_passphrase`](TlsConfig::key_passphrase)); a PKCS#12 archive
 /// carries its password ([`identity_pkcs12`](TlsConfig::identity_pkcs12)).
@@ -142,7 +181,7 @@ pub struct TlsConfig {
     cipher_suites: Option<String>,
     groups: Option<String>,
     signature_algorithms: Option<String>,
-    crl_file: Option<PathBuf>,
+    revocation_lists: Vec<Pem>,
     timeout: Option<Duration>,
     /// `None` until set: opening the connection then takes `timeout`.
     connect_timeout: Option<Option<Duration>>,
@@ -193,7 +232,7 @@ impl TlsConfig {
             cipher_suites: None,
             groups: None,
             signature_algorithms: None,
-            crl_file: None,
+            revocation_lists: Vec::new(),
             timeout: Some(DEFAULT_TIMEOUT),
             connect_timeout: None,
             exchange_timeout: Some(DEFAULT_EXCHANGE_TIMEOUT),
@@ -357,12 +396,16 @@ impl TlsConfig {
 
     /// Checks that the certificate of the server, and every one of its
     /// chain, was not revoked, against the certificate revocation lists
-    /// (CRL) of a PEM file. By default nothing is checked.
+    /// (CRL) of a PEM file. By default nothing is checked. May be called
+    /// several times, and together with [`crl_pem`](TlsConfig::crl_pem): every
+    /// list counts.
     ///
     /// The file has the list of every authority of the chain, the root's
     /// included, one after another. A certificate that is in a list does not
     /// connect, and neither does one whose authority has no list in the file, or
     /// has one whose *Next Update* has passed or that the authority did not sign.
+    /// A file without a list, or with something in PEM that is not one, is an
+    /// error: nobody would look at what was revoked.
     ///
     /// The file is read again for each connection that is opened, so a new
     /// list is used from the next one on. A connection already open is not
@@ -374,7 +417,17 @@ impl TlsConfig {
     /// nothing is checked, and this neither.
     pub fn crl_file(mut self, path: impl Into<PathBuf>) -> TlsConfig {
         self.context = None;
-        self.crl_file = Some(path.into());
+        self.revocation_lists.push(Pem::File(path.into()));
+        self
+    }
+
+    /// Like [`crl_file`](TlsConfig::crl_file), with the PEM data itself: one
+    /// list or several, one after another. They are those of this
+    /// configuration for as long as it is used: a program that gets new ones
+    /// makes another client with them.
+    pub fn crl_pem(mut self, pem: impl Into<Vec<u8>>) -> TlsConfig {
+        self.context = None;
+        self.revocation_lists.push(Pem::bytes(pem));
         self
     }
 
@@ -457,12 +510,45 @@ impl TlsConfig {
             ("exchange_timeout", self.exchange_timeout),
         ] {
             if timeout == Some(Duration::ZERO) {
-                return Err(Error::Configuration(format!(
-                    "the {name} is zero: to wait for as long as it takes, it is None"
-                )));
+                return Err(Error::setting(
+                    name,
+                    format!("the {name} is zero: to wait for as long as it takes, it is None"),
+                ));
             }
         }
         Ok(())
+    }
+
+    /// Whether a connection can be prepared with these settings, without
+    /// opening one: the files are read and OpenSSL is given everything, as for a
+    /// connection, and the result is dropped. Nothing is sent, no name is
+    /// looked up and nothing is kept: a connection opened later reads the files
+    /// again.
+    ///
+    /// The error is [`Error::Setting`], which says which setting is wrong, with no
+    /// secret in it. What only the server can tell is not checked:
+    /// whether its certificate is of one of these authorities or is in a
+    /// revocation list, and whether it accepts this client's.
+    ///
+    /// If OpenSSL reads the private key from a device, with a provider of
+    /// its own (a PKCS#11 module), it is asked now, as when connecting: the
+    /// module is loaded, and may open a session and log in.
+    ///
+    /// ```
+    /// use kmipkit::transport::Error;
+    /// use kmipkit::transport::tls::TlsConfig;
+    ///
+    /// let tls = TlsConfig::new().ca_file("no-such-file.pem");
+    /// match tls.check() {
+    ///     Err(Error::Setting { setting, .. }) => assert_eq!(setting, "ca_file"),
+    ///     other => panic!("{other:?}"),
+    /// }
+    /// ```
+    pub fn check(&self) -> Result<(), Error> {
+        self.check_timeouts()?;
+        // The host only stands for one: it is not a setting of this.
+        self.session_of(&self.new_connector()?, "localhost")
+            .map(drop)
     }
 
     /// The largest response accepted.
@@ -480,26 +566,22 @@ impl TlsConfig {
     fn open_once(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
         check_address(host, port)?;
         self.check_timeouts()?;
-        let connector = self.connector()?;
+        let session = self.session(host)?;
         let tcp = connect_tcp(host, port, self.time_to_connect())?;
         tcp.set_read_timeout(self.timeout)?;
         tcp.set_write_timeout(self.timeout)?;
         tcp.set_nodelay(true)?;
-        let mut settings = connector.configure().map_err(|e| refused_settings(&e))?;
-        settings.set_verify_hostname(self.verify);
-        let name = self.peer_name(host);
-        lines::handshaking(host, port, name, self.verify);
+        lines::handshaking(host, port, self.peer_name(host), self.verify);
         // As a whole, not for each read: a server that sends a byte now and
         // then does not hold the connection open.
         let mut socket = Socket::new(tcp);
         socket.set_deadline(deadline(self.timeout))?;
-        let mut stream =
-            settings
-                .connect(name, socket)
-                .map_err(|e| match handshake_timed_out(&e) {
-                    true => super::opening(host, port, no_handshake_in_time()),
-                    false => Error::Handshake(handshake_failure(&e)),
-                })?;
+        let mut stream = session
+            .connect(socket)
+            .map_err(|e| match handshake_timed_out(&e) {
+                true => super::opening(host, port, no_handshake_in_time()),
+                false => Error::Handshake(handshake_failure(&e)),
+            })?;
         stream.get_mut().set_deadline(None)?;
         lines::handshaken(host, port, stream.ssl());
         Ok(stream)
@@ -512,18 +594,22 @@ impl TlsConfig {
     }
 
     /// The TLS session of a connection to `host` that is not open yet, with
-    /// everything this configuration says: for the asynchronous transports,
-    /// which do the handshake themselves.
-    #[cfg(feature = "tokio")]
-    pub(super) fn session(&self, host: &str) -> Result<openssl::ssl::Ssl, Error> {
+    /// everything this configuration says.
+    pub(super) fn session(&self, host: &str) -> Result<Ssl, Error> {
         check_host(host)?;
-        let mut settings = self
-            .connector()?
-            .configure()
-            .map_err(|e| refused_settings(&e))?;
+        self.session_of(&self.connector()?, host)
+    }
+
+    fn session_of(&self, connector: &SslConnector, host: &str) -> Result<Ssl, Error> {
+        let mut settings = connector.configure().map_err(|e| refused_settings(&e))?;
         settings.set_verify_hostname(self.verify);
-        let name = self.peer_name(host);
-        settings.into_ssl(name).map_err(|e| refused_settings(&e))
+        let name = without_nul("server_name", self.peer_name(host))?;
+        settings
+            .into_ssl(name)
+            .map_err(|e| match &self.server_name {
+                Some(_) => invalid("server_name", "the server name is not one OpenSSL accepts")(e),
+                None => refused_settings(&e),
+            })
     }
 
     /// The name the server's certificate must be for, and the server name
@@ -556,7 +642,8 @@ impl TlsConfig {
     /// replaced many times in the life of a pool.
     // shortcut: every file is read for each connection then, compare the date of the list if somebody measures that it costs.
     pub(crate) fn sharing_its_context(mut self) -> TlsConfig {
-        self.context = self.crl_file.is_none().then(Arc::default);
+        let replaced = |list: &Pem| matches!(list, Pem::File(_));
+        self.context = (!self.revocation_lists.iter().any(replaced)).then(Arc::default);
         self
     }
 
@@ -575,18 +662,24 @@ impl TlsConfig {
     }
 
     fn new_connector(&self) -> Result<SslConnector, Error> {
-        let mut builder = SslConnector::builder(SslMethod::tls_client())
-            .map_err(invalid("cannot initialise OpenSSL"))?;
+        let mut builder =
+            SslConnector::builder(SslMethod::tls_client()).map_err(|e| not_started(&e))?;
         if let Some(maximum) = self.maximum_version {
             if maximum < self.minimum_version {
-                return Err(Error::Configuration(format!(
-                    "the maximum TLS version ({maximum:?}) is older than the minimum ({:?})",
-                    self.minimum_version
-                )));
+                return Err(Error::setting(
+                    "maximum_tls_version",
+                    format!(
+                        "the maximum TLS version ({maximum:?}) is older than the minimum ({:?})",
+                        self.minimum_version
+                    ),
+                ));
             }
             builder
                 .set_max_proto_version(Some(maximum.openssl()))
-                .map_err(invalid("OpenSSL refused the maximum TLS version"))?;
+                .map_err(invalid(
+                    "maximum_tls_version",
+                    "OpenSSL refused the maximum TLS version",
+                ))?;
         }
         minimum_version_and_ciphers(
             &mut builder,
@@ -595,9 +688,12 @@ impl TlsConfig {
             self.cipher_suites.as_deref(),
         )?;
         if let Some(groups) = &self.groups {
-            builder.set_groups_list(groups).map_err(invalid(
-                "the key exchange groups are not ones this OpenSSL has",
-            ))?;
+            builder
+                .set_groups_list(without_nul("groups", groups)?)
+                .map_err(invalid(
+                    "groups",
+                    "the key exchange groups are not ones this OpenSSL has",
+                ))?;
         }
         if let Some(algorithms) = &self.signature_algorithms {
             signature_algorithms(&mut builder, algorithms)?;
@@ -606,8 +702,8 @@ impl TlsConfig {
             // Replace the system's authorities, which the builder starts with.
             builder.set_cert_store(trust_store(&self.authorities)?);
         }
-        if let Some(path) = &self.crl_file {
-            check_revocation(builder.cert_store_mut(), path)?;
+        if !self.revocation_lists.is_empty() {
+            check_revocation(builder.cert_store_mut(), &self.revocation_lists)?;
         }
         if let Some(identity) = &self.identity {
             identity.apply(
@@ -642,16 +738,25 @@ pub(super) fn minimum_version_and_ciphers(
 ) -> Result<(), Error> {
     builder
         .set_min_proto_version(Some(minimum.openssl()))
-        .map_err(invalid("OpenSSL refused the minimum TLS version"))?;
+        .map_err(invalid(
+            "minimum_tls_version",
+            "OpenSSL refused the minimum TLS version",
+        ))?;
     if let Some(list) = cipher_list {
         builder
-            .set_cipher_list(list)
-            .map_err(invalid("the cipher list is not one OpenSSL accepts"))?;
+            .set_cipher_list(without_nul("cipher_list", list)?)
+            .map_err(invalid(
+                "cipher_list",
+                "the cipher list is not one OpenSSL accepts",
+            ))?;
     }
     if let Some(suites) = cipher_suites {
-        builder.set_ciphersuites(suites).map_err(invalid(
-            "the TLS 1.3 cipher suites are not ones OpenSSL accepts",
-        ))?;
+        builder
+            .set_ciphersuites(without_nul("cipher_suites", suites)?)
+            .map_err(invalid(
+                "cipher_suites",
+                "the TLS 1.3 cipher suites are not ones OpenSSL accepts",
+            ))?;
     }
     Ok(())
 }
@@ -659,7 +764,8 @@ pub(super) fn minimum_version_and_ciphers(
 /// Sets the signature algorithms of a context. OpenSSL does not say which name
 /// it refused, so each is tried alone.
 fn signature_algorithms(builder: &mut SslContextBuilder, algorithms: &str) -> Result<(), Error> {
-    let Err(error) = builder.set_sigalgs_list(algorithms) else {
+    let setting = "signature_algorithms";
+    let Err(error) = builder.set_sigalgs_list(without_nul(setting, algorithms)?) else {
         return Ok(());
     };
     let refused = algorithms
@@ -667,33 +773,82 @@ fn signature_algorithms(builder: &mut SslContextBuilder, algorithms: &str) -> Re
         .find(|name| builder.set_sigalgs_list(name).is_err())
         .unwrap_or(algorithms);
     let what = format!("the signature algorithm \"{refused}\" is not one this OpenSSL has");
-    Err(invalid(&what)(error))
+    Err(invalid(setting, &what)(error))
 }
 
-/// Has every certificate of a chain checked against the lists in a file.
-fn check_revocation(store: &mut X509StoreBuilderRef, path: &Path) -> Result<(), Error> {
-    // OpenSSL's own words do not say which file, and the crate stops the
-    // program if the path is not text or has a zero in it.
-    std::fs::File::open(path).map_err(|e| Error::Configuration(unreadable_file(path, &e)))?;
-    let what = format!("cannot use the revocation lists of {}", path.display());
-    if path.to_str().is_none() {
-        return Err(Error::Configuration(format!(
-            "{what}: the path is not UTF-8"
-        )));
+/// Has every certificate of a chain checked against these lists.
+fn check_revocation(store: &mut X509StoreBuilderRef, given: &[Pem]) -> Result<(), Error> {
+    let mut setting = "crl_file";
+    for pem in given {
+        setting = pem.setting("crl_file", "crl_pem");
+        let of = match pem {
+            Pem::File(path) => format!(" of {}", path.display()),
+            Pem::Bytes(_) => String::new(),
+        };
+        let what = format!("cannot use the revocation lists{of}");
+        for list in revocation_lists(&pem.read(setting)?, setting, &what)? {
+            module::add_revocation_list(store, &list).map_err(invalid(setting, &what))?;
+        }
     }
-    let set = |store: &mut X509StoreBuilderRef| {
-        store
-            .add_lookup(X509Lookup::file())?
-            .load_crl_file(path, SslFiletype::PEM)?;
-        store.set_flags(X509VerifyFlags::CRL_CHECK | X509VerifyFlags::CRL_CHECK_ALL)
-    };
-    set(store).map_err(invalid(&what))
+    store
+        .set_flags(X509VerifyFlags::CRL_CHECK | X509VerifyFlags::CRL_CHECK_ALL)
+        .map_err(invalid(
+            setting,
+            "OpenSSL refused to check what was revoked",
+        ))
 }
 
-/// Maps an OpenSSL error to a configuration error that says what was being
+/// Every revocation list of a PEM, which has at least one and, in PEM,
+/// nothing else: what is not read would be a check that nobody makes. What is
+/// written between them, as `openssl crl -text` does, is passed over.
+fn revocation_lists(pem: &[u8], setting: &'static str, what: &str) -> Result<Vec<X509Crl>, Error> {
+    const BEGIN: &[u8] = b"-----BEGIN ";
+    const END: &[u8] = b"-----END ";
+    let starts = |mark: &[u8]| {
+        let found = pem.windows(mark.len()).enumerate();
+        Vec::from_iter(found.filter(|(_, at)| *at == mark).map(|(index, _)| index))
+    };
+    let mut begins = starts(BEGIN);
+    if begins.is_empty() {
+        let why = format!("{what}: there is no list in PEM (BEGIN X509 CRL)");
+        return Err(Error::setting(setting, why));
+    }
+    if starts(END).len() != begins.len() {
+        let why = format!("{what}: one of them has no beginning or no end");
+        return Err(Error::setting(setting, why));
+    }
+    begins.push(pem.len());
+    let lists = begins
+        .windows(2)
+        .map(|at| X509Crl::from_pem(&pem[at[0]..at[1]]));
+    lists.collect::<Result<_, _>>().map_err(invalid(
+        setting,
+        &format!("{what}: something in it is not a revocation list in PEM"),
+    ))
+}
+
+/// Maps an OpenSSL error to the error of a setting that says what was being
 /// set, with OpenSSL's errors as its detail.
-fn invalid(what: &str) -> impl Fn(ErrorStack) -> Error + '_ {
-    move |error| Error::Configuration(super::with_detail(what, OpenSslErrors(&error)))
+fn invalid<'a>(setting: &'static str, what: &'a str) -> impl Fn(ErrorStack) -> Error + 'a {
+    move |error| Error::setting(setting, super::with_detail(what, OpenSslErrors(&error)))
+}
+
+/// The text of a setting, which OpenSSL takes as a C text: the crate `openssl`
+/// stops the program if it has a zero in it.
+fn without_nul<'a>(setting: &'static str, text: &'a str) -> Result<&'a str, Error> {
+    if text.contains('\0') {
+        let why = format!("the text of {setting} contains a NUL character");
+        return Err(Error::setting(setting, why));
+    }
+    Ok(text)
+}
+
+/// OpenSSL itself failed, whatever the settings are.
+fn not_started(error: &ErrorStack) -> Error {
+    Error::Configuration(super::with_detail(
+        "cannot initialise OpenSSL",
+        OpenSslErrors(error),
+    ))
 }
 
 /// What OpenSSL refused of the TLS settings when a connection was being
@@ -892,19 +1047,21 @@ impl std::error::Error for TlsFailure {}
 
 /// A certificate store with the authorities of these PEMs and no others.
 pub(super) fn trust_store(authorities: &[Pem]) -> Result<X509Store, Error> {
-    let mut store = X509StoreBuilder::new().map_err(invalid("cannot initialise OpenSSL"))?;
+    let mut store = X509StoreBuilder::new().map_err(|e| not_started(&e))?;
     for authority in authorities {
-        let certificates =
-            X509::stack_from_pem(&authority.read()?).map_err(invalid(NOT_A_CA_CERTIFICATE))?;
+        let setting = authority.setting("ca_file", "ca_pem");
+        let certificates = X509::stack_from_pem(&authority.read(setting)?)
+            .map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
         if certificates.is_empty() {
-            return Err(Error::Configuration(
+            return Err(Error::setting(
+                setting,
                 "the CA file has no certificate in PEM".into(),
             ));
         }
         for certificate in certificates {
             store
                 .add_cert(certificate)
-                .map_err(invalid(NOT_A_CA_CERTIFICATE))?;
+                .map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
         }
     }
     Ok(store.build())
@@ -927,34 +1084,47 @@ impl Identity {
     ) -> Result<(), Error> {
         match self {
             Identity::Pem { certificates, key } => {
-                let chain = X509::stack_from_pem(&certificates.read()?)
-                    .map_err(invalid("the client certificate cannot be read as PEM"))?;
-                let key = private_key(&key.read()?, passphrase)?;
-                set_identity(builder, chain, &key)
+                let of_certificate = certificates.setting("certificate_file", "certificate_pem");
+                let of_key = key.setting("key_file", "key_pem");
+                let chain =
+                    X509::stack_from_pem(&certificates.read(of_certificate)?).map_err(invalid(
+                        of_certificate,
+                        "the client certificate cannot be read as PEM",
+                    ))?;
+                let key = private_key(&key.read(of_key)?, of_key, passphrase)?;
+                set_identity(builder, chain, &key, of_certificate, of_key)
             }
             Identity::Pkcs12 { archive, password } => {
                 if password.contains('\0') {
-                    return Err(Error::Configuration(
+                    return Err(Error::setting(
+                        "pkcs12_password",
                         "the password of the PKCS#12 archive contains a NUL character".into(),
                     ));
                 }
+                let unread = |setting| {
+                    move |error: ErrorStack| match lacks_an_algorithm(&error) {
+                        true => {
+                            let what = format!("the PKCS#12 archive {ALGORITHM_NOT_THERE}");
+                            invalid("pkcs12", &what)(error)
+                        }
+                        false => invalid(
+                            setting,
+                            "the PKCS#12 archive cannot be read, or its password is not the \
+                             right one",
+                        )(error),
+                    }
+                };
+                // What is an archive and does not open has another password.
                 let parsed = Pkcs12::from_der(archive)
-                    .and_then(|archive| archive.parse2(password))
-                    .map_err(|error| {
-                        let what = match lacks_an_algorithm(&error) {
-                            true => format!("the PKCS#12 archive {ALGORITHM_NOT_THERE}"),
-                            false => "the PKCS#12 archive cannot be read, or its password is \
-                                      not the right one"
-                                .into(),
-                        };
-                        invalid(&what)(error)
-                    })?;
+                    .map_err(unread("pkcs12"))?
+                    .parse2(password)
+                    .map_err(unread("pkcs12_password"))?;
                 let key = parsed.pkey.ok_or_else(|| {
-                    Error::Configuration("the PKCS#12 archive has no private key".into())
+                    Error::setting("pkcs12", "the PKCS#12 archive has no private key".into())
                 })?;
                 let mut chain = Vec::from_iter(parsed.cert);
                 chain.extend(parsed.ca.into_iter().flatten());
-                set_identity(builder, chain, &key)
+                set_identity(builder, chain, &key, "pkcs12", "pkcs12")
             }
         }
     }
@@ -1003,16 +1173,23 @@ fn is_encrypted(pem: &[u8]) -> bool {
 /// none at all, it would ask for one on the terminal, which blocks a
 /// program that has one and fails in one that has not. An encrypted key
 /// without a passphrase is an error before OpenSSL is asked anything.
-fn private_key(pem: &[u8], passphrase: Option<&str>) -> Result<PKey<Private>, Error> {
+/// `setting` is what the key was given with.
+fn private_key(
+    pem: &[u8],
+    setting: &'static str,
+    passphrase: Option<&str>,
+) -> Result<PKey<Private>, Error> {
     let encrypted = is_encrypted(pem);
     if encrypted && passphrase.is_none() {
-        return Err(Error::Configuration(
+        return Err(Error::setting(
+            "key_passphrase",
             ENCRYPTED_KEY_WITHOUT_PASSPHRASE.to_string(),
         ));
     }
     let passphrase = passphrase.unwrap_or_default();
     if passphrase.contains('\0') {
-        return Err(Error::Configuration(
+        return Err(Error::setting(
+            "key_passphrase",
             "the passphrase of the private key contains a NUL character".into(),
         ));
     }
@@ -1027,35 +1204,46 @@ fn private_key(pem: &[u8], passphrase: Option<&str>) -> Result<PKey<Private>, Er
     });
     read.map_err(|error| {
         if encrypted && lacks_an_algorithm(&error) {
-            invalid(&format!("the encrypted private key {ALGORITHM_NOT_THERE}"))(error)
+            let what = format!("the encrypted private key {ALGORITHM_NOT_THERE}");
+            invalid(setting, &what)(error)
         } else if encrypted {
-            Error::Configuration(super::with_detail(KEY_NOT_DECRYPTED, OpenSslErrors(&error)))
+            invalid("key_passphrase", KEY_NOT_DECRYPTED)(error)
         } else {
-            Error::Configuration(super::with_detail(
-                "the private key cannot be read as PEM",
-                OpenSslErrors(&error),
-            ))
+            invalid(setting, "the private key cannot be read as PEM")(error)
         }
     })
 }
 
 /// Uses the first certificate of `chain` as the one presented and sends the
-/// rest with it.
+/// rest with it. `of_certificate` and `of_key` are the settings they were
+/// given with.
 fn set_identity(
     builder: &mut SslContextBuilder,
     chain: Vec<X509>,
     key: &PKey<Private>,
+    of_certificate: &'static str,
+    of_key: &'static str,
 ) -> Result<(), Error> {
-    let invalid = |e: ErrorStack| invalid("OpenSSL refused the certificate or the private key")(e);
+    let refused = |setting| {
+        invalid(
+            setting,
+            "OpenSSL refused the certificate or the private key",
+        )
+    };
     let mut chain = chain.into_iter();
     let certificate = chain.next().ok_or_else(|| {
-        Error::Configuration("the certificate file has no certificate in PEM".into())
+        Error::setting(
+            of_certificate,
+            "the certificate file has no certificate in PEM".into(),
+        )
     })?;
-    builder.set_certificate(&certificate).map_err(invalid)?;
+    builder
+        .set_certificate(&certificate)
+        .map_err(refused(of_certificate))?;
     for intermediate in chain {
         builder
             .add_extra_chain_cert(intermediate)
-            .map_err(invalid)?;
+            .map_err(refused(of_certificate))?;
     }
     let not_its_key = |e: ErrorStack| {
         let mismatch = |error: &openssl::error::Error| {
@@ -1064,9 +1252,9 @@ fn set_identity(
                 .is_some_and(|reason| reason.contains("mismatch"))
         };
         if e.errors().iter().any(mismatch) {
-            self::invalid("the private key is not the one of the certificate")(e)
+            invalid(of_key, "the private key is not the one of the certificate")(e)
         } else {
-            invalid(e)
+            refused(of_key)(e)
         }
     };
     builder.set_private_key(key).map_err(not_its_key)?;
@@ -1086,7 +1274,7 @@ impl fmt::Debug for TlsConfig {
             .field("cipher_suites", &self.cipher_suites)
             .field("groups", &self.groups)
             .field("signature_algorithms", &self.signature_algorithms)
-            .field("crl_file", &self.crl_file)
+            .field("revocation_lists", &self.revocation_lists.len())
             .field("timeout", &self.timeout)
             .field("connect_timeout", &self.time_to_connect())
             .field("exchange_timeout", &self.exchange_timeout)
@@ -1835,6 +2023,55 @@ impl fmt::Debug for TlsTransport {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A word that is the option of no language tells a program nothing.
+    #[test]
+    fn every_setting_of_an_error_is_an_option_of_the_eight_languages() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+        let page = read("docs/tls-recipes.md");
+        let (_, page) = page.split_once("## Which setting is wrong\n").unwrap();
+        let page = page.split("\n## ").next().unwrap();
+        let (_, page) = page.split_once("\n| `setting` |").unwrap();
+        // | `word` | its method in Rust | ... |
+        let rows: Vec<(&str, &str)> = page
+            .lines()
+            .filter_map(|line| line.strip_prefix("| `")?.split_once("` | `"))
+            .map(|(word, rest)| (word, rest.split('`').next().unwrap()))
+            .collect();
+        assert_eq!(Vec::from_iter(rows.iter().map(|row| row.0)), SETTINGS);
+
+        let rust = read("crates/kmipkit/src/transport/tls.rs");
+        let header = read("crates/kmipkit-ffi/src/client.rs");
+        // The tables of the names of C in each binding, which their own tests
+        // compare with what they have.
+        let bindings = [
+            "bindings/java/src/main/resources/io/github/kmipkit/c-names.txt",
+            "bindings/csharp/src/KmipKit/Generated/c-names.txt",
+            "bindings/cpp/src/generated/c_names.cpp",
+            "bindings/python/src/kmipkit/_names.py",
+            "bindings/go/hints_gen.go",
+            "bindings/node/src/names.ts",
+        ]
+        .map(|path| (path, read(path)));
+        for (word, method) in rows {
+            assert!(
+                rust.contains(&format!("pub fn {method}(")),
+                "Rust: {method}"
+            );
+            let field = [word.to_string(), format!("{word}_ms")]
+                .into_iter()
+                .find(|field| header.contains(&format!("    pub {field}: ")))
+                .unwrap_or_else(|| panic!("C: {word}"));
+            for (path, names) in &bindings {
+                let ends = ["\"", "'", "\t"].map(|end| format!("kmip_options.{field}{end}"));
+                assert!(
+                    ends.iter().any(|name| names.contains(name)),
+                    "{path}: {field}"
+                );
+            }
+        }
+    }
 
     /// The group is read from field [19] of the session, wherever it is,
     /// and nothing else is taken for it.
