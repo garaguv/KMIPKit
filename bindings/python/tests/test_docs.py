@@ -45,6 +45,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import types
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -481,6 +482,11 @@ def test_the_secret_to_copy_refuses_an_empty_one(
                 secret(client, identifier)
             # Other tests count what the server has.
             client.destroy(identifier)
+    # The first alone, and how many there are.
+    located = types.SimpleNamespace(unique_identifiers=["one"], located_items=2)
+    alone = types.SimpleNamespace(locate=lambda name: located)
+    with pytest.raises(LookupError, match="the KMS has 2 objects with that name"):
+        secret(alone, "name=two")
 
 
 def test_the_programs_run_and_print_what_the_guide_shows(tmp_path: Path) -> None:

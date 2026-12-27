@@ -68,6 +68,15 @@ int main(int argc, char** argv) {
                 }
             }
 
+            // The first alone, and how many there are.
+            const auto alone = server.ask_server("first-alone");
+            client = Client::connect(server.tls_options(
+                static_cast<std::uint16_t>(std::stoi(alone.substr(alone.find(' '))))));
+            password("two", "hidden");
+            password("two", "hidden");
+            KMIP_CHECK_EQ(refused_with("name=two"), std::string("name=two: the KMS has 2 objects with that name"));
+            client = Client::connect(options);
+
             // A State that is not one: set apart, or an error of the answer.
             KMIP_CHECK_EQ(server.ask_server("garbles State"), std::string("garbles"));
             KMIP_CHECK_EQ(refused_with("name=good"), std::string("name=good: its state cannot be read"));

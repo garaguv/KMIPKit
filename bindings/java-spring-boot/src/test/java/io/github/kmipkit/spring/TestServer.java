@@ -55,6 +55,16 @@ final class TestServer {
         return Integer.parseInt(say(("asks " + userAndPassword + " " + refused).trim()).split(" ")[1]);
     }
 
+    /** The port of a new server of KMIP 3.0 that names every object by a Reference. */
+    int references() throws IOException {
+        return Integer.parseInt(say("references").split(" ")[1]);
+    }
+
+    /** The port of a new server whose Locate gives one object at most, and says how many there are. */
+    int firstAlone() throws IOException {
+        return Integer.parseInt(say("first-alone").split(" ")[1]);
+    }
+
     /** Has it write those attributes with a value of another type; none for as they were. */
     void garbles(String tags) throws IOException {
         if (!"garbles".equals(say("garbles " + tags))) {

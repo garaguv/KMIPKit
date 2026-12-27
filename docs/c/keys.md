@@ -570,9 +570,13 @@ static inline char *config_secret(kmip_client *client, const char *reference, ch
         locate.attributes = named;
         status = kmip_locate(client, &locate, &found, &error);
         kmip_attributes_free(named);
-        if (status == KMIP_STATUS_OK && found.unique_identifiers.count != 1) {
-            snprintf(counted, sizeof counted, "the KMS has %zu objects with that name",
-                     found.unique_identifiers.count);
+        size_t count = found.unique_identifiers.count;
+        /* A server may give the first alone, and say how many there are. */
+        if (count == 1 && found.located_items != NULL && *found.located_items > 1) {
+            count = (size_t)*found.located_items;
+        }
+        if (status == KMIP_STATUS_OK && count != 1) {
+            snprintf(counted, sizeof counted, "the KMS has %zu objects with that name", count);
             problem = counted;
         } else if (status == KMIP_STATUS_OK) {
             id = found.unique_identifiers.items[0];

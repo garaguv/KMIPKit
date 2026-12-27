@@ -10,8 +10,9 @@ release moves those lines under a heading with its version and date, and bumps
 GitHub release are then made by the release workflow
 ([docs/releases.md](../../docs/releases.md)).
 
-The NuGet package does not bundle the native library: it loads a `kmipkit_c` of
-the binary interface it was generated for (`Abi.AbiVersion`).
+The NuGet package has the native library for each platform inside. One built from the
+source without it loads the `kmipkit_c` of the system, which has to be of the binary
+interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
@@ -135,6 +136,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - Breaking: `ClientOptions.Port` is a `ushort?`, null by default, which is 5696. A 0 is
   refused, in `WithPort` too. A program that reads it writes `options.Port ?? 5696`,
   and one that gave the probe its connection with `WithPort(0)` writes `WithPort(null)`.
+- Breaking: compile again a program made with 1.4.0: `WithPort` takes an `int?` and
+  `Kmip.Respond` has more parameters, all optional, which are other methods for one that is
+  already compiled. Where `Kmip.Respond` is given as a delegate, write
+  `(handler, request) => Kmip.Respond(handler, request)`.
 - Breaking: a list of one version in `ClientOptions.Versions` asks the server whether it
   has it, as a longer one does. To speak a version without asking, write
   `WithVersion(KmipVersion.V2_1)`.
@@ -182,6 +187,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- A `ClientOptions.PoolWait` of `TimeSpan.Zero` does not wait for a connection. It waited one
+  millisecond.
+- `AsyncPool.Over` closes the transport too when it refuses it, as for an `Encoding` that is not one.
 - The probe measures the names of a vendor's extensions also on a server that makes its key
   pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
   up there, and left that setting unmeasured.

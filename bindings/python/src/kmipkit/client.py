@@ -762,8 +762,7 @@ class Options:
             most 128: more is taken as 128, so that no message can overflow
             the stack of the thread that reads it.
         pool_wait_ms: How long a pool makes a caller wait for a connection,
-            in milliseconds. None or negative: for ever. 0: it does not wait
-            (one millisecond at most).
+            in milliseconds. None or negative: for ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
         password: Its *Password*.
         credentials: More credentials sent with every request, of any type
@@ -1142,8 +1141,8 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     for name in ("timeout_ms", "connect_timeout_ms", "exchange_timeout_ms"):
         setattr(c, name, limit(getattr(options, name), f"Options.{name}"))
     if options.pool_wait_ms is not None:
-        # 0 is the default there: not waiting is the shortest wait.
-        c.pool_wait_ms = number(options.pool_wait_ms, c_int64, "Options.pool_wait_ms") or 1
+        wait = number(options.pool_wait_ms, c_int64, "Options.pool_wait_ms")
+        c.pool_wait_ms = wait or -(2**63)  # KMIP_NO_WAIT
     c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
         "insecure_skip_verification",

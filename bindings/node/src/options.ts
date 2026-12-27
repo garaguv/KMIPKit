@@ -491,9 +491,8 @@ export function optionsToC(
   c.set('version', spoken(given.version, 'Options.version'));
   numbersToC(loose(struct.get('versions')), given.versions, keep, 'Options.versions');
   if (present(given.poolWaitMs)) {
-    // 0 is the default there: not waiting is the shortest wait.
     const wait = milliseconds(given.poolWaitMs, 'int64_t', 'Options.poolWaitMs');
-    c.set('pool_wait_ms', wait === 0n ? 1n : wait);
+    c.set('pool_wait_ms', wait === 0n ? -(2n ** 63n) : wait); // KMIP_NO_WAIT
   }
   const { profile } = given;
   if (profile !== undefined && profile !== null) {

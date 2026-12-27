@@ -82,6 +82,43 @@ test('what is changed on it is its own', async () => {
   await pool.send(QUERY);
 });
 
+function collector(): () => void {
+  setFlagsFromString('--expose-gc');
+  return runInNewContext('gc') as () => void;
+}
+
+/** Gives the pool a trace that nothing else refers to. */
+function givesTrace(pool: k.AsyncPool): WeakRef<k.Trace> {
+  const events: k.Event[] = [];
+  const trace: k.Trace = (event) => events.push(event);
+  pool.setTrace(trace);
+  return new WeakRef(trace);
+}
+
+test('it has the trace of when it was lent, and keeps no later one', async () => {
+  const pool = closing(await AsyncPool.connect(server.options(), 1));
+  const one = await pool.acquire();
+  const waiting = pool.acquire();
+  const seen: k.Event[] = [];
+  pool.setTrace((event) => seen.push(event));
+  await one.close();
+  const client = await waiting;
+  const replaced = Array.from({ length: 20 }, () => givesTrace(pool));
+  pool.setTrace(null);
+  const gc = collector();
+  for (let i = 0; i < 200 && replaced.some((each) => each.deref() !== undefined); i += 1) {
+    await sleep(10);
+    gc();
+  }
+  assert.ok(replaced.every((each) => each.deref() === undefined));
+  await sleep(50);
+  seen.length = 0;
+  await client.send(QUERY);
+  await sleep(50);
+  assert.ok(seen.length > 0);
+  await client.close();
+});
+
 /** What was cancelled before any of it was sent. */
 const UNSENT = { name: 'CancelledError', nothingWasSent: true };
 
@@ -110,8 +147,7 @@ test('one nobody waits for goes back', { timeout: 60_000 }, async () => {
   await (async () => {
     await pool.acquire();
   })();
-  setFlagsFromString('--expose-gc');
-  const gc = runInNewContext('gc') as () => void;
+  const gc = collector();
   for (let i = 0; i < 100 && pool.idle < 2; i += 1) {
     await sleep(10);
     gc();

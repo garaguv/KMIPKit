@@ -62,6 +62,12 @@ internal sealed class TestServer
     internal string Asking(string userAndPassword, string refused) =>
         Say($"asks {userAndPassword} {refused}".Trim()).Split(' ')[1];
 
+    /// <summary>The port of a new server of KMIP 3.0 that names every object by a Reference.</summary>
+    internal string References() => Say("references").Split(' ')[1];
+
+    /// <summary>The port of a new server whose Locate gives one object at most, and says how many there are.</summary>
+    internal string FirstAlone() => Say("first-alone").Split(' ')[1];
+
     /// <summary>Has it write those attributes with a value of another type; none for as they were.</summary>
     internal void Garbles(string tags) => Assert.Equal("garbles", Say("garbles " + tags));
 

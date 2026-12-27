@@ -204,8 +204,8 @@ the KMS answered this client within the timeout (5 seconds by default):
 |---|---|---|
 | The *Query* | Healthy | In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](../fips.md#asking-the-library) |
 | *Permission Denied* or *Operation Not Supported* | Healthy: it took the client | The same, and `query`, which of the two |
-| *Authentication Not Successful* | The failure status | Its description, without the words of the server |
-| Anything else, or nothing in time | The failure status | The error, as its description |
+| Another error | The failure status | Its description: the reason, without the words of the server |
+| Nothing in time, or no connection | The failure status | The error, as its description |
 
 Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag
 (`tags: ["ready"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`).

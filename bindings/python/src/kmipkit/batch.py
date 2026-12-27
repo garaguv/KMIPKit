@@ -110,7 +110,8 @@ class Batch(BatchOperations, Uncopied):
         values_as_given: Send the values of enumerations as the numbers
             given, in the requests added after it is set, without checking
             that the version of KMIP in use defines them, as
-            `Call.values_as_given` does. From 1.5.0 on.
+            `Call.values_as_given` does. Once one was added with it, it is so
+            for the rest of the batch. From 1.5.0 on.
 
     The settings `tag_names`, `enumeration_names`, `mask_names`,
     `extension_names`, `json_numbers`, `json_date_times`, `structure_types`,
@@ -413,10 +414,10 @@ def _write_options(batch: Batch, handle: int) -> None:
     if asynchronous:
         error = c_void_p()
         check(c.kmip_batch_set_asynchronous(handle, asynchronous, byref(error)), error)
-    if flag(batch.any_order, "Batch.any_order"):
-        library = _library.lib()
-        error = c_void_p()
-        check(library.kmip_batch_set_any_order(handle, True, byref(error)), error)
+    # Also False: it may have been True when it could not be sent.
+    any_order = flag(batch.any_order, "Batch.any_order")
+    error = c_void_p()
+    check(c.kmip_batch_set_any_order(handle, any_order, byref(error)), error)
     settings = {name: getattr(batch, name) for name in CALL_SETTINGS}
     settings["keep_unread_answer"] = kept(batch.keep_unread_answer, "Batch.keep_unread_answer")
     settings["exchange_timeout_ms"] = limit(batch.exchange_timeout_ms, "Batch.exchange_timeout_ms")

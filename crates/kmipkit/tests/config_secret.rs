@@ -55,6 +55,11 @@ fn a_secret_is_read_and_what_is_not_one_is_refused() {
         assert_eq!(error, format!("{reference}: {why}"));
     }
     drop(key);
+    // The first alone, and how many there are.
+    shared.0.lock().unwrap().longest_page = 1;
+    let error = secret(&mut client, "name=two").unwrap_err().to_string();
+    assert_eq!(error, "name=two: the KMS has 2 objects with that name");
+    assert_eq!(secret(&mut client, "name=good").unwrap(), "contraseña");
 
     // A State that is not one: an error of the answer, or set apart.
     shared.0.lock().unwrap().garbles = vec![Tag::State];

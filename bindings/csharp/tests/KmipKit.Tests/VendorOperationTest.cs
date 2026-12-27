@@ -195,6 +195,10 @@ public sealed class VendorOperationTest
         using var keeping = pool.Batch().WithKeepPayloads(true);
         var asked = keeping.Add(new DiscoverVersionsRequest());
         BatchResults results = await keeping.SendAsync();
+        // Sent or disposed of, it does not change.
+        Assert.ThrowsAny<KmipException>(() => keeping.WithKeepPayloads(false));
+        keeping.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => keeping.WithKeepPayloads(true));
         Assert.Equal(
             results.Get(asked).ProtocolVersions!.Count,
             results.Payload(asked).ChildrenWith(Tag.ProtocolVersion).Count);

@@ -172,6 +172,9 @@ int main() {
             batch.keep_payloads(true);
             const auto asked = batch.add(DiscoverVersionsRequest{});
             const auto results = batch.send_async().get();
+            // Sent, it does not change.
+            (void)error_of<InvalidRequestError>(
+                [&] { batch.keep_payloads(false); }, ErrorKind::InvalidRequest);
             KMIP_CHECK(!results.get(asked).protocol_versions.empty());
             KMIP_CHECK(results.payload(asked).child(Tag::ProtocolVersion) != nullptr);
         }},

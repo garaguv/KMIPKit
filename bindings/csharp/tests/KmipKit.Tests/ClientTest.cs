@@ -487,6 +487,15 @@ public sealed class ClientTest
         Assert.Throws<ObjectDisposedException>(() => pool.ValidateRequest(ask));
     }
 
+    /// <summary>Not even a millisecond.</summary>
+    [Fact]
+    public void APoolWaitOfZeroDoesNotWait()
+    {
+        using var pool = Pool.Open(TestServer.Get().Options().WithPoolWait(TimeSpan.Zero), 1);
+        using Client lent = pool.Get();
+        Assert.Contains("after 0", Assert.Throws<KmipLibraryException>(() => pool.Get()).Message);
+    }
+
     [Fact]
     public async Task PoolLendsClientsAcrossThreadsAndRespectsTryGet()
     {

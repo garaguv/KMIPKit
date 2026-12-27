@@ -15,6 +15,7 @@ import io.github.kmipkit.Envelope;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipServerException;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Mode;
@@ -136,6 +137,13 @@ class KmipKitAutoConfigurationTest {
                     .doesNotContain("not-this-one", "who are you?");
             });
         }
+    }
+
+    /** Whatever the reason, the words of the server may repeat the password. */
+    @Test
+    void theHealthNeverHasTheWordsOfTheServer() {
+        assertThat(KmipKitHealthIndicator.said(new KmipServerException(ErrorKind.SERVER, "no: hunter2")))
+            .startsWith("the server answered with an error").doesNotContain("hunter2");
     }
 
     @Test

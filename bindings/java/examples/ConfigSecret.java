@@ -3,6 +3,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.LocateResponse;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.SecretDataType;
@@ -36,8 +37,13 @@ public final class ConfigSecret {
         try {
             Id id = Id.of(reference);
             if (reference.startsWith("name=")) {
-                List<Id> found = client.locate().name(reference.substring("name=".length())).send().uniqueIdentifiers();
+                LocateResponse located = client.locate().name(reference.substring("name=".length())).send();
+                List<Id> found = located.uniqueIdentifiers();
                 int count = found == null ? 0 : found.size();
+                // A server may give the first alone, and say how many there are.
+                if (count == 1 && located.locatedItems() != null) {
+                    count = Math.max(count, located.locatedItems());
+                }
                 if (count != 1) {
                     throw new IllegalStateException(reference + ": the KMS has " + count + " objects with that name");
                 }

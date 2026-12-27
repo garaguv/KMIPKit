@@ -226,6 +226,11 @@ class VendorOperationTest {
                 Batch batch = pool.batch()) {
             Receipt<DiscoverVersionsResponse> kept = keeping.add(new DiscoverVersionsRequest());
             BatchResults all = keeping.sendAsync().join();
+            // Sent or closed, it does not change.
+            assertThrows(KmipException.class, () -> keeping.keepPayloads(false));
+            Batch closed = pool.batch();
+            closed.close();
+            assertThrows(IllegalStateException.class, () -> closed.keepPayloads(true));
             assertEquals(all.get(kept).protocolVersions().size(),
                 all.payload(kept).childrenWith(Tag.PROTOCOL_VERSION).size());
             Receipt<?> asked = batch.add(new DiscoverVersionsRequest());

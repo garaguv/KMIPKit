@@ -60,7 +60,7 @@ public sealed class KmipSecretsTest
     private static string Failure(string reference, bool optional = false, Dictionary<string, string?>? changes = null) =>
         Assert.Throws<InvalidOperationException>(() => Builder(reference, optional, changes)).ToString();
 
-    private static Client Connect(int? port = null)
+    private static Client Connect(int? port = null, KmipVersion? version = null)
     {
         Dictionary<string, string?> settings = TestServer.Get().Settings();
         return Client.Connect(new ClientOptions
@@ -71,6 +71,7 @@ public sealed class KmipSecretsTest
             CertificateFile = settings["KmipKit:Cert"],
             KeyFile = settings["KmipKit:Key"],
             Profile = Profile.Find("Cosmian KMS", "5.30.0"),
+            Version = version,
         });
     }
 
@@ -127,13 +128,16 @@ public sealed class KmipSecretsTest
         Assert.DoesNotContain("FF", said);
 
         string twice = Unique("twice");
-        int repeats = TestServer.Get().Repeats;
-        Register(twice, SecretData([.. "one"u8]), repeats);
-        Register(twice, SecretData([.. "two"u8]), repeats);
-        Dictionary<string, string?> there = new() { ["KmipKit:Port"] = $"{repeats}" };
-        Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, changes: there));
-        // Optional says that it may not be there, not that anything goes.
-        Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, optional: true, there));
+        foreach (string port in new[] { $"{TestServer.Get().Repeats}", TestServer.Get().FirstAlone() })
+        {
+            int repeats = int.Parse(port, System.Globalization.CultureInfo.InvariantCulture);
+            Register(twice, SecretData([.. "one"u8]), repeats);
+            Register(twice, SecretData([.. "two"u8]), repeats);
+            Dictionary<string, string?> there = new() { ["KmipKit:Port"] = port };
+            Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, changes: there));
+            // Optional says that it may not be there, not that anything goes.
+            Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, optional: true, there));
+        }
 
         Assert.Contains("a setting takes a Secret Data", Failure(AspNetCoreTest.AesKey()));
         string empty = Register(Unique("empty"), Structures.Certificate(CertificateType.X509, []));
@@ -188,9 +192,26 @@ public sealed class KmipSecretsTest
     [Fact]
     public void WhatIsFoundByNameIsAnIdentifier()
     {
-        Assert.Equal("one", KmipSecretsProvider.TextOf(Id.Of("one")));
-        Assert.Equal("one", KmipSecretsProvider.TextOf(Id.Reference("one")));
-        Assert.All([Id.Name("one"), Id.Index(1), Id.Placeholder()], other => Assert.Null(KmipSecretsProvider.TextOf(other)));
+        Assert.Equal(Id.Reference("one"), KmipSecretsProvider.OfObject(Id.Reference("one")));
+        Assert.All([Id.Name("one"), Id.Index(1), Id.Placeholder()], other => Assert.Null(KmipSecretsProvider.OfObject(other)));
+    }
+
+    /// <summary>A server of KMIP 3.0 that names every object by a Reference, and wants it back so.</summary>
+    [Fact]
+    public void AReferenceIsGivenBackAsAReference()
+    {
+        string name = Unique("referred");
+        string port = TestServer.Get().References();
+        using (Client client = Connect(int.Parse(port, System.Globalization.CultureInfo.InvariantCulture), KmipVersion.V3_0))
+        {
+            client.Register(SecretData([.. "value"u8])).WithName(name).Send();
+        }
+        using IHost host = Builder("name=" + name, changes: new()
+        {
+            ["KmipKit:Port"] = port,
+            ["KmipKit:KmipVersion"] = "3.0",
+        }).Build();
+        Assert.Equal("value", host.Services.GetRequiredService<IOptions<Mail>>().Value.Password);
     }
 
     [Fact]

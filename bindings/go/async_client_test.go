@@ -38,6 +38,40 @@ func allBack(t *testing.T, pool *kmipkit.AsyncPool) {
 	}
 }
 
+// What the pool is given while a client waits is what the client has; what it is
+// given later is not kept by the client.
+func TestAClientHasTheTraceOfWhenItWasLent(t *testing.T) {
+	pool := openAsync(t, needServer(t).options(), 1)
+	one := acquire(t, pool)
+	taken := make(chan *kmipkit.AsyncClient, 1)
+	go func() {
+		client, err := pool.Acquire(ctx)
+		if err != nil {
+			t.Error(err)
+		}
+		taken <- client
+	}()
+	waitFor(t, "the other waits", func() bool { return pool.InFlight() == 1 })
+	var traced, freed atomic.Int64
+	expect(t, pool.SetTrace(func(kmipkit.Event) { traced.Add(1) }) == nil, "a trace")
+	one.Close()
+	client := <-taken
+	if client == nil {
+		return
+	}
+	defer client.Close()
+	const changes = 20
+	for range changes {
+		block := new([3]atomic.Int64)
+		runtime.AddCleanup(block, func(struct{}) { freed.Add(1) }, struct{}{})
+		expect(t, pool.SetTrace(func(kmipkit.Event) { block[0].Add(1) }) == nil, "another")
+	}
+	expect(t, pool.SetTrace(nil) == nil, "none")
+	waitFor(t, "the replaced traces are let go", func() bool { runtime.GC(); return freed.Load() == changes })
+	before := traced.Load()
+	expect(t, client.Send(ctx, serverQuery, nil) == nil && traced.Load() > before, "its trace")
+}
+
 func TestAClientOfAnAsyncPoolKeepsItsConnection(t *testing.T) {
 	options := needServer(t).options()
 	options.PoolWait = 50 * time.Millisecond

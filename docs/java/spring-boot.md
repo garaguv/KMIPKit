@@ -229,8 +229,8 @@ asks the server a *Query* with the credential of this client. Up means that the 
 |---|---|---|
 | The *Query* | Up | `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](../fips.md#asking-the-library) |
 | *Permission Denied* or *Operation Not Supported* | Up: it took the client | The same, and `query`, which of the two |
-| *Authentication Not Successful* | Down | `error`, without the words of the server |
-| Anything else, or nothing in time | Down | `error` |
+| Another error | Down | `error`: the reason, without the words of the server |
+| Nothing in time, or no connection | Down | `error` |
 
 Use it for readiness and not for liveness: restarting the application does not mend the KMS. Spring has it in
 `/actuator/health`, and in the group `readiness` only if you include it

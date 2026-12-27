@@ -41,7 +41,7 @@ In the others, the table says what 0 does.
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`). |
 | `connect_timeout` | the same | as `timeout` | The wait for the connection to open. |
 | `exchange_timeout` | the same | 120 seconds | The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`. |
-| `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait (one millisecond at most). |
+| `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
 | `credentials` | `std::vector<Item>` | none | From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |

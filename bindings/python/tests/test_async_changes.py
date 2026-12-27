@@ -217,6 +217,42 @@ def test_the_trace_changes_while_requests_run(servers: Servers) -> None:
     asyncio.run(main())
 
 
+def test_a_client_has_the_trace_of_when_it_was_lent(servers: Servers) -> None:
+    """What the pool is given while a client waits is what the client has; what it
+    is given later is not kept by the client."""
+
+    class Counter:
+        def __init__(self) -> None:
+            self.events = 0
+
+        def __call__(self, event: kmipkit.Event) -> None:
+            self.events += 1
+
+    async def main() -> None:
+        async with await AsyncPool.connect(options(servers), 1) as pool:
+            one = await pool.acquire()
+            waiting = asyncio.ensure_future(pool.acquire())
+            await asyncio.sleep(0.01)
+            second = Counter()
+            pool.set_trace(second)
+            one.close()
+            async with await waiting as client:
+                replaced: list[weakref.ref[Counter]] = []
+                for _ in range(20):
+                    trace = Counter()
+                    replaced.append(weakref.ref(trace))
+                    pool.set_trace(trace)
+                    del trace
+                pool.set_trace(None)
+                gc.collect()
+                assert not any(reference() for reference in replaced)
+                before = second.events
+                await client.discover_versions()
+                assert second.events > before
+
+    asyncio.run(main())
+
+
 class Judge:
     """A request hook that counts, in `asked`, what it is asked."""
 

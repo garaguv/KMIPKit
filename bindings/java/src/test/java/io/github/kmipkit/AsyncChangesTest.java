@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -317,6 +318,22 @@ class AsyncChangesTest {
             byte[] kept = request.clone();
             asked.countDown();
             return told.thenApply(nothing -> respond(kept));
+        }
+    }
+
+    /** A stage of either may wait for the other. */
+    @Test
+    void whatSaysWhetherItWasSentMayWaitForTheRequest() throws Exception {
+        Held transport = new Held();
+        try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
+            CompletableFuture<QueryResponse> request = pool.query(QUERY);
+            CompletableFuture<Boolean> sent = AsyncPool.wasSent(request);
+            CompletableFuture<QueryResponse> after = sent.thenApply(was -> request.join());
+            CompletableFuture<Boolean> before = request.thenApply(answer -> sent.join());
+            assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
+            transport.told.complete(null);
+            assertNotNull(after.get(30, TimeUnit.SECONDS));
+            assertTrue(before.get(30, TimeUnit.SECONDS));
         }
     }
 

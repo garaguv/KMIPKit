@@ -90,6 +90,11 @@
 //! those operations (*Permission Denied*), if any, and is answered with `asks <port>`:
 //! what the tests of the health checks ask.
 //!
+//! The line `first-alone` starts, each time, a server like the first whose *Locate*
+//! gives one object at most and says how many there are, and which takes a *Name* that
+//! another object has, and is answered with `first-alone <port>`: what the tests of the
+//! secrets in the configuration ask.
+//!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
 //! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
@@ -420,6 +425,15 @@ fn main() {
             _ if line == "envelope" => {
                 let server = servers::serve_envelope_vectors(&certificates);
                 let answer = format!("envelope {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "first-alone" => {
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                (state.longest_page, state.repeats_names) = (1, true);
+                drop(state);
+                let answer = format!("first-alone {}", server.port);
                 authorities.push(server);
                 answer
             }

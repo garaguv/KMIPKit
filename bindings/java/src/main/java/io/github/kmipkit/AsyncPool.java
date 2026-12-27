@@ -7,6 +7,7 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -87,6 +88,11 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             this.hook = hook;
         }
 
+        /** For a client taken from the pool by a request that had those: what replaces them there is of the client alone. */
+        synchronized Functions since(Registered trace, Registered hook) {
+            return new Functions(trace.shared(), hook.shared());
+        }
+
         void release() {
             trace.release();
             hook.release();
@@ -107,26 +113,36 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         private final Upcalls.Given function;
         private final MemorySegment user;
         private final Cleaner.Cleanable registration;
+        /** Those a connection may have, each registered until nothing refers to it: they do not refer to {@link #next}. */
         @SuppressWarnings("unused")
+        private final List<Upcalls.Given> kept;
         private Registered next;
 
         Registered(Object function) {
             this.function = new Upcalls.Given(function);
             MemorySegment registered = this.function.user();
             this.user = registered;
-            this.registration = Handle.CLEANER.register(this, () -> Upcalls.unregister(registered));
+            this.kept = List.of(this.function);
+            this.registration = Handle.CLEANER.register(this.function, () -> Upcalls.unregister(registered));
         }
 
-        /** The same function, for a client taken from the pool: what replaces it there is of the client alone. */
+        /** What a client has that was asked for with this one: the last of those that replaced it until now. */
         Registered shared() {
-            return new Registered(this);
+            List<Upcalls.Given> those = new ArrayList<>(kept);
+            Registered last = this;
+            while (last.next != null) {
+                last = last.next;
+                those.addAll(last.kept);
+            }
+            return new Registered(last.function, List.copyOf(those));
         }
 
-        private Registered(Registered of) {
-            this.function = of.function;
-            this.user = of.user;
-            // Keeps the other registered, which ends it.
-            this.registration = () -> Reference.reachabilityFence(of);
+        private Registered(Upcalls.Given function, List<Upcalls.Given> kept) {
+            this.function = function;
+            this.user = function.user();
+            this.kept = kept;
+            // The pool ends them.
+            this.registration = () -> { };
         }
 
         void release() {
@@ -511,7 +527,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         Registered trace = functions.trace;
         Registered hook = functions.hook;
         return asking(
-            client -> keep(new AsyncClient(this, client, new Functions(trace.shared(), hook.shared()))),
+            client -> keep(new AsyncClient(this, client, functions.since(trace, hook))),
             (pool, marshal, user, error) ->
                 Native.kmip_async_pool_get(pool, Upcalls.Completions.FUNCTION, user, error));
     }
@@ -782,7 +798,9 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      */
     public static CompletableFuture<Boolean> wasSent(CompletableFuture<?> request) {
         if (request instanceof InFlight<?> future) {
-            return future.sent.copy();
+            // On another thread if it is still to come: a stage of it may wait for the request, which the
+            // thread that completes this one completes next.
+            return future.sent.isDone() ? future.sent.copy() : future.sent.thenApplyAsync(Function.identity());
         }
         throw new IllegalArgumentException("not the future of a request of an asynchronous pool");
     }

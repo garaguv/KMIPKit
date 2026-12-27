@@ -466,6 +466,12 @@ class SafetyTest {
             }
             pool.get().close();
         }
+        // Zero does not wait, not even a millisecond.
+        try (Pool pool = Pool.open(TestServer.get().options().poolWait(Duration.ZERO), 1); Client one = pool.get()) {
+            KmipException none = assertThrows(KmipException.class, pool::get);
+            assertTrue(none.getMessage().contains("after 0"), none.getMessage());
+            assertEquals(KmipVersion.V2_1, one.version());
+        }
     }
 
     /**

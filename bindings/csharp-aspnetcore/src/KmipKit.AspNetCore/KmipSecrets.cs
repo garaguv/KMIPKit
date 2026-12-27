@@ -101,8 +101,8 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
     private static InvalidOperationException Wrong(string key, string why) =>
         KmipKitServiceCollectionExtensions.Wrong("Secrets:" + key, why);
 
-    /// <summary>The identifier of an object found; null of another kind.</summary>
-    internal static string? TextOf(Id id) => id.Kind is IdKind.Text or IdKind.Reference ? id.Text : null;
+    /// <summary>An identifier as the KMS wrote it, if it is of a kind that says an object; null otherwise.</summary>
+    internal static Id? OfObject(Id id) => id.Kind is IdKind.Text or IdKind.Reference ? id : null;
 
     private string? Read(Client client, string key, string reference)
     {
@@ -114,13 +114,26 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         {
             throw Refused("it names no object: name=NAME or a UNIQUE-IDENTIFIER");
         }
-        IEnumerable<string> candidates = name is null
-            ? [reference]
-            : (client.Locate().WithName(name).Send().UniqueIdentifiers ?? [])
-                .Select(id => TextOf(id) ?? throw Refused($"the KMS answered with {id}, which is not the identifier of an object"))
-                .Distinct();
-        var found = new List<(string Id, uint? State)>();
-        foreach (string id in candidates)
+        List<Id> candidates = [];
+        if (name is null)
+        {
+            candidates.Add(Id.Of(reference));
+        }
+        else
+        {
+            LocateResponse located = client.Locate().WithName(name).Send();
+            IReadOnlyList<Id> given = located.UniqueIdentifiers ?? [];
+            candidates.AddRange(given
+                .Select(id => OfObject(id) ?? throw Refused($"the KMS answered with {id}, which is not the identifier of an object"))
+                .Distinct());
+            // A server may give the first ones alone, and say how many there are.
+            if (given.Count > 0 && located.LocatedItems > given.Count)
+            {
+                throw Refused($"{located.LocatedItems} objects of the KMS have that name");
+            }
+        }
+        var found = new List<(Id Id, uint? State)>();
+        foreach (Id id in candidates)
         {
             GetAttributesResponse answer;
             try
@@ -156,7 +169,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         {
             throw Refused($"{found.Count} objects of the KMS have that name: {string.Join(", ", found.Select(each => each.Id))}");
         }
-        (string one, uint? its) = found[0];
+        (Id one, uint? its) = found[0];
         if (its is State.Deactivated or State.Compromised)
         {
             throw Refused($"{one} is {Kmip.ValueName(Tag.State, its.Value)}: it is not to be used any more");

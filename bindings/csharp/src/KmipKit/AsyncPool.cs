@@ -64,18 +64,30 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// </summary>
     internal sealed class Registered
     {
-        private readonly Registration? _function;
-        /// <summary>The one of the pool that a client taken from it starts with: what replaces it there is another chain.</summary>
-        private readonly Registered? _shared;
+        /// <summary>Those a connection may have; the last is that of this.</summary>
+        private readonly Function[] _functions;
         private int _holders = 1;
 
-        internal Registered(object? function) => _function = new(function);
+        internal Registered(object? function) => _functions = [new(function)];
 
-        private Registered(Registered shared) => _shared = shared.Hold();
+        private Registered(Function[] functions) => _functions = functions;
 
-        internal nint User => _shared?.User ?? _function!.User;
+        internal nint User => _functions[^1].User;
 
-        internal Registered Share() => new(this);
+        /// <summary>
+        /// What a client has that was asked for with this one: the last of those that replaced it until now, whose
+        /// functions it holds, and not what holds those given later. Under the lock of the functions of the pool.
+        /// </summary>
+        internal Registered Share()
+        {
+            var those = new List<Function>();
+            for (Registered? one = this; one is not null; one = one.Next)
+            {
+                those.AddRange(one._functions);
+            }
+            those.ForEach(static function => function.Hold());
+            return new([.. those]);
+        }
 
         private Registered? Next { get; set; }
 
@@ -92,8 +104,26 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         {
             for (Registered? one = this; one is not null && Interlocked.Decrement(ref one._holders) == 0; one = one.Next)
             {
-                one._function?.Release();
-                one._shared?.Release();
+                Array.ForEach(one._functions, static function => function.Release());
+            }
+        }
+
+        /// <summary>One function, registered while a link of a chain has it.</summary>
+        private sealed class Function(object? function)
+        {
+            private readonly Registration _registration = new(function);
+            private int _holders = 1;
+
+            internal nint User => _registration.User;
+
+            internal void Hold() => Interlocked.Increment(ref _holders);
+
+            internal void Release()
+            {
+                if (Interlocked.Decrement(ref _holders) == 0)
+                {
+                    _registration.Release();
+                }
             }
         }
     }
@@ -199,7 +229,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         }
         catch
         {
-            given.Release();
+            Upcalls.CloseAsyncTransport(given.User);
             throw;
         }
     }
@@ -465,7 +495,11 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     private AsyncClient Lend(nint pointer, Registered trace, Registered hook)
     {
         _lock.Hold();
-        var client = new AsyncClient(this, pointer, trace.Share(), hook.Share());
+        AsyncClient client;
+        lock (_functions)
+        {
+            client = new AsyncClient(this, pointer, trace.Share(), hook.Share());
+        }
         _lent.Add(client);
         if (IsClosed)
         {
@@ -761,6 +795,12 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     public ValueTask DisposeAsync()
     {
         RefuseOnAPoolThread();
+        if (_from is not null)
+        {
+            // It does not wait; and on another thread it could not know that it is in a call of its own.
+            Dispose();
+            return default;
+        }
         return new(Task.Run(Dispose));
     }
 

@@ -107,8 +107,9 @@ pub struct kmip_probe_options {
     /// `insecure_skip_verification`, `cipher_*`, `groups`,
     /// `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
     /// `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
-    /// `password` and `credentials`, `https_path`, and in `versions` the versions of KMIP to
-    /// measure (none: every one the server answers in). The probe opens
+    /// `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`, and in
+    /// `versions` the versions of KMIP to measure (none: every one the server answers in), or
+    /// in `version` the only one, whatever `versions` says. The probe opens
     /// every connection and tries every setting itself, so any other field
     /// that is set is refused
     /// (`KMIP_STATUS_INVALID_ARGUMENT`).

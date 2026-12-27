@@ -452,9 +452,12 @@ pub fn secret(client: &mut Client, reference: &str) -> Result<String, Box<dyn st
     let id = match reference.strip_prefix("name=") {
         Some(name) => {
             let found = client.locate().name(name).send();
-            let found = found.map_err(|error| failed(&error))?.unique_identifiers;
-            let [id] = &found[..] else {
-                let count = found.len();
+            let found = found.map_err(|error| failed(&error))?;
+            // A server may give the first alone, and say how many there are.
+            let more = found.located_items.filter(|&count| count > 1);
+            let ([id], None) = (&found.unique_identifiers[..], more) else {
+                let count = found.unique_identifiers.len();
+                let count = more.map_or(count, |all| count.max(all as usize));
                 return Err(failed(&format!("the KMS has {count} objects with that name")).into());
             };
             id.clone()

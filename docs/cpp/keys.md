@@ -125,9 +125,15 @@ inline std::string config_secret(kmipkit::Client& client, const std::string& ref
     try {
         Id id = Id::of(reference);
         if (reference.starts_with("name=")) {
-            const auto found = client.locate().name(reference.substr(5)).send().unique_identifiers;
-            if (found.size() != 1) {
-                throw failed("the KMS has " + std::to_string(found.size()) + " objects with that name");
+            const auto located = client.locate().name(reference.substr(5)).send();
+            const auto& found = located.unique_identifiers;
+            std::size_t count = found.size();
+            // A server may give the first alone, and say how many there are.
+            if (count == 1 && located.located_items.value_or(1) > 1) {
+                count = static_cast<std::size_t>(*located.located_items);
+            }
+            if (count != 1) {
+                throw failed("the KMS has " + std::to_string(count) + " objects with that name");
             }
             id = found.front();
         }

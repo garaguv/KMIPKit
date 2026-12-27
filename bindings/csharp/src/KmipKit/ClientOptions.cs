@@ -635,7 +635,8 @@ public sealed class ClientOptions
         o->ExchangeTimeoutMs = ToMillis(ExchangeTimeout);
         o->MaxMessageSize = MaxMessageSize;
         o->MaxDepth = MaxDepth;
-        o->PoolWaitMs = ToMillis(PoolWait);
+        // KMIP_NO_WAIT
+        o->PoolWaitMs = PoolWait == TimeSpan.Zero ? long.MinValue : ToMillis(PoolWait);
         o->Username = arena.WriteText(Username, "ClientOptions.Username");
         o->Password = arena.WriteText(Password, "ClientOptions.Password");
         o->Credentials = arena.WriteItems(_credentials.Count == 0 ? null : _credentials);

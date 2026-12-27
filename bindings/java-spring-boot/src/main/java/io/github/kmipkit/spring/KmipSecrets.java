@@ -10,6 +10,7 @@ import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.LocateResponse;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.State;
@@ -21,12 +22,12 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -181,7 +182,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
 
     private static Optional<String> read(Client client, String property) {
         String reference = property.substring(property.indexOf('@') + 1);
-        Optional<String> id = find(client, reference);
+        Optional<Id> id = find(client, reference);
         // Also with a colon: nothing here would have Spring ask for what is before it, which may be another object.
         if (id.isEmpty() && property.startsWith(REQUIRED)) {
             throw new IllegalStateException("the KMS has no such object, or shows none to this client");
@@ -190,23 +191,28 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     }
 
     /** The one object {@code reference} leads to, which is neither destroyed nor revoked. */
-    private static Optional<String> find(Client client, String reference) {
-        Set<String> found = new TreeSet<>();
+    private static Optional<Id> find(Client client, String reference) {
+        Set<Id> found = new LinkedHashSet<>();
         Integer state = null;
         String name = reference.startsWith("name=") ? reference.substring("name=".length()) : null;
         if (reference.isEmpty() || "".equals(name)) {
             throw new IllegalStateException("it names no object: kmip@name=NAME or kmip@UNIQUE-IDENTIFIER");
         }
-        Set<String> candidates = new TreeSet<>();
+        Set<Id> candidates = new LinkedHashSet<>();
         if (name == null) {
-            candidates.add(reference);
+            candidates.add(Id.of(reference));
         } else {
-            for (Id id : Objects.requireNonNullElse(client.locate().name(name).send().uniqueIdentifiers(),
-                    List.<Id>of())) {
-                candidates.add(textOf(id));
+            LocateResponse located = client.locate().name(name).send();
+            List<Id> given = Objects.requireNonNullElse(located.uniqueIdentifiers(), List.of());
+            for (Id id : given) {
+                candidates.add(ofObject(id));
+            }
+            // A server may give the first ones alone, and say how many there are.
+            if (located.locatedItems() != null && located.locatedItems() > given.size() && !given.isEmpty()) {
+                throw new IllegalStateException(located.locatedItems() + " objects of the KMS have that name");
             }
         }
-        for (String id : candidates) {
+        for (Id id : candidates) {
             GetAttributesResponse answer;
             try {
                 GetAttributesCall<GetAttributesResponse> asked = client.getAttributes(id).attribute(Tag.STATE);
@@ -237,7 +243,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             }
         }
         if (found.size() > 1) {
-            throw new IllegalStateException(found.size() + " objects of the KMS have that name: " + String.join(", ", found));
+            throw new IllegalStateException(found.size() + " objects of the KMS have that name: " + found);
         }
         if (!found.isEmpty() && state != null && (state == State.DEACTIVATED || state == State.COMPROMISED)) {
             throw new IllegalStateException(found.iterator().next() + " is " + Kmip.valueName(Tag.STATE, state)
@@ -246,12 +252,12 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return found.stream().findFirst();
     }
 
-    /** The identifier of an object found: what {@code toString} gives of another kind is not one. */
-    static String textOf(Id id) {
+    /** {@code id}, as the KMS wrote it, if it is of a kind that says an object. */
+    static Id ofObject(Id id) {
         if (id.kind() != IdKind.TEXT && id.kind() != IdKind.REFERENCE) {
             throw new IllegalStateException("the KMS answered with " + id + ", which is not the identifier of an object");
         }
-        return id.text();
+        return id;
     }
 
     private static String nameOf(Item name) {
@@ -259,7 +265,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return value == null ? null : value.textValue();
     }
 
-    private static String text(Client client, String id) {
+    private static String text(Client client, Id id) {
         Item object = client.get(id).send().object();
         byte[] bytes = switch (object.tag()) {
             case Tag.SECRET_DATA -> client.keyBytes(object);
@@ -278,7 +284,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         }
     }
 
-    private static byte[] pem(String id, Item certificate) {
+    private static byte[] pem(Id id, Item certificate) {
         Integer type = certificate.child(Tag.CERTIFICATE_TYPE).enumerationValue();
         if (type == null || type != CertificateType.X_509) {
             throw new IllegalStateException(id + " is a certificate that is not X.509");

@@ -387,7 +387,8 @@ extern "C" void client_completion_trampoline(
 /// it succeeded: whatever fails before is told to `on_err`.
 template <typename Start>
 void launch(
-    const std::shared_ptr<detail::AsyncPoolState>& state,
+    // Its own: `capture`, of the program, may move the pool meanwhile.
+    std::shared_ptr<detail::AsyncPoolState> state,
     const std::stop_token& stop,
     std::function<void(const void*)> on_ok,
     std::function<void(std::exception_ptr)> on_err,
@@ -406,7 +407,7 @@ void launch(
             throw_closed(state);
         }
         completion->functions = state->functions_now();
-        if (completion->functions.trace && completion->functions.trace->function) {
+        if (completion->functions.trace && *completion->functions.trace->function) {
             // `capture` runs with the pool shared: closing it there would wait for itself.
             const detail::Inside inside(&detail::kCallback);
             const detail::Inside in_pool(&detail::kPoolCallback);
@@ -496,8 +497,8 @@ void replace(
         const std::lock_guard<std::mutex> lock(state->functions_mutex);
         const kmip_status st = set(
             pool,
-            other->function ? trampoline : nullptr,
-            const_cast<Function*>(&other->function),
+            *other->function ? trampoline : nullptr,
+            const_cast<Function*>(other->function.get()),
             err);
         if (st == KMIP_STATUS_OK) {
             auto& now = state->functions.*current;
@@ -515,15 +516,6 @@ std::shared_ptr<detail::AsyncPoolState> new_state(TraceCallback trace, RequestHo
         std::make_shared<detail::Replaceable<TraceCallback>>(std::move(trace));
     state->functions.hook = std::make_shared<detail::Replaceable<RequestHook>>(std::move(hook));
     return state;
-}
-
-/// What a client taken from a pool starts with: `function`, which the pool has.
-template <typename Function>
-std::shared_ptr<detail::Replaceable<Function>> of_pool(
-    const std::shared_ptr<detail::Replaceable<Function>>& function) {
-    auto mine = std::make_shared<detail::Replaceable<Function>>(function->function);
-    mine->of_pool = function;
-    return mine;
 }
 
 } // namespace
@@ -576,7 +568,7 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
     auto state = new_state(options.trace, options.request_hook);
     detail::Arena arena;
     kmip_options c_opts = arena.build_options(
-        options, state->functions.trace->function, state->functions.hook->function);
+        options, *state->functions.trace->function, *state->functions.hook->function);
     if (c_opts.trace != nullptr) {
         c_opts.trace = &async_trace_trampoline;
     }
@@ -879,26 +871,27 @@ void AsyncPool::get_then(
     detail::require_both("get_then", on_err, static_cast<bool>(on_ok));
     // Made before, so that nothing fails between having the client and owning it.
     auto taken = std::make_shared<detail::AsyncPoolState>();
+    detail::PoolFunctions first;
     if (state_) {
         taken->free_client = kmip_async_client_free;
         taken->from = state_;
         taken->requests = state_->requests;
         taken->version = state_->version;
-        // Those its connection may have, or those that replace them.
-        const detail::PoolFunctions now = state_->functions_now();
-        if (now.trace) { // none once it is closed
-            taken->functions = {of_pool(now.trace), of_pool(now.hook)};
-        }
+        first = state_->functions_now(); // none once it is closed
     }
     launch(
         state_,
         stop,
         detail::parsed<AsyncClient>(
-            [taken](const void* raw) {
+            [taken, first](const void* raw) {
                 taken->client =
                     const_cast<kmip_async_client*>(static_cast<const kmip_async_client*>(raw));
                 taken->handle = const_cast<kmip_async_pool*>(kmip_async_client_pool(taken->client));
                 auto& pool = *taken->from;
+                {
+                    const std::lock_guard<std::mutex> functions(pool.functions_mutex);
+                    taken->functions = {detail::lent(first.trace), detail::lent(first.hook)};
+                }
                 const std::lock_guard<std::mutex> lock(pool.lent_mutex);
                 if (pool.closing) {
                     // Closed while this waited for a connection.

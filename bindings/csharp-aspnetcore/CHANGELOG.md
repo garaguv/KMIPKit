@@ -35,11 +35,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
   that denies the *Query*, or does not have it, is Healthy, and `query` says which.
 - Breaking: its data have `version`, the KMIP version this client speaks, and no longer `versions`: read
   `version`. For all those of the server, ask it a *Discover Versions* yourself.
+- The health check of a server that answers with an error says its reason, and never the words of the
+  server.
 - A `KmipKit:Ca` that cannot be read, or has no certificate, fails the start by the name of the setting,
   and no longer the first connection. So do a wrong `KmipKit:CrlFile` and the lists of TLS.
 
 ### Fixed
 
+- A secret found by its name is read from a server of KMIP 3.0 that names its objects by a
+  *Reference* and takes nothing else back. It failed.
+- When the server says that more objects have the name than it gives, the secret is refused, as
+  when it gives two. The one given was taken.
 - Envelope encryption tells the server the *Tag Length* and the *IV Length* of
   AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
   held to it refused the request. What was sealed before opens as before.

@@ -435,7 +435,10 @@ internal static unsafe class Upcalls
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void OnAsyncTransportClose(nint user)
+    private static void OnAsyncTransportClose(nint user) => CloseAsyncTransport(user);
+
+    /// <summary>Closes the transport, unless it was: also one that the library refused to take.</summary>
+    internal static void CloseAsyncTransport(nint user)
     {
         Guarded(() =>
         {

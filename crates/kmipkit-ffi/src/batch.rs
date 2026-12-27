@@ -219,8 +219,12 @@ impl Receipts {
         }
     }
 
-    fn of(self, place: usize) -> usize {
-        self.batch << Receipts::HALF | place
+    /// Fails for more requests than it has room for: 2^16 on a 32-bit system.
+    fn of(self, place: usize) -> Result<usize, Failure> {
+        if place > Receipts::PLACES {
+            return Err(Failure::argument("the batch has too many requests"));
+        }
+        Ok(self.batch << Receipts::HALF | place)
     }
 
     /// The request `receipt` is of, among those of its batch.
@@ -500,7 +504,7 @@ pub unsafe extern "C" fn kmip_batch_add(
         let batch = batch(batch_pointer)?;
         let context = batch.context;
         let given = batch.change(|contents| {
-            let given = batch.receipts.of(contents.outcomes.len());
+            let given = batch.receipts.of(contents.outcomes.len())?;
             operations::dispatch(
                 operation,
                 Add {
@@ -537,7 +541,7 @@ pub unsafe extern "C" fn kmip_batch_add_operation(
         let batch = batch(batch_pointer)?;
         let payload = operations::given_payload(payload)?;
         let given = batch.change(|contents| {
-            let given = batch.receipts.of(contents.outcomes.len());
+            let given = batch.receipts.of(contents.outcomes.len())?;
             let receipt = contents.requests.add_operation(operation, payload)?;
             contents
                 .outcomes
@@ -752,4 +756,16 @@ pub unsafe extern "C" fn kmip_batch_results_free(results: *mut kmip_batch_result
             drop(unsafe { Box::from_raw(results) });
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_receipt_is_of_one_request() {
+        let receipts = Receipts::new();
+        assert!(receipts.of(Receipts::PLACES).is_ok());
+        assert!(receipts.of(Receipts::PLACES + 1).is_err());
+    }
 }

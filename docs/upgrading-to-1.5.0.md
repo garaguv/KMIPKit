@@ -82,6 +82,7 @@ Changelogs: [`kmipkit`](../bindings/java/CHANGELOG.md),
 
 | In 1.4.0 | In 1.5.0 |
 |---|---|
+| An assembly compiled with 1.4.0 | Compile it again |
 | `CreateKeyPair(..).WithName("signing")` | `CreateKeyPair(..).WithName("signing", "verifying")` |
 | `CreateResponse.FromPoll(polled)` | `CreateResponse.FromPoll(polled, client.Version)` |
 | `ushort port = options.Port` | `ushort port = options.Port ?? 5696` |
