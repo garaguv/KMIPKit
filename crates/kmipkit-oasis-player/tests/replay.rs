@@ -407,14 +407,11 @@ fn a_run_that_plays_nothing_is_not_a_success() {
     let (status, error) = run(&["--host", "localhost", "--cases", cases, "--only", "NONE-*"]);
     assert_eq!(status, Some(2));
     assert!(error.contains("no case of"), "{error}");
-    // Nobody listens: not the failure the file expects of the case.
-    let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = free.local_addr().unwrap().port().to_string();
-    drop(free);
+    // Nobody listens on port 1: not the failure the file expects of the case.
     let list = Path::new(env!("CARGO_TARGET_TMPDIR")).join("no-server.txt");
     std::fs::write(&list, "BL-M-1-21 it refuses Register\n").unwrap();
     let output = std::process::Command::new(program)
-        .args(["--host", "localhost", "--port", &port, "--cases", cases])
+        .args(["--host", "localhost", "--port", "1", "--cases", cases])
         .args(["--only", "BL-M-1-21", "--expect-fail"])
         .arg(&list)
         .output()

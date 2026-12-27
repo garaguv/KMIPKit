@@ -238,7 +238,7 @@ When a server connects, sends a *Put* with a 256-bit key and then a
 
 <!-- c-output: listener -->
 ```text
-listening on 127.0.0.1:39953 (port 39953)
+listening on 127.0.0.1:0 (port 39953)
 connection from 127.0.0.1:46236
 put: key-1 (New, Symmetric Key, 32 bytes of key)
 notify: key-1 (1 attributes changed, 1 deleted)

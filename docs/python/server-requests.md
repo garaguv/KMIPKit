@@ -189,7 +189,7 @@ ones of that run):
 
 <!-- python-output: listener -->
 ```text
-listening on 127.0.0.1:51989 (port 51989)
+listening on 127.0.0.1:0 (port 51989)
 connection from 127.0.0.1:57854
 put: key-1 (New, Symmetric Key, 32 bytes of key)
 notify: key-1 (1 attributes changed, 1 deleted)

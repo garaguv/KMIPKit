@@ -225,12 +225,11 @@ fn nothing_is_repeated_when_the_server_is_gone() {
 #[test]
 fn connecting_is_tried_again_only_when_told() {
     let certificates = Certificates::new();
-    // A port nothing listens on yet.
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
+    // A port nothing listens on yet. Not one the system gives, which another
+    // test may get meanwhile: it gives none this low.
+    let port = (20_000 + (std::process::id() % 10_000) as u16..)
+        .find(|port| TcpListener::bind(("127.0.0.1", *port)).is_ok())
+        .unwrap();
     let retries = Arc::new(Mutex::new(0));
     let counted = Arc::clone(&retries);
     let builder = Client::builder("localhost")
@@ -369,13 +368,8 @@ fn a_pool_shares_its_connections_between_threads() {
 #[test]
 fn a_pool_that_cannot_connect_says_so_and_recovers() {
     let certificates = Certificates::new();
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
     let pool = Client::builder("localhost")
-        .port(port)
+        .port(CLOSED_PORT)
         .tls(certificates.config())
         .version(Version::V2_1)
         .pool(1);
