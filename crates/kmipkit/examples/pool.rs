@@ -72,7 +72,7 @@ fn example() -> Result<(), Error> {
                     // back at the end: `get` is for several in a row. Waits
                     // here if the three connections are in use.
                     pool.send(&EncryptRequest {
-                        unique_identifier: Some(key.clone().into()),
+                        unique_identifier: Some(key.clone()),
                         cryptographic_parameters: Some(CryptographicParameters {
                             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
                             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),

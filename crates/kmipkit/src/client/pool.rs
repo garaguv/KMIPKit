@@ -187,8 +187,8 @@ impl Pool {
     /// [`get`](Pool::get) and given back at the end: [`Client::send`].
     ///
     /// ```no_run
-    /// # fn example(pool: &kmipkit::Pool) -> Result<(), kmipkit::Error> {
-    /// use kmipkit::protocol::operations::get::GetRequest;
+    /// # fn example(pool: &kmipkit::client::Pool) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::GetRequest;
     ///
     /// let request = GetRequest {
     ///     unique_identifier: Some("the-key-id".into()),

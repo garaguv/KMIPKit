@@ -20,7 +20,7 @@ public sealed class ClientTest
         TestServer server = TestServer.Get();
         using (Pool pool = Pool.Open(server.Options(), 1))
         {
-            Assert.NotEmpty(pool.Send(new DiscoverVersionsRequest()).ProtocolVersions);
+            Assert.NotEmpty(pool.Send(new DiscoverVersionsRequest()).ProtocolVersions!);
             Assert.Equal((1, 0), (pool.Idle, pool.InUse));
         }
         using (Pool pool = Pool.Open(server.EchoOptions(Encoding.Json), 1))
