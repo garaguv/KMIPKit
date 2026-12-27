@@ -62,11 +62,12 @@ updates:
   # its development group) and its battery (cryptography). The exact
   # versions, with their SHA-256, are in requirements-build.txt (the
   # backend the release and CI build with), requirements-dev.txt (pytest,
-  # ruff, mypy, as CI installs them) and the battery's requirements.txt
+  # ruff, mypy, as CI installs them; for the package of crypto-agility, its
+  # requirements.txt) and the battery's requirements.txt
   # (cryptography, as CI installs it); pyproject.toml has the oldest that
   # work.
   - package-ecosystem: pip
-    directories: [/bindings/python, /verifications/python]
+    directories: [/bindings/python, /bindings/python-agility, /verifications/python]
     schedule:
       interval: weekly
       day: monday

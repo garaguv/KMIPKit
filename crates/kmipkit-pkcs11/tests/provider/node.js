@@ -37,7 +37,8 @@ function handshake(version, name) {
   });
 }
 
-(async () => {
+// What fails is said inside.
+void (async () => {
   for (const name of names) {
     for (const version of ['TLSv1.3', 'TLSv1.2']) {
       try {

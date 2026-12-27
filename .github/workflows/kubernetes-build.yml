@@ -79,7 +79,8 @@ jobs:
           grep -q 'statically linked\|static-pie linked' "$RUNNER_TEMP/needs"
           "$out/kmipkit-kubernetes" --version
           "$out/kmipkit-kubernetes" crds | diff - manifests/crds.yaml
-          python3 licenses.py "$out"
+          here="$PWD"
+          (cd "$out" && python3 "$here/licenses.py")
           ls -l "$out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
