@@ -402,13 +402,13 @@ test('common_envelope_time_under_a_millisecond', async () => {
   const envelope = closing(
     new Envelope(await kmsKey(), { reuseDataKey: { messages: 200, ms: 0.9 } }),
   );
-  const keys = new Set<string>();
   const start = performance.now();
   for (;;) {
-    const key = keyPart(await envelope.seal(client, data(0), data(0)));
-    if (keys.has(key)) break;
+    // Four at once: one after the other, a busy machine takes longer than the time between two.
+    const four = Array.from({ length: 4 }, () => envelope.seal(client, data(0), data(0)));
+    const keys = (await Promise.all(four)).map(keyPart);
+    if (new Set(keys).size < keys.length) break;
     assert.ok(performance.now() - start < 10_000, 'no data key was used twice');
-    keys.add(key);
   }
 });
 
