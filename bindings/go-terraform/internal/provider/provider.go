@@ -40,7 +40,7 @@ func (p *kmipProvider) Schema(_ context.Context, _ provider.SchemaRequest, respo
 			"host": schema.StringAttribute{Optional: true,
 				Description: "The server. Required, here or in `KMIP_HOST`."},
 			"port": schema.Int32Attribute{Optional: true,
-				Description: "Its port. `KMIP_PORT`. Default: 5696, or 9998 over HTTPS."},
+				Description: "Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."},
 			"ca": schema.StringAttribute{Optional: true,
 				Description: "The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."},
 			"cert": schema.StringAttribute{Optional: true,

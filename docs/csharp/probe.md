@@ -71,7 +71,7 @@ returned inside `ProbeResult` (`Exit` and `Problems`).
 | Property / fluent setter | Meaning | Default |
 |---|---|---|
 | `Connection` / `WithConnection(ClientOptions?)` | Connection options (`Host`, TLS, timeouts, `WithCredential`, `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it. | Required. |
-| `TlsPort` / `WithTlsPort(int)`, `HttpsPort` / `WithHttpsPort(int)` | KMIP-over-TLS and HTTPS ports. | `5696`, `9998` |
+| `TlsPort` / `WithTlsPort(int)`, `HttpsPort` / `WithHttpsPort(int)` | KMIP-over-TLS and HTTPS ports. | `5696` both |
 | `Transports` / `WithTransports(params ProbeTransport[])` | Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Keep at least one TTLV transport as the baseline. | All four. |
 | `Vendor` / `WithVendor(string?)` | Vendor extension table name (e.g. `"cosmian"`) to probe `extension_names`. | `null` |
 | `Product`, `ProductVersion`, `ProductVendor` (`With...`) | Override server identity fields written into the profile. | From server's *Query*. |

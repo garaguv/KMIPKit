@@ -105,7 +105,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | Setting | Default | What it is |
 |---|---|---|
 | `kmipkit.host` | none: required | The server. |
-| `kmipkit.port` | 5696, or 9998 over HTTPS | Its port. |
+| `kmipkit.port` | 5696, also over HTTPS, which Cosmian KMS has on 9998 | Its port. |
 | `kmipkit.ca` | the system's | The CA certificates (PEM) the server is verified with. |
 | `kmipkit.cert`, `kmipkit.key` | none | The client certificate and its key (PEM), together. |
 | `kmipkit.server-name` | the host | The name the server's certificate is checked against. |

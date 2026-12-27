@@ -169,6 +169,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: `httpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
 

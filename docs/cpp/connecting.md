@@ -106,7 +106,8 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,
 port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on
-`ClientOptions`:
+`ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on
+9998, as here:
 
 ```cpp
 kmipkit::ClientOptions opts{};

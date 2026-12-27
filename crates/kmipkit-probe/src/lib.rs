@@ -105,7 +105,7 @@ pub struct Options {
     pub versions: Vec<Version>,
     /// The port of KMIP over TLS: 5696.
     pub tls_port: u16,
-    /// The port of KMIP over HTTPS: 9998.
+    /// The port of KMIP over HTTPS: 5696, as over TLS.
     pub https_port: u16,
     /// The path of KMIP over HTTPS: `/kmip`.
     pub https_path: String,
@@ -161,7 +161,7 @@ impl Options {
             channels: Channel::ALL.to_vec(),
             versions: Vec::new(),
             tls_port: 5696,
-            https_port: 9998,
+            https_port: 5696,
             https_path: "/kmip".into(),
             tls: TlsConfig::new().timeout(Some(Duration::from_secs(30))),
             credential: None,

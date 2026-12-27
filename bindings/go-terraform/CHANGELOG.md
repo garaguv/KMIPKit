@@ -11,6 +11,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
+
 ### Fixed
 
 - The zip has `LICENSE-third-party.txt`: the licence of each Go module inside the program and

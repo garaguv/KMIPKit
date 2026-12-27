@@ -15,7 +15,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class KmipKitProperties {
     /** The server. Required. */
     private String host;
-    /** Its port. Default: 5696, or 9998 over HTTPS. */
+    /** Its port. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998. */
     private Integer port;
     /** The CA certificates (PEM) the server is verified with. Default: the system's. */
     private Path ca;

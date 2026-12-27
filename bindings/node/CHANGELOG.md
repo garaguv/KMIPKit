@@ -174,6 +174,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Changed
 
+- Breaking: `httpsPort` of the options of the probe is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - The warning of a trace that throws says `a trace failed; the call goes on`, as in
   every language.
 - A time in milliseconds may have a fraction, which is rounded up, as in Rust, Java, C#, Python

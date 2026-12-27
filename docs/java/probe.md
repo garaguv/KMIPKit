@@ -80,7 +80,7 @@ results: `exit()` says how it ended and `problems()` why.
 | Setter | What it is | Default |
 |---|---|---|
 | `connection` | `ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), `credential`, `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name. | Required. |
-| `tlsPort`, `httpsPort` | The ports of KMIP over TLS and over HTTPS. | 5696, 9998 |
+| `tlsPort`, `httpsPort` | The ports of KMIP over TLS and over HTTPS. | 5696 both |
 | `transports` | Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it. | The four. |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None, and `extension_names` is not measured. |
 | `product`, `productVersion`, `productVendor` | What the profile says the product is, its version and who makes it. | What the server says. [If it does not say it](../probe.md#what-the-server-says-it-is), the run measures nothing and ends with `FAILED`. |

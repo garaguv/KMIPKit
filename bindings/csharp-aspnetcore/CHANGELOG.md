@@ -10,6 +10,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `KmipKit:Port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
+
 ### Fixed
 
 - Envelope encryption tells the server the *Tag Length* and the *IV Length* of

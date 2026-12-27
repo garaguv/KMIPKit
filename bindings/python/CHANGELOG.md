@@ -181,6 +181,10 @@ of the package (docs/releases.md).
 
 ### Changed
 
+- Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - What a trace raises is logged on `kmipkit` too, as `a trace failed; the call goes
   on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its

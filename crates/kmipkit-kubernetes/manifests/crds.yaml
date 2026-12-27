@@ -58,7 +58,7 @@ spec:
                 - "3.0"
                 type: string
               port:
-                description: "Its port. Default: 5696, or 9998 over HTTPS."
+                description: "Its port. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
                 maximum: 65535.0
                 minimum: 1.0
                 nullable: true

@@ -77,7 +77,8 @@ func TestOptions(t *testing.T) {
 		return options
 	}
 	https := read(settings{Transport: types.StringValue("xml-https")})
-	if !https.HTTPS || https.Port != 9998 || https.Encoding != kmipkit.EncodingXML {
+	// 0 is the port of KMIP, 5696, also over HTTPS.
+	if !https.HTTPS || https.Port != 0 || https.Encoding != kmipkit.EncodingXML {
 		t.Fatalf("%+v", https)
 	}
 	// Loaded twice, as two provider blocks do.

@@ -237,13 +237,13 @@ pub fn owner_only(path: &Path) -> Result<(), Problem> {
     Ok(())
 }
 
-/// The port of a server: that of its settings, or the usual one.
-pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
+/// The port of a server: that of its settings, or the one of KMIP, which is also
+/// that of HTTPS (Profiles 2.1).
+pub fn port(flag: &str, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
     match get("port") {
         Some(text) => (text.parse().ok())
             .filter(|port| *port != 0)
             .ok_or_else(|| Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))),
-        None if https => Ok(9998),
         None => Ok(5696),
     }
 }
@@ -293,27 +293,18 @@ pub fn builder(
         tls = tls.insecure_skip_verification();
     }
     let mut builder = Client::builder(host).tls(tls);
-    let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
-        "ttlv-tls" => false,
-        "ttlv-https" => {
-            builder = builder.https();
-            true
-        }
-        "json-https" => {
-            builder = builder.https().encoding(Encoding::Json);
-            true
-        }
-        "xml-https" => {
-            builder = builder.https().encoding(Encoding::Xml);
-            true
-        }
+    builder = match get("transport").as_deref().unwrap_or("ttlv-tls") {
+        "ttlv-tls" => builder,
+        "ttlv-https" => builder.https(),
+        "json-https" => builder.https().encoding(Encoding::Json),
+        "xml-https" => builder.https().encoding(Encoding::Xml),
         other => {
             return Err(Problem::usage(format!(
                 "{flag}transport {other}: ttlv-tls, ttlv-https, json-https or xml-https"
             )));
         }
     };
-    builder = builder.port(port(flag, https, &get)?);
+    builder = builder.port(port(flag, &get)?);
     if let Some(text) = get("kmip-version") {
         let version = Version::ALL
             .into_iter()

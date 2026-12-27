@@ -210,6 +210,8 @@ in HTTPS requests too, perhaps on another port, and in JSON or XML:
 | `httpsPath` | `/kmip` | The path of those requests |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML` |
 
+The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:
+
 ```ts
 import { Client, Encoding } from 'kmipkit';
 

@@ -21,6 +21,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
   `key_algorithm` and `key_length` of each certificate.
 
+### Changed
+
+- Breaking: over HTTPS the port is 5696 if it is not said, as over TLS. It was 9998: for
+  Cosmian KMS write `--port 9998`, `KMIP_PORT=9998` or `port: 9998`.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
+
 ### Fixed
 
 - A transfer that goes on says that an object it had moved is destroyed in the target, and

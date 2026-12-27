@@ -115,7 +115,7 @@ by the same configuration needs an apply of its own first.
 - `key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`.
 - `kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server.
 - `password` (text, sensitive) Its password. `KMIP_PASSWORD`.
-- `port` (number) Its port. `KMIP_PORT`. Default: 5696, or 9998 over HTTPS.
+- `port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998.
 - `profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP.
 - `profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`.
 - `server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`.

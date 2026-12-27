@@ -24,6 +24,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: `port` of a connection over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
   `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is
   [one release for every package](../../docs/releases.md#one-release-for-every-package).

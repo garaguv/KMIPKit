@@ -115,7 +115,7 @@ pub struct kmip_probe_options {
     pub connection: *const kmip_options,
     /// The port of KMIP over TLS. 0: 5696.
     pub tls_port: u16,
-    /// The port of KMIP over HTTPS. 0: 9998.
+    /// The port of KMIP over HTTPS. 0: 5696.
     pub https_port: u16,
     /// The ways of talking to the server to measure (`KMIP_PROBE_TRANSPORT_TTLV_TLS`
     /// and the three after it). None: the four. One the server does not

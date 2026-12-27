@@ -86,8 +86,7 @@ impl Settings {
 
     /// The host and the port it connects to, if they are right.
     fn address(&self) -> Option<(String, u16)> {
-        let https = (self.get("transport")).is_some_and(|transport| transport != "ttlv-tls");
-        let port = server::port("--", https, |name| self.get(name).map(str::to_string));
+        let port = server::port("--", |name| self.get(name).map(str::to_string));
         Some((self.get("host")?.to_ascii_lowercase(), port.ok()?))
     }
 

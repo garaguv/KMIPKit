@@ -190,10 +190,10 @@ pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Fa
     }
     let mut builder = Client::builder(&spec.host).tls(tls);
     builder = match spec.transport {
-        Transport::TtlvTls => builder.port(5696),
-        Transport::TtlvHttps => builder.https().port(9998),
-        Transport::JsonHttps => builder.https().port(9998).encoding(Encoding::Json),
-        Transport::XmlHttps => builder.https().port(9998).encoding(Encoding::Xml),
+        Transport::TtlvTls => builder,
+        Transport::TtlvHttps => builder.https(),
+        Transport::JsonHttps => builder.https().encoding(Encoding::Json),
+        Transport::XmlHttps => builder.https().encoding(Encoding::Xml),
     };
     if let Some(port) = spec.port {
         builder = builder.port(port);

@@ -10,6 +10,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `--https-port` and `Options::https_port` are 5696 if not said. They were 9998: for
+  Cosmian KMS write `--https-port 9998`.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
+
 ### Fixed
 
 - The probe measures the names of a vendor's extensions also on a server that makes its key

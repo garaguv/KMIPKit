@@ -236,7 +236,8 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
-TTLV. Each is one line, and nothing else in the program changes:
+TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
+Cosmian KMS has HTTPS on 9998, as here:
 
 ```java
 ClientOptions overHttps = new ClientOptions().host("kms.example.com")

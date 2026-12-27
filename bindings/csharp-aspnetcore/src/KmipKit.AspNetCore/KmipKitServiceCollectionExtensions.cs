@@ -110,7 +110,7 @@ public static class KmipKitServiceCollectionExtensions
             default:
                 throw Wrong("Transport", $"{settings.Transport} is not one of ttlv-tls, ttlv-https, json-https, xml-https");
         }
-        int port = settings.Port ?? (options.Https ? 9998 : 5696);
+        int port = settings.Port ?? 5696;
         if (port < 1 || port > 65535)
         {
             throw Wrong("Port", $"{port} is not a port");

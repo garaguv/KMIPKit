@@ -85,7 +85,7 @@ configuration file. The first that says it wins.
 | Flag | Variable | In the file | What it is |
 |---|---|---|---|
 | `--host HOST` | `KMIP_HOST` | `host` | The server. Required. |
-| `--port PORT` | `KMIP_PORT` | `port` | Default 5696, or 9998 over HTTPS. |
+| `--port PORT` | `KMIP_PORT` | `port` | Default 5696, also over HTTPS, which Cosmian KMS has on 9998. |
 | `--ca FILE` | `KMIP_CA` | `ca` | The CA certificates (PEM) the server is verified with. Default: the system's. |
 | `--cert FILE`, `--key FILE` | `KMIP_CERT`, `KMIP_KEY` | `cert`, `key` | The client certificate and its key (PEM), together. |
 | `--server-name NAME` | `KMIP_SERVER_NAME` | `server-name` | The name the server's certificate is checked against, when it is not the host. |

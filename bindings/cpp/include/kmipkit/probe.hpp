@@ -91,7 +91,7 @@ struct ProbeOptions {
     /// Its `port` stays 0: the ports are the two below.
     ClientOptions connection{.port = 0};
     std::uint16_t tls_port{5696};
-    std::uint16_t https_port{9998};
+    std::uint16_t https_port{5696};
     std::vector<ProbeTransport> transports{};
     std::optional<std::string> vendor{};
     std::optional<std::string> product{};

@@ -60,11 +60,11 @@ pub enum Transport {
     /// TTLV straight over TLS, port 5696: what most servers speak.
     #[default]
     TtlvTls,
-    /// TTLV in HTTPS requests, port 9998.
+    /// TTLV in HTTPS requests.
     TtlvHttps,
-    /// JSON in HTTPS requests, port 9998.
+    /// JSON in HTTPS requests.
     JsonHttps,
-    /// XML in HTTPS requests, port 9998.
+    /// XML in HTTPS requests.
     XmlHttps,
 }
 
@@ -96,7 +96,7 @@ pub struct KmipConnectionSpec {
     /// The server: a host name or an address.
     #[schemars(length(min = 1, max = 253))]
     pub host: String,
-    /// Its port. Default: 5696, or 9998 over HTTPS.
+    /// Its port. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998.
     #[schemars(range(min = 1, max = 65535))]
     pub port: Option<u16>,
     /// How KMIP travels. Default: `ttlv-tls`.
