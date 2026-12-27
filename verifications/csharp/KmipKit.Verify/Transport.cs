@@ -199,7 +199,7 @@ public static class TransportExtensions
         options.WithConnection(Connection());
         if (version is not null)
         {
-            options.WithVersions(version.Value);
+            options.WithVersion(version.Value);
         }
         if (transport == Transport.TtlvTls)
         {

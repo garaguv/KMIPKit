@@ -80,8 +80,6 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
-- `FromPoll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults.Error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
@@ -163,6 +161,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/csharp/concurrency.md)).
 - `Batch.WithValuesAsGiven()`: that of a `Call`, for the requests added after.
+- `ClientOptions.Version` and `WithVersion`: the KMIP version to speak, without asking
+  the server.
+- `ClientOptions.CaFiles` and `ListenerOptions.CaFiles`: more files of authorities,
+  beside `CaFile` ([settings](../../docs/csharp/settings.md)). They need `kmipkit_c`
+  1.5.0.
 
 ### Changed
 
@@ -180,6 +183,26 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   cannot be written, is refused by `Batch.Add` and `Batch.AddOperation`, and the batch
   keeps the others. It was refused when the batch was sent, and the others were lost.
   Catch it where the request is added.
+- Breaking: `ClientOptions.Port` is a `ushort?`, null by default, which is 5696. A 0 is
+  refused, in `WithPort` too.
+- Breaking: a list of one version in `ClientOptions.Versions` asks the server whether it
+  has it, as a longer one does. To speak a version without asking, write
+  `WithVersion(KmipVersion.V2_1)`.
+- Breaking: `Retry.Backoff` is 2 by default, and `WithBackoff(0)` is refused.
+  `Retry.MaxDelayMs` is a `ulong?`, null by default, and `MaxDelay(TimeSpan.Zero)` is no
+  wait. A `Retry` without attempts that says anything else is refused when connecting.
+- Breaking: a `ClientCorrelationValue` with a kmipkit_c older than 1.2.0, which would
+  not send it, is a `NotSupportedException`.
+- `Client.Version`, `AsyncPool.Version`, `Listener.Port` and `Listener.Address` are
+  given after closing too. `Listener.Address` is null, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `FromPoll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.FromPoll(client.Poll(request), client.Version)`. It needs `kmipkit_c`
+  1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The package brings its own; a library of your own has to be of
+  the same release or newer.
 
 ## [1.3.0] - 2026-12-24
 

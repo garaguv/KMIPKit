@@ -240,7 +240,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
         {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.FromPoll(client.Poll(new PollRequest()
-                .WithAsynchronousCorrelationValue(correlation)));
+                .WithAsynchronousCorrelationValue(correlation)), client.Version);
         }
         catch (KmipServerException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -257,7 +257,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
 | `Mandatory` | Must execute asynchronously. |
 
 With the correlation value: `client.Poll(...)` retrieves the result, which
-`FromPoll` of the response of the operation reads (from 1.4.0 on),
+`FromPoll` of the response of the operation reads,
 `client.Cancel(...)` requests cancellation, and from KMIP 2.1 onward
 `client.Process(...)` prompts execution and
 `client.QueryAsynchronousRequests(...)` lists pending requests.

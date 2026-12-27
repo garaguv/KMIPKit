@@ -170,7 +170,10 @@ public sealed class ItemsStructuresSafetyTest
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Retry.Of(1, TimeSpan.FromSeconds(-5)));
         Assert.Throws<ArgumentOutOfRangeException>(() => Retry.Times(1).MaxDelay(TimeSpan.FromMilliseconds(-0.5)));
-        Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.Zero).MaxDelayMs);
+        Assert.Equal(0ul, Retry.Times(1).MaxDelay(TimeSpan.Zero).MaxDelayMs);
+        Assert.Null(Retry.Times(1).MaxDelayMs);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Retry.Times(1).WithBackoff(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ClientOptions().WithPort(0));
         Assert.Equal(1ul, Retry.Times(1).MaxDelay(TimeSpan.FromMicroseconds(500)).MaxDelayMs);
         Assert.Equal(1500ul, Retry.Of(1, TimeSpan.FromSeconds(1.5)).DelayMs);
         Assert.Equal(1ul, Retry.Of(1, TimeSpan.FromMicroseconds(1)).DelayMs);

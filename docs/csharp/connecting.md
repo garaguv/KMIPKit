@@ -465,7 +465,7 @@ var narrowed = new ClientOptions("kms.example.com")
 
 // Pin 2.1 without sending Discover Versions.
 var fixedVersion = new ClientOptions("kms.example.com")
-    .WithVersions(KmipVersion.V2_1);
+    .WithVersion(KmipVersion.V2_1);
 ```
 
 `client.Version` reports the negotiated `KmipVersion` (`client.Version.Label()`

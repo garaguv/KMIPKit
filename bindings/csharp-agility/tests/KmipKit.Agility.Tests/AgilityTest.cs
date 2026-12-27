@@ -651,7 +651,7 @@ public sealed class AgilityTest
             });
         using var relay = new TricklingRelay(central.Port);
         using Client client = Client.Connect(server.Options().WithPort(relay.Port)
-            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+            .WithRetry(Retry.Never()));
         relay.Trickle(honest ? 1 : 200);
         if (honest)
         {
@@ -1115,7 +1115,7 @@ public sealed class AgilityTest
             KeyPem = File.ReadAllBytes(server.File("client.key")),
             Username = "alice",
             Password = "secret",
-        }.WithVersions(KmipVersion.V2_1).WithCredential(credential ?? Item.Structure(
+        }.WithVersion(KmipVersion.V2_1).WithCredential(credential ?? Item.Structure(
             Tag.Credential,
             Item.Enumeration(Tag.CredentialType, (uint)CredentialType.Device),
             Item.Structure(Tag.CredentialValue, Item.Text(Tag.DeviceSerialNumber, "SN-0042"))));

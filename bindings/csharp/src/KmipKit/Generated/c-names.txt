@@ -1457,6 +1457,7 @@ block_cipher_mode	CryptographicParameters.BlockCipherMode
 build_date	ServerInformation.BuildDate
 build_level	ServerInformation.BuildLevel
 ca_file	ClientOptions.CaFile
+ca_files	ClientOptions.CaFiles
 ca_pem	ClientOptions.CaPem
 cancellation_result	CancelResponse.CancellationResult
 capability_information	QueryResponse.CapabilityInformation
@@ -2165,6 +2166,7 @@ kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.AcceptTimeout
 kmip_listener_options.address	ListenerOptions.Address
 kmip_listener_options.ca_file	ListenerOptions.CaFile
+kmip_listener_options.ca_files	ListenerOptions.CaFiles
 kmip_listener_options.ca_pem	ListenerOptions.CaPem
 kmip_listener_options.certificate_file	ListenerOptions.CertificateFile
 kmip_listener_options.certificate_pem	ListenerOptions.CertificatePem
@@ -2242,6 +2244,7 @@ kmip_opaque_object	OpaqueObject
 kmip_operations	Operations
 kmip_options	ClientOptions
 kmip_options.ca_file	ClientOptions.CaFile
+kmip_options.ca_files	ClientOptions.CaFiles
 kmip_options.ca_pem	ClientOptions.CaPem
 kmip_options.certificate_file	ClientOptions.CertificateFile
 kmip_options.certificate_pem	ClientOptions.CertificatePem
@@ -2292,6 +2295,7 @@ kmip_options.trace	ClientOptions.Trace
 kmip_options.unreadable_attributes	ClientOptions.UnreadableAttributes
 kmip_options.username	ClientOptions.Username
 kmip_options.vendors	ClientOptions.Vendors
+kmip_options.version	ClientOptions.Version
 kmip_options.versions	ClientOptions.Versions
 kmip_options.xml_namespace	ClientOptions.XmlNamespace
 kmip_otp_credential	OtpCredential

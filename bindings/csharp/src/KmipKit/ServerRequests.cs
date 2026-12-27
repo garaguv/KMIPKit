@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using KmipKit.Types;
 
@@ -156,6 +157,11 @@ public sealed class ListenerOptions
     /// <summary>Path to a PEM file of CAs trusted for peer server certificates.</summary>
     public string? CaFile { get; set; }
 
+    /// <summary>
+    /// More files like <see cref="CaFile"/>: those of all of them are accepted. It needs kmipkit_c 1.5.0.
+    /// </summary>
+    public IReadOnlyList<string> CaFiles { get; private set; } = [];
+
     /// <summary>PEM bytes of CAs trusted for peer server certificates.</summary>
     public byte[]? CaPem
     {
@@ -247,6 +253,9 @@ public sealed class ListenerOptions
     public ListenerOptions WithPkcs12(byte[]? archive, string? password) { Pkcs12 = archive; Pkcs12Password = password; return this; }
     public ListenerOptions WithKeyPassphrase(string? passphrase) { KeyPassphrase = passphrase; return this; }
     public ListenerOptions WithCaFile(string? path) { CaFile = path; return this; }
+
+    /// <summary>Sets <see cref="CaFiles"/>.</summary>
+    public ListenerOptions WithCaFiles(params string[] paths) { CaFiles = [.. paths ?? []]; return this; }
     public ListenerOptions WithCaPem(byte[]? pem) { CaPem = pem; return this; }
     public ListenerOptions WithInsecureAcceptAnyone(bool anyone = true) { InsecureAcceptAnyone = anyone; return this; }
     public ListenerOptions WithEncoding(Encoding? encoding) { Encoding = encoding; return this; }
@@ -279,6 +288,7 @@ public sealed class ListenerOptions
         o->Pkcs12Password = arena.WriteText(Pkcs12Password, "ListenerOptions.Pkcs12Password");
         o->KeyPassphrase = arena.WriteText(KeyPassphrase, "ListenerOptions.KeyPassphrase");
         o->CaFile = arena.WriteText(CaFile, "ListenerOptions.CaFile");
+        o->CaFiles = arena.WriteTexts(CaFiles, "ListenerOptions.CaFiles");
         o->CaPem = arena.WriteBytes(_caPem);
         o->InsecureAcceptAnyone = InsecureAcceptAnyone ? (byte)1 : (byte)0;
         o->Encoding = (uint)(Encoding ?? 0);
@@ -312,6 +322,7 @@ public sealed class ListenerOptions
         "Pkcs12", _pkcs12 is null ? null : "<set>",
         "KeyPassphrase", KeyPassphrase is null ? null : "<set>",
         "CaFile", CaFile,
+        "CaFiles", CaFiles.Count == 0 ? null : CaFiles,
         "CaPem", _caPem,
         "InsecureAcceptAnyone", InsecureAcceptAnyone ? true : null,
         "Encoding", Encoding,
@@ -342,6 +353,10 @@ public sealed class Listener : IDisposable
     private Listener(nint handle)
     {
         _rawHandle = handle;
+        Port = Native.kmip_listener_port(handle);
+        Address = Library.Has("kmip_listener_address")
+            ? NativeRead.OwnedText(Native.kmip_listener_address(handle))
+            : null;
         _lock = new HandleLock(handle, Native.kmip_listener_free, "listener");
     }
 
@@ -362,21 +377,14 @@ public sealed class Listener : IDisposable
     /// <summary>Whether the listener has been closed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>The bound TCP port (useful when binding to port 0).</summary>
-    public int Port => _lock.Use(h => (int)Native.kmip_listener_port(h));
+    /// <summary>The bound TCP port (useful when binding to port 0), also after it is closed.</summary>
+    public int Port { get; }
 
     /// <summary>
     /// The whole address it listens at (<c>"127.0.0.1:5697"</c>), with the port the system chose when binding to port 0,
-    /// or null if it cannot be known. From 1.4.0 on.
+    /// or null if it cannot be known, as with a kmipkit_c older than 1.4.0. Also after it is closed. From 1.4.0 on.
     /// </summary>
-    public string? Address
-    {
-        get
-        {
-            Library.Require("kmip_listener_address", "kmipkit_c 1.4.0");
-            return _lock.Use(h => NativeRead.OwnedText(Native.kmip_listener_address(h)));
-        }
-    }
+    public string? Address { get; }
 
     /// <summary>
     /// Waits for a KMIP server to connect and completes the TLS handshake.

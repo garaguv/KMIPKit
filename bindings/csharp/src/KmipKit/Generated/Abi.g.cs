@@ -183,7 +183,7 @@ public static class Abi
     /// the bindings refuse a library of another ABI. The rule is
     /// docs/decisions/0021-versions-and-releases.md.
     /// </summary>
-    public const uint AbiVersion = 1u;
+    public const uint AbiVersion = 2u;
 
     /// <summary>
     /// The header has no *Time Stamp*.

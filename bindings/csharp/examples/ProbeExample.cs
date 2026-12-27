@@ -53,8 +53,8 @@ internal static class ProbeExample
         // it tries every setting itself.
         ClientOptions connection = Common.StandardOptions();
         ProbeOptions options = new ProbeOptions()
-            .WithTlsPort(connection.Port)
-            .WithConnection(connection.WithPort(0).WithTrace(null))
+            .WithTlsPort(connection.Port ?? 5696)
+            .WithConnection(connection.WithPort(null).WithTrace(null))
             .WithVendor(Common.Variable("KMIP_PROBE_VENDOR"))
             .WithProduct(Common.Variable("KMIP_PROBE_PRODUCT"))
             .WithProductVersion(Common.Variable("KMIP_PROBE_PRODUCT_VERSION"))

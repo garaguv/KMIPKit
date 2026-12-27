@@ -132,7 +132,7 @@ public static class KmipKitServiceCollectionExtensions
             {
                 throw Wrong("KmipVersion", $"{version} is not one of 2.0, 2.1, 3.0");
             }
-            options.WithVersions(chosen);
+            options.WithVersion(chosen);
         }
         if (settings.ProfileFile is not null)
         {

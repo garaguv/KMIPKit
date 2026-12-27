@@ -69,7 +69,7 @@ public sealed class ServeAndDiagnosticsTest
         // One version of KMIP: connecting is the TLS handshake and no more.
         Client? server = null;
         Exception? connecting = Record.Exception(
-            () => server = Client.Connect(client.WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+            () => server = Client.Connect(client.WithPort(listener.Port).WithVersion(KmipVersion.V2_1)));
         // The client stays until the listener has accepted. In TLS 1.3 its handshake ends first, and a listener
         // whose peer hangs up before it has written its session tickets says, on Windows, that the handshake
         // failed.
@@ -103,7 +103,7 @@ public sealed class ServeAndDiagnosticsTest
         ListenerOptions Listening() => new ListenerOptions("127.0.0.1:0")
             .WithCertificateFile(server.FilePath("server.pem"))
             .WithKeyFile(server.FilePath("server.key"))
-            .WithCaFile(server.FilePath("ca.pem"))
+            .WithCaFiles(server.FilePath("ca.pem"))
             .WithTimeout(TimeSpan.FromSeconds(10));
         ClientOptions AtMost12() => server.Options().WithMaximumTlsVersion(TlsVersion.Tls1_2);
         ClientOptions Only13() => server.Options().WithMinimumTlsVersion(TlsVersion.Tls1_3);
@@ -140,8 +140,8 @@ public sealed class ServeAndDiagnosticsTest
     private static async Task<(Client Client, Connection Connection)> Connected(TestServer server, Listener listener, int port)
     {
         var accepting = Task.Run(listener.Accept);
-        Client client = Client.Connect(server.Options().WithPort(port).WithVersions(KmipVersion.V2_1)
-            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+        Client client = Client.Connect(server.Options().WithPort(port).WithVersion(KmipVersion.V2_1)
+            .WithRetry(Retry.Never()));
         return (client, await accepting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 

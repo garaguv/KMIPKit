@@ -197,7 +197,7 @@ if (client.Version >= KmipVersion.V3_0)
 If `Client.Connect` throws `ErrorKind.NoCommonVersion`, the server speaks only
 KMIP 1.x (unsupported) or none of the versions listed in `ClientOptions.Versions`.
 If a server does not implement *Discover Versions*, pin a single version with
-`.WithVersions(KmipVersion.V2_1)`.
+`.WithVersion(KmipVersion.V2_1)`.
 
 ## The server refuses
 

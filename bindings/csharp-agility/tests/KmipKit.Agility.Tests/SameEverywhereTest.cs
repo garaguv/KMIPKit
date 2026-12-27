@@ -53,7 +53,7 @@ public class SameEverywhereTest
             """);
         using var guard = new Guard(policy, Mode.Enforce);
         using Client client = Client.Connect(
-            server.Options(server.Another("references")).WithVersions(KmipVersion.V3_0));
+            server.Options(server.Another("references")).WithVersion(KmipVersion.V3_0));
         string made = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
         client.Activate(made).Send();
         Assert.Equal(made, guard.Key(client, "orders"));

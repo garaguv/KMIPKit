@@ -35,11 +35,16 @@ public sealed class ClientOptions
     /// <summary>Server hostname, IPv4 address, or bare IPv6 address (without brackets or port).</summary>
     public string? Host { get; set; }
 
-    /// <summary>Server TCP port (0 uses the default, 5696).</summary>
-    public ushort Port { get; set; }
+    /// <summary>Server TCP port. Null uses the default, 5696; zero is refused.</summary>
+    public ushort? Port { get; set; }
 
     /// <summary>Path to a PEM file with trusted CA certificates.</summary>
     public string? CaFile { get; set; }
+
+    /// <summary>
+    /// More files like <see cref="CaFile"/>: those of all of them are trusted. It needs kmipkit_c 1.5.0.
+    /// </summary>
+    public IReadOnlyList<string> CaFiles { get; private set; } = [];
 
     /// <summary>Trusted CA certificates in PEM format, in memory.</summary>
     public byte[]? CaPem
@@ -136,8 +141,17 @@ public sealed class ClientOptions
     /// <summary>Message wire encoding (default: <see cref="Encoding.Ttlv"/>).</summary>
     public Encoding? Encoding { get; set; }
 
-    /// <summary>KMIP versions to accept (empty negotiates the one the server prefers).</summary>
+    /// <summary>
+    /// The versions of KMIP to agree on with the server, which is asked which of them it has, also if there is one.
+    /// Empty: every one of the library. <see cref="Version"/> asks nothing.
+    /// </summary>
     public IReadOnlyList<KmipVersion> Versions => _versions;
+
+    /// <summary>
+    /// The version of KMIP to speak, without asking the server whether it has it: one that does not refuses the first
+    /// request. <see cref="Versions"/> does nothing then. Null, the default: one is agreed on. From 1.5.0 on.
+    /// </summary>
+    public KmipVersion? Version { get; set; }
 
     /// <summary>Per-read/write timeout. Null uses default (30 s); negative waits forever; zero is refused.</summary>
     public TimeSpan? Timeout { get; set; }
@@ -154,7 +168,7 @@ public sealed class ClientOptions
     /// <summary>Maximum accepted structure nesting depth (0 uses default, 64; capped at 128).</summary>
     public nuint MaxDepth { get; set; }
 
-    /// <summary>How long a pool waits for an idle connection. Null or negative waits forever.</summary>
+    /// <summary>How long a pool waits for an idle connection. Null or negative waits forever; zero does not wait.</summary>
     public TimeSpan? PoolWait { get; set; }
 
     /// <summary>Username for the KMIP Username and Password credential sent with every request.</summary>
@@ -248,18 +262,22 @@ public sealed class ClientOptions
     public ClientOptions WithHost(string host) { Host = host; return this; }
 
     /// <summary>Sets <see cref="Port"/>.</summary>
-    public ClientOptions WithPort(int port)
+    /// <exception cref="ArgumentOutOfRangeException">It is 0, or no port.</exception>
+    public ClientOptions WithPort(int? port)
     {
-        if (port < 0 || port > 65535)
+        if (port is <= 0 or > 65535)
         {
             throw new ArgumentOutOfRangeException(nameof(port), $"not a port: {port}");
         }
-        Port = (ushort)port;
+        Port = (ushort?)port;
         return this;
     }
 
     /// <summary>Sets <see cref="CaFile"/>.</summary>
     public ClientOptions WithCaFile(string? path) { CaFile = path; return this; }
+
+    /// <summary>Sets <see cref="CaFiles"/>.</summary>
+    public ClientOptions WithCaFiles(params string[] paths) { CaFiles = [.. paths ?? []]; return this; }
 
     /// <summary>Sets <see cref="CaPem"/>.</summary>
     public ClientOptions WithCaPem(byte[]? pem) { CaPem = pem; return this; }
@@ -333,6 +351,9 @@ public sealed class ClientOptions
         }
         return this;
     }
+
+    /// <summary>Sets <see cref="Version"/>.</summary>
+    public ClientOptions WithVersion(KmipVersion? version) { Version = version; return this; }
 
     /// <summary>Sets <see cref="Timeout"/>.</summary>
     public ClientOptions WithTimeout(TimeSpan? timeout)
@@ -529,6 +550,7 @@ public sealed class ClientOptions
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "the options do not name the host");
         }
+        ArgumentOutOfRangeException.ThrowIfEqual(Port ?? 1, 0, nameof(Port));
         NotZero(Timeout, nameof(Timeout));
         NotZero(ConnectTimeout, nameof(ConnectTimeout));
         NotZero(ExchangeTimeout, nameof(ExchangeTimeout));
@@ -536,8 +558,9 @@ public sealed class ClientOptions
         var o = (KmipOptions*)arena.Alloc((nuint)sizeof(KmipOptions));
         o->Size = (nuint)sizeof(KmipOptions);
         o->Host = arena.WriteText(Host, "ClientOptions.Host");
-        o->Port = Port;
+        o->Port = Port ?? 0;
         o->CaFile = arena.WriteText(CaFile, "ClientOptions.CaFile");
+        o->CaFiles = arena.WriteTexts(CaFiles, "ClientOptions.CaFiles");
         o->CaPem = arena.WriteBytes(_caPem);
         o->CertificateFile = arena.WriteText(CertificateFile, "ClientOptions.CertificateFile");
         o->KeyFile = arena.WriteText(KeyFile, "ClientOptions.KeyFile");
@@ -558,7 +581,7 @@ public sealed class ClientOptions
         {
             Library.RequireCredentials();
         }
-        if (SignatureAlgorithms is not null || CrlFile is not null)
+        if (SignatureAlgorithms is not null || CrlFile is not null || CaFiles.Count != 0)
         {
             Library.RequireTlsChecks();
         }
@@ -570,6 +593,10 @@ public sealed class ClientOptions
         o->Https = Https ? (byte)1 : (byte)0;
         o->HttpsPath = arena.WriteText(HttpsPath, "ClientOptions.HttpsPath");
         o->Encoding = (uint)(Encoding ?? 0);
+        if (Version is { } version)
+        {
+            o->Version = (uint)version;
+        }
         if (_versions.Count > 0)
         {
             uint[] nums = new uint[_versions.Count];
@@ -628,8 +655,9 @@ public sealed class ClientOptions
     public override string ToString() => Show.Structure(
         "ClientOptions",
         "Host", Host,
-        "Port", Port == 0 ? null : Port,
+        "Port", Port,
         "CaFile", CaFile,
+        "CaFiles", CaFiles.Count == 0 ? null : CaFiles,
         "CaPem", _caPem,
         "CertificateFile", CertificateFile,
         "KeyFile", KeyFile,
@@ -650,6 +678,7 @@ public sealed class ClientOptions
         "HttpsPath", HttpsPath,
         "Encoding", Encoding,
         "Versions", _versions.Count == 0 ? null : _versions,
+        "Version", Version,
         "Timeout", Timeout,
         "ConnectTimeout", ConnectTimeout,
         "ExchangeTimeout", ExchangeTimeout,
