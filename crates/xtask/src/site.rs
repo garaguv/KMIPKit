@@ -32,6 +32,9 @@ use sha2::{Digest, Sha256};
 use crate::search;
 use crate::translations::{self, Catalogue};
 
+/// Marks, in a translated page, that some of it is still in English.
+const PARTLY: &str = "\n\n<!-- partly translated -->\n";
+
 /// The JSON Schemas the site serves.
 const SCHEMAS: &str = "docs/schemas";
 
@@ -201,7 +204,14 @@ fn sources(
             // It is in the sidebar, which leads to it in English: `join` takes
             // this one out.
             Some(_) if translations::english_only(page) => String::new(),
-            Some(catalogue) => catalogue.translate(&read(page)?),
+            Some(catalogue) => {
+                let english = read(page)?;
+                let mut text = catalogue.translate(&english);
+                if !catalogue.whole(&english) {
+                    text.push_str(PARTLY);
+                }
+                text
+            }
         };
         write(&file, &text)?;
     }
@@ -655,9 +665,12 @@ fn with_languages(text: &str, page: &str, language: &Language, languages: &[Lang
                 .replace(&format!("</svg>{label}</p>"), &format!("</svg>{here}</p>"));
         }
         let english = format!("<a href=\"{up}{page}\" hreflang=\"en\">");
-        let notice = of(translations::NOTICE)
+        let mut notice = of(translations::NOTICE)
             .replace('[', &english)
             .replace("](1)", "</a>");
+        if text.contains(PARTLY.trim()) {
+            notice = format!("{notice} {}", of(translations::PARTLY));
+        }
         text = text.replacen(
             "<main>",
             &format!("<main>\n<p class=\"translation-notice\">{notice}</p>"),

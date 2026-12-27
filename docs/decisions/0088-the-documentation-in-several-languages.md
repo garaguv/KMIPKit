@@ -84,7 +84,8 @@ always leads where it says. Nobody is sent to a language they did not choose.
 Each page says its language (`lang`) and its other addresses (`hreflang`).
 
 Every translated page begins by saying, in its language, that it is a translation and
-that the page in English is the one that counts, with a link to it.
+that the page in English is the one that counts, with a link to it. While a text of the
+page has no translation, a second sentence says that it is in English.
 
 ### The search
 

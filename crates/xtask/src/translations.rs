@@ -108,6 +108,7 @@ const COMMON: &str = "common";
 /// attributes and as the title of a warning.
 pub(crate) const NOTICE: &str =
     "This page is a translation: the one that counts is [the page in English](1).";
+pub(crate) const PARTLY: &str = "What is not translated yet is in English.";
 pub(crate) const LANGUAGE: &str = "Language of the documentation";
 pub(crate) const LABELS: [&str; 16] = [
     "A client library for KMIP, in Rust, C, Java, C#, C++, Python, Go and Node.js.",
@@ -433,6 +434,13 @@ impl Catalogue {
         self.0.get(id).map_or(id, String::as_str)
     }
 
+    /// Whether every text of `page` has a translation.
+    pub(crate) fn whole(&self, page: &str) -> bool {
+        texts(page)
+            .iter()
+            .all(|text| !text.words || self.0.contains_key(&text.id))
+    }
+
     /// `page` with its translations. A page without any is left as it is, to
     /// the byte; in one with some, every heading has the anchor it has in
     /// English, so that a link to it leads there in every language.
@@ -689,7 +697,7 @@ fn english(root: &Path) -> Result<BTreeMap<String, Vec<Entry>>, String> {
     );
     let mut found: Vec<(Entry, &str)> = Vec::new();
     let mut at: HashMap<String, usize> = HashMap::new();
-    let own = [NOTICE, LANGUAGE].into_iter().chain(LABELS);
+    let own = [NOTICE, PARTLY, LANGUAGE].into_iter().chain(LABELS);
     let mut add = |id: String, page: &str| {
         let catalogue = if page == summary {
             COMMON

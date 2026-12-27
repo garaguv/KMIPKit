@@ -79,6 +79,8 @@ fn only_the_words_of_a_page_change() {
         });
         let translated = marked.translate(&text);
         assert_eq!(structure(&translated), structure(&text), "{page}");
+        assert!(marked.whole(&text), "{page}");
+        assert_eq!(nothing.whole(&text), words(&text).is_empty(), "{page}");
         for text in texts(&translated).into_iter().filter(|text| text.words) {
             let whole = text.id.starts_with("Ω ") && text.id.ends_with(" Ω");
             assert!(whole || text.id.contains('\n'), "{page}: {}", text.id);

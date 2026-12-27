@@ -6,6 +6,10 @@ msgid "This page is a translation: the one that counts is [the page in English](
 msgstr "Esta página es una traducción: la que cuenta es [la página en inglés](1)."
 
 #: docs/website/SUMMARY.md
+msgid "What is not translated yet is in English."
+msgstr "Lo que todavía no está traducido está en inglés."
+
+#: docs/website/SUMMARY.md
 msgid "Language of the documentation"
 msgstr "Idioma de la documentación"
 

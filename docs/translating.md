@@ -32,9 +32,24 @@ catalogues once, and is translated once.
 | `guides` | Every other page: the front page, KMIP, connections, the command line... |
 | `common` | The sidebar, the words of the website, and the texts that are in pages of more than one of the others |
 
-A text without a translation, or whose English changed after it was
-translated, is shown in English. So a language can be published before it is
-finished, and a change of the English pages never waits for a translation.
+### A language that is not finished
+
+It can be published when its glossary and `common` are done, and `guides` is the best to do
+next: it is where a reader begins. A change of the English pages never waits for a
+translation.
+
+A text without a translation, or whose English changed after it was translated, is
+shown in English. So what a reader sees is:
+
+- the sidebar, the buttons and the notice at the top of each page in their language,
+  because they are in `common`;
+- in a page that is only translated in part, the paragraphs that are done in their language
+  and the others in English. The headings and tables that many pages share are in
+  `common` too, so a page of an operation has them translated before its own sentences;
+- in every page where something is still in English, a second sentence in the notice that
+  says so. It goes away by itself when the page is whole.
+
+How complete each language is, by catalogue, is what `cargo xtask translations status` says.
 
 ## What stays in English
 
