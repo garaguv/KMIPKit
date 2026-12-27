@@ -235,7 +235,14 @@ static void ListenToMany(Listener listener, Handler handler)
         {
             using (connection)
             {
-                connection.Serve(handler);
+                try
+                {
+                    connection.Serve(handler);
+                }
+                catch (KmipException e) // Not caught, it would end the program.
+                {
+                    Console.Error.WriteLine($"the connection failed: {e.Message}");
+                }
             }
         }) { IsBackground = true };
         worker.Start();

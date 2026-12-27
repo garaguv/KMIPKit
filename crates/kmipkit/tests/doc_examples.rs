@@ -6988,6 +6988,7 @@ mod docs_rust_server_requests_4 {
             let mut connection = match listener.accept() {
                 Ok(connection) => connection,
                 Err(error) if is_accept_timeout(&error) => continue,
+                Err(Error::Handshake(_)) => continue, // a peer not accepted
                 Err(Error::ListenerClosed) => break,
                 Err(error) => return Err(error.into()),
             };

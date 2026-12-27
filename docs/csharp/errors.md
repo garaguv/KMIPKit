@@ -199,7 +199,7 @@ to its specification name.
 | `Http` | 12 | HTTPS returned non-200 status or invalid HTTP. | Perhaps. |
 | `ListenerClosed` | 13 | `Listener.Accept()` or `Listener.Incoming()` ended because `Listener.Dispose()` was called. Not a failure. | No. |
 | `Refused` | 14 | The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
-| `Integrity` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
+| `Integrity` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `InvalidArgument` | 100 | Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML. | No. |
 | `Internal` | 101 | Library panic caught at C boundary (a bug to report) or OS thread spawn failure. | Unknown (`NothingWasSent` clarifies). |
 | `Cancelled` | 102 | The request was cancelled. No exception has it: a cancelled token ends the task with an `OperationCanceledException` ([cancelling](concurrency.md)), and `Timeout` is only for a time that ran out. From 1.4.0 on. | |
@@ -211,7 +211,7 @@ to its specification name.
 | `ObjectDisposedException` | Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` or `KmipECDsa` (except `Listener.Accept()` and `Listener.Incoming()`, which throw `KmipLibraryException` with `ErrorKind.ListenerClosed`). |
 | `InvalidOperationException` | Re-entering or disposing an object from inside its own callback, also with `Transfer.Run`, which uses two clients; calling `AsyncPool.Dispose()` in a function an `AsyncPool` calls or in a `LogSink`; calling `Batch.Send()` on an `AsyncPool` batch or `SendAsync()` on a `Client` batch; ABI mismatch when loading `kmipkit_c`; calling `Kmip.LoadLibrary(path)` after already loaded. |
 | `ArgumentNullException` | Passing `null` for a required argument. |
-| `ArgumentOutOfRangeException` | `TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `0..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason. |
+| `ArgumentOutOfRangeException` | `TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `1..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason. |
 | `ArgumentException` | Passing a `Receipt` from another batch to `BatchResults.Get` or `Batch.Ephemeral`. |
 | `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. `ImportParameters` of `KmipRsa` and of `KmipECDsa`, and `KmipECDsa.GenerateKey`. |
 | `DllNotFoundException` | `kmipkit_c` could not be found or loaded ([troubleshooting](troubleshooting.md#dllnotfoundexception-the-library-is-not-found)). |

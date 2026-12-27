@@ -105,7 +105,6 @@ A `Duration` here means:
 | `retry(Retry)` | once, at once, the requests that only read | When a request is sent again after the connection failed. |
 | `connectRetry(Retry)` | null: one attempt | How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). `also` means nothing here. |
 | `headerFields(HeaderFields)` | null: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
-| `messageExtension(MessageExtension)` | none | One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on. |
 
 `Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`,
 or `Retry.of(attempts, delay)` for the usual case.
@@ -367,6 +366,7 @@ table; they do not wait, and change it for every thread
 | `exchangeTimeout(Duration)` | null: the connection's | The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `clientCorrelationValue(String)` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on. |
 | `headerFields(HeaderFields)` | null: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `messageExtension(MessageExtension)` | none | One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on. |
 | `settings(Settings)` | | Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](#settings-as-one-value): what it says over what the call said. |
 
 A call cannot change what belongs to the connection, which every call
@@ -479,7 +479,8 @@ KMIP's names only; each setter returns it.
 ## What `toString()` shows
 
 `ClientOptions.toString()` and `ListenerOptions.toString()` show every
-setting except the secrets, which are only said to be there:
+setting but the functions (`trace`, `requestHook`), and of the secrets only that they
+are there:
 
 ```text
 ClientOptions[..., keyPem=<set>, pkcs12=<set>, keyPassphrase=<set>, ..., username=ana, password=<set>, ...]

@@ -186,7 +186,7 @@ error. Connecting fails with the same error.
 | `pkcs12_password` | `identity_pkcs12` | The password does not open the archive. In Java it is given with the archive, in `pkcs12` |
 | `server_name` | `server_name` | It is empty, or not a name a certificate can have |
 | `cipher_list` | `cipher_list` | OpenSSL has none of those cipher suites |
-| `cipher_suites` | `cipher_suites` | One is not a cipher suite of TLS 1.3 that OpenSSL has |
+| `cipher_suites` | `cipher_suites` | OpenSSL has none of them. One it does not know beside others that it does is passed over |
 | `groups` | `groups` | OpenSSL does not have one of the groups |
 | `signature_algorithms` | `signature_algorithms` | OpenSSL does not have one of them: the message says which |
 | `minimum_tls_version` | `minimum_version` | OpenSSL refuses that version |

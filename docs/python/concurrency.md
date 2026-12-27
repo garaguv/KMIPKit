@@ -326,7 +326,7 @@ async def through(host: str, port: int) -> AsyncPool:
 - The pool cannot open the transport again: after a failure every request
   raises `ConnectionFailure` without sending anything. Make a new pool over a
   new transport.
-- Version `0`, the default, asks the other end.
+- Version `None`, the default, asks the other end.
 - Close it with `aclose()`. `close()` on the loop of the transport raises
   `RuntimeError`: it would block the loop the last answers need. So does
   `aclose()` in an exchange, which it would wait for.

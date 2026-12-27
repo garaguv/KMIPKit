@@ -31,7 +31,7 @@ connection, 30 s read/write timeout, 120 s exchange timeout, and one automatic
 retry of read-only requests.
 
 Every `With...` method returns the instance for chaining; one that takes a `bool`
-can be called without it, which is `true`. Most settings are also a property of
+can be called without it, which is `true` (not `WithKeepPayloads` of a `Batch`). Most settings are also a property of
 the same name (`Host`, `Port`, `Timeout`, etc.). Those of a `Batch` are not, nor
 the `ExchangeTimeout` and the `KeepUnreadAnswer` of a `Call`. Anywhere else
 `KeepUnreadAnswer` is read-only, as are the lists (`Versions`, `Vendors`,
@@ -44,7 +44,7 @@ called.
 | `ClientOptions` | Default | What it decides |
 |---|---|---|
 | `Host` / `WithHost(string)` | required | Hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`). Never include a port or brackets; invalid hosts fail with `ErrorKind.Configuration`. |
-| `Port` / `WithPort(int)` | `5696` (`0` = default) | Server TCP port (`0..65535`; out-of-range throws `ArgumentOutOfRangeException`). |
+| `Port` / `WithPort(int)` | `5696` | Server TCP port (`1..65535`; out-of-range throws `ArgumentOutOfRangeException`). |
 | `CaFile` / `WithCaFile(string?)` | OpenSSL system CAs | Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another. |
 | `CaFiles` / `WithCaFiles(params string[])` | None | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `CaPem` / `WithCaPem(byte[]?)` | `null` | Trusted CA certificates in PEM format in memory. |
@@ -84,7 +84,6 @@ How `TimeSpan?` values are interpreted:
 | `Retry` / `WithRetry(Retry?)` | once, immediately, read-only operations | Retry policy when a connected client loses its connection. |
 | `ConnectRetry` / `WithConnectRetry(Retry?)` | `null` (single attempt) | Retry policy while establishing the initial connection ([connections.md](../connections.md#connecting-to-a-server-that-is-not-ready)). `Also` is ignored here. |
 | `HeaderFields` / `WithHeaderFields(HeaderFields?)` | `null`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
-| `MessageExtensions` / `WithMessageExtension(MessageExtension)` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on. |
 
 `Retry` builders and methods:
 
@@ -257,6 +256,7 @@ methods:
 | `WithExchangeTimeout(TimeSpan?)` | `null` (inherit) | Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, unless the transport has `LimitNextExchange`; `AsyncPool.Over` applies it. |
 | `ClientCorrelationValue` / `WithClientCorrelationValue(string?)` | `null`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on. |
 | `HeaderFields` / `WithHeaderFields(HeaderFields?)` | `null`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `MessageExtensions` / `WithMessageExtension(MessageExtension)` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on. |
 | `WithSettings(Settings)` | | Applies all non-null fields from `Settings`. |
 
 ## A batch

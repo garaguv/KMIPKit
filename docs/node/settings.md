@@ -1,9 +1,10 @@
 # Every setting
 
 Part of the [Node.js guide](../node.md). Every setting of the package, with
-its default. What is not given, or is `0`, `null` or empty, takes the
+its default. What is not given, or is `null`, takes the
 default, which is the same in every language: why it is that, and when to
-change it, is in [configuration.md](../configuration.md).
+change it, is in [configuration.md](../configuration.md). What a `0` does is in
+[its table](../configuration.md#timeouts): many fields refuse it.
 
 | Type | What it says | Given to |
 |---|---|---|
@@ -228,8 +229,8 @@ await client.createAesKey(256, {
 
 ## Batch
 
-`client.batch({ ... })` takes the fields of a `Call` but `extensions`, for its whole
-message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and `errorContinuation`: what the
+`client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and
+`signal`, for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and `errorContinuation`: what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
 items)` gives fields of a vendor to one request. `keepPayloads` (`false`) makes

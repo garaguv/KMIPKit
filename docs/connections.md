@@ -144,7 +144,7 @@ depends on whether doing it twice could differ from doing it once:
 | Request | After a lost connection |
 |---|---|
 | *Get*, *Get Attributes*, *Get Attribute List*, *Locate*, *Check*, *Validate*, *Query*, *Discover Versions* (and a batch of only these) | Sent again, as many times as `Retry` says. |
-| Any request, when the failure was in **opening** the connection | Sent again: nothing had been sent. |
+| Any request, when the failure was in **opening** the connection | Sent again: nothing had been sent. Not after a TLS handshake that was refused, which would be refused again. |
 | Any request, when the server had closed the connection **before** it | Sent on a new connection, once, whatever `Retry` says ([above](#a-lost-connection-is-opened-again)). |
 | Everything else (*Create*, *Register*, *Activate*, *Destroy*, *Encrypt*, *Sign*...) | **Not sent again.** The call returns the error. |
 
@@ -186,9 +186,9 @@ and `exchange_timeout_ms` of `kmip_options`, Java `ClientOptions.timeout`,
 `connect_timeout` and `exchange_timeout`, Python `Options.timeout_ms`,
 `connect_timeout_ms` and `exchange_timeout_ms`, Go `Options.Timeout`,
 `ConnectTimeout` and `ExchangeTimeout`, Node.js `timeoutMs`, `connectTimeoutMs`
-and `exchangeTimeoutMs`. In C, Python and Go, 0 is the
-default and a negative value is no bound; in Node.js, a field left out is the
-default and a negative number no bound; in Java and C#, null
+and `exchangeTimeoutMs`. In C and Go, 0 is the
+default and a negative value is no bound; in Python, `None`, and in Node.js, a field
+left out, is the default and a negative number no bound; in Java and C#, null
 (in C++, an empty `std::optional`) is the default and a negative duration no bound.
 
 A request that times out, `exchange_timeout` included, is a connection

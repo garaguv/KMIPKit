@@ -85,8 +85,6 @@ of the package (docs/releases.md).
 - `Batch(keep_payloads=True)`: `BatchResults.payload` gives the payload of every answer of
   the batch, those that were read too. Off by default
   ([batches](../../docs/python/batches.md)).
-- `Batch(once=True)`: a batch that is sent once. The second time `send_batch` raises
-  `InvalidArgument`, and nothing is sent.
 - The `asyncio.CancelledError` of a call of an `AsyncPool` has the `KmipError` of the library as its
   `__cause__`, whose `nothing_was_sent` says whether the request had been sent. A cancelled call ends
   once the library has let its request go, which is at once, and never later than a second.

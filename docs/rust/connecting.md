@@ -211,7 +211,7 @@ let tls = TlsConfig::new().ca_file("ca.pem").crl_file("ca.crl");
 ```
 
 The file needs the list of **every** authority of the chain, the root's included. A certificate that was
-revoked does not connect (`TlsHandshake`), and neither does one whose authority has no list
+revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list
 there, or one out of date or signed by somebody else. All the files of TLS are then read for each
 connection that is opened, so a new list needs no restart; a connection already open is not
 checked again. The library never downloads a list, and with `insecure_skip_verification`

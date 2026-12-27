@@ -527,11 +527,7 @@ What to know of them
   `<redacted>`. `Wipe` overwrites the bytes and lets the texts go, which Go
   cannot overwrite.
 - An optional field is a pointer, with a method that gives its value or zero
-  (`GetCount`...), except those of the structures the package had before 1.4.0
-  whose zero is absent (`KeyBlock.CryptographicLength`,
-  `CryptographicDomainParameters.QLength`): a 0 is left out, and one that was
-  read cannot be told from none. A structure that has to have that 0 is made, or
-  read, as an item.
+  (`GetCount`...). A 0 behind the pointer is sent, and nil is not.
 
 ## Sending any request: Send
 
