@@ -58,12 +58,14 @@ use openssl::ssl::{
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
-use super::https::{Body, DEFAULT_PATH, Head, Rest, is_too_large, read_line};
+use super::https::{Asked, Body, DEFAULT_PATH, Rest, is_too_large};
+use super::lines::without_query;
 use super::tls::{
     HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, closed_without_notice, deadline,
     handshake_failure, handshake_timed_out, minimum_version_and_ciphers, trust_store,
 };
 use super::{Encoding, Error, Responder};
+use crate::Secret;
 use crate::codec::Naming;
 use crate::ttlv::Limits;
 
@@ -858,6 +860,7 @@ impl Incoming {
             names: self.names,
             hand_over_unreadable: self.hand_over_unreadable,
             pending: None,
+            unanswered: None,
             open: true,
             closed: Arc::default(),
         })
@@ -887,9 +890,115 @@ pub struct Connection {
     /// The HTTP request being answered: its encoding and whether the server
     /// keeps the connection open after the response.
     pending: Option<(Encoding, bool)>,
+    /// The request [`Connection::receive_http`] gave, until it is answered.
+    unanswered: Option<Unanswered>,
     open: bool,
     /// Whether a [`Closer`] closed it.
     closed: Arc<AtomicBool>,
+}
+
+/// What the answer to a request of HTTP depends on.
+struct Unanswered {
+    /// Its method was `HEAD`: the answer has no body.
+    head: bool,
+    /// Whether the other end keeps the connection open after it.
+    keep_alive: bool,
+}
+
+/// A request of HTTP, whatever it asks for ([`Connection::receive_http`]).
+///
+/// Its `{:?}` shows neither the headers, the query nor the body, which may
+/// hold a credential.
+pub struct HttpRequest {
+    /// The method, as it was written: `GET`.
+    pub method: String,
+    /// What it asks for, as it was written, with nothing decoded: the path
+    /// and, after a `?`, the query. It may have any character but a space
+    /// and a line break.
+    pub target: String,
+    /// The headers in their order, one that is written twice, twice. The
+    /// names are in lower case.
+    pub headers: Vec<(String, String)>,
+    /// The body, empty if it has none. It is erased when dropped.
+    pub body: Secret<Vec<u8>>,
+}
+
+impl fmt::Debug for HttpRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("HttpRequest")
+            .field("method", &self.method)
+            .field("target", &without_query(&self.target))
+            .field("headers", &self.headers.len())
+            .field("body", &self.body.len())
+            .finish()
+    }
+}
+
+/// What came and cannot be read as a request of HTTP
+/// ([`Connection::receive_http`]).
+#[derive(Debug)]
+pub struct HttpUnreadable {
+    /// The status to answer it with: 413 if its body is larger than the
+    /// [limit](ListenerConfig::limits), and 400 for anything else.
+    pub status: u16,
+    /// Why, for a log: it may quote what came.
+    pub error: Error,
+}
+
+/// The first lines of an answer: its status, the headers of the program and
+/// the ones that say how it ends. An error if a header could be read as
+/// something else than one header, or is one of the library's.
+fn http_head(
+    status: u16,
+    headers: &[(&str, &str)],
+    length: usize,
+    keep_alive: bool,
+) -> Result<String, Error> {
+    let wrong = |why: String| Err(Error::Configuration(why));
+    // The library sends the interim ones (1xx) itself.
+    if !(200..=599).contains(&status) {
+        return wrong(format!("{status} is not the status of an answer"));
+    }
+    // Neither has a body, whatever it says (RFC 9110, 8.6 and 15.4.5).
+    let has_body = !matches!(status, 204 | 304);
+    if !has_body && length > 0 {
+        return wrong(format!("an answer with the status {status} has no body"));
+    }
+    let mut head = format!("HTTP/1.1 {status} \r\n");
+    let mut line = |name: &str, value: &str| {
+        for part in [name, ": ", value, "\r\n"] {
+            head.push_str(part);
+        }
+    };
+    for (name, value) in headers {
+        // The characters of a token (RFC 9110, 5.6.2).
+        let is_token =
+            |byte: u8| byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte);
+        if name.is_empty() || !name.bytes().all(is_token) {
+            return wrong(format!("{name:?} is not the name of an HTTP header"));
+        }
+        let ours = ["content-length", "transfer-encoding", "connection"];
+        if ours.iter().any(|ours| name.eq_ignore_ascii_case(ours)) {
+            return wrong(format!("the library writes the header {name} itself"));
+        }
+        // Its value is not quoted: it may be a credential.
+        let is_of_a_value = |byte: u8| byte == b'\t' || (b' '..=b'~').contains(&byte);
+        if !value.bytes().all(is_of_a_value) {
+            return wrong(format!(
+                "the value of the header {name} has a character that is not printable ASCII"
+            ));
+        }
+        line(name, value);
+    }
+    if has_body {
+        line("Content-Length", &length.to_string());
+    }
+    line(
+        "Connection",
+        if keep_alive { "keep-alive" } else { "close" },
+    );
+    head.push_str("\r\n");
+    Ok(head)
 }
 
 /// Ends a [`Connection`] from another thread ([`Connection::closer`]): what
@@ -1037,10 +1146,19 @@ impl Connection {
 
     /// Reads HTTP requests until one carries a KMIP message, refusing the
     /// others with an HTTP status.
-    fn receive_http(&mut self, path: &str) -> Result<Option<Vec<u8>>, Error> {
+    fn receive_kmip_http(&mut self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         while self.open {
             self.expect_message()?;
-            let (accepted, rest) = match self.read_http(path) {
+            let accept = |asked: &mut Asked| {
+                let encoding = encoding_of(&asked.head.content_type);
+                match (asked.method.as_str(), asked.target == path, encoding) {
+                    ("POST", true, Some(encoding)) => Ok(encoding),
+                    (_, false, _) => Err("404 Not Found"),
+                    ("POST", true, None) => Err("415 Unsupported Media Type"),
+                    _ => Err("405 Method Not Allowed"),
+                }
+            };
+            let (accepted, rest) = match self.read_http(false, accept) {
                 Ok(Some(request)) => request,
                 Ok(None) => break,
                 Err(error) => {
@@ -1075,14 +1193,18 @@ impl Connection {
         Ok(None)
     }
 
-    /// Reads one HTTP request to `path`: the encoding its head says, or the
-    /// status that refuses it, and what follows its first line. `None` when
-    /// the other end closed the connection before it.
-    #[expect(clippy::type_complexity, reason = "one caller, which takes it apart")]
-    fn read_http(
+    /// Reads one HTTP request, with its headers if `keep`: what `accept`
+    /// makes of its head, or the status that refuses it, and what follows its
+    /// first line. `None` when the other end closed the connection before it.
+    #[expect(
+        clippy::type_complexity,
+        reason = "its two callers take it apart at once"
+    )]
+    fn read_http<T>(
         &mut self,
-        path: &str,
-    ) -> Result<Option<(Result<Encoding, &'static str>, Rest)>, Error> {
+        keep: bool,
+        accept: impl FnOnce(&mut Asked) -> Result<T, &'static str>,
+    ) -> Result<Option<(Result<T, &'static str>, Rest)>, Error> {
         let mut reader = self.ahead.over(&mut self.stream);
         match reader.fill_buf() {
             Ok([]) => return Ok(None),
@@ -1091,21 +1213,9 @@ impl Connection {
             Err(error) if closed_without_notice(&error) => return Ok(None),
             Err(error) => return Err(error.into()),
         }
-        let request_line = read_line(&mut reader)?;
-        let parts: Vec<&str> = request_line.split(' ').collect();
-        let &[method, target, version @ ("HTTP/1.0" | "HTTP/1.1")] = parts.as_slice() else {
-            return Err(Error::Http(format!(
-                "not an HTTP request: {request_line:?}"
-            )));
-        };
-        let mut head = Head::read(&mut reader, version)?;
-        let ends = head.body(false, &self.limits)?;
-        let accepted = match (method, target == path, encoding_of(&head.content_type)) {
-            ("POST", true, Some(encoding)) => Ok(encoding),
-            (_, false, _) => Err("404 Not Found"),
-            ("POST", true, None) => Err("415 Unsupported Media Type"),
-            _ => Err("405 Method Not Allowed"),
-        };
+        let mut asked = Asked::read(&mut reader, keep, &self.limits)?;
+        let accepted = accept(&mut asked);
+        let Asked { head, ends, .. } = asked;
         // The other end sends the body once it is told to go on. If it is
         // refused instead, whether the body comes is not known: the answer is
         // the last of the connection.
@@ -1171,11 +1281,132 @@ impl Connection {
              Connection: {connection}\r\n\r\n",
             body.len()
         );
+        self.send_http(&head, body, keep_alive)
+    }
+
+    fn send_http(&mut self, head: &str, body: &[u8], keep_alive: bool) -> Result<(), Error> {
         self.stream.write_all(head.as_bytes())?;
         self.stream.write_all(body)?;
         self.stream.flush()?;
         self.open = keep_alive;
         Ok(())
+    }
+
+    /// Waits for the next request of HTTP, whatever it asks for: for a
+    /// program that answers something else than KMIP over the same TLS, such
+    /// as a page. `None` is that the other end closed the connection, or that
+    /// the answer before was the last.
+    ///
+    /// It is read as [`receive`](Responder::receive) reads one over HTTPS,
+    /// with the same [`limits`](ListenerConfig::limits) and the same refusals,
+    /// and `Expect: 100-continue` is answered. But every answer is of the
+    /// program: what cannot be read is given too, with the status that says
+    /// so, and the answer to it is the last of the connection, because where
+    /// the next request starts is not known.
+    ///
+    /// Two times apply, as there: the
+    /// [`timeout`](ListenerConfig::timeout) is how long the connection may
+    /// say nothing, before a request and within it, and the
+    /// [`message_timeout`](ListenerConfig::message_timeout) how long one
+    /// request may take from its first byte to its last, and its answer.
+    ///
+    /// ```no_run
+    /// # use kmipkit::transport::Error;
+    /// # use kmipkit::transport::listener::Listener;
+    /// # fn example(listener: &Listener) -> Result<(), Error> {
+    /// let mut connection = listener.accept()?;
+    /// while let Some(request) = connection.receive_http()? {
+    ///     let (status, body) = match &request {
+    ///         Ok(request) if request.target == "/" => (200, "hello"),
+    ///         Ok(_) => (404, ""),
+    ///         Err(unreadable) => (unreadable.status, ""),
+    ///     };
+    ///     let headers = [("Content-Type", "text/plain")];
+    ///     connection.reply_http(status, &headers, body.as_bytes(), true)?;
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn receive_http(&mut self) -> Result<Option<Result<HttpRequest, HttpUnreadable>>, Error> {
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(closed_here());
+        }
+        if self.unanswered.is_some() {
+            return Err(Error::Http("the request before has no answer yet".into()));
+        }
+        if !self.open {
+            return Ok(None);
+        }
+        self.expect_message()?;
+        let received = self.read_http(true, |asked| {
+            Ok((
+                std::mem::take(&mut asked.method),
+                std::mem::take(&mut asked.target),
+                asked.head.kept.take().unwrap_or_default(),
+            ))
+        });
+        let (asked, mut rest) = match self.ended(received) {
+            Ok(Some((Ok(asked), rest))) => (asked, rest),
+            // The end this program made, not one of the other side.
+            Ok(_) if self.closed.load(Ordering::SeqCst) => return Err(closed_here()),
+            Ok(_) => return Ok(None),
+            Err(error @ Error::Http(_)) => {
+                self.unanswered = Some(Unanswered {
+                    head: false,
+                    keep_alive: false,
+                });
+                let status = match is_too_large(&error, &self.limits) {
+                    true => 413,
+                    false => 400,
+                };
+                return Ok(Some(Err(HttpUnreadable { status, error })));
+            }
+            Err(error) => return Err(error),
+        };
+        let (method, target, headers) = asked;
+        self.unanswered = Some(Unanswered {
+            head: method == "HEAD",
+            keep_alive: rest.keep_alive,
+        });
+        Ok(Some(Ok(HttpRequest {
+            method,
+            target,
+            headers,
+            body: Secret::new(std::mem::take(&mut *rest.body)),
+        })))
+    }
+
+    /// Answers the request [`receive_http`](Connection::receive_http) gave,
+    /// with this status, these headers and this body. The connection stays
+    /// open for another if `keep_open` and the other end wants it too.
+    ///
+    /// The library writes `Content-Length` and `Connection`, and refuses them,
+    /// and `Transfer-Encoding`, among `headers`. To a `HEAD` it says the length
+    /// of `body` and does not send it. A header with a character that could end
+    /// it, a status that is not of an answer (200 to 599) and a body with 204
+    /// or 304, which have none, are an [`Error::Configuration`]: nothing was
+    /// sent, and the request can still be answered.
+    pub fn reply_http(
+        &mut self,
+        status: u16,
+        headers: &[(&str, &str)],
+        body: &[u8],
+        keep_open: bool,
+    ) -> Result<(), Error> {
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(closed_here());
+        }
+        let Some(asked) = &self.unanswered else {
+            return Err(Error::Http("there is no request to answer".into()));
+        };
+        let keep_alive = keep_open && asked.keep_alive;
+        let head = http_head(status, headers, body.len(), keep_alive)?;
+        let body = if asked.head { &[] } else { body };
+        self.unanswered = None;
+        let limit = deadline(self.message_timeout);
+        self.stream.get_mut().set_deadline(limit)?;
+        let replied = self.send_http(&head, body, keep_alive);
+        self.ended(replied)
     }
 }
 
@@ -1196,7 +1427,7 @@ impl Responder for Connection {
         }
         let received = match self.framing.clone() {
             Framing::Tls(encoding) => self.receive_tls(encoding),
-            Framing::Https(path) => self.receive_http(&path),
+            Framing::Https(path) => self.receive_kmip_http(&path),
         };
         match self.ended(received)? {
             // The end this program made, not one of the other side.

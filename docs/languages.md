@@ -199,6 +199,7 @@ language have a type as objects.
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program [(41)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The socket of a connection before its TLS handshake [(42)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Answering requests of HTTP that are not of KMIP on a listener [(43)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether the options of a listener ask whoever connects for a certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -300,6 +301,7 @@ A note keeps its number when another goes, so some are missing.
 - **(40)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In Java and C# it is one millisecond. No `delay`, the default, is no wait in every language.
 - **(41)** `Connection::encoding` and `ListenerConfig::hand_over_unreadable`. In the others the answer goes in the encoding of its request all the same, and one that cannot be read is answered `400 Bad Request`.
 - **(42)** `Incoming::stream`, for the header of a balancer (the PROXY protocol). The other languages give no socket of the library.
+- **(43)** `Connection::receive_http` and `Connection::reply_http`, for a server written with the library that has a page or an API of its own. A listener of the other languages answers KMIP alone.
 
 ## How it is known
 

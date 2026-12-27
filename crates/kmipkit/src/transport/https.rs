@@ -397,6 +397,9 @@ pub(super) struct Head {
     pub(super) waits: bool,
     /// How many header and trailer lines were read.
     headers: usize,
+    /// The headers in their order, the names in lower case, if somebody asked
+    /// for them.
+    pub(super) kept: Option<Vec<(String, String)>>,
 }
 
 /// How the body of an HTTP message ends.
@@ -424,25 +427,34 @@ impl Head {
             close: false,
             waits: false,
             headers: 0,
+            kept: None,
         }
     }
 
     /// Reads the head of a message whose first line said `version`.
     pub(super) fn read(reader: &mut impl BufRead, version: &str) -> Result<Head, Error> {
-        let mut head = Head::new(version);
+        Head::new(version).filled(reader)
+    }
+
+    /// Reads the headers, up to the empty line.
+    fn filled(mut self, reader: &mut impl BufRead) -> Result<Head, Error> {
         loop {
             let line = read_line(reader)?;
             if line.is_empty() {
-                return Ok(head);
+                return Ok(self);
             }
-            head.header(&line)?;
+            self.header(&line)?;
         }
     }
 
     /// Takes one header line.
     pub(super) fn header(&mut self, line: &str) -> Result<(), Error> {
         let (name, value) = self.counted(line)?;
-        match name.to_ascii_lowercase().as_str() {
+        let name = name.to_ascii_lowercase();
+        if let Some(kept) = &mut self.kept {
+            kept.push((name.clone(), value.to_string()));
+        }
+        match name.as_str() {
             "content-type" => self.content_type = value.to_string(),
             "content-length" => {
                 let parsed = number(value, 10)
@@ -598,6 +610,41 @@ pub(super) fn too_large(limits: &Limits) -> Error {
 /// Whether `error` is [`too_large`].
 pub(super) fn is_too_large(error: &Error, limits: &Limits) -> bool {
     matches!((error, too_large(limits)), (Error::Http(why), Error::Http(large)) if *why == large)
+}
+
+/// A request up to its body: its first line, its headers and how the body
+/// ends.
+pub(super) struct Asked {
+    pub(super) method: String,
+    /// As it was written.
+    pub(super) target: String,
+    pub(super) head: Head,
+    pub(super) ends: Body,
+}
+
+impl Asked {
+    /// Reads it, keeping its headers if `keep`.
+    pub(super) fn read(
+        reader: &mut impl BufRead,
+        keep: bool,
+        limits: &Limits,
+    ) -> Result<Asked, Error> {
+        let line = read_line(reader)?;
+        let parts: Vec<&str> = line.split(' ').collect();
+        let &[method, target, version @ ("HTTP/1.0" | "HTTP/1.1")] = parts.as_slice() else {
+            return Err(Error::Http(format!("not an HTTP request: {line:?}")));
+        };
+        let mut head = Head::new(version);
+        head.kept = keep.then(Vec::new);
+        let mut head = head.filled(reader)?;
+        let ends = head.body(false, limits)?;
+        Ok(Asked {
+            method: method.to_string(),
+            target: target.to_string(),
+            head,
+            ends,
+        })
+    }
 }
 
 /// What follows the first line of an HTTP message, request or response.

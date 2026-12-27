@@ -213,6 +213,37 @@ thread with `incoming.handshake()`. Behind a balancer that sends the PROXY
 protocol, read its header from `incoming.stream()` before the handshake, and
 not one byte more: the library does not read it.
 
+### Requests that are not of KMIP
+
+A program that serves a page, or an API of its own, over the same TLS and
+to the same certificates takes each request of HTTP as it came with
+`connection.receive_http()`, and writes its answer with
+`connection.reply_http()`:
+
+```rust
+let mut connection = listener.accept()?;
+while let Some(request) = connection.receive_http()? {
+    let (status, body) = match &request {
+        Ok(request) if request.target == "/" => (200, "hello"),
+        Ok(_) => (404, ""),
+        Err(unreadable) => (unreadable.status, ""),
+    };
+    let headers = [("Content-Type", "text/plain")];
+    connection.reply_http(status, &headers, body.as_bytes(), true)?;
+}
+```
+
+- The method, the path and the headers are given as they came, with nothing
+  decoded and nothing checked: whether a request is allowed is for the program.
+- What cannot be read comes too, as an `Err` with the status to answer it with
+  (400, or 413 if its body is over the limit). That answer is the last of the
+  connection.
+- The library writes `Content-Length` and `Connection`. It refuses a header
+  with a line break or another character that a header cannot have, and then
+  the request can still be answered.
+- `timeout` is how long the connection may be silent, and `message_timeout` how
+  long one request may take from its first byte.
+
 ### Stopping
 
 `listener.close()` stops a listener from any thread: an `accept` that waits

@@ -6769,6 +6769,27 @@ mod docs_rust_server_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        let mut connection = listener.accept()?;
+        while let Some(request) = connection.receive_http()? {
+            let (status, body) = match &request {
+                Ok(request) if request.target == "/" => (200, "hello"),
+                Ok(_) => (404, ""),
+                Err(unreadable) => (unreadable.status, ""),
+            };
+            let headers = [("Content-Type", "text/plain")];
+            connection.reply_http(status, &headers, body.as_bytes(), true)?;
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 6.
+#[rustfmt::skip]
+mod docs_rust_server_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let error: kmipkit::Error = todo!();
@@ -6806,9 +6827,9 @@ mod docs_rust_server_requests_5 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 6.
+/// `docs/rust/server-requests.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_server_requests_6 {
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6834,9 +6855,9 @@ mod docs_rust_server_requests_6 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 7.
+/// `docs/rust/server-requests.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_server_requests_7 {
+mod docs_rust_server_requests_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

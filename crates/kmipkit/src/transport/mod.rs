@@ -564,12 +564,16 @@ pub mod fuzzing {
         }
     }
 
-    /// An HTTP request, as the listener reads it.
+    /// An HTTP request, as the listener reads it, for itself and for a
+    /// program.
     pub fn http_request(bytes: &[u8]) {
-        let mut reader = BufReader::new(bytes);
-        if let Ok(line) = https::read_line(&mut reader) {
-            let version = line.rsplit(' ').next().unwrap_or_default();
-            let _ = https::Rest::read(&mut reader, version, false, &Limits::default());
+        let limits = Limits::default();
+        for keep in [false, true] {
+            let mut reader = BufReader::new(bytes);
+            if let Ok(asked) = https::Asked::read(&mut reader, keep, &limits) {
+                assert_eq!(asked.head.kept.is_some(), keep);
+                let _ = https::Rest::read_body(&mut reader, asked.head, &asked.ends, &limits);
+            }
         }
     }
 
