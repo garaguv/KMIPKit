@@ -472,7 +472,7 @@ variables it knows, `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, turn its logs on
 
 | Job | Systems | Go | What |
 |---|---|---|---|
-| generated code, gofmt, vet | Linux | newest | `cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe. |
+| generated code, gofmt, vet | Linux | newest | `cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe; crypto-agility built so too. |
 | test | Linux, macOS, Windows | 1.24 and newest | `go test ./...` against the test server; on Linux also `go test -race ./...` and the examples built; on Windows with `kmipkit_manual` and MinGW-w64. |
 | battery | Linux, macOS | newest | [`verifications/go`](../../verifications/go/README.md) built and started. |
 

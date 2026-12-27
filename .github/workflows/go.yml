@@ -69,6 +69,7 @@ jobs:
           cargo build -p kmipkit-ffi --locked --no-default-features
           export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
           (cd bindings/go && go vet -tags kmipkit_no_async,kmipkit_no_probe ./... && go build -tags kmipkit_no_async,kmipkit_no_probe ./...)
+          (cd bindings/go-agility && go build -tags kmipkit_no_async,kmipkit_no_probe .)
 
   test:
     name: test / ${{ matrix.os }} / Go ${{ matrix.go }}
