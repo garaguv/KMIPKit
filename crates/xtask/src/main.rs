@@ -25,6 +25,10 @@
 //!   their examples, their indexes and their part of the sidebar.
 //! - `doc-examples [--check]`: copies the Rust examples of the documentation
 //!   into a test file, so that they compile (see `docs/testing.md`).
+//! - `generate [--check]`: the eight commands below that generate code, in
+//!   order: `codegen`, `ffi`, `java`, `csharp`, `cpp`, `python`, `go` and
+//!   `node`. After any change of `spec/`, `vendors/`, `profiles/` or the
+//!   operations, it is the only one that has to be run.
 //! - `codegen [--check]`: generates Rust from `spec/`, `vendors/` and
 //!   `profiles/`, and the JSON Schema of the profile files (see
 //!   `docs/codegen.md`, `docs/vendors.md` and `docs/profiles.md`).
@@ -119,7 +123,8 @@ mod verify;
 pub(crate) const VERSIONS: [&str; 3] = ["2.0", "2.1", "3.0"];
 
 /// The commands that write files and take only `--check`.
-const WRITERS: [&str; 10] = [
+const WRITERS: [&str; 11] = [
+    "generate",
     "codegen",
     "go",
     "java",
@@ -131,6 +136,40 @@ const WRITERS: [&str; 10] = [
     "operation-pages",
     "measured",
 ];
+
+type Generator = fn(&Path, bool) -> Result<(), String>;
+
+/// What generates code, in order: each reads what those before it wrote.
+const GENERATORS: [(&str, Generator); 8] = [
+    ("codegen", codegen::run),
+    ("ffi", ffi::run),
+    ("java", java::run),
+    ("csharp", csharp::run),
+    ("cpp", cpp::run),
+    ("python", python::run),
+    ("go", go::run),
+    ("node", node::run),
+];
+
+/// Runs every generator. A check says all that is out of date; a writer stops
+/// at the first that fails.
+fn generate(root: &Path, checking: bool) -> Result<(), String> {
+    let mut failed = Vec::new();
+    for (name, run) in GENERATORS {
+        match run(root, checking) {
+            Err(error) if !checking => return Err(format!("{name}: {error}")),
+            Err(error) => failed.push(format!("{name}: {error}")),
+            Ok(()) => {}
+        }
+    }
+    if failed.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "{}\nrun `cargo xtask generate` and commit what it changes",
+        failed.join("\n")
+    ))
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -155,6 +194,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        Some("generate") => report(generate(&repo_root(), checking)),
         Some("codegen") => report(codegen::run(&repo_root(), checking)),
         Some("ffi") => match &args[1..] {
             [] => report(ffi::run(&repo_root(), false)),
@@ -208,6 +248,7 @@ fn print_help() {
          the same catalogue in every verification battery, the common tests in every language, the supply chain page against Cargo.lock, the tests and cases the client profiles name,\n                           \
          texts in ASCII)\n  \
          extract-spec <docs-dir>  copy the spec tables from the OASIS .docx files into spec/\n  \
+         generate [--check]       generate all the code there is, in order: the eight commands below, from codegen to node (--check: fail if any is out of date)\n  \
          codegen [--check]        generate Rust from spec/, vendors/ and profiles/, and the schema of profile files (--check: fail if out of date)\n  \
          ffi [--check]            generate the C ABI of the operations and the C constants (--check: fail if out of date)\n  \
          ffi --since <abi.txt>    fail if the C ABI breaks that of an earlier library without a new KMIP_ABI_VERSION\n  \
@@ -347,7 +388,10 @@ fn check() -> ExitCode {
         client_profiles::problems(&root),
     );
     rule("texts that are not ASCII", ascii::problems(&root));
-    rule("the names of the products in every language", vendor_names::problems(&root));
+    rule(
+        "the names of the products in every language",
+        vendor_names::problems(&root),
+    );
     rule(
         "`unsafe` outside its file of the library",
         unsafe_code::problems(&root),

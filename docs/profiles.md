@@ -492,7 +492,7 @@ it at run time and, once contributed, the library, which builds it in.
    file in a build or a test.
 4. **Contribute it** ([CONTRIBUTING](../CONTRIBUTING.md#contributing-a-server-profile)):
    the file in `profiles/<name>/`, named after the product (`Acme KMS` is
-   `acme-kms/`), and `cargo xtask codegen` writes
+   `acme-kms/`), and `cargo xtask generate` writes
    `crates/kmipkit/src/profiles/generated.rs` (a function `profiles::acme_kms`
    and its table) and the JSON Schema, with the same checks as the loader.
    The pull request has the report of the probe; tests of the settings

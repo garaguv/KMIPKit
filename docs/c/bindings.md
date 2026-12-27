@@ -290,9 +290,9 @@ its generator writes, so the hints stay right when the ABI changes:
 | The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints. | Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](../shortcuts.md)). |
 
 `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the
-generated part; each has `--check`, which CI runs, so an operation added
-to the library reaches a binding by running one command, and cannot be
-forgotten. A new binding is best made the same way: a generator in
+generated part, and `cargo xtask generate` runs them all; each has `--check`,
+which CI runs, so an operation added to the library reaches every binding by
+running one command, and cannot be forgotten. A new binding is best made the same way: a generator in
 `crates/xtask` that reads the headers, and a small runtime.
 
 The shortcuts ([decision 0028](../decisions/0028-shortcuts-in-every-binding.md))
