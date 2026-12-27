@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
-msgstr ""
+msgstr "`ttlv`, `json` o `xml`."
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"

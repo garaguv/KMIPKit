@@ -2975,7 +2975,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`."
-msgstr ""
+msgstr "`Encoding.TTLV`, `Encoding.JSON` o `Encoding.XML`."
 
 #: docs/python/settings.md
 msgid "empty: the one the server prefers"
@@ -3383,7 +3383,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "Ciò che un produttore permette a un client di dire di una richiesta oltre al suo payload ([vendors.md](1)). Un batch le rifiuta: `Batch.message_extensions` le dà a una sola richiesta. Dalla 1.5.0."
 
 #: docs/python/settings.md
 msgid "A call that keeps it while the connection does not, and what it prints: [diagnostics](1)."
@@ -3943,7 +3943,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "Le richieste inviate prima che `set_trace` ritornasse possono ancora chiamare la vecchia traccia, finché non si risponde a ognuna. Poi viene rilasciata. Lo stesso vale per il vecchio hook delle richieste: nessuna richiesta si invia senza essere stata valutata a causa della modifica."
 
 #: docs/python/concurrency.md
 msgid "`await AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: its `exchange` is a coroutine."
@@ -4667,7 +4667,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "Un'operazione che KMIP non definisce, il cui numero va da `0x80000000` a `0x8FFFFFFF`, si richiede con il suo numero e i campi del suo *Request Payload*, con `Client.send_operation` (o `AsyncPool.send_operation`). Ciò che torna è il *Response Payload* così come l'ha inviato il server:"
 
 #: docs/python/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.add_operation`, whose answer `BatchResults.get` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
@@ -4675,7 +4675,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Le estensioni della risposta che non sono critiche arrivano in `message_extensions` della risposta, perché il programma le guardi. La libreria non ne conosce nessuna, quindi una risposta con una critica è un errore, come dice KMIP. In un batch, `Batch.message_extensions` le dà a una sola richiesta. `send_raw` e `send_operation` le inviano e restituiscono solo il payload della risposta. Dalla 1.5.0."
 
 #: docs/python/vendors.md
 msgid "These are the library's, the same in every language ([vendors.md](1)): a vendor's field is kept in a response payload and among attributes, not inside another structure of KMIP; a request the server sends to the client ([answering the server](2)) does not keep a vendor's fields."
