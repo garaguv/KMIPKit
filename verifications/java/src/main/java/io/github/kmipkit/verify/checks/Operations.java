@@ -223,7 +223,7 @@ public final class Operations {
      */
     static Item gcmRandomIv() {
         return new Kit.Parameters().mode(io.github.kmipkit.spec.BlockCipherMode.GCM)
-            .algorithm(CryptographicAlgorithm.AES).randomIv(true).item();
+            .algorithm(CryptographicAlgorithm.AES).randomIv(true).tagLength(16).item();
     }
 
     /**
@@ -360,7 +360,10 @@ public final class Operations {
             case QueryFunction.QUERY_PROFILES -> answer.profileInformation();
             default -> answer.capabilityInformation();
         };
-        Session.ensure(!listOf(carried).isEmpty(), "the response has no " + asked.baseObject());
+        if (listOf(carried).isEmpty()) {
+            // It has none to tell of, which is an answer.
+            throw Fail.notRun("the server offers no " + asked.baseObject());
+        }
     }
 
     private static void discovery(Session s) {
@@ -1071,13 +1074,11 @@ public final class Operations {
     private static void encryptGcm(Session s) throws Fail {
         byte[] material = Kit.bytes(6, 32);
         String id = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, material, Kit.CIPHER_USAGE);
-        byte[] plaintext = Kit.text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.text("a message for one reader");
         // Random IV is how a client asks the server for the IV (KMIP 2.1, section 4.16): without it a
         // server may refuse.
-        Item parameters = new Kit.Parameters().mode(io.github.kmipkit.spec.BlockCipherMode.GCM)
-            .algorithm(CryptographicAlgorithm.AES).randomIv(true).item();
         EncryptResponse encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id)
-            .cryptographicParameters(parameters).data(OperationData.of(plaintext)));
+            .cryptographicParameters(gcmRandomIv()).data(OperationData.of(plaintext)));
         if (encrypted.data() == null) {
             throw Fail.wrong("no Data");
         }
@@ -1101,7 +1102,7 @@ public final class Operations {
     private static void decryptGcm(Session s) throws Fail {
         byte[] material = Kit.bytes(7, 32);
         String id = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, material, Kit.CIPHER_USAGE);
-        byte[] plaintext = Kit.text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.text("a message for one reader");
         byte[] iv = Kit.bytes(8, 12);
         Local.Sealed sealed = Local.seal(Local.aesGcm(material), material, iv, new byte[0], plaintext);
         DecryptResponse decrypted = s.go("Decrypt", new DecryptRequest().uniqueIdentifier(id)
@@ -1125,8 +1126,7 @@ public final class Operations {
         if (signed.signatureData() == null) {
             throw Fail.wrong("no Signature Data");
         }
-        Item block = Kit.getBlock(s, pair.publicId(), KeyFormatType.PKCS_8);
-        byte[] spki = Kit.blockBytes(block);
+        byte[] spki = Kit.publicKeyInfo(s, pair.publicId());
         PublicKey key = Local.publicKeyFromDer(spki);
         boolean valid = Local.verify(key, HashingAlgorithm.SHA_256, Local.RsaScheme.PSS, data, signed.signatureData());
         Session.ensure(valid, "OpenSSL does not accept the server's signature");

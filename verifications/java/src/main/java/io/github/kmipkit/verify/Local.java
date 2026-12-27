@@ -989,7 +989,16 @@ public final class Local {
 
     /** How an RSA signature is padded. */
     public enum RsaScheme {
-        PKCS1, PSS
+        PKCS1,
+        /** The hash of the mask is that of the message. */
+        PSS,
+        /** The hash of the mask is this one. */
+        PSS_MASK_SHA1, PSS_MASK_SHA256;
+
+        /** The digest of the mask, of a message hashed with {@code digest}. */
+        String mask(String digest) {
+            return this == PSS_MASK_SHA1 ? "SHA-1" : this == PSS_MASK_SHA256 ? "SHA-256" : digest;
+        }
     }
 
     /** The prefix of a JCA signature algorithm for a digest: "SHA256", "SHA512/224", "SHA3-256". */
@@ -1019,10 +1028,11 @@ public final class Local {
         if (digest == null) {
             throw failed("a " + algorithm + " signature needs a digest the JDK has");
         }
-        if (algorithm.equals("RSA") && scheme == RsaScheme.PSS) {
+        if (algorithm.equals("RSA") && scheme != null && scheme != RsaScheme.PKCS1) {
             Signature s = Signature.getInstance("RSASSA-PSS");
             int length = MessageDigest.getInstance(digest).getDigestLength();
-            s.setParameter(new PSSParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest), length, 1));
+            s.setParameter(new PSSParameterSpec(digest, "MGF1", new MGF1ParameterSpec(scheme.mask(digest)), length,
+                1));
             return s;
         }
         if (algorithm.equals("RSA") || algorithm.equals("DSA")) {
@@ -1042,8 +1052,8 @@ public final class Local {
             if (key instanceof Ec.Public ec) {
                 return Ec.verify(ec, digestOf(hashingAlgorithm, data), signature);
             }
-            if (key instanceof RSAPublicKey rsaKey && scheme == RsaScheme.PSS) {
-                return pssVerify(rsaKey, hashingAlgorithm, data, signature);
+            if (key instanceof RSAPublicKey rsaKey && scheme != null && scheme != RsaScheme.PKCS1) {
+                return pssVerify(rsaKey, hashingAlgorithm, scheme, data, signature);
             }
             Signature s = signature(key, hashingAlgorithm, scheme);
             s.initVerify(key);
@@ -1062,8 +1072,8 @@ public final class Local {
      * as OpenSSL does when told "any length" (RFC 8017, EMSA-PSS-VERIFY). By
      * hand: the JDK checks one salt length given in advance.
      */
-    private static boolean pssVerify(RSAPublicKey key, int hashingAlgorithm, byte[] data, byte[] signature)
-            throws GeneralSecurityException, Fail {
+    private static boolean pssVerify(RSAPublicKey key, int hashingAlgorithm, RsaScheme scheme, byte[] data,
+            byte[] signature) throws GeneralSecurityException, Fail {
         String digest = digest(hashingAlgorithm);
         if (digest == null) {
             throw failed("an RSA-PSS signature needs a digest the JDK has");
@@ -1089,7 +1099,7 @@ public final class Local {
         if ((maskedDb[0] & (0xFF << (8 - topBits)) & 0xFF) != 0) {
             return false;
         }
-        byte[] mask = mgf1(md, h, maskedDb.length);
+        byte[] mask = mgf1(MessageDigest.getInstance(scheme.mask(digest)), h, maskedDb.length);
         byte[] db = maskedDb.clone();
         xor(db, mask);
         db[0] &= (byte) (0xFF >>> topBits);
@@ -1148,7 +1158,8 @@ public final class Local {
         }
     }
 
-    private static Cipher rsaCipher(int mode, Key key, int hashingAlgorithm) throws GeneralSecurityException, Fail {
+    private static Cipher rsaCipher(int mode, Key key, int hashingAlgorithm, int mask)
+            throws GeneralSecurityException, Fail {
         String digest = hashingAlgorithm == 0 ? null : digest(hashingAlgorithm);
         if (hashingAlgorithm != 0 && digest == null) {
             throw failed("OAEP with a digest the JDK does not have");
@@ -1159,14 +1170,20 @@ public final class Local {
             return c;
         }
         Cipher c = Cipher.getInstance("RSA/ECB/OAEPPadding");
-        c.init(mode, key, new OAEPParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest), PSource.PSpecified.DEFAULT));
+        c.init(mode, key, new OAEPParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest(mask)),
+            PSource.PSpecified.DEFAULT));
         return c;
     }
 
     /** RSA encryption with OAEP ({@code hashingAlgorithm} given, for the digest and MGF1) or PKCS#1 v1.5 (0). */
     public static byte[] rsaEncrypt(PublicKey key, int hashingAlgorithm, byte[] data) throws Fail {
+        return rsaEncrypt(key, hashingAlgorithm, hashingAlgorithm, data);
+    }
+
+    /** The same with another hash in the mask. */
+    public static byte[] rsaEncrypt(PublicKey key, int hashingAlgorithm, int mask, byte[] data) throws Fail {
         try {
-            return rsaCipher(Cipher.ENCRYPT_MODE, key, hashingAlgorithm).doFinal(data);
+            return rsaCipher(Cipher.ENCRYPT_MODE, key, hashingAlgorithm, mask).doFinal(data);
         } catch (GeneralSecurityException e) {
             throw failed(e);
         }
@@ -1174,8 +1191,13 @@ public final class Local {
 
     /** RSA decryption with OAEP ({@code hashingAlgorithm} given) or PKCS#1 v1.5 (0). */
     public static byte[] rsaDecrypt(PrivateKey key, int hashingAlgorithm, byte[] data) throws Fail {
+        return rsaDecrypt(key, hashingAlgorithm, hashingAlgorithm, data);
+    }
+
+    /** The same with another hash in the mask. */
+    public static byte[] rsaDecrypt(PrivateKey key, int hashingAlgorithm, int mask, byte[] data) throws Fail {
         try {
-            return rsaCipher(Cipher.DECRYPT_MODE, key, hashingAlgorithm).doFinal(data);
+            return rsaCipher(Cipher.DECRYPT_MODE, key, hashingAlgorithm, mask).doFinal(data);
         } catch (GeneralSecurityException e) {
             throw failed(e);
         }

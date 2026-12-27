@@ -45,6 +45,7 @@ import io.github.kmipkit.verify.Ec;
 import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
+import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Session;
 import java.math.BigInteger;
 import java.security.KeyPair;
@@ -202,6 +203,24 @@ public final class Algorithms {
         DH,
         /** An algorithm the JDK may not have: {@code expected} is the bytes of the key, after {@link #spkiStart}. */
         SPKI
+    }
+
+    /** The SubjectPublicKeyInfo of a post-quantum public key that came as its bytes, told by how many there are. */
+    public static byte[] publicKeyInfo(byte[] raw) throws Fail {
+        int algorithm = switch (raw.length) {
+            case 800 -> CryptographicAlgorithm.ML_KEM_512;
+            case 1184 -> CryptographicAlgorithm.ML_KEM_768;
+            case 1568 -> CryptographicAlgorithm.ML_KEM_1024;
+            case 1312 -> CryptographicAlgorithm.ML_DSA_44;
+            case 1952 -> CryptographicAlgorithm.ML_DSA_65;
+            case 2592 -> CryptographicAlgorithm.ML_DSA_87;
+            case 32 -> CryptographicAlgorithm.SLH_DSA_SHA2_128S;
+            default -> throw Fail.wrong("the public key came as " + raw.length + " bytes, of no known algorithm");
+        };
+        byte[] start = spkiStart(algorithm);
+        byte[] whole = Arrays.copyOf(start, start.length + raw.length);
+        System.arraycopy(raw, 0, whole, start.length, raw.length);
+        return whole;
     }
 
     /**
@@ -428,7 +447,7 @@ public final class Algorithms {
             : Kit.createKeyPair(s, pair.algorithm(), pair.bits(), pair.curve(), privateUsage, publicUsage);
         Operations.expectLink(s, created.privateId(), LinkType.PUBLIC_KEY_LINK, created.publicId());
         Operations.expectLink(s, created.publicId(), LinkType.PRIVATE_KEY_LINK, created.privateId());
-        byte[] der = Kit.blockBytes(Kit.getBlock(s, created.publicId(), KeyFormatType.PKCS_8));
+        byte[] der = Kit.publicKeyInfo(s, created.publicId());
         if (pair.kind() == PairKind.SPKI) {
             byte[] start = spkiStart(pair.algorithm());
             Session.ensure(der.length == start.length + pair.expected()
@@ -485,7 +504,7 @@ public final class Algorithms {
     private record Symmetric(String row, String variant, int keyAlgorithm, int keyBytes, int algorithm, int mode,
             int padding, int ivBytes, int plaintextBytes, Local.Ciphers local, boolean pads, boolean aead) {
         Item parameters() {
-            return new Kit.Parameters().mode(mode).padding(padding).algorithm(algorithm).item();
+            return Kit.mode(algorithm, mode, padding);
         }
     }
 
@@ -658,6 +677,34 @@ public final class Algorithms {
                 .append(" bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext");
             s.check(Area.ENCRYPTION, cipher.row(), cipher.variant(), sent.toString(), x -> symmetricCipher(x, cipher));
         }
+        // What a server does then says something of it, and is no failure.
+        s.check(Area.ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
+            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "
+                + "refused, or the tag is the one OpenSSL computes",
+            Algorithms::gcmWithoutTagLength);
+    }
+
+    private static void gcmWithoutTagLength(Session s) throws Fail {
+        byte[] material = Kit.bytes(50, 32);
+        String id = Kit.registerSymmetric(s, AES, material, Kit.CIPHER_USAGE);
+        byte[] plaintext = Kit.bytes(51, 45);
+        byte[] iv = Kit.bytes(52, 12);
+        EncryptResponse encrypted;
+        try {
+            encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id).data(plaintext).ivCounterNonce(iv)
+                .cryptographicParameters(new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
+        } catch (Fail f) {
+            if (!f.wasRefused()) {
+                throw f;
+            }
+            s.note("refused with " + f.refusalReason() + ": KMIP 2.1 (4.16) says that it SHALL be provided");
+            return;
+        }
+        byte[] expected = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext).tag();
+        byte[] tag = encrypted.authenticatedEncryptionTag() == null ? NO_BYTES : encrypted.authenticatedEncryptionTag();
+        s.note("the server takes it, with a tag of " + tag.length + " bytes");
+        Session.ensure(tag.length >= 4 && tag.length <= expected.length && same(slice(expected, 0, tag.length), tag),
+            "the tag is not the one OpenSSL computes");
     }
 
     /** Encrypts with one key and decrypts with the other, on the server. {@code parameters} may be null. */
@@ -694,14 +741,44 @@ public final class Algorithms {
         Session.ensure(decrypted.data() != null && same(decrypted.data(), plaintext), "Decrypt returned other data");
     }
 
-    /** RSA parameters: OAEP with {@code hash}, and MGF1 with it too if {@code mgf1}. */
-    private static Item oaep(int hash, boolean mgf1) {
-        Kit.Parameters parameters = new Kit.Parameters().padding(PaddingMethod.OAEP).hash(hash)
-            .algorithm(CryptographicAlgorithm.RSA);
-        if (mgf1) {
-            parameters.maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(hash);
-        }
-        return parameters.item();
+    /** RSA parameters: OAEP with {@code hash}. */
+    private static Item oaep(int hash) {
+        return rsaPadded(PaddingMethod.OAEP, hash);
+    }
+
+    /** RSA parameters with a padding and SHA-256, and nothing of the mask. */
+    private static Item maskless(int padding) {
+        return new Kit.Parameters().padding(padding).hash(HashingAlgorithm.SHA_256)
+            .algorithm(CryptographicAlgorithm.RSA).item();
+    }
+
+    /** What a check does with the hash of the mask that the server may have taken. */
+    @FunctionalInterface
+    private interface WithMask {
+        void run(Session s, int mask) throws Fail;
+    }
+
+    /**
+     * A check whose request leaves out the Mask Generator Hashing Algorithm,
+     * with SHA-256 for the message. The standard says two things of it: SHA-1
+     * (KMIP 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is
+     * right, and a note says which it is.
+     */
+    private static Session.Body withEitherMask(WithMask body) {
+        return s -> {
+            int hash = HashingAlgorithm.SHA_1;
+            try {
+                body.run(s, hash);
+            } catch (Fail f) {
+                if (f.outcome().kind() != Outcome.Kind.WRONG) {
+                    throw f;
+                }
+                hash = HashingAlgorithm.SHA_256;
+                body.run(s, hash);
+            }
+            s.note("without a Mask Generator Hashing Algorithm this server takes "
+                + Kit.enumName(Tag.HASHING_ALGORITHM, hash));
+        };
     }
 
     /** RSA parameters with a padding and a hash (0: none). */
@@ -709,42 +786,44 @@ public final class Algorithms {
         return Kit.padded(CryptographicAlgorithm.RSA, padding, hash);
     }
 
+    private static final String WITHOUT_MASK =
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256";
+
     /** A way of encrypting with RSA; {@code hash} is what OAEP uses locally, or 0 for PKCS#1 v1.5. */
     private record RsaEncryption(String row, String variant, Item parameters, int hash) {}
 
     private static final RsaEncryption[] RSA_ENCRYPTION = {
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-1", oaep(HashingAlgorithm.SHA_1, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-1", oaep(HashingAlgorithm.SHA_1),
             HashingAlgorithm.SHA_1),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", oaep(HashingAlgorithm.SHA_256, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", oaep(HashingAlgorithm.SHA_256),
             HashingAlgorithm.SHA_256),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", oaep(HashingAlgorithm.SHA_384, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", oaep(HashingAlgorithm.SHA_384),
             HashingAlgorithm.SHA_384),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", oaep(HashingAlgorithm.SHA_512, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", oaep(HashingAlgorithm.SHA_512),
             HashingAlgorithm.SHA_512),
-        new RsaEncryption("RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-            oaep(HashingAlgorithm.SHA_256, true), HashingAlgorithm.SHA_256),
         new RsaEncryption("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsaPadded(PaddingMethod.PKCS1_V1_5, 0), 0),
     };
 
-    private static void rsaEncryptBothWays(Session s, RsaEncryption scheme) throws Fail {
+    /** RSA between the server and the local side, in the two directions; {@code mask}: the hash of the mask of OAEP. */
+    private static void rsaEncryptBothWays(Session s, Item parameters, int hash, int mask) throws Fail {
         Kit.Pair pair = Objects.registerRsa(s);
         byte[] plaintext = Kit.bytes(54, 32);
         EncryptResponse encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(pair.publicId())
-            .cryptographicParameters(scheme.parameters()).data(plaintext));
+            .cryptographicParameters(parameters).data(plaintext));
         if (encrypted.data() == null) {
             throw Fail.wrong("no Data");
         }
         byte[] opened;
         try {
-            opened = Local.rsaDecrypt(Local.rsa().getPrivate(), scheme.hash(), encrypted.data());
+            opened = Local.rsaDecrypt(Local.rsa().getPrivate(), hash, mask, encrypted.data());
         } catch (Fail f) {
             opened = null;
         }
         Session.ensure(opened != null && same(opened, plaintext),
             "OpenSSL cannot decrypt what the server encrypted with these parameters");
-        byte[] ciphertext = Local.rsaEncrypt(Local.rsa().getPublic(), scheme.hash(), plaintext);
+        byte[] ciphertext = Local.rsaEncrypt(Local.rsa().getPublic(), hash, mask, plaintext);
         DecryptResponse decrypted = s.go("Decrypt", new DecryptRequest().uniqueIdentifier(pair.privateId())
-            .cryptographicParameters(scheme.parameters()).data(ciphertext));
+            .cryptographicParameters(parameters).data(ciphertext));
         Session.ensure(decrypted.data() != null && same(decrypted.data(), plaintext), "Decrypt returned other data");
     }
 
@@ -776,8 +855,11 @@ public final class Algorithms {
             s.check(Area.ENCRYPTION, scheme.row(), scheme.variant(),
                 "Register an RSA-2048 pair made here; Activate; Encrypt with the public key and decrypt with OpenSSL; "
                     + "encrypt with OpenSSL and Decrypt with the private key",
-                x -> rsaEncryptBothWays(x, scheme));
+                x -> rsaEncryptBothWays(x, scheme.parameters(), scheme.hash(), scheme.hash()));
         }
+        s.check(Area.ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm", WITHOUT_MASK,
+            withEitherMask((x, mask) ->
+                rsaEncryptBothWays(x, maskless(PaddingMethod.OAEP), HashingAlgorithm.SHA_256, mask)));
 
         // KMIP has no hybrid encryption with an RSA key: the scheme is one
         // Cosmian KMS adds, tried only against it (--vendor cosmian).
@@ -902,12 +984,12 @@ public final class Algorithms {
      * {@code here}, the local side verifies the signature too, with the public
      * key the server returns. {@code parameters} may be null.
      */
-    private static void serverSignature(Session s, Kit.Pair pair, Item parameters, boolean here) throws Fail {
+    static void serverSignature(Session s, Kit.Pair pair, Item parameters, boolean here) throws Fail {
         byte[] data = Kit.text("the message the server signs");
         byte[] signature = sign(s, pair.privateId(), parameters, new SignRequest().data(data));
         s.note("a signature of " + signature.length + " bytes");
         if (here) {
-            byte[] spki = Kit.blockBytes(Kit.getBlock(s, pair.publicId(), KeyFormatType.PKCS_8));
+            byte[] spki = Kit.publicKeyInfo(s, pair.publicId());
             PublicKey key = Local.publicKeyFromDer(spki);
             Session.ensure(Local.verify(key, 0, null, data, signature),
                 "OpenSSL does not accept the server's signature");
@@ -957,7 +1039,8 @@ public final class Algorithms {
         new SignatureCase("RSASSA-PSS, SHA-256", PSS_AND_HASH, null,
             rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_256), HashingAlgorithm.SHA_256, Local.RsaScheme.PSS),
         new SignatureCase("RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", null,
-            new Kit.Parameters().hash(HashingAlgorithm.SHA_256).signature(DigitalSignatureAlgorithm.RSASSA_PSS).item(),
+            new Kit.Parameters().hash(HashingAlgorithm.SHA_256).signature(DigitalSignatureAlgorithm.RSASSA_PSS)
+                .maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(HashingAlgorithm.SHA_256).item(),
             HashingAlgorithm.SHA_256, Local.RsaScheme.PSS),
         new SignatureCase("RSASSA-PSS, SHA-384", PSS_AND_HASH, null,
             rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_384), HashingAlgorithm.SHA_384, Local.RsaScheme.PSS),
@@ -1068,6 +1151,10 @@ public final class Algorithms {
                     + "Signature Verify; Signature Verify of other data",
                 x -> signWithLocalKey(x, wanted));
         }
+        s.check(Area.SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm", WITHOUT_MASK,
+            withEitherMask((x, mask) -> signBothWays(x, Objects.registerRsa(x), Local.rsa(), maskless(PaddingMethod.PSS),
+                HashingAlgorithm.SHA_256, mask == HashingAlgorithm.SHA_1 ? Local.RsaScheme.PSS_MASK_SHA1
+                    : Local.RsaScheme.PSS_MASK_SHA256)));
         for (SignatureCase wanted : EC_SIGNATURES) {
             s.check(Area.SIGNATURE, wanted.row(), wanted.variant(),
                 "Register an EC pair made here; Activate; Sign and verify with OpenSSL; sign with OpenSSL and "
@@ -1581,7 +1668,7 @@ public final class Algorithms {
         Item parameters() {
             int mode = this == KEY_WRAP ? BlockCipherMode.NISTKEYWRAP
                 : this == KEY_WRAP_PADDED ? BlockCipherMode.AESKEYWRAPPADDING : BlockCipherMode.GCM;
-            return new Kit.Parameters().mode(mode).algorithm(CryptographicAlgorithm.AES).item();
+            return Kit.mode(CryptographicAlgorithm.AES, mode, 0);
         }
     }
 
@@ -1806,8 +1893,7 @@ public final class Algorithms {
     private record RsaWrapping(String row, String variant, int padding, int hash, Item parameters) {}
 
     private static RsaWrapping rsaWrapping(String row, String variant, int padding, int hash) {
-        Item parameters = padding == PaddingMethod.OAEP ? oaep(hash, false) : rsaPadded(padding, hash);
-        return new RsaWrapping(row, variant, padding, hash, parameters);
+        return new RsaWrapping(row, variant, padding, hash, rsaPadded(padding, hash));
     }
 
     private static final RsaWrapping[] RSA_WRAPPING = {
@@ -1882,7 +1968,7 @@ public final class Algorithms {
         Kit.Pair pair = Objects.registerRsa(s);
         byte[] keyMaterial = Kit.bytes(88, 32);
         byte[] wrapped = Local.rsaEncrypt(Local.rsa().getPublic(), HashingAlgorithm.SHA_256, keyMaterial);
-        Item object = wrappedKey(s, pair.privateId(), oaep(HashingAlgorithm.SHA_256, false), wrapped);
+        Item object = wrappedKey(s, pair.privateId(), oaep(HashingAlgorithm.SHA_256), wrapped);
         String id = Kit.register(s, object, Kit.keyAttributes(CryptographicAlgorithm.AES, 256, Kit.CIPHER_USAGE));
         Item plain = getAs(s, "Get (Not Wrapped)", id, KeyWrapType.NOT_WRAPPED);
         byte[] bytes = Kit.keyBytes(s, plain);

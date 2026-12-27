@@ -45,8 +45,10 @@ import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Options;
+import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Reach;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Way;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.KeyPair;
@@ -235,6 +237,18 @@ public final class Objects {
     /** The key in a key block: the private one, or the public one. */
     private static Key keyOf(Session s, Item block, boolean isPrivate) throws Fail {
         return isPrivate ? privateOf(s, block) : publicOf(s, block);
+    }
+
+    /** Fails unless the public key {@code id} of the server is {@code key}. */
+    private static void isPublicKey(Session s, String id, Key key) throws Fail {
+        byte[] der = Kit.publicKeyInfo(s, id);
+        PublicKey found;
+        try {
+            found = Local.publicKeyFromDer(der);
+        } catch (Fail f) {
+            throw Fail.wrong("OpenSSL cannot read the public key: " + f.getMessage());
+        }
+        sameKey(found, key);
     }
 
     /**
@@ -576,8 +590,7 @@ public final class Objects {
         byte[] plaintext = Kit.text("bound to its header");
         byte[] aad = Kit.text("header");
         EncryptResponse encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id).data(plaintext)
-            .cryptographicParameters(Kit.mode(CryptographicAlgorithm.AES, BlockCipherMode.GCM, 0))
-            .authenticatedEncryptionAdditionalData(aad));
+            .cryptographicParameters(Operations.gcmRandomIv()).authenticatedEncryptionAdditionalData(aad));
         byte[] ciphertext = encrypted.data();
         byte[] iv = encrypted.ivCounterNonce();
         byte[] tag = encrypted.authenticatedEncryptionTag();
@@ -696,8 +709,8 @@ public final class Objects {
             Objects::nonceFromClient);
 
         s.check(area, "Authenticated Encryption Additional Data", "AES-GCM with additional data",
-            "Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt with the same"
-                + " Additional Data, then with other (must fail)",
+            "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; Decrypt with the"
+                + " same Additional Data, then with other (must fail)",
             Objects::additionalData);
 
         s.check(area, "Correlation Value", "Hash in three parts",
@@ -780,7 +793,7 @@ public final class Objects {
             bigInteger(Tag.PUBLIC_EXPONENT, key.getPublicExponent()));
         String id = registerTransparent(s, Tag.PUBLIC_KEY, KeyFormatType.TRANSPARENT_RSA_PUBLIC_KEY, material,
             CryptographicAlgorithm.RSA, 2048, VERIFY);
-        getIsKey(s, id, KeyFormatType.PKCS_8, 0, false, key);
+        isPublicKey(s, id, key);
         getIsKey(s, id, KeyFormatType.TRANSPARENT_RSA_PUBLIC_KEY, KeyFormatType.TRANSPARENT_RSA_PUBLIC_KEY, false, key);
     }
 
@@ -911,7 +924,7 @@ public final class Objects {
         s.also(area, "RSA Public Key");
 
         s.check(area, "RSA Public Key", "Register in this structure and Get",
-            "Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA Public Key)",
+            "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA Public Key)",
             Objects::transparentRsaPublic);
         s.also(Area.KEY_FORMAT, "RSA Public Key: Transparent RSA Public Key");
 
@@ -1074,7 +1087,29 @@ public final class Objects {
         SPKI
     }
 
-    /** Register a key in the format of the case and Get it in the format every key can be returned in. */
+    /**
+     * The check of a case. KMIP says of PKCS#8 that it is an encoded private
+     * key: a server that refuses to have a public key so does nothing wrong.
+     * The first time, the standard way, it may be refused for something else.
+     */
+    private static Session.Body checked(FormatCase c, Session.Body body) {
+        if (c.isPrivate() || c.format() != KeyFormatType.PKCS_8) {
+            return body;
+        }
+        return s -> {
+            try {
+                body.run(s);
+            } catch (Fail f) {
+                if (f.wasRefused() && s.way() == Way.FLEXIBLE) {
+                    throw new Fail(
+                        Outcome.notInVersion("KMIP has PKCS#8 for private keys only (" + f.outcome() + ")"));
+                }
+                throw f;
+            }
+        };
+    }
+
+    /** Register a key in the format of the case and Get it: a private key in PKCS#8, a public one in X.509. */
     private static Session.Body registerInFormat(FormatCase c, DerKind kind) {
         return s -> {
             KeyPair pair = c.pair();
@@ -1089,10 +1124,11 @@ public final class Objects {
             Item object = Kit.makeKey(c.isPrivate() ? Tag.PRIVATE_KEY : Tag.PUBLIC_KEY,
                 Kit.makeKeyBlock(c.format(), der, algorithm, bits));
             String id = Kit.register(s, object, Kit.keyAttributes(algorithm, bits, c.isPrivate() ? SIGN : VERIFY));
-            // KMIP defines PKCS#8 as a format of private keys.
-            boolean inDefault = !c.isPrivate() && c.ec() && c.format() != KeyFormatType.PKCS_8;
-            int returned = inDefault ? KeyFormatType.TRANSPARENT_EC_PUBLIC_KEY : KeyFormatType.PKCS_8;
-            getIsKey(s, id, returned, returned, c.isPrivate(), c.key());
+            if (c.isPrivate()) {
+                getIsKey(s, id, KeyFormatType.PKCS_8, KeyFormatType.PKCS_8, true, c.key());
+            } else {
+                isPublicKey(s, id, c.key());
+            }
         };
     }
 
@@ -1106,12 +1142,12 @@ public final class Objects {
             String format = Kit.enumName(Tag.KEY_FORMAT_TYPE, c.format());
             s.check(Area.KEY_FORMAT, c.row(), "Get and Export asking for the format",
                 "Register (" + registered + "); Get (Key Format Type " + format + "); Export (the same)",
-                fetchInFormat(c));
+                checked(c, fetchInFormat(c)));
         }
     }
 
     private static void registerCheck(Session s, FormatCase c, String sent, DerKind kind) {
-        s.check(Area.KEY_FORMAT, c.row(), "Register in the format and Get", sent, registerInFormat(c, kind));
+        s.check(Area.KEY_FORMAT, c.row(), "Register in the format and Get", sent, checked(c, registerInFormat(c, kind)));
     }
 
     private static void rsaFormats(Session s) {
@@ -1142,11 +1178,11 @@ public final class Objects {
         registerCheck(s, new FormatCase("RSA Private Key: PKCS#8", false, true, KeyFormatType.PKCS_8),
             "Register (RSA private key, PKCS#8 PrivateKeyInfo); Get (PKCS#8)", DerKind.PKCS8);
         registerCheck(s, new FormatCase("RSA Public Key: PKCS#1", false, false, KeyFormatType.PKCS_1),
-            "Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)", DerKind.PKCS1_PUBLIC);
+            "Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)", DerKind.PKCS1_PUBLIC);
         registerCheck(s, new FormatCase("RSA Public Key: PKCS#8", false, false, KeyFormatType.PKCS_8),
-            "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)", DerKind.SPKI);
+            "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)", DerKind.SPKI);
         registerCheck(s, new FormatCase("RSA Public Key: X.509", false, false, KeyFormatType.X_509),
-            "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)", DerKind.SPKI);
+            "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)", DerKind.SPKI);
     }
 
     /**
@@ -1205,9 +1241,9 @@ public final class Objects {
         registerCheck(s, new FormatCase("EC Private Key: ECPrivateKey", true, true, KeyFormatType.ECPRIVATEKEY),
             "Register (EC P-256 private key, SEC 1 ECPrivateKey); Get (PKCS#8)", DerKind.TRADITIONAL);
         registerCheck(s, new FormatCase("EC Public Key: PKCS#8", true, false, KeyFormatType.PKCS_8),
-            "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)", DerKind.SPKI);
+            "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)", DerKind.SPKI);
         registerCheck(s, new FormatCase("EC Public Key: X.509", true, false, KeyFormatType.X_509),
-            "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent EC Public Key)", DerKind.SPKI);
+            "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)", DerKind.SPKI);
 
         s.check(area, "Key Compression Type: EC Public Key Type Uncompressed", "Get asking for it",
             "Register (EC P-256 public key); Get (Key Format Type Transparent EC Public Key, Key Compression Type"

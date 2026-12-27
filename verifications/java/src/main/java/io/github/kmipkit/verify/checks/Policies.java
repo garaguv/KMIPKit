@@ -812,7 +812,8 @@ public final class Policies {
             .filter(found -> found.uniqueIdentifier().equals(id)).findFirst()
             .orElseThrow(() -> Fail.wrong(id + " is not in the list"));
         Session.ensure(Boolean.TRUE.equals(one.expiring()) && one.notAfter() != null,
-            () -> "whether it ends soon: " + one.expiring() + ", its date: " + one.notAfter() + ", " + one.error());
+            () -> "whether it ends soon: " + java.util.Objects.requireNonNullElse(one.expiring(), "None") + ", its date: "
+                + java.util.Objects.requireNonNullElse(one.notAfter(), "None") + ", " + one.error());
     }
 
     /** The renewal, and if the server refuses it, again with a PKCS#10 request made here. */
