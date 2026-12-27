@@ -1102,6 +1102,13 @@ impl FakeServer {
         } else if self.post_quantum {
             object = post_quantum::in_format(object, &stored.attributes, request.key_format_type)?;
         }
+        let its = object.key_block().map(|block| block.key_format_type);
+        if request.key_format_type.is_some() && its.is_some() && request.key_format_type != its {
+            return Err((
+                ResultReason::KeyFormatTypeNotSupported,
+                format!("{id} is not in that format"),
+            ));
+        }
         let response = GetResponse {
             object_type: object.object_type().into(),
             unique_identifier: id.into(),

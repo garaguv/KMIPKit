@@ -158,8 +158,13 @@ fn prepared<T>(
             Padding::PKCS1
         })?;
         if pss {
-            context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(asked.salt_length.unwrap_or(20)))?;
-            context.set_rsa_mgf1_md(md(mask.expect("a hash of KMIP")))?;
+            let mask = mask.expect("a hash of KMIP");
+            // The block, not the digest, of the mask's hash (KMIP 2.1 §4.16).
+            let salt = asked
+                .salt_length
+                .unwrap_or(digest(mask).block_size() as i32);
+            context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(salt))?;
+            context.set_rsa_mgf1_md(md(mask))?;
         }
     }
     Ok(match digested {

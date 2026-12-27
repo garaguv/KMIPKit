@@ -96,7 +96,11 @@ pub fn key_pair(attributes: &[Attribute]) -> Result<(KeyBlock, KeyBlock), Failur
 }
 
 fn digest_of(parameters: &CryptographicParameters) -> Result<MessageDigest, Failure> {
-    match parameters.hashing_algorithm.and_then(|of| of.known()) {
+    digest_named(parameters.hashing_algorithm.and_then(|of| of.known()))
+}
+
+fn digest_named(hash: Option<HashingAlgorithm>) -> Result<MessageDigest, Failure> {
+    match hash {
         Some(HashingAlgorithm::Sha1) => Ok(MessageDigest::sha1()),
         Some(HashingAlgorithm::Sha224) => Ok(MessageDigest::sha224()),
         Some(HashingAlgorithm::Sha256) => Ok(MessageDigest::sha256()),
@@ -150,9 +154,18 @@ pub fn sign(der: &[u8], request: &SignRequest, hashes_again: bool) -> Result<Vec
             })
             .map_err(failed)?;
         if pss {
-            let salt = parameters.salt_length.unwrap_or(20);
+            // Not those of the data: SHA-1, and a salt as long as the block of
+            // the mask's hash, if they are not said (KMIP 2.1 §4.16).
+            let mask = match parameters.mask_generator_hashing_algorithm {
+                Some(mask) => digest_named(mask.known())?,
+                None => MessageDigest::sha1(),
+            };
+            let salt = parameters.salt_length.unwrap_or(mask.block_size() as i32);
             context
                 .set_rsa_pss_saltlen(RsaPssSaltlen::custom(salt))
+                .map_err(failed)?;
+            context
+                .set_rsa_mgf1_md(openssl::md::Md::from_nid(mask.type_()).expect("a digest"))
                 .map_err(failed)?;
         }
     }

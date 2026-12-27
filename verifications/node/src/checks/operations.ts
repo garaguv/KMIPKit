@@ -25,6 +25,7 @@ import {
   CredentialType,
   CryptographicAlgorithm,
   CryptographicUsageMask,
+  DeactivateRequest,
   DecryptRequest,
   DelegatedLoginRequest,
   DeleteAttributeRequest,
@@ -93,6 +94,7 @@ import {
   UsageLimitsUnit,
   ValidateRequest,
   ValidityIndicator,
+  Version,
   maskDescribe,
   tagName,
   vendorTag,
@@ -499,7 +501,9 @@ async function getRevoked(s: Session, how: RevokedGet): Promise<boolean> {
   const identifier = await kit.activeAes(s, 256, CIPHER_USAGE);
   if (
     identifier === null ||
-    !(await kit.revoke(s, identifier, how.reason)) ||
+    !(how.state === State.DEACTIVATED && s.version >= Version.V3_0
+      ? (await s.go('Deactivate', new DeactivateRequest({ uniqueIdentifier: identifier }))) !== null
+      : await kit.revoke(s, identifier, how.reason)) ||
     !(await kit.expectState(s, identifier, how.state))
   ) {
     return false;
@@ -521,11 +525,13 @@ async function activatePreActive(s: Session): Promise<boolean> {
 }
 
 async function revokeCessation(s: Session): Promise<boolean> {
+  // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+  const state = s.version >= Version.V3_0 ? State.COMPROMISED : State.DEACTIVATED;
   const identifier = await kit.activeAes(s, 256, CIPHER_USAGE);
   return (
     identifier !== null &&
     (await kit.revoke(s, identifier, RevocationReasonCode.CESSATION_OF_OPERATION)) &&
-    (await kit.expectState(s, identifier, State.DEACTIVATED))
+    (await kit.expectState(s, identifier, state))
   );
 }
 
@@ -892,7 +898,7 @@ async function lifeCycle(s: Session): Promise<void> {
     OP,
     'Get',
     'a Deactivated key',
-    'Create; Activate; Revoke (Cessation of Operation); Get',
+    'Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get',
     getRevoked,
     GET_DEACTIVATED,
   );

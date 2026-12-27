@@ -19,6 +19,7 @@ import {
   ExportRequest,
   GetAttributesRequest,
   GetRequest,
+  HashingAlgorithm,
   Item,
   ItemType,
   KeyFormatType,
@@ -339,7 +340,8 @@ export function padded(algorithm: number, padding: number, hashing: number = 0):
 }
 
 /** The same before it is an item. The paddings with a mask, OAEP and PSS, name its hash too, the same one:
- * KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the other is. */
+ * KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the other is. PSS has its Salt Length too,
+ * that of the digest: one left out is the block size. */
 export function paddedFields(
   algorithm: number,
   padding: number,
@@ -350,9 +352,17 @@ export function paddedFields(
     paddingMethod: padding,
     hashingAlgorithm: hashing,
     ...(masked && { maskGenerator: MaskGenerator.MGF1, maskGeneratorHashingAlgorithm: hashing }),
+    ...(masked && padding === PaddingMethod.PSS && { saltLength: SALT_LENGTHS.get(hashing) }),
     cryptographicAlgorithm: algorithm,
   };
 }
+
+/** The bytes of each digest, for the Salt Length of PSS. */
+const SALT_LENGTHS = new Map<number, number>([
+  [HashingAlgorithm.SHA_256, 32],
+  [HashingAlgorithm.SHA_384, 48],
+  [HashingAlgorithm.SHA_512, 64],
+]);
 
 /**
  * The attributes for registering a key: Cryptographic Algorithm,

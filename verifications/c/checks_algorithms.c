@@ -1133,24 +1133,33 @@ typedef struct signature_case {
 } signature_case;
 
 #define PSS KMIP_PADDING_METHOD_PSS
+/* The Salt Length is that of the digest: see kit_padded(). */
+static const int32_t SALT_32 = 32, SALT_48 = 48, SALT_64 = 64;
+#define PSS_CASE(hash, salt)                                        \
+    {.padding_method = PSS, .hashing_algorithm = (hash),            \
+     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,   \
+     .salt_length = &(salt),                                        \
+     .mask_generator = KMIP_MASK_GENERATOR_MGF1,                    \
+     .mask_generator_hashing_algorithm = (hash)}
 #define PKCS1 KMIP_PADDING_METHOD_PKCS1_V1_5
 #define PADDING_AND_HASH(padding) "Padding Method " padding " and Hashing Algorithm"
 
 static const signature_case RSA_SIGNATURES[] = {
     {"RSASSA-PSS, SHA-256", PADDING_AND_HASH("PSS"), 0,
-     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_256), KMIP_HASHING_ALGORITHM_SHA_256,
+     PSS_CASE(KMIP_HASHING_ALGORITHM_SHA_256, SALT_32), KMIP_HASHING_ALGORITHM_SHA_256,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", 0,
      {.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256,
       .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_RSASSA_PSS,
+      .salt_length = &SALT_32,
       .mask_generator = KMIP_MASK_GENERATOR_MGF1,
       .mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256},
      KMIP_HASHING_ALGORITHM_SHA_256, LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-384", PADDING_AND_HASH("PSS"), 0,
-     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_384), KMIP_HASHING_ALGORITHM_SHA_384,
+     PSS_CASE(KMIP_HASHING_ALGORITHM_SHA_384, SALT_48), KMIP_HASHING_ALGORITHM_SHA_384,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-512", PADDING_AND_HASH("PSS"), 0,
-     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_512), KMIP_HASHING_ALGORITHM_SHA_512,
+     PSS_CASE(KMIP_HASHING_ALGORITHM_SHA_512, SALT_64), KMIP_HASHING_ALGORITHM_SHA_512,
      LOCAL_RSA_PSS},
     {"RSA PKCS#1 v1.5, SHA-1", PADDING_AND_HASH("PKCS1 v1.5"), 0,
      RSA_PADDED(PKCS1, KMIP_HASHING_ALGORITHM_SHA_1), KMIP_HASHING_ALGORITHM_SHA_1,
@@ -1201,7 +1210,12 @@ static const signature_case EC_SIGNATURES[] = {
 
 static bool pss_with_mask(session *s, uint32_t mask)
 {
-    static const crypto_parameters maskless = RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_256);
+    static const crypto_parameters maskless = {
+        .padding_method = PSS,
+        .hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256,
+        .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,
+        .salt_length = &SALT_32,
+    };
     const char *private = NULL, *public = NULL;
     return register_rsa(s, &private, &public) &&
            sign_both_ways(s, private, public, local_rsa(), kit_parameters(s, &maskless),

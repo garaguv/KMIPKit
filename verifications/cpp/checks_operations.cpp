@@ -281,7 +281,11 @@ void create_aes256(Session& s) {
 /// Get of a key that was revoked with `reason`.
 void get_revoked(Session& s, RevocationReasonCode reason, State state) {
     const std::string id = kit::active_aes(s, 256, kit::cipher_usage);
-    kit::revoke(s, id, reason);
+    if (state == State::Deactivated && s.version() >= Version::V3_0) {
+        s.go("Deactivate", DeactivateRequest{.unique_identifier = Id::of(id)});
+    } else {
+        kit::revoke(s, id, reason);
+    }
     kit::expect_state(s, id, state);
     const auto key = kit::get_bytes(s, id);
     ensure(key.size() == 32, [&] { return std::format("the key has {} bytes", key.size()); });
@@ -296,7 +300,9 @@ void activate_pre_active(Session& s) {
 void revoke_cessation(Session& s) {
     const std::string id = kit::active_aes(s, 256, kit::cipher_usage);
     kit::revoke(s, id, RevocationReasonCode::CessationOfOperation);
-    kit::expect_state(s, id, State::Deactivated);
+    // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+    kit::expect_state(
+        s, id, s.version() >= Version::V3_0 ? State::Compromised : State::Deactivated);
 }
 
 void revoke_compromise_date(Session& s) {
@@ -541,7 +547,7 @@ void life_cycle(Session& s) {
         create_aes256);
 
     s.check(
-        OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation); Get",
+        OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
         [&](Session& x) {
             get_revoked(x, RevocationReasonCode::CessationOfOperation, State::Deactivated);
         });

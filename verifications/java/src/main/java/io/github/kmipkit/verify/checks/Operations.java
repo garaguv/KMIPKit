@@ -10,6 +10,7 @@ import io.github.kmipkit.CheckRequest;
 import io.github.kmipkit.CheckResponse;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.CreateSplitKeyRequest;
+import io.github.kmipkit.DeactivateRequest;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.DelegatedLoginRequest;
@@ -405,7 +406,11 @@ public final class Operations {
     /** Get of a key that was revoked with {@code reason}. */
     private static void getRevoked(Session s, int reason, int state) throws Fail {
         String id = Kit.activeAes(s, 256, Kit.CIPHER_USAGE);
-        Kit.revoke(s, id, reason);
+        if (state == State.DEACTIVATED && s.version().compareTo(KmipVersion.V3_0) >= 0) {
+            s.go("Deactivate", new DeactivateRequest().uniqueIdentifier(id));
+        } else {
+            Kit.revoke(s, id, reason);
+        }
         Kit.expectState(s, id, state);
         byte[] key = Kit.getBytes(s, id);
         Session.ensure(key.length == 32, () -> "the key has " + key.length + " bytes");
@@ -420,7 +425,9 @@ public final class Operations {
     private static void revokeCessation(Session s) throws Fail {
         String id = Kit.activeAes(s, 256, Kit.CIPHER_USAGE);
         Kit.revoke(s, id, RevocationReasonCode.CESSATION_OF_OPERATION);
-        Kit.expectState(s, id, State.DEACTIVATED);
+        // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+        Kit.expectState(s, id,
+            s.version().compareTo(KmipVersion.V3_0) >= 0 ? State.COMPROMISED : State.DEACTIVATED);
     }
 
     private static void revokeCompromiseDate(Session s) throws Fail {
@@ -636,7 +643,7 @@ public final class Operations {
             "Create (Symmetric Key, AES, 256, Encrypt|Decrypt, Name); Get; Get Attributes (State)",
             Operations::createAes256);
 
-        s.check(OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation); Get",
+        s.check(OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
             x -> getRevoked(x, RevocationReasonCode.CESSATION_OF_OPERATION, State.DEACTIVATED));
         s.check(OP, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
             x -> getRevoked(x, RevocationReasonCode.KEY_COMPROMISE, State.COMPROMISED));
