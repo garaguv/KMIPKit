@@ -459,6 +459,7 @@ struct vault {
     int calls;
     const char *password; /* of the archive; null: the vault is closed */
     const char *crl_file;
+    const char *crl_pem;
     uint16_t port;
     kmip_agility_store *store; /* to misuse */
 };
@@ -493,6 +494,8 @@ static void from_the_vault(void *user, kmip_agility_connecting *connecting)
     server.pkcs12.len = (size_t)atoi(getenv("KMIP_TEST_PKCS12_LEN"));
     server.pkcs12_password = password;
     server.crl_file = vault->crl_file;
+    server.crl_pem.data = (const uint8_t *)vault->crl_pem;
+    server.crl_pem.len = vault->crl_pem == NULL ? 0 : strlen(vault->crl_pem);
     server.https = true;
     server.encoding = KMIP_ENCODING_JSON;
     kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
@@ -586,11 +589,14 @@ static void asked_each_time(void)
     vault.crl_file = "no-such.crl";
     guard_fails(store, "no-such.crl");
     vault.crl_file = NULL;
+    vault.crl_pem = "not a list";
+    guard_fails(store, "there is no list in PEM");
+    vault.crl_pem = NULL;
     kmip_agility_guard *guard = NULL;
     CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
           == KMIP_STATUS_OK);
     CHECK(guard != NULL && serial_in_force(guard) == 5);
-    CHECK(vault.calls == 5);
+    CHECK(vault.calls == 6);
     kmip_agility_guard_free(guard);
     kmip_agility_store_free(store);
 

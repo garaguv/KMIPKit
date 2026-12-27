@@ -168,6 +168,13 @@ says so, and the heading of the release gives the new number.
 - `kmip_options.version`: the version of KMIP to speak, without asking the server.
   `versions` does nothing then. A program built with an older header does not have the
   field, and goes on as before but for a list of one version.
+- `crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `kmip_options_check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `setting` of `kmip_error_values` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 

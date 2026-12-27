@@ -1115,6 +1115,98 @@ static void the_revocation_lists(kmip_options options)
     CHECK(strstr(said, "no-such.crl") != NULL);
 }
 
+/* The text of a file, as a program that has it in memory gives it. */
+static kmip_bytes contents(const char *path, uint8_t *place, size_t size)
+{
+    FILE *file = fopen(path, "rb");
+    kmip_bytes read = {place, file == NULL ? 0 : fread(place, 1, size, file)};
+    if (file != NULL) {
+        fclose(file);
+    }
+    CHECK(read.len > 0 && read.len < size);
+    return read;
+}
+
+/* The same lists, as bytes: alone and beside a file. */
+static void the_revocation_lists_can_be_text(kmip_options options)
+{
+    char said[1024];
+    uint8_t list[4096];
+    options.crl_pem = contents(getenv("KMIP_TEST_CRL"), list, sizeof(list));
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
+    options.crl_file = getenv("KMIP_TEST_CRL");
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
+    options.crl_file = NULL;
+    options.crl_pem = contents(getenv("KMIP_TEST_REVOKED_CRL"), list, sizeof(list));
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
+    CHECK(strstr(said, "certificate revoked") != NULL);
+}
+
+/* Which setting kmip_options_check_tls says is wrong, "" for none. */
+static void checked(const kmip_options *options, const char *setting)
+{
+    kmip_error *error = NULL;
+    kmip_status status = kmip_options_check_tls(options, &error);
+    CHECK((status == KMIP_STATUS_OK) == (*setting == 0));
+    CHECK((status == KMIP_STATUS_CONFIGURATION) == (*setting != 0));
+    const kmip_error_values *values = error == NULL ? NULL : kmip_error_get_values(error);
+    const char *said = values == NULL ? "" : values->setting;
+    if (strcmp(said, setting) != 0) {
+        fprintf(stderr, "\"%s\", not \"%s\": %s\n", said, setting, kmip_error_message(error));
+        failures++;
+    }
+    if (error != NULL) {
+        CHECK(strstr(kmip_error_message(error), "hunter2") == NULL);
+        CHECK(kmip_error_nothing_was_sent(error));
+    }
+    kmip_error_free(error);
+}
+
+static void checks_the_tls_settings_without_connecting(kmip_options options)
+{
+    /* The host is not looked at. */
+    options.host = NULL;
+    checked(&options, "");
+    kmip_options wrong = options;
+    wrong.ca_file = "no-such-file.pem";
+    checked(&wrong, "ca_file");
+    wrong = options;
+    wrong.certificate_file = "no-such-file.pem";
+    checked(&wrong, "certificate_file");
+    wrong = options;
+    wrong.key_file = getenv("KMIP_TEST_SERVER_KEY"); /* of another certificate */
+    checked(&wrong, "key_file");
+    wrong.key_file = getenv("KMIP_TEST_ENCRYPTED_KEY");
+    checked(&wrong, "key_passphrase");
+    wrong.key_passphrase = "hunter2";
+    checked(&wrong, "key_passphrase");
+    wrong.key_passphrase = getenv("KMIP_TEST_KEY_PASSPHRASE");
+    checked(&wrong, "");
+    wrong = options;
+    wrong.cipher_list = "NO-SUCH-CIPHER";
+    checked(&wrong, "cipher_list");
+    wrong = options;
+    wrong.groups = "NO-SUCH-GROUP";
+    checked(&wrong, "groups");
+    wrong = options;
+    wrong.minimum_tls_version = KMIP_TLS_1_3;
+    wrong.maximum_tls_version = KMIP_TLS_1_2;
+    checked(&wrong, "maximum_tls_version");
+    wrong = options;
+    wrong.crl_file = getenv("KMIP_TEST_CRL");
+    wrong.crl_pem.data = (const uint8_t *)"not a list";
+    wrong.crl_pem.len = 10;
+    checked(&wrong, "crl_pem");
+
+    /* What is not of the values of the fields is another failure. */
+    kmip_error *error = NULL;
+    wrong = options;
+    wrong.key_file = NULL;
+    CHECK(kmip_options_check_tls(&wrong, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(error);
+    CHECK(kmip_options_check_tls(NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
 int main(void)
 {
     kmip_client *client = connect_with_mutual_tls();
@@ -1157,6 +1249,8 @@ int main(void)
     the_groups(options);
     the_signature_algorithms(options);
     the_revocation_lists(options);
+    the_revocation_lists_can_be_text(options);
+    checks_the_tls_settings_without_connecting(options);
     several_threads(options);
 #ifndef KMIP_NO_ASYNC
     without_waiting(options);

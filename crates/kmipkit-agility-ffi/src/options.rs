@@ -146,6 +146,7 @@ pub struct kmip_options {
     pub crl_file: *const c_char,
     pub version: u32,
     pub ca_files: kmip_list<*const c_char>,
+    pub crl_pem: kmip_bytes,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -291,6 +292,9 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if let Some(path) = text(options.crl_file, "crl_file")? {
         tls = tls.crl_file(path);
+    }
+    if let Some(pem) = bytes(options.crl_pem, "crl_pem")? {
+        tls = tls.crl_pem(pem);
     }
     let version = |number, field| match number {
         0 => Ok(None),
