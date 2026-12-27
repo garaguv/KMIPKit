@@ -72,18 +72,23 @@ void checks_connection(session *s)
           "Query (Server Information), offering TLS 1.2 at most", tls_1_2, NULL);
     check(s, AREA, "TLS 1.3", "nothing older accepted",
           "Query (Server Information), accepting TLS 1.3 only", tls_1_3, NULL);
+    const char *row = "TLS 1.3 with X25519MLKEM768";
+    const char *variant = "the hybrid post-quantum group alone";
+    const char *sent = "Query (Server Information), offering TLS 1.3 and the key exchange group "
+                       "X25519MLKEM768 only";
     if (hybrid_group_available()) {
-        check(s, AREA, "TLS 1.3 with X25519MLKEM768", "the hybrid post-quantum group alone",
-              "Query (Server Information), offering TLS 1.3 and the key exchange group "
-              "X25519MLKEM768 only",
-              tls_1_3_x25519mlkem768, NULL);
+        check(s, AREA, row, variant, sent, tls_1_3_x25519mlkem768, NULL);
+    } else {
+        not_run(s, AREA, row, variant, sent, "the OpenSSL of this program is older than 3.5");
     }
+    row = "IPv6";
+    variant = "an IPv6 address of the server";
+    sent = "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one "
+           "--host has)";
     const char *address = ipv6_address();
     if (address == NULL) {
+        not_run(s, AREA, row, variant, sent, "needs --ipv6-host");
         return;
     }
-    check(s, AREA, "IPv6", "an IPv6 address of the server",
-          "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one "
-          "--host has)",
-          ipv6, address);
+    check(s, AREA, row, variant, sent, ipv6, address);
 }

@@ -5,10 +5,22 @@
  * library: verifications/cpp has its own, on the C++ binding.
  */
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "verify.h"
+#include <string.h>
+
+#include "checks.h"
+
+const char *error_message(kmip_status status, const kmip_error *error)
+{
+    const char *message = kmip_error_message(error);
+    if (message == NULL) {
+        message = kmip_status_name(status);
+    }
+    return message != NULL ? message : "no details";
+}
 
 /* The text of an error, for the caller to free; NULL if there is none. */
 static char *copy_or_null(const char *said)
@@ -16,13 +28,13 @@ static char *copy_or_null(const char *said)
     return said != NULL ? copy_text(said) : NULL;
 }
 
-bool connection_open(transport t, uint32_t version, way w, const reach *r, void **client,
-                     char **problem, char **hint)
+void how_to_connect(connecting *how, transport t, uint32_t version, way w, const reach *r)
 {
     static const reach unchanged = {0};
     if (r == NULL) {
         r = &unchanged;
     }
+    *how = (connecting){.options = KMIP_OPTIONS_INIT, .version = version, .vendor = KMIP_VENDOR_INIT};
     kmip_options options = KMIP_OPTIONS_INIT;
     options.host = option("host");
     options.minimum_tls_version = r->minimum_tls;
@@ -32,15 +44,14 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
         options.certificate_file = option("cert");
         options.key_file = option("key");
     }
-    uint8_t *archive = NULL;
     if (option("pkcs12") != NULL) {
         size_t length = 0;
-        archive = read_file(option("pkcs12"), &length);
-        if (archive == NULL) {
+        how->archive = read_file(option("pkcs12"), &length);
+        if (how->archive == NULL) {
             fprintf(stderr, VERIFY_PROGRAM ": %s cannot be read\n", option("pkcs12"));
             exit(1);
         }
-        options.pkcs12.data = archive;
+        options.pkcs12.data = how->archive;
         options.pkcs12.len = length;
         const char *password = option("pkcs12-password");
         options.pkcs12_password = password != NULL ? password : "";
@@ -59,13 +70,11 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
     options.timeout_ms = timeout_option();
     options.connection = connection_option();
     if (version != 0) {
-        options.versions.items = &version;
+        options.versions.items = &how->version;
         options.versions.count = 1;
     }
-    if (t == TRANSPORT_TTLV_TLS) {
-        options.port = port_option("tls-port", 5696);
-    } else {
-        options.port = port_option("https-port", 5696);
+    options.port = r->port != 0 ? r->port : transport_port(t);
+    if (t != TRANSPORT_TTLV_TLS) {
         options.https = true;
         options.https_path = https_path();
     }
@@ -74,14 +83,13 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
     } else if (t == TRANSPORT_XML_HTTPS) {
         options.encoding = KMIP_ENCODING_XML;
     }
-    kmip_vendor vendor = KMIP_VENDOR_INIT;
     const kmip_profile *profile = w == WAY_FLEXIBLE ? options_profile() : NULL;
     if (profile != NULL) {
         options.profile_product = kmip_profile_product(profile);
         options.profile_version = kmip_profile_version(profile);
         if (option("vendor") != NULL) {
-            vendor.product = option("vendor");
-            options.vendors.items = &vendor;
+            how->vendor.product = option("vendor");
+            options.vendors.items = &how->vendor;
             options.vendors.count = 1;
         }
     } else if (w == WAY_FLEXIBLE) {
@@ -89,8 +97,8 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
         options.mask_names = KMIP_MASK_NAMES_NUMBER;
         options.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
         if (option("vendor") != NULL) {
-            vendor.product = option("vendor");
-            options.vendors.items = &vendor;
+            how->vendor.product = option("vendor");
+            options.vendors.items = &how->vendor;
             options.vendors.count = 1;
             options.extension_names = KMIP_EXTENSION_NAMES_BY_NAME;
         }
@@ -99,10 +107,18 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
         options.username = option("username");
         options.password = option("password");
     }
+    how->options = options;
+}
+
+bool connection_open(transport t, uint32_t version, way w, const reach *r, void **client,
+                     char **problem, char **hint)
+{
+    connecting how;
+    how_to_connect(&how, t, version, w, r);
     kmip_client *opened = NULL;
     kmip_error *error = NULL;
-    kmip_status status = kmip_connect(&options, &opened, &error);
-    free(archive);
+    kmip_status status = kmip_connect(&how.options, &opened, &error);
+    free(how.archive);
     *client = opened;
     if (status != KMIP_STATUS_OK) {
         *problem = copy_or_null(kmip_error_message(error));
@@ -164,6 +180,201 @@ void connection_identify(void *client, server_identity *server)
         kmip_string_free(version_text);
         kmip_response_free(&answer);
     }
+}
+
+void connection_operations(void *client, strings *listed)
+{
+    static const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    query.query_functions.items = functions;
+    query.query_functions.count = 1;
+    kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+    if (kmip_query(client, &query, &answer, NULL) != KMIP_STATUS_OK) {
+        return; /* it does not say */
+    }
+    for (size_t i = 0; i < answer.operations.count; i++) {
+        const char *name = kmip_value_name(KMIP_TAG_OPERATION, answer.operations.items[i]);
+        if (name != NULL) {
+            strings_add(listed, name);
+        }
+    }
+    kmip_response_free(&answer);
+}
+
+/* ---- The Constraints and the defaults of the server ------------------------- */
+
+kmip_status read_setting(void *client, setting what, kmip_item **had, bool *whole,
+                         kmip_error **error)
+{
+    *had = NULL;
+    kmip_status status;
+    const kmip_item *found = NULL;
+    if (what == SETTING_CONSTRAINTS) {
+        kmip_get_constraints_request request = KMIP_GET_CONSTRAINTS_REQUEST_INIT;
+        kmip_get_constraints_response answer = KMIP_GET_CONSTRAINTS_RESPONSE_INIT;
+        status = kmip_get_constraints(client, &request, &answer, error);
+        if (status == KMIP_STATUS_OK) {
+            found = answer.constraints;
+            *whole = answer.unread_attributes.count == 0;
+            *had = kmip_item_count(found) > 0 ? kmip_item_clone(found) : NULL;
+            kmip_response_free(&answer);
+        }
+        return status;
+    }
+    static const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_DEFAULTS_INFORMATION};
+    kmip_query_request request = KMIP_QUERY_REQUEST_INIT;
+    request.query_functions.items = functions;
+    request.query_functions.count = 1;
+    kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+    status = kmip_query(client, &request, &answer, error);
+    if (status == KMIP_STATUS_OK) {
+        found = answer.defaults_information;
+        *whole = answer.unread_attributes.count == 0;
+        *had = kmip_item_count(found) > 0 ? kmip_item_clone(found) : NULL;
+        kmip_response_free(&answer);
+    }
+    return status;
+}
+
+static kmip_status write_constraints(void *client, const kmip_item *constraints,
+                                     kmip_error **error)
+{
+    kmip_set_constraints_request request = KMIP_SET_CONSTRAINTS_REQUEST_INIT;
+    request.constraints = constraints;
+    kmip_set_constraints_response answer = KMIP_SET_CONSTRAINTS_RESPONSE_INIT;
+    kmip_status status = kmip_set_constraints(client, &request, &answer, error);
+    if (status == KMIP_STATUS_OK) {
+        kmip_response_free(&answer);
+    }
+    return status;
+}
+
+kmip_status write_setting(void *client, setting what, const kmip_item *had, kmip_error **error)
+{
+    if (what == SETTING_DEFAULTS) {
+        kmip_set_defaults_request request = KMIP_SET_DEFAULTS_REQUEST_INIT;
+        request.defaults_information = had;
+        kmip_set_defaults_response answer = KMIP_SET_DEFAULTS_RESPONSE_INIT;
+        kmip_status status = kmip_set_defaults(client, &request, &answer, error);
+        if (status == KMIP_STATUS_OK) {
+            kmip_response_free(&answer);
+        }
+        return status;
+    }
+    kmip_status status = write_constraints(client, had, error);
+    if (status != KMIP_STATUS_OK && had == NULL) {
+        kmip_error_free(*error);
+        *error = NULL;
+        kmip_item *none = kmip_item_structure(KMIP_TAG_CONSTRAINTS);
+        status = write_constraints(client, none, error);
+        kmip_item_free(none);
+    }
+    return status;
+}
+
+/* Adds a value of an enumeration by its name, after `before`. */
+static void add_value(text *words, const char *before, uint32_t tag, uint32_t value)
+{
+    const char *name = kmip_value_name(tag, value);
+    if (name != NULL) {
+        text_addf(words, "%s%s", before, name);
+    } else {
+        text_addf(words, "%s0x%08" PRIX32, before, value);
+    }
+}
+
+/* An attribute, with its value only if it says nothing of anybody. */
+static void add_attribute(text *words, const kmip_item *attribute)
+{
+    uint32_t tag = kmip_item_tag(attribute), value = 0;
+    int32_t length = 0;
+    bool yes = false;
+    if (kmip_tag_name(tag) != NULL) {
+        text_add(words, kmip_tag_name(tag));
+    } else {
+        text_addf(words, "0x%06" PRIX32, tag);
+    }
+    if (tag == KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM && kmip_item_get_enumeration(attribute, &value)) {
+        add_value(words, " ", tag, value);
+    } else if (tag == KMIP_TAG_CRYPTOGRAPHIC_LENGTH && kmip_item_get_integer(attribute, &length)) {
+        text_addf(words, " %" PRId32, length);
+    } else if ((tag == KMIP_TAG_SENSITIVE || tag == KMIP_TAG_EXTRACTABLE) &&
+               kmip_item_get_boolean(attribute, &yes)) {
+        text_add(words, yes ? " true" : " false");
+    } else {
+        text_add(words, ", whose value is not shown");
+    }
+}
+
+/* A constraint, or a default, in words: the types of object and the
+ * attributes. The names of the groups, and the values that may say something
+ * of somebody, are not in them. */
+static void add_in_words(text *words, const kmip_item *one)
+{
+    uint32_t type = 0;
+    const char *before = "";
+    if (kmip_item_get_enumeration(kmip_item_child(one, KMIP_TAG_OBJECT_TYPE), &type)) {
+        add_value(words, before, KMIP_TAG_OBJECT_TYPE, type);
+        before = ", ";
+    }
+    const kmip_item *types = kmip_item_child(one, KMIP_TAG_OBJECT_TYPES);
+    for (size_t i = 0; i < kmip_item_count(types); i++) {
+        if (kmip_item_get_enumeration(kmip_item_at(types, i), &type)) {
+            add_value(words, before, KMIP_TAG_OBJECT_TYPE, type);
+            before = ", ";
+        }
+    }
+    if (before[0] == '\0') {
+        text_add(words, "every type of object");
+    }
+    const kmip_item *groups = kmip_item_child(one, KMIP_TAG_OBJECT_GROUPS);
+    if (groups != NULL) {
+        text_addf(words, " in %zu object groups", kmip_item_count(groups));
+    }
+    const kmip_item *attributes = kmip_item_child(one, KMIP_TAG_ATTRIBUTES);
+    for (size_t i = 0; i < kmip_item_count(attributes); i++) {
+        text_add(words, i == 0 ? " (" : ", ");
+        add_attribute(words, kmip_item_at(attributes, i));
+    }
+    if (kmip_item_count(attributes) > 0) {
+        text_add(words, ")");
+    }
+}
+
+found connection_look(void *client, setting what)
+{
+    kmip_item *had = NULL;
+    bool whole = true;
+    kmip_error *error = NULL;
+    kmip_status status = read_setting(client, what, &had, &whole, &error);
+    found seen = {FOUND_NONE, NULL, NULL};
+    if (status != KMIP_STATUS_OK) {
+        uint32_t reason = kmip_error_result_reason(error);
+        if (kmip_error_is_not_in_version(error)) {
+            seen.kind = FOUND_NOT_IN_VERSION;
+        } else if (reason == KMIP_RESULT_REASON_OPERATION_NOT_SUPPORTED ||
+                   reason == KMIP_RESULT_REASON_FEATURE_NOT_SUPPORTED) {
+            seen.kind = FOUND_NO_FUNCTION;
+        } else {
+            seen.kind = FOUND_UNREADABLE;
+            seen.words = copy_text(error_message(status, error));
+        }
+        kmip_error_free(error);
+    } else if (!whole) {
+        seen = (found){FOUND_UNREADABLE, copy_text(NOT_WHOLE), NULL};
+    } else if (had != NULL) {
+        text words = {0};
+        text_add(&words, "");
+        for (size_t i = 0; i < kmip_item_count(had); i++) {
+            text_add(&words, i > 0 ? "; " : "");
+            add_in_words(&words, kmip_item_at(had, i));
+        }
+        char *described = kmip_item_describe(had);
+        seen = (found){FOUND_SOME, words.data, copy_text(described)};
+        kmip_string_free(described);
+    }
+    kmip_item_free(had);
+    return seen;
 }
 
 /* Destroy. The record of what is destroyed already, which some servers still

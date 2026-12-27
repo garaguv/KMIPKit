@@ -82,11 +82,9 @@ ClientOptions client_options(transport t, std::uint32_t version, way w, const re
         options.versions = {static_cast<Version>(version)};
     }
     options.https = t != TRANSPORT_TTLV_TLS;
+    options.port = r.port != 0 ? r.port : transport_port(t);
     if (options.https) {
-        options.port = port_option("https-port", 5696);
         options.https_path = https_path();
-    } else {
-        options.port = port_option("tls-port", 5696);
     }
     if (t == TRANSPORT_JSON_HTTPS) {
         options.encoding = Encoding::Json;
@@ -157,6 +155,11 @@ Fail Fail::not_in_version(const std::string& what) {
         {});
 }
 
+Fail Fail::not_run(const std::string& why) {
+    return Fail(
+        outcome{OUTCOME_NOT_RUN, nullptr, nullptr, format_text("not run: %s", why.c_str())}, {});
+}
+
 Fail Fail::unreadable(const std::string& step, const std::string& what) {
     return Fail(::unreadable(step.c_str(), what.c_str()), {});
 }
@@ -198,6 +201,17 @@ Client& Session::client() {
     return *static_cast<Client*>(client);
 }
 
+Client Session::another_client(way behaving) const {
+    const struct reach unchanged{};
+    const config& c = raw_->config;
+    return Client::connect(client_options(c.transport, c.version, behaving, unchanged));
+}
+
+ClientOptions Session::options() const {
+    const config& c = raw_->config;
+    return client_options(c.transport, c.version, raw_->way, raw_->reach);
+}
+
 void Session::with_credential(const Item& credential) {
     reconnect();
     Client& c = client();
@@ -225,7 +239,18 @@ void Session::check(
     const std::string& variant,
     const std::string& sent,
     const Body& body) {
-    ::check(raw_, table, row.c_str(), variant.c_str(), sent.c_str(), &Session::run, &body);
+    check_if(table, row, variant, sent, nullptr, body);
+}
+
+void Session::check_if(
+    area table,
+    const std::string& row,
+    const std::string& variant,
+    const std::string& sent,
+    const char* const* needs,
+    const Body& body) {
+    ::check_if(
+        raw_, table, row.c_str(), variant.c_str(), sent.c_str(), needs, &Session::run, &body);
 }
 
 bool Session::run(session* raw, const void* body) noexcept {
@@ -333,6 +358,18 @@ void connection_identify(void* client, server_identity* server) {
         text(Tag::ServerVersion, server->version);
     } catch (const Error&) {
         // They stay empty.
+    }
+}
+
+void connection_operations(void* client, strings* listed) {
+    try {
+        const QueryResponse answer = static_cast<Client*>(client)->query(
+            QueryRequest{.query_functions = {spec::QueryFunction::QueryOperations}});
+        for (const spec::Operation operation : answer.operations) {
+            strings_add(listed, std::string(spec::to_string(operation)).c_str());
+        }
+    } catch (const Error&) {
+        // It does not say.
     }
 }
 

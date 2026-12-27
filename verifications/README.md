@@ -22,9 +22,6 @@ encodings, and where it departs from the standard. A report looks like
 > - If at the end they are not those of before, the program says which there were, and ends
 >   with 1. It does not show a value that may say something of somebody: write yours down
 >   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
-> - The program of a language that does not know `--list-suites` yet **leaves the server
->   with none**, also if it had its own, and may lose its credential with *Re-Provision*. Its
->   README says so.
 
 | | |
 |---|---|
@@ -220,17 +217,19 @@ that needs an option or an operation that is not there is *not run*, which is no
 | Program | Suites |
 |---|---|
 | Rust | All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](suites-rust.txt)) |
-| C#, Go, Java | `kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so |
-| One that does not know `--list-suites` | None yet: only what `kmip` tries |
+| C, C++, C#, Go, Java, Node.js, Python | `kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so |
 
-They have the same rows, and say the same of a server. These are the exceptions:
+They have the same rows, and say the same of a server. These are the exceptions; a language that
+is not named does as Rust:
 
-| Row | In Rust | In Go | In Java |
-|---|---|---|---|
-| *Those of the product* and *Those of --vendor-cases* (`vendor:cases`) | Run | Not run: only the program in Rust plays files | Not run, as in Go |
-| *Error: what was closed* | Not run: using what is closed does not compile | Run | Run |
-| *Envelope: a writer that takes a part each time* | The rest is written | An `io.Writer` that takes less than it is given has failed: the check is that the error is `io.ErrShortWrite` | Not run: an `OutputStream` takes all or fails |
-| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | The package `sqlfield`; a moved value is written again under the new key | The function of [the guide](../docs/java/envelope.md), to copy |
+| Row | In Rust | In the others |
+|---|---|---|
+| *Those of the product* and *Those of --vendor-cases* (`vendor:cases`) | Run | **The seven**: not run, only the program in Rust plays files |
+| *Error: what was closed* | Not run: using what is closed does not compile | **C**: not run, what was freed is not to be used. **The other six**: run |
+| *Envelope: a writer that takes a part each time* | The rest is written | **C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so |
+| *Platform key: a TLS server* | Run | **C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8 |
+| *Platform key: a certificate request* | The request is read, and its signature verified | **Node.js**: only its signature is verified, since `node:crypto` reads no request |
+| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | **Go**: the package `sqlfield`; a moved value is written again under the new key. **Java**: the function of [the guide](../docs/java/envelope.md), to copy |
 
 ### The eight at once
 
