@@ -93,7 +93,9 @@ public sealed class AsyncTest
         Assert.Null(await on.Guard.MigrateAsync(pool, "dek", "csharp-async-old"));
 
         // Several requests in one message.
-        Encrypted moved = (await on.Guard.ReencryptAsync(pool, "dek", "csharp-async-data", kept))!;
+        Encrypted moved = (await on.Guard.ReencryptAsync(
+            pool, "dek", "csharp-async-data", kept,
+            new ReencryptOptions { CryptographicParameters = MigrationTest.Gcm() }))!;
         Assert.Equal(on.Guard.Key(on.Client, "csharp-async-data"), moved.UniqueIdentifier);
         MigrationTest.Reads(on, moved);
 

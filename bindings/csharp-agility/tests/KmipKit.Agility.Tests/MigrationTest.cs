@@ -15,6 +15,9 @@ public sealed class MigrationTest
     private static readonly byte[] Order = "order 1: 3 pens, and more than sixteen bytes"u8.ToArray();
     private static readonly byte[] Shelf = "shelf 7"u8.ToArray();
 
+    internal static Item Gcm() => new CryptographicParameters()
+        .WithBlockCipherMode(BlockCipherMode.Gcm).WithTagLength(16).WithRandomIv(true).ToItem();
+
     private static Policy Of(int length, string signature) => Policy.FromYaml($$"""
         format: 1
         name: payments
@@ -55,9 +58,10 @@ public sealed class MigrationTest
         Encrypted kept = Encrypted.Of(on.Client.Send(new EncryptRequest
         {
             UniqueIdentifier = old,
+            CryptographicParameters = Gcm(),
             Data = Order,
             AuthenticatedEncryptionAdditionalData = Shelf,
-        }), Shelf);
+        }), Shelf, Gcm());
         Fails(AgilityStatus.NotAsRecipe, () => on.Guard.Reencrypt(on.Client, "dek", name, kept));
         Assert.NotNull(on.Guard.Migrate(on.Client, "dek", name));
         on.Sent.Clear();
@@ -68,6 +72,7 @@ public sealed class MigrationTest
     internal static void Reads(Connected on, Encrypted data) => Assert.Equal(Order, on.Client.Send(new DecryptRequest
     {
         UniqueIdentifier = data.UniqueIdentifier,
+        CryptographicParameters = data.CryptographicParameters,
         Data = data.Data,
         IvCounterNonce = data.IvCounterNonce,
         AuthenticatedEncryptionTag = data.AuthenticatedEncryptionTag,
@@ -179,7 +184,7 @@ public sealed class MigrationTest
     {
         using Connected on = On();
         Encrypted kept = Kept(on, "csharp-inside");
-        Item gcm = new CryptographicParameters().WithBlockCipherMode(BlockCipherMode.Gcm).ToItem();
+        Item gcm = Gcm();
         Encrypted moved = on.Guard.Reencrypt(
             on.Client, "dek", "csharp-inside", kept, new ReencryptOptions { CryptographicParameters = gcm })!;
         // Two requests, and four, in one message, which the hook saw once.
@@ -197,7 +202,11 @@ public sealed class MigrationTest
         foreach (bool through in new[] { false, true })
         {
             Assert.ThrowsAny<KmipException>(() => on.Guard.Reencrypt(
-                on.Client, "dek", "csharp-inside", wrong, new ReencryptOptions { ThroughTheClient = through }));
+                on.Client,
+                "dek",
+                "csharp-inside",
+                wrong,
+                new ReencryptOptions { CryptographicParameters = gcm, ThroughTheClient = through }));
         }
     }
 
@@ -206,9 +215,11 @@ public sealed class MigrationTest
     {
         using Connected on = On(TestServer.Get().Forgets);
         Encrypted kept = Kept(on, "csharp-through");
-        Fails(AgilityStatus.PlaintextNeeded, () => on.Guard.Reencrypt(on.Client, "dek", "csharp-through", kept));
+        var options = new ReencryptOptions { CryptographicParameters = Gcm() };
+        Fails(AgilityStatus.PlaintextNeeded, () => on.Guard.Reencrypt(
+            on.Client, "dek", "csharp-through", kept, options));
         Reads(on, on.Guard.Reencrypt(
-            on.Client, "dek", "csharp-through", kept, new ReencryptOptions { ThroughTheClient = true })!);
+            on.Client, "dek", "csharp-through", kept, options with { ThroughTheClient = true })!);
     }
 
     [Theory]
@@ -319,7 +330,11 @@ public sealed class MigrationTest
             Steps.Reencrypt,
             "dek",
             "csharp-error",
-            (arena, task) => task->Encrypted = kept.Write(arena))));
+            (arena, task) =>
+            {
+                task->Encrypted = kept.Write(arena);
+                task->CryptographicParameters = Steps.Parameters(arena, Gcm());
+            })));
         Assert.Equal(1, asked);
 
         Old(on, "dek", "csharp-closed");
