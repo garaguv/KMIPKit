@@ -152,6 +152,10 @@ pub struct kmip_batch {
     pub(crate) context: Context,
     /// What says the asynchronous pool it was made for, that of a client taken
     /// from it too: 0 in one made for a client.
+    #[cfg_attr(
+        not(feature = "async"),
+        expect(dead_code, reason = "read by the asynchronous pool alone")
+    )]
     pub(crate) pool: usize,
     receipts: Receipts,
     /// None while it is being sent.
