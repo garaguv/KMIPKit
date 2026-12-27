@@ -56,6 +56,7 @@ namespace Structures {
 
 [[nodiscard]] Item cryptographic_parameters(const CryptographicParameters& params);
 
+/// A `q_length` of 0 is none: one that is really 0 is made with `types::CryptographicDomainParameters`.
 [[nodiscard]] Item cryptographic_domain_parameters(
     spec::RecommendedCurve curve, std::int32_t q_length = 0);
 

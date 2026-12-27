@@ -739,8 +739,8 @@ public interface ITransport : IDisposable
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="Client.TlsDetails"/>, if this
-    /// transport opened one. Asked each time that is, on its thread. Null by default: not TLS, or not said. From
-    /// 1.4.0 on; before 1.5.0 kmipkit_c asked it once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>.
+    /// transport opened one. Asked each time that is, on its thread. Null by default: not TLS, or not said. A
+    /// kmipkit_c older than 1.5.0 does not ask it.
     /// </summary>
     TlsDetails? TlsDetails => null;
 
@@ -831,8 +831,8 @@ public interface IAsyncTransport : IDisposable
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="AsyncPool.TlsDetails"/>, if this
     /// transport opened one. Asked each time that is while no request is under way, on its thread, and once by
-    /// <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. From 1.4.0 on; before 1.5.0 kmipkit_c asked
-    /// it only by <see cref="AsyncPool.Over"/>.
+    /// <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. A kmipkit_c older than 1.5.0 does
+    /// not ask it.
     /// </summary>
     TlsDetails? TlsDetails => null;
 

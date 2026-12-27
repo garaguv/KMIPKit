@@ -67,32 +67,55 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `on_message_extension` of the `Handler`. It
-is called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (a
+To read them (from 1.5.0 on), set `on_message_extensions` of the `Handler`. It
+is called once for each request that has any, before any request of the message
+is performed, with the operation, the vector of its extensions (each a
 `types::MessageExtension`: *Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
-understands it, it returns the extension to put in the response, or
-`std::nullopt`. If not, it throws `Refusal` with
-`ResultReason::UnknownMessageExtension`: that extension is ignored, or the
-message refused if it is critical. Any other refusal refuses the whole
-message.
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. It
+returns the extensions to put in the response, or `{}` for none. If it does not
+understand one that is critical, it throws `Refusal` with
+`ResultReason::UnknownMessageExtension`, and the whole message is refused; the
+same refusal when none is critical means that they are ignored. Any other
+refusal refuses the whole message.
 
 ```cpp
-handler.on_message_extension =
-    [&](kmipkit::spec::Operation, const kmipkit::types::MessageExtension& extension,
-        kmipkit::Version) -> std::optional<kmipkit::types::MessageExtension> {
-    if (extension.vendor_identification != "acme") {
-        throw kmipkit::Refusal(kmipkit::spec::ResultReason::UnknownMessageExtension);
+handler.on_message_extensions =
+    [&](kmipkit::spec::Operation,
+        const std::vector<kmipkit::types::MessageExtension>& extensions,
+        kmipkit::Version) -> std::vector<kmipkit::types::MessageExtension> {
+    for (const auto& extension : extensions) {
+        if (extension.vendor_identification == "acme") {
+            std::cout << extension.vendor_extension.size() << " things from acme\n";
+        } else if (extension.criticality_indicator == true) {
+            throw kmipkit::Refusal(kmipkit::spec::ResultReason::UnknownMessageExtension);
+        }
     }
-    std::cout << extension.vendor_extension.size() << " things from acme\n";
-    return std::nullopt; // no extension in the response
+    return {}; // no extension in the response
 };
 ```
 
 A program that carries the messages on its own calls
 `kmipkit::respond(handler, request)`: it returns the `response` and the `role`
-this side has after it (`Client` once the server gives the roles back).
+this side has after it (`Client` once the server gives the roles back). A third
+argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the
+response (none: now), and `max_message_size` and `max_depth`, the limits the
+request is read with (0: 16 MiB and 64 levels). A request over them is answered
+with *Invalid Message*.
+
+On a connection of a listener, `receive()` and `reply(response)` do what `serve`
+does, one message at a time: for a program that does something between two of
+them. `receive()` returns none when the server closed the connection. The times
+and the limits are those of the listener.
+
+```cpp
+void serve_by_hand(kmipkit::Connection& connection, const kmipkit::Handler& handler) {
+    while (const auto request = connection.receive()) {
+        connection.reply(kmipkit::respond(handler, *request).response);
+    }
+}
+```
+
+All of it is from 1.5.0 on.
 
 ## Listening for server connections
 
@@ -120,7 +143,9 @@ connection) or `RolesRestored` (it gave the roles back). Every field of
 
 `accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes
 unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The
-listener is still usable: a loop that serves calls `accept()` again.
+listener is still usable: a loop that serves calls `accept()` again. With zero
+it does not wait: it takes a server that has already connected, or throws
+`TimeoutError` at once.
 
 `listener.address()` is the whole address it listens at (`"127.0.0.1:5697"`, from
 1.4.0 on). `conn.peer()` is the address of the server that connected, as text, and
@@ -176,5 +201,8 @@ Call `listener.close()` from another thread to interrupt a blocked `accept()` or
 The connections already accepted go on. `connection.close()`, from another
 thread, ends a `serve()` in progress: it throws `kmipkit::ConnectionError` at
 once, or when the handler's function it is in returns, and `close()` waits for
-that. With a `kmipkit_c` older than 1.2.0, or linked statically, it waits for the
+that. A handler's function may call it for its own connection: it returns at
+once, and `serve()` throws when that function has returned. `closed_here()` of
+the error is true in both cases: the program closed the connection, it was not
+lost. With a `kmipkit_c` older than 1.2.0, or linked statically, it waits for the
 server to close the connection, or for `timeout`.

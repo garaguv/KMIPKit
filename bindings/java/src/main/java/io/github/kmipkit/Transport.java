@@ -64,8 +64,7 @@ public interface Transport {
      * What TLS agreed on for the connection the messages travel on, for
      * {@link Client#tlsDetails()}, if this transport opened one. Asked each
      * time that is, on its thread. Empty by default: not TLS, or not said.
-     * From 1.4.0 on; before 1.5.0 kmipkit_c asked it once, by
-     * {@link Client#over}.
+     * A kmipkit_c older than 1.5.0 does not ask it.
      *
      * @return the details, or empty
      */

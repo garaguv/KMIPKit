@@ -348,7 +348,7 @@ private:
 /// What a transport of the program says of itself, in `out`, its C structure. An older kmipkit_c
 /// would give it TTLV whatever its encoding, without a word.
 template <typename CTransport, typename Carrier>
-void say_carried(CTransport& out, const Carrier& transport, Arena& arena) {
+void say_carried(CTransport& out, const Carrier& transport) {
     if (const Encoding encoding = transport.encoding(); encoding != Encoding::Ttlv) {
         if (older_than_1_4()) {
             throw LibraryError(ErrorKind::Internal,
@@ -357,11 +357,31 @@ void say_carried(CTransport& out, const Carrier& transport, Arena& arena) {
         }
         out.encoding = static_cast<std::uint32_t>(encoding);
     }
-    if (const std::optional<TlsDetails> tls = transport.tls_details()) {
-        out.tls_version = arena.text(tls->version);
-        out.tls_cipher_suite = arena.optional_text(tls->cipher_suite);
-        out.tls_group = arena.optional_text(tls->group);
+}
+
+/// Tells C what a transport of the program says that TLS agreed on. It runs in a function C calls.
+template <typename Carrier>
+void say_tls(const Carrier& transport, kmip_tls_details* details) noexcept {
+    try {
+        if (const std::optional<TlsDetails> tls = transport.tls_details()) {
+            Arena arena;
+            KMIPKIT_C(kmip_tls_details_set)(details, arena.text(tls->version),
+                arena.optional_text(tls->cipher_suite), arena.optional_text(tls->group));
+        }
+    } catch (...) {
+        // Not said.
     }
+}
+
+/// Why nothing was sent, if that is what `failure` of a transport says and C can be told; or null.
+[[nodiscard]] inline const char* not_sent(const std::exception& failure, const char* function) {
+    const auto* error = dynamic_cast<const Error*>(&failure);
+    if (error == nullptr || error->kind() != ErrorKind::Configuration || find(function) == nullptr) {
+        return nullptr;
+    }
+    static constexpr std::string_view kPrefix = "KMIPKit: ";
+    const std::string& why = error->message();
+    return why.c_str() + (why.starts_with(kPrefix) ? kPrefix.size() : 0);
 }
 
 } // namespace kmipkit::detail

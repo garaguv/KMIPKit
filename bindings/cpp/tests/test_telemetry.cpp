@@ -69,6 +69,7 @@ std::vector<Call> ended(memory::InMemorySpanData& data) {
         if (name.rfind("KMIP ", 0) != 0) {
             continue;
         }
+        KMIP_CHECK_EQ(span->GetInstrumentationScope().GetVersion(), library_version());
         calls.push_back(
             {name,
              span->GetParentSpanId(),
@@ -336,18 +337,40 @@ int main() {
                     "kmip.client.connection.count",
                     {{"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "idle"}}),
                 1);
-            // Stopped, the pool is not read any more, and may go. What the SDK goes on exporting is
-            // the last it was told.
-            observed.stop();
-            const auto client = pool.get();
-            export_to(*metrics, *meters);
+            // Observed again, it is reported once, under its last name. What the SDK goes on
+            // exporting under the other is the last it was told.
+            auto again = telemetry.observe_pool("kms-2", pool);
+            {
+                const auto client = pool.get();
+                export_to(*metrics, *meters);
+            }
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 0);
+            const std::vector<std::pair<std::string, std::string>> renamed{
+                {"kmip.pool.name", "kms-2"}, {"kmip.client.connection.state", "used"}};
+            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", renamed), 1);
+            // The first observation is not of this pool any more.
+            observed.stop();
+            export_to(*metrics, *meters);
+            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", renamed), 0);
+            // Stopped, the pool is not read any more, and may go.
+            again.stop();
+            {
+                const auto client = pool.get();
+                export_to(*metrics, *meters);
+            }
+            KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", renamed), 0);
+            // Closed while it is observed, it reports nothing, and not that it has none.
+            const auto last = telemetry.observe_pool("kms-3", pool);
+            export_to(*metrics, *meters);
+            pool.close();
+            export_to(*metrics, *meters);
+            KMIP_CHECK_EQ(
+                value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "kms-3"}}), 3);
         }},
         {"in_c_a_call_is_a_measure_and_a_span_where_it_was_made", [&] {
-            opentelemetry::metrics::Provider::SetMeterProvider(
-                nostd::shared_ptr<opentelemetry::metrics::MeterProvider>(meters));
-            otel::Provider::SetTracerProvider(nostd::shared_ptr<otel::TracerProvider>(tracers));
-            kmip_otel* in_use = kmip_otel_new();
+            const nostd::shared_ptr<opentelemetry::metrics::MeterProvider> own_meters(meters);
+            const nostd::shared_ptr<otel::TracerProvider> own_tracers(tracers);
+            kmip_otel* in_use = kmip_otel_new_with(&own_meters, &own_tracers);
             KMIP_CHECK(in_use != nullptr);
             const auto given = server.tls_options();
             const kmip_options options = in_c(given, in_use);
@@ -383,7 +406,14 @@ int main() {
             export_to(*metrics, *meters);
             KMIP_CHECK_EQ(
                 value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "c"}}), 2);
+            // Observed again, it is reported under its last name, and the first is freed all the same.
+            kmip_otel_observation* again = kmip_otel_observe_async_pool(in_use, "c-2", pool);
+            KMIP_CHECK(again != nullptr);
             kmip_otel_observation_free(observed);
+            export_to(*metrics, *meters);
+            KMIP_CHECK_EQ(
+                value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "c-2"}}), 2);
+            kmip_otel_observation_free(again);
 
             // Two in flight, each made under its own span, and one that takes none along.
             const kmip_locate_request locate = KMIP_LOCATE_REQUEST_INIT;

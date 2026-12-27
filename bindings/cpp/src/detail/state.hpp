@@ -95,6 +95,8 @@ struct ConnectionState {
     std::atomic<kmip_connection*> handle{nullptr};
     /// Had by whoever frees the handle, or ends a call that has `mutex`.
     std::mutex freeing;
+    /// Closed by a function of the handler: `serve` frees the handle when it ends.
+    std::atomic<bool> closing{false};
     /// Read once, when it is accepted: `serve` has `mutex` for as long as it lasts.
     std::string peer;
     std::vector<std::uint8_t> peer_certificate;

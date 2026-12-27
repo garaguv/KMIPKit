@@ -24,7 +24,7 @@ Item key_block(
     std::span<const std::uint8_t> material,
     std::optional<spec::CryptographicAlgorithm> algorithm,
     std::optional<std::int32_t> length) {
-    return detail::owned_item(
+    Item made = detail::owned_item(
         kmip_item_key_block(
             spec::to_raw(format),
             detail::address(material),
@@ -32,6 +32,11 @@ Item key_block(
             algorithm ? spec::to_raw(*algorithm) : 0u,
             length.value_or(0)),
         "the Key Block");
+    if (length == 0) {
+        // For C it is one not given.
+        made.add(Item::integer(Tag::CryptographicLength, 0));
+    }
+    return made;
 }
 
 Item symmetric_key(Item key_block_item) {

@@ -73,8 +73,8 @@ public interface AsyncTransport {
      * What TLS agreed on for the connection the messages travel on, for
      * {@link AsyncPool#tlsDetails()}, if this transport opened one. Asked each
      * time that is while no request is under way, on its thread, and once by
-     * {@link AsyncPool#over}. Empty by default: not TLS, or not said. From
-     * 1.4.0 on; before 1.5.0 kmipkit_c asked it only by {@code over}.
+     * {@link AsyncPool#over}. Empty by default: not TLS, or not said. A
+     * kmipkit_c older than 1.5.0 does not ask it.
      *
      * @return the details, or empty
      */

@@ -96,19 +96,24 @@ extern "C" std::uint32_t on_query_trampoline(
     });
 }
 
-extern "C" std::uint32_t on_message_extension_trampoline(
+extern "C" std::uint32_t on_message_extensions_trampoline(
     void* user,
     std::uint32_t operation,
-    const kmip_item* extension,
+    const kmip_item* extensions,
     std::uint32_t version,
-    kmip_item** out,
+    kmip_item* answers,
     kmip_refusal* refusal) {
     const auto* ctx = static_cast<const HandlerContext*>(user);
     return answer(refusal, [&] {
-        const std::optional<types::MessageExtension> given = ctx->handler.on_message_extension(
-            static_cast<spec::Operation>(operation), types::MessageExtension::from_item(detail::get_item(extension)),
-            static_cast<Version>(version));
-        if (given) *out = detail::to_c_item(given->to_item()).release();
+        const Item all = detail::get_item(extensions);
+        std::vector<types::MessageExtension> received;
+        for (const Item& each : all.children()) {
+            received.push_back(types::MessageExtension::from_item(each));
+        }
+        for (const auto& given : ctx->handler.on_message_extensions(
+                 static_cast<spec::Operation>(operation), received, static_cast<Version>(version))) {
+            kmip_item_add(answers, detail::to_c_item(given.to_item()).release());
+        }
     });
 }
 
@@ -131,13 +136,9 @@ kmip_handler make_c_handler(HandlerContext& ctx) {
     if (ctx.handler.on_notify) c.on_notify = &on_notify_trampoline;
     if (ctx.handler.on_query) c.on_query = &on_query_trampoline;
     if (ctx.handler.on_message) c.on_message = &on_message_trampoline;
-    if (ctx.handler.on_message_extension) {
-        if (detail::older_than_1_4()) {
-            throw LibraryError(ErrorKind::Internal,
-                "the kmipkit_c library is older than 1.4.0 and would not call on_message_extension: "
-                "use kmipkit_c 1.4.0 or later");
-        }
-        c.on_message_extension = &on_message_extension_trampoline;
+    if (ctx.handler.on_message_extensions) {
+        detail::needs_1_5("not call on_message_extensions");
+        c.on_message_extensions = &on_message_extensions_trampoline;
     }
     return c;
 }
@@ -181,17 +182,21 @@ void Connection::close() {
     if (!state) {
         return;
     }
-    if (detail::Inside::of(state.get())) {
-        detail::throw_inside("Connection");
-    }
     // Ends the serve() in progress, which has the mutex...
     try {
         const std::lock_guard<std::mutex> freeing(state->freeing);
         if (kmip_connection* open = state->handle.load()) {
             KMIPKIT_C(kmip_connection_close)(open);
         }
+        if (detail::Inside::of(state.get())) {
+            state->closing = true;
+            return;
+        }
     } catch (const LibraryError&) {
         // An older kmipkit_c, which cannot end it: wait for it.
+        if (detail::Inside::of(state.get())) {
+            detail::throw_inside("Connection");
+        }
     }
     // ...so that it is soon had.
     const detail::Use use(state);
@@ -200,7 +205,7 @@ void Connection::close() {
 }
 
 bool Connection::is_open() const noexcept {
-    return state_ && state_->handle.load() != nullptr;
+    return state_ && !state_->closing && state_->handle.load() != nullptr;
 }
 
 std::string Connection::peer() const {
@@ -225,10 +230,35 @@ ServeEnd Connection::serve(const Handler& handler) {
     kmip_error* err = nullptr;
     const kmip_status st =
         kmip_connection_serve(use.handle(), &c_handler, &end, &err);
+    if (state_->closing) {
+        const std::lock_guard<std::mutex> freeing(state_->freeing);
+        kmip_connection_free(state_->handle.exchange(nullptr));
+    }
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
     return static_cast<ServeEnd>(end);
+}
+
+std::optional<std::vector<std::uint8_t>> Connection::receive() {
+    const detail::Use use(state_);
+    detail::Buffer request;
+    kmip_error* err = nullptr;
+    detail::check(
+        KMIPKIT_C(kmip_connection_receive)(use.handle(), &request.value, &err), &err);
+    if (request.value.data == nullptr) {
+        return std::nullopt;
+    }
+    return request.copy();
+}
+
+void Connection::reply(std::span<const std::uint8_t> response) {
+    const detail::Use use(state_);
+    kmip_error* err = nullptr;
+    detail::check(
+        KMIPKIT_C(kmip_connection_reply)(
+            use.handle(), kmip_bytes{detail::address(response), response.size()}, &err),
+        &err);
 }
 
 Listener::Listener(std::shared_ptr<detail::ListenerState> state) noexcept
@@ -361,7 +391,8 @@ void Listener::close() {
     kmip_listener_free(std::exchange(state->handle, nullptr));
 }
 
-RespondResult respond(const Handler& handler, std::span<const std::uint8_t> request_bytes) {
+RespondResult respond(
+    const Handler& handler, std::span<const std::uint8_t> request_bytes, const RespondOptions& options) {
     check_abi();
     HandlerContext ctx{handler, std::nullopt};
     kmip_handler c_handler = make_c_handler(ctx);
@@ -369,7 +400,18 @@ RespondResult respond(const Handler& handler, std::span<const std::uint8_t> requ
     detail::Buffer out_buf;
     std::uint32_t role = 0u;
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_respond(&c_handler, in, &out_buf.value, &role, &err);
+    kmip_status st{};
+    if (options.time_stamp || options.max_message_size != 0 || options.max_depth != 0) {
+        std::int64_t time = 0;
+        if (options.time_stamp) {
+            time = std::chrono::floor<std::chrono::seconds>(options.time_stamp->time_since_epoch())
+                       .count();
+        }
+        st = KMIPKIT_C(kmip_respond_with)(&c_handler, in, options.time_stamp ? &time : nullptr,
+            options.max_message_size, options.max_depth, &out_buf.value, &role, &err);
+    } else {
+        st = kmip_respond(&c_handler, in, &out_buf.value, &role, &err);
+    }
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }

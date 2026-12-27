@@ -185,6 +185,8 @@ struct ListenerOptions {
     /// How long to wait for a server to speak, and for its whole TLS handshake. None: 30
     /// seconds; negative: for ever.
     std::optional<std::chrono::milliseconds> timeout{};
+    /// How long `Listener::accept` waits for a server to connect. None: 5 minutes; zero: it does
+    /// not wait, and takes one that has already connected; negative: for ever.
     std::optional<std::chrono::milliseconds> accept_timeout{};
     /// How long the whole TLS handshake with a server that connected may take, however its reads
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:

@@ -41,6 +41,14 @@ public:
 
     /// Sends the response to the request just received. The bytes live only during this call.
     virtual void reply(std::span<const std::uint8_t> response) = 0;
+
+    /// The largest message `receive` may give, in bytes: a larger one ends `Client::serve`. 0, the
+    /// default: 16 MiB. Asked once, by `Client::over`. From 1.5.0 on.
+    [[nodiscard]] virtual std::size_t max_message_size() const { return 0; }
+
+    /// The deepest nesting of such a message, in levels. 0, the default: 64; more than 128 is 128.
+    /// Asked once, by `Client::over`. From 1.5.0 on.
+    [[nodiscard]] virtual std::size_t max_depth() const { return 0; }
 };
 
 /// Custom transport for `Client::over`, replacing KMIPKit's built-in TLS/HTTPS transport.
@@ -50,7 +58,12 @@ public:
 
     /// Sends one request message, in TTLV or in `encoding`, and returns the response message, in
     /// the same.
-    /// Throwing any exception aborts the exchange with an error.
+    /// Throwing any exception fails the call and closes the transport. Only one says that nothing
+    /// was sent: an `Error` whose `kind()` is `ErrorKind::Configuration`
+    /// (`LibraryError(ErrorKind::Configuration, why)`), for what the transport finds before it
+    /// writes anything. The call fails with a `ConfigurationError`, `nothing_was_sent()` is true,
+    /// and the transport is kept for the next call. From 1.5.0 on; an older kmipkit_c takes it as
+    /// any other.
     virtual std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) = 0;
 
     /// Called when the client closes the transport.
@@ -62,9 +75,8 @@ public:
     [[nodiscard]] virtual Encoding encoding() const { return Encoding::Ttlv; }
 
     /// What TLS agreed on for the connection the messages travel on, for
-    /// `Client::tls_details`, if this transport opened one. Asked once, by
-    /// `Client::over`. None by default: not TLS, or not said. From 1.4.0 on; an older kmipkit_c
-    /// does not keep it.
+    /// `Client::tls_details`, if this transport opened one. Asked each time that is, on its
+    /// thread. None by default: not TLS, or not said. A kmipkit_c older than 1.5.0 does not ask it.
     [[nodiscard]] virtual std::optional<TlsDetails> tls_details() const { return std::nullopt; }
 
     /// Called before `exchange` for a call with a time limit of its own
@@ -101,6 +113,11 @@ public:
     /// the transport is closed.
     void fail(std::string_view why) const;
 
+    /// Says that nothing was sent, and why: the request fails with a `ConfigurationError`, its
+    /// `nothing_was_sent()` is true, and the transport is kept for the next one. From 1.5.0 on; for
+    /// an older kmipkit_c it is `fail`.
+    void fail_unsent(std::string_view why) const;
+
     explicit AsyncReply(std::shared_ptr<detail::AsyncReplyState> state) noexcept;
 
 private:
@@ -122,7 +139,8 @@ public:
     ///
     /// `request` holds the whole message, key material included, and lives only during this
     /// call: copy what is needed later (a `Secret` erases its bytes). Throwing fails the
-    /// exchange with the `what()` of the exception. One not answered in 120 seconds, or in the
+    /// exchange with the `what()` of the exception; an `Error` whose `kind()` is
+    /// `ErrorKind::Configuration` is `AsyncReply::fail_unsent`. One not answered in 120 seconds, or in the
     /// `CallOptions::exchange_timeout` of its request, fails with a `TimeoutError`.
     virtual void exchange(std::span<const std::uint8_t> request, AsyncReply reply) = 0;
 
@@ -136,10 +154,19 @@ public:
     [[nodiscard]] virtual Encoding encoding() const { return Encoding::Ttlv; }
 
     /// What TLS agreed on for the connection the messages travel on, for
-    /// `AsyncPool::tls_details`, if this transport opened one. Asked once, by
-    /// `AsyncPool::over`. None by default: not TLS, or not said. From 1.4.0 on; an older kmipkit_c
-    /// does not keep it.
+    /// `AsyncPool::tls_details`, if this transport opened one. Asked each time that is while no
+    /// request is under way, on its thread, and once by `AsyncPool::over`. None by default: not
+    /// TLS, or not said. A kmipkit_c older than 1.5.0 does not ask it.
     [[nodiscard]] virtual std::optional<TlsDetails> tls_details() const { return std::nullopt; }
+
+    /// Told, before `exchange` of a call with a time limit of its own
+    /// (`CallOptions::exchange_timeout`), what that exchange may take; negative is no limit. For a
+    /// transport that passes it on: the pool ends the exchange by itself when the time is over. It
+    /// runs on the pool's thread and must not block. By default nothing. From 1.5.0 on: an older
+    /// kmipkit_c does not call it.
+    virtual void limit_next_exchange(std::chrono::milliseconds timeout) {
+        static_cast<void>(timeout);
+    }
 };
 
 } // namespace kmipkit

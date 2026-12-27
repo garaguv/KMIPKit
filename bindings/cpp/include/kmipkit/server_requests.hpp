@@ -1,5 +1,7 @@
 #pragma once
 
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -61,16 +63,18 @@ struct Handler {
     /// called for its requests.
     std::function<void(Version)> on_message{};
 
-    /// Called for each Message Extension, what a vendor adds to a request, before any request of
-    /// the message is performed: with the operation of the request, the extension and the version
-    /// of KMIP of the message. Returns the Message Extension to put in the response, or none. One it does
-    /// not understand is a `Refusal` with `ResultReason::UnknownMessageExtension`: the extension is
-    /// ignored, or the whole message refused if it is critical, as KMIP asks. Any other `Refusal`
-    /// refuses the whole message, of which nothing is performed. Without this function none is
-    /// understood. From 1.4.0 on: with an older kmipkit_c, serving throws a `LibraryError`.
-    std::function<std::optional<types::MessageExtension>(
-        spec::Operation, const types::MessageExtension&, Version)>
-        on_message_extension{};
+    /// Called for each request that has Message Extensions, what vendors add to it, with all of
+    /// them, before any request of the message is performed: with the operation of the request, the
+    /// extensions in their order and the version of KMIP of the message. Returns the Message
+    /// Extensions to put in the response, if any. If it does not understand one that is critical,
+    /// or any of them, it throws a `Refusal` with `ResultReason::UnknownMessageExtension`: they are
+    /// ignored if none is critical, and the whole message is refused if one is, as KMIP asks. Any
+    /// other `Refusal` refuses the whole message, of which nothing is performed. Without this
+    /// function none is understood. From 1.5.0 on: with an older kmipkit_c, serving throws a
+    /// `LibraryError`.
+    std::function<std::vector<types::MessageExtension>(
+        spec::Operation, const std::vector<types::MessageExtension>&, Version)>
+        on_message_extensions{};
 };
 
 /// An accepted TLS/HTTPS connection from a KMIP server sending requests to the client.
@@ -93,15 +97,29 @@ public:
     [[nodiscard]] std::vector<std::uint8_t> peer_certificate() const;
 
     /// Serves incoming server-to-client requests until the peer disconnects or roles restore.
-    /// Throws a `ConnectionError` if another thread closes the connection (`close`), and a
-    /// `TimeoutError` if a message takes longer than `ListenerOptions::message_timeout`.
+    /// Throws a `ConnectionError`, with `closed_here()`, if this program closes the connection
+    /// (`close`), and a `TimeoutError` if a message takes longer than
+    /// `ListenerOptions::message_timeout`.
     ServeEnd serve(const Handler& handler);
+
+    /// Waits for the next request message of the server, for a program that answers them one by
+    /// one instead of with `serve`: with `respond` and `reply`. In TTLV whatever the encoding of the
+    /// connection; none if the server closed the connection. The times and the limits are those of
+    /// the listener's options. After an exception the connection is of no more use. From 1.5.0 on:
+    /// with an older kmipkit_c it throws a `LibraryError`.
+    [[nodiscard]] std::optional<std::vector<std::uint8_t>> receive();
+
+    /// Sends the response to the request `receive` gave, in TTLV: it is written in the encoding of
+    /// the connection. What `RespondResult::role` says is for the program to follow. From 1.5.0 on,
+    /// as `receive`.
+    void reply(std::span<const std::uint8_t> response);
 
     /// Closes the connection. A `serve` in another thread, whatever it waits for, throws a
     /// `ConnectionError` at once, or as soon as the handler's function it is in returns, and
-    /// this waits for that. With a kmipkit_c older than 1.2.0, or linked statically, it waits
-    /// until the server closes the connection or `ListenerOptions::timeout` passes. Throws
-    /// `LibraryError` if this thread is serving with it (from a function of its handler).
+    /// this waits for that. A function of the handler may call it for its own connection: it
+    /// returns at once, and `serve` throws when that function has returned. With a kmipkit_c older
+    /// than 1.2.0, or linked statically, it waits until the server closes the connection or
+    /// `ListenerOptions::timeout` passes, and throws a `LibraryError` in a function of the handler.
     void close();
 
 private:
@@ -193,10 +211,24 @@ struct RespondResult {
     spec::EndpointRole role{spec::EndpointRole::Server};
 };
 
+/// What `respond` may be told. From 1.5.0 on: with an older kmipkit_c, any that is set is a
+/// `LibraryError`.
+struct RespondOptions {
+    /// The Time Stamp of the response, to the second. None: now.
+    std::optional<std::chrono::system_clock::time_point> time_stamp{};
+    /// The largest request read, in bytes. 0: 16 MiB. One over a limit is answered with an Invalid
+    /// Message failure.
+    std::size_t max_message_size{0};
+    /// The deepest nesting read. 0: 64 levels.
+    std::size_t max_depth{0};
+};
+
 /// Answers one request message of a server (TTLV) with `handler`, for whoever carries the
 /// messages on its own.
 [[nodiscard]] RespondResult respond(
-    const Handler& handler, std::span<const std::uint8_t> request_bytes);
+    const Handler& handler,
+    std::span<const std::uint8_t> request_bytes,
+    const RespondOptions& options = {});
 
 /// The size in bytes, header included, of the TTLV message that starts with `header`, its first 8
 /// bytes or more: for a `CustomTransport` that reads its messages from a stream. Throws if they do
