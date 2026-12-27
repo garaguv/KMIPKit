@@ -5,8 +5,9 @@ support ([why this one](decisions/0087-the-openssl-inside-has-support.md)). No f
 program has to write. **Update every package of KMIPKit that a program uses.**
 
 It is for who uses a package that [has OpenSSL inside](releases.md#openssl-in-the-prebuilt-libraries): the
-Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module; and, on macOS and
-Windows, everything prebuilt. On Linux the rest uses the OpenSSL of the system, which has its own updates.
+Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module; on macOS and
+Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3. The rest
+uses the OpenSSL of the system, which has its own updates.
 `openssl_version()`, in the form of each language, says which one a program runs with
 ([configuration](configuration.md#the-library-inside-the-packages)).
 
