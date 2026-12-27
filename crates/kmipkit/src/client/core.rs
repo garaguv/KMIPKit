@@ -868,11 +868,13 @@ pub(crate) fn after_failure(error: &transport::Error) -> (bool, bool) {
     let usable = matches!(
         error,
         transport::Error::Configuration(_)
+            | transport::Error::Setting { .. }
             | transport::Error::Encoding(_)
             | transport::Error::DecodeText { .. }
     );
     let sent = match error {
         transport::Error::Configuration(_)
+        | transport::Error::Setting { .. }
         | transport::Error::Encoding(_)
         | transport::Error::Handshake(_) => false,
         transport::Error::Io(error) => !transport::is_opening(error),

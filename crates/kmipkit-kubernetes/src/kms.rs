@@ -4,9 +4,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::io::Write as _;
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use kmipkit::client::{Connection, UnreadableAttributes};
@@ -223,32 +220,6 @@ fn invalid(message: impl Into<String>) -> Failure {
     Failure::new("InvalidSpec", message)
 }
 
-/// A file for the library, which takes the revocation lists from one alone. It
-/// goes when this is dropped.
-struct Passing(PathBuf);
-
-impl Passing {
-    fn new(contents: &[u8]) -> std::io::Result<Passing> {
-        static NUMBER: AtomicU64 = AtomicU64::new(0);
-        let number = NUMBER.fetch_add(1, Ordering::Relaxed);
-        let name = format!("kmipkit-{}-{number}.crl", std::process::id());
-        let path = std::env::temp_dir().join(name);
-        // One that is there is of an earlier process with this number, or of
-        // somebody else: it goes, and is never written through.
-        let _ = std::fs::remove_file(&path);
-        let mut file = std::fs::File::create_new(&path)?;
-        let passing = Passing(path);
-        file.write_all(contents)?;
-        Ok(passing)
-    }
-}
-
-impl Drop for Passing {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
-}
-
 fn tls_version(name: &str, text: Option<&str>) -> Result<Option<TlsVersion>, Failure> {
     match text {
         None => Ok(None),
@@ -261,29 +232,13 @@ fn tls_version(name: &str, text: Option<&str>) -> Result<Option<TlsVersion>, Fai
 /// Runs `work` with a client connected as `spec` says, and closes it.
 pub fn with<T>(
     spec: &KmipConnectionSpec,
-    mut who: Credentials,
+    who: Credentials,
     work: impl FnOnce(&mut Client) -> Result<T, Failure>,
 ) -> Result<T, Failure> {
-    let lists = spec.crl.clone().map(String::into_bytes).or(who.crl.take());
-    // Until the end: the client may have to connect again.
-    let lists = (lists.map(|lists| Passing::new(&lists)).transpose()).map_err(|error| {
-        let folder = std::env::temp_dir();
-        Failure::new(
-            "NoTemporaryFile",
-            format!(
-                "the revocation lists cannot be written in {}: {error}",
-                folder.display()
-            ),
-        )
-    })?;
-    work(&mut connect(spec, who, lists.as_ref())?)
+    work(&mut connect(spec, who)?)
 }
 
-fn connect(
-    spec: &KmipConnectionSpec,
-    who: Credentials,
-    lists: Option<&Passing>,
-) -> Result<Client, Failure> {
+fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failure> {
     let ca = spec
         .ca
         .as_ref()
@@ -318,8 +273,8 @@ fn connect(
     if let Some(algorithms) = &spec.signature_algorithms {
         tls = tls.signature_algorithms(algorithms);
     }
-    if let Some(Passing(path)) = lists {
-        tls = tls.crl_file(path);
+    if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
+        tls = tls.crl_pem(lists);
     }
     let mut builder = Client::builder(&spec.host).tls(tls);
     builder = match spec.transport {

@@ -275,7 +275,9 @@ impl Error {
     pub fn kind(&self) -> ErrorKind {
         match self {
             Error::Transport(error) => match error {
-                transport::Error::Configuration(_) => ErrorKind::Configuration,
+                transport::Error::Configuration(_) | transport::Error::Setting { .. } => {
+                    ErrorKind::Configuration
+                }
                 transport::Error::Io(error) => match error.kind() {
                     io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => ErrorKind::Timeout,
                     _ => ErrorKind::Connection,

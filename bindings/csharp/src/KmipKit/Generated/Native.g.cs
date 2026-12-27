@@ -467,6 +467,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_profile_negotiation(nint profile);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_options_check_tls(nint options, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_connect(nint options, nint client, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1293,6 +1296,7 @@ internal static unsafe partial class Native
         "kmip_profile_validate",
         "kmip_profile_settings",
         "kmip_profile_negotiation",
+        "kmip_options_check_tls",
         "kmip_connect",
         "kmip_client_free",
         "kmip_client_version",

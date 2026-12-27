@@ -172,7 +172,8 @@ language have a type as objects.
 | Certificates and keys in PEM, from a file or from memory, and in PKCS#12; an encrypted key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The authorities to trust in several files, for a client and for a listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Signature algorithms of TLS; the lists of revoked certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Checking the settings of TLS without connecting, and which one is wrong ([the words](tls-recipes.md#which-setting-is-wrong)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Time limits: connecting, each read, the whole exchange, waiting for the pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -313,6 +314,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
 - A number KMIP does not define: `item_written_and_read`.
 - Any object or structure, as items: `item_text_that_is_no_text`.
+- Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
+- Checking the settings of TLS without connecting: `tls_checked_without_connecting`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.

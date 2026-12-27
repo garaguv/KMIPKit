@@ -1,8 +1,8 @@
 //! The options of the command: flags on the command line, or the same
 //! names in the environment (`--tls-port` is `KMIPKIT_PROBE_TLS_PORT`); a
 //! flag wins. Those of a connection are those of `kmipkit-verify`. One
-//! parser for every way the probe is started ([`parse`]): it reads, it
-//! does not open files or connect.
+//! parser for every way the probe is started ([`parse`]): it reads and
+//! checks the settings of TLS with their files, and does not connect.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -10,9 +10,7 @@ use std::time::Duration;
 
 use kmipkit::protocol::credential::Credential;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
-use kmipkit::{Secret, Version};
-use openssl::error::ErrorStack;
-use openssl::ssl::{SslContext, SslContextBuilder, SslMethod};
+use kmipkit::{Secret, Version, transport};
 
 use crate::ledger::{RUN_ID_RULE, is_run_id};
 use crate::{Channel, Options};
@@ -156,7 +154,7 @@ pub const FLAGS: &[Flag] = &[
     flag(
         "device-serial-number",
         "TEXT",
-        "A Device credential for every request, instead of --username. Any of its fields sends it.",
+        "A Device credential for every request, with --username or without. Any of its fields sends it.",
     ),
     flag(
         "device-password",
@@ -461,9 +459,25 @@ pub fn parse(
     if let Some(name) = option("server-name") {
         tls = tls.server_name(name);
     }
-    tls = algorithms(tls, option)?;
+    // As it was written, with its value unless it is a secret.
+    let written = |name: &str| {
+        let by_flag = given.iter().any(|(known, _)| *known == name);
+        let name_of = match by_flag || (option(name).is_none() && name != PASSPHRASE) {
+            true => format!("--{name}"),
+            false => variable(name),
+        };
+        match option(name).filter(|_| ![PASSPHRASE, "pkcs12-password"].contains(&name)) {
+            Some(value) => format!("{name_of} {value}"),
+            None => name_of,
+        }
+    };
+    tls = algorithms(tls, option, written)?;
     if switch("insecure")? {
         tls = tls.insecure_skip_verification();
+    }
+    // A run played back connects to nothing.
+    if option("replay").is_none() {
+        check_tls(&tls, written)?;
     }
     options.tls = tls;
     options.per_request = match option("connection").as_deref() {
@@ -474,7 +488,7 @@ pub fn parse(
         }
     };
     if let Some(username) = option("username") {
-        options.credential = Some(Credential::UsernameAndPassword {
+        options.credentials.push(Credential::UsernameAndPassword {
             username,
             password: secret("password"),
         });
@@ -496,11 +510,7 @@ pub fn parse(
         media_identifier: media,
     };
     if fields.iter().any(|name| option(name).is_some()) {
-        // shortcut: one credential, as `Options` has; a list there if a server asks for both.
-        if options.credential.is_some() {
-            return Err("--username and the options of the device: one of the two".into());
-        }
-        options.credential = Some(device);
+        options.credentials.push(device);
     } else if option("device-password").is_some() {
         return Err(
             "--device-password needs --device-serial-number or another option of the device".into(),
@@ -559,68 +569,61 @@ pub fn parse(
     Ok(Command::Probe(cli))
 }
 
-/// The TLS versions, algorithms and revocation lists. Each list is given to
-/// OpenSSL here once, so that a wrong one is refused before the run, by the
-/// name of its option, and not found as a server that does not answer.
+/// The TLS versions, algorithms and revocation lists.
 fn algorithms(
     mut tls: TlsConfig,
     option: impl Fn(&str) -> Option<String>,
+    written: impl Fn(&str) -> String,
 ) -> Result<TlsConfig, String> {
     let version = |name: &str| match option(name).as_deref() {
         None => Ok(None),
         Some("1.2") => Ok(Some(TlsVersion::Tls12)),
         Some("1.3") => Ok(Some(TlsVersion::Tls13)),
-        Some(other) => Err(format!("--{name} {other}: 1.2 or 1.3")),
+        Some(_) => Err(format!("{}: 1.2 or 1.3", written(name))),
     };
-    let minimum = version("minimum-tls-version")?;
-    let maximum = version("maximum-tls-version")?;
-    if let Some(maximum) = maximum {
-        if minimum > Some(maximum) {
-            return Err("--maximum-tls-version is older than --minimum-tls-version".into());
-        }
-        tls = tls.maximum_version(maximum);
-    }
-    if let Some(minimum) = minimum {
+    if let Some(minimum) = version("minimum-tls-version")? {
         tls = tls.minimum_version(minimum);
     }
-    type Try = fn(&mut SslContextBuilder, &str) -> Result<(), ErrorStack>;
-    type Set = fn(TlsConfig, String) -> TlsConfig;
-    let lists: [(&str, Try, Set); 4] = [
-        (
-            "cipher-list",
-            SslContextBuilder::set_cipher_list,
-            TlsConfig::cipher_list,
-        ),
-        (
-            "cipher-suites",
-            SslContextBuilder::set_ciphersuites,
-            TlsConfig::cipher_suites,
-        ),
-        (
-            "groups",
-            SslContextBuilder::set_groups_list,
-            TlsConfig::groups,
-        ),
-        (
-            "signature-algorithms",
-            SslContextBuilder::set_sigalgs_list,
-            TlsConfig::signature_algorithms,
-        ),
-    ];
-    for (name, attempt, set) in lists {
-        let Some(list) = option(name) else { continue };
-        SslContext::builder(SslMethod::tls_client())
-            .and_then(|mut context| attempt(&mut context, &list))
-            .map_err(|_| {
-                format!("--{name} {list}: this OpenSSL does not have it, or not all of it")
-            })?;
-        tls = set(tls, list);
+    if let Some(maximum) = version("maximum-tls-version")? {
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(list) = option("cipher-list") {
+        tls = tls.cipher_list(list);
+    }
+    if let Some(suites) = option("cipher-suites") {
+        tls = tls.cipher_suites(suites);
+    }
+    if let Some(groups) = option("groups") {
+        tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = option("signature-algorithms") {
+        tls = tls.signature_algorithms(algorithms);
     }
     if let Some(path) = option("crl-file") {
-        std::fs::File::open(&path).map_err(|error| format!("--crl-file {path}: {error}"))?;
         tls = tls.crl_file(path);
     }
     Ok(tls)
+}
+
+/// Checks the settings of TLS, so that a wrong one is said before the run, by
+/// the name of its option, and is not found as a server that does not answer.
+/// A key in a device is asked for once more than the run does, which opens
+/// many connections: a wrong PIN is tried once, and not for each of them.
+fn check_tls(tls: &TlsConfig, written: impl Fn(&str) -> String) -> Result<(), String> {
+    match tls.check() {
+        Ok(()) => Ok(()),
+        Err(transport::Error::Setting { setting, reason }) => {
+            let name = match setting {
+                "ca_file" => "ca".into(),
+                "certificate_file" => "cert".into(),
+                "key_file" => "key".into(),
+                "key_passphrase" => PASSPHRASE.into(),
+                other => other.replace('_', "-"),
+            };
+            Err(format!("{}: {reason}", written(&name)))
+        }
+        Err(error) => Err(error.to_string()),
+    }
 }
 
 /// The options that say what was measured, as a command line: no files and
@@ -724,7 +727,7 @@ mod tests {
         let Ok(Command::Probe(cli)) = with("--device-serial-number 1 --media-identifier m") else {
             panic!("a probe");
         };
-        let sent = cli.options.credential.unwrap();
+        let sent = cli.options.credentials;
         let expected = Credential::Device {
             device_serial_number: Some("1".into()),
             password: Some("hunter2".into()),
@@ -733,10 +736,14 @@ mod tests {
             machine_identifier: None,
             media_identifier: Some("m".into()),
         };
-        assert_eq!(sent, expected);
+        assert_eq!(sent, [expected]);
+        // With a user too, both go, as a client sends them.
+        let Ok(Command::Probe(cli)) = with("--username a --machine-identifier m") else {
+            panic!("a probe");
+        };
+        assert_eq!(cli.options.credentials.len(), 2);
         for (wrong, says) in [
             ("", "--device-password needs"),
-            ("--username a --machine-identifier m", "one of the two"),
             (
                 "--key-passphrase x",
                 "only in the environment, KMIPKIT_PROBE_KEY_PASSPHRASE",
@@ -801,7 +808,7 @@ mod tests {
         let Ok(Command::Probe(cli)) = parse(args(password), |_| None) else {
             panic!("a probe");
         };
-        assert!(cli.options.read_only && cli.options.credential.is_some());
+        assert!(cli.options.read_only && !cli.options.credentials.is_empty());
     }
 
     /// A variable with a name of no option, or that is not a text, is said,
@@ -864,7 +871,7 @@ mod tests {
             panic!("a probe");
         };
         assert!(!cli.options.command.contains("hunter2"));
-        assert!(!format!("{:?}", cli.options.credential).contains("hunter2"));
+        assert!(!format!("{:?}", cli.options.credentials).contains("hunter2"));
     }
 
     #[test]

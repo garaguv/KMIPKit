@@ -203,6 +203,20 @@ server none
 do Sends a batch without requests over a transport of the program that counts.
 then It is an error, and nothing was sent.
 
+# TLS.
+
+case tls_checked_without_connecting
+row Checking the settings of TLS without connecting
+server test
+do Checks the settings of TLS with one of them wrong each time (a file that is not there, the key of another certificate, a wrong passphrase, a cipher and a group OpenSSL does not have, a maximum below the minimum, an empty text of revocation lists), and connects with the same. Then checks good ones, with no server.
+then Both fail with a configuration error of the same message, whose value `setting` is the word of docs/tls-recipes.md for it, and the passphrase is not in the message. The good ones pass.
+
+case revocation_lists_from_text
+row Signature algorithms of TLS; the lists of revoked certificates
+server test
+do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
+then The first two connect. The last is a TLS error that says `certificate revoked`.
+
 # Pools.
 
 case pool_of_size_zero

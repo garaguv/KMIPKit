@@ -338,10 +338,12 @@ async fn the_settings_of_tls_reach_the_connection() {
         "minimumTlsVersion",
     )
     .await;
-    let mine = format!("kmipkit-{}-", std::process::id());
-    let left = std::fs::read_dir(std::env::temp_dir()).unwrap().flatten();
-    let left = left.filter(|file| file.file_name().to_string_lossy().starts_with(&mine));
-    assert_eq!(left.count(), 0, "the lists are not left behind");
+    tried(
+        json!({"minimumTlsVersion": null, "crl": "no list"}),
+        "KmipConfiguration",
+        "revocation list",
+    )
+    .await;
 }
 
 #[tokio::test]

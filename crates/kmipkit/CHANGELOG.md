@@ -56,6 +56,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   identifier the server gave, a *Reference* too.
 - `Client::retire` takes the *Reference* that a server answers a *Name* with, and refuses
   the *ID Placeholder* and a place in a batch before it sends anything.
+- Breaking: a setting of TLS that cannot be used (a file, a key, a cipher) is
+  `transport::Error::Setting { setting, reason }`. It was `transport::Error::Configuration`,
+  which is now for the other settings: a `match` on it has to name both. The kind of the
+  client's error is the same, `ErrorKind::Configuration`.
 
 ### Added
 
@@ -114,6 +118,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The example `config_secret`: a function to copy that reads a password of the program's
   settings from the KMS when it starts
   ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
+- `TlsConfig::crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `TlsConfig::check`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `transport::Error::Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
 
 ### Fixed
 

@@ -1,7 +1,9 @@
 //! What OpenSSL does and the crate `openssl` has no function for: which FIPS
 //! module is loaded (`docs/decisions/0072-the-state-of-the-fips-module.md`),
 //! AES-GCM with a nonce of the module's own, which has to be read
-//! afterwards, and KBKDF (`docs/decisions/0071-envelope-suite-2.md`). It is
+//! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), and a
+//! revocation list that is not in a file
+//! (`docs/decisions/0085-revocation-lists-from-memory.md`). It is
 //! the only file of the library with `unsafe`, which `cargo xtask check`
 //! looks after. Every function called here is a public one of OpenSSL 3.0
 //! and later.
@@ -10,10 +12,12 @@
 use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
 use std::ptr;
 
-use foreign_types::ForeignType;
+use foreign_types::{ForeignType, ForeignTypeRef};
 use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
+use openssl::x509::X509CrlRef;
+use openssl::x509::store::X509StoreBuilderRef;
 use openssl_sys as ffi;
 
 use crate::Secret;
@@ -51,6 +55,7 @@ unsafe extern "C" {
         size: usize,
     ) -> ffi::OSSL_PARAM;
     fn OSSL_PARAM_construct_end() -> ffi::OSSL_PARAM;
+    fn X509_STORE_add_crl(store: *mut ffi::X509_STORE, list: *mut ffi::X509_CRL) -> c_int;
 }
 
 type Inspect = unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int;
@@ -119,6 +124,22 @@ unsafe fn text(text: *const c_char) -> Option<String> {
             .to_string_lossy()
             .into_owned()
     })
+}
+
+/// Adds a revocation list to a store of certificates, beside those it has.
+pub(crate) fn add_revocation_list(
+    store: &mut X509StoreBuilderRef,
+    list: &X509CrlRef,
+) -> Result<(), ErrorStack> {
+    // SAFETY: both are alive during the call, and the store is lent to nobody
+    // else. The store takes a reference of its own to the list
+    // (X509_STORE_add_crl(3)), so the caller still owns the one it has, and
+    // frees it.
+    let added = unsafe { X509_STORE_add_crl(store.as_ptr(), list.as_ptr()) };
+    match added == 1 {
+        true => Ok(()),
+        false => Err(ErrorStack::get()),
+    }
 }
 
 /// `data` encrypted with AES-256-GCM: a nonce, the ciphertext and the tag.

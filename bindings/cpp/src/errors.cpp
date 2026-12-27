@@ -135,6 +135,7 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     values.profile_key = get_text(v->profile_key);
     values.missing = v->missing;
     values.unexpected = v->unexpected;
+    values.setting = get_text(v->setting);
     return values;
 }
 

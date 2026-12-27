@@ -20,6 +20,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   more time limits (`connect_timeout`, `exchange_timeout`), `connection = "per-request"` and the *Device*
   credential (`device_serial_number`, `device_password`, `device_identifier`, `network_identifier`,
   `machine_identifier`, `media_identifier`); with their `KMIP_` variables, and `KMIP_TIMEOUT` for `timeout`.
+- A wrong setting of TLS is said before connecting, by its name: a file of `ca` or `crl_file` that
+  is not what it has to be, or a name in a list that OpenSSL does not have.
 
 ### Fixed
 

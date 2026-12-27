@@ -693,6 +693,11 @@ typedef struct kmip_error_values {
      * is in it more times than KMIP allows.
      */
     bool unexpected;
+    /**
+     * A setting of TLS cannot be used: the name of its field in
+     * `kmip_options` or `kmip_listener_options` (`"key_passphrase"`). From 1.5.0 on.
+     */
+    const char *setting;
 } kmip_error_values;
 
 /**
@@ -2813,8 +2818,8 @@ typedef struct kmip_options {
      * was revoked does not connect, and neither does one whose authority
      * has no list in it, or one out of date or signed by somebody else. The file
      * is read again for each connection that is opened; the library never
-     * downloads a list. A file that cannot be read fails with
-     * `KMIP_STATUS_CONFIGURATION` when connecting. With
+     * downloads a list. A file that cannot be read, or that has no list, or
+     * something else in PEM, fails with `KMIP_STATUS_CONFIGURATION` when connecting. With
      * `insecure_skip_verification` nothing is checked.
      */
     const char *crl_file;
@@ -2831,6 +2836,13 @@ typedef struct kmip_options {
      * list is refused. From 1.5.0 on.
      */
     kmip_text_list ca_files;
+    /**
+     * The revocation lists of `crl_file` as PEM bytes: one or several, one after
+     * another. With `crl_file` too, the lists of both count. They are those of
+     * the client, or of the pool, for as long as it lives: with new ones the program
+     * makes another. From 1.5.0 on.
+     */
+    kmip_bytes crl_pem;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3415,6 +3427,17 @@ kmip_status kmip_profile_settings(
  * (`KMIP_NEGOTIATION_*`); 0 if it says nothing, or if `profile` is null.
  */
 uint32_t kmip_profile_negotiation(const kmip_profile *profile);
+
+/**
+ * Checks the TLS settings of `options` without connecting: it reads the files
+ * and gives everything to OpenSSL, as `kmip_connect` would, and keeps
+ * nothing. `KMIP_STATUS_OK`, or `KMIP_STATUS_CONFIGURATION` with which one is wrong in
+ * `kmip_error_values.setting`. Nothing is sent and no name is looked up: `host` and
+ * the fields that are not of TLS are not looked at. Whether the server accepts them only
+ * connecting says. A private key that OpenSSL reads from a device, with a provider
+ * of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+ */
+kmip_status kmip_options_check_tls(const kmip_options *options, kmip_error **error);
 
 /**
  * Connects to a server: TLS, and unless the options name one version, the
@@ -6841,9 +6864,9 @@ typedef struct kmip_probe_options {
      * The server and how to reach it, as for `kmip_connect`: `host`, TLS
      * (`ca_*`, `certificate_*`, `key_*`, `pkcs12*`, `server_name`,
      * `insecure_skip_verification`, `cipher_*`, `groups`,
-     * `signature_algorithms`, `crl_file`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
-     * `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-     * `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
+     * `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
+     * `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
+     * `password` and `credentials`, `https_path`, and in `versions` the versions of KMIP to
      * measure (none: every one the server answers in). The probe opens
      * every connection and tries every setting itself, so any other field
      * that is set is refused

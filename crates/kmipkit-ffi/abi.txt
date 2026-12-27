@@ -1016,6 +1016,7 @@ struct-sized kmip_error_values
     const char * profile_key
     bool missing
     bool unexpected
+    const char * setting
 struct-sized kmip_event
     size_t size
     uint32_t kind
@@ -1657,6 +1658,8 @@ struct-sized kmip_options
     const char * crl_file
     uint32_t version
     kmip_text_list ca_files
+    kmip_bytes crl_pem
+function kmip_options_check_tls(const kmip_options *, kmip_error **) -> kmip_status
 struct-sized kmip_otp_credential
     size_t size
     kmip_owner * owner

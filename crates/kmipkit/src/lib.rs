@@ -125,8 +125,8 @@
 //!   [`Secret`]s: overwritten in memory when dropped, and printed as
 //!   `<redacted>`.
 //! - The crate has `unsafe` code in one file, `src/module.rs`: the few calls
-//!   to OpenSSL that the crate `openssl` does not have, for [`fips_state`]
-//!   and for the suite 2 of [`envelope`].
+//!   to OpenSSL that the crate `openssl` does not have, for [`fips_state`],
+//!   for the suite 2 of [`envelope`] and for a revocation list given as text.
 //!
 //! # The layers
 //!

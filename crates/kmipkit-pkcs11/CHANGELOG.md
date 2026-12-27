@@ -47,6 +47,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `CKR_SIGNATURE_INVALID`. The signature is not given, as before.
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same.
+- A file of `ca` that has no certificate, or one of `crl-file` that has no list, is said when the module
+  starts, by its name, and not at the first connection.
 
 ## [1.3.0] - 2026-12-24
 

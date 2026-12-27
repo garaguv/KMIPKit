@@ -105,9 +105,9 @@ pub struct kmip_probe_options {
     /// The server and how to reach it, as for `kmip_connect`: `host`, TLS
     /// (`ca_*`, `certificate_*`, `key_*`, `pkcs12*`, `server_name`,
     /// `insecure_skip_verification`, `cipher_*`, `groups`,
-    /// `signature_algorithms`, `crl_file`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
-    /// `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-    /// `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
+    /// `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
+    /// `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
+    /// `password` and `credentials`, `https_path`, and in `versions` the versions of KMIP to
     /// measure (none: every one the server answers in). The probe opens
     /// every connection and tries every setting itself, so any other field
     /// that is set is refused
@@ -462,13 +462,7 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     // SAFETY: the same.
     read.tls = bounded(unsafe { tls_of(&connection) }?, &connection);
     // SAFETY: the same.
-    let mut credentials = unsafe { credentials_of(&connection) }?;
-    if credentials.len() > 1 {
-        return Err(Failure::argument(
-            "connection.credentials: a probe takes one credential, that of username included",
-        ));
-    }
-    read.credential = credentials.pop();
+    read.credentials = unsafe { credentials_of(&connection) }?;
     // SAFETY: the same.
     read.versions = unsafe { versions_said(&connection) }?;
     // SAFETY: the same.

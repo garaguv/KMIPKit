@@ -101,7 +101,8 @@ final class Structs {
         JAVA_LONG.withName("profile_column"),
         ADDRESS.withName("profile_key"),
         JAVA_BOOLEAN.withName("missing"),
-        JAVA_BOOLEAN.withName("unexpected"));
+        JAVA_BOOLEAN.withName("unexpected"),
+        ADDRESS.withName("setting"));
 
     /**
      * A <em>Unique Identifier</em>: almost always the text a server gave
@@ -352,7 +353,8 @@ final class Structs {
         ADDRESS.withName("signature_algorithms"),
         ADDRESS.withName("crl_file"),
         JAVA_INT.withName("version"),
-        Structs.KMIP_TEXT_LIST.withName("ca_files"));
+        Structs.KMIP_TEXT_LIST.withName("ca_files"),
+        Structs.KMIP_BYTES.withName("crl_pem"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a

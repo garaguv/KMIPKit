@@ -91,8 +91,8 @@ class ProbeOptions:
     Attributes:
         connection: The server and how to reach it: `host`, the fields of
             TLS, the waiting (`timeout_ms`, `connect_timeout_ms`,
-            `exchange_timeout_ms`), `username` and `password` or
-            one item in `credentials`, `https_path`, and in `versions` the
+            `exchange_timeout_ms`), `username`,
+            `password` and `credentials`, `https_path`, and in `versions` the
             versions of KMIP to measure (none: every one the server answers
             in). The probe opens every connection and
             tries every setting itself, so any other field that is set is

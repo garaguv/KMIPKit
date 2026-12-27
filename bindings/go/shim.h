@@ -360,6 +360,7 @@ kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_
 #endif
 /* Whether the library has it, and so those that follow (1.5.0). */
 int kmipkit_go_client_exchange_present(void);
+kmip_status kmipkit_go_options_check_tls(const kmip_options *options, kmip_error **error);
 kmip_status kmipkit_go_client_exchange(kmip_client *client, const uint8_t *message, size_t len,
                                 const kmip_call *call, kmip_buffer *answer, kmip_error **error);
 #ifndef KMIP_NO_ASYNC

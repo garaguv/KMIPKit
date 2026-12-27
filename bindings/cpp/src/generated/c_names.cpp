@@ -1614,6 +1614,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_listener_incoming", "Listener::incoming"},
     {"kmip_message_extension", "types::MessageExtension"},
     {"kmip_objects_from_item", "types::Objects::from_item"},
+    {"kmip_options_check_tls", "ClientOptions::check_tls"},
     {"kmip_pgp_key_from_item", "types::PgpKey::from_item"},
     {"kmip_profile_load_file", "Profile::from_file"},
     {"kmip_profile_load_text", "Profile::from_string"},

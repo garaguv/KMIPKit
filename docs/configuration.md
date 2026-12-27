@@ -141,6 +141,7 @@ it*: the library cannot know, so it does not assume it.
 | `TlsConfig::groups` | OpenSSL's | The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on. | A policy requires a post-quantum key exchange ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
 | `TlsConfig::signature_algorithms` | OpenSSL's | The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on. | A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
 | `TlsConfig::crl_file` | nothing is checked | A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on. | You have to refuse a KMS whose certificate was revoked ([how to keep the file](tls-recipes.md#revoked-certificates)). |
+| `TlsConfig::crl_pem` | nothing is checked | The same lists, as text. With both, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. | The program has no disk to keep the file in, as in a container with its *Secrets* in memory. |
 | `TlsConfig::ca_file`, `server_name`, `insecure_skip_verification` | the system's authorities; the host; verify | How the server's certificate is verified. | See [the first table](#server-address-and-client-identity). |
 
 How a version is agreed and what differs between them is in

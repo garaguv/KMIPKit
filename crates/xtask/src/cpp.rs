@@ -1517,6 +1517,7 @@ fn generate_c_names_cpp(
         ("kmip_send_raw", "Client::send_raw"),
         ("kmip_send_operation", "Client::send_operation"),
         ("kmip_client_exchange", "Client::exchange"),
+        ("kmip_options_check_tls", "ClientOptions::check_tls"),
         ("kmip_request_validate", "Client::validate_request"),
         ("kmip_request_preview", "Client::preview_request"),
         ("kmip_pool_new", "Pool::open"),

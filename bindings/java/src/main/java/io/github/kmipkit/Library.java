@@ -318,7 +318,7 @@ final class Library {
     static void requireTlsChecks(SymbolLookup lookup) {
         if (lookup != null && lookup.find("kmip_client_set_request_hook").isEmpty()) {
             throw new UnsupportedOperationException("the KMIPKit library is older than the options "
-                + "signatureAlgorithms, crlFile and caFiles, and would ignore them: use kmipkit_c 1.5.0 or later");
+                + "signatureAlgorithms, crlFile, crlPem and caFiles, and would ignore them: use kmipkit_c 1.5.0 or later");
         }
     }
 

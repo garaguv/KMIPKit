@@ -584,6 +584,71 @@ func TestSignatureAlgorithmsAndRevocation(t *testing.T) {
 	refused("", s.file("no-such.crl"), kmipkit.StatusConfiguration, "no-such.crl")
 }
 
+// The revocation lists in memory are as those of a file.
+func TestCommonRevocationListsFromText(t *testing.T) {
+	s := needServer(t)
+	read := func(name string) []byte {
+		list, err := os.ReadFile(s.file(name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return list
+	}
+	options := s.options()
+	options.CRLPEM = read("ca.crl")
+	s.connect(t, options).Close()
+	options.CRLFile = s.file("ca.crl")
+	s.connect(t, options).Close()
+	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
+	_, err := kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+}
+
+func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {
+	s := needServer(t)
+	none, encrypted := s.file("no-such-file"), s.file("client-encrypted.key")
+	for _, wrong := range []struct {
+		setting string
+		change  func(*kmipkit.Options)
+	}{
+		{"ca_file", func(o *kmipkit.Options) { o.CAFile = none }},
+		{"certificate_file", func(o *kmipkit.Options) { o.CertificateFile = none }},
+		{"key_file", func(o *kmipkit.Options) { o.KeyFile = s.file("server.key") }},
+		{"key_passphrase", func(o *kmipkit.Options) { o.KeyFile = encrypted }},
+		{"key_passphrase", func(o *kmipkit.Options) { o.KeyFile, o.KeyPassphrase = encrypted, kmipkit.SecretText("hunter2") }},
+		{"cipher_list", func(o *kmipkit.Options) { o.CipherList = "NO-SUCH-CIPHER" }},
+		{"groups", func(o *kmipkit.Options) { o.Groups = "NO-SUCH-GROUP" }},
+		{"maximum_tls_version", func(o *kmipkit.Options) {
+			o.MinimumTLSVersion, o.MaximumTLSVersion = kmipkit.TLS13, kmipkit.TLS12
+		}},
+		{"crl_file", func(o *kmipkit.Options) { o.CRLFile = none }},
+		{"crl_pem", func(o *kmipkit.Options) { o.CRLPEM = []byte{} }},
+	} {
+		options := s.options()
+		wrong.change(options)
+		_, refused := kmipkit.Connect(options)
+		// Connecting says the same.
+		checked := options.CheckTLS()
+		for _, err := range []error{checked, refused} {
+			var found *kmipkit.Error
+			if !errors.As(err, &found) || found.Kind != kmipkit.StatusConfiguration || found.Values == nil {
+				t.Fatalf("%s: %v", wrong.setting, err)
+			}
+			expect(t, found.Values.Setting == wrong.setting, wrong.setting+", not "+found.Values.Setting)
+			expect(t, !strings.Contains(err.Error(), "hunter2"), "a secret")
+			expect(t, err.Error() == checked.Error(), "the same words")
+		}
+	}
+	// It needs no server, and what only the server can say is not an error.
+	good := &kmipkit.Options{
+		CertificateFile: s.file("client.pem"),
+		KeyFile:         encrypted,
+		KeyPassphrase:   kmipkit.SecretText("kmipkit test passphrase"),
+		CRLFile:         s.file("revoked.crl"),
+	}
+	expect(t, good.CheckTLS() == nil, "good settings")
+}
+
 // An ephemeral Decrypt keeps its output on the server for the Encrypt after
 // it: the plaintext does not come back.
 func TestBatchEphemeral(t *testing.T) {

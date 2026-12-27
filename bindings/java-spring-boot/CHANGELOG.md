@@ -34,6 +34,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   that denies the *Query*, or does not have it, is Up, and `query` says which.
 - Breaking: its details have `version`, the KMIP version this client speaks, and no longer `versions`: read
   `version`. For all those of the server, ask it a *Discover Versions* yourself.
+- A `kmipkit.ca` that cannot be read, or has no certificate, fails the start by the name of the setting,
+  and no longer the first connection. So do a wrong `kmipkit.crl-file` and the lists of TLS.
 
 ### Fixed
 

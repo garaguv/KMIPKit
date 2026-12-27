@@ -149,6 +149,7 @@ What is sent again and what is not:
 | `groups` | OpenSSL's | `TlsConfig::groups` |
 | `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
 | `crl_file` | nothing is checked | `TlsConfig::crl_file` |
+| `crl_pem` | nothing is checked | `TlsConfig::crl_pem` |
 
 ### Server compatibility
 

@@ -87,6 +87,7 @@ under the table says so.
 | [0082](0082-the-verification-in-suites.md) | The verification in suites: every function of KMIPKit against a server, a result for each, and nothing of the server changed | Accepted |
 | [0083](0083-the-verification-with-the-published-packages.md) | The verification with the published packages: the program of the same tag, out of the repository, and a job after each release | Accepted |
 | [0084](0084-one-way-in-the-eight-languages.md) | One way in the eight languages, and 1.5.0 is the minor version that breaks | Accepted |
+| [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
 | [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -207,6 +208,8 @@ and not one.
 [0076](0076-signature-algorithms-of-tls.md) and
 [0077](0077-revocation-of-the-servers-certificate.md) add to
 [0008](0008-tls-with-openssl.md) two settings of TLS.
+[0085](0085-revocation-lists-from-memory.md) replaces the point "No list from
+memory" of [0077](0077-revocation-of-the-servers-certificate.md).
 
 ## By question
 
@@ -231,6 +234,7 @@ and not one.
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |
+| How does a program know which setting of TLS is wrong before it connects? | [0085](0085-revocation-lists-from-memory.md) |
 | Why does the library not download a revocation list, nor ask an OCSP server? | [0077](0077-revocation-of-the-servers-certificate.md) |
 | How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |

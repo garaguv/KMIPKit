@@ -272,6 +272,32 @@ connection that is opened, so a new list needs no restart; a connection already 
 checked again. The library never downloads a list, and with `InsecureSkipVerification`
 nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
 
+`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```go
+func checked(options *kmipkit.Options) error {
+	err := options.CheckTLS()
+	var failure *kmipkit.Error
+	if errors.As(err, &failure) && failure.Values != nil {
+		// key_file: KMIPKit: a setting cannot be used: cannot read the file ...
+		log.Printf("%s: %v", failure.Values.Setting, err)
+	}
+	return err
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of

@@ -512,8 +512,8 @@ pub struct kmip_options {
     /// was revoked does not connect, and neither does one whose authority
     /// has no list in it, or one out of date or signed by somebody else. The file
     /// is read again for each connection that is opened; the library never
-    /// downloads a list. A file that cannot be read fails with
-    /// `KMIP_STATUS_CONFIGURATION` when connecting. With
+    /// downloads a list. A file that cannot be read, or that has no list, or
+    /// something else in PEM, fails with `KMIP_STATUS_CONFIGURATION` when connecting. With
     /// `insecure_skip_verification` nothing is checked.
     pub crl_file: *const c_char,
     /// The version of KMIP to speak (`KMIP_VERSION_*`), without asking the
@@ -525,6 +525,11 @@ pub struct kmip_options {
     /// `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
     /// list is refused. From 1.5.0 on.
     pub ca_files: kmip_list<*const c_char>,
+    /// The revocation lists of `crl_file` as PEM bytes: one or several, one after
+    /// another. With `crl_file` too, the lists of both count. They are those of
+    /// the client, or of the pool, for as long as it lives: with new ones the program
+    /// makes another. From 1.5.0 on.
+    pub crl_pem: kmip_bytes,
 }
 
 /// KMIP 2.0.
@@ -1932,6 +1937,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if let Some(path) = text(options.crl_file)? {
         tls = tls.crl_file(path);
     }
+    if let Some(pem) = bytes(options.crl_pem) {
+        tls = tls.crl_pem(pem);
+    }
     tls = match options.minimum_tls_version {
         0 => tls,
         KMIP_TLS_1_2 => tls.minimum_version(TlsVersion::Tls12),
@@ -1950,6 +1958,26 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
             "maximum_tls_version is not one of KMIP_TLS_*",
         )),
     }
+}
+
+/// Checks the TLS settings of `options` without connecting: it reads the files
+/// and gives everything to OpenSSL, as `kmip_connect` would, and keeps
+/// nothing. `KMIP_STATUS_OK`, or `KMIP_STATUS_CONFIGURATION` with which one is wrong in
+/// `kmip_error_values.setting`. Nothing is sent and no name is looked up: `host` and
+/// the fields that are not of TLS are not looked at. Whether the server accepts them only
+/// connecting says. A private key that OpenSSL reads from a device, with a provider
+/// of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_options_check_tls(
+    options: *const kmip_options,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: options of the caller that keep the rules of kmipkit.h.
+        let options: kmip_options = unsafe { memory::sized(options) }?;
+        // SAFETY: the same.
+        Ok(unsafe { tls_of(&options) }?.check()?)
+    })
 }
 
 /// The credentials of the options: the user name and password, if any, and

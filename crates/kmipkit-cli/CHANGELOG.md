@@ -38,6 +38,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 - `timeout` of the configuration file, which was for the PKCS#11 module alone, is of the command line
   too: in a file that both read, what was written for the module now bounds the command line.
+- A wrong setting of TLS is said before connecting, by the name it was given with: `--ca`,
+  `KMIP_CRL_FILE`, or that of the configuration file. A wrong file was said without its option (docs/cli.md).
 
 ### Fixed
 

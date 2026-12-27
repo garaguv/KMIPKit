@@ -490,6 +490,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_batch_set_any_order
 #pragma weak kmip_batch_set_extensions
 #pragma weak kmip_client_exchange
+#pragma weak kmip_options_check_tls
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_exchange
 #pragma weak kmip_async_pool_get
@@ -1143,6 +1144,11 @@ kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_
 int kmipkit_go_client_exchange_present(void)
 {
     return KMIPKIT_GO_C(kmip_client_exchange) != NULL;
+}
+
+kmip_status kmipkit_go_options_check_tls(const kmip_options *options, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_options_check_tls)(options, error);
 }
 
 kmip_status kmipkit_go_client_exchange(kmip_client *client, const uint8_t *message, size_t len,

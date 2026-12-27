@@ -1141,6 +1141,63 @@ test('a trace that throws is told in the words of every language', async () => {
   assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
 });
 
+test('common_revocation_lists_from_text', async () => {
+  const crlPem = readFileSync(server.file('ca.crl'));
+  await (await Client.connect(server.options({ crlPem }))).close();
+  const both = server.options({ crlPem, crlFile: server.file('ca.crl') });
+  await (await Client.connect(both)).close();
+  const revoked = server.options({ crlPem: readFileSync(server.file('revoked.crl')) });
+  await assert.rejects(Client.connect(revoked), (error: Error) => {
+    assert.ok(
+      error instanceof k.TlsError && error.message.includes('certificate revoked'),
+      error.message,
+    );
+    return true;
+  });
+});
+
+test('common_tls_checked_without_connecting', async () => {
+  const none = server.file('no-such-file');
+  const encrypted = server.file('client-encrypted.key');
+  for (const [setting, changes] of [
+    ['ca_file', { caFile: none }],
+    ['certificate_file', { certificateFile: none }],
+    ['key_file', { keyFile: server.file('server.key') }],
+    ['key_passphrase', { keyFile: encrypted }],
+    ['key_passphrase', { keyFile: encrypted, keyPassphrase: 'hunter2' }],
+    ['cipher_list', { cipherList: 'NO-SUCH-CIPHER' }],
+    ['groups', { groups: 'NO-SUCH-GROUP' }],
+    [
+      'maximum_tls_version',
+      { minimumTlsVersion: k.TlsVersion.TLS_1_3, maximumTlsVersion: k.TlsVersion.TLS_1_2 },
+    ],
+    ['crl_file', { crlFile: none }],
+    ['crl_pem', { crlPem: new Uint8Array() }],
+  ] as const) {
+    const options = server.options(changes);
+    const said: string[] = [];
+    // Connecting says the same.
+    for (const tried of [k.checkTls, (of: k.Options) => Client.connect(of)]) {
+      await assert.rejects(tried(options), (error: Error) => {
+        assert.ok(error instanceof k.ConfigurationError, String(error));
+        assert.equal(error.values?.setting, setting, error.message);
+        assert.ok(!error.message.includes('hunter2'), error.message);
+        said.push(error.message);
+        return true;
+      });
+    }
+    assert.equal(said[0], said[1]);
+  }
+  // It needs no server, and what only the server can say is not an error.
+  await k.checkTls({
+    host: 'no-such-host.invalid',
+    certificateFile: server.file('client.pem'),
+    keyFile: encrypted,
+    keyPassphrase: 'kmipkit test passphrase',
+    crlFile: server.file('revoked.crl'),
+  });
+});
+
 test('the signatures accepted, and the revocation lists', async () => {
   // The key of the server is on P-256.
   const good = server.options({

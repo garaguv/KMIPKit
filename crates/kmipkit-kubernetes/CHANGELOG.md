@@ -26,8 +26,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
   `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
-- The manifests mount an empty `/tmp` in memory in the two programs, where they write the
-  revocation lists of a connection. Apply `crds.yaml` and the two manifests again.
+- Apply `crds.yaml` and the two manifests again: `KmipConnection` has new fields.
 - Breaking: a `KmipConnection` is Ready when the KMS answers a *Query* sent with the credential of this
   client. Before, with `kmipVersion` it was enough that TLS connected, and without it that the server said its
   versions, which some servers say to anybody: a wrong password was seen only when an object was used. One

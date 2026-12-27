@@ -201,6 +201,13 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
   of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
   Both need `kmipkit_c` 1.5.0.
+- `ClientOptions.CrlPem`: the revocation lists in memory, beside `CrlFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions.CheckTls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 

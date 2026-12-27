@@ -217,6 +217,30 @@ connection that is opened, so a new list needs no restart; a connection already 
 checked again. The library never downloads a list, and with `insecure_skip_verification`
 nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
 
+`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```rust
+use kmipkit::transport::Error;
+use kmipkit::transport::tls::TlsConfig;
+
+let tls = TlsConfig::new().ca_file("ca.pem").identity_files("client.pem", "client.key");
+if let Err(Error::Setting { setting, reason }) = tls.check() {
+    eprintln!("{setting}: {reason}"); // key_file: cannot read the file client.key (...)
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of

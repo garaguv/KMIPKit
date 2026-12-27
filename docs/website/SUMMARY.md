@@ -1169,4 +1169,5 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0082. The verification in suites: every function of KMIPKit against a server](../decisions/0082-the-verification-in-suites.md)
   - [0083. The verification with the published packages: the program of the same tag](../decisions/0083-the-verification-with-the-published-packages.md)
   - [0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](../decisions/0084-one-way-in-the-eight-languages.md)
+  - [0085. Revocation lists from memory, and the settings of TLS checked before connecting](../decisions/0085-revocation-lists-from-memory.md)
   - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)

@@ -81,6 +81,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
   *Reference* of KMIP 3.0: `identifier_kind` of `kmip_agility_encrypted`, `public_key_kind` of
   `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
   `kmip_agility_renewal`. The two first also say it of what a task gives.
+- `crl_pem`, in the options of a connection: the revocation lists in memory, as in
+  `kmipkit_c`.
 
 ### Fixed
 

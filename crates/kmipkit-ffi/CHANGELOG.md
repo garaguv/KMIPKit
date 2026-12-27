@@ -209,6 +209,13 @@ says so, and the heading of the release gives the new number.
 - `hand_over_unreadable` in `kmip_listener_options`: the program is told of a request
   over HTTPS whose JSON or XML cannot be read, and answers it with
   `kmip_connection_reply`.
+- `crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `kmip_options_check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `setting` of `kmip_error_values` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 

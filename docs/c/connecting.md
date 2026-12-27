@@ -191,6 +191,31 @@ connection that is opened, so a new list needs no restart; a connection already 
 checked again. The library never downloads a list, and with `insecure_skip_verification`
 nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
 
+`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`kmip_options_check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```c
+kmip_error *error = NULL;
+if (kmip_options_check_tls(&options, &error) != KMIP_STATUS_OK) {
+    const kmip_error_values *values = kmip_error_get_values(error);
+    /* key_file: KMIPKit: a setting cannot be used: cannot read the file ... */
+    fprintf(stderr, "%s: %s\n", values != NULL && values->setting != NULL ? values->setting : "",
+            kmip_error_message(error));
+    kmip_error_free(error);
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 KMIP travels in two ways, each usually on its own port of the server:

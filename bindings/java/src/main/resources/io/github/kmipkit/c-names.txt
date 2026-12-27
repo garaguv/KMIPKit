@@ -1430,6 +1430,7 @@ counter_length	CryptographicParameters.counterLength
 credential_information	QueryResponse.credentialInformation()
 credential_type	CreateCredentialRequest.credentialType
 crl_file	ClientOptions.crlFile
+crl_pem	ClientOptions.crlPem
 cryptographic_algorithm	CryptographicParameters.cryptographicAlgorithm
 cryptographic_parameters	cryptographicParameters
 current_attribute	currentAttribute
@@ -1931,6 +1932,7 @@ kmip_error_values.profile_key	ErrorValues.profileKey()
 kmip_error_values.profile_line	ErrorValues.profileLine()
 kmip_error_values.requested_identifier	ErrorValues.requestedIdentifier()
 kmip_error_values.server_versions	ErrorValues.serverVersions()
+kmip_error_values.setting	ErrorValues.setting()
 kmip_error_values.step	ErrorValues.step()
 kmip_error_values.tag	ErrorValues.tag()
 kmip_error_values.ttlv_offset	ErrorValues.ttlvOffset()
@@ -2136,6 +2138,7 @@ kmip_options.connect_timeout_ms	ClientOptions.connectTimeout
 kmip_options.connection	ClientOptions.connection
 kmip_options.credentials	ClientOptions.credential
 kmip_options.crl_file	ClientOptions.crlFile
+kmip_options.crl_pem	ClientOptions.crlPem
 kmip_options.encoding	ClientOptions.encoding
 kmip_options.enumeration_names	ClientOptions.enumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.exchangeTimeout

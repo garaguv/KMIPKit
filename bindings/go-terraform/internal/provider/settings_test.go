@@ -40,6 +40,11 @@ func TestSettingsThatAreWrong(t *testing.T) {
 		`"1.1" is not one of 1.2, 1.3`:           {"host": "h", "minimum_tls_version": "1.1"},
 		`"TLS1.3" is not one of 1.2, 1.3`:        {"host": "h", "maximum_tls_version": "TLS1.3"},
 		"The setting crl_file is not valid":      {"host": "h", "crl_file": "no-such.crl"},
+		"The setting ca is not valid":            {"host": "h", "ca": "settings_test.go"},
+		"The setting cipher_list is not valid":   {"host": "h", "cipher_list": "NO-SUCH-NAME"},
+		"The setting cipher_suites is not valid": {"host": "h", "cipher_suites": "NO-SUCH-NAME"},
+		"The setting groups is not valid":        {"host": "h", "groups": "NO-SUCH-NAME"},
+		"The setting signature_algorithms is no": {"host": "h", "signature_algorithms": "NO-SUCH-NAME"},
 		"cert and key go together":               {"host": "h", "cert": "client.pem"},
 		"The setting profile is not valid":       {"host": "h", "profile": "Nobody 1.0.0"},
 		`has no profile for "nobody"`:            {"host": "h", "profile": "nobody"},
@@ -76,13 +81,9 @@ func TestTheSettingsOfTLSReachTheConnection(t *testing.T) {
 		"groups": "secp384r1", "signature_algorithms": "ecdsa_secp256r1_sha256", "crl_file": filepath.Join(kms.dir, "ca.crl")})
 	c.destroy(symmetric, c.make(symmetric, aes("tls")))
 	for wanted, wrong := range map[string]values{
-		"revoked":     {"crl_file": filepath.Join(kms.dir, "revoked.crl")},
-		"handshake":   {"signature_algorithms": "rsa_pss_rsae_sha256"},
-		"TLS":         {"maximum_tls_version": "1.2"},
-		"cipher list": {"cipher_list": "NO-SUCH-NAME"},
-		"TLS 1.3 cip": {"cipher_suites": "NO-SUCH-NAME"},
-		"groups":      {"groups": "NO-SUCH-NAME"},
-		`"NO-SUCH`:    {"signature_algorithms": "NO-SUCH-NAME"},
+		"revoked":   {"crl_file": filepath.Join(kms.dir, "revoked.crl")},
+		"handshake": {"signature_algorithms": "rsa_pss_rsae_sha256"},
+		"TLS":       {"maximum_tls_version": "1.2"},
 	} {
 		c := kms.core(t, kms.tls, wrong)
 		_, refused := c.apply(symmetric, c.null(symmetric), c.plan(symmetric, c.null(symmetric), aes("tls")), aes("tls"))

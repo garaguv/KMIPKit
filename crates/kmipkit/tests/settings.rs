@@ -261,7 +261,13 @@ fn a_newest_tls_version_can_be_set() {
         .maximum_version(TlsVersion::Tls12);
     let refused = TlsTransport::connect("localhost", port, &impossible);
     assert!(
-        matches!(refused, Err(transport::Error::Configuration(_))),
+        matches!(
+            refused,
+            Err(transport::Error::Setting {
+                setting: "maximum_tls_version",
+                ..
+            })
+        ),
         "{refused:?}"
     );
 }

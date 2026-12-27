@@ -147,6 +147,9 @@ pub struct kmip_error_values {
     /// Whether the item `tag` does not belong in the structure `parent_tag`, or
     /// is in it more times than KMIP allows.
     pub unexpected: bool,
+    /// A setting of TLS cannot be used: the name of its field in
+    /// `kmip_options` or `kmip_listener_options` (`"key_passphrase"`). From 1.5.0 on.
+    pub setting: *const c_char,
 }
 
 /// The bytes end in the middle of an item (`kmip_error_values.ttlv_problem`).
@@ -227,6 +230,7 @@ impl Fields {
                 profile_key: ptr::null(),
                 missing: false,
                 unexpected: false,
+                setting: ptr::null(),
             },
             texts: Vec::new(),
             lists: Vec::new(),
@@ -297,6 +301,9 @@ impl Details for Error {
                 fields.c.server_versions = fields.text_list(
                     (server.iter()).map(|version| format!("{}.{}", version.major, version.minor)),
                 );
+            }
+            Error::Transport(transport::Error::Setting { setting, .. }) => {
+                fields.c.setting = fields.text(setting);
             }
             Error::PoolTimeout { waited } => {
                 fields.c.waited_ms = i64::try_from(waited.as_millis()).unwrap_or(i64::MAX);
@@ -1223,6 +1230,12 @@ mod tests {
         );
         let json = |settings: Settings, profile| Some(Sent::new(Encoding::Json, settings, profile));
         let io = |kind: io::ErrorKind| Error::Transport(transport::Error::Io(kind.into()));
+        let setting = |setting: &'static str, reason: &str| {
+            Error::Transport(transport::Error::Setting {
+                setting,
+                reason: reason.into(),
+            })
+        };
         let mut errors = vec![
             refused(ResultReason::OperationNotSupported, None, None),
             refused(ResultReason::ItemNotFound, None, None),
@@ -1326,23 +1339,25 @@ mod tests {
                 product: "Cosmian KMS",
                 version: kmipkit::vendors::ProductVersion::new(5, 0, 0),
             },
-            Error::Transport(transport::Error::Configuration("no file".into())),
+            setting("ca_file", "no file"),
             Error::Transport(transport::Error::Configuration(
                 "\"kms.example.com:5696\" is not a host name: a host has a ':' only if it is \
                  an IPv6 address, written without brackets; the port is a setting of its own"
                     .into(),
             )),
-            Error::Transport(transport::Error::Configuration(
-                "the private key is encrypted and no passphrase was given for it".into(),
-            )),
-            Error::Transport(transport::Error::Configuration(
-                "cannot decrypt the private key with the passphrase: bad decrypt".into(),
-            )),
-            Error::Transport(transport::Error::Configuration(
+            setting(
+                "key_passphrase",
+                "the private key is encrypted and no passphrase was given for it",
+            ),
+            setting(
+                "key_passphrase",
+                "cannot decrypt the private key with the passphrase: bad decrypt",
+            ),
+            setting(
+                "pkcs12",
                 "the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does \
-                 not have"
-                    .into(),
-            )),
+                 not have",
+            ),
             Error::Transport(transport::Error::Configuration(
                 "the transport sent nothing: the tunnel is not up".into(),
             )),

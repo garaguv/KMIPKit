@@ -1069,6 +1069,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_vendor_value_count"
         | "kmip_vendor_value_at" => Some("1.4.0"),
         "kmip_client_exchange"
+        | "kmip_options_check_tls"
         | "kmip_async_exchange"
         | "kmip_async_pool_get"
         | "kmip_async_client_pool"

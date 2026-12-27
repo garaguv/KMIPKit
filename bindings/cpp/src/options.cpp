@@ -4,6 +4,7 @@
 #include "detail/state.hpp"
 
 #include "kmipkit.h"
+#include "kmipkit/version.hpp"
 
 namespace kmipkit::detail {
 
@@ -196,14 +197,15 @@ kmip_options Arena::build_options(
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);
-    if ((opts.signature_algorithms || opts.crl_file || !opts.ca_files.empty()) && older_than_1_2()) {
+    if ((opts.signature_algorithms || opts.crl_file || opts.crl_pem || !opts.ca_files.empty()) && older_than_1_2()) {
         throw LibraryError(ErrorKind::Internal,
-            "the kmipkit_c library is older than signature_algorithms, crl_file and ca_files, and "
+            "the kmipkit_c library is older than signature_algorithms, crl_file, crl_pem and ca_files, "
             "would ignore them",
             "use kmipkit_c 1.5.0 or later");
     }
     c.signature_algorithms = optional_text(opts.signature_algorithms);
     c.crl_file = optional_text(opts.crl_file);
+    c.crl_pem = optional_bytes(opts.crl_pem);
     if (opts.minimum_tls_version) {
         c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
     }
@@ -382,3 +384,17 @@ Settings get_settings(const kmip_settings& c) {
 }
 
 } // namespace kmipkit::detail
+
+namespace kmipkit {
+
+void ClientOptions::check_tls() const {
+    check_abi();
+    auto function = KMIPKIT_C(kmip_options_check_tls);
+    detail::Arena arena;
+    const kmip_options options = arena.build_options(*this, {}, {});
+    kmip_error* err = nullptr;
+    const kmip_status st = function(&options, &err);
+    detail::check(st, &err);
+}
+
+} // namespace kmipkit

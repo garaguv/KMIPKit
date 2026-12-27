@@ -58,6 +58,10 @@ namespace KmipKit;
 /// Whether the item <paramref name="Tag"/> does not belong in the structure <paramref name="ParentTag"/>, or is in it
 /// more times than KMIP allows.
 /// </param>
+/// <param name="Setting">
+/// A setting of TLS cannot be used: which, by the name of its field in C (<c>"key_passphrase"</c>), the same word in
+/// every language. From 1.5.0 on.
+/// </param>
 public sealed record ErrorValues(
     string? RequestedIdentifier,
     string? AnsweredIdentifier,
@@ -85,7 +89,8 @@ public sealed record ErrorValues(
     int ProfileColumn,
     string? ProfileKey,
     bool Missing,
-    bool Unexpected)
+    bool Unexpected,
+    string? Setting)
 {
     /// <summary>A copy of the values the error has, or null: also with a library older than 1.4.0.</summary>
     internal static unsafe ErrorValues? Of(nint error)
@@ -123,6 +128,7 @@ public sealed record ErrorValues(
             (int)v.ProfileColumn,
             NativeRead.Text(v.ProfileKey),
             v.Missing != 0,
-            v.Unexpected != 0);
+            v.Unexpected != 0,
+            NativeRead.Text(v.Setting));
     }
 }

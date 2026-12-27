@@ -86,7 +86,7 @@ reading; nothing is a plan.
   package apart, are not fuzzed.
 - **`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few
   calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the
-  module makes, and a key derivation. Confined, besides, to the
+  module makes, a key derivation, and a revocation list given as text. Confined, besides, to the
   two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs
   under sanitizers, and to the PKCS#11 module ([the boundary](security.md#unsafe-and-the-boundary-with-other-languages)).
 - **Secrets.** Erased from memory when freed, where the library controls
