@@ -622,8 +622,10 @@ mod json {
 /// the limits allow, check the name given beside a tag, and never quote a
 /// value that can be a key in an error.
 mod shared {
+    use crate::Version;
     use crate::codec::{Naming, json, xml};
-    use crate::spec::Tag;
+    use crate::protocol::message::{RequestBatchItem, RequestMessage};
+    use crate::spec::{Operation, Tag};
     use crate::ttlv::{self, Limits, TagId, Ttlv, Value};
     use crate::vendors::cosmian;
 
@@ -728,6 +730,44 @@ mod shared {
         assert!(json::decode_with(&text, &limits).is_ok());
         let text = format!(r#"{{"tag":"ProtocolVersion","value":[{text}]}}"#);
         assert!(json::decode_with(&text, &limits).is_err());
+    }
+
+    /// A request of each version, as deep as the limits allow, with all that
+    /// may be in a document beside its elements.
+    #[test]
+    fn the_deepest_message_of_each_version_is_read_whatever_is_around_its_elements() {
+        let limits = Limits::default();
+        let naming = Naming {
+            xml_namespace: true,
+            ..Naming::default()
+        };
+        for version in Version::ALL {
+            // The message and its item are two levels, and the payload a third.
+            let payload = vec![empty_chain(limits.max_depth - 3)];
+            let item = RequestBatchItem::new(Operation::Query, payload);
+            let message = RequestMessage::new(version, vec![item]).encode().unwrap();
+            let text = xml::encode_naming(&message, &naming).unwrap();
+            assert!(text.contains("xmlns="), "{text}");
+            let around = "<!-- <a><a b='> --><?p <a>?>\n";
+            let text = format!(
+                "{around}{}{around}",
+                text.replace('>', &format!(">{around}"))
+            );
+            // Not after the declaration, if there is one: it has to be first.
+            assert!(!text.contains("<?xml"), "{text}");
+            assert_eq!(xml::decode_with(&text, &limits).unwrap(), message);
+            let deeper = format!("<ProtocolVersion>{text}</ProtocolVersion>");
+            let error = xml::decode_with(&deeper, &limits).unwrap_err();
+            assert!(error.message.contains("deeper than 64"), "{error}");
+        }
+        // A CDATA is text, which no element of KMIP has: that is why it is
+        // refused, and not for the elements it seems to have.
+        let cdata = format!("<Name><![CDATA[{}]]></Name>", "<a>".repeat(200));
+        let error = xml::decode(&cdata).unwrap_err();
+        assert!(error.message.contains("unexpected text"), "{error}");
+        let many: String = (0..17).map(|n| format!(" a{n}=''")).collect();
+        let error = xml::decode(&format!("<Name{many}/>")).unwrap_err();
+        assert!(error.message.contains("more than 16 attributes"), "{error}");
     }
 
     #[test]

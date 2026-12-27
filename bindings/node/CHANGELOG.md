@@ -106,6 +106,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
 - `Batch.add` and the methods of the operations take a copy of the request: what the program changes
   in it afterwards is not sent. One object changed and added again was sent as it was last. A
   `Buffer` is not copied, for the program to erase it.
