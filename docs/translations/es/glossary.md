@@ -45,6 +45,7 @@ necesite una palabra que no está aquí la añade en el mismo cambio.
 | audit | auditoría |
 | authentication tag | etiqueta de autenticación |
 | backup | copia de seguridad |
+| C ABI | ABI de C |
 | batch, batch item | lote, elemento del lote |
 | blind index | índice ciego |
 | blocking | bloqueante |
@@ -76,7 +77,7 @@ necesite una palabra que no está aquí la añade en el mismo cambio.
 | event | evento |
 | evidence | prueba, nunca *evidencia* |
 | exit status | código de salida |
-| expire, expiry | caducar, caducidad |
+| expire, expiry; end (a certificate, a lease) | caducar, caducidad; terminar |
 | exporter | exportador |
 | failure | fallo |
 | fake server | servidor simulado |
@@ -120,7 +121,7 @@ necesite una palabra que no está aquí la añade en el mismo cambio.
 | option, setting | opción, ajuste |
 | padding | relleno |
 | passphrase, password | frase de paso, contraseña |
-| payload | contenido |
+| payload (of a message; of a sealed envelope) | contenido; datos cifrados |
 | plain, in the clear | en claro |
 | policy | política |
 | post-quantum | poscuántico |
@@ -151,7 +152,7 @@ necesite una palabra que no está aquí la añade en el mismo cambio.
 | sign, signature, verify | firmar, firma, verificar |
 | signature algorithm | algoritmo de firma |
 | source, target (of a transfer) | origen, destino |
-| specification, standard | especificación, estándar |
+| specification, standard (KMIP); standard (PCI DSS, ENS: rules to follow) | especificación, estándar; norma |
 | spelling, form | escritura, forma |
 | split key, share | clave dividida, parte |
 | state | estado |

@@ -2499,7 +2499,7 @@ msgstr "Comprobar los ajustes antes de conectar"
 
 #: docs/rust/connecting.md
 msgid "The error is the one that connecting would give. It says which setting by a word that is the same in every language ([the list](1)). What only the server can say, as whether it accepts the certificate, is not checked. A private key in an HSM may be asked for: its module is loaded and may log in. From 1.5.0 on."
-msgstr "El error es el que daría conectar. Dice de qué ajuste se trata con una palabra que es la misma en todos los lenguajes ([la lista](1)). Lo que solo puede decir el servidor, como si acepta el certificado, no se comprueba. Puede que se pida una clave privada que está en un HSM: se carga su módulo, que puede iniciar sesión. Desde la 1.5.0."
+msgstr "El error es el que daría conectar. Dice de qué ajuste se trata con una palabra que es la misma en todos los lenguajes ([la lista](1)). Lo que solo puede decir el servidor, por ejemplo si acepta el certificado, no se comprueba. Puede que se pida una clave privada que está en un HSM: se carga su módulo, que puede iniciar sesión. Desde la 1.5.0."
 
 #: docs/rust/connecting.md
 msgid "HTTPS, JSON and XML"
@@ -3615,7 +3615,7 @@ msgstr "No dice que el programa cumpla con FIPS 140. Qué significa cada campo, 
 
 #: docs/rust/telemetry.md
 msgid "What is measured, and the names, are on the [page for every language](1). From 1.2.0 on."
-msgstr "Qué se mide, y los nombres, está en la [página para todos los lenguajes](1). Desde la 1.2.0."
+msgstr "Qué se mide y los nombres están en la [página para todos los lenguajes](1). Desde la 1.2.0."
 
 #: docs/rust/telemetry.md
 msgid "The events"
@@ -3907,7 +3907,7 @@ msgstr "Qué no cambia"
 
 #: docs/rust/stability.md
 msgid "These are fixed, and a test or a generator holds each:"
-msgstr "Esto es fijo, y una prueba o un generador lo sujeta en cada caso:"
+msgstr "Esto es fijo, y en cada caso lo garantiza una prueba o un generador:"
 
 #: docs/rust/stability.md
 msgid "Why it can be relied on"
@@ -4747,7 +4747,7 @@ msgstr "Falló una petición."
 
 #: docs/c/diagnostics.md
 msgid "A call waited for a connection of a pool that had every one in use. From 1.2.0 on."
-msgstr "Una llamada esperó por una conexión de un pool que las tenía todas en uso. Desde la 1.2.0."
+msgstr "Una llamada esperó una conexión de un pool que las tenía todas en uso. Desde la 1.2.0."
 
 #: docs/c/diagnostics.md
 msgid "What a trace never shows"
@@ -4779,7 +4779,7 @@ msgstr "Cada mensaje como texto sin sus secretos, y los pasos de TLS y del trans
 
 #: docs/c/telemetry.md
 msgid "What is measured, and the names a metrics backend should use, are on the [page for every language](1). From 1.2.0 on."
-msgstr "Qué se mide, y los nombres que debería usar un sistema de métricas, está en la [página para todos los lenguajes](1). Desde la 1.2.0."
+msgstr "Qué se mide y los nombres que debería usar un sistema de métricas están en la [página para todos los lenguajes](1). Desde la 1.2.0."
 
 #: docs/c/telemetry.md
 msgid "The connections of a pool"
@@ -4923,7 +4923,7 @@ msgstr "La biblioteca"
 
 #: docs/c/bindings.md
 msgid "Functions the library calls"
-msgstr "Funciones que llama la biblioteca"
+msgstr "Funciones a las que llama la biblioteca"
 
 #: docs/c/bindings.md
 msgid "Binding"
@@ -5635,7 +5635,7 @@ msgstr "Lo mismo, en memoria."
 
 #: docs/java/settings.md
 msgid "the host, an IPv6 address without its zone"
-msgstr "el host, o una dirección IPv6 sin su zona"
+msgstr "el host; si es una dirección IPv6, sin su zona"
 
 #: docs/java/settings.md
 msgid "The name the server's certificate must have."
@@ -6591,7 +6591,7 @@ msgstr "Propiedad"
 
 #: docs/csharp/requests.md
 msgid "`client.SendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr "`client.SendOperation` recibe el número de una operación de KMIP, desde la 1.5.0, y los campos de su *Request Payload* tal como los escribas: para un campo que no tiene su propia petición. El contenido de la respuesta vuelve como un item, sin leer:"
+msgstr "`client.SendOperation` recibe el número de una operación de KMIP, desde la 1.5.0, y los campos de su *Request Payload* tal como los escribas: para un campo que le falta a la petición propia de esa operación. El contenido de la respuesta vuelve como un item, sin leer:"
 
 #: docs/csharp/requests.md
 msgid "`client.Exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -6723,7 +6723,7 @@ msgstr "**La clave de un `KeyBlock` es una de tres cosas**: `key_material`, los 
 
 #: docs/cpp/requests.md
 msgid "`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr "`client.send_operation` recibe el número de una operación de KMIP, desde la 1.5.0, y los campos de su *Request Payload* tal como los escribas: para un campo que no tiene su propia petición. El contenido de la respuesta vuelve como un item, sin leer:"
+msgstr "`client.send_operation` recibe el número de una operación de KMIP, desde la 1.5.0, y los campos de su *Request Payload* tal como los escribas: para un campo que le falta a la petición propia de esa operación. El contenido de la respuesta vuelve como un item, sin leer:"
 
 #: docs/cpp/shortcuts.md
 msgid "Create"
