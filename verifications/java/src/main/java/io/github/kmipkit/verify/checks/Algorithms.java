@@ -206,8 +206,18 @@ public final class Algorithms {
         SPKI
     }
 
-    /** The SubjectPublicKeyInfo of a post-quantum public key that came as its bytes, told by how many there are. */
-    public static byte[] publicKeyInfo(byte[] raw) throws Fail {
+    /**
+     * The SubjectPublicKeyInfo of a public key that came as its bytes: one of RFC 8410 by the algorithm its key
+     * block says, since one of SLH-DSA has as many, and a post-quantum one by how many there are.
+     */
+    public static byte[] publicKeyInfo(int said, byte[] raw) throws Fail {
+        String edwards = said == CryptographicAlgorithm.ED25519 && raw.length == 32 ? "302A300506032B6570032100"
+            : said == CryptographicAlgorithm.ED448 && raw.length == 57 ? "3043300506032B6571033A00"
+            : said == CryptographicAlgorithm.ECDH && raw.length == 32 ? "302A300506032B656E032100"
+            : said == CryptographicAlgorithm.ECDH && raw.length == 56 ? "3042300506032B656F033900" : null;
+        if (edwards != null) {
+            return HexFormat.of().parseHex(edwards + HexFormat.of().formatHex(raw));
+        }
         int algorithm = switch (raw.length) {
             case 800 -> CryptographicAlgorithm.ML_KEM_512;
             case 1184 -> CryptographicAlgorithm.ML_KEM_768;

@@ -723,7 +723,9 @@ bool kit_public_key_info(session *s, const char *id, kmip_bytes *der)
          enum_name(s, KMIP_TAG_KEY_FORMAT_TYPE, format));
     if (format == KMIP_KEY_FORMAT_TYPE_RAW) {
         kmip_bytes raw;
-        return kit_block_bytes(s, block, &raw) && post_quantum_info(s, raw, der);
+        return kit_block_bytes(s, block, &raw) &&
+               raw_public_info(s, child_enumeration(block, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM), raw,
+                               der);
     }
     EVP_PKEY *key = public_of(s, block);
     return key != NULL && local_ok(s, local_public_key_to_der(s, key, der));

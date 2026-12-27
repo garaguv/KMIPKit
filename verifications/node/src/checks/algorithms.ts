@@ -728,11 +728,25 @@ function curveText(key: KeyObject): [string, number] {
   return [nid === 0 ? 'None' : `Some(Nid(${nid}))`, nid];
 }
 
+// How the SubjectPublicKeyInfo of a key of RFC 8410 starts, by the algorithm its
+// key block says and the bytes of the key.
+const RAW_SPKI: [number, number, string][] = [
+  [A.ED25519, 32, '302A300506032B6570032100'],
+  [A.ED448, 57, '3043300506032B6571033A00'],
+  [A.ECDH, 32, '302A300506032B656E032100'],
+  [A.ECDH, 56, '3042300506032B656F033900'],
+];
+
 /**
- * The SubjectPublicKeyInfo of a post-quantum public key that came as its
- * bytes, told by how many there are.
+ * The SubjectPublicKeyInfo of a public key that came as its bytes: one of
+ * RFC 8410 by its algorithm, since one of SLH-DSA has as many, and a
+ * post-quantum one by how many there are.
  */
-export function publicKeyInfo(s: Session, raw: Buffer): Buffer | null {
+export function publicKeyInfo(s: Session, algorithm: number, raw: Buffer): Buffer | null {
+  for (const [of, length, start] of RAW_SPKI) {
+    if (of === algorithm && length === raw.length)
+      return Buffer.concat([Buffer.from(start, 'hex'), raw]);
+  }
   for (const [start, length] of SPKI.values()) {
     if (length === raw.length) return Buffer.concat([start, raw]);
   }

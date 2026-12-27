@@ -164,11 +164,24 @@ public static class Algorithms
     });
 
     /// <summary>
-    /// The SubjectPublicKeyInfo of a post-quantum public key that came as its bytes, told by how
-    /// many there are.
+    /// The SubjectPublicKeyInfo of a public key that came as its bytes: one of RFC 8410 by the
+    /// algorithm its key block says, since one of SLH-DSA has as many, and a post-quantum one by
+    /// how many there are.
     /// </summary>
-    internal static byte[] PublicKeyInfo(byte[] raw)
+    internal static byte[] PublicKeyInfo(uint algorithm, byte[] raw)
     {
+        string? edwards = (algorithm, raw.Length) switch
+        {
+            (CryptographicAlgorithm.Ed25519, 32) => "302A300506032B6570032100",
+            (CryptographicAlgorithm.Ed448, 57) => "3043300506032B6571033A00",
+            (CryptographicAlgorithm.Ecdh, 32) => "302A300506032B656E032100",
+            (CryptographicAlgorithm.Ecdh, 56) => "3042300506032B656F033900",
+            _ => null,
+        };
+        if (edwards is not null)
+        {
+            return [.. Convert.FromHexString(edwards), .. raw];
+        }
         KeyPairCase known = Array.Find(KeyPairCases, one => one.Kind == PairKind.Spki && one.Expected == raw.Length)
             ?? throw Fail.Wrong($"the public key came as {raw.Length} bytes, of no known algorithm");
         return [.. SpkiStart(known.Algorithm), .. raw];

@@ -2581,12 +2581,32 @@ void wrapping(Session& s) {
 
 } // namespace
 
-Bytes post_quantum_info(const Bytes& raw) {
+Bytes raw_public_info(CryptographicAlgorithm algorithm, const Bytes& raw) {
+    // The keys of RFC 8410, by the algorithm that their key block says: one of SLH-DSA has as
+    // many bytes as two of them.
+    static const std::array<std::pair<CryptographicAlgorithm, Spki>, 4> EDWARDS = {{
+        {CryptographicAlgorithm::Ed25519,
+         {{0x30, 0x2A, 0x30, 0x05, 0x06, 0x03, 0x2B, 0x65, 0x70, 0x03, 0x21, 0x00}, 32}},
+        {CryptographicAlgorithm::Ed448,
+         {{0x30, 0x43, 0x30, 0x05, 0x06, 0x03, 0x2B, 0x65, 0x71, 0x03, 0x3A, 0x00}, 57}},
+        {CryptographicAlgorithm::ECDH,
+         {{0x30, 0x2A, 0x30, 0x05, 0x06, 0x03, 0x2B, 0x65, 0x6E, 0x03, 0x21, 0x00}, 32}},
+        {CryptographicAlgorithm::ECDH,
+         {{0x30, 0x42, 0x30, 0x05, 0x06, 0x03, 0x2B, 0x65, 0x6F, 0x03, 0x39, 0x00}, 56}},
+    }};
+    const auto whole = [&raw](const Spki& spki) {
+        Bytes info = spki.start;
+        info.insert(info.end(), raw.begin(), raw.end());
+        return info;
+    };
+    for (const auto& [of, spki] : EDWARDS) {
+        if (of == algorithm && spki.key_bytes == raw.size()) {
+            return whole(spki);
+        }
+    }
     for (const Spki& spki : SPKIS) {
         if (spki.key_bytes == raw.size()) {
-            Bytes info = spki.start;
-            info.insert(info.end(), raw.begin(), raw.end());
-            return info;
+            return whole(spki);
         }
     }
     throw Fail::wrong(std::format(

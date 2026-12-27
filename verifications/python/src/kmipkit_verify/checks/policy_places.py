@@ -20,8 +20,8 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from kmipkit import Attributes, Item, Options
-from kmipkit.constants import Tag
-from kmipkit.operations import DestroyRequest
+from kmipkit.constants import ObjectType, Tag
+from kmipkit.operations import DestroyRequest, RegisterRequest
 from kmipkit_agility import (
     AgilityError,
     CentralServer,
@@ -121,7 +121,19 @@ def _publish(s: Session, name: str, text: str) -> str:
         Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
         Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
     )
-    return need(kit.register(s, policy, Attributes().add_name(name)))
+    # Not kit.register, which adds a name of its own.
+    kept = need(
+        s.go(
+            "Register a policy",
+            RegisterRequest(
+                object_type=ObjectType.OPAQUE_OBJECT,
+                attributes=Attributes().add_name(name),
+                object=policy,
+            ),
+        )
+    )
+    s.track(kept.unique_identifier)
+    return str(kept.unique_identifier)
 
 
 # ---- Signed ------------------------------------------------------------------------

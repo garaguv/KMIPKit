@@ -398,7 +398,9 @@ Bytes public_key_info(Session& s, const std::string& id) {
     s.note(std::format(
         "the server refuses the public key in X.509: read as it gives it, {}", to_string(format)));
     if (format == KeyFormatType::Raw) {
-        return post_quantum_info(block_bytes(block));
+        return raw_public_info(
+            child_enumeration<CryptographicAlgorithm>(block, Tag::CryptographicAlgorithm),
+            block_bytes(block));
     }
     return local(s, local_public_key_to_der, public_of(s, block));
 }

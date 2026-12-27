@@ -235,19 +235,44 @@ static const spki SPKIS[] = {
 const spki *const ML_KEM_768_SPKI = &SPKIS[SPKI_ML_KEM_768];
 const spki *const ML_DSA_65_SPKI = &SPKIS[SPKI_ML_DSA_65];
 
-bool post_quantum_info(session *s, kmip_bytes raw, kmip_bytes *der)
+/* The keys of RFC 8410, by the algorithm that their key block says: one of
+ * SLH-DSA has as many bytes as two of them. */
+static const struct {
+    uint32_t algorithm;
+    spki of;
+} EDWARDS_SPKIS[] = {
+    {KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519,
+     {BYTES("\x30\x2A\x30\x05\x06\x03\x2B\x65\x70\x03\x21\x00"), 32}},
+    {KMIP_CRYPTOGRAPHIC_ALGORITHM_ED448,
+     {BYTES("\x30\x43\x30\x05\x06\x03\x2B\x65\x71\x03\x3A\x00"), 57}},
+    {KMIP_CRYPTOGRAPHIC_ALGORITHM_ECDH,
+     {BYTES("\x30\x2A\x30\x05\x06\x03\x2B\x65\x6E\x03\x21\x00"), 32}},
+    {KMIP_CRYPTOGRAPHIC_ALGORITHM_ECDH,
+     {BYTES("\x30\x42\x30\x05\x06\x03\x2B\x65\x6F\x03\x39\x00"), 56}},
+};
+
+bool raw_public_info(session *s, uint32_t algorithm, kmip_bytes raw, kmip_bytes *der)
 {
-    for (size_t i = 0; i < COUNT(SPKIS); i++) {
-        const kmip_bytes start = SPKIS[i].start;
-        if (SPKIS[i].key_bytes == raw.len) {
-            uint8_t *info = keep_new(s, start.len + raw.len);
-            memcpy(info, start.data, start.len);
-            memcpy(info + start.len, raw.data, raw.len);
-            *der = bytes_of(info, start.len + raw.len);
-            return true;
+    const spki *known = NULL;
+    for (size_t i = 0; known == NULL && i < COUNT(EDWARDS_SPKIS); i++) {
+        if (EDWARDS_SPKIS[i].algorithm == algorithm && EDWARDS_SPKIS[i].of.key_bytes == raw.len) {
+            known = &EDWARDS_SPKIS[i].of;
         }
     }
-    return fail_wrong(s, "the public key came as %zu bytes, of no known algorithm", raw.len);
+    for (size_t i = 0; known == NULL && i < COUNT(SPKIS); i++) {
+        if (SPKIS[i].key_bytes == raw.len) {
+            known = &SPKIS[i];
+        }
+    }
+    if (known == NULL) {
+        return fail_wrong(s, "the public key came as %zu bytes, of no known algorithm", raw.len);
+    }
+    const kmip_bytes start = known->start;
+    uint8_t *info = keep_new(s, start.len + raw.len);
+    memcpy(info, start.data, start.len);
+    memcpy(info + start.len, raw.data, raw.len);
+    *der = bytes_of(info, start.len + raw.len);
+    return true;
 }
 
 typedef struct key_pair {

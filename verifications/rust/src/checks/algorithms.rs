@@ -156,9 +156,31 @@ const SLH_DSA_SHA2_128S: Kind = Kind::Spki(
     32,
 );
 
-/// The SubjectPublicKeyInfo of a post-quantum public key that came as its
-/// bytes, told by how many there are.
-pub fn public_key_info(raw: &[u8]) -> Checked<Vec<u8>> {
+/// The SubjectPublicKeyInfo of a public key that came as its bytes: one of
+/// RFC 8410 by the algorithm its key block says, since one of SLH-DSA has as
+/// many, and a post-quantum one by how many there are.
+pub fn public_key_info(
+    algorithm: Option<Enumerated<CryptographicAlgorithm>>,
+    raw: &[u8],
+) -> Checked<Vec<u8>> {
+    let start: &[u8] = match (algorithm, raw.len()) {
+        (Some(Enumerated::Known(CryptographicAlgorithm::Ed25519)), 32) => {
+            b"\x30\x2A\x30\x05\x06\x03\x2B\x65\x70\x03\x21\x00"
+        }
+        (Some(Enumerated::Known(CryptographicAlgorithm::Ed448)), 57) => {
+            b"\x30\x43\x30\x05\x06\x03\x2B\x65\x71\x03\x3A\x00"
+        }
+        (Some(Enumerated::Known(CryptographicAlgorithm::Ecdh)), 32) => {
+            b"\x30\x2A\x30\x05\x06\x03\x2B\x65\x6E\x03\x21\x00"
+        }
+        (Some(Enumerated::Known(CryptographicAlgorithm::Ecdh)), 56) => {
+            b"\x30\x42\x30\x05\x06\x03\x2B\x65\x6F\x03\x39\x00"
+        }
+        _ => b"",
+    };
+    if !start.is_empty() {
+        return Ok([start, raw].concat());
+    }
     [
         ML_KEM_512,
         ML_KEM_768,
@@ -2896,5 +2918,36 @@ fn expect_ttlv_key_value(s: &mut Session, unwrapped: &[u8], key_material: &[u8])
                 || "the Key Material structure does not hold the key".into(),
             )
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_raw_public_key_is_of_the_algorithm_its_key_block_says() {
+        for (algorithm, id) in [
+            (CryptographicAlgorithm::Ed25519, Id::ED25519),
+            (CryptographicAlgorithm::Ed448, Id::ED448),
+            (CryptographicAlgorithm::Ecdh, Id::X25519),
+            (CryptographicAlgorithm::Ecdh, Id::X448),
+        ] {
+            let key = match id {
+                Id::ED25519 => PKey::generate_ed25519(),
+                Id::ED448 => PKey::generate_ed448(),
+                Id::X25519 => PKey::generate_x25519(),
+                _ => PKey::generate_x448(),
+            };
+            let key = key.unwrap();
+            let info = public_key_info(Some(algorithm.into()), &key.raw_public_key().unwrap());
+            assert_eq!(info.unwrap(), key.public_key_to_der().unwrap(), "{id:?}");
+        }
+        // As many bytes as one of Ed25519.
+        let info = public_key_info(
+            Some(CryptographicAlgorithm::SlhDsaSha2_128s.into()),
+            &[0; 32],
+        );
+        assert!(info.unwrap().starts_with(b"\x30\x30"));
     }
 }

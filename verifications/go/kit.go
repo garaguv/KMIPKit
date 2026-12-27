@@ -805,7 +805,18 @@ func (s *session) publicKeyInfo(id string) ([]byte, bool) {
 	if !ok {
 		return nil, false
 	}
-	// A post-quantum key as its bytes, told by how many there are.
+	// A key of RFC 8410 by the algorithm its key block says, since one of
+	// SLH-DSA has as many bytes, and a post-quantum one by how many there are.
+	switch of := kmipkit.CryptographicAlgorithm(childEnumeration(block, kmipkit.TagCryptographicAlgorithm)); {
+	case of == kmipkit.CryptographicAlgorithmEd25519 && len(raw) == 32:
+		return append([]byte("\x30\x2A\x30\x05\x06\x03\x2B\x65\x70\x03\x21\x00"), raw...), true
+	case of == kmipkit.CryptographicAlgorithmEd448 && len(raw) == 57:
+		return append([]byte("\x30\x43\x30\x05\x06\x03\x2B\x65\x71\x03\x3A\x00"), raw...), true
+	case of == kmipkit.CryptographicAlgorithmECDH && len(raw) == 32:
+		return append([]byte("\x30\x2A\x30\x05\x06\x03\x2B\x65\x6E\x03\x21\x00"), raw...), true
+	case of == kmipkit.CryptographicAlgorithmECDH && len(raw) == 56:
+		return append([]byte("\x30\x42\x30\x05\x06\x03\x2B\x65\x6F\x03\x39\x00"), raw...), true
+	}
 	for _, known := range spkiStarts {
 		if known.length == len(raw) {
 			return append([]byte(known.start), raw...), true

@@ -422,9 +422,23 @@ def curve_text(key: Any) -> tuple[str, int]:
     return ("None" if nid == 0 else f"Some(Nid({nid}))"), nid
 
 
-def public_key_info(s: Session, raw: bytes) -> bytes | None:
-    """The SubjectPublicKeyInfo of a post-quantum public key that came as its
-    bytes, told by how many there are."""
+# How the SubjectPublicKeyInfo of a key of RFC 8410 starts, by the algorithm its
+# key block says and the bytes of the key.
+_EDWARDS = {
+    (_A.ED25519, 32): "302A300506032B6570032100",
+    (_A.ED448, 57): "3043300506032B6571033A00",
+    (_A.ECDH, 32): "302A300506032B656E032100",
+    (_A.ECDH, 56): "3042300506032B656F033900",
+}
+
+
+def public_key_info(s: Session, algorithm: int, raw: bytes) -> bytes | None:
+    """The SubjectPublicKeyInfo of a public key that came as its bytes: one of
+    RFC 8410 by its algorithm, since one of SLH-DSA has as many, and a
+    post-quantum one by how many there are."""
+    edwards = _EDWARDS.get((algorithm, len(raw)))
+    if edwards is not None:
+        return bytes.fromhex(edwards) + raw
     for start, length in SPKI.values():
         if length == len(raw):
             return start + raw
