@@ -1315,12 +1315,12 @@ public static class Operations
             .AddText(Tag.CertificateSubjectO, "KMIPKit interoperability")
             .AddText(Tag.CertificateSubjectC, "ES");
 
-    private static Item? CosmianSubject(string commonName)
+    private static Item CosmianSubject(string commonName)
     {
         uint tag = Kmip.VendorTag("Cosmian KMS", "CertificateAttributes");
         if (tag == 0)
         {
-            return null;
+            throw Fail.Wrong("the library has no tag for Cosmian's Certificate Attributes");
         }
         var fields = new List<Item>
         {
@@ -1386,23 +1386,28 @@ public static class Operations
         }
     }
 
+    /// <summary>
+    /// Certify a new RSA public key, self-signed. The subject is given as the attributes KMIP
+    /// defines, or, the flexible way against Cosmian KMS, in the structure it reads.
+    /// </summary>
     public static Certified SelfSigned(Session s, string commonName)
     {
-        Kit.Pair pair = CertifyingPair(s);
         KmipAttributes attributes = new KmipAttributes().AddEnumeration(Tag.CertificateType, CertificateType.X509);
-        if (s.ServerIs("cosmian"))
+        if (s.Way == Way.Flexible && s.ServerIs("cosmian"))
         {
-            Item? subject = CosmianSubject(commonName);
-            if (subject is null)
-            {
-                throw Fail.Wrong("the library has no tag for Cosmian's Certificate Attributes");
-            }
-            attributes.AddItem(subject);
+            s.Note("the subject is in the structure of the vendor");
+            attributes.AddItem(CosmianSubject(commonName));
         }
         else
         {
             AddSubjectAttributes(attributes, commonName);
         }
+        return CertifiedWith(s, attributes);
+    }
+
+    private static Certified CertifiedWith(Session s, KmipAttributes attributes)
+    {
+        Kit.Pair pair = CertifyingPair(s);
         string certificate = Certify(s, "Certify", pair.PublicId, 0, null, attributes);
         return new Certified(certificate, pair.PrivateId, pair.PublicId);
     }
@@ -1490,7 +1495,8 @@ public static class Operations
     private static void CertifyCosmianSubject(Session s)
     {
         string commonName = s.Name();
-        Certified made = SelfSigned(s, commonName);
+        Certified made = CertifiedWith(s, new KmipAttributes()
+            .AddEnumeration(Tag.CertificateType, CertificateType.X509).AddItem(CosmianSubject(commonName)));
         ExpectCertificateOf(s, made.Certificate, commonName, made.PublicId);
         ExpectLink(s, made.Certificate, LinkType.PublicKeyLink, made.PublicId);
         ExpectLink(s, made.PublicId, LinkType.CertificateLink, made.Certificate);
@@ -1667,13 +1673,10 @@ public static class Operations
             "Create Key Pair (RSA 2048); Certify (public key; Certificate Type X.509; Certificate Subject CN, O, C); "
                 + "Get of the certificate and of the public key; compare the subject and the key",
             CertifyKmipSubject);
-        if (s.ServerIs("cosmian"))
-        {
-            s.Check(Op, "Certify", "a public key, subject in Cosmian's Certificate Attributes structure",
-                "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
-                    + "tag); Get of the certificate and of the public key; compare the subject and the key",
-                CertifyCosmianSubject);
-        }
+        s.Check(Area.VendorCosmian, "Certify: the subject in its Certificate Attributes", "a public key",
+            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
+                + "tag); Get of the certificate and of the public key; compare the subject and the key",
+            CertifyCosmianSubject);
         s.Check(Op, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
             "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate Request Value; Link "
                 + "to the issuer's private key); Get; the subject and the public key are those of the request; verify "

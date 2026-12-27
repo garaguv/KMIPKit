@@ -48,4 +48,6 @@ public enum Area
     Calls,
     Listener,
     Profile,
+    VendorCosmian,
+    VendorCases,
 }

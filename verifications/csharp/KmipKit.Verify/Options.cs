@@ -69,7 +69,7 @@ public static class Options
         new Flag("password", "TEXT", "Its password. Better in the environment than as a flag."),
         new Flag("vendor", "NAME",
             "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are "
-                + "written by name in the flexible way, and the checks of its extensions run."),
+                + "written by name in the flexible way, and the suite vendor runs too."),
         new Flag("profile", "FILE",
             "A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible "
                 + "way is then its settings, at the newest version it lists, instead of every option "
@@ -266,11 +266,13 @@ public static class Options
     private static List<(string Suite, string? Part)> AskedParts()
     {
         var asked = new List<(string Suite, string? Part)>();
-        foreach (string name in OptionList("suite") ?? ["kmip"])
+        bool vendor = Option("vendor") is not null;
+        foreach (string name in OptionList("suite") ?? (vendor ? ["kmip", "vendor"] : ["kmip"]))
         {
             if (name == "all")
             {
-                asked.AddRange(Catalogue.Suites.Select(suite => (suite.Key, (string?)null)));
+                asked.AddRange(Catalogue.Suites.Where(suite => suite.Key != "vendor" || vendor)
+                    .Select(suite => (suite.Key, (string?)null)));
                 continue;
             }
             string[] fields = name.Split(':', 2);
@@ -281,16 +283,29 @@ public static class Options
             Catalogue.Suite suite = Catalogue.Suites.FirstOrDefault(suite => suite.Key == fields[0])
                 ?? throw new ArgumentException($"--suite {name}: it is one of "
                     + string.Join(", ", Catalogue.Suites.Select(suite => suite.Key)) + ", or all");
+            if (suite.Key == "vendor" && !vendor)
+            {
+                throw new ArgumentException($"--suite {name} needs --vendor NAME: "
+                    + string.Join(", ", suite.Parts.Select(one => one.Key).Where(one => one != "cases")));
+            }
             string? part = fields.Length > 1 ? fields[1] : null;
             if (part is not null && !suite.Parts.Any(one => one.Key == part))
             {
                 throw new ArgumentException($"--suite {name}: the parts of {suite.Key} are "
                     + string.Join(", ", suite.Parts.Select(one => one.Key)));
             }
+            if (suite.Key == "vendor" && part is not (null or "cases") && !VendorIs(part))
+            {
+                throw new ArgumentException($"--suite {name} needs --vendor {part}");
+            }
             asked.Add((suite.Key, part));
         }
         return asked;
     }
+
+    /// <summary>Whether --vendor names this product, which is a part of the suite vendor.</summary>
+    public static bool VendorIs(string product) => Option("vendor") is string vendor
+        && Kmip.VendorProduct(vendor)?.StartsWith(product, StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>Whether the run is asked for something of this suite.</summary>
     public static bool AsksSuite(string suite) => _asked.Any(one => one.Suite == suite);
@@ -299,9 +314,13 @@ public static class Options
     public static IEnumerable<Catalogue.Suite> AskedSuites() =>
         Catalogue.Suites.Where(suite => AsksSuite(suite.Key));
 
-    /// <summary>Whether a row counts in this suite, in a part that the run asks for.</summary>
+    /// <summary>
+    /// Whether a row counts in this suite, in a part that the run asks for. Of the products,
+    /// only the one the server is.
+    /// </summary>
     public static bool AsksIn(string suite, Catalogue.Table table, string row) =>
-        Catalogue.Places(table, row).Any(place => place.Suite == suite
+        (table.Suite != "vendor" || table.Part == "cases" || VendorIs(table.Part))
+        && Catalogue.Places(table, row).Any(place => place.Suite == suite
             && _asked.Any(one => one.Suite == suite && (one.Part is null || one.Part == place.Part)));
 
     /// <summary>Whether a row counts in some suite the run asks for.</summary>
@@ -323,7 +342,8 @@ public static class Options
     public static string SuitesText()
     {
         var text = new StringBuilder("The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n"
-            + "The default is kmip. all is every suite but load.\n");
+            + "The default is kmip, and vendor too with --vendor. all is every suite but load, and has\n"
+            + "vendor only with --vendor.\n");
         foreach (Catalogue.Suite suite in Catalogue.Suites)
         {
             text.Append($"\n{suite.Key}\n  {suite.Tries}\n  Needs of the server: {suite.Needs}.\n");

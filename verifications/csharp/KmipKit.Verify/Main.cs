@@ -320,6 +320,7 @@ public static class Program
             Signing.Run(s);
             Transfers.Run(s);
             ClientChecks.Run(s);
+            VendorChecks.Run(s);
             foreach (Catalogue.Suite suite in Options.AskedSuites())
             {
                 Console.WriteLine($"{suite.Key}, {c.Label()}: {Report.SuiteTally.Of(s.Records, suite, c)}");
