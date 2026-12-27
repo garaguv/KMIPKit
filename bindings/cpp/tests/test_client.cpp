@@ -373,6 +373,57 @@ int main() {
             }
             KMIP_CHECK(refused);
         }},
+        {"the_revocation_lists_can_be_text", [&] {
+            auto options = server.tls_options();
+            options.crl_pem = read_file_bytes(server.dir / "ca.crl");
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.crl_file = (server.dir / "ca.crl").string();
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.crl_file.reset();
+            options.crl_pem = read_file_bytes(server.dir / "revoked.crl");
+            const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+        }},
+        {"checks_the_tls_settings_without_connecting", [&] {
+            const std::string none = (server.dir / "no-such-file").string();
+            const std::string encrypted = (server.dir / "client-encrypted.key").string();
+            const auto wrong = [&](const char* setting, const std::function<void(ClientOptions&)>& change) {
+                auto options = server.tls_options();
+                change(options);
+                const auto found =
+                    error_of<ConfigurationError>([&] { options.check_tls(); }, ErrorKind::Configuration);
+                KMIP_CHECK_EQ(found.values()->setting, std::string(setting));
+                KMIP_CHECK(std::string(found.what()).find("hunter2") == std::string::npos);
+                // And so does connecting.
+                const auto refused = error_of<ConfigurationError>(
+                    [&] { (void)Client::connect(options); }, ErrorKind::Configuration);
+                KMIP_CHECK_EQ(std::string(refused.what()), std::string(found.what()));
+                KMIP_CHECK_EQ(refused.values()->setting, std::string(setting));
+            };
+            wrong("ca_file", [&](auto& o) { o.ca_file = none; });
+            wrong("certificate_file", [&](auto& o) { o.certificate_file = none; });
+            wrong("key_file", [&](auto& o) { o.key_file = (server.dir / "server.key").string(); });
+            wrong("key_passphrase", [&](auto& o) { o.key_file = encrypted; });
+            wrong("key_passphrase", [&](auto& o) {
+                o.key_file = encrypted;
+                o.key_passphrase = Secret("hunter2");
+            });
+            wrong("cipher_list", [&](auto& o) { o.cipher_list = "NO-SUCH-CIPHER"; });
+            wrong("groups", [&](auto& o) { o.groups = "NO-SUCH-GROUP"; });
+            wrong("maximum_tls_version", [&](auto& o) {
+                o.minimum_tls_version = TlsVersion::Tls1_3;
+                o.maximum_tls_version = TlsVersion::Tls1_2;
+            });
+            wrong("crl_file", [&](auto& o) { o.crl_file = none; });
+            wrong("crl_pem", [&](auto& o) { o.crl_pem.emplace(); });
+            // It needs no server, and what only the server can say is not an error.
+            ClientOptions good;
+            good.certificate_file = (server.dir / "client.pem").string();
+            good.key_file = encrypted;
+            good.key_passphrase = Secret("kmipkit test passphrase");
+            good.crl_file = (server.dir / "revoked.crl").string();
+            good.check_tls();
+        }},
         {"the_signatures_accepted_and_the_revocation_lists", [&] {
             // The key of the server is on P-256.
             auto options = server.tls_options();

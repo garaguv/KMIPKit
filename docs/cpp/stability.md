@@ -59,8 +59,8 @@ rules](../releases.md#the-abi-of-the-c-library)):
   field this library does not know`. A `kmipkit_c` 1.0 or 1.1 ignores it
   without a word, so the binding itself refuses with them (`LibraryError`) the
   TLS settings and the message timeout of a listener,
-  `ClientOptions::credentials`, of 1.4.0, and `signature_algorithms` and
-  `crl_file`, of 1.5.0.
+  `ClientOptions::credentials`, of 1.4.0, and `signature_algorithms`,
+  `crl_file` and `crl_pem`, of 1.5.0.
 
 ## Supported compilers and platforms
 
