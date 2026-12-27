@@ -89,6 +89,7 @@ under the table says so.
 | [0084](0084-one-way-in-the-eight-languages.md) | One way in the eight languages, and 1.5.0 is the minor version that breaks | Accepted |
 | [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
 | [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
+| [0088](0088-the-documentation-in-several-languages.md) | The documentation in several languages: English counts, the others are catalogues | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -231,6 +232,7 @@ memory" of [0077](0077-revocation-of-the-servers-certificate.md).
 | How is it known that what the registries serve works, and which program goes with which package? | [0083](0083-the-verification-with-the-published-packages.md) |
 | Why does 1.5.0 break programs, and what does a zero mean in each language? | [0084](0084-one-way-in-the-eight-languages.md) |
 | What do the packages of crypto-agility do in the same way in every language: names of keys, cancelled tasks, stores, modes? | [0086](0086-one-behaviour-of-crypto-agility.md) |
+| How is the documentation translated, what stays in English, and what happens when a page changes? | [0088](0088-the-documentation-in-several-languages.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |

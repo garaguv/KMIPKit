@@ -8,6 +8,12 @@ are: nothing is written for the site only, and a link that works on one
 works on the other. Why this way, and why mdBook:
 [decision 0030](../decisions/0030-the-documentation-website.md).
 
+It is in English and in other languages, each in a directory of the site
+(`/KMIPKit/es/`), with a menu in the bar of every page that leads to the
+same page in another. The translations are kept apart from the pages:
+[translating the documentation](../translating.md),
+[decision 0088](../decisions/0088-the-documentation-in-several-languages.md).
+
 ## What it is made of
 
 | File | What it is |
@@ -15,6 +21,8 @@ works on the other. Why this way, and why mdBook:
 | [`SUMMARY.md`](SUMMARY.md) | The sidebar: every page, once, in the order a reader looks for it. Its links are relative to itself, as on GitHub. |
 | [`book.toml`](book.toml) | mdBook's settings: the title, the address, the link to edit a page on GitHub, the search. |
 | [`mermaid-init.js`](mermaid-init.js) | Draws the ```` ```mermaid ```` blocks with Mermaid, in the colours of the theme the reader chose. |
+| [`languages.js`](languages.js), [`languages.css`](languages.css) | The menu of the languages: remembers the one that was chosen, and how it looks. |
+| [`docs/translations/`](../translations) | The catalogues of each language, and its glossary. |
 | [`crates/xtask/src/site.rs`](../../crates/xtask/src/site.rs) | `cargo xtask site`: copies the pages, builds them, checks every link. It holds the versions of mdBook and of Mermaid. |
 | [`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) | Builds the site on every change and publishes it from `main`. |
 
@@ -29,6 +37,9 @@ cargo xtask site
 python3 -m http.server --directory target/site/book 8000
 ```
 
+That builds every language. `cargo xtask site en` builds the pages in English
+alone, and `cargo xtask site es`, those and the ones in Spanish.
+
 Then open <http://localhost:8000/>. Opening
 `target/site/book/index.html` as a file works too. After a change to a
 page, run `cargo xtask site` again and reload: the site is built from a
@@ -40,21 +51,30 @@ copy of the pages, so `mdbook serve` would not see the change.
    ones it would add; not the templates of `.github/`), and fails if one
    is not in `SUMMARY.md`, or if `SUMMARY.md` names a file that is not one
    of them, or names one twice;
-2. copies them to `target/site/src`, at the same paths, so that the root
-   of the site is the root of the repository: `README.md` is the home
-   page, `docs/README.md` is `/docs/`;
+2. copies them to `target/site/build/en/src`, at the same paths, so that the
+   root of the site is the root of the repository: `README.md` is the home
+   page, `docs/README.md` is `/docs/`; and, for each other language, writes
+   them in `target/site/build/<language>/src` with the translations of its
+   catalogues;
 3. downloads Mermaid into `target/site-cache` at the version of
    `site.rs`, once, and refuses it if its SHA-256 is not the one written
    there;
-4. builds the site with mdBook into `target/site/book`, after checking
-   that mdBook is the version of `site.rs`;
-5. goes over every link of every page built: a link to a `README.md` or
+4. builds each language with mdBook, two at a time, after checking that mdBook
+   is the version of `site.rs`, and joins them in `target/site/book`: English
+   at the root, and each other one in its directory, without the pages that
+   are only in English nor the scripts and fonts that are already at the root;
+5. puts in every page the menu of the languages and the links that tell
+   search engines its other addresses, and in a translated one the notice
+   that the page in English is the one that counts;
+6. goes over every link of every page built: a link to a `README.md` or
    to a directory becomes a link to its page (mdBook names a README's page
    `index.html`); a link to a file of the repository that is not a page (a
    source file, a workflow, a directory without a README) becomes a link
    to that file on GitHub, on `main`; and it fails on any other link that
    leads nowhere, and on an `#anchor` that is not an `id` of the page it
-   points to (a heading's, or one an HTML element of the page has).
+   points to (a heading's, or one an HTML element of the page has). In another
+   language, a link to a page that is only in English leads to it, and the
+   anchors of a page have to be those it has in English.
 
 It prints each broken link with the Markdown file it is in, and the count
 of links checked.
@@ -95,7 +115,9 @@ A group without a page of its own is written `- [Basic]()`. Why this order:
 and every push to `main`, `release/*` and `hotfix/*`, and by hand
 (`gh workflow run docs.yml`). Its job `build` installs mdBook with
 `--locked` at the version above and runs `cargo xtask site`: a broken link
-fails it. On `main`, not on a pull request, it keeps the site as the
+fails it. A pull request builds only what it can break: nothing if it changes no
+page and takes no file away, English if it changes a page, a language if
+it changes its catalogues, and all if it changes how the site is made. On `main`, not on a pull request, it keeps the site as the
 artifact of GitHub Pages, and the job `deploy` publishes it, in the
 environment `github-pages`. Only `deploy` may write anything: `pages:
 write` to publish, and `id-token: write`, which GitHub Pages requires to

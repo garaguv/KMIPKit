@@ -1,0 +1,180 @@
+# Glosario del español
+
+Cómo se dice cada cosa en la documentación en español, para que la misma
+palabra inglesa sea siempre la misma en todas las páginas. Las reglas para
+todos los idiomas están en [Translating](../../translating.md). Quien
+necesite una palabra que no está aquí la añade en el mismo cambio.
+
+## La forma
+
+- Español de España: *fichero*, *ordenador*, *cifrar* (nunca *encriptar*).
+- Frases cortas, con el sujeto cerca del verbo. Si una frase inglesa sale
+  larga, son dos.
+- Primero la forma impersonal («se crea una clave», «para conectar hace
+  falta»). Cuando hay que hablarle al lector, de tú («tu servidor»,
+  «prueba»), nunca de usted.
+- Los pasos de una lista van en imperativo de tú: «Ejecuta», «Abre».
+- Los títulos, con mayúscula solo en la primera palabra y sin punto.
+- Comillas «así». Los nombres de operación van con artículo masculino o sin
+  él: «un *Create*», «*Locate* encuentra».
+- Las cifras y las unidades se dejan como en inglés: 1.5.0, 200 ms, 5696.
+- *may* es «puede»; *must*, «tiene que» o «debe»; *should*, «conviene» o
+  «debería». No se cambia uno por otro: en un aviso, la diferencia protege
+  claves.
+
+## Lo que se queda en inglés
+
+| Término | Por qué |
+|---|---|
+| Lo que va en cursiva con mayúscula: *Create*, *Unique Identifier*, *Active* | Son nombres del estándar KMIP y así salen en la especificación, en las trazas y en los errores. |
+| Todo lo que va como `código`, los comandos, los ajustes, los textos de error | Se escriben tal cual. |
+| KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, IV, *nonce*, *hash* | Se dicen así en español. |
+| binding, pool, hook, token, ticket, proxy, callback, crate, wheel, runtime, driver, pod, plugin, script, listener, changelog | Un desarrollador español las dice así. Son masculinas, menos la wheel. |
+| Rust, Java, Spring Boot, Terraform... y los nombres de productos | Son nombres propios. |
+
+## Los términos
+
+| Inglés | Español |
+|---|---|
+| activate, active | activar, activa |
+| answer (noun, verb) | respuesta, responder |
+| application | aplicación |
+| argument | argumento |
+| attacker | atacante |
+| attribute | atributo |
+| audit | auditoría |
+| authentication tag | etiqueta de autenticación |
+| backup | copia de seguridad |
+| batch, batch item | lote, elemento del lote |
+| blind index | índice ciego |
+| blocking | bloqueante |
+| breaking change | cambio incompatible |
+| buffer | búfer |
+| build | compilar, compilación |
+| call | llamada |
+| certificate, client certificate | certificado, certificado de cliente |
+| cipher suite | conjunto de cifrado |
+| ciphertext, plaintext | texto cifrado, texto en claro |
+| claim (of a server) | lo que declara, declaración |
+| client | cliente |
+| command line | línea de comandos |
+| connection | conexión |
+| credential | credencial |
+| crypto-agility | criptoagilidad |
+| data key | clave de datos |
+| database, row, column | base de datos, fila, columna |
+| default, by default | valor por defecto, por defecto |
+| dependency | dependencia |
+| deprecated | obsoleto |
+| destroy | destruir |
+| directory, folder | directorio, carpeta |
+| encoding | codificación |
+| encrypt, decrypt | cifrar, descifrar |
+| envelope, envelope encryption | sobre, cifrado de sobre |
+| environment variable | variable de entorno |
+| error kind | tipo de error |
+| event | evento |
+| evidence | prueba, nunca *evidencia* |
+| exit status | código de salida |
+| expire, expiry | caducar, caducidad |
+| exporter | exportador |
+| failure | fallo |
+| fake server | servidor simulado |
+| feature (of the library; of Cargo) | función; feature |
+| field | campo |
+| file | fichero |
+| fingerprint (of a value) | huella |
+| front end | servicio que hay delante |
+| guard (of crypto-agility) | guarda, femenino: «una guarda» |
+| guide | guía |
+| handler | manejador |
+| handshake | negociación TLS |
+| header | cabecera |
+| hint | pista |
+| identifier | identificador |
+| integer, enumeration, structure | entero, enumeración, estructura |
+| inventory | inventario |
+| item (of a message; of a list) | item, sin tilde; elemento |
+| journal | diario |
+| key block | bloque de clave |
+| key exchange group | grupo de intercambio de claves |
+| key manager | gestor de claves |
+| key material | material de clave |
+| key, key pair | clave, par de claves |
+| known gap | carencia conocida |
+| lease | concesión |
+| library, shared library | biblioteca, biblioteca compartida |
+| lifetime, life of a key | duración, vida de una clave |
+| lock | bloqueo |
+| log | registro; «los logs» de la biblioteca |
+| managed object | objeto gestionado |
+| mask, usage mask | máscara, máscara de uso |
+| measured | medido |
+| memory, stack, heap | memoria, pila, montón |
+| message | mensaje |
+| mutual TLS | TLS mutuo |
+| nesting | anidamiento |
+| object | objeto |
+| on, off | activado, desactivado |
+| operation | operación |
+| option, setting | opción, ajuste |
+| padding | relleno |
+| passphrase, password | frase de paso, contraseña |
+| payload | contenido |
+| plain, in the clear | en claro |
+| policy | política |
+| post-quantum | poscuántico |
+| private key, public key | clave privada, clave pública |
+| probe | sonda; «sondear» |
+| program | programa |
+| protect | proteger |
+| receipt | recibo |
+| recipe | receta |
+| refuse | rechazar |
+| release | versión publicada; «publicar» |
+| renew | renovar |
+| report | informe |
+| request hook | hook de peticiones |
+| request, response | petición, respuesta |
+| retry | reintento, reintentar |
+| revocation list | lista de revocación |
+| revoke | revocar |
+| rotate, rotation | rotar, rotación |
+| round trip | viaje de ida y vuelta |
+| sample | muestra |
+| seal, open (an envelope) | sellar, abrir |
+| secret | secreto |
+| server | servidor |
+| server profile | perfil de servidor |
+| shared secret | secreto compartido |
+| shortcut | atajo |
+| sign, signature, verify | firmar, firma, verificar |
+| signature algorithm | algoritmo de firma |
+| source, target (of a transfer) | origen, destino |
+| specification, standard | especificación, estándar |
+| spelling, form | escritura, forma |
+| split key, share | clave dividida, parte |
+| state | estado |
+| store (of policies) | almacén |
+| stream | flujo |
+| suite (of the envelope; of tests) | suite; batería |
+| supply chain | cadena de suministro |
+| tag (of KMIP; of Git) | tag; etiqueta |
+| tenant | inquilino |
+| test | prueba |
+| test vector | vector de prueba |
+| thread, thread-safe | hilo, seguro entre hilos |
+| threat model | modelo de amenazas |
+| timeout | tiempo límite |
+| to be issued again | emitirse otra vez |
+| to keep (a record; a key) | guardar, conservar |
+| trace | traza |
+| trust | confiar |
+| upgrade | actualizar |
+| usage limits | límites de uso |
+| vendor, vendor extension | fabricante, extensión de fabricante |
+| verification | verificación |
+| warning (the block) | aviso |
+| workflow | workflow |
+| wrap, unwrap, wrapped key | envolver, desenvolver, clave envuelta |
+| wrapping key | clave de envoltura |

@@ -1,0 +1,51 @@
+/* The menu of the languages, and the notice of a page that is a
+   translation, in the colours of the theme (docs/translating.md). */
+.right-buttons {
+    display: flex;
+    align-items: center;
+}
+.language-menu {
+    position: relative;
+    font-size: 1.4rem;
+    line-height: 1.5;
+}
+.language-menu summary {
+    padding: 0 8px;
+    cursor: pointer;
+    color: var(--icons);
+    white-space: nowrap;
+}
+.language-menu summary:hover {
+    color: var(--icons-hover);
+}
+.language-menu ul {
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: 200;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    border: 1px solid var(--theme-popup-border);
+    border-radius: 4px;
+    background: var(--bg);
+}
+.language-menu a,
+.language-menu a:visited {
+    display: block;
+    padding: 4px 20px;
+    white-space: nowrap;
+    color: var(--fg);
+    text-decoration: none;
+}
+.language-menu a:hover,
+.language-menu a:focus {
+    background: var(--theme-hover);
+}
+.language-menu a[aria-current] {
+    font-weight: bold;
+}
+.translation-notice {
+    padding: 4px 12px;
+    border-inline-start: 4px solid var(--links);
+    font-size: 0.9em;
+}

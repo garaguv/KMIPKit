@@ -8,6 +8,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+pulldown-cmark = { version = "0.13.4", default-features = false }
 roxmltree = "0.21.2"
 # The reader of the profile files, shared with the library
 # (crates/kmipkit/src/profiles/format.rs).

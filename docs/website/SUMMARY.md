@@ -1085,6 +1085,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Adding an operation](../adding-an-operation.md)
   - [Testing](../testing.md)
   - [The website](README.md)
+  - [Translating the documentation](../translating.md)
   - [Language bindings](../../bindings/README.md)
   - [Fuzzers](../../fuzz/README.md)
   - [Specification tables](../../spec/README.md)
@@ -1173,3 +1174,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](../decisions/0084-one-way-in-the-eight-languages.md)
   - [0085. Revocation lists from memory, and the settings of TLS checked before connecting](../decisions/0085-revocation-lists-from-memory.md)
   - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)
+  - [0088. The documentation in several languages](../decisions/0088-the-documentation-in-several-languages.md)

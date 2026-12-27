@@ -1,8 +1,10 @@
 name: Docs
 
 # The website of the documentation, made from the Markdown of the
-# repository (docs/website/README.md, decision 0030): built on every change,
-# failing on a link that leads nowhere; published to GitHub Pages from main.
+# repository (docs/website/README.md, decision 0030), in English and in the
+# languages of docs/translations (decision 0088): built on every change that
+# can break it, failing on a link that leads nowhere; published to GitHub
+# Pages from main.
 
 on:
   push:
@@ -31,20 +33,50 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A pull request is checked out joined to its base, the first parent.
+          fetch-depth: 2
+      # A push builds every language. A pull request builds nothing if it
+      # changes no page and takes away no file, which a page could link to; the
+      # pages in English if it does; a language too if it changes its catalogues;
+      # and every one if it changes how the site is made.
+      - name: What this change can break
+        id: what
+        run: |
+          languages=
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            changed=$(git diff --name-status --no-renames HEAD^1 HEAD)
+            if ! grep -qE 'docs/website/|xtask/(Cargo\.toml|src/(site|translations))|workflows/docs\.yml' <<< "$changed"; then
+              if ! grep -qE '^D|\.md$|docs/(schemas|translations)/' <<< "$changed"; then
+                echo 'No page, and no file taken away: there is nothing to build.'
+                exit 0
+              fi
+              languages="en $(sed -nE 's|^[AM]\s+docs/translations/([^/]+)/.*|\1|p' <<< "$changed" | sort -u | tr '\n' ' ')"
+            fi
+          fi
+          echo "languages=$languages" >> "$GITHUB_OUTPUT"
+          echo 'build=yes' >> "$GITHUB_OUTPUT"
       - name: Install Rust
+        if: steps.what.outputs.build
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
       # The version `cargo xtask site` requires (crates/xtask/src/site.rs),
       # with the dependencies of its own Cargo.lock.
       - name: Install mdBook
+        if: steps.what.outputs.build
         run: cargo install --locked mdbook@0.5.4
       # Copies the pages, builds them with mdBook, and fails on a page
       # missing from the sidebar, a link to no page or file, or an anchor
       # that is not on the page it points to. Mermaid is downloaded and
       # checked against its SHA-256.
       - name: Build the website and check every link
-        run: cargo xtask site
+        if: steps.what.outputs.build
+        env:
+          LANGUAGES: ${{ steps.what.outputs.languages }}
+        # None named is all of them.
+        run: |
+          read -ra languages <<< "$LANGUAGES"
+          cargo xtask site "${languages[@]}"
       - name: Keep the website for publishing
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

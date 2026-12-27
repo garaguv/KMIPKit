@@ -330,6 +330,9 @@ is true of the repository, and something checks it.
 - Plain words, short sentences, the concrete thing first. KMIP's own names
   in *italics*, as the specification writes them; names of code as the
   code has them.
+- **English is the source.** A change of a page does not wait for its
+  translations nor touch them: in the other languages the new text shows in
+  English until somebody translates it ([translating](docs/translating.md)).
 - Relative links between documents, and they must resolve: a moved
   heading breaks an anchor somewhere else. `cargo xtask site` builds
   [the website](docs/website/README.md) from every Markdown file and fails
@@ -339,7 +342,7 @@ is true of the repository, and something checks it.
 
   ```bash
   cargo install --locked mdbook@0.5.4
-  cargo xtask site
+  cargo xtask site en
   python3 -m http.server --directory target/site/book 8000
   ```
 
