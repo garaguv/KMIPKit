@@ -1015,6 +1015,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Node.js](../../verifications/node/README.md)
   - [Cosmian KMS in a container](../../verifications/cosmian/README.md)
   - [The PQCToday KMIP server](../../verifications/pqctoday/README.md)
+  - [A key pair of ML-DSA-65 and one of ML-KEM-768](../../verifications/post-quantum/README.md)
 
 # Tested KMS servers
 
