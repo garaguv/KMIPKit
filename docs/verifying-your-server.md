@@ -29,9 +29,13 @@ what KMIP defines, and what KMIPKit does with it, and write what came back.
 | Whether it is ready for post-quantum keys | `post-quantum` |
 | Whether a program with KMIPKit works with it: policies, envelope encryption, signing, moving keys, pools | `agility`, `data`, `signing`, `transfer`, `client` |
 | Whether it answers the test cases of OASIS as they say | `oasis` |
+| Whether it refuses what it must: old TLS, other clients, wrong messages. **It may stop**, and what it finds is for you alone | `security` |
+| How many operations a second | `load` |
+| Whether the command line, the probe, the PKCS#11 module, Terraform and Kubernetes work with it | `tools` |
 | What the product adds to KMIP, if KMIPKit knows it or with files of yours | `vendor`, [below](#what-your-product-adds-to-kmip) |
 | Everything but the load | `all` |
 
+What the last ones do is [in the page of the programs](../verifications/README.md#the-suites).
 `--list-suites` says what each one tries, its parts, what it needs of the
 server and its options. A part runs by itself: `--suite kmip:algorithms`.
 

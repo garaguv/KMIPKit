@@ -100,6 +100,7 @@ says. The list of certificates reads every one the client sees.
 | `signing` | `tokens`, `platform-keys` | the eight |
 | `transfer` | `cloud`, `servers` | the eight |
 | `client` | `pool`, `async`, `cancel`, `batches`, `retry`, `hooks`, `errors`, `calls`, `listener`, `profile` | the eight |
+| `vendor` | a part for each product (`cosmian`), and `cases` | the eight; `cases` only Rust |
 | `oasis` | `profiles`, `cases` | Rust |
 | `security` | `tls`, `clients`, `messages` | Rust |
 | `load` | `operations`, `connections` | Rust |
@@ -202,6 +203,9 @@ And the guides that are of no row:
 - A program of another language is a translation: the tables, the text of `--list-suites`
   (`verifications/suites.txt`), the messages of the options (`check-options.sh`) and those of what is
   not run are the same in the eight, and compared.
+- `security` has two options more than the first proposal, `--ended-cert` and `--ended-key`: a
+  certificate that has ended and that the server would take otherwise cannot be made by a
+  verification.
 - **`security` finds faults of products.** Its report says at the top that they go to the maker in
   private first, and it names no product. Nothing it finds is written in this repository.
 - What no suite has is in the table above, with why. A new function of the library is a row of

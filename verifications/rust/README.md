@@ -90,16 +90,24 @@ interface, and nothing in it names a server
 | `checks/connection.rs` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6. |
 | `checks/versions.rs` | What each KMIP version defines of its own. |
 | `checks/agility.rs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*). |
-| `checks/policies.rs` | The package of crypto-agility, `kmipkit-agility`, against the server ([what these rows are](../README.md#the-package-of-crypto-agility)). |
-| `checks/envelope.rs` | Envelope encryption, `kmipkit::envelope`, against the server ([what these rows are](../README.md#envelope-encryption)). |
+| `checks/policies.rs`, `checks/policy_places.rs` | [The package of crypto-agility](../README.md#the-package-of-crypto-agility), and where its policies are: a folder, the KMS and a central server. |
+| `checks/envelope.rs`, `checks/data.rs` | [Envelope encryption](../README.md#envelope-encryption), and what is built on it. |
+| `checks/signing.rs`, `checks/transfer.rs`, `checks/client.rs` | The suites of those names. |
+| `checks/vendor.rs` | What a product adds to KMIP, and [the cases in files](../../docs/vendor-cases.md). |
+| `checks/oasis.rs` | [The test cases of OASIS](../README.md#the-test-cases-of-oasis), and the guard that sends nothing that is of others. Only here. |
+| `checks/security.rs` | [What a server must refuse](../README.md#security). Only here. |
+| `checks/load.rs` | [Load](../README.md#load), with the clock of `kmipkit-bench`. Only here. |
+| `checks/tools.rs` | [The programs of KMIPKit](../README.md#the-programs-of-kmipkit). Only here. |
+| `settings.rs` | What constraints and defaults the server has, before and after. |
 | `harness.rs` | Connecting, running one check without letting it stop the run, the standard way and then the flexible way, recording, cleaning up. |
 | `kit.rs` | Steps most checks share: making keys on the server, reading attributes, building parameters. |
 | `local.rs` | Cryptography done on this side with OpenSSL, to compare with what the server computes: a round trip through the server alone does not show that both ends mean the same algorithm. |
 | `claims.rs` | Reading a claims file ([`../claims/`](../README.md#claims)). |
 | `report.rs` | Writing the report. |
 
-Its only dependencies are `kmipkit`, `kmipkit-agility`, `openssl` (for
-`local.rs`) and `log` (for `KMIPKIT_LOG`).
+Its dependencies are the crates of KMIPKit, `openssl` (for `local.rs`), `rustls` (the TLS server of
+`signing`), `cryptoki` (a program that uses the PKCS#11 module), `tokio` (the asynchronous pool) and
+`log` (for `KMIPKIT_LOG`).
 
 ## Adding a check
 

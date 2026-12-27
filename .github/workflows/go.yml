@@ -229,6 +229,11 @@ jobs:
             exit 1
           fi
           ../check-options.sh ./kmipkit-verify-go
+          cargo build -p kmipkit-test-server --locked
+          ../check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            ./kmipkit-verify-go
+          ../check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            ./kmipkit-verify-go
 
   # One check that stands for every job above: the one the rulesets
   # require (docs/branching.md), so that a job added, renamed or with

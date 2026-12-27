@@ -262,6 +262,13 @@ pub const FLAGS: &[Flag] = &[
     ),
     flag("other-key", "FILE", "security: its private key (PEM)."),
     flag(
+        "ended-cert",
+        "FILE",
+        "security: a client certificate (PEM) that the server took and that has ended, with \
+         --ended-key.",
+    ),
+    flag("ended-key", "FILE", "security: its private key (PEM)."),
+    flag(
         "connections",
         "LIST",
         "load: how many connections at once, separated by commas, up to 64. Default: 1,4,16.",
@@ -449,11 +456,21 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
         ("to-cert", "to-key"),
         ("other-cert", "other-key"),
         ("other-key", "other-cert"),
+        ("ended-cert", "ended-key"),
+        ("ended-key", "ended-cert"),
         ("to-key", "to-cert"),
     ] {
         if option(name).is_some() && option(with).is_none() {
             return Err(format!("--{name} needs --{with}"));
         }
+    }
+    let read = |name| option(name).and_then(|file| std::fs::read(file).ok());
+    if let (Some(first), Some(other)) = (read("cert"), read("other-cert"))
+        && first == other
+    {
+        return Err(
+            "--other-cert is the certificate of --cert: it has to be another client".into(),
+        );
     }
     Ok(())
 }

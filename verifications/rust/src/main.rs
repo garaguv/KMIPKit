@@ -259,6 +259,10 @@ fn run() -> Result<bool, String> {
         checks::client::run(&mut session);
         checks::vendor::run(&mut session);
         checks::oasis::run(&mut session);
+        checks::tools::run(&mut session);
+        checks::load::run(&mut session);
+        // The last one: what a server does after a wrong message is what it asks.
+        checks::security::run(&mut session);
         for suite in report::asked_suites() {
             let tally = report::Tally::of(&session.records, suite, Some(*config));
             println!("{}, {}: {}", suite.key, config.label(), sentence(&tally));
@@ -331,6 +335,21 @@ fn run() -> Result<bool, String> {
 
 fn main() -> ExitCode {
     logs::from_environment("kmipkit-verify");
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let Some((first, others)) = arguments.split_first()
+        && first == checks::tools::IN_A_PROCESS
+    {
+        return match checks::tools::in_a_process(others) {
+            Ok(done) => {
+                println!("{done}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     match run() {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,

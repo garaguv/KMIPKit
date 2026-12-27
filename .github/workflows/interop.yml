@@ -7,8 +7,10 @@ name: Interop
 # A difference is a change of the library, of a battery or of the server to
 # look at; when it is meant, the published report is made again
 # (verifications/cosmian/README.md). The reports are an artifact of the run.
-# A second job runs the examples of crypto-agility of every language
-# against the same server (verifications/cosmian/agility-examples.sh).
+# Then the suites that try what KMIPKit does with a server, whose reports are
+# not published. A second job runs the examples of every language, of the core
+# and of crypto-agility, against the same server
+# (verifications/cosmian/examples.sh and agility-examples.sh).
 
 on:
   workflow_dispatch:
@@ -91,6 +93,15 @@ jobs:
             echo "::error::the summary of the Rust report is not the published one (above: < published, > tonight)"
             exit 1
           fi
+      # Not `security`: what it finds in a product goes to its maker first, and
+      # these logs are public.
+      - name: Run the suites of what KMIPKit does, and compare
+        run: |
+          certs="$RUNNER_TEMP/certs"
+          cargo xtask verify --output "$RUNNER_TEMP/verify/suites" \
+            --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
+            --suite agility,data,signing,transfer,client,vendor --vendor cosmian \
+            --transports ttlv-tls --versions 2.1 --name cosmian-kms-5.30.0
       - name: The server's log
         if: failure()
         run: docker logs cosmian-kms 2>&1 | tail -200
@@ -102,12 +113,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # The examples of crypto-agility of every language against the same
-  # server: each package makes its keys there as the policy says, refuses
-  # what it forbids and follows a new version
-  # (verifications/cosmian/agility-examples.sh).
+  # The examples of every language against the same server: those of the core
+  # package, and those of crypto-agility, whose package makes its keys there as
+  # the policy says, refuses what it forbids and follows a new version.
   agility:
-    name: crypto-agility examples / Cosmian KMS 5.30.0
+    name: examples / Cosmian KMS 5.30.0
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -161,6 +171,9 @@ jobs:
           npm run build
       - name: Run the examples
         run: verifications/cosmian/agility-examples.sh "$RUNNER_TEMP/certs"
+      - name: Run the examples of the core
+        if: success() || failure()
+        run: verifications/cosmian/examples.sh "$RUNNER_TEMP/certs"
       - name: The server's log
         if: failure()
         run: docker logs cosmian-kms 2>&1 | tail -200

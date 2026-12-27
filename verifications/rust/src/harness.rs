@@ -1,6 +1,7 @@
 //! The machinery of the suite: connecting, running one check without letting
 //! it stop the run, recording what happened, and cleaning up.
 
+use std::cell::RefCell;
 use std::fmt;
 
 use kmipkit::client::{Call, CallOptions, ClientBuilder, Connection};
@@ -183,10 +184,19 @@ pub fn tls(reach: &Reach) -> (String, TlsConfig) {
     if let Some(ca) = option("ca") {
         tls = tls.ca_file(ca);
     }
-    if let (Some(certificate), Some(key)) = (option("cert"), option("key")) {
-        tls = tls.identity_files(certificate, key);
+    match &reach.identity {
+        Some(Identity::Files(certificate, key)) => tls = tls.identity_files(certificate, key),
+        Some(Identity::Pem(certificate, key)) => {
+            tls = tls.identity_pem(certificate.clone(), key.clone());
+        }
+        Some(Identity::None) => {}
+        None => {
+            if let (Some(certificate), Some(key)) = (option("cert"), option("key")) {
+                tls = tls.identity_files(certificate, key);
+            }
+        }
     }
-    if let Some(archive) = option("pkcs12") {
+    if let Some(archive) = option("pkcs12").filter(|_| reach.identity.is_none()) {
         let archive = std::fs::read(archive).expect("the PKCS#12 file can be read");
         tls = tls.identity_pkcs12(archive, option("pkcs12-password").unwrap_or_default());
     }
@@ -284,6 +294,19 @@ pub struct Reach {
     pub no_credential: bool,
     /// The TLS key exchange groups to offer, in OpenSSL's syntax.
     pub groups: Option<String>,
+    /// Another client than that of the options.
+    pub identity: Option<Identity>,
+}
+
+/// Who the client says it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Identity {
+    /// It shows no certificate.
+    None,
+    /// Files in PEM: the certificate and its key.
+    Files(String, String),
+    /// The same, not in files.
+    Pem(Vec<u8>, Vec<u8>),
 }
 
 /// The table of the report a check belongs to.
@@ -336,6 +359,16 @@ pub enum Area {
     VendorCases,
     OasisProfiles,
     OasisCases,
+    SecurityTls,
+    SecurityClients,
+    SecurityMessages,
+    LoadOperations,
+    LoadConnections,
+    ToolsCli,
+    ToolsProbe,
+    ToolsPkcs11,
+    ToolsTerraform,
+    ToolsKubernetes,
 }
 
 /// What a check found.
@@ -851,6 +884,29 @@ impl Session {
             notes: std::mem::take(&mut self.notes),
         });
         self.clean_up();
+    }
+
+    /// A check that is tried one way only: no option of the library changes what
+    /// it measures, and a second time could find another thing.
+    pub fn check_once(
+        &mut self,
+        area: Area,
+        row: &str,
+        variant: &str,
+        sent: &str,
+        needs: &[&str],
+        body: impl Fn(&mut Session) -> Checked,
+    ) {
+        let first: RefCell<Option<(Fail, Vec<String>)>> = RefCell::default();
+        self.check_if(area, row, variant, sent, needs, |s| {
+            if let Some((outcome, notes)) = first.take() {
+                s.notes = notes;
+                return Err(outcome);
+            }
+            body(s).inspect_err(|outcome| {
+                *first.borrow_mut() = Some((outcome.clone(), s.notes.clone()));
+            })
+        });
     }
 
     /// Records that a check was not run, and why.
