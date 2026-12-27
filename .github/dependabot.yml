@@ -137,12 +137,6 @@ updates:
       # is raised by hand until node.yml says that 6 can go.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
-      # OpenTelemetry 3 asks for Node.js 22.15, and the packages promise
-      # 22.13; its version 2 goes with an API before 1.10.
-      - dependency-name: '@opentelemetry/*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@opentelemetry/api'
-        versions: ['>=1.10.0']
     labels: [dependencies]
 
   # The Terraform provider: HashiCorp's framework, and what it brings.
