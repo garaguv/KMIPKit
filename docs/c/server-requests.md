@@ -24,33 +24,38 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `on_message_extension` of `kmip_handler`. It
-is called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (an item, which
-`kmip_message_extension_from_item` reads and `kmip_message_extension_to_item`
-makes) and the KMIP version. If it
-understands it, it returns 0, and may leave in `answer` the extension to put
-in the response, which the library frees. If not, it returns
-`KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`: that extension is ignored, or
-the message refused if it is critical. Any other refusal refuses the whole
-message.
+To read them, set `on_message_extensions` of `kmip_handler` (from 1.5.0 on). It
+is called once for each request that has any, before any request of the message
+is performed, with the operation, a structure whose items are the extensions
+(`kmip_message_extension_from_item` reads each, and
+`kmip_message_extension_to_item` makes one), the KMIP version, and the structure
+the extensions for the response are added to with `kmip_item_add`. Both
+structures are the library's. It returns 0 if it understood every one that is
+critical. If it did not, it returns
+`KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused;
+the same reason when none is critical means that they are ignored. Any other
+reason refuses the whole message.
 
 ```c
-static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *extension,
-                             uint32_t version, kmip_item **answer, kmip_refusal *refusal)
+static uint32_t on_extensions(void *user, uint32_t operation, const kmip_item *extensions,
+                              uint32_t version, kmip_item *answers, kmip_refusal *refusal)
 {
     (void)user, (void)operation, (void)version;
-    (void)answer, (void)refusal; /* no extension in the response, no message */
-    kmip_message_extension said = KMIP_MESSAGE_EXTENSION_INIT;
-    if (kmip_message_extension_from_item(extension, &said, NULL) != KMIP_STATUS_OK) {
-        return KMIP_RESULT_REASON_GENERAL_FAILURE;
+    (void)answers, (void)refusal; /* no extension in the response, no message */
+    bool unknown = false;
+    for (size_t i = 0; i < kmip_item_count(extensions); i++) {
+        kmip_message_extension said = KMIP_MESSAGE_EXTENSION_INIT;
+        if (kmip_message_extension_from_item(kmip_item_at(extensions, i), &said, NULL) != KMIP_STATUS_OK) {
+            return KMIP_RESULT_REASON_GENERAL_FAILURE;
+        }
+        if (strcmp(said.vendor_identification, "acme") == 0) {
+            printf("acme says %zu things\n", said.vendor_extension.count);
+        } else {
+            unknown = unknown || said.criticality_indicator;
+        }
+        kmip_message_extension_free(&said);
     }
-    const bool known = strcmp(said.vendor_identification, "acme") == 0;
-    if (known) {
-        printf("acme says %zu things\n", said.vendor_extension.count);
-    }
-    kmip_message_extension_free(&said);
-    return known ? 0 : KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
+    return unknown ? KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION : 0;
 }
 ```
 
@@ -310,13 +315,14 @@ authority gets in**: what arrives here is key material to trust.
 | `encoding` | TTLV | The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`. |
 | `https`, `https_path` | straight over TLS; `/kmip` | Messages arrive as HTTPS `POST` requests to that path. |
 | `timeout_ms` | 30 seconds | How long to wait for a server to speak, and so for its next request. Negative: forever. |
-| `accept_timeout_ms` | 0: 5 minutes | How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. Negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait. |
+| `accept_timeout_ms` | 0: 5 minutes | How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait. |
 | `handshake_timeout_ms` | 0: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |
 | `message_timeout_ms` | 0: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. An older library ignores it and says nothing. |
 | `minimum_tls_version` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`KMIP_STATUS_TLS` from `kmip_listener_accept`). From 1.2.0 on. An older library ignores it and says nothing. |
 | `cipher_list`, `cipher_suites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. An older library ignores both and says nothing. |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels | The largest and most deeply nested request read. The depth is at most 128. |
 | `naming` | null: the forms of the standard | In JSON and XML, a `kmip_naming`: the forms the answers are written in, how strictly the requests are read, and which products' names are understood ([options](options.md#names-in-json-and-xml-kmip_naming)). |
+| `hand_over_unreadable` | false | Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([below](#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `insecure_accept_anyone` | `false` | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 
 In the four times a 0 is one not given: its default. A negative one is no limit.
@@ -336,8 +342,10 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on). |
 | `kmip_connection_peer_certificate` | The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. Any thread, as the one above. |
 | `kmip_connection_serve` | Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`. |
+| `kmip_connection_receive`, `kmip_connection_reply` | The two halves of it, for one message at a time ([below](#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `kmip_listener_close` | Interrupts a `kmip_listener_accept` that waits, in any thread, within a few milliseconds: it returns `KMIP_STATUS_LISTENER_CLOSED`, and so does every call after it. The connections already accepted are not touched. |
-| `kmip_connection_close` | Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. It frees nothing. |
+| `kmip_connection_encoding` | The encoding of the last request received. From 1.5.0 on. |
+| `kmip_connection_close` | Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. A function of the handler may call it for its own connection. `kmip_error_closed_here` of the error is then true (from 1.5.0 on): the program closed the connection, it was not lost. It frees nothing. |
 | `kmip_connection_free`, `kmip_listener_free` | Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return). |
 
 A server that is not accepted makes `kmip_listener_accept` fail with
@@ -563,6 +571,64 @@ static kmip_status answer_one(const kmip_handler *handler, const uint8_t *messag
 
 A request the library cannot read is still answered: the reply is then a
 KMIP error response for the server, and the call succeeds.
+
+`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds
+since 1970 (null: now), and the largest size and the deepest nesting of the
+request (0: 16 MiB and 64 levels). A request over them is answered with
+*Invalid Message*.
+
+On a connection of a listener, `kmip_connection_receive` and
+`kmip_connection_reply` do what `kmip_connection_serve` does, one message at a
+time: for a program that does something between two of them. The `data` of the
+request is null when the server closed the connection. The times and the limits
+are those of the listener.
+
+```c
+static kmip_status serve_by_hand(kmip_connection *connection, const kmip_handler *handler,
+                                 kmip_error **error)
+{
+    for (;;) {
+        kmip_buffer request = KMIP_BUFFER_INIT;
+        kmip_status status = kmip_connection_receive(connection, &request, error);
+        if (status != KMIP_STATUS_OK || request.data == NULL) {
+            return status; /* it failed, or the server closed the connection */
+        }
+        kmip_bytes message = {request.data, request.len};
+        kmip_buffer reply = KMIP_BUFFER_INIT;
+        status = kmip_respond_with(handler, message, NULL, 0, 0, &reply, NULL, error);
+        if (status == KMIP_STATUS_OK) {
+            kmip_bytes response = {reply.data, reply.len};
+            status = kmip_connection_reply(connection, response, error);
+        }
+        kmip_buffer_free(&reply);
+        kmip_buffer_free(&request);
+        if (status != KMIP_STATUS_OK) {
+            return status;
+        }
+    }
+}
+```
+
+Over HTTPS each request chooses its encoding: `kmip_connection_encoding` says
+that of the last one received, which its answer goes in, also in a function of
+the handler. It is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With `hand_over_unreadable` in
+the options, `kmip_connection_receive` returns `KMIP_STATUS_INVALID_RESPONSE`,
+as it does without HTTPS, and the connection goes on: answer with
+`kmip_connection_reply`, and receive again. `kmip_connection_serve` ends with
+that error, unanswered; after `kmip_connection_reply` it can be called again.
+The answer to give is that of `kmip_respond` to what is not KMIP, *Invalid
+Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then
+`kmip_connection_receive` and `kmip_connection_serve` fail with
+`KMIP_STATUS_HTTP`, and the connection is over: the next
+`kmip_connection_receive` gives a null `data`.
+
+These are from 1.5.0 on.
 
 ## Limits
 

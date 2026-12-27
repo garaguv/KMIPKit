@@ -65,6 +65,47 @@ public sealed class VendorOperationTest
         Assert.Equal(3, transport.Sent.Count);
     }
 
+    /// <summary>ML-KEM is of KMIP 3.0.</summary>
+    [Fact]
+    public void ABatchSendsTheValuesOfALaterVersionAsGivenWhenAsked()
+    {
+        var transport = new KeepingTransport();
+        LocateRequest later = new LocateRequest().WithAttributes(
+            new Attributes().AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlKem768));
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        batch.Add(later);
+        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.Send()).IsNotInVersion);
+        Assert.Empty(transport.Sent);
+        batch.WithValuesAsGiven().Add(later);
+        batch.Send();
+        Assert.Single(transport.Sent);
+    }
+
+    [Fact]
+    public void ABatchKeepsWhatItWasToldUntilItIsReset()
+    {
+        var transport = new KeepingTransport();
+        var query = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        using var batch = client.Batch();
+        batch.WithOnError(BatchErrorContinuationOption.Undo).WithClientCorrelationValue("mine").Add(query);
+        batch.Send();
+        batch.Add(query);
+        batch.Send();
+        Receipt old = batch.Add(query);
+        batch.Reset();
+        Assert.Throws<ArgumentException>(() => batch.Ephemeral(old));
+        batch.Add(query);
+        batch.Send();
+        Assert.Equal(3, transport.Sent.Count);
+        Assert.Equal("mine", transport.Sent[1].Child(Tag.ClientCorrelationValue)!.TextValue);
+        Assert.NotNull(transport.Sent[1].Child(Tag.BatchErrorContinuationOption));
+        Assert.Null(transport.Sent[2].Child(Tag.ClientCorrelationValue));
+        Assert.Null(transport.Sent[2].Child(Tag.BatchErrorContinuationOption));
+        Assert.Equal(1, transport.Sent[2].Child(Tag.BatchCount)!.IntegerValue);
+    }
+
     [Fact]
     public void ThePayloadOfAResponseThatCannotBeRead()
     {
@@ -76,6 +117,9 @@ public sealed class VendorOperationTest
         Assert.Equal(ErrorKind.InvalidResponse, Assert.ThrowsAny<KmipException>(() => results.Get(query)).Kind);
         Assert.NotEmpty(results.Payload(query).ChildrenWith(Tag.Operation));
         Assert.True(results.Succeeded(read));
+        Assert.Equal(ErrorKind.InvalidResponse, results.Error(query)!.Kind);
+        Assert.Null(results.Error(read));
+        Assert.Throws<ArgumentException>(() => results.Error(batch.Add(new DiscoverVersionsRequest())));
         Assert.Throws<ArgumentException>(() => results.Payload(read));
     }
 

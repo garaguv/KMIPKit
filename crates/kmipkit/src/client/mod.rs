@@ -874,6 +874,10 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             "the host is a name or an address alone: the port is a setting of its own \
              (`ClientBuilder::port`), and an IPv6 address is written without brackets."
         }
+        transport::Error::Configuration(reason) if reason.starts_with(transport::NOTHING_SENT) => {
+            "nothing reached the server and the transport is still good: put right what it says, \
+             and send the request again."
+        }
         transport::Error::Configuration(_) => {
             "check the files given to `TlsConfig`: PEM certificates and keys, or a PKCS#12 \
              archive with its password."

@@ -9,7 +9,6 @@
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
 use std::future::poll_fn;
-use std::io;
 use std::pin::{Pin, pin};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -21,15 +20,16 @@ use kmipkit::aio::{AsyncTransport, Exchange, Pool, PooledClient};
 use kmipkit::codec::Naming;
 use kmipkit::protocol::operations::{Operation, Response};
 use kmipkit::transport::tls::TlsDetails;
-use kmipkit::transport::{self, Encoding, Received, tls};
-use kmipkit::ttlv::Ttlv;
+use kmipkit::transport::{self, Encoding, Received};
+use kmipkit::ttlv::{Limits, Ttlv};
 use kmipkit::{Error, Version};
 use tokio::runtime::{Builder, Handle};
 use tokio::sync::oneshot;
 
 use crate::batch::{self, kmip_batch, kmip_batch_results};
 use crate::client::{
-    self, Carried, kmip_options, kmip_request_hook, kmip_settings, kmip_trace_function, kmip_vendor,
+    self, Carried, kmip_options, kmip_request_hook, kmip_settings, kmip_tls_details,
+    kmip_trace_function, kmip_vendor,
 };
 use crate::convert::Context;
 use crate::item::kmip_item;
@@ -954,7 +954,7 @@ pub unsafe extern "C" fn kmip_async_client_free(client: *mut kmip_async_client) 
 pub struct kmip_async_reply(oneshot::Sender<Answer>);
 
 /// The response message, or why there is none.
-type Answer = Result<client::Answered, Option<String>>;
+type Answer = Result<client::Answered, transport::Error>;
 
 /// Gives the answer, one whole response message in TTLV, and frees `reply`.
 /// The bytes are copied before this returns. Without bytes (`data` null) the
@@ -968,14 +968,20 @@ pub unsafe extern "C" fn kmip_async_reply_set(
 ) {
     guard_void(|| {
         // SAFETY: as the header asks of `reply`, and bytes of the caller.
-        unsafe { answer(reply, || client::answered(data, len).ok_or(None)) };
+        unsafe {
+            answer(reply, || {
+                client::answered(data, len, Limits::default().max_message_size)
+                    .ok_or_else(|| client::failed(None))
+            })
+        };
     })
 }
 
 /// Says why there is no answer, and frees `reply`. The call fails with
 /// `KMIP_STATUS_CONNECTION` and the pool closes the transport. `message` is
 /// copied, and may be null. May be called inside `exchange` itself. Null is
-/// accepted as `reply`, and does nothing.
+/// accepted as `reply`, and does nothing. If nothing was sent and the
+/// connection is as it was, `kmip_async_reply_fail_unsent`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_reply_fail(
     reply: *mut kmip_async_reply,
@@ -985,7 +991,25 @@ pub unsafe extern "C" fn kmip_async_reply_fail(
         // SAFETY: null or C text (kmipkit.h).
         let message = unsafe { memory::reason(message) };
         // SAFETY: as the header asks of `reply`.
-        unsafe { answer(reply, || Err(message)) };
+        unsafe { answer(reply, || Err(client::failed(message))) };
+    })
+}
+
+/// Says that nothing was sent, why, and that the connection is as it was, and
+/// frees `reply`: what `kmip_reply_fail_unsent` is for a client. The call fails
+/// with `KMIP_STATUS_CONFIGURATION` and the pool keeps the transport. `message`
+/// is copied, and may be null. May be called inside `exchange` itself. Null is
+/// accepted as `reply`, and does nothing. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_reply_fail_unsent(
+    reply: *mut kmip_async_reply,
+    message: *const c_char,
+) {
+    guard_void(|| {
+        // SAFETY: null or C text (kmipkit.h).
+        let message = unsafe { memory::reason(message) };
+        // SAFETY: as the header asks of `reply`.
+        unsafe { answer(reply, || Err(client::unsent(message))) };
     })
 }
 
@@ -1033,8 +1057,9 @@ pub struct kmip_async_transport {
     /// the answer to the next request; when the pool is freed (before
     /// `kmip_async_pool_free` returns); or by `kmip_async_pool_over` itself
     /// when it fails after taking the transport. An answer that cannot be
-    /// read keeps the transport. It is called on the thread of the pool or
-    /// on the one that frees or makes it. Not called when this structure is
+    /// read keeps the transport, and so does `kmip_async_reply_fail_unsent`.
+    /// It is called on the thread of the pool or on the one that frees or
+    /// makes it. Not called when this structure is
     /// refused (a `size` not set, no `exchange`). A reply not given yet is
     /// still to be given after it. May be null.
     pub close: Option<unsafe extern "C" fn(*mut c_void)>,
@@ -1050,13 +1075,22 @@ pub struct kmip_async_transport {
     pub tls_cipher_suite: *const c_char,
     /// As the `tls_group` of `kmip_transport`. May be null.
     pub tls_group: *const c_char,
+    /// As the `tls_details` of `kmip_transport`: called each time
+    /// `kmip_async_pool_copy_tls_details` asks while no request is under way, on
+    /// its thread, and once when the pool is made. From 1.5.0 on, as the field
+    /// that follows: an earlier library does not look at them.
+    pub tls_details: Option<unsafe extern "C" fn(*mut c_void, *mut kmip_tls_details)>,
+    /// Told, before the `exchange` of a call that has a time limit of its own
+    /// (`kmip_call.exchange_timeout_ms`), the milliseconds that exchange may
+    /// take; negative is no limit. For a transport that passes it on: the pool
+    /// ends the exchange by itself when the time is over. It is called on the
+    /// thread of the pool, and must not block. May be null.
+    pub limit_next_exchange: Option<unsafe extern "C" fn(*mut c_void, i64)>,
 }
 
 struct Foreign {
     transport: kmip_async_transport,
     carried: Carried,
-    /// The time of the next exchange, if its call says one.
-    limit: Option<Option<Duration>>,
 }
 
 // SAFETY: the header asks for functions, and a `user`, that can be used
@@ -1069,12 +1103,18 @@ impl AsyncTransport for Foreign {
     }
 
     fn tls_details(&self) -> Option<TlsDetails> {
-        self.carried.tls.clone()
+        client::tls_now(
+            self.transport.tls_details,
+            self.transport.user,
+            &self.carried.tls,
+        )
     }
 
-    fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
-        self.limit = Some(limit);
-        true
+    fn limit_next_exchange(&mut self, limit: Option<Duration>) {
+        if let Some(function) = self.transport.limit_next_exchange {
+            // SAFETY: the function the caller gave, with the user it gave.
+            unsafe { function(self.transport.user, client::milliseconds(limit)) };
+        }
     }
 
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {
@@ -1093,7 +1133,6 @@ impl Foreign {
         request: &[u8],
         naming: &Naming,
     ) -> Result<Received, transport::Error> {
-        let limit = self.limit.take();
         let request = self.carried.encoding.write(request, naming)?;
         let (reply, answered) = oneshot::channel();
         if let Some(exchange) = self.transport.exchange {
@@ -1102,24 +1141,13 @@ impl Foreign {
             // gave; the reply is the caller's from here.
             unsafe { exchange(self.transport.user, request.as_ptr(), request.len(), reply) };
         }
-        let answer = match limit.unwrap_or(Some(tls::DEFAULT_EXCHANGE_TIMEOUT)) {
-            None => answered.await,
-            Some(limit) => tokio::time::timeout(limit, answered)
-                .await
-                .map_err(|_| transport::Error::Io(io::ErrorKind::TimedOut.into()))?,
-        };
-        match answer {
-            // In TTLV, moved out without a copy; the client erases it once
-            // read.
-            Ok(Ok(message)) => self.carried.read(message, naming),
-            failed => Err(transport::Error::Io(io::Error::other(
-                failed
-                    .ok()
-                    .and_then(Result::err)
-                    .flatten()
-                    .unwrap_or_else(|| "the transport gave no response".into()),
-            ))),
-        }
+        // The client ends it when its time is over (`exchange_timeout` of the
+        // trait, or what the call says).
+        let answer = answered
+            .await
+            .unwrap_or_else(|_| Err(client::failed(None)))?;
+        // In TTLV, moved out without a copy; the client erases it once read.
+        self.carried.read(answer, naming)
     }
 }
 
@@ -1176,11 +1204,7 @@ pub unsafe extern "C" fn kmip_async_pool_over(
                 transport.tls_group,
             )
         }?;
-        let transport = Foreign {
-            transport,
-            carried,
-            limit: None,
-        };
+        let transport = Foreign { transport, carried };
         let version = match version_number {
             0 => None,
             number => Some(client::version(number)?),
@@ -1218,18 +1242,18 @@ impl Visitor for Launch<'_> {
     {
         let context = self.pool.context;
         // SAFETY: the structure is the one of the operation (kmipkit.h).
-        let (request, call) =
+        let (request, options) =
             unsafe { operations::called::<Rq>(self.request, self.call, context) }?;
         if self.raw {
             self.pool.spawn(
                 self.completion,
-                async move |mut client| client.send_raw(&request, &call.options).await,
+                async move |mut client| client.send_raw(&request, &options).await,
                 Completion::complete_raw,
             );
         } else {
             self.pool.spawn(
                 self.completion,
-                async move |mut client| client.send_with(&request, &call.options).await,
+                async move |mut client| client.send_with(&request, &options).await,
                 move |completion, result| completion.complete::<Rs>(result, context),
             );
         }
@@ -1442,15 +1466,15 @@ impl Visitor for Asking<'_> {
     {
         let context = self.pool.context;
         // SAFETY: the structure is the one of the operation (kmipkit.h).
-        let (request, call) =
+        let (request, options) =
             unsafe { operations::called::<Rq>(self.request, self.call, context) }?;
         // The pool knows how its clients check a request: no connection is
         // taken or waited for, and nothing runs on its thread.
-        let (connections, options) = (&self.pool.pool, &call.options);
+        let connections = &self.pool.pool;
         let preview = operations::check(
             self.asked.wants_text(),
-            || connections.validate_request(&request, options),
-            || connections.preview_request(&request, options),
+            || connections.validate_request(&request, &options),
+            || connections.preview_request(&request, &options),
         )?;
         self.asked.answer(preview);
         Ok(())
@@ -1645,8 +1669,8 @@ type BatchCallback =
     unsafe extern "C" fn(*mut c_void, kmip_status, *const kmip_batch_results, *const kmip_error);
 
 /// Sends a batch without waiting; `completion` is called with its results
-/// on the thread of the pool. The batch is left empty and can be freed or
-/// filled again at once.
+/// on the thread of the pool. The batch is left empty, with the options it
+/// had, and can be freed or filled again at once.
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
 /// batch as it was if it was made for a client (`kmip_batch_new`) or for a
@@ -1684,6 +1708,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
         let timeout = batch.timeout;
         let correlation = batch.client_correlation_value.clone();
         let (header_fields, any_order) = (batch.header_fields.clone(), batch.any_order);
+        let values_as_given = batch.values_as_given;
         let context = pool.context;
         pool.spawn(
             Completion::new(function, user),
@@ -1705,6 +1730,9 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 real = real.header_fields(header_fields);
                 if any_order {
                     real = real.any_order();
+                }
+                if values_as_given {
+                    real = real.values_as_given();
                 }
                 let mut outcomes = Vec::with_capacity(waiting.len());
                 for (index, waiting) in waiting.iter().enumerate() {

@@ -37,6 +37,10 @@ of the package (docs/releases.md).
   An object whose answer cannot be read no longer stops the transfer of the others: a note of
   the report says how many there are
   ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Batch.add` and the methods of the operations take a copy of the request: what the program changes
   in it afterwards is not sent. One object changed and added again was sent as it was last. A
   `bytearray` is not copied, for the program to erase it.
@@ -110,9 +114,16 @@ of the package (docs/releases.md).
   password could be wrong, or the passphrase (docs/fips.md).
 - `Item.text`, `identifier`, `reference` and `name_reference` take a text with a zero character,
   as an item that was read can have one. The text fields of a request still refuse it.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
+- `Batch(values_as_given=True)`: that of a `Call`, for every request of a
+  batch.
+- `from_poll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).
@@ -178,6 +189,21 @@ of the package (docs/releases.md).
 - `Pool.validate_request` and `Pool.preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/python/concurrency.md)).
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `time_stamp`, `max_message_size` and `max_depth` of `respond`: the time of the
+  response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `closed_here` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size` and
+  `max_depth`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 
@@ -185,6 +211,20 @@ of the package (docs/releases.md).
   on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program raises says that
+  nothing was sent: the call fails with one whose `nothing_was_sent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, raise
+  any other exception.
+- Breaking: `tls_details` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
+  server that has already connected, or raises `TimeoutFailure` at once. It was the
+  default. For the default, 5 minutes, leave it out or give `None`.
 
 ## [1.3.0] - 2026-12-24
 

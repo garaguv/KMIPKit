@@ -125,7 +125,9 @@ static kmip_status wait_for(kmip_client *client, kmip_bytes value, int seconds,
 
 The answer of *Poll* does not say in which version it was written, so it is read
 in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response.
+came with it are in the response. With the version of the connection, `kmip_from_poll_version(polled,
+operation, kmip_client_version(client), response, &error)`, from 1.5.0 on, reads
+it in that version and no other, as an answer given at once.
 
 <!-- generated: reference -->
 

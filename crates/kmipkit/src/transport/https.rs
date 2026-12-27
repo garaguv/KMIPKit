@@ -393,6 +393,8 @@ pub(super) struct Head {
     length: Option<usize>,
     /// Whether there was a `Transfer-Encoding`: `chunked`, the only one read.
     chunked: bool,
+    /// Whether the message is of HTTP/1.0, which has no `Transfer-Encoding`.
+    old: bool,
     /// Whether the sender keeps the connection open for another message.
     pub(super) keep_alive: bool,
     /// Whether a `Connection` header said `close`, which wins.
@@ -421,6 +423,7 @@ impl Head {
             content_type: String::new(),
             length: None,
             chunked: false,
+            old: version == "HTTP/1.0",
             keep_alive: version != "HTTP/1.0",
             close: false,
             headers: 0,
@@ -443,6 +446,11 @@ impl Head {
                 self.length = Some(parsed);
             }
             "transfer-encoding" => {
+                // "MUST treat the message as if the framing is faulty"
+                // (RFC 9112 §6.1): who sent it on may not know the header.
+                if self.old {
+                    return Err(Error::Http("a Transfer-Encoding in HTTP/1.0".into()));
+                }
                 // Any other coding would leave the body unread or undecoded.
                 if self.chunked || !value.eq_ignore_ascii_case("chunked") {
                     return Err(Error::Http(format!(
@@ -474,15 +482,25 @@ impl Head {
 
     /// The name and the value of a header or trailer line, counted against
     /// [`MAX_HEADERS`].
+    ///
+    /// A name with white space is refused, and not a header nobody knows:
+    /// `Content-Length : 5`, or a line that starts with a space and so goes on
+    /// with the one before (RFC 9112 §5.1 and §5.2). Another reader may take
+    /// it for the header it looks like, and see the message end elsewhere.
     fn counted<'a>(&mut self, line: &'a str) -> Result<(&'a str, &'a str), Error> {
         let Some((name, value)) = line.split_once(':') else {
             return Err(Error::Http(format!("not an HTTP header: {line:?}")));
         };
+        if name.is_empty() || name.contains(char::is_whitespace) {
+            return Err(Error::Http(format!("not the name of a header: {name:?}")));
+        }
         if self.headers == MAX_HEADERS {
             return Err(Error::Http("too many headers".into()));
         }
         self.headers += 1;
-        Ok((name, value.trim()))
+        // The white space of HTTP and no other: a vertical tab is a part of
+        // the value.
+        Ok((name, value.trim_matches([' ', '\t'])))
     }
 
     /// How the body ends, once every header was taken: what
@@ -526,7 +544,8 @@ fn number(text: &str, radix: u32) -> Option<usize> {
 /// The size of the chunk a chunk line announces, for a body that has
 /// `read` bytes already.
 pub(super) fn chunk_size(line: &str, read: usize, limits: &Limits) -> Result<usize, Error> {
-    let size = line.split(';').next().unwrap_or_default().trim();
+    let size = line.split(';').next().unwrap_or_default();
+    let size = size.trim_matches([' ', '\t']);
     let size =
         number(size, 16).ok_or_else(|| Error::Http(format!("invalid chunk size {line:?}")))?;
     if size > limits.size() - read {
@@ -559,6 +578,11 @@ pub(super) fn too_large(limits: &Limits) -> Error {
         "the message is larger than {} bytes",
         limits.size()
     ))
+}
+
+/// Whether `error` is [`too_large`].
+pub(super) fn is_too_large(error: &Error, limits: &Limits) -> bool {
+    matches!((error, too_large(limits)), (Error::Http(why), Error::Http(large)) if *why == large)
 }
 
 /// What follows the first line of an HTTP message, request or response.
@@ -666,6 +690,10 @@ pub(super) fn text_line(mut line: Vec<u8>) -> Result<String, Error> {
     line.pop();
     if line.last() == Some(&b'\r') {
         line.pop();
+    }
+    // Another reader may see two lines here (RFC 9112 §2.2).
+    if line.contains(&b'\r') {
+        return Err(Error::Http("a carriage return within a line".into()));
     }
     String::from_utf8(line).map_err(|_| Error::Http("the head of the message is not text".into()))
 }
@@ -938,6 +966,38 @@ mod tests {
             ),
         ] {
             assert!(http(response).contains(reason), "{response:?}");
+        }
+        // And so are the headers another reader may read otherwise (RFC 9112
+        // §2.2, §5.1, §5.2, §6.1 and §6.3), here and in a trailer.
+        for (header, reason) in [
+            ("Content-Length : 4", "not the name of a header"),
+            ("Content-Length\t: 4", "not the name of a header"),
+            ("Transfer-Encoding : chunked", "not the name of a header"),
+            (": 4", "not the name of a header"),
+            (" : 4", "not the name of a header"),
+            ("X: y\r\n Content-Length: 4", "not the name of a header"),
+            ("X: y\r\n\tfolded", "not an HTTP header"),
+            ("X: y\rContent-Length: 4", "carriage return"),
+            ("Content-Length: 4\r", "carriage return"),
+            ("Content-Length: -4", "invalid Content-Length"),
+            ("Content-Length: 4, 4", "invalid Content-Length"),
+            ("Content-Length: 4 4", "invalid Content-Length"),
+            ("Content-Length: \u{b}4", "invalid Content-Length"),
+            ("Content-Length:", "invalid Content-Length"),
+            ("Transfer-Encoding: \u{b}chunked", "not chunked"),
+            ("Transfer-Encoding: chunked, chunked", "not chunked"),
+        ] {
+            let response = format!("HTTP/1.1 200 OK\r\n{header}\r\n\r\nbody");
+            assert!(http(&response).contains(reason), "{response:?}");
+        }
+        let trailer = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nX : y\r\n\r\n";
+        assert!(http(trailer).contains("not the name of a header"));
+        let old = "HTTP/1.0 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n";
+        assert!(http(old).contains("in HTTP/1.0"));
+        // White space after the colon, or none, is as HTTP has it.
+        for header in ["Content-Length:4", "Content-Length: \t 4 \t"] {
+            let response = read(&format!("HTTP/1.1 200 OK\r\n{header}\r\n\r\nbody"));
+            assert_eq!(*response.unwrap().body, b"body", "{header:?}");
         }
         // The same length twice is one length.
         let twice = read("HTTP/1.1 200 OK\r\nContent-Length: 4\r\ncontent-length: 4\r\n\r\nbody");

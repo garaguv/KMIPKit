@@ -393,13 +393,15 @@ class Response:
     unread_attributes: tuple[Item, ...] = field(default=(), repr=False)
 
     @classmethod
-    def from_poll(cls: type[_R], polled: PollResponse) -> _R:
+    def from_poll(cls: type[_R], polled: PollResponse, version: int | None = None) -> _R:
         """The answer of a *Poll*, read as this response: that of the operation
         polled, as in `CreateResponse.from_poll(client.poll(...))`. Raises
-        `InvalidArgument` if it is the answer of another operation."""
+        `InvalidArgument` if it is the answer of another operation. With
+        `version`, that of the connection (`client.version`), it is read in that
+        version and no other: from 1.5.0 on."""
         from . import _convert
 
-        return _convert.response_from_poll(cls, polled)
+        return _convert.response_from_poll(cls, polled, version)
 
 
 @dataclass(frozen=True)

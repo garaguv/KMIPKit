@@ -217,6 +217,18 @@ fn a_cleanup_reads_nothing_else() {
     assert!(state.starts_with("untouched 0 1 "), "{state}");
 }
 
+/// The largest message and the deepest nesting of the connection count.
+#[test]
+fn the_limits_of_the_connection_are_kept() {
+    let ground = Ground::new("probe-small", "tests/c/probe.c");
+    let scenario = ground.server("cosmian");
+    let ports = [
+        scenario.server.tls_port.to_string(),
+        scenario.server.https_port.to_string(),
+    ];
+    printed(ground.command().arg("small-messages").args(ports), 0);
+}
+
 /// A thread the system does not give is not a mistake of the caller.
 #[test]
 fn no_thread_for_the_probe() {

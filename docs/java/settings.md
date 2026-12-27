@@ -385,8 +385,8 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`,
 `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
-batch ([batches](batches.md#the-settings-of-a-batch)). It has
-no `valuesAsGiven`: a request that needs it is sent alone.
+batch ([batches](batches.md#the-settings-of-a-batch)). `valuesAsGiven()`, from
+1.5.0 on, is for every request in it.
 `extensions(Receipt, List)` gives fields of a vendor to one of its requests. Two setters are
 the batch's alone: `onError(int)`, what the server does with the rest when a
 request fails, and `keepPayloads(boolean)`, off by default, whether
@@ -439,11 +439,12 @@ the system choose one, which `listener.port()` then says.
 | `encoding(Encoding)` | `TTLV` | The encoding of the messages, straight over TLS. |
 | `https(String)` | straight over TLS | Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says. |
 | `timeout(Duration)` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused. |
-| `acceptTimeout(Duration)` | 5 minutes | How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative waits forever; zero is refused. `listener.close()` interrupts the wait either way. |
+| `acceptTimeout(Duration)` | 5 minutes | How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way. |
 | `handshakeTimeout(Duration)` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused. |
 | `messageTimeout(Duration)` | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if it is set. |
 | `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if it is set. |
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if either is set. |
+| `handOverUnreadable(boolean)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest request read. |
 | `maxDepth(long)` | 64 levels | The most deeply nested request read. At most 128. |
 | `insecureAcceptAnyone(boolean)` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |

@@ -257,9 +257,14 @@ await using var pool = AsyncPool.Over(
   later, on any thread.
 - What `ExchangeAsync` throws, or what its task fails with, fails the request
   with `ErrorKind.Connection` and its message; so does an answer of null.
+- If that is a `KmipException` with `ErrorKind.Configuration`, it says that
+  nothing was sent: the request fails with that kind, `NothingWasSent` is true,
+  and the transport stays for the next one.
 - An exchange that is not answered in 120 seconds, or in the
   `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer
-  that comes later is dropped.
+  that comes later is dropped. A transport that passes the limit of a call on
+  implements `LimitNextExchange(timeout)`, which is called before
+  `ExchangeAsync`.
 - The array `ExchangeAsync` is given is filled with zeros when the task ends, or
   when the transport is closed.
 - `Dispose()` of the transport is called once: when an exchange fails or runs out

@@ -499,7 +499,7 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
-  // docs/languages.md, note 44.
+  // docs/languages.md, note 24.
   s.notRun(
     AREA,
     'Envelope: a writer that takes a part each time',

@@ -16,6 +16,20 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values
+  of enumerations go as the numbers given, without checking that the KMIP
+  version in use defines them. Only `protocol::as_received` did it before, and
+  not for the asynchronous client.
+- `PollResponse::response`: the answer of a *Poll* as the response of the
+  operation polled, with the fields of a vendor, the message as it arrived and
+  the attributes that were not read. `payload` reads only the fields of the
+  operation.
+- `listener::Connection::encoding`: the encoding of the request that was received, which over
+  HTTPS each request chooses.
+- `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
+  cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
+  with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
+  program does not hear of it.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no
@@ -28,6 +42,15 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
 - `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
   other languages.
+
+### Changed
+
+- Breaking: `AsyncTransport::limit_next_exchange` returns nothing. `aio::Client` ends by
+  itself an exchange over a transport of the program: after the `timeout` of the call,
+  or else after what the new `AsyncTransport::exchange_timeout` says, 120 seconds by
+  default. An implementation of `limit_next_exchange` no longer returns a `bool`; one
+  whose exchanges may take longer implements `exchange_timeout`, with `None` for no
+  limit.
 
 ### Fixed
 
@@ -47,10 +70,20 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   Length*, and RSA-OAEP and RSASSA-PSS the hash of their mask; one check of each leaves it
   out. What a *Query* has nothing to tell of is "not run". `--https-port` is 5696 by default,
   and not 9998, the port of one server.
-- A trace function that panics does not end the call: the panic is logged at
-  `error`, and the call gives its answer. The answer was lost before, and with it the
-  identifier of a key that the server had just made
-  ([docs/rust/diagnostics.md](../../docs/rust/diagnostics.md)).
+- `validate_request` and `preview_request` refuse a `timeout` of zero, as
+  sending does.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
+  Too Large` to a body over the limit, before it closes the connection: it was closed with no
+  answer. What it refuses is in the log at `debug`.
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
+- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
+  The panic went up through it once the server had answered, and the answer was lost: the
+  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
+  as in the other languages.
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
 - A header whose KMS key identifier has a zero byte is not sealed data

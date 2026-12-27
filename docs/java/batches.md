@@ -37,13 +37,17 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
 ```
 
 - **`client.batch()`** makes an empty batch. It is `AutoCloseable`; after
-  `send()` it is empty and can be filled again.
+  `send()` it is empty and can be filled again. It keeps its options (what to
+  do after an error, the settings...) for the next one. `batch.reset()`, from
+  1.5.0 on, leaves it as new, without requests or options.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)
   built, `.request()`. A request the connection's KMIP version does not have is
-  refused when the batch is sent: `batch.send()` throws, and nothing was
-  sent.
+  refused when the batch is sent: `batch.send()` throws, nothing was sent, and
+  the batch is empty. To know before sending whether a request can be written,
+  check it with `client.validateRequest(request)`
+  ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 - **`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID
   Placeholder*: the object of the last request of the batch that had one.
   The server keeps it; the client never sees the identifier in between.
@@ -76,7 +80,8 @@ server refused is thrown. For a response that was read it is an
 `IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before
 it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 
-`results.succeeded(receipt)` says which without throwing. What the server
+`results.succeeded(receipt)` says which without throwing, and
+`results.error(receipt)`, from 1.5.0 on, gives the error, or `null`. What the server
 does with the rest of a batch when a request fails is said on the batch:
 
 ```java
@@ -106,8 +111,8 @@ where the server can.
   alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)`
   gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the
   server may answer later, and the batch's own setters say how its message
-  is written ([below](#the-settings-of-a-batch)). A batch has
-  no `valuesAsGiven`: a request that needs it is sent alone.
+  is written ([below](#the-settings-of-a-batch)). `batch.valuesAsGiven()`, from
+  1.5.0 on, sends the enumeration values of every request in it as given.
 - **Vendor fields** are given to one request: `batch.extensions(receipt,
   List.of(item))` sends them after the fields of that request, and of no
   other. Called again, it adds. From 1.4.0 on ([vendors](vendors.md#sending)).

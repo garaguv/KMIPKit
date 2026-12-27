@@ -167,6 +167,9 @@ type that takes less care, for a program that needs it:
   results of another batch of `NewBatch`, one gives those of the request in the
   same place, and that is not detected.
 
+A batch with no request fails with `StatusInvalidRequest`, and nothing is sent.
+Before 1.5.0 it was `StatusInvalidArgument`, and `errors.Is` still says so too.
+
 ### Each request has its own outcome
 
 `SendBatch` returns an error only if the message could not be exchanged or
@@ -210,8 +213,8 @@ server to undo those already performed, where it can.
   [`CallOptions`](settings.md#a-batch) how the message is written and its
   response read, before what the connection and its profile say. A batch
   that says nothing is written as the connection says (an example
-  [below](#a-batchs-own-settings)). It has no `ValuesAsGiven`: a request
-  that needs it is sent alone.
+  [below](#a-batchs-own-settings)). `batch.ValuesAsGiven`, from 1.5.0 on, is
+  for every request in it.
 - **Vendor fields** are given to one request:
   `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the
   fields of that request, and of no other. Called again, it adds. From 1.4.0

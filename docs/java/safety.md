@@ -89,7 +89,8 @@ Rules for all of them:
 
 - **They cannot use or close the object the call is for**: the client (and
   its batch and its pool), the connection being served (`peer()` and
-  `peerCertificate()` are the exception). Doing so throws
+  `peerCertificate()` are the exception, and `close()`: the connection ends
+  when the function returns). Doing so throws
   `IllegalStateException` in the function, instead of freeing memory the
   call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a
   queue, a logger) they may use. What a call of an `Envelope` calls, its streams

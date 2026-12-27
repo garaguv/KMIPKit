@@ -34,7 +34,7 @@ does; the hint is often the answer
 | `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` | [kmipkit needs cgo: cgo is off](#kmipkit-needs-cgo-cgo-is-off) |
 | `undefined reference to kmip_async_pool_new` | [The library has no asynchronous pool](#the-library-has-no-asynchronous-pool) |
 | The program still links to the library it was built with before | [The build cache kept the old flags](#the-build-cache-kept-the-old-flags) |
-| `error while loading shared libraries: libkmipkit_c.so.1`, `Library not loaded`, a Windows program that exits at once | [The library is not found when the program starts](#the-library-is-not-found-when-the-program-starts) |
+| `error while loading shared libraries: libkmipkit_c.so.2`, `Library not loaded`, a Windows program that exits at once | [The library is not found when the program starts](#the-library-is-not-found-when-the-program-starts) |
 | `panic: kmipkit: the C library (...) has ABI ...` when the program starts | [The library has another ABI](#the-library-has-another-abi) |
 | `Could not find directory of OpenSSL installation` while building the library | [The build does not find OpenSSL](#the-build-does-not-find-openssl) |
 | `does not implement kmipkit.GetOption (missing method applyGet)` and the like, when compiling | [An option of a shortcut does not compile](#an-option-of-a-shortcut-does-not-compile) |
@@ -173,7 +173,7 @@ no option covers is set on the request the constructor returned
 ## The library is not found when the program starts
 
 ```text
-./app: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./app: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 The program was linked with the shared library, and the system's loader
@@ -202,7 +202,7 @@ page.
 ## The library has another ABI
 
 ```text
-panic: kmipkit: the C library (/usr/local/lib/libkmipkit_c.so.1) has ABI 2, and this program was built for ABI 1: run it with a release of kmipkit_c with ABI 1, or build it again against the headers of the library it runs with (docs/go/troubleshooting.md#the-library-has-another-abi)
+panic: kmipkit: the C library (/usr/local/lib/libkmipkit_c.so.1) has ABI 1, and this program was built for ABI 2: run it with a release of kmipkit_c with ABI 2, or build it again against the headers of the library it runs with (docs/go/troubleshooting.md#the-library-has-another-abi)
 
 goroutine 1 [running]:
 ...

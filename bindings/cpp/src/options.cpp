@@ -295,7 +295,12 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.https = opts.https;
     c.https_path = optional_text(opts.https_path);
     c.timeout_ms = timeout(opts.timeout, "timeout");
-    c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
+    if (opts.accept_timeout && opts.accept_timeout->count() == 0) {
+        needs_1_5("wait for ever with an accept_timeout of zero");
+        c.accept_timeout_ms = KMIP_NO_WAIT;
+    } else {
+        c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
+    }
     c.handshake_timeout_ms = timeout(opts.handshake_timeout, "handshake_timeout");
     c.message_timeout_ms = timeout(opts.message_timeout, "message_timeout");
     if (opts.minimum_tls_version) {
@@ -307,6 +312,10 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.max_depth = opts.max_depth;
     if (opts.naming.has_value()) {
         c.naming = naming(*opts.naming);
+    }
+    if (opts.hand_over_unreadable) {
+        needs_1_5("ignore hand_over_unreadable");
+        c.hand_over_unreadable = true;
     }
     return c;
 }

@@ -314,6 +314,11 @@ type Error struct {
 	// NotInVersion is true when the request was refused because something
 	// it uses does not exist in the version of KMIP the connection speaks.
 	NotInVersion bool
+	// ClosedHere is true when the Connection of a listener ended because
+	// this program closed it (Connection.Close), and not because it was
+	// lost: the end that was asked for. From 1.5.0 on; false with an older
+	// kmipkit_c.
+	ClosedHere bool
 	// Values is what the error knows as values, apart from its text: the
 	// identifiers of an answer about another object, the versions the server
 	// offered, where a profile is wrong... Nil if it has none of them, or if
@@ -327,6 +332,9 @@ type Error struct {
 	detail string
 	// closed is whether the object had been closed: ErrClosed.
 	closed bool
+	// empty is whether it is of a batch with no request, which was a
+	// StatusInvalidArgument before 1.5.0: Is still says so.
+	empty bool
 	// cause is what Unwrap gives.
 	cause error
 }
@@ -346,7 +354,8 @@ type ErrorValues struct {
 	// server offered, as "1.4".
 	ServerVersions []string
 	// Waited is how long the call waited for a pool whose connections were
-	// all in use (StatusPoolTimeout).
+	// all in use (StatusPoolTimeout), in whole milliseconds: 0 if it was less
+	// than one. -1 for any other failure.
 	Waited time.Duration
 	// ItemName: the version of KMIP (KMIPVersion), or that of the vendor's
 	// product (ProductVersion), lacks something of the request: the name
@@ -472,8 +481,9 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		ProfileKey:          goText(v.profile_key),
 		Missing:             bool(v.missing),
 		Unexpected:          bool(v.unexpected),
+		Waited:              -1,
 	}
-	if v.waited_ms > 0 {
+	if v.waited_ms >= 0 {
 		values.Waited = time.Duration(v.waited_ms) * time.Millisecond
 	}
 	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
@@ -611,7 +621,7 @@ func (e *Error) Is(target error) bool {
 		return e.closed
 	}
 	status, ok := target.(Status)
-	return ok && status == e.Kind
+	return ok && (status == e.Kind || e.empty && status == StatusInvalidArgument)
 }
 
 // messageOf is a message made here, as the library writes its own.
@@ -670,6 +680,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NothingWasSent:    bool(C.kmip_error_nothing_was_sent(failure)),
 		ConnectionFailure: bool(C.kmip_error_is_connection_failure(failure)),
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
+		ClosedHere:        C.kmipkit_go_error_closed_here(failure) != 0,
 		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		detail:            goText(C.kmip_error_detail(failure)),

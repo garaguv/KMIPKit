@@ -68,7 +68,21 @@ public record GetConstraintsResponse(
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
      */
     public static GetConstraintsResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.GET_CONSTRAINTS, LAYOUT, GetConstraintsResponse::read);
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.GET_CONSTRAINTS, null, LAYOUT, GetConstraintsResponse::read);
+    }
+
+    /**
+     * The same, read in the version of the connection and in no other. From 1.5.0 on.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
+     */
+    public static GetConstraintsResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.GET_CONSTRAINTS, version, LAYOUT, GetConstraintsResponse::read);
     }
 
     /** Reads the C structure the library filled. */

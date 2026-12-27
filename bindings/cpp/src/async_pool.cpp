@@ -80,6 +80,7 @@ AsyncReply::AsyncReply(std::shared_ptr<detail::AsyncReplyState> state) noexcept
     : state_(std::move(state)) {}
 void AsyncReply::set(std::span<const std::uint8_t>) const noexcept {}
 void AsyncReply::fail(std::string_view) const {}
+void AsyncReply::fail_unsent(std::string_view) const {}
 void AsyncPool::close() {}
 bool AsyncPool::is_open() const noexcept { return false; }
 Version AsyncPool::version() const { throw_no_async(); }
@@ -175,6 +176,14 @@ struct AsyncReplyState {
     /// The reply, for the first that asks; C takes null from the others.
     [[nodiscard]] kmip_async_reply* take() noexcept { return reply.exchange(nullptr); }
     void fail(const char* why) noexcept { kmip_async_reply_fail(take(), why); }
+    void fail_unsent(const char* why) noexcept {
+        if (const auto unsent = reinterpret_cast<decltype(&kmip_async_reply_fail_unsent)>(
+                find("kmip_async_reply_fail_unsent"))) {
+            unsent(take(), why);
+        } else {
+            fail(why);
+        }
+    }
 
     std::atomic<kmip_async_reply*> reply;
 };
@@ -193,6 +202,12 @@ void AsyncReply::set(std::span<const std::uint8_t> response) const noexcept {
 void AsyncReply::fail(std::string_view why) const {
     if (state_) {
         state_->fail(std::string(why).c_str());
+    }
+}
+
+void AsyncReply::fail_unsent(std::string_view why) const {
+    if (state_) {
+        state_->fail_unsent(std::string(why).c_str());
     }
 }
 
@@ -216,7 +231,11 @@ extern "C" void async_exchange_trampoline(
     try {
         static_cast<AsyncTransport*>(user)->exchange(std::span(data, len), AsyncReply(reply));
     } catch (const std::exception& ex) {
-        reply->fail(ex.what());
+        if (const char* why = detail::not_sent(ex, "kmip_async_reply_fail_unsent")) {
+            reply->fail_unsent(why);
+        } else {
+            reply->fail(ex.what());
+        }
     } catch (...) {
         reply->fail("the transport threw an unknown exception");
     }
@@ -243,6 +262,23 @@ extern "C" void async_hook_trampoline(
     void* user, const std::uint8_t* message, std::size_t len, kmip_verdict* verdict) {
     const detail::Inside pool(&detail::kPoolCallback);
     detail::kmipkit_cpp_request_hook(user, message, len, verdict);
+}
+
+extern "C" void async_tls_trampoline(void* user, kmip_tls_details* details) {
+    const detail::Inside inside(&detail::kCallback);
+    const detail::Inside pool(&detail::kPoolCallback);
+    detail::say_tls(*static_cast<AsyncTransport*>(user), details);
+}
+
+extern "C" void async_limit_trampoline(void* user, std::int64_t timeout_ms) {
+    const detail::Inside inside(&detail::kCallback);
+    const detail::Inside pool(&detail::kPoolCallback);
+    try {
+        static_cast<AsyncTransport*>(user)->limit_next_exchange(
+            std::chrono::milliseconds(timeout_ms));
+    } catch (...) {
+        // Only told: the pool ends the exchange by itself.
+    }
 }
 
 extern "C" void async_close_trampoline(void* user) {
@@ -580,8 +616,9 @@ AsyncPool AsyncPool::over(
     c_transport.user = state->transport.get();
     c_transport.exchange = &async_exchange_trampoline;
     c_transport.close = &async_close_trampoline;
-    detail::Arena arena;
-    detail::say_carried(c_transport, *state->transport, arena);
+    detail::say_carried(c_transport, *state->transport);
+    c_transport.tls_details = &async_tls_trampoline;
+    c_transport.limit_next_exchange = &async_limit_trampoline;
 
     kmip_error* err = nullptr;
     const kmip_status st = kmip_async_pool_over(

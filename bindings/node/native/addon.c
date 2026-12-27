@@ -826,7 +826,8 @@ static napi_value js_call(napi_env env, napi_callback_info info) {
     if (function == NULL) return NULL;
     /* In the same call: a worker may be terminated between two. */
     if (function->call == call_kmip_async_reply_set ||
-        function->call == call_kmip_async_reply_fail)
+        function->call == call_kmip_async_reply_fail ||
+        function->call == call_kmip_async_reply_fail_unsent)
         settle(owner, arguments[0].p);
     on_javascript = true;
     function->call(address, arguments, &result);

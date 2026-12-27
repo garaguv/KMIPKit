@@ -839,7 +839,7 @@ func goBatchCompletion(user C.uintptr_t, status C.kmip_status, results *C.kmip_b
 	pending.ended()
 	pending.complete(func() {
 		if status != C.KMIP_STATUS_OK {
-			pending.Err = readError(status, failure)
+			pending.Err = pending.batch.failed(readError(status, failure))
 			return
 		}
 		pending.Results = pending.batch.read(results)

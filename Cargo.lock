@@ -449,6 +449,7 @@ dependencies = [
  "kmipkit-probe",
  "log",
  "openssl",
+ "roxmltree",
  "serde_json",
  "tokio",
  "zeroize",

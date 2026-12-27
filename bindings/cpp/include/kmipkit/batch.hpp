@@ -8,6 +8,7 @@
 #include <future>
 #include <map>
 #include <memory>
+#include <optional>
 #include <stop_token>
 #include <variant>
 #include <vector>
@@ -96,6 +97,22 @@ public:
         return *payload;
     }
 
+    /// The error of the request of `receipt`, or none if `get` gives its response: what `get`
+    /// would throw, as a value. `kind()` says which it is. Throws `InvalidArgumentError` for a
+    /// receipt of another batch. From 1.5.0 on.
+    template <typename Response>
+    [[nodiscard]] std::optional<Error> error(Receipt<Response> receipt) const {
+        const auto* failure = std::get_if<std::exception_ptr>(&slot(receipt));
+        if (failure == nullptr) {
+            return std::nullopt;
+        }
+        try {
+            std::rethrow_exception(*failure);
+        } catch (const Error& error) {
+            return error;
+        }
+    }
+
 private:
     friend class Batch;
     friend class AsyncPool;
@@ -103,14 +120,19 @@ private:
     using Slot = std::variant<std::any, std::exception_ptr>;
 
     template <typename Response>
-    const std::any& given(Receipt<Response> receipt) const {
+    const Slot& slot(Receipt<Response> receipt) const {
         if (receipt.batch_ != 0 && receipt.batch_ != batch_) {
             throw InvalidArgumentError("the receipt is not of a request of this batch");
         }
         if (receipt.index() >= items_.size()) {
             throw InvalidArgumentError("batch receipt index out of range");
         }
-        const auto& slot = items_[receipt.index()];
+        return items_[receipt.index()];
+    }
+
+    template <typename Response>
+    const std::any& given(Receipt<Response> receipt) const {
+        const auto& slot = this->slot(receipt);
         if (const auto* ex = std::get_if<std::exception_ptr>(&slot)) {
             std::rethrow_exception(*ex);
         }
@@ -142,8 +164,9 @@ public:
     /// Says whether the server may answer later.
     Batch& asynchronous(spec::AsynchronousIndicator indicator);
 
-    /// Sets per-batch call options (settings, timeout). `extensions`, which are of one request
-    /// (`Batch::extensions`), and `values_as_given` throw `InvalidArgumentError`.
+    /// Sets per-batch call options (settings, timeout). `values_as_given`, from 1.5.0 on, is for
+    /// every request of the batch; it was refused before. `extensions`, which are of one request
+    /// (`Batch::extensions`), throw `InvalidArgumentError`.
     Batch& call_options(const CallOptions& call);
 
     /// Sets server-compatibility settings on this batch.

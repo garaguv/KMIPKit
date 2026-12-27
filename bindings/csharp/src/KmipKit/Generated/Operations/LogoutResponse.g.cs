@@ -45,7 +45,15 @@ public sealed class LogoutResponse : Response, IEquatable<LogoutResponse>
     /// <returns>The response the server would have given at once.</returns>
     /// <exception cref="KmipException">It is the answer of another operation.</exception>
     public static unsafe LogoutResponse FromPoll(PollResponse polled) =>
-        FromPoll(polled, Spec.Operation.Logout, (nuint)sizeof(NativeStruct), Read);
+        FromPoll(polled, Spec.Operation.Logout, null, (nuint)sizeof(NativeStruct), Read);
+
+    /// <summary>The same, read in the version of the connection and in no other. From 1.5.0 on.</summary>
+    /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <param name="version">That of the connection, <c>Client.Version</c>.</param>
+    /// <returns>The response the server would have given at once.</returns>
+    /// <exception cref="KmipException">It is of another operation, or not as that version writes it.</exception>
+    public static unsafe LogoutResponse FromPoll(PollResponse polled, KmipVersion version) =>
+        FromPoll(polled, Spec.Operation.Logout, version, (nuint)sizeof(NativeStruct), Read);
 
     internal static unsafe LogoutResponse Read(nint pointer)
     {

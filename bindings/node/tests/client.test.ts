@@ -870,6 +870,33 @@ test('the fields of the header a program says arrive', async () => {
   await newer.close();
 });
 
+test('a batch sends the values of a later version as given when asked', async () => {
+  let sent = 0;
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent += 1;
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  // ML-KEM is of KMIP 3.0.
+  const attributes = new k.Attributes().addEnumeration(
+    Tag.CRYPTOGRAPHIC_ALGORITHM,
+    k.CryptographicAlgorithm.ML_KEM_768,
+  );
+  const batch = new Batch();
+  batch.add(new k.LocateRequest({ attributes }));
+  await assert.rejects(
+    client.sendBatch(batch),
+    (error) => error instanceof k.InvalidRequest && error.isNotInVersion,
+  );
+  assert.equal(sent, 0);
+  batch.options.valuesAsGiven = true;
+  await client.sendBatch(batch);
+  assert.equal(sent, 1);
+  await client.close();
+});
+
 test('the calls that wait for a client of a pool wait without a thread, in their order', async () => {
   const waited: number[] = [];
   const trace = (event: k.Event) => {
