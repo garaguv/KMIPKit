@@ -107,7 +107,7 @@ pub trait AsyncTransport: Send {
     /// ([`aio::Client::over`](crate::aio::Client::over)) ends the exchange
     /// then, with kind [`Timeout`](crate::ErrorKind::Timeout), and drops the
     /// transport. The default is 120 seconds
-    /// ([`DEFAULT_EXCHANGE_TIMEOUT`](super::tls::DEFAULT_EXCHANGE_TIMEOUT)).
+    /// ([`DEFAULT_EXCHANGE_TIMEOUT`]).
     fn exchange_timeout(&self) -> Option<Duration> {
         Some(DEFAULT_EXCHANGE_TIMEOUT)
     }
