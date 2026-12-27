@@ -92,9 +92,7 @@ at the KMS reads the Secret again.
 | `username`, `password` | Optional, for a server that asks for them |
 | `device-serial-number`, `device-password`, `device-identifier`, `network-identifier`, `machine-identifier`, `media-identifier` | Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it |
 
-A new list is used from the next look on, as a new certificate is. The program passes the lists to the library in
-a file of `/tmp`, which the manifests of 1.5.0 mount in memory: apply them again when you update. With older ones, a
-connection with lists says `NoTemporaryFile`.
+A new list is used from the next look on, as a new certificate is.
 
 The rest of a connection, each with the default of the library
 ([configuration](configuration.md)): `port`, `transport` (`ttlv-tls`,
