@@ -96,7 +96,8 @@ what it never does, connections per request, the trace. What differs:
 | Answering the server's requests (`serve`, `s2c`) | yes | not yet |
 
 A client serves one request at a time; tasks that talk to the server at once
-share an `aio::Pool`.
+share an `aio::Pool`. `pool_async` opens the first connection, so a server that
+cannot be reached fails there.
 
 ### Changing the pool
 

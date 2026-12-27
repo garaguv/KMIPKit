@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "io.github.kmipkit"
-version = "1.2.0"
+version = "1.2.1"
 
 repositories {
     mavenCentral()
@@ -28,6 +28,12 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
     testImplementation("junit:junit:4.13.2")
+}
+
+// The version of every dependency is in gradle.lockfile, written with
+// ./gradlew buildPlugin test verifyPluginProjectConfiguration --write-locks
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 tasks.withType<JavaCompile> {

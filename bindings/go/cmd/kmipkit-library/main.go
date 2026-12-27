@@ -3,7 +3,7 @@
 // checked against the release's SHA256SUMS, unpacked in a directory of the
 // user's cache. It prints what to set for go build and go run:
 //
-//	eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.3.0)"
+//	eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.4.0)"
 //	go run .
 //
 // -agility fetches the library of crypto-agility too, -dir unpacks
@@ -36,14 +36,14 @@ import (
 // The C libraries this module was released with, of the ABI it needs
 // (`cargo xtask check` keeps them equal to the libraries').
 const (
-	cVersion       = "1.3.0"
-	agilityVersion = "1.2.0"
+	cVersion       = "1.4.0"
+	agilityVersion = "1.3.0"
 )
 
 // The tags of the releases that have them.
 const (
-	cTag       = "c-v1.3.0"
-	agilityTag = "c-agility-v1.2.0"
+	cTag       = "v1.4.0"
+	agilityTag = "v1.4.0"
 )
 
 // Where the releases are. Only HTTPS.
@@ -290,12 +290,10 @@ func untar(data []byte, root string) error {
 		case tar.TypeReg:
 			err = write(where, entries, header.FileInfo().Mode().Perm()&0o755)
 		case tar.TypeSymlink:
-			// Only a link to a file beside it or below (libkmipkit_c.so to
-			// libkmipkit_c.so.1): never out of the directory.
-			target := header.Linkname
-			if _, err := inside(root, path.Join(path.Dir(header.Name), target)); err != nil || path.IsAbs(target) ||
-				strings.Contains(target, "..") {
-				return fmt.Errorf("the link %q points to %q, outside its directory: refused", header.Name, target)
+			// Only a link to a file beside it (libkmipkit_c.so to libkmipkit_c.so.1).
+			target := path.Base(header.Linkname)
+			if target != header.Linkname || strings.Trim(target, ".") == "" || strings.ContainsAny(target, `\:`) {
+				return fmt.Errorf("the link %q points to %q, and not to a file beside it: refused", header.Name, header.Linkname)
 			}
 			if err = os.MkdirAll(filepath.Dir(where), 0o755); err == nil {
 				err = os.Symlink(target, where)
@@ -399,7 +397,7 @@ func environment(platform string, dirs []string) string {
 }
 
 // libraryName is the library's name in the directory dir of an archive
-// (kmipkit_c-1.3.0-windows-x86_64: kmipkit_c).
+// (kmipkit_c-1.4.0-windows-x86_64: kmipkit_c).
 func libraryName(dir string) string {
 	name := path.Base(dir)
 	if i := strings.Index(name, "-"); i > 0 {

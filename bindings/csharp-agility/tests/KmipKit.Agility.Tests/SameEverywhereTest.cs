@@ -110,7 +110,9 @@ public class SameEverywhereTest
             """);
         using var both = new Barrier(2);
         Guard[] guards = [new(policy, Mode.Warn), new(policy, Mode.Warn)];
-        TaskCompletionSource<AgilityStatus?>[] said = [new(), new()];
+        // Not from the listener's thread: this test would go on inside the listener, which cannot dispose its guard.
+        TaskCompletionSource<AgilityStatus?>[] said =
+            [new(TaskCreationOptions.RunContinuationsAsynchronously), new(TaskCreationOptions.RunContinuationsAsynchronously)];
         for (int index = 0; index < 2; index++)
         {
             Guard own = guards[index];

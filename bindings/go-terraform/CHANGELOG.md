@@ -11,11 +11,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
-### Changed
-
-- Breaking: `port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
-  Cosmian KMS.
-  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 ### Added
 
 - What TLS offers and accepts can be set: `minimum_tls_version`, `maximum_tls_version`,
@@ -28,10 +23,16 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - A wrong setting of TLS is said before connecting, by its name: a file of `ca` or `crl_file` that
   is not what it has to be, or a name in a list that OpenSSL does not have.
 
+### Changed
+
+- Breaking: `port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
+## [1.3.1] - 2026-12-27
+
 ### Fixed
 
-- The zip has `LICENSE-third-party.txt`: the licence of each Go module inside the program and
-  the address of its source, as the Mozilla Public License 2.0 of HashiCorp's asks.
 - The documentation of `id` says that it is the private key's only for `kmip_key_pair`.
 - A *State* that the server gives and cannot be read is said with a warning, in the
   resources and in `kmip_object`: the object may have been revoked outside Terraform.
@@ -45,6 +46,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
 - The SBOM writes the package URLs of Go modules in lower case, as their format says.
+- The zip has `LICENSE-third-party.txt`: the licence of each Go module inside the program and
+  the address of its source, as the Mozilla Public License 2.0 of HashiCorp's asks.
 
 ## [1.3.0] - 2026-12-24
 
@@ -62,5 +65,6 @@ The first release.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.1...HEAD
+[1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/terraform-v1.3.0

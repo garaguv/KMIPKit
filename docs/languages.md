@@ -401,15 +401,3 @@ documentation. What changed after was checked in the pull request that changed i
   2026-12-26, [a test](../bindings/node-agility/tests/pool.test.ts) does each one
   with a pool and compares it with the client's, and counts that those of a
   key take no thread of the addon.
-
-It does not say that a server was tried with each: that is in
-[interop](interop.md) and in [`verifications/`](../verifications/README.md).
-
-## The verification programs
-
-The eight programs of [`verifications/`](../verifications/README.md) have the same
-options, the same suites and the same report, so that a server can be tried from
-any language. Four suites are only in the program of Rust: `oasis`, `security`,
-`load` and `tools`. They measure the server, or a program that is made in Rust,
-and the language that asks changes nothing in the answer: seven more copies would
-say the same ([decision 0082](decisions/0082-the-verification-in-suites.md)).

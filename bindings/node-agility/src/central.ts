@@ -149,7 +149,7 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     given.keyPassphrase,
     given.caPem,
   ];
-  if (inMemory.some(present)) {
+  if (inMemory.some((each) => present(each))) {
     needs('1.3.0', 'certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem');
   }
   const message = limit(given.messageTimeoutMs, 'messageTimeoutMs');

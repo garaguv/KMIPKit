@@ -10,6 +10,23 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- What each identifier of a result is, a text or a *Reference* of KMIP 3.0, also in the
+  JSON of a rotation, a migration, an inventory, the certificates and a renewal: a number
+  next to each, with its name and `_kind`.
+- `crl_pem`, in the options of a connection: the revocation lists in memory, as in
+  `kmipkit_c`.
+- `kmip_agility_connection.connect`, with its `connect_user`: a function of the program
+  that a store calls for each connection it opens, and that gives the options of that
+  moment with `kmip_agility_connecting_use`, or says with
+  `kmip_agility_connecting_fail` why there is none. A password, a certificate in memory
+  or a host can change while the store lives, and so can those of
+  `kmip_agility_store_check_with`.
+- The connection of a store and of the reading of a server takes `kmip_options.signature_algorithms`
+  and `kmip_options.crl_file` (kmipkit_c 1.5.0): the signature algorithms of TLS, and the lists that say
+  whether the server's certificate was revoked.
+
 ### Changed
 
 - Breaking: the ABI is number 2 (`KMIP_AGILITY_ABI_VERSION`), and the library
@@ -38,12 +55,26 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - Breaking: the `kmip_options` of a store follow `kmipkit.h` 1.5.0: a `kmip_retry` of no
   `attempts` with another field given is refused, and one version in `versions` is asked
   of the server; `version` fixes one without asking.
+- `options.vendors` with a product the library does not know is refused with the name as
+  the program wrote it, and not in lower case.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- A central server is no longer told why a program cannot read its policies, only that it
+  cannot: the reason may be a text of the program's own, or name a file or a host of it.
+  It is still in the program's error and in its logs.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
+## [1.3.0] - 2026-12-27
 
 ### Added
 
-- What each identifier of a result is, a text or a *Reference* of KMIP 3.0, also in the
-  JSON of a rotation, a migration, an inventory, the certificates and a renewal: a number
-  next to each, with its name and `_kind`.
 - The connection of a store and of the reading of a server takes
   `kmip_options.header_fields` (kmipkit_c 1.4.0): the fields of the request
   header a program says.
@@ -81,13 +112,6 @@ A change to the library adds a line under **Unreleased** in the same commit.
   *Reference* of KMIP 3.0: `identifier_kind` of `kmip_agility_encrypted`, `public_key_kind` of
   `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
   `kmip_agility_renewal`. The two first also say it of what a task gives.
-- `crl_pem`, in the options of a connection: the revocation lists in memory, as in
-  `kmipkit_c`.
-
-### Changed
-
-- `options.vendors` with a product the library does not know is refused with the name as
-  the program wrote it, and not in lower case.
 
 ### Fixed
 
@@ -117,10 +141,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
   valid. C and the languages over it read another name, U+FFFD in its place, which could be that
   of another recipe.
-- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
-  nothing else back, can be rotated, migrated and verified, and their certificates
-  renewed. It failed, with no key made: the other key of the pair is found by a link, and
-  was asked for with an *Identifier*. It is named as the key that has the link is.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
 
 ## [1.2.0] - 2026-12-24
 
@@ -232,7 +255,8 @@ program links `kmipkit_c` 1.0.0 (ABI 1), or a newer one of that ABI, too.
   (x86-64), with the header, the shared and the static library and
   `kmipkit_agility.pc`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.0.1

@@ -10,11 +10,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
-### Changed
-
-- Breaking: `--https-port` and `Options::https_port` are 5696 if not said. They were 9998: for
-  Cosmian KMS write `--https-port 9998`.
-  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 ### Added
 
 - What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
@@ -25,6 +20,17 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   answer (`Options::per_request`), and the *Device* credential (`--device-serial-number`, `--device-password`,
   `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier`).
 
+### Changed
+
+- Breaking: `--https-port` and `Options::https_port` are 5696 if not said. They were 9998: for
+  Cosmian KMS write `--https-port 9998`.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: `Options::credential` is `credentials`, a `Vec`: write
+  `options.credentials = vec![credential]`. Each goes in every request, as those of a
+  client do.
+- A wrong setting of TLS is said before the run, by the name of its option or of its variable:
+  a wrong file or passphrase was found as a server that did not answer (docs/probe.md).
+
 ### Fixed
 
 - The probe measures the names of a vendor's extensions also on a server that makes its key
@@ -32,17 +38,17 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   up there, and left that setting unmeasured.
 - The note of `text_reading: lenient` in a profile it writes says that names of tags, and names
   in another case, are read too.
+- If OpenSSL fails to make the SHA-256 of the query of the server's path, nothing is measured or
+  cleaned, and the report says why. The failure was ignored, and a cleanup could take one server for
+  another.
+
+## [1.1.1] - 2026-12-27
+
+### Fixed
+
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
-
-### Changed
-
-- Breaking: `Options::credential` is `credentials`, a `Vec`: write
-  `options.credentials = vec![credential]`. Each goes in every request, as those of a
-  client do.
-- A wrong setting of TLS is said before the run, by the name of its option or of its variable:
-  a wrong file or passphrase was found as a server that did not answer (docs/probe.md).
 
 ## [1.1.0] - 2026-12-24
 
@@ -195,7 +201,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.1.1...HEAD
+[1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.0.0
 [0.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v0.2.0

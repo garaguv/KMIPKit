@@ -507,18 +507,20 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
         .expect("a String");
     }
     head.push_str(
-        "\n## Packages\n\nEach package has its own version. The name of a package leads to how to \
-         install it, and its version to its changes.\n\n\
-         | | Package | Version | Registry | Files |\n|---|---|---|---|---|\n",
+        "\n## Libraries\n\nEach package has its own version. The name of a package leads to how to \
+         install it, and its version to its changes.\n",
     );
-    for (group, names) in LIBRARIES.iter().chain(&OTHERS) {
+    // A table for each language, under *Libraries*, and one for each of the others.
+    let libraries = LIBRARIES.iter().map(|group| ("###", group));
+    for (level, (group, names)) in libraries.chain(OTHERS.iter().map(|group| ("##", group))) {
+        let mut rows = String::new();
         for name in *names {
             let package = by_name(name);
             let Some(version) = row(package) else {
                 // An older line may not have had it.
                 if latest {
                     let its = install(name, "", input.repo).name;
-                    writeln!(head, "| {group} | {its} | not released yet | | |").expect("a String");
+                    writeln!(rows, "| {its} | not released yet | | |").expect("a String");
                 }
                 continue;
             };
@@ -540,9 +542,16 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
                 (None, None) => String::new(),
             };
             writeln!(
-                head,
-                "| {group} | [{}]({github}/blob/{at}/{}) | [{version}]({github}/blob/{at}/{}) | {registry} | {files} |",
+                rows,
+                "| [{}]({github}/blob/{at}/{}) | [{version}]({github}/blob/{at}/{}) | {registry} | {files} |",
                 its.name, its.guide, package.changelog
+            )
+            .expect("a String");
+        }
+        if !rows.is_empty() {
+            write!(
+                head,
+                "\n{level} {group}\n\n| Package | Version | Registry | Files |\n|---|---|---|---|\n{rows}"
             )
             .expect("a String");
         }
@@ -1274,10 +1283,15 @@ mod tests {
         }
     }
 
-    /// The row of a package in the table.
-    fn row<'a>(text: &'a str, start: &str) -> &'a str {
-        let found = text.lines().find(|line| line.starts_with(start));
-        found.unwrap_or_else(|| panic!("no {start} in:\n{text}"))
+    /// The row of a package in the table of its language or group.
+    fn row<'a>(text: &'a str, group: &str, name: &str) -> &'a str {
+        let table = text.split_once(&format!("# {group}\n\n| Package |"));
+        let mut rows = table.map_or("", |(_, table)| table).lines();
+        let found = rows
+            .by_ref()
+            .take_while(|line| !line.is_empty())
+            .find(|line| line.starts_with(&format!("| [{name}]")));
+        found.unwrap_or_else(|| panic!("no {name} of {group} in:\n{text}"))
     }
 
     fn between<'a>(text: &'a str, start: &str, end: &str) -> &'a str {
@@ -1308,9 +1322,20 @@ mod tests {
         assert!(text.starts_with("## Install\n"));
         assert!(text.contains("| Python | `pip install kmipkit==1.4.0` ("));
         assert!(text.contains("\n## Updates\n\nNone yet"));
+        // A table for each language, and one for each group of the others.
+        let tables = between(text, "\n## Libraries\n", "\n## Updates\n");
+        let titles: Vec<_> = tables
+            .lines()
+            .filter(|line| line.starts_with('#'))
+            .collect();
         assert_eq!(
-            row(text, "| Java | [Library]"),
-            "| Java | [Library](https://github.com/o/r/blob/java-v1.4.0/docs/java/install.md) | \
+            titles.join(", "),
+            "### Rust, ### C, ### Java, ### C#, ### C++, ### Python, ### Go, ### Node.js, \
+             ## CLI, ## IDE plugins, ## Integrations"
+        );
+        assert_eq!(
+            row(text, "Java", "Library"),
+            "| [Library](https://github.com/o/r/blob/java-v1.4.0/docs/java/install.md) | \
              [1.4.0](https://github.com/o/r/blob/java-v1.4.0/bindings/java/CHANGELOG.md) | \
              [Maven Central](https://central.sonatype.com/artifact/io.github.kmipkit/kmipkit/1.4.0) | \
              [zip](https://github.com/o/r/releases/download/v1.4.0/java-1.4.0.zip), \
@@ -1318,7 +1343,7 @@ mod tests {
         );
         // Not released now: its last one, where it is.
         assert!(
-            row(text, "| Node.js | [Library]")
+            row(text, "Node.js", "Library")
                 .ends_with("| in [node-v1.3.0](https://github.com/o/r/releases/tag/node-v1.3.0) |")
         );
         let changed = between(text, "## What changed\n", "## The files");
@@ -1346,7 +1371,7 @@ mod tests {
         let cli = updates.find("### 2027-01-02: Command line 1.5.0\n\n#### Added\n\n- cli brings");
         let probe = updates.find("### 2027-01-02: Profile probe 1.4.0\n");
         assert!(cli.unwrap() < probe.unwrap(), "{updates}");
-        assert!(row(text, "| CLI | [Profile probe]").contains("/probe-1.4.0.zip"));
+        assert!(row(text, "CLI", "Profile probe").contains("/probe-1.4.0.zip"));
         // What it was made with is there still, in the files and below.
         assert!(text.contains("### Profile probe 1.1.1\n"));
         let files = &world.releases.last().unwrap().assets;
@@ -1354,7 +1379,7 @@ mod tests {
         // A fix of an older line of a tool lowers no row.
         run(4, "ddd", &[("probe", "1.1.2")]).release(&mut world);
         let text = &world.texts["v1.4.0"];
-        assert!(row(text, "| CLI | [Profile probe]").contains("/probe-1.4.0.zip"));
+        assert!(row(text, "CLI", "Profile probe").contains("/probe-1.4.0.zip"));
         assert!(text.contains(": Profile probe 1.1.2\n"));
     }
 
@@ -1369,8 +1394,8 @@ mod tests {
         assert!(text.contains("None yet"));
         assert!(text.contains("### Java 1.4.2\n") && !text.contains("### Go 1.4.0\n"));
         let elsewhere = "| in [KMIPKit 1.4.0](https://github.com/o/r/releases/tag/v1.4.0) |";
-        assert!(row(&text, "| Go | [Library]").ends_with(elsewhere));
-        assert!(row(&text, "| Node.js | [Library]").contains("releases/tag/node-v1.3.0"));
+        assert!(row(&text, "Go", "Library").ends_with(elsewhere));
+        assert!(row(&text, "Node.js", "Library").contains("releases/tag/node-v1.3.0"));
 
         // A library whose number is not higher goes in it.
         let old = world.texts["v1.4.0"].clone();
@@ -1379,7 +1404,7 @@ mod tests {
         assert_eq!(plan.place["go"], "v1.4.2");
         let text = &world.texts["v1.4.2"];
         assert!(text.contains("### 2027-01-02: Go 1.4.1\n"));
-        assert!(row(text, "| Go | [Library]").contains("/v1.4.2/go-1.4.1.zip"));
+        assert!(row(text, "Go", "Library").contains("/v1.4.2/go-1.4.1.zip"));
         assert_eq!(world.texts["v1.4.0"], old);
     }
 
@@ -1397,9 +1422,9 @@ mod tests {
         assert_eq!(world.latest, "v1.5.0");
         assert_eq!(world.texts["v1.5.0"], latest);
         let text = &world.texts["v1.3.1"];
-        assert!(row(text, "| Java | [Library]").contains("/v1.3.1/java-1.3.1.zip"));
+        assert!(row(text, "Java", "Library").contains("/v1.3.1/java-1.3.1.zip"));
         // The others as they are at its commit, not the newest.
-        assert!(row(text, "| CLI | [Profile probe]").contains("KMIPKit 1.4.0"));
+        assert!(row(text, "CLI", "Profile probe").contains("KMIPKit 1.4.0"));
 
         // Another package of that line at that number goes in it.
         let mut world_of_c = world.clone();

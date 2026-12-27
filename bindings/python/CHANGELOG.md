@@ -18,107 +18,6 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
-### Fixed
-
-- The probe measures the names of a vendor's extensions also on a server that makes its key
-  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
-  up there, and left that setting unmeasured.
-- A transfer that goes on says that an object it had moved is destroyed in the target, and
-  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
-  2.1 §6.1.15 says. It read that record as an object that is there.
-- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
-  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
-  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
-  opens as before.
-- `Envelope.seal_stream` and `open_stream` lost data, with no error, if the `write` of
-  the program took only a part of what it was given and said so, as that of an
-  unbuffered file, a pipe or a socket can: it is called again with the rest until it has
-  taken all. One that takes none is an `OSError`, and `None` from an `io.RawIOBase` a
-  `BlockingIOError` ([docs/python/envelope.md](../../docs/python/envelope.md#streams)).
-- `Envelope.clear_data_keys` may be called by a function that a call of the envelope
-  calls (a stream, a trace, a request hook), as in the other languages: it was a
-  `RuntimeError`.
-- `Envelope.reuse_data_key` and `cache_data_keys`: a time above zero and below a
-  millisecond is one millisecond. It was zero, which turns the setting off.
-- `Envelope.rewrap_files`: a path given twice is done, and counted, once. It was in two
-  counts of the report, or its failure was there with its last error only. With
-  `kmipkit_c` 1.4.0.
-- A header whose KMS key identifier has a zero byte is not sealed data (`Integrity`),
-  and no envelope seals with such a key: C text cannot hold it, so what named the key
-  was another text there. With `kmipkit_c` 1.4.0.
-- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
-  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
-  was refused before.
-- `JwsKey`, its `sign`, `byok.wrap`, `transfer.run` and `jwk_set` raise `TypeError` for
-  an object that is not the `Client`, or the `JwsKey`, they take: a `Pool` there could
-  end the program.
-- The `repr` of `Attributes` with a negative Integer, or with a mask that has its
-  highest bit, shows it: it raised `ValueError`, and that of the `Item` left the value out.
-- `BatchResults.get` and `error` raise `ValueError` for the receipt of a request added
-  after the batch was sent, and not `IndexError`; what is not a receipt is a `TypeError`.
-- An item nested deeper than 128 levels, the most an item is read with, is refused when it is
-  added, with a `ValueError`: enough levels ended the program. A request of more than 64 levels
-  fails when it is written, before it is sent, as before.
-- A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
-  closed, or that refuses it, is not kept; and one given while another thread closes
-  the pool no longer raises `IndexError`.
-- `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
-  too.
-- A *Rotate Name* given as an item is sent in the form of the connection's version,
-  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
-  as a *Name* is: it was refused when the two differed.
-- A request message whose *Credential* is of a type for which KMIP gives no structure
-  (any but Username and Password, Device, Attestation, One Time Password, Hashed
-  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
-  as it came: one that was not a structure was refused, and the whole message with it.
-- A listener on macOS does not fail with an error of the connection when a server is
-  gone just after connecting: it is the handshake of that connection that fails, as on
-  the other systems.
-- `set_trace(None)` removes the trace in the library as well: an empty one stayed there,
-  for which the text of every exchange was still made.
-- `client.tls_details`, with a connection for each request, gives what TLS agreed on for
-  the last one, closed after its request: it gave `None`, because no connection is open
-  between requests.
-- A setting of an `Envelope`, changed from one of its own streams or from another
-  function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
-  waited for ever.
-- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
-  an object says what KMIP and the servers tried do. No behaviour changes.
-- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
-  taken for an *Active* one.
-- The hint of a refused connection says that HTTPS may be on another port, not that it
-  usually is: KMIP asks for 5696 for both.
-- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
-  is that of a configuration), and not that the server's signature is wrong. The signature is
-  not given, as before.
-- The answer of a transport of the program is refused by its size, over 16 MiB, before the
-  library copies it, not after.
-- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
-  its FIPS provider on, the check went round it. What it answers is the same.
-- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
-  provider, is an error that says so, with a hint of how to write it again: it said that the
-  password could be wrong, or the passphrase (docs/fips.md).
-- `Item.text`, `identifier`, `reference` and `name_reference` take a text with a zero character,
-  as an item that was read can have one. The text fields of a request still refuse it.
-- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
-  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
-  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
-  about a certificate was refused. `Strict` still refuses it, and what is written does not
-  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
-- A transfer of keys to a server that does not find by *Alternative Name* asks each object
-  of the target only for that attribute, and asks for all of them only if no object gives one.
-  An object whose answer cannot be read no longer stops the transfer of the others: a note of
-  the report says how many there are
-  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
-- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
-  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
-  for that header, or with no name, a line that goes on with the one before, a carriage
-  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
-- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
-- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
-  Content Too Large` to a body over the limit, before it closes the connection: it was
-  closed with no answer.
-
 ### Added
 
 - *Message Extensions*: `Call(message_extensions=...)`
@@ -140,12 +39,195 @@ of the package (docs/releases.md).
   ([docs/python/vendors.md](../../docs/python/vendors.md#vendor-attributes-by-vendor-and-name)).
 - The names of the vendor attributes of Cosmian KMS, each with its vendor:
   `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
-- `BatchResults.payload` gives the payload of an answer of the batch that could not
-  be read, as the server sent it, and not only of an operation of a vendor
-  ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).
-- The limits of an envelope as constants (`Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`,
-  `MAX_SEGMENT_SIZE`, `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`), and
-  `Envelope.key`, the identifier of the KMS key it seals with.
+- `Batch(client, values_as_given=True)`: that of a `Call`, for the requests added after
+  it is set.
+- `Options.version`: the KMIP version to speak, without asking the server.
+- `Options.ca_files` and `ListenerOptions.ca_files`: more files of authorities, beside
+  `ca_file` ([settings](../../docs/python/settings.md)). They need `kmipkit_c` 1.5.0.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `time_stamp`, `max_message_size` and `max_depth` of `respond`: the time of the
+  response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `closed_here` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size` and
+  `max_depth`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
+- `Incoming.read_exactly(length)`: reads what comes before the TLS handshake of a server
+  that connected, the header of a balancer that says who it is, within the time of the
+  handshake
+  ([docs/python/server-requests.md](../../docs/python/server-requests.md#behind-a-balancer)).
+- `Options.crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `Options.check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
+- `AsyncPool.acquire` and `AsyncClient`: one connection of an `AsyncPool`, for several
+  requests that go over the same one. It is a pool of one connection, with every method of
+  one. A wait that is cancelled loses no connection
+  ([concurrency](../../docs/python/concurrency.md#keeping-one-connection)).
+- `Client.exchange` and `AsyncPool.exchange`: send a message that the program encoded
+  itself, in TTLV, through the connection of the library, and give the answer as it is.
+  The credentials of the client are not added
+  ([requests](../../docs/python/requests.md#a-message-already-encoded)).
+- `send_operation` and `Batch.add_operation` take the number of an operation of KMIP too,
+  for a payload the program writes itself
+  ([requests](../../docs/python/requests.md#a-payload-you-write-yourself)). It was refused
+  before.
+- `Batch(keep_payloads=True)`: `BatchResults.payload` gives the payload of every answer of
+  the batch, those that were read too. Off by default
+  ([batches](../../docs/python/batches.md)).
+- `Batch(once=True)`: a batch that is sent once. The second time `send_batch` raises
+  `InvalidArgument`, and nothing is sent.
+- The `asyncio.CancelledError` of a call of an `AsyncPool` has the `KmipError` of the library as its
+  `__cause__`, whose `nothing_was_sent` says whether the request had been sent. A cancelled call ends
+  once the library has let its request go, which is at once, and never later than a second.
+- `fips_state()`: whether OpenSSL's FIPS module is in use by the native library, and which: the
+  version of OpenSSL, whether `fips=yes` is asked for by default, and the name and version that the
+  provider gives itself. It needs `kmipkit_c` 1.5.0 ([docs/fips.md](../../docs/fips.md#asking-the-library)).
+- `Envelope.suite(2)`: a second way to encrypt what an envelope seals, whose nonces are made inside
+  the cryptographic module of OpenSSL, for who has to work with a validated one. The
+  default is still suite 1, and what is sealed with either opens with no setting.
+  It needs the C library 1.5.0.
+  KMIPKit 1.4.0 and earlier do not read suite 2: update every program that reads
+  first ([the two suites](../../docs/envelope.md#the-two-suites)).
+- `Options.signature_algorithms`: the signature algorithms of the TLS handshake, of the server and of the
+  client, by OpenSSL's names. The default is OpenSSL's list, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#the-signature)). It needs `kmipkit_c` 1.5.0.
+- `Options.crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
+  chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
+  ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+
+### Changed
+
+- Breaking: `name=` of `create_key_pair` is a name for each key:
+  `name=("signing", "verifying")`. One text is a `TypeError` that says so.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+- Breaking: a batch is made for the client, or the asynchronous pool, that sends it:
+  write `client.batch()`, or `Batch(client, ...)` with its options, where there was
+  `Batch()` or `Batch(...)`. `client.send_batch(batch)` sends it, and refuses one of
+  another client. To build a request without a client, use the functions of
+  `kmipkit.operations` (`create_aes_key_request`...).
+- Breaking: a batch is sent once. After it was sent, adding to it and sending it again
+  raise `InvalidRequest`: make another. It could be sent again, and repeated every
+  request. If the error says that nothing was sent (`nothing_was_sent`), the batch keeps
+  its requests and can be sent again.
+- Breaking: a request is read when it is added to a batch, and one that the KMIP version
+  of the connection does not have, or that cannot be written, is refused by `Batch.add`
+  and the methods of the operations: the batch keeps the others. It was refused by
+  `send_batch`. Catch it where the request is added. What is changed in the request
+  afterwards, a `bytearray` included, is not sent.
+- Breaking: `Options.port`, `timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`,
+  `pool_wait_ms` and `keep_unread_answer` are `None` when they are not given, and so are
+  those of `Call`, `Batch`, `Settings` and `ListenerOptions`. A 0 was one not given; now
+  it is refused in a port and in the time limits (`ValueError`), `pool_wait_ms=0` does
+  not wait and `keep_unread_answer=0` keeps nothing. Write `None`, or nothing, for the
+  default.
+- Breaking: a negative `keep_unread_answer` is refused: write 0 to keep nothing.
+- Breaking: `Retry.backoff` is 2 by default and `max_delay_ms` 30,000. A `backoff` of 0
+  is refused, `max_delay_ms=0` is no wait, and a `Retry` without `attempts` that says
+  anything else is refused.
+- Breaking: a list of one version in `Options.versions` asks the server whether it has
+  it, as a longer one does. To speak a version without asking, write
+  `Options(version=Version.V2_1)`.
+- Breaking: `Client.over` and `AsyncPool.over` take `None`, and not 0, to ask the server
+  for the version.
+- Breaking: `KeyBlock.cryptographic_length` and `CryptographicDomainParameters.qlength` are
+  `None` if absent, and a 0 is sent and read as a 0.
+- Breaking: a `client_correlation_value` with a kmipkit_c older than 1.2.0, which would
+  not send it, is a `NotImplementedError`.
+- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
+  given after closing too. `Listener.address` is `None`, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `None` as the identifier of a shortcut (`client.destroy(None)`), and as its
+  data unless the call gives a digest or says that it is a part, is a `TypeError`: it
+  was sent without it, with a `DeprecationWarning`, and in a batch the server took the
+  object of the request before. Write `Id.placeholder()`, and `b""` for no data.
+- Breaking: `from_poll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.from_poll(client.poll(...), client.version)`. It needs `kmipkit_c`
+  1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The wheel brings its own; a library of your own has to be of the
+  same release or newer.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https=True` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program raises says that
+  nothing was sent: the call fails with one whose `nothing_was_sent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, raise
+  any other exception.
+- Breaking: `tls_details` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
+  server that has already connected, or raises `TimeoutFailure` at once. It was the
+  default. For the default, 5 minutes, leave it out or give `None`.
+- Breaking for a type checker: `Envelope.key` and the `private_key_id` of a key are a
+  `str | Id`, as they were given: an `Id` only if it was given one. Write
+  `str(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
+  server gave, a *Reference* of KMIP 3.0 too, and not only a text.
+
+### Fixed
+
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
+- If OpenSSL fails to make the SHA-256 of the context of an envelope, or of a key for the `kid` of a
+  JWS key, the call fails. The failure was ignored, and the hash was whatever was in memory.
+- Streams sealed at the same moment could pass the limit of `reuse_data_key_bytes` together. Nothing
+  shares the data key of a stream until it ends now: of several at once, each asks the KMS for its
+  own (one *Encrypt*).
+- Opening an envelope with an OpenSSL that cannot decrypt (one configured without AES-256-GCM, for
+  example) is an error of the class `ConfigurationError`. It was `Integrity`, as if the data had
+  been changed.
+- What was decrypted of a segment whose tag is wrong is erased from memory. It was only freed; it
+  was never handed out.
+- When `seal_file`, `open_file` or `rewrap_file` replaced the target and only writing the rename to
+  the disk fails (Unix), the error says that the target was replaced. It said that it cannot be
+  written. `RewrapReport.failed` can have one.
+
+## [1.4.0] - 2026-12-27
+
+### Added
+
 - `CreateResponse.from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/python/operations/poll.md](../../docs/python/operations/poll.md#basic-example)).
@@ -200,127 +282,112 @@ of the package (docs/releases.md).
 - The trace of an `AsyncPool` runs in the context (`contextvars`) of the task that made the
   request, so the span of the call is under that of the program. It had no parent. With
   `kmipkit_c` 1.4.0 ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
+- `BatchResults.payload` gives the payload of an answer of the batch that could not
+  be read, as the server sent it, and not only of an operation of a vendor
+  ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).
+- The limits of an envelope as constants (`Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`,
+  `MAX_SEGMENT_SIZE`, `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`), and
+  `Envelope.key`, the identifier of the KMS key it seals with.
 - `ErrorValues.missing` and `unexpected`: whether the item `tag` is what the structure
   `parent_tag` lacks, or what does not belong in it.
 - `Pool.validate_request` and `Pool.preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/python/concurrency.md)).
-- `Batch(client, values_as_given=True)`: that of a `Call`, for the requests added after
-  it is set.
-- `Options.version`: the KMIP version to speak, without asking the server.
-- `Options.ca_files` and `ListenerOptions.ca_files`: more files of authorities, beside
-  `ca_file` ([settings](../../docs/python/settings.md)). They need `kmipkit_c` 1.5.0.
-- `Connection.receive()` and `reply(response)`: answering the requests of a server one
-  by one. `time_stamp`, `max_message_size` and `max_depth` of `respond`: the time of the
-  response and the limits of the request.
-- A function of a handler can close its own `Connection`, and `closed_here` of an error
-  says that the program closed the connection, and that it was not lost.
-- A transport of the program says the limits of what it receives (`max_message_size` and
-  `max_depth`), and an asynchronous one is told the limit of a call
-  (`limit_next_exchange`).
-- The probe takes `max_message_size` and `max_depth` of its connection.
-- The meter and the tracer of the adapter for OpenTelemetry have the version of the
-  library.
-- `Connection.encoding`: the encoding of the last request of a connection, which over
-  HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
-  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
-  `reply`. Both need `kmipkit_c` 1.5.0.
-- `Incoming.read_exactly(length)`: reads what comes before the TLS handshake of a server
-  that connected, the header of a balancer that says who it is, within the time of the
-  handshake
-  ([docs/python/server-requests.md](../../docs/python/server-requests.md#behind-a-balancer)).
-- `Options.crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
-  text or a file with no list, or with something in PEM that is not one, is refused.
-- `Options.check_tls`: checks the settings of TLS without connecting. It reads the files and
-  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
-- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
-  connecting, by a word that is the same in every language, as `key_passphrase`.
-- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
-
-- Breaking: `name=` of `create_key_pair` is a name for each key:
-  `name=("signing", "verifying")`. One text is a `TypeError` that says so.
-  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
-  one name that both keys got.
-- Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
-  9998 for Cosmian KMS.
-  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 
 - What a trace raises is logged on `kmipkit` too, as `a trace failed; the call goes
   on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
-- Breaking: a batch is made for the client, or the asynchronous pool, that sends it:
-  write `client.batch()`, or `Batch(client, ...)` with its options, where there was
-  `Batch()` or `Batch(...)`. `client.send_batch(batch)` sends it, and refuses one of
-  another client. To build a request without a client, use the functions of
-  `kmipkit.operations` (`create_aes_key_request`...).
-- Breaking: a batch is sent once. After it was sent, adding to it and sending it again
-  raise `InvalidRequest`: make another. It could be sent again, and repeated every
-  request. If the error says that nothing was sent (`nothing_was_sent`), the batch keeps
-  its requests and can be sent again.
-- Breaking: a request is read when it is added to a batch, and one that the KMIP version
-  of the connection does not have, or that cannot be written, is refused by `Batch.add`
-  and the methods of the operations: the batch keeps the others. It was refused by
-  `send_batch`. Catch it where the request is added. What is changed in the request
-  afterwards, a `bytearray` included, is not sent.
-- Breaking: `Options.port`, `timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`,
-  `pool_wait_ms` and `keep_unread_answer` are `None` when they are not given, and so are
-  those of `Call`, `Batch`, `Settings` and `ListenerOptions`. A 0 was one not given; now
-  it is refused in a port and in the time limits (`ValueError`), `pool_wait_ms=0` does
-  not wait and `keep_unread_answer=0` keeps nothing. Write `None`, or nothing, for the
-  default.
-- Breaking: a negative `keep_unread_answer` is refused: write 0 to keep nothing.
-- Breaking: `Retry.backoff` is 2 by default and `max_delay_ms` 30,000. A `backoff` of 0
-  is refused, `max_delay_ms=0` is no wait, and a `Retry` without `attempts` that says
-  anything else is refused.
-- Breaking: a list of one version in `Options.versions` asks the server whether it has
-  it, as a longer one does. To speak a version without asking, write
-  `Options(version=Version.V2_1)`.
-- Breaking: `Client.over` and `AsyncPool.over` take `None`, and not 0, to ask the server
-  for the version.
-- Breaking: `KeyBlock.cryptographic_length` and `CryptographicDomainParameters.qlength`
-  are `None` if absent, and a 0 is sent and read as a 0. `cryptographic_length_is_zero`
-  and `qlength_is_zero` are gone.
-- Breaking: a `client_correlation_value` with a kmipkit_c older than 1.2.0, which would
-  not send it, is a `NotImplementedError`.
-- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
-  given after closing too. `Listener.address` is `None`, and not an error, with a
-  kmipkit_c older than 1.4.0.
-- Breaking: `None` as the identifier of a shortcut (`client.destroy(None)`), and as its
-  data unless the call gives a digest or says that it is a part, is a `TypeError`: it
-  was sent without it, with a `DeprecationWarning`, and in a batch the server took the
-  object of the request before. Write `Id.placeholder()`, and `b""` for no data.
-- Breaking: `from_poll` of a response takes the version of the connection too, and reads
-  the answer of a *Poll* in that version and in no other: write
-  `CreateResponse.from_poll(client.poll(...), client.version)`. It needs `kmipkit_c`
-  1.5.0.
-- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
-  one when it loads it. The wheel brings its own; a library of your own has to be of the
-  same release or newer.
-- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
-  A path without `https=True` was ignored, and the messages went as TTLV over TLS. A
-  program that sets it and wants TLS takes it out.
-- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
-  once for each request with all its *Message Extensions*, and gives a list of those to
-  answer with. Rename it, look at each of what it is given, and refuse with
-  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
-  critical. It needs `kmipkit_c` 1.5.0.
-- Breaking: a `ConfigurationError` that a transport of the program raises says that
-  nothing was sent: the call fails with one whose `nothing_was_sent` is true, and the
-  transport stays open for the next one. For a transport whose connection is lost, raise
-  any other exception.
-- Breaking: `tls_details` of a transport of the program is asked each time the client or
-  the pool is asked, and not once. It has to be ready to answer at any time.
-- Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
-  server that has already connected, or raises `TimeoutFailure` at once. It was the
-  default. For the default, 5 minutes, leave it out or give `None`.
-- Breaking for a type checker: `Envelope.key` and the `private_key_id` of a key are a
-  `str | Id`, as they were given: an `Id` only if it was given one. Write
-  `str(envelope.key)` where a text is needed.
-- `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
-  server gave, a *Reference* of KMIP 3.0 too, and not only a text.
+
+### Deprecated
+
+- `None` as the identifier of a shortcut, and as its data unless the call gives a
+  digest or says that it is a part. It is sent as before, with a `DeprecationWarning`:
+  in a batch the server takes the object of the request before. The next MAJOR refuses
+  it. Write `Id.placeholder()`, and `b""` for no data.
+
+### Fixed
+
+- The *Mask Generator* of an answer in JSON or XML is read when it says `MFG1`, the
+  misspelt name of the specification's own table, and not only `MGF1`. The whole answer
+  was refused before.
+- `JwsKey`, its `sign`, `byok.wrap`, `transfer.run` and `jwk_set` raise `TypeError` for
+  an object that is not the `Client`, or the `JwsKey`, they take: a `Pool` there could
+  end the program.
+- The `repr` of `Attributes` with a negative Integer, or with a mask that has its
+  highest bit, shows it: it raised `ValueError`, and that of the `Item` left the value out.
+- `BatchResults.get` and `error` raise `ValueError` for the receipt of a request added
+  after the batch was sent, and not `IndexError`; what is not a receipt is a `TypeError`.
+- An item nested deeper than 128 levels, the most an item is read with, is refused when it is
+  added, with a `ValueError`: enough levels ended the program. A request of more than 64 levels
+  fails when it is written, before it is sent, as before.
+- A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
+  closed, or that refuses it, is not kept; and one given while another thread closes
+  the pool no longer raises `IndexError`.
+- `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
+  too.
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `set_trace(None)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tls_details`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `None`, because no connection is open
+  between requests.
+- A setting of an `Envelope`, changed from one of its own streams or from another
+  function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
+  waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
+- When OpenSSL cannot check here a signature that the server made, the error says so (its kind
+  is that of a configuration), and not that the server's signature is wrong. The signature is
+  not given, as before.
+- The answer of a transport of the program is refused by its size, over 16 MiB, before the
+  library copies it, not after.
+- An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
+  its FIPS provider on, the check went round it. What it answers is the same.
+- A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
+  provider, is an error that says so, with a hint of how to write it again: it said that the
+  password could be wrong, or the passphrase (docs/fips.md).
+- `Batch.add` and the methods of the operations take a copy of the request: what the program changes
+  in it afterwards is not sent. One object changed and added again was sent as it was last. A
+  `bytearray` is not copied, for the program to erase it.
+- `Envelope.seal_stream` and `open_stream` lost data, with no error, if the `write` of
+  the program took only a part of what it was given and said so, as that of an
+  unbuffered file, a pipe or a socket can: it is called again with the rest until it has
+  taken all. One that takes none is an `OSError`, and `None` from an `io.RawIOBase` a
+  `BlockingIOError` ([docs/python/envelope.md](../../docs/python/envelope.md#streams)).
+- `Envelope.clear_data_keys` may be called by a function that a call of the envelope
+  calls (a stream, a trace, a request hook), as in the other languages: it was a
+  `RuntimeError`.
+- `Envelope.reuse_data_key` and `cache_data_keys`: a time above zero and below a
+  millisecond is one millisecond. It was zero, which turns the setting off.
+- `Envelope.rewrap_files`: a path given twice is done, and counted, once. It was in two
+  counts of the report, or its failure was there with its last error only. With
+  `kmipkit_c` 1.4.0.
+- A header whose KMS key identifier has a zero byte is not sealed data (`Integrity`),
+  and no envelope seals with such a key: C text cannot hold it, so what named the key
+  was another text there. With `kmipkit_c` 1.4.0.
+- `Item.text`, `identifier`, `reference` and `name_reference` take a text with a zero character,
+  as an item that was read can have one. The text fields of a request still refuse it.
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
 
 ## [1.3.0] - 2026-12-24
 
@@ -1045,7 +1112,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.1.0

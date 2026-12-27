@@ -109,8 +109,7 @@ export class Pool {
     this.#trace = trace;
   }
 
-  /** A pool of at most `size` connections, the first of which is opened now, to agree with the server
-   * on the KMIP version. */
+  /** A pool of at most `size` connections. None is opened now: each is when a call first needs it. */
   static async connect(options: Options, size: number): Promise<Pool> {
     const count = number(size, 'size_t', 'size');
     return await keeping(async (keep) => {

@@ -65,7 +65,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provider
-          image: ghcr.io/garaguv/kmipkit-kubernetes:1.3.0
+          image: ghcr.io/garaguv/kmipkit-kubernetes:1.3.1
           args: [csi-provider, /providers/kmipkit.sock]
           securityContext:
             # The directory of the node is root's, and so is the driver.

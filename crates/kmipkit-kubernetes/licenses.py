@@ -1,4 +1,4 @@
-"""Writes the licences that go in the image to the directory given:
+"""Writes the licences that go in the image to the directory it is run in:
 KMIPKit's, that of OpenSSL, and those of every crate the program can have
 inside. Run it after a build, which leaves the sources in cargo's registry."""
 
@@ -6,11 +6,10 @@ import json
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
-HERE = Path(__file__).parent
-to = Path(sys.argv[1])
+HERE = Path(__file__).resolve().parent
+to = Path.cwd()
 
 metadata = subprocess.run(
     ["cargo", "metadata", "--locked", "--format-version", "1", "--features", "vendored-openssl",

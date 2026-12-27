@@ -13,12 +13,6 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- The module is also a provider of OpenSSL 3 and 4 (`OSSL_provider_init`): a program that
-  reads the key of its TLS from a file, as Python, Node.js and nginx do, has it in the
-  KMS without the project pkcs11-provider, on Windows and macOS too.
-- `CKA_EC_POINT` also with the private key of a pair, not only with the public one: the
-  provider of OpenSSL reads the public half from it, and without it .NET takes no EC key
-  of the module for TLS. TLS with a key of the KMS is tried with Python, Node.js and .NET.
 - What TLS offers and accepts can be set in the configuration file: `minimum-tls-version`,
   `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms`, and
   `crl-file`, the revocation lists of the server's certificate, read again for each connection
@@ -28,24 +22,51 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
   *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
   `network-identifier`, `machine-identifier`, `media-identifier`), as in the command line.
-
 - `pool-wait`: how long a thread waits for a connection when all of `pool` are in use.
 - `C_GenerateRandom`, with the random bytes of the module's OpenSSL and not of the KMS. A token
   says that it has it (`CKF_RNG`). `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`: it was
   `CKR_FUNCTION_NOT_SUPPORTED`. With it, AWS's sample proxy for external key stores works with
   the module (docs/aws-external-key-store.md).
+- Two more archives for Linux, `-linux-x86_64-system-openssl` and `-linux-aarch64-system-openssl`, with the
+  module linked to the system's OpenSSL 3, for a system that has to use the FIPS provider of its OpenSSL. The
+  others do not change: they have OpenSSL inside and never use that provider. With an SBOM of their own.
+- With `KMIPKIT_LOG=info`, `C_Initialize` writes which OpenSSL the module runs with and whether its FIPS
+  module is in use, with the name and version of the provider.
 
 ### Changed
 
 - Breaking: over HTTPS the port of a server is 5696 if the configuration does not say it, as
   over TLS. It was 9998: write `port: 9998` for Cosmian KMS, and the token keeps its serial
   number. KMIP's *Profiles* say 5696 for both.
+- A key or a parameter that OpenSSL refuses to verify with, as its FIPS provider does with some, is an error of
+  `C_SignInit` and `C_VerifyInit`, `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`, and the KMS is not asked for a
+  signature that would not be handed out. It was `CKR_FUNCTION_FAILED` at the end.
+- `C_GetMechanismInfo` gives 2048 as the least size of an RSA key if the OpenSSL in use does not
+  verify with one of 1024 bits.
 
 ### Fixed
 
 - What `C_Finalize` ends is freed. Each `C_Finalize` left 1 or 2 KB, so a program that ends and
   starts the module whenever a call fails, as AWS's sample proxy does, grew for as long as the KMS
   was down.
+- A file of `ca` that has no certificate, or one of `crl-file` that has no list, is said when the module
+  starts, by its name, and not at the first connection.
+- `C_GetTokenInfo` answers `CKR_FUNCTION_FAILED` if OpenSSL fails to make the SHA-256 the serial
+  number comes from. The failure was ignored, and the serial number was of whatever was in memory.
+
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- The module is also a provider of OpenSSL 3 and 4 (`OSSL_provider_init`): a program that
+  reads the key of its TLS from a file, as Python, Node.js and nginx do, has it in the
+  KMS without the project pkcs11-provider, on Windows and macOS too.
+- `CKA_EC_POINT` also with the private key of a pair, not only with the public one: the
+  provider of OpenSSL reads the public half from it, and without it .NET takes no EC key
+  of the module for TLS. TLS with a key of the KMS is tried with Python, Node.js and .NET.
+
+### Fixed
+
 - A `default:` of the configuration that names no server of it is an error, as in the
   command line: the module took the first server by name, and nothing said so.
 - A key whose *State* the KMS gives and cannot be read is as one that is not *Active*
@@ -60,8 +81,6 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `CKR_SIGNATURE_INVALID`. The signature is not given, as before.
 - An ECDSA signature is checked by the provider of OpenSSL in use, as the others are: with
   its FIPS provider on, the check went round it. What it answers is the same.
-- A file of `ca` that has no certificate, or one of `crl-file` that has no list, is said when the module
-  starts, by its name, and not at the first connection.
 
 ## [1.3.0] - 2026-12-24
 
@@ -79,5 +98,6 @@ The first release.
   made, changed or destroyed. What a child of `fork` keeps of its parent is in
   docs/pkcs11.md, *Safety*.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/pkcs11-v1.3.0

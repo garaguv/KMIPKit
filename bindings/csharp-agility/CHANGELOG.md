@@ -10,6 +10,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- A policy store takes a function that gives its connection: `Source.Kmip`,
+  `Source.Central` and `Store.CheckWith` take a `Func<ServerConnection>` besides a
+  `ServerConnection`. The store calls it for each connection it opens, so a password, a
+  certificate in memory or a host can change while the store lives. It needs
+  `kmipkit_agility_c` 1.5.0.
+
 ### Changed
 
 - Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
@@ -26,6 +34,18 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: the own listener of a store may dispose it. Nothing is waited for there,
   and the last call in progress frees it. Before, it failed with an
   `InvalidOperationException`. A program that counted on that error has to ask for it itself.
+
+### Fixed
+
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
+- If OpenSSL fails to make the SHA-256 that tells one version of a policy from another, the policy
+  is not taken and the error says why; what was in force stays. The failure was ignored, and a new
+  version could pass for the old one.
+
+## [1.4.0] - 2026-12-27
 
 ### Added
 
@@ -72,9 +92,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- `Inventory.Csv` and `Inventory.Cbom` write the keys, and the certificates, there are when
-  they are called: what a program left out or changed was written as the server had said it,
-  and an inventory without its `Json` was an `InvalidOperationException`.
 - What a listener of findings or of changes throws is written to
   `System.Diagnostics.Trace`, as `a listener of findings failed; the request goes on`
   or `a listener of changes failed; the store goes on`. It was dropped.
@@ -101,10 +118,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
   own was: two that set each other's from two threads waited for ever.
 - An identifier that a server of KMIP 3.0 writes as a *Reference* goes back to it as one, and
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
-- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
-  nothing else back, can be rotated, migrated and verified, and their certificates
-  renewed. It failed, with no key made: the other key of the pair is found by a link, and
-  was asked for with an *Identifier*. It is named as the key that has the link is.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+- `Inventory.Csv` and `Inventory.Cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `Json` was an `InvalidOperationException`.
 
 ## [1.3.0] - 2026-12-24
 
@@ -211,7 +230,8 @@ package carries.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.1.0

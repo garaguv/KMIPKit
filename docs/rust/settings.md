@@ -109,6 +109,7 @@ let got = client.get(&id).settings(settings).send()?;
 `Settings::or` joins two: what the first says, and the second for what it
 does not. `keep_unread_answer(bytes)` is a setting of a call too, for one
 request while diagnosing ([diagnostics](diagnostics.md#an-answer-that-cannot-be-read)).
+0 keeps nothing, whatever the connection says.
 
 ## The fields of the request header
 
