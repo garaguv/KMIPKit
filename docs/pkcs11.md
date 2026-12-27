@@ -79,12 +79,13 @@ Each server of the file is a token, whose label is its name. The one that
 and the others follow by name. If `default:` names none of them, the module does not
 start. Every setting of the command line works here ([the table](cli.md#the-connection), third column):
 `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if
-it is not said, also over HTTPS, which Cosmian KMS has on 9998. Two more settings are only for the module:
+it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:
 
 | | Default | |
 |---|---|---|
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
 | `pool-wait` | For as long as it takes | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
+| `remember-labels` | It asks each time | Seconds that it remembers which objects have a label, from 1.6.0 on ([below](#a-program-that-looks-its-key-up-each-time)) |
 
 A program waits in its call to the module: with the time limits of the library, 30 seconds to
 connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long.
@@ -99,6 +100,24 @@ The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing
 here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what
 `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know
 where the system has its authorities.
+
+### A program that looks its key up each time
+
+Some programs look for the key by its label before each use, as [AWS's proxy for external key
+stores](aws-external-key-store.md) does. Each search is a *Locate* to the KMS: half of what is asked of it.
+With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives
+what the KMS said. Another module, or another process, remembers its own.
+
+That *no* object has a label is not remembered: a key made now is found now. Nor is a search
+without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels.
+
+> [!WARNING]
+> **For that time, a program may use a key that it should not.** When the name is given to another key (a
+> *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the
+> seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is
+> encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that
+> time, and look for what was encrypted in it. Give a few seconds. To stop a key at
+> once, revoke it: that, the KMS looks at in each use.
 
 ### The PIN
 
@@ -167,7 +186,8 @@ thousands of objects, give the client a certificate that sees only its own.
 The module makes, changes and destroys nothing: a program that asks for it gets
 `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the
 program ends. A key made later is found. One that was revoked is refused by the KMS
-when it is used.
+when it is used. Which of them has a label it asks each time, unless
+[`remember-labels`](#a-program-that-looks-its-key-up-each-time) says otherwise.
 
 ## Programs
 

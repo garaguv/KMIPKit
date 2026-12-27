@@ -11,6 +11,13 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `remember-labels`: how many seconds the module remembers which objects have a label, for a program that looks its
+  key up at each use, as AWS's sample proxy for external key stores does. Without it, as before, the KMS is asked
+  each time. What it means for a key that is revoked, destroyed or replaced is in
+  [docs/pkcs11.md](../../docs/pkcs11.md#a-program-that-looks-its-key-up-each-time).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

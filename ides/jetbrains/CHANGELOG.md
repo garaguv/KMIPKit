@@ -10,6 +10,10 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The setting `remember-labels` of the PKCS#11 module, in the command line's configuration file.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

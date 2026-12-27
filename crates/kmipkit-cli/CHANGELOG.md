@@ -11,6 +11,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The configuration file can have `remember-labels`, a setting of the PKCS#11 module that the command line does
+  nothing with.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
