@@ -469,7 +469,7 @@ int main() {
                 return answered;
             });
             auto options = server.tls_options(listener.port());
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             {
                 auto peer = Client::connect(options);
                 (void)peer.query(query_operations());
@@ -552,7 +552,7 @@ int main() {
                 connection.close();
             });
             auto options = server.tls_options(listener.port());
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             auto peer = Client::connect(options);
             (void)error_of<ConnectionError>(
                 [&] { (void)peer.query(query_operations()); }, ErrorKind::Connection);

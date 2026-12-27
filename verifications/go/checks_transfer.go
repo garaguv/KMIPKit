@@ -547,7 +547,7 @@ func movedWrapped(s *session, second *secondServer) bool {
 		return false
 	}
 	report, ok := s.moved(second, folder, []string{key}, kmipkit.TransferOptions{
-		WrappingKeyInSource: here, WrappingKeyInTarget: there, RegisterOnly: s.way == wayFlexible})
+		WrappingKeyInSource: kmipkit.TextID(here), WrappingKeyInTarget: kmipkit.TextID(there), RegisterOnly: s.way == wayFlexible})
 	if !ok {
 		return false
 	}

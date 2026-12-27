@@ -316,7 +316,8 @@ def _connected(s: Session) -> Client:
     settings.ca_file = option("to-ca")
     settings.certificate_file = option("to-cert")
     settings.key_file = option("to-key")
-    settings.port = int(option("to-port") or settings.port)
+    port = option("to-port")
+    settings.port = int(port) if port else None
     if s.way is Way.FLEXIBLE:
         settings.profile = profile("to-profile")
     return Client(settings)

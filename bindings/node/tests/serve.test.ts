@@ -579,7 +579,7 @@ async function connected() {
   const listener = closing(await Listener.bind(listening()));
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   return { listener, client, connection: closing(await accepting) };
 }

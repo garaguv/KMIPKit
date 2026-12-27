@@ -2597,9 +2597,7 @@ static void test_one_by_one(void)
     pthread_create(&thread, NULL, answer_one_by_one, &listening);
     kmip_options opts = options();
     opts.port = kmip_listener_port(listening.listener);
-    const uint32_t versions[] = {KMIP_VERSION_2_1};
-    opts.versions.items = versions;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_client *server = NULL;
     OK(kmip_connect(&opts, &server, &error));
     if (server != NULL) {
