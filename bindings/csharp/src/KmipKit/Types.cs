@@ -722,6 +722,12 @@ public interface ITransport : IDisposable
     /// Sends one request message, in TTLV or in <see cref="Encoding"/>, and returns the complete response message, in
     /// the same.
     /// </summary>
+    /// <remarks>
+    /// An exception, or a null, fails the call and closes the transport. Only one says that nothing was sent: a
+    /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, for what the transport finds before it
+    /// writes anything. The call fails with that kind, <see cref="KmipException.NothingWasSent"/> is true, and the
+    /// transport is kept for the next call. From 1.5.0 on; an older kmipkit_c takes it as any other.
+    /// </remarks>
     byte[] Exchange(byte[] request);
 
     /// <summary>
@@ -733,8 +739,8 @@ public interface ITransport : IDisposable
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="Client.TlsDetails"/>, if this
-    /// transport opened one. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. Null by default: not TLS, or not said. From
-    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// transport opened one. Asked each time that is, on its thread. Null by default: not TLS, or not said. From
+    /// 1.4.0 on; before 1.5.0 kmipkit_c asked it once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>.
     /// </summary>
     TlsDetails? TlsDetails => null;
 
@@ -769,6 +775,18 @@ public interface IResponder
     /// Sends the response to the request just received. The array is filled with zeros as soon as this returns.
     /// </summary>
     void Reply(byte[] response);
+
+    /// <summary>
+    /// The largest message <see cref="Receive"/> may give, in bytes: a larger one ends <see cref="Client.Serve"/>. 0,
+    /// the default: 16 MiB. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. From 1.5.0 on.
+    /// </summary>
+    nuint MaxMessageSize => 0;
+
+    /// <summary>
+    /// The deepest nesting of such a message, in levels. 0, the default: 64; more than 128 is 128. Asked once, by
+    /// <see cref="Client.Over(ITransport, KmipVersion?)"/>. From 1.5.0 on.
+    /// </summary>
+    nuint MaxDepth => 0;
 }
 
 /// <summary>
@@ -792,7 +810,10 @@ public interface IAsyncTransport : IDisposable
     /// An exception, a task that fails or is cancelled, or a null fails the request with
     /// <see cref="ErrorKind.Connection"/>. An exchange not answered in 120 seconds, or in the
     /// <see cref="Call.WithExchangeTimeout"/> of its request, fails with <see cref="ErrorKind.Timeout"/>; what the task
-    /// gives later is dropped.
+    /// gives later is dropped. A <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, thrown or from
+    /// the task, says that nothing was sent: the request fails with that kind,
+    /// <see cref="KmipException.NothingWasSent"/> is true, and the transport is kept for the next one. From 1.5.0 on;
+    /// an older kmipkit_c takes it as any other.
     /// </remarks>
     /// <param name="request">
     /// The message, key material included. It is filled with zeros as soon as the task ends, this throws, or the
@@ -809,10 +830,19 @@ public interface IAsyncTransport : IDisposable
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="AsyncPool.TlsDetails"/>, if this
-    /// transport opened one. Asked once, by <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. From
-    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// transport opened one. Asked each time that is while no request is under way, on its thread, and once by
+    /// <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. From 1.4.0 on; before 1.5.0 kmipkit_c asked
+    /// it only by <see cref="AsyncPool.Over"/>.
     /// </summary>
     TlsDetails? TlsDetails => null;
+
+    /// <summary>
+    /// Told, before <see cref="ExchangeAsync"/> of a call with a time limit of its own
+    /// (<see cref="Call.WithExchangeTimeout"/>), what that exchange may take; negative is no limit. For a transport that
+    /// passes it on: the pool ends the exchange by itself when the time is over. It runs on the pool's thread and must
+    /// not block. By default nothing. From 1.5.0 on: an older kmipkit_c does not call it.
+    /// </summary>
+    void LimitNextExchange(TimeSpan timeout) { }
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
@@ -1024,9 +1054,17 @@ public sealed record TlsDetails(string Version, string? CipherSuite, string? Gro
         return agreed is null ? null : new TlsDetails(agreed, suite, name);
     }
 
-    /// <summary>The texts of what a transport of the program says; null pointers without <paramref name="details"/>.</summary>
-    internal static (nint Version, nint CipherSuite, nint Group) Write(TlsDetails? details, MarshalArena arena) => (
-        arena.WriteText(details?.Version, "TlsDetails.Version"),
-        arena.WriteText(details?.CipherSuite, "TlsDetails.CipherSuite"),
-        arena.WriteText(details?.Group, "TlsDetails.Group"));
+    /// <summary>What a transport of the program says when it is asked.</summary>
+    internal static void Give(TlsDetails? details, nint to)
+    {
+        if (details is not null)
+        {
+            using var arena = new MarshalArena();
+            Native.kmip_tls_details_set(
+                to,
+                arena.WriteText(details.Version, "TlsDetails.Version"),
+                arena.WriteText(details.CipherSuite, "TlsDetails.CipherSuite"),
+                arena.WriteText(details.Group, "TlsDetails.Group"));
+        }
+    }
 }

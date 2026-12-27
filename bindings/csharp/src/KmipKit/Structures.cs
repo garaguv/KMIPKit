@@ -32,11 +32,19 @@ public static class Structures
             Native.kmip_item_attribute_reference(attributeTag),
             "invalid AttributeReference");
 
+    /// <summary>
+    /// Cryptographic Domain Parameters. 0 is "none" for both: one that is really 0 is made with
+    /// <see cref="Item.Structure(uint, Item[])"/>.
+    /// </summary>
     public static Item CryptographicDomainParameters(uint recommendedCurve, int qlength = 0) =>
         Item.TakeNative(
             Native.kmip_item_cryptographic_domain_parameters(recommendedCurve, qlength),
             "invalid CryptographicDomainParameters");
 
+    /// <summary>
+    /// A Key Block in the clear. An algorithm or a length of 0 is "none": a Key Block with a length of 0 is made with
+    /// <see cref="Item.Structure(uint, Item[])"/>.
+    /// </summary>
     public static Item KeyBlock(
         uint keyFormatType,
         byte[] keyMaterial,

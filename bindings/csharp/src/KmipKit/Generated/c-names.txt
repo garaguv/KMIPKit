@@ -1879,6 +1879,8 @@ kmip_connect	Client.Connect()
 kmip_connection_close	Connection.Dispose()
 kmip_connection_peer	Connection.Peer
 kmip_connection_peer_certificate	Connection.PeerCertificate()
+kmip_connection_receive	Connection.Receive()
+kmip_connection_reply	Connection.Reply()
 kmip_connection_serve	Connection.Serve()
 kmip_constraint	Constraint
 kmip_constraints	Constraints
@@ -2013,6 +2015,7 @@ kmip_envelope_seal	Envelope.Seal()
 kmip_envelope_seal_file	Envelope.SealFile()
 kmip_envelope_seal_stream	Envelope.SealStream()
 kmip_error	KmipException
+kmip_error_closed_here	KmipException.ClosedHere
 kmip_error_correlation_value	KmipException.CorrelationValue
 kmip_error_detail	KmipException.Detail
 kmip_error_hint	KmipException.Hint
@@ -2089,8 +2092,7 @@ kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.OnMessage()
-kmip_handler.on_message_extension	Handler.OnMessageExtension()
-kmip_handler.on_message_extensions	Handler.OnMessageExtension()
+kmip_handler.on_message_extensions	Handler.OnMessageExtensions()
 kmip_handler.on_notify	Handler.OnNotify()
 kmip_handler.on_put	Handler.OnPut()
 kmip_handler.on_query	Handler.OnQuery()

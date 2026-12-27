@@ -28,7 +28,8 @@ Telemetry.ObservePool("kms", pooled);
 ```
 
 - `Telemetry.Record` is the trace, or is called from a trace of your own
-  that also logs.
+  that also logs. The version of the meter and of the activity source is that of
+  the library.
 - `Telemetry.ObservePool(name, pool)` reports the connections of a `Pool`
   or an `AsyncPool` while it is alive and open; disposing what it returns
   stops them.

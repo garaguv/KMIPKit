@@ -230,6 +230,17 @@ public sealed class ProfilesAndProbeTest
         Assert.NotNull(result.Transcript);
         Assert.Empty(result.Objects);
 
+        // The largest message and the deepest nesting of the connection count: no answer fits.
+        var small = Probe.Run(new ProbeOptions()
+            .WithConnection(new ClientOptions("localhost") { MaxMessageSize = 40, MaxDepth = 8 }
+                .WithCaFile(server.FilePath("ca.pem"))
+                .WithCertificateFile(server.FilePath("client.pem"))
+                .WithKeyFile(server.FilePath("client.key")))
+            .WithTlsPort(server.Port)
+            .WithTransports(ProbeTransport.TtlvTls)
+            .WithReadOnly(true));
+        Assert.Equal(ProbeExit.Failed, small.Exit);
+
         // Pre-cancelled token stops immediately without leaving objects.
         using var cts = new CancellationTokenSource();
         cts.Cancel();

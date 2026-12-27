@@ -3215,8 +3215,12 @@ mod tests {
                 (*then.cast::<Then>())(reply);
             }
         }
-        // SAFETY (of the four): the reply of the exchange above.
-        let cases: [(Then, &str); 4] = [
+        // SAFETY (of the five): the reply of the exchange above.
+        let cases: [(Then, &str); 5] = [
+            (
+                |reply| unsafe { kmip_reply_fail_unsent(reply, c"not sent".as_ptr()) },
+                "not sent",
+            ),
             (
                 |reply| unsafe { kmip_reply_fail(reply, ptr::null()) },
                 NO_RESPONSE,
@@ -3249,8 +3253,12 @@ mod tests {
                     tls: None,
                 },
                 serving: Naming::default(),
+                limits: Limits::default(),
             };
-            let failure = transport.exchange(b"request").unwrap_err().to_string();
+            let failure = transport.exchange(b"request").unwrap_err();
+            let unsent = matches!(&failure, transport::Error::Configuration(_));
+            assert_eq!(unsent, why == "not sent");
+            let failure = failure.to_string();
             assert!(failure.contains(why), "{failure}");
         }
     }

@@ -1347,6 +1347,9 @@ mod tests {
                  not have"
                     .into(),
             )),
+            Error::Transport(transport::Error::Configuration(
+                "the transport sent nothing: the tunnel is not up".into(),
+            )),
             io(io::ErrorKind::ConnectionRefused),
             io(io::ErrorKind::NotFound),
             io(io::ErrorKind::TimedOut),
