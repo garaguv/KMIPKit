@@ -18,6 +18,13 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `TransferOptions.WrappingKeyInSource` and `WrappingKeyInTarget` are an `ID`:
+  write `kmipkit.TextID("kek")`. Two empty texts, as two settings that nobody filled
+  in, were taken as "no wrapping key", and with `AllowClearMaterial` the keys went in
+  clear: now they are refused, as in the other languages. The zero `ID` is no key.
+
 ### Deprecated
 
 - No identifier (`ID{}`) in a request that a constructor makes. It is

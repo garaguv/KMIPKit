@@ -50,8 +50,8 @@ func example(ctx context.Context, source, target *kmipkit.Client, key string) er
 	defer os.RemoveAll(folder)
 	journal := filepath.Join(folder, "old-kms.journal") // Yours: a place that stays.
 	options := &kmipkit.TransferOptions{
-		WrappingKeyInSource: common.Variable("KMIP_WRAPPING_KEY"),
-		WrappingKeyInTarget: common.Variable("KMIP_TARGET_WRAPPING_KEY"),
+		WrappingKeyInSource: kmipkit.TextID(common.Variable("KMIP_WRAPPING_KEY")),
+		WrappingKeyInTarget: kmipkit.TextID(common.Variable("KMIP_TARGET_WRAPPING_KEY")),
 		Only:                []string{key}, // Without it, every object the client can see.
 		OnlyThese:           true,          // Were the list empty, none: not every object.
 		DryRun:              true,

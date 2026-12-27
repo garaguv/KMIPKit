@@ -109,11 +109,12 @@ type TransferOptions struct {
 	OnlyThese bool
 	// WrappingKeyInSource is the key that wraps the others on the way: an AES
 	// key Active in both servers, by its Unique Identifier in the source. With
-	// WrappingKeyInTarget.
-	WrappingKeyInSource string
+	// WrappingKeyInTarget. It is a text (TextID), and an empty one is a key
+	// that is not there, not none: only the zero ID of both is no key.
+	WrappingKeyInSource ID
 	// WrappingKeyInTarget is the same key, by its Unique Identifier in the
 	// target.
-	WrappingKeyInTarget string
+	WrappingKeyInTarget ID
 	// AllowClearMaterial lets secret material pass in clear through the memory
 	// of this process, where it cannot go wrapped. Without it, such an object
 	// is not moved.
@@ -233,8 +234,8 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		allow_clear_material:   C.bool(options.AllowClearMaterial),
 		register_only:          C.bool(options.RegisterOnly),
 		check_use:              C.bool(options.CheckUse),
-		wrapping_key_in_source: a.cTextOrNil(options.WrappingKeyInSource),
-		wrapping_key_in_target: a.cTextOrNil(options.WrappingKeyInTarget),
+		wrapping_key_in_source: a.wrappingKey(options.WrappingKeyInSource),
+		wrapping_key_in_target: a.wrappingKey(options.WrappingKeyInTarget),
 		only:                   a.texts(only),
 	}
 	if a.err != nil {
@@ -252,6 +253,17 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		return nil
 	})
 	return out, err
+}
+
+// wrappingKey is the text of id, or nil if it is not given.
+func (a *arena) wrappingKey(id ID) *C.char {
+	if id == (ID{}) {
+		return nil
+	}
+	if id.Kind != IDText {
+		a.fail(argumentError("a wrapping key is named by its Unique Identifier: TextID"))
+	}
+	return a.cText(id.Text)
 }
 
 // withBoth runs f with two clients that are not the same one. It takes them
